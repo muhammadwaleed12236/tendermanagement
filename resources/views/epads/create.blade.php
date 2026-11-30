@@ -146,8 +146,8 @@
                                        value="{{ old('ref_no') }}" 
                                        required 
                                        placeholder="e.g. EP-2026-9842" 
-                                       class="w-full text-xs font-mono font-bold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 pr-8 @error('ref_no') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-stone-400">
+                                       class="w-full text-xs font-mono font-bold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 pl-3 pr-10 @error('ref_no') border-rose-300 ring-1 ring-rose-300 @enderror">
+                                <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-stone-400 flex items-center">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 </div>
                             </div>
@@ -195,7 +195,8 @@
                             <label for="bid_amount" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                                 BID AMOUNT (PKR) <span class="text-rose-600">*</span>
                             </label>
-                            <div class="relative flex items-center">
+                            <div class="flex rounded-xl border border-stone-200 bg-white overflow-hidden shadow-2xs focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-200 transition @error('bid_amount') border-rose-300 ring-1 ring-rose-300 @enderror">
+                                <span class="inline-flex items-center px-3.5 bg-stone-100/90 text-stone-600 font-bold text-xs border-r border-stone-200 select-none shrink-0">PKR</span>
                                 <input type="number" 
                                        step="0.01" 
                                        min="0" 
@@ -204,8 +205,8 @@
                                        x-model="bidAmount"
                                        required 
                                        placeholder="e.g. 250,000" 
-                                       class="w-full text-xs font-bold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 pl-12 pr-28 py-2.5 @error('bid_amount') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                       class="w-full text-xs font-bold text-stone-900 border-0 bg-transparent px-3.5 py-2.5 focus:ring-0 focus:outline-none">
+                                <div class="pr-3 flex items-center pointer-events-none shrink-0">
                                     <span class="font-mono text-xs font-black text-stone-800" x-text="formattedAmount"></span>
                                 </div>
                             </div>

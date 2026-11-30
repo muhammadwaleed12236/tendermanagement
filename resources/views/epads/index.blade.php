@@ -1,68 +1,90 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h2 class="font-black text-2xl text-stone-900 tracking-tight">
                     {{ __('EPADS 2.0 Management') }}
                 </h2>
                 <p class="text-xs text-stone-500 mt-0.5 font-medium">EPAD 2.0 E-Procurement</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Search matching top bar in Screenshot 03 -->
-                <form method="GET" action="{{ route('epads.index') }}" class="relative">
-                    <input type="text" 
-                           name="search" 
-                           value="{{ request('search') }}" 
-                           placeholder="Search" 
-                           class="text-xs rounded-xl border-stone-200 pl-8 pr-3 py-2 focus:border-stone-400 focus:ring-0 w-44 sm:w-56 bg-white text-stone-800 placeholder-stone-400 shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                </form>
-
+            <div class="flex items-center gap-2.5">
                 <!-- + Create EPADS 2.0 Button -->
-                <a href="{{ route('epads.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black rounded-xl shadow-xs transition">
+                <a href="{{ route('epads.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 text-white text-xs font-black rounded-xl shadow-xs transition hover:opacity-90" style="background-color: #1d4ed8 !important; color: #ffffff !important;">
                     <span>+ Create EPADS 2.0</span>
                 </a>
 
                 <!-- Export Button -->
-                <a href="{{ route('epads.export', request()->all()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-bold rounded-xl shadow-2xs transition">
-                    <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <a href="{{ route('epads.export', request()->all()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#CBD5E1] text-xs font-bold rounded-xl shadow-2xs transition">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     <span>Export</span>
                 </a>
 
                 <!-- Filter Toggle Button -->
-                <button type="button" @click="filterOpen = !filterOpen" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-bold rounded-xl shadow-2xs transition">
-                    <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                <button type="button" @click="filterOpen = !filterOpen" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-[#CBD5E1] text-xs font-bold rounded-xl shadow-2xs transition">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                     <span>Filter</span>
                 </button>
             </div>
         </div>
     </x-slot>
 
-    <!-- Custom CSS for 3D Cards matching Screenshot 03 exactly -->
+    <!-- Custom CSS for 3D Cards & Theme matching exact client request -->
     <style>
+        body, .min-h-screen, main {
+            background-color: #E2E8F0 !important;
+        }
+        header.bg-\[\#fcfaf7\], header {
+            background-color: #F8FAFC !important;
+            border-bottom: 1px solid #CBD5E1 !important;
+        }
+        .filter-row-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1.3fr 1.5fr 1.5fr 1.5fr 1.3fr auto;
+            gap: 0.65rem;
+            align-items: end;
+        }
+        @media (max-width: 1024px) {
+            .filter-row-grid {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+            .filter-row-grid > div {
+                min-width: 140px;
+                flex-shrink: 0;
+            }
+            .filter-row-grid > div:first-child {
+                min-width: 200px;
+            }
+            .filter-row-grid > div:last-child {
+                min-width: auto;
+            }
+        }
         .epad-card-wrap {
             position: relative;
             background: #ffffff;
             border-radius: 1.15rem;
             transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-            padding: 0.95rem 0.85rem;
+            padding: 1.25rem 1.05rem;
             display: flex;
             flex-direction: column;
             text-align: center;
             justify-content: space-between;
-            min-height: 125px;
+            min-height: 135px;
             text-decoration: none;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         }
         .epad-card-wrap:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.12);
         }
         .epad-card-label {
-            font-size: 0.72rem !important;
+            font-size: 0.80rem !important;
             font-weight: 900 !important;
             letter-spacing: 0.05em !important;
             text-transform: uppercase !important;
-            line-height: 1.2;
+            line-height: 1.25;
             display: block;
         }
         .epad-card-value {
@@ -119,8 +141,8 @@
         .candy-indigo { background: #1e40af; border-top: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 4px 10px rgba(30, 64, 175, 0.35); }
 
         .active-filter-ring {
-            ring: 3px solid #ea580c;
-            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35) !important;
+            ring: 3px solid #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35) !important;
         }
     </style>
 
@@ -189,12 +211,12 @@
                 <a href="{{ route('epads.index', array_merge(request()->except(['card_filter', 'page']), ['card_filter' => 'total'])) }}" 
                    class="epad-card-wrap card-theme-blue group {{ $activeCard === 'total' ? 'active-filter-ring' : '' }}">
                     <span class="epad-card-label">TOTAL EPAD RECORDS</span>
-                    <div class="flex items-center justify-between gap-2 my-1.5">
+                    <div class="flex items-center justify-between gap-2 my-3 px-1.5">
                         <div class="candy-icon-box candy-blue">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <span class="epad-card-value font-mono">{{ str_pad($stats['total_count'], 2, '0', STR_PAD_LEFT) }}</span>
-                        <div class="w-7 h-7 rounded-full border-2 border-blue-200 bg-blue-50/80 flex items-center justify-center text-[10px] font-black text-blue-700 shrink-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-blue-200 bg-blue-50/80 flex items-center justify-center text-xs font-black text-blue-700 shrink-0">
                             100%
                         </div>
                     </div>
@@ -205,12 +227,12 @@
                 <a href="{{ route('epads.index', array_merge(request()->except(['card_filter', 'page']), ['card_filter' => 'accepted'])) }}" 
                    class="epad-card-wrap card-theme-green group {{ $activeCard === 'accepted' ? 'active-filter-ring' : '' }}">
                     <span class="epad-card-label">TOTAL ACCEPTED</span>
-                    <div class="flex items-center justify-between gap-2 my-1.5">
+                    <div class="flex items-center justify-between gap-2 my-3 px-1.5">
                         <div class="candy-icon-box candy-green">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                         </div>
                         <span class="epad-card-value font-mono text-emerald-700">{{ str_pad($stats['accepted_count'], 2, '0', STR_PAD_LEFT) }}</span>
-                        <div class="w-7 h-7 rounded-full border-2 border-emerald-200 bg-emerald-50/80 flex items-center justify-center text-[10px] font-black text-emerald-700 shrink-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-emerald-200 bg-emerald-50/80 flex items-center justify-center text-xs font-black text-emerald-700 shrink-0">
                             {{ $stats['accepted_pct'] }}%
                         </div>
                     </div>
@@ -221,12 +243,12 @@
                 <a href="{{ route('epads.index', array_merge(request()->except(['card_filter', 'page']), ['card_filter' => 'under_eval'])) }}" 
                    class="epad-card-wrap card-theme-amber group {{ $activeCard === 'under_eval' ? 'active-filter-ring' : '' }}">
                     <span class="epad-card-label">TOTAL UNDER EVALUATION</span>
-                    <div class="flex items-center justify-between gap-2 my-1.5">
+                    <div class="flex items-center justify-between gap-2 my-3 px-1.5">
                         <div class="candy-icon-box candy-amber">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <span class="epad-card-value font-mono text-amber-700">{{ str_pad($stats['under_eval_count'], 2, '0', STR_PAD_LEFT) }}</span>
-                        <div class="w-7 h-7 rounded-full border-2 border-amber-200 bg-amber-50/80 flex items-center justify-center text-[10px] font-black text-amber-700 shrink-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-amber-200 bg-amber-50/80 flex items-center justify-center text-xs font-black text-amber-700 shrink-0">
                             {{ $stats['under_eval_pct'] }}%
                         </div>
                     </div>
@@ -237,12 +259,12 @@
                 <a href="{{ route('epads.index', array_merge(request()->except(['card_filter', 'page']), ['card_filter' => 'rejected'])) }}" 
                    class="epad-card-wrap card-theme-rose group {{ $activeCard === 'rejected' ? 'active-filter-ring' : '' }}">
                     <span class="epad-card-label">TOTAL REJECTED</span>
-                    <div class="flex items-center justify-between gap-2 my-1.5">
+                    <div class="flex items-center justify-between gap-2 my-3 px-1.5">
                         <div class="candy-icon-box candy-rose">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </div>
                         <span class="epad-card-value font-mono text-rose-800">{{ str_pad($stats['rejected_count'], 2, '0', STR_PAD_LEFT) }}</span>
-                        <div class="w-7 h-7 rounded-full border-2 border-rose-200 bg-rose-50/80 flex items-center justify-center text-[10px] font-black text-rose-800 shrink-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-rose-200 bg-rose-50/80 flex items-center justify-center text-xs font-black text-rose-800 shrink-0">
                             {{ $stats['rejected_pct'] }}%
                         </div>
                     </div>
@@ -253,12 +275,12 @@
                 <a href="{{ route('epads.index', array_merge(request()->except(['card_filter', 'page']), ['card_filter' => 'pending_docs'])) }}" 
                    class="epad-card-wrap card-theme-teal group {{ $activeCard === 'pending_docs' ? 'active-filter-ring' : '' }}">
                     <span class="epad-card-label">TOTAL DOCUMENTS PENDING</span>
-                    <div class="flex items-center justify-between gap-2 my-1.5">
+                    <div class="flex items-center justify-between gap-2 my-3 px-1.5">
                         <div class="candy-icon-box candy-teal">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <span class="epad-card-value font-mono text-slate-800">{{ str_pad($stats['pending_docs_count'], 2, '0', STR_PAD_LEFT) }}</span>
-                        <div class="w-7 h-7 rounded-full border-2 border-sky-200 bg-sky-50/80 flex items-center justify-center text-[10px] font-black text-sky-700 shrink-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-sky-200 bg-sky-50/80 flex items-center justify-center text-xs font-black text-sky-700 shrink-0">
                             {{ $stats['pending_docs_pct'] }}%
                         </div>
                     </div>
@@ -269,15 +291,14 @@
                 <a href="{{ route('epads.index', array_merge(request()->except(['card_filter', 'page']), ['card_filter' => 'bid_amount'])) }}" 
                    class="epad-card-wrap card-theme-indigo group {{ $activeCard === 'bid_amount' ? 'active-filter-ring' : '' }}">
                     <span class="epad-card-label">TOTAL BID AMOUNT</span>
-                    <div class="flex items-center justify-between gap-1.5 my-1.5">
+                    <div class="flex items-center justify-between gap-1.5 my-3 px-1.5">
                         <div class="candy-icon-box candy-indigo">
                             <span class="font-black text-xs font-mono">PKR</span>
                         </div>
                         <div class="min-w-0 flex-1 text-center">
-                            <span class="text-xs font-black text-stone-500 mr-0.5">PKR</span>
-                            <span class="epad-card-value font-mono text-xs sm:text-sm font-black">{{ number_format($stats['total_bid_amount'], 0) }}</span>
+                            <span class="epad-card-value font-mono text-xs sm:text-sm font-black text-stone-900">{{ number_format($stats['total_bid_amount'], 0) }}</span>
                         </div>
-                        <div class="w-7 h-7 rounded-full border-2 border-indigo-200 bg-indigo-50/80 flex items-center justify-center text-[10px] font-black text-indigo-700 shrink-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-indigo-200 bg-indigo-50/80 flex items-center justify-center text-xs font-black text-indigo-700 shrink-0">
                             100%
                         </div>
                     </div>
@@ -285,39 +306,41 @@
                 </a>
             </div>
 
-            <!-- Complete Filter Bar Matching Screenshot 03 -->
-            <div x-show="filterOpen" x-transition class="bg-white p-4 rounded-2xl border border-stone-200/90 shadow-2xs">
-                <form method="GET" action="{{ route('epads.index') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3 items-end">
+            <!-- Complete Filter Bar Matching Reference (Single Row, No Settings Icon) -->
+            <div x-show="filterOpen" x-transition class="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#CBD5E1] shadow-2xs">
+                <form method="GET" action="{{ route('epads.index') }}" class="filter-row-grid">
                     @if(request('card_filter'))
                         <input type="hidden" name="card_filter" value="{{ request('card_filter') }}">
                     @endif
 
                     <!-- 1. SEARCH KEYWORDS -->
                     <div>
-                        <label class="block text-[10px] font-black text-stone-600 uppercase tracking-wider mb-1">SEARCH KEYWORDS</label>
-                        <div class="relative">
+                        <label class="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">SEARCH KEYWORDS</label>
+                        <div class="relative flex items-center">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
                             <input type="text" 
                                    name="search" 
                                    value="{{ request('search') }}" 
                                    placeholder="Search by Items, Ref #..." 
-                                   class="w-full text-xs font-medium rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2 pl-7 placeholder-stone-400">
-                            <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                   class="w-full text-xs font-semibold rounded-xl border-[#CBD5E1] bg-white focus:border-blue-500 focus:ring-blue-500 py-2 pl-9 pr-3 text-slate-800 placeholder-slate-400 h-[38px]">
                         </div>
                     </div>
 
                     <!-- 2. DATE WISE -->
                     <div>
-                        <label class="block text-[10px] font-black text-stone-600 uppercase tracking-wider mb-1">DATE WISE</label>
+                        <label class="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">DATE WISE</label>
                         <input type="date" 
                                name="date_from" 
                                value="{{ request('date_from') }}" 
-                               class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2 text-stone-800">
+                               class="w-full text-xs font-semibold rounded-xl border-[#CBD5E1] bg-white focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 h-[38px]">
                     </div>
 
                     <!-- 3. VENDOR NAME -->
                     <div>
-                        <label class="block text-[10px] font-black text-stone-600 uppercase tracking-wider mb-1">VENDOR NAME</label>
-                        <select name="company_id" class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2 bg-white text-stone-800">
+                        <label class="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">VENDOR NAME</label>
+                        <select name="company_id" class="w-full text-xs font-semibold rounded-xl border-[#CBD5E1] bg-white focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 h-[38px]">
                             <option value="">All Vendors</option>
                             @foreach($companies as $company)
                                 <option value="{{ $company->id }}" {{ (request('company_id') == $company->id || request('vendor_id') == $company->id) ? 'selected' : '' }}>
@@ -329,8 +352,8 @@
 
                     <!-- 4. DEPARTMENT NAME -->
                     <div>
-                        <label class="block text-[10px] font-black text-stone-600 uppercase tracking-wider mb-1">DEPARTMENT NAME</label>
-                        <select name="department_id" class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2 bg-white text-stone-800">
+                        <label class="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">DEPARTMENT NAME</label>
+                        <select name="department_id" class="w-full text-xs font-semibold rounded-xl border-[#CBD5E1] bg-white focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 h-[38px]">
                             <option value="">All Departments</option>
                             @foreach($departments as $dept)
                                 <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
@@ -342,8 +365,8 @@
 
                     <!-- 5. PROCUREMENT TYPE -->
                     <div>
-                        <label class="block text-[10px] font-black text-stone-600 uppercase tracking-wider mb-1">PROCUREMENT TYPE</label>
-                        <select name="procurement_type" class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2 bg-white text-stone-800">
+                        <label class="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">PROCUREMENT TYPE</label>
+                        <select name="procurement_type" class="w-full text-xs font-semibold rounded-xl border-[#CBD5E1] bg-white focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 h-[38px]">
                             <option value="">All Types</option>
                             <option value="Open Competitive Bid." {{ request('procurement_type') === 'Open Competitive Bid.' ? 'selected' : '' }}>Open Competitive Bid.</option>
                             <option value="Petty Purchase" {{ request('procurement_type') === 'Petty Purchase' ? 'selected' : '' }}>Petty Purchase</option>
@@ -353,8 +376,8 @@
 
                     <!-- 6. STATUS -->
                     <div>
-                        <label class="block text-[10px] font-black text-stone-600 uppercase tracking-wider mb-1">STATUS</label>
-                        <select name="status" class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2 bg-white text-stone-800">
+                        <label class="block text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1">STATUS</label>
+                        <select name="status" class="w-full text-xs font-semibold rounded-xl border-[#CBD5E1] bg-white focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 h-[38px]">
                             <option value="">All Statuses</option>
                             <option value="Accepted / Awarded" {{ str_contains(request('status', ''), 'Accept') ? 'selected' : '' }}>Accepted / Awarded</option>
                             <option value="Under Evaluation / Pending" {{ (str_contains(request('status', ''), 'Evaluation') || str_contains(request('status', ''), 'Pending')) ? 'selected' : '' }}>Under Evaluation / Pending</option>
@@ -362,74 +385,77 @@
                         </select>
                     </div>
 
-                    <!-- 7. ACTIONS (Clear Filters, Filter, Settings) -->
-                    <div class="flex items-center gap-2 justify-end">
-                        @if(request()->hasAny(['search', 'company_id', 'vendor_id', 'department_id', 'procurement_type', 'status', 'date_from', 'card_filter']))
-                            <a href="{{ route('epads.index') }}" class="text-[11px] font-bold text-stone-500 hover:text-stone-800 whitespace-nowrap transition">
-                                Clear Filters
-                            </a>
-                        @endif
-
-                        <button type="submit" class="inline-flex items-center gap-1 px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-black rounded-xl transition shadow-xs">
+                    <!-- 7. FILTER BUTTON -->
+                    <div>
+                        <button type="submit" 
+                                class="w-full inline-flex items-center justify-center gap-2 px-6 h-[38px] text-white text-xs font-black rounded-xl transition shadow-xs whitespace-nowrap hover:opacity-90" 
+                                style="background-color: #0f172a !important;color: #ffffff !important;padding: 9px 24px;">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                             <span>Filter</span>
-                        </button>
-
-                        <button type="button" @click="settingsModalOpen = true" class="p-2 border border-stone-200 rounded-xl hover:bg-stone-50 text-stone-600 transition" title="Filter Settings">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </button>
                     </div>
                 </form>
             </div>
 
             <!-- 11-Column Table Matching Screenshot 03 Exactly -->
-            <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
+                    <table class="w-full text-center border-collapse text-xs bg-white">
                         <thead>
-                            <tr class="bg-[#0f172a] text-white font-extrabold uppercase tracking-wider text-[11px] border-b border-stone-800">
-                                <th class="py-3.5 px-3 text-center w-12">#</th>
-                                <th class="py-3.5 px-3.5 min-w-[150px]">VENDOR NAME</th>
-                                <th class="py-3.5 px-3.5 min-w-[170px]">DEPARTMENT NAME</th>
-                                <th class="py-3.5 px-3 text-center min-w-[140px]">PROCUREMENT TYPE</th>
-                                <th class="py-3.5 px-3 text-center min-w-[110px]">REF #</th>
-                                <th class="py-3.5 px-4 min-w-[240px]">ITEMS / WORK DESCRIPTION</th>
-                                <th class="py-3.5 px-3.5 min-w-[130px]">CLOSING DATE & TIME</th>
-                                <th class="py-3.5 px-3.5 text-right min-w-[110px]">BID AMOUNT</th>
-                                <th class="py-3.5 px-3 text-center min-w-[110px]">STATUS</th>
-                                <th class="py-3.5 px-3.5 text-center min-w-[150px]">ATTACHMENT</th>
-                                <th class="py-3.5 px-3 text-center min-w-[120px]">ACTION</th>
+                            <tr class="bg-[#0f172a] text-white font-extrabold uppercase tracking-wider text-[11px] border-b border-slate-800">
+                                <th class="py-3.5 px-3 text-center w-12 border-r border-slate-700/80">#</th>
+                                <th class="py-3.5 px-3 text-center min-w-[110px] border-r border-slate-700/80">REF #</th>
+                                <th class="py-3.5 px-3.5 text-center min-w-[160px] border-r border-slate-700/80">VENDOR NAME</th>
+                                <th class="py-3.5 px-3.5 text-center min-w-[170px] border-r border-slate-700/80">DEPARTMENT NAME</th>
+                                <th class="py-3.5 px-3 text-center min-w-[140px] border-r border-slate-700/80">PROCUREMENT TYPE</th>
+                                <th class="py-3.5 px-4 text-center min-w-[260px] border-r border-slate-700/80">ITEMS / WORK DESCRIPTION</th>
+                                <th class="py-3.5 px-3.5 text-center min-w-[130px] border-r border-slate-700/80">CLOSING DATE & TIME</th>
+                                <th class="py-3.5 px-3.5 text-center min-w-[120px] border-r border-slate-700/80">BID AMOUNT</th>
+                                <th class="py-3.5 px-3 text-center min-w-[120px] border-r border-slate-700/80">STATUS</th>
+                                <th class="py-3.5 px-3.5 text-center min-w-[160px] border-r border-slate-700/80">ATTACHMENT</th>
+                                <th class="py-3.5 px-3 text-center min-w-[100px]">ACTION</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-stone-100 font-sans">
+                        <tbody class="divide-y divide-[#CBD5E1] font-sans bg-white">
                             @forelse($epads as $index => $epad)
-                                <tr class="hover:bg-stone-50/70 transition">
+                                <tr class="bg-white hover:bg-slate-50 transition">
                                     <!-- 1. # -->
-                                    <td class="py-3.5 px-3 text-center font-bold text-stone-500 font-mono">
+                                    <td class="py-3.5 px-3 text-center font-bold text-slate-500 font-mono border-r border-[#CBD5E1]">
                                         {{ str_pad($epads->firstItem() + $index, 2, '0', STR_PAD_LEFT) }}
                                     </td>
 
-                                    <!-- 2. VENDOR NAME -->
-                                    <td class="py-3.5 px-3.5">
-                                        <div class="font-extrabold text-stone-900 leading-tight">
+                                    <!-- 2. REF # -->
+                                    <td class="py-3.5 px-3 text-center border-r border-[#CBD5E1]">
+                                        @if(!empty($epad->reference_no))
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-rose-100/90 text-rose-950 border border-rose-200">
+                                                {{ $epad->reference_no }}
+                                            </span>
+                                        @else
+                                            <button type="button" 
+                                                    @click="refModalOpen = true; refModalEpadId = {{ $epad->id }}; refModalTitle = '{{ addslashes($epad->title) }}'; refModalValue = ''"
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold text-blue-600 bg-blue-50 border border-dashed border-blue-300 hover:bg-blue-100 transition"
+                                                    title="Ref # is entered manually after bid submission. Click to enter.">
+                                                <span>+ Add Ref #</span>
+                                            </button>
+                                        @endif
+                                    </td>
+
+                                    <!-- 3. VENDOR NAME -->
+                                    <td class="py-3.5 px-3.5 text-center border-r border-[#CBD5E1]">
+                                        <div class="font-extrabold text-slate-900 leading-tight text-center">
                                             {{ $epad->vendor_name }}
                                         </div>
                                     </td>
 
-                                    <!-- 3. DEPARTMENT NAME -->
-                                    <td class="py-3.5 px-3.5">
-                                        <div class="font-bold text-stone-800 leading-snug">
+                                    <!-- 4. DEPARTMENT NAME (Plain text, tags removed) -->
+                                    <td class="py-3.5 px-3.5 text-center border-r border-[#CBD5E1]">
+                                        <div class="font-bold text-slate-800 leading-snug text-center">
                                             {{ $epad->department?->name ?: 'General Procurement' }}
                                         </div>
-                                        @if($epad->department?->code)
-                                            <span class="text-[10px] font-mono font-bold bg-stone-100 text-stone-600 px-1.5 py-0.2 rounded mt-0.5 inline-block border border-stone-200">
-                                                {{ $epad->department->code }}
-                                            </span>
-                                        @endif
                                     </td>
 
-                                    <!-- 4. PROCUREMENT TYPE -->
-                                    <td class="py-3.5 px-3 text-center">
+                                    <!-- 5. PROCUREMENT TYPE -->
+                                    <td class="py-3.5 px-3 text-center border-r border-[#CBD5E1]">
                                         @php
                                             $cat = $epad->category ?: 'Petty Purchase';
                                         @endphp
@@ -451,45 +477,29 @@
                                         @endif
                                     </td>
 
-                                    <!-- 5. REF # -->
-                                    <td class="py-3.5 px-3 text-center">
-                                        @if(!empty($epad->reference_no))
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-rose-100/90 text-rose-950 border border-rose-200">
-                                                {{ $epad->reference_no }}
-                                            </span>
-                                        @else
-                                            <button type="button" 
-                                                    @click="refModalOpen = true; refModalEpadId = {{ $epad->id }}; refModalTitle = '{{ addslashes($epad->title) }}'; refModalValue = ''"
-                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold text-blue-600 bg-blue-50 border border-dashed border-blue-300 hover:bg-blue-100 transition"
-                                                    title="Ref # is entered manually after bid submission. Click to enter.">
-                                                <span>+ Add Ref #</span>
-                                            </button>
-                                        @endif
-                                    </td>
-
-                                    <!-- 6. ITEMS / WORK DESCRIPTION -->
-                                    <td class="py-3.5 px-4">
-                                        <div class="font-extrabold text-stone-900 line-clamp-1">
+                                    <!-- 6. ITEMS / WORK DESCRIPTION (Full text without ellipsis) -->
+                                    <td class="py-3.5 px-4 text-center border-r border-[#CBD5E1]">
+                                        <div class="font-extrabold text-slate-900 text-center whitespace-normal break-words leading-snug">
                                             {{ $epad->title }}
                                         </div>
                                         @if(!empty($epad->description) && $epad->description !== $epad->title)
-                                            <div class="text-[11px] text-stone-500 line-clamp-2 mt-0.5 leading-snug">
+                                            <div class="text-[11px] text-slate-500 mt-1 leading-normal text-center whitespace-normal break-words">
                                                 {{ $epad->description }}
                                             </div>
                                         @endif
                                     </td>
 
-                                    <!-- 7. CLOSING DATE & TIME -->
-                                    <td class="py-3.5 px-3.5">
+                                    <!-- 7. CLOSING DATE & TIME (Closing time first, then date, then badge) -->
+                                    <td class="py-3.5 px-3.5 text-center border-r border-[#CBD5E1]">
                                         @if($epad->closing_date)
-                                            <div class="font-extrabold text-stone-900 text-xs">
-                                                {{ $epad->closing_date->format('d/m/Y') }}
-                                            </div>
-                                            <div class="text-[10px] font-semibold text-stone-500 mt-0.5">
+                                            <div class="text-[10px] font-bold text-slate-500">
                                                 Closing: {{ $epad->closing_date->format('h:i A') }}
                                             </div>
+                                            <div class="font-extrabold text-slate-900 text-xs mt-0.5">
+                                                {{ $epad->closing_date->format('d/m/Y') }}
+                                            </div>
                                             @if(!$epad->closing_date->isFuture())
-                                                <span class="text-[9px] font-bold text-stone-500 bg-stone-100 border border-stone-200 px-1.5 py-0.2 rounded mt-0.5 inline-block">
+                                                <span class="text-[9px] font-bold text-slate-500 bg-slate-200 border border-slate-300 px-1.5 py-0.2 rounded mt-0.5 inline-block">
                                                     Expired
                                                 </span>
                                             @else
@@ -498,20 +508,22 @@
                                                 </span>
                                             @endif
                                         @else
-                                            <span class="text-stone-400">-</span>
+                                            <span class="text-slate-400">-</span>
                                         @endif
                                     </td>
 
-                                    <!-- 8. BID AMOUNT -->
-                                    <td class="py-3.5 px-3.5 text-right">
-                                        <div class="text-[10px] font-black text-stone-400">PKR</div>
-                                        <div class="font-black text-stone-900 text-xs font-mono">
-                                            {{ number_format((float) $epad->budget, 0) }}
+                                    <!-- 8. BID AMOUNT (Centered) -->
+                                    <td class="py-3.5 px-3.5 text-center border-r border-[#CBD5E1]">
+                                        <div class="text-center">
+                                            <div class="text-[10px] font-black text-slate-400 tracking-wider">PKR</div>
+                                            <div class="font-black text-slate-900 text-sm font-mono leading-none">
+                                                {{ number_format((float) $epad->budget, 0) }}
+                                            </div>
                                         </div>
                                     </td>
 
                                     <!-- 9. STATUS -->
-                                    <td class="py-3.5 px-3 text-center">
+                                    <td class="py-3.5 px-3 text-center border-r border-[#CBD5E1]">
                                         @if($epad->isAccepted())
                                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100/90 text-emerald-900 border border-emerald-300">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
@@ -530,12 +542,14 @@
                                         @endif
                                     </td>
 
-                                    <!-- 10. ATTACHMENT -->
-                                    <td class="py-3.5 px-3.5 text-center">
+                                    <!-- 10. ATTACHMENT (Preview Modal Trigger) -->
+                                    <td class="py-3.5 px-3.5 text-center border-r border-[#CBD5E1]">
                                         @if($epad->hasLoiAttachment())
-                                            <a href="{{ route('epads.download-loi', $epad) }}" 
+                                            <a href="{{ asset('storage/' . $epad->letter_of_intent_file) }}" 
                                                target="_blank" 
-                                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-200 transition shadow-2xs">
+                                               onclick="event.preventDefault(); openDocPreviewModal('{{ asset('storage/' . $epad->letter_of_intent_file) }}', '{{ addslashes($epad->reference_no ?: $epad->tender_no ?: 'EPADS Record') }} - Letter of Intent', '{{ route('epads.download-loi', $epad) }}', 'loi')"
+                                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-200 transition shadow-2xs group cursor-pointer"
+                                               title="Click to preview Letter of Intent (LOI)">
                                                 <span>📄 LOI (Letter of Intent) ↗</span>
                                             </a>
                                         @else
@@ -543,7 +557,7 @@
                                         @endif
                                     </td>
 
-                                    <!-- 11. ACTION (4 Icon Action Buttons matching Screenshot 03) -->
+                                    <!-- 11. ACTION (View, Edit, Delete) -->
                                     <td class="py-3.5 px-3 text-center">
                                         <div class="flex items-center justify-center gap-1.5">
                                             <!-- Action 1: View Details (Eye) -->
@@ -553,7 +567,6 @@
                                                         'ref' => $epad->reference_no ?: $epad->tender_no ?: 'N/A',
                                                         'vendor' => $epad->vendor_name,
                                                         'department' => $epad->department?->name ?: 'General Procurement',
-                                                        'dept_code' => $epad->department?->code ?: '',
                                                         'procurement_type' => $epad->category ?: 'Petty Purchase',
                                                         'title' => $epad->title,
                                                         'description' => $epad->description,
@@ -577,24 +590,7 @@
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </a>
 
-                                            <!-- Action 3: Download LOI (Download Tray) -->
-                                            @if($epad->hasLoiAttachment())
-                                                <a href="{{ route('epads.download-loi', $epad) }}" 
-                                                   target="_blank"
-                                                   class="p-1.5 rounded-lg text-stone-500 hover:text-emerald-600 hover:bg-emerald-50 transition" 
-                                                   title="Download Letter of Intent (LOI)">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                                </a>
-                                            @else
-                                                <button type="button" 
-                                                        disabled 
-                                                        class="p-1.5 rounded-lg text-stone-300 cursor-not-allowed" 
-                                                        title="No LOI Attachment">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                                </button>
-                                            @endif
-
-                                            <!-- Action 4: Delete Record (Trash) -->
+                                            <!-- Action 3: Delete Record (Trash) -->
                                             <button type="button" 
                                                     @click="confirmDelete({{ $epad->id }}, '{{ addslashes($epad->reference_no ?: $epad->title) }}')"
                                                     class="p-1.5 rounded-lg text-stone-500 hover:text-rose-600 hover:bg-rose-50 transition" 
@@ -608,10 +604,10 @@
                                 <tr>
                                     <td colspan="11" class="p-12 text-center text-stone-500">
                                         <div class="max-w-sm mx-auto space-y-3">
-                                            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto text-xl font-bold">📋</div>
+                                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-xl font-bold">📋</div>
                                             <div class="font-extrabold text-stone-900 text-sm">No EPADS 2.0 records found</div>
                                             <p class="text-xs text-stone-500">There are no digital e-procurement records matching the current filters.</p>
-                                            <a href="{{ route('epads.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black rounded-xl transition shadow-xs">
+                                            <a href="{{ route('epads.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-black rounded-xl transition shadow-xs">
                                                 + Create EPADS 2.0
                                             </a>
                                         </div>
@@ -623,7 +619,7 @@
                 </div>
 
                 <!-- Table Pagination / Footer Matching Screenshot 03 -->
-                <div class="p-4 bg-stone-50/50 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 font-semibold">
+                <div class="p-4 bg-white border-t border-[#CBD5E1] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-semibold">
                     <div>
                         Showing {{ $epads->firstItem() ?? 0 }} to {{ $epads->lastItem() ?? 0 }} of {{ $epads->total() }} records
                     </div>
@@ -679,12 +675,7 @@
                             </div>
                             <div>
                                 <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Department</span>
-                                <p class="font-bold text-stone-800 text-xs mt-0.5">
-                                    <span x-text="activeRecord.department"></span>
-                                    <template x-if="activeRecord.dept_code">
-                                        <span class="text-[10px] font-mono font-bold bg-stone-100 px-1 py-0.2 rounded ml-1" x-text="activeRecord.dept_code"></span>
-                                    </template>
-                                </p>
+                                <p class="font-bold text-stone-800 text-xs mt-0.5" x-text="activeRecord.department"></p>
                             </div>
                             <div>
                                 <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Procurement Type</span>
@@ -743,7 +734,7 @@
                             <button type="button" @click="viewModalOpen = false" class="px-4 py-2 bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 font-bold rounded-xl transition text-xs shadow-2xs">
                                 Close
                             </button>
-                            <a :href="activeRecord.edit_url" class="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-xl transition text-xs shadow-xs">
+                            <a :href="activeRecord.edit_url" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white font-black rounded-xl transition text-xs shadow-xs">
                                 Edit Record
                             </a>
                         </div>
@@ -833,27 +824,103 @@
             </div>
         </div>
 
-        <!-- 4. Settings Modal -->
-        <div x-show="settingsModalOpen" 
-             x-transition 
-             class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4" 
-             style="display: none;">
-            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-stone-200" @click.away="settingsModalOpen = false">
-                <div class="p-4 bg-stone-900 text-white flex items-center justify-between">
-                    <h3 class="text-sm font-bold tracking-tight">Dashboard Settings</h3>
-                    <button type="button" @click="settingsModalOpen = false" class="text-stone-400 hover:text-white font-bold text-sm">✕</button>
-                </div>
-                <div class="p-5 space-y-3 text-xs text-stone-600">
-                    <p class="font-bold text-stone-900">EPADS 2.0 Management Preferences</p>
-                    <p class="text-[11px] text-stone-500">Configure default records per page and automatic refresh intervals.</p>
-                    <div class="pt-2 flex justify-end">
-                        <button type="button" @click="settingsModalOpen = false" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs transition">
-                            Close
-                        </button>
+    <!-- DOCUMENT / ATTACHMENT PREVIEW MODAL -->
+    <div id="docPreviewModal" onclick="if(event.target === this) closeDocPreviewModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6" style="background-color: rgba(28, 25, 23, 0.72); backdrop-filter: blur(4px);">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-stone-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="px-5 py-3.5 bg-stone-100/90 border-b border-stone-200 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="docPreviewIconWrap" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="docPreviewTitle" class="text-sm font-black text-stone-900 truncate">Document Preview</h3>
+                        <p id="docPreviewSub" class="text-[11px] text-stone-500 font-medium truncate">Letter of Intent (LOI) Attachment</p>
                     </div>
                 </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="docPreviewNewTabLink" href="#" target="_blank" class="px-3 py-1.5 text-xs font-bold text-stone-700 hover:text-stone-900 bg-white hover:bg-stone-50 border border-stone-200 rounded-xl transition inline-flex items-center gap-1.5 shadow-2xs">
+                        <span>Open in New Tab</span>
+                        <span class="text-[11px]">↗</span>
+                    </a>
+                    <a id="docPreviewDownloadLink" href="#" download class="px-3 py-1.5 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition inline-flex items-center gap-1.5 shadow-2xs">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Download</span>
+                    </a>
+                    <button type="button" onclick="closeDocPreviewModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-900 flex items-center justify-center font-bold text-lg leading-none transition ml-1" title="Close Preview">&times;</button>
+                </div>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div id="docPreviewContent" class="p-4 sm:p-6 overflow-y-auto flex-1 flex items-center justify-center bg-[#FCFAF7] min-h-[400px]">
+                <!-- iframe / img / fallback content is dynamically injected here -->
             </div>
         </div>
+    </div>
+
+    <script>
+        function openDocPreviewModal(url, title, downloadUrl, docType) {
+            document.getElementById('docPreviewTitle').textContent = title || 'Document Preview';
+            document.getElementById('docPreviewNewTabLink').href = url || '#';
+            document.getElementById('docPreviewDownloadLink').href = downloadUrl || url || '#';
+
+            const sub = document.getElementById('docPreviewSub');
+            const iconWrap = document.getElementById('docPreviewIconWrap');
+            const content = document.getElementById('docPreviewContent');
+
+            iconWrap.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700';
+
+            const cleanUrl = url.split('?')[0].toLowerCase();
+            if (cleanUrl.endsWith('.pdf')) {
+                sub.textContent = 'PDF Document Preview';
+                content.innerHTML = `<iframe src="${url}" class="w-full h-full min-h-[550px] sm:min-h-[640px] rounded-xl border border-stone-200 bg-white shadow-inner" style="min-height: 68vh; height: 68vh;"></iframe>`;
+            } else if (cleanUrl.match(/\.(jpg|jpeg|png|webp|gif|svg)$/)) {
+                sub.textContent = 'Image Document Preview';
+                content.innerHTML = `<img src="${url}" class="max-h-[68vh] max-w-full rounded-xl object-contain shadow-md mx-auto border border-stone-200">`;
+            } else {
+                sub.textContent = 'Uploaded Attachment File';
+                content.innerHTML = `
+                    <div class="text-center py-12 px-4 space-y-4 max-w-md mx-auto bg-white p-6 rounded-2xl border border-stone-200 shadow-xs">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-black text-stone-900 text-sm">${title}</h4>
+                            <p class="text-xs text-stone-500 mt-1">This file format is best viewed by opening directly in a new tab or downloading.</p>
+                        </div>
+                        <div class="flex items-center justify-center gap-2 pt-2">
+                            <a href="${url}" target="_blank" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs">
+                                Open File ↗
+                            </a>
+                            <a href="${downloadUrl || url}" download class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const modal = document.getElementById('docPreviewModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeDocPreviewModal() {
+            const modal = document.getElementById('docPreviewModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDocPreviewModal();
+            }
+        });
+    </script>
 
     </div>
 </x-app-layout>

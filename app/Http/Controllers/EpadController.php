@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Services\SimpleXlsxExporter;
 
 class EpadController extends Controller
 {
@@ -411,89 +412,187 @@ class EpadController extends Controller
     }
 
     /**
-     * Export ePads Reports as CSV (matching table structure)
+     * Export ePads Records as Excel (.xlsx) matching table structure & active filters
      */
     public function exportReports(Request $request)
     {
-        $query = Epad::with(['department', 'company']);
+        $baseQuery = Epad::with(['department', 'company']);
 
+        // Search Keywords Filter (Items / Work Description, Ref #, Tender No, Department, Vendor)
         if ($request->filled('search')) {
             $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
+            $baseQuery->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
                   ->orWhere('reference_no', 'like', "%{$search}%")
-                  ->orWhere('tender_no', 'like', "%{$search}%");
+                  ->orWhere('tender_no', 'like', "%{$search}%")
+                  ->orWhereHas('department', function ($dq) use ($search) {
+                      $dq->where('name', 'like', "%{$search}%")
+                         ->orWhere('code', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('company', function ($cq) use ($search) {
+                      $cq->where('company_name', 'like', "%{$search}%")
+                         ->orWhere('name', 'like', "%{$search}%");
+                  });
             });
         }
 
-        if ($request->filled('procurement_type') && $request->procurement_type !== 'All Types') {
-            $query->where('category', $request->procurement_type);
+        // Vendor Filter
+        if ($request->filled('vendor_id')) {
+            $baseQuery->where('company_id', $request->vendor_id);
+        } elseif ($request->filled('company_id')) {
+            $baseQuery->where('company_id', $request->company_id);
         }
 
+        // Department Filter
         if ($request->filled('department_id')) {
-            $query->where('department_id', $request->department_id);
+            $baseQuery->where('department_id', $request->department_id);
         }
 
-        if ($request->filled('status') && $request->status !== 'All Statuses') {
-            $query->where('status', $request->status);
+        // Procurement Type Filter
+        if ($request->filled('procurement_type') && $request->procurement_type !== 'All' && $request->procurement_type !== 'All Types') {
+            $baseQuery->where('category', $request->procurement_type);
         }
 
-        $records = $query->latest('id')->get();
-        $fileName = 'epads_records_' . date('Y_m_d_His') . '.csv';
+        // Status Filter
+        if ($request->filled('status') && $request->status !== 'All' && $request->status !== 'All Statuses') {
+            $st = trim($request->status);
+            if (str_contains($st, 'Accept') || str_contains($st, 'Award')) {
+                $baseQuery->where(function ($q) {
+                    $q->where('status', 'like', '%Accepted%')
+                      ->orWhere('status', 'like', '%Awarded%')
+                      ->orWhere('tender_outcome', 'won');
+                });
+            } elseif (str_contains($st, 'Evaluation') || str_contains($st, 'Pending')) {
+                $baseQuery->where(function ($q) {
+                    $q->where('status', 'like', '%Evaluation%')
+                      ->orWhere('status', 'like', '%Pending%')
+                      ->orWhere('status', 'draft')
+                      ->orWhere('tender_outcome', 'in_progress');
+                });
+            } elseif (str_contains($st, 'Reject') || str_contains($st, 'Disqualif')) {
+                $baseQuery->where(function ($q) {
+                    $q->where('status', 'like', '%Rejected%')
+                      ->orWhere('status', 'like', '%Disqualified%')
+                      ->orWhere('tender_outcome', 'lost');
+                });
+            } else {
+                $baseQuery->where('status', $st);
+            }
+        }
+
+        // Date Wise Filter
+        if ($request->filled('date_from')) {
+            $baseQuery->whereDate('closing_date', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $baseQuery->whereDate('closing_date', '<=', $request->date_to);
+        }
+        if ($request->filled('date_range')) {
+            $parts = explode(' - ', $request->date_range);
+            if (count($parts) === 2) {
+                $baseQuery->whereDate('closing_date', '>=', trim($parts[0]))
+                          ->whereDate('closing_date', '<=', trim($parts[1]));
+            }
+        }
+
+        // Card-click Filters
+        $cardFilter = $request->input('card_filter');
+        if ($cardFilter) {
+            switch ($cardFilter) {
+                case 'accepted':
+                    $baseQuery->where(function ($q) {
+                        $q->where('status', 'like', '%Accepted%')
+                          ->orWhere('status', 'like', '%Awarded%')
+                          ->orWhere('tender_outcome', 'won');
+                    });
+                    break;
+                case 'under_evaluation':
+                case 'under_eval':
+                    $baseQuery->where(function ($q) {
+                        $q->where('status', 'like', '%Evaluation%')
+                          ->orWhere('status', 'like', '%Pending%')
+                          ->orWhere('status', 'draft')
+                          ->orWhere('tender_outcome', 'in_progress');
+                    });
+                    break;
+                case 'rejected':
+                    $baseQuery->where(function ($q) {
+                        $q->where('status', 'like', '%Rejected%')
+                          ->orWhere('status', 'like', '%Disqualified%')
+                          ->orWhere('tender_outcome', 'lost');
+                    });
+                    break;
+                case 'pending_docs':
+                    $baseQuery->where(function ($q) {
+                        $q->whereNull('letter_of_intent_file')
+                          ->orWhere('letter_of_intent_file', '');
+                    });
+                    break;
+            }
+        }
+
+        $records = $baseQuery->latest('id')->get();
 
         $headers = [
-            'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
+            '#',
+            'REF #',
+            'VENDOR NAME',
+            'DEPARTMENT NAME',
+            'PROCUREMENT TYPE',
+            'ITEMS / WORK DESCRIPTION',
+            'CLOSING DATE & TIME',
+            'BID AMOUNT (PKR)',
+            'STATUS',
+            'ATTACHMENT',
         ];
 
-        $callback = function () use ($records) {
-            $file = fopen('php://output', 'w');
-            fputs($file, "\xEF\xBB\xBF");
+        $rows = [];
+        $index = 1;
+        $totalAmount = 0;
 
-            fputcsv($file, [
-                '#',
-                'Vendor Name',
-                'Department Name',
-                'Procurement Type',
-                'Ref #',
-                'Items / Work Description',
-                'Closing Date & Time',
-                'Bid Amount (PKR)',
-                'Status',
-                'Attachment (LOI)',
-            ]);
+        foreach ($records as $record) {
+            $bidAmount = (float) $record->budget;
+            $totalAmount += $bidAmount;
 
-            $index = 1;
-            $totalAmount = 0;
-
-            foreach ($records as $record) {
-                $bidAmount = (float) $record->budget;
-                $totalAmount += $bidAmount;
-
-                fputcsv($file, [
-                    $index++,
-                    $record->vendor_name,
-                    $record->department?->name ?: 'N/A',
-                    $record->category ?: 'Petty Purchase',
-                    $record->reference_no ?: $record->tender_no ?: 'N/A',
-                    $record->title ?: $record->description,
-                    $record->closing_date ? $record->closing_date->format('d/m/Y h:i A') : 'N/A',
-                    number_format($bidAmount, 2),
-                    $record->status ?: 'Accepted / Awarded',
-                    $record->hasLoiAttachment() ? 'Attached' : 'Pending',
-                ]);
+            $statusText = 'Under Evaluation';
+            if ($record->isAccepted()) {
+                $statusText = 'Accepted';
+            } elseif ($record->isRejected()) {
+                $statusText = 'Rejected';
             }
 
-            fputcsv($file, []);
-            fputcsv($file, ['Total Records:', count($records), '', '', '', '', 'Total Amount (PKR):', number_format($totalAmount, 2)]);
+            $rows[] = [
+                $index++,
+                $record->reference_no ?: $record->tender_no ?: 'N/A',
+                $record->vendor_name,
+                $record->department?->name ?: 'N/A',
+                $record->category ?: 'Petty Purchase',
+                $record->title ?: $record->description,
+                $record->closing_date ? $record->closing_date->format('d/m/Y h:i A') : 'N/A',
+                $bidAmount,
+                $statusText,
+                $record->hasLoiAttachment() ? 'LOI Attached' : 'Pending',
+            ];
+        }
 
-            fclose($file);
-        };
+        $colWidths = [6, 18, 26, 30, 22, 45, 22, 20, 18, 16];
 
-        return response()->stream($callback, 200, $headers);
+        $summaryRow = [
+            'Total Records: ' . count($records),
+            '',
+            '',
+            '',
+            '',
+            '',
+            'Total Amount (PKR):',
+            $totalAmount,
+            '',
+            '',
+        ];
+
+        $fileName = 'epads_records_' . date('Y_m_d_His') . '.xlsx';
+
+        return SimpleXlsxExporter::download($fileName, $headers, $rows, $colWidths, $summaryRow);
     }
 }
