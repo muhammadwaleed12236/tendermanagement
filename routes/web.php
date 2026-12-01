@@ -3,6 +3,7 @@
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DepartmentBudgetAllocationController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EpadController;
 use App\Http\Controllers\EvaluationController;
@@ -21,6 +22,13 @@ Route::middleware(['auth'])->group(function () {
 
     // Departments Management
     Route::resource('departments', DepartmentController::class);
+
+    // Department Budget Allocations & Imports
+    Route::get('/department-budget-allocations', [DepartmentBudgetAllocationController::class, 'index'])->name('department-budgets.index');
+    Route::get('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'bulkImport'])->name('department-budgets.bulk-import');
+    Route::post('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'storeBulkImport'])->name('department-budgets.bulk-import.store');
+    Route::get('/department-budget-allocations/individual-import', [DepartmentBudgetAllocationController::class, 'individualImport'])->name('department-budgets.individual-import');
+    Route::post('/department-budget-allocations/individual-import', [DepartmentBudgetAllocationController::class, 'storeIndividualImport'])->name('department-budgets.individual-import.store');
     Route::get('/budget-releases', [\App\Http\Controllers\BudgetReleaseController::class, 'index'])->name('releases.index');
     Route::post('/budget-releases', [\App\Http\Controllers\BudgetReleaseController::class, 'store'])->name('releases.store');
     Route::post('/departments/{department}/releases', [\App\Http\Controllers\BudgetReleaseController::class, 'store'])->name('departments.releases.store');

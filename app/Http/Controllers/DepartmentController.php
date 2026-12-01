@@ -8,20 +8,52 @@ use Illuminate\Support\Facades\Auth;
 
 class DepartmentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $departments = Department::withCount('tenders')
-            ->with(['bills' => function ($q) {
-                $q->where('status', 'paid');
-            }])
-            ->get();
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('status', 'all');
+        $perPage = (int) $request->query('per_page', 10);
+        if (!in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
-        return view('departments.index', compact('departments'));
+        $query = Department::withCount(['tenders', 'bills', 'budgetHeads']);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('head_of_department', 'like', "%{$search}%");
+            });
+        }
+
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('status', $status);
+        }
+
+        $departments = (clone $query)->orderBy('id', 'asc')->paginate($perPage)->withQueryString();
+        $cardDepartments = (clone $query)->orderBy('id', 'asc')->get();
+
+        $totalDepartments = Department::count();
+        $activeDepartments = Department::where('status', 'active')->count();
+        $activeTrackingPct = $totalDepartments > 0 ? (int) round(($activeDepartments / $totalDepartments) * 100) : 0;
+
+        return view('departments.index', compact(
+            'departments',
+            'cardDepartments',
+            'totalDepartments',
+            'activeDepartments',
+            'activeTrackingPct',
+            'search',
+            'status',
+            'perPage'
+        ));
     }
 
     public function create()
     {
-        if (!Auth::user()->isAdmin()) {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
             abort(403, 'Unauthorized. Only admins can create departments.');
         }
 
@@ -30,47 +62,48 @@ class DepartmentController extends Controller
 
     public function store(Request $request)
     {
-        if (!Auth::user()->isAdmin()) {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
             abort(403, 'Unauthorized.');
         }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:20|unique:departments,code',
-            'cost_center_description' => 'nullable|string|max:255',
+            'cost_center_description' => 'required|string|max:255',
             'city' => 'nullable|string|max:100',
             'head_of_department' => 'nullable|string|max:255',
-            'budget_allocated' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'contact_no' => 'nullable|string|max:50',
             'status' => 'required|in:active,inactive',
         ], [
-            'name.required' => 'Department Name enter karna lazmi hai.',
-            'code.required' => 'Cost Center enter karna lazmi hai.',
-            'code.unique' => 'Yeh Cost Center pehle se registered hai.',
-            'budget_allocated.required' => 'Annual Budget enter karna lazmi hai.',
-            'budget_allocated.min' => 'Annual Budget 0 ya us se zyada hona chahiye.',
+            'name.required' => 'Department Name is required.',
+            'code.required' => 'Cost Center is required.',
+            'code.unique' => 'This Cost Center identifier is already registered.',
+            'cost_center_description.required' => "Department Name (Bill 'To' Section) is required.",
         ]);
+
+        $validated['code'] = strtoupper(trim($validated['code']));
+        $validated['budget_allocated'] = 0;
 
         $dept = Department::create($validated);
 
         \App\Models\ActivityLog::record(
             action: 'created',
             module: 'Departments',
-            description: "Created department [{$dept->name}] ({$dept->code}) with budget PKR " . number_format($dept->budget_allocated) . ".",
+            description: "Created department [{$dept->name}] ({$dept->code}).",
             subject: $dept
         );
 
-        return redirect()->route('departments.index')->with('success', 'Department created successfully.');
+        return redirect()->route('departments.index')->with('success', "Department '{$dept->name}' ({$dept->code}) created successfully.");
     }
 
     public function show(Department $department)
     {
         $department->load(['releases.creator', 'bills.vendor', 'budgetHeads']);
-        $totalAllocated = (float) $department->budget_allocated;
-        $totalReleased = $department->totalReleasedBudget();
-        $totalSpent = $department->totalSpent();
-        $availableReleased = $department->availableReleasedBudget();
-        $unreleased = $department->unreleasedBudget();
+        $totalAllocated = $department->originalBudgetTotal();
+        $totalReleased = $department->releasedBudgetTotal();
+        $totalSpent = $department->expenditureTotal();
+        $availableReleased = $department->releasedBalanceTotal();
+        $unreleased = max(0, $totalAllocated - $totalReleased);
         $budgetHeads = $department->budgetHeads()->orderBy('head_code')->get();
 
         return view('departments.show', compact('department', 'totalAllocated', 'totalReleased', 'totalSpent', 'availableReleased', 'unreleased', 'budgetHeads'));
@@ -78,35 +111,35 @@ class DepartmentController extends Controller
 
     public function edit(Department $department)
     {
-        if (!Auth::user()->isAdmin()) {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
             abort(403, 'Unauthorized.');
         }
 
-        return view('departments.edit', compact('department'));
+        return view('departments.create', compact('department'));
     }
 
     public function update(Request $request, Department $department)
     {
-        if (!Auth::user()->isAdmin()) {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
             abort(403, 'Unauthorized.');
         }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:20|unique:departments,code,' . $department->id,
-            'cost_center_description' => 'nullable|string|max:255',
+            'cost_center_description' => 'required|string|max:255',
             'city' => 'nullable|string|max:100',
             'head_of_department' => 'nullable|string|max:255',
-            'budget_allocated' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'contact_no' => 'nullable|string|max:50',
             'status' => 'required|in:active,inactive',
         ], [
-            'name.required' => 'Department Name enter karna lazmi hai.',
-            'code.required' => 'Cost Center enter karna lazmi hai.',
-            'code.unique' => 'Yeh Cost Center pehle se registered hai.',
-            'budget_allocated.required' => 'Annual Budget enter karna lazmi hai.',
-            'budget_allocated.min' => 'Annual Budget 0 ya us se zyada hona chahiye.',
+            'name.required' => 'Department Name is required.',
+            'code.required' => 'Cost Center is required.',
+            'code.unique' => 'This Cost Center identifier is already registered.',
+            'cost_center_description.required' => "Department Name (Bill 'To' Section) is required.",
         ]);
+
+        $validated['code'] = strtoupper(trim($validated['code']));
 
         $department->update($validated);
 
@@ -117,13 +150,34 @@ class DepartmentController extends Controller
             subject: $department
         );
 
-        return redirect()->route('departments.show', $department)->with('success', 'Department updated successfully.');
+        return redirect()->route('departments.index')->with('success', "Department '{$department->name}' ({$department->code}) updated successfully.");
     }
 
     public function destroy(Department $department)
     {
         if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
             abort(403, 'Unauthorized.');
+        }
+
+        $dependencies = [];
+        if ($department->budgetHeads()->exists()) {
+            $dependencies[] = 'budget allocation heads';
+        }
+        if ($department->releases()->exists()) {
+            $dependencies[] = 'budget releases';
+        }
+        if ($department->bills()->exists()) {
+            $dependencies[] = 'bills/invoices';
+        }
+        if ($department->tenders()->exists()) {
+            $dependencies[] = 'tenders';
+        }
+
+        if (!empty($dependencies)) {
+            return redirect()->route('departments.index')->with(
+                'error',
+                "Cannot delete department '{$department->name}' ({$department->code}) because it has associated " . implode(', ', $dependencies) . '.'
+            );
         }
 
         $name = $department->name;
@@ -138,6 +192,6 @@ class DepartmentController extends Controller
             properties: ['name' => $name, 'code' => $code]
         );
 
-        return redirect()->route('departments.index')->with('success', 'Department deleted successfully.');
+        return redirect()->route('departments.index')->with('success', "Department '{$name}' deleted successfully.");
     }
 }

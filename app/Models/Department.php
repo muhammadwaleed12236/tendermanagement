@@ -16,6 +16,7 @@ class Department extends Model
         'cost_center_description',
         'city',
         'head_of_department',
+        'contact_no',
         'budget_allocated',
         'description',
         'status',
@@ -98,5 +99,54 @@ class Department extends Model
         $allocated = (float) $this->budget_allocated;
         $released = $this->totalReleasedBudget();
         return (float) max(0, $allocated - $released);
+    }
+
+    /**
+     * Original budget total across budget heads (falls back to budget_allocated).
+     */
+    public function originalBudgetTotal(): float
+    {
+        $heads = $this->relationLoaded('budgetHeads') ? $this->budgetHeads : $this->budgetHeads()->get();
+        if ($heads->isNotEmpty()) {
+            return (float) $heads->sum('original_budget');
+        }
+        return (float) ($this->budget_allocated ?? 0);
+    }
+
+    /**
+     * Released budget total across budget heads (falls back to totalReleasedBudget).
+     */
+    public function releasedBudgetTotal(): float
+    {
+        $heads = $this->relationLoaded('budgetHeads') ? $this->budgetHeads : $this->budgetHeads()->get();
+        if ($heads->isNotEmpty()) {
+            return (float) $heads->sum('released_budget');
+        }
+        return $this->totalReleasedBudget();
+    }
+
+    /**
+     * Expenditure total across budget heads plus any unheaded paid bills.
+     */
+    public function expenditureTotal(): float
+    {
+        $heads = $this->relationLoaded('budgetHeads') ? $this->budgetHeads : $this->budgetHeads()->get();
+        $bills = $this->relationLoaded('bills') ? $this->bills : $this->bills()->get();
+
+        if ($heads->isNotEmpty()) {
+            $headsExp = (float) $heads->sum('expenditure');
+            $unheadedPaid = (float) $bills->whereNull('budget_head_id')->where('status', 'paid')->sum('net_amount');
+            return $headsExp + $unheadedPaid;
+        }
+
+        return (float) $bills->where('status', 'paid')->sum('net_amount');
+    }
+
+    /**
+     * Remaining released budget balance.
+     */
+    public function releasedBalanceTotal(): float
+    {
+        return (float) max(0, $this->releasedBudgetTotal() - $this->expenditureTotal());
     }
 }

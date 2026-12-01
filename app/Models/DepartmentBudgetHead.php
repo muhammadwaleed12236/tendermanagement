@@ -13,12 +13,15 @@ class DepartmentBudgetHead extends Model
     protected $fillable = [
         'department_id',
         'year',
+        'quarter',
         'head_code',
         'head_name',
+        'bill_to_name',
         'original_budget',
         'expenditure',
         'released_budget',
         'notes',
+        'remarks',
     ];
 
     protected function casts(): array
