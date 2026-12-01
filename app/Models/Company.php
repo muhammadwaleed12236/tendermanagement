@@ -18,6 +18,7 @@ class Company extends Model
         'gst',
         'sst',
         'invoice_template',
+        'original_template_key',
         'letterhead_type',
         'header_image',
         'footer_image',

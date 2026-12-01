@@ -599,16 +599,30 @@
                                 <span id="gst_badge_val" class="text-xs font-mono font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">+ PKR {{ number_format($bill->gst_amount, 2) }}</span>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-3">
+                            @php
+                                $curTaxMode = old('tax_type', $bill->tax_type ?: ((float)$bill->gst_amount <= 0 && (float)$bill->gst_rate <= 0 ? 'without_tax' : (abs((float)$bill->gst_rate - 15) < 0.01 ? 'sst_15' : (abs((float)$bill->gst_rate - 18) < 0.01 ? 'gst_18' : 'custom'))));
+                            @endphp
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">GST Rate (%)</div>
+                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">Tax Mode</div>
+                                    <select name="tax_type" id="tax_type_select"
+                                            onchange="const r = document.getElementById('gst_rate'); if(this.value==='without_tax'){r.value='0';}else if(this.value==='sst_15'){r.value='15';}else if(this.value==='gst_18'){r.value='18';} if(typeof handleGstRateChange==='function'){handleGstRateChange(r.value);}"
+                                            class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2 bg-white text-slate-800">
+                                        <option value="gst_18" {{ $curTaxMode === 'gst_18' ? 'selected' : '' }}>18% GST</option>
+                                        <option value="sst_15" {{ $curTaxMode === 'sst_15' ? 'selected' : '' }}>15% SST</option>
+                                        <option value="without_tax" {{ $curTaxMode === 'without_tax' ? 'selected' : '' }}>Without Tax (0%)</option>
+                                        <option value="custom" {{ $curTaxMode === 'custom' ? 'selected' : '' }}>Custom Rate</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">Tax Rate (%)</div>
                                     <div class="relative">
-                                        <input type="number" step="0.01" min="0" name="gst_rate" id="gst_rate" value="{{ old('gst_rate', $bill->gst_rate) }}" oninput="handleGstRateChange(this.value)" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 pr-7 py-2">
+                                        <input type="number" step="0.01" min="0" name="gst_rate" id="gst_rate" value="{{ old('gst_rate', $bill->gst_rate) }}" oninput="const t=document.getElementById('tax_type_select'); if(t){if(Number(this.value)===0)t.value='without_tax';else if(Number(this.value)===15)t.value='sst_15';else if(Number(this.value)===18)t.value='gst_18';else t.value='custom';} handleGstRateChange(this.value)" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 pr-7 py-2">
                                         <span class="absolute right-2.5 top-2 text-xs font-bold text-slate-400">%</span>
                                     </div>
                                 </div>
                                 <div>
-                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">GST Amount (PKR)</div>
+                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">Tax Amount (PKR)</div>
                                     <div class="relative">
                                         <input type="number" step="0.01" min="0" name="gst_amount" id="gst_amount" value="{{ old('gst_amount', $bill->gst_amount) }}" oninput="handleGstAmountChange(this.value)" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 pr-12 py-2">
                                         <span class="absolute right-2 top-2 text-[10px] font-bold text-slate-400">PKR</span>

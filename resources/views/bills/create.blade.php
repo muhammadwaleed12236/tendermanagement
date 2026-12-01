@@ -628,21 +628,32 @@
                                     </span>
                                     <span class="text-xs font-extrabold text-indigo-700 font-mono bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" id="gst_badge_val">+ PKR 0.00</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-3 items-center">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">GST Rate (%):</label>
+                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Mode:</label>
+                                        <select name="tax_type" id="tax_type_select"
+                                                onchange="const r = document.getElementById('gst_rate'); if(this.value==='without_tax'){r.value='0';}else if(this.value==='sst_15'){r.value='15';}else if(this.value==='gst_18'){r.value='18';} if(typeof handleGstRateChange==='function'){handleGstRateChange(r.value);}"
+                                                class="w-full text-xs font-bold rounded-lg border-slate-300 py-2 bg-white text-slate-800 focus:border-indigo-500 focus:ring-indigo-500">
+                                            <option value="gst_18" {{ old('tax_type', 'gst_18') === 'gst_18' ? 'selected' : '' }}>18% GST</option>
+                                            <option value="sst_15" {{ old('tax_type') === 'sst_15' ? 'selected' : '' }}>15% SST</option>
+                                            <option value="without_tax" {{ old('tax_type') === 'without_tax' ? 'selected' : '' }}>Without Tax (0%)</option>
+                                            <option value="custom" {{ old('tax_type') === 'custom' ? 'selected' : '' }}>Custom Rate</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Rate (%):</label>
                                         <div class="relative">
-                                            <input type="number" step="0.01" name="gst_rate" id="gst_rate" value="18" 
+                                            <input type="number" step="0.01" name="gst_rate" id="gst_rate" value="{{ old('gst_rate', '18') }}" 
                                                    class="w-full text-xs font-bold rounded-lg border-slate-300 pr-8 py-2 text-right font-mono focus:border-indigo-500 focus:ring-indigo-500" 
                                                    placeholder="18"
-                                                   oninput="handleGstRateChange(this.value)">
+                                                   oninput="const t=document.getElementById('tax_type_select'); if(t){if(Number(this.value)===0)t.value='without_tax';else if(Number(this.value)===15)t.value='sst_15';else if(Number(this.value)===18)t.value='gst_18';else t.value='custom';} handleGstRateChange(this.value)">
                                             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">GST Amount (PKR):</label>
+                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Amount (PKR):</label>
                                         <div class="relative">
-                                            <input type="number" step="0.01" name="gst_amount" id="gst_amount" value="0.00" 
+                                            <input type="number" step="0.01" name="gst_amount" id="gst_amount" value="{{ old('gst_amount', '0.00') }}" 
                                                    class="w-full text-xs font-black rounded-lg border-slate-300 pr-10 py-2 text-right font-mono text-indigo-700 focus:border-indigo-500 focus:ring-indigo-500" 
                                                    placeholder="0.00"
                                                    oninput="handleGstAmountChange(this.value)">

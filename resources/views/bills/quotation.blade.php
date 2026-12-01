@@ -648,6 +648,7 @@
                 min-height: auto;
             }
         }
+        @include('bills.partials.company_original_templates_css')
     </style>
 </head>
 @php
@@ -707,6 +708,22 @@
             <button onclick="window.print()" class="btn btn-primary">
                 🖨️ Print Quotation # {{ $vendorNum }}
             </button>
+            @if(!empty($resolution))
+                <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: {{ !empty($resolution['is_original_company_template']) && empty($useLetterheadMode) ? '#ecfdf5' : '#eff6ff' }}; color: {{ !empty($resolution['is_original_company_template']) && empty($useLetterheadMode) ? '#065f46' : '#1e40af' }}; border: 1px solid {{ !empty($resolution['is_original_company_template']) && empty($useLetterheadMode) ? '#a7f3d0' : '#bfdbfe' }};">
+                    {{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}
+                </span>
+                @if(!empty($resolution['is_original_company_template']))
+                    @if(!empty($useLetterheadMode))
+                        <a href="{{ request()->fullUrlWithQuery(['mode' => null]) }}" class="btn btn-outline" style="color: #065f46; border-color: #86efac; background: #ecfdf5;">
+                            Use Company Fixed Design
+                        </a>
+                    @else
+                        <a href="{{ request()->fullUrlWithQuery(['mode' => 'letterhead']) }}" class="btn btn-outline">
+                            Use Letterhead Designer
+                        </a>
+                    @endif
+                @endif
+            @endif
         </div>
 
         <!-- Live Company / Letterhead Selector -->
@@ -815,7 +832,18 @@
         </div>
     </div>
 
+    @if(!empty($resolution['tax_warning']))
+        <div class="no-print" style="background: #fffbeb; border-color: #fcd34d; color: #92400e; font-size: 12px; font-weight: 600;">
+            <div>⚠️ {{ $resolution['tax_warning'] }}</div>
+        </div>
+    @endif
+
     <!-- Official Quotation Document -->
+    @if(empty($useLetterheadMode) && !empty($resolution['is_original_company_template']))
+        <div class="quotation-paper" style="padding: 0; overflow: hidden;">
+            @include('bills.partials.company_original_templates')
+        </div>
+    @else
     <div class="quotation-paper" style="{{ $isFullPage ? 'background-image: url(' . $chosenCompany->full_letterhead_image_url . '); background-size: 100% 100%;' : '' }}">
 
         <!-- 1. UPLOADED CUSTOM HEADER BANNER -->
@@ -1026,6 +1054,7 @@
         @endif
 
     </div>
+    @endif
 
     <!-- Print Mode Switcher Script -->
     <script>

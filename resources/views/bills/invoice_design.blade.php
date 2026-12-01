@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $templateOptions[$activeTemplate]['name'] ?? 'Commercial Invoice' }} - Bill # {{ $bill->bill_number }}</title>
+    <title>{{ $resolution['template_name'] ?? ($templateOptions[$activeTemplate]['name'] ?? 'Commercial Invoice') }} - Bill # {{ $bill->bill_number }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -81,6 +81,7 @@
         }
 
         @include('bills.partials.invoice_templates_css')
+        @include('bills.partials.company_original_templates_css')
         @media print {
             body { background: #fff; padding: 0; }
             .no-print { display: none !important; }
@@ -96,30 +97,38 @@
 </head>
 <body>
 
-    <!-- Top Action Bar (Live Controls for Design Pattern, Company & Rates) -->
+    <!-- Top Action Bar (Live Controls for Company, Document Type, Tax Variant & Fallback) -->
     <div class="no-print">
         <div class="btn-group">
             <a href="{{ route('bills.show', $bill) }}" class="btn btn-outline">&larr; Back to Bill</a>
             <button onclick="window.print()" class="btn btn-primary">
                 🖨️ Print Invoice
             </button>
+            @if($company)
+                <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: {{ !empty($resolution['is_original_company_template']) ? '#ecfdf5' : '#eff6ff' }}; color: {{ !empty($resolution['is_original_company_template']) ? '#065f46' : '#1e40af' }}; border: 1px solid {{ !empty($resolution['is_original_company_template']) ? '#a7f3d0' : '#bfdbfe' }};">
+                    {{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}
+                </span>
+            @endif
         </div>
 
         <!-- Live Interactive Selectors -->
         <div class="btn-group">
-            <!-- 1. Design Pattern Selector -->
-            <div style="display: flex; align-items: center; gap: 5px;">
-                <span style="font-size: 11px; font-weight: 800; color: #475569;">PATTERN:</span>
-                <select onchange="changeTemplate(this.value)" class="select-pill" style="border-color: #6366f1; color: #4338ca; background: #eef2ff;">
-                    @foreach($templateOptions as $k => $opt)
-                        <option value="{{ $k }}" {{ $activeTemplate === $k ? 'selected' : '' }}>
-                            {{ $opt['name'] }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+            @if(!empty($resolution['is_original_company_template']) && count($resolution['available_documents'] ?? []) > 1)
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <span style="font-size: 11px; font-weight: 800; color: #475569;">DOC:</span>
+                    <select onchange="changeDocType(this.value)" class="select-pill" style="border-color: #0d9488; color: #0f766e; background: #f0fdfa;">
+                        <option value="invoice" {{ ($resolution['document_type'] ?? 'invoice') === 'invoice' ? 'selected' : '' }}>Invoice / Bill</option>
+                        @if(in_array('sales_tax_invoice', $resolution['available_documents'], true))
+                            <option value="sales_tax_invoice" {{ ($resolution['document_type'] ?? '') === 'sales_tax_invoice' ? 'selected' : '' }}>Sales Tax Invoice</option>
+                        @endif
+                        @if(in_array('delivery_challan', $resolution['available_documents'], true))
+                            <option value="delivery_challan" {{ ($resolution['document_type'] ?? '') === 'delivery_challan' ? 'selected' : '' }}>Delivery Challan / Completion</option>
+                        @endif
+                    </select>
+                </div>
+            @endif
 
-            <!-- 2. Company Selector -->
+            <!-- Company Selector -->
             <div style="display: flex; align-items: center; gap: 5px;">
                 <span style="font-size: 11px; font-weight: 800; color: #475569;">COMPANY:</span>
                 <select onchange="changeCompany(this.value)" class="select-pill">
@@ -131,7 +140,22 @@
                 </select>
             </div>
 
-            <!-- 3. Rate Markup Selector -->
+            <!-- Fallback Gallery Override (useful for newly added unmapped companies or custom override) -->
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <span style="font-size: 11px; font-weight: 800; color: #475569;">{{ !empty($resolution['is_original_company_template']) ? 'THEME OVERRIDE:' : 'FALLBACK THEME:' }}</span>
+                <select onchange="changeTemplate(this.value)" class="select-pill" style="border-color: #6366f1; color: #4338ca; background: #eef2ff;">
+                    @if(!empty($resolution['is_original_company_template']))
+                        <option value="" selected>Company Original Design</option>
+                    @endif
+                    @foreach($templateOptions as $k => $opt)
+                        <option value="{{ $k }}" {{ empty($resolution['is_original_company_template']) && $activeTemplate === $k ? 'selected' : '' }}>
+                            {{ $opt['name'] }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Rate Markup Selector -->
             <div style="display: flex; align-items: center; gap: 5px;">
                 <span style="font-size: 11px; font-weight: 800; color: #475569;">RATE:</span>
                 <select onchange="changeMarkup(this.value)" class="select-pill">
@@ -143,26 +167,46 @@
         </div>
     </div>
 
+    @if(!empty($resolution['tax_warning']))
+        <div class="no-print" style="background: #fffbeb; border-color: #fcd34d; color: #92400e; font-size: 12px; font-weight: 600;">
+            <div>⚠️ {{ $resolution['tax_warning'] }}</div>
+        </div>
+    @endif
 
     <!-- ========================================================
-         INVOICE SHEET (DYNAMICALLY RENDERED BY SELECTED PATTERN)
+         INVOICE SHEET (FIXED COMPANY ORIGINAL DESIGN OR FALLBACK)
          ======================================================== -->
     <div class="invoice-sheet">
-        @include('bills.partials.invoice_template_body')
-
+        @if(!empty($resolution['is_original_company_template']))
+            @include('bills.partials.company_original_templates')
+        @else
+            @include('bills.partials.invoice_template_body')
+        @endif
     </div>
 
     <!-- Live Switching JavaScript -->
     <script>
         function changeTemplate(tpl) {
             const url = new URL(window.location.href);
-            url.searchParams.set('template', tpl);
+            if (tpl) {
+                url.searchParams.set('template', tpl);
+            } else {
+                url.searchParams.delete('template');
+            }
+            window.location.href = url.toString();
+        }
+
+        function changeDocType(docType) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('doc_type', docType);
+            url.searchParams.delete('template');
             window.location.href = url.toString();
         }
 
         function changeCompany(compId) {
             const url = new URL(window.location.href);
             url.searchParams.set('company_id', compId);
+            url.searchParams.delete('template');
             window.location.href = url.toString();
         }
 

@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Bill;
 use App\Models\BillItem;
+use App\Models\Company;
 use App\Models\Department;
 use App\Models\Tender;
 use App\Models\User;
+use App\Services\CompanyTemplateResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -123,6 +125,7 @@ class BillController extends Controller
             'head_description' => 'nullable|string|max:255',
             'cost_center' => 'nullable|string|max:50',
             'gst_rate' => 'nullable|numeric|min:0',
+            'tax_type' => 'nullable|string|max:30',
             'gst_amount' => 'nullable|numeric|min:0',
             'invoice_date' => 'required|date',
             'due_date' => 'nullable|date',
@@ -183,14 +186,15 @@ class BillController extends Controller
             return back()->withInput()->with('error', 'Invoice must have at least one product with a valid price and quantity.');
         }
 
-        // GST Calculation (Support both PKR direct amount or % rate)
+        // GST Calculation (Support both PKR direct amount or % rate, including explicit 0% Without Tax)
         if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
             $gstAmount = round((float) $request->gst_amount, 2);
             $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
         } else {
-            $gstRate = isset($validated['gst_rate']) ? (float) $validated['gst_rate'] : 18.00;
+            $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 18.00;
             $gstAmount = round(($gross * $gstRate) / 100, 2);
         }
+        $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
 
         $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
         $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
@@ -279,6 +283,7 @@ class BillController extends Controller
             'cost_center' => $costCenter,
             'gross_amount' => $gross,
             'gst_rate' => $gstRate,
+            'tax_type' => $taxType,
             'gst_amount' => $gstAmount,
             'tax_deduction' => $taxDeduction,
             'net_amount' => $totalPayable,
@@ -386,6 +391,7 @@ class BillController extends Controller
             'head_description' => 'nullable|string|max:255',
             'cost_center' => 'nullable|string|max:50',
             'gst_rate' => 'nullable|numeric|min:0',
+            'tax_type' => 'nullable|string|max:30',
             'gst_amount' => 'nullable|numeric|min:0',
             'invoice_date' => 'required|date',
             'due_date' => 'nullable|date',
@@ -437,9 +443,10 @@ class BillController extends Controller
             $gstAmount = round((float) $request->gst_amount, 2);
             $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
         } else {
-            $gstRate = isset($validated['gst_rate']) ? (float) $validated['gst_rate'] : 0.00;
+            $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 0.00;
             $gstAmount = round(($gross * $gstRate) / 100, 2);
         }
+        $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
 
         $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
         $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
@@ -552,6 +559,7 @@ class BillController extends Controller
             'cost_center' => $costCenter,
             'gross_amount' => $gross,
             'gst_rate' => $gstRate,
+            'tax_type' => $taxType,
             'gst_amount' => $gstAmount,
             'tax_deduction' => $taxDeduction,
             'net_amount' => $totalPayable,
@@ -619,7 +627,88 @@ class BillController extends Controller
         return redirect()->route('bills.index')->with('success', "Bill #{$billNo} deleted successfully.");
     }
 
-    public function print(Bill $bill)
+    /**
+     * Build unified bill/company/tax/template payload for invoice, quotation, and print views.
+     */
+    protected function prepareDocumentContext(
+        Bill $bill,
+        ?Company $company,
+        float $markupPercent = 0.0,
+        string $documentType = 'invoice',
+        ?string $overrideTaxMode = null,
+        ?string $overrideGalleryTemplate = null
+    ): array {
+        $resolver = app(CompanyTemplateResolver::class);
+        $resolution = $resolver->resolveForDocument(
+            $company,
+            $bill,
+            $documentType,
+            $overrideTaxMode,
+            $overrideGalleryTemplate
+        );
+
+        $factor = 1 + ($markupPercent / 100);
+
+        $vendorName = $company?->company_name ?: ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON');
+        $vendorAddress = $company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi';
+        $vendorPhone = $company?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892');
+        $vendorEmail = $company?->email ?: 'info@company.com';
+        $vendorNtn = $company?->ntn ?: ($bill->ntn_number ?: ($bill->vendor?->tax_number ?: '3437101-0'));
+        $vendorStrn = $company?->gst ?: ($bill->strn_number ?: ($bill->vendor?->strn_number ?: '3277876289057'));
+        $vendorSst = $company?->sst ?: ($bill->sst_number ?: 'S3437101-2');
+        $vendorNo = $company?->vendor_no ?: ($bill->agpr_vendor_no ?: '30368984');
+
+        $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi';
+        $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi';
+        $customerDept = $bill->department ? $bill->department->name : 'Department of Stores';
+
+        $items = [];
+        $grossTotal = 0.0;
+        foreach ($bill->items as $item) {
+            $qty = (float) $item->quantity;
+            $basePrice = (float) $item->unit_price;
+            $unitPrice = round($basePrice * $factor, 2);
+            $total = round($qty * $unitPrice, 2);
+            $grossTotal += $total;
+
+            $items[] = [
+                'name' => $item->item_name,
+                'qty' => $qty,
+                'unit' => $item->unit ?: 'Nos',
+                'base_price' => $basePrice,
+                'unit_price' => $unitPrice,
+                'total_price' => $total,
+            ];
+        }
+
+        $gstRate = (float) ($resolution['tax']['rate'] ?? 0.0);
+        $gstAmount = $gstRate > 0 ? round($grossTotal * ($gstRate / 100), 2) : 0.0;
+        $taxDeduction = (float) ($bill->tax_deduction ?? 0);
+        $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
+
+        return compact(
+            'resolution',
+            'vendorName',
+            'vendorAddress',
+            'vendorPhone',
+            'vendorEmail',
+            'vendorNtn',
+            'vendorStrn',
+            'vendorSst',
+            'vendorNo',
+            'customerName',
+            'customerAddress',
+            'customerDept',
+            'items',
+            'grossTotal',
+            'gstRate',
+            'gstAmount',
+            'taxDeduction',
+            'grandTotal'
+        );
+    }
+
+    public function print(Request $request, Bill $bill)
     {
         $user = Auth::user();
         if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
@@ -627,14 +716,38 @@ class BillController extends Controller
         }
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
+
+        $company = $bill->company ?: Company::where('is_default', true)->first();
+        $docType = $request->query('doc_type', 'invoice');
+
+        if ($request->query('mode') !== 'cash_memo') {
+            $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+            $templateOptions = Company::templateOptions();
+            $ctx = $this->prepareDocumentContext(
+                $bill,
+                $company,
+                0.0,
+                $docType,
+                $request->query('tax_mode')
+            );
+
+            if ($ctx['resolution']['is_original_company_template']) {
+                $activeTemplate = $ctx['resolution']['company_key'];
+                $markupPercent = 0;
+
+                return view('bills.invoice_design', array_merge($ctx, compact(
+                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent'
+                )));
+            }
+        }
 
         return view('bills.print', compact('bill'));
     }
 
     /**
-     * Sales Tax Invoice (Formatted exactly as per official sales tax invoice format)
+     * Sales Tax Invoice (Company-specific SST/GST scan when available, or official ledger fallback)
      */
-    public function salesTaxInvoice(Bill $bill)
+    public function salesTaxInvoice(Request $request, Bill $bill)
     {
         $user = Auth::user();
         if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
@@ -642,8 +755,31 @@ class BillController extends Controller
         }
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
+        $company = $bill->company ?: Company::where('is_default', true)->first();
 
-        $gstRate = (float) ($bill->gst_rate > 0 ? $bill->gst_rate : 18.00);
+        if ($request->query('mode') !== 'classic') {
+            $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+            $templateOptions = Company::templateOptions();
+            $ctx = $this->prepareDocumentContext(
+                $bill,
+                $company,
+                0.0,
+                'sales_tax_invoice',
+                $request->query('tax_mode')
+            );
+
+            if ($ctx['resolution']['is_original_company_template'] && in_array('sales_tax_invoice', $ctx['resolution']['available_documents'], true)) {
+                $activeTemplate = $ctx['resolution']['company_key'];
+                $markupPercent = 0;
+
+                return view('bills.invoice_design', array_merge($ctx, compact(
+                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent'
+                )));
+            }
+        }
+
+        $taxInfo = app(CompanyTemplateResolver::class)->resolveTaxConfiguration($bill, $request->query('tax_mode'));
+        $gstRate = (float) $taxInfo['rate'];
 
         $items = [];
         $totalQty = 0;
@@ -655,7 +791,7 @@ class BillController extends Controller
             $qty = (float) $item->quantity;
             $unitPrice = (float) $item->unit_price;
             $valExcl = round($qty * $unitPrice, 2);
-            $gstAmount = round($valExcl * ($gstRate / 100), 2);
+            $gstAmount = $gstRate > 0 ? round($valExcl * ($gstRate / 100), 2) : 0.0;
             $valIncl = round($valExcl + $gstAmount, 2);
 
             $items[] = [
@@ -690,89 +826,80 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
 
-        $allCompanies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
 
         $vendorNum = (int) $vendor_num;
-        if (!in_array($vendorNum, [1, 2, 3])) {
+        if (!in_array($vendorNum, [1, 2, 3], true)) {
             $vendorNum = 1;
         }
 
-        // Determine which company to use (From query param ?company_id= or sequential defaults)
         $chosenCompanyId = $request->query('company_id');
         $chosenCompany = null;
         if ($chosenCompanyId) {
-            $chosenCompany = $allCompanies->firstWhere('id', $chosenCompanyId) ?: \App\Models\Company::find($chosenCompanyId);
+            $chosenCompany = $allCompanies->firstWhere('id', $chosenCompanyId) ?: Company::find($chosenCompanyId);
         }
 
         if (!$chosenCompany) {
             if ($vendorNum === 1) {
-                // Q1 defaults to Bill company or primary default
                 $chosenCompany = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
             } elseif ($vendorNum === 2) {
-                // Q2 defaults to 2nd distinct company in database
                 $chosenCompany = $allCompanies->where('id', '!=', $bill->company_id)->skip(0)->first() ?: $allCompanies->first();
             } else {
-                // Q3 defaults to 3rd distinct company in database
-                $chosenCompany = $allCompanies->where('id', '!=', $bill->company_id)->skip(1)->first() 
-                    ?: $allCompanies->where('id', '!=', $bill->company_id)->first() 
+                $chosenCompany = $allCompanies->where('id', '!=', $bill->company_id)->skip(1)->first()
+                    ?: $allCompanies->where('id', '!=', $bill->company_id)->first()
                     ?: $allCompanies->first();
             }
         }
 
-        // Markup percentage
         if ($vendorNum === 1) {
             $markupPercent = 0;
         } elseif ($vendorNum === 2) {
-            $markupPercent = (float) $request->query('markup', 5); // +5%
+            $markupPercent = (float) $request->query('markup', 5);
         } else {
-            $markupPercent = (float) $request->query('markup', 8); // +8%
+            $markupPercent = (float) $request->query('markup', 8);
         }
 
-        // Supplier details from chosen company (with graceful fallbacks)
-        $vendorName = $chosenCompany?->company_name ?: ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON');
-        $vendorAddress = $chosenCompany?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi';
-        $vendorPhone = $chosenCompany?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892');
-        $vendorNtn = $chosenCompany?->ntn ?: ($bill->ntn_number ?: ($bill->vendor?->tax_number ?: '3437101-0'));
-        $vendorStrn = $chosenCompany?->gst ?: ($bill->strn_number ?: ($bill->vendor?->strn_number ?: '3277876289057'));
-        $vendorSst = $chosenCompany?->sst ?: ($bill->sst_number ?: 'S3437101-2');
+        $ctx = $this->prepareDocumentContext(
+            $bill,
+            $chosenCompany,
+            $markupPercent,
+            'quotation',
+            $request->query('tax_mode')
+        );
 
-        $factor = 1 + ($markupPercent / 100);
-
-        $items = [];
-        $totalGross = 0;
-
-        foreach ($bill->items as $item) {
-            $qty = (float) $item->quantity;
-            $basePrice = (float) $item->unit_price;
-            $quotedPrice = round($basePrice * $factor, 2);
-            $totalPrice = round($qty * $quotedPrice, 2);
-
-            $items[] = [
-                'name' => $item->item_name,
-                'qty' => $qty,
-                'unit' => $item->unit ?: 'Nos',
-                'base_price' => $basePrice,
-                'unit_price' => $quotedPrice,
-                'total_price' => $totalPrice,
-            ];
-
-            $totalGross += $totalPrice;
-        }
-
-        $gstRate = (float) ($bill->gst_rate > 0 ? $bill->gst_rate : 18.00);
-        $gstAmount = round($totalGross * ($gstRate / 100), 2);
-        $grandTotal = $totalGross + $gstAmount;
+        $totalGross = $ctx['grossTotal'];
+        $grossTotal = $totalGross;
+        $gstRate = $ctx['gstRate'];
+        $gstAmount = $ctx['gstAmount'];
+        $grandTotal = $ctx['grandTotal'];
+        $vendorName = $ctx['vendorName'];
+        $vendorAddress = $ctx['vendorAddress'];
+        $vendorPhone = $ctx['vendorPhone'];
+        $vendorEmail = $ctx['vendorEmail'];
+        $vendorNtn = $ctx['vendorNtn'];
+        $vendorStrn = $ctx['vendorStrn'];
+        $vendorSst = $ctx['vendorSst'];
+        $vendorNo = $ctx['vendorNo'];
+        $customerName = $ctx['customerName'];
+        $customerAddress = $ctx['customerAddress'];
+        $customerDept = $ctx['customerDept'];
+        $items = $ctx['items'];
+        $taxDeduction = $ctx['taxDeduction'];
+        $resolution = $ctx['resolution'];
+        $company = $chosenCompany;
 
         $showUnitColumn = $request->has('unit') ? $request->boolean('unit') : ($chosenCompany?->show_unit_column ?? true);
         $showSrColumn = $request->has('sr') ? $request->boolean('sr') : ($chosenCompany?->show_sr_column ?? true);
         $totalLayout = $request->query('total_layout') ?: ($chosenCompany?->total_layout ?: 'auto');
-        $totalLayoutOptions = \App\Models\Company::totalLayoutOptions();
+        $totalLayoutOptions = Company::totalLayoutOptions();
+        $useLetterheadMode = $request->query('mode') === 'letterhead';
 
         return view('bills.quotation', compact(
-            'bill', 'vendorNum', 'markupPercent', 'vendorName', 'vendorAddress', 
-            'vendorPhone', 'vendorNtn', 'vendorStrn', 'vendorSst', 'items', 'totalGross', 
-            'gstRate', 'gstAmount', 'grandTotal', 'allCompanies', 'chosenCompany',
-            'showUnitColumn', 'showSrColumn', 'totalLayout', 'totalLayoutOptions'
+            'bill', 'vendorNum', 'markupPercent', 'vendorName', 'vendorAddress',
+            'vendorPhone', 'vendorEmail', 'vendorNtn', 'vendorStrn', 'vendorSst', 'vendorNo',
+            'customerName', 'customerAddress', 'customerDept', 'items', 'totalGross', 'grossTotal',
+            'gstRate', 'gstAmount', 'taxDeduction', 'grandTotal', 'allCompanies', 'chosenCompany', 'company',
+            'showUnitColumn', 'showSrColumn', 'totalLayout', 'totalLayoutOptions', 'resolution', 'useLetterheadMode'
         ));
     }
 
@@ -868,7 +995,7 @@ class BillController extends Controller
     }
 
     /**
-     * Commercial Invoice in Multi-Pattern Styles (7 Designs)
+     * Company-Specific Original Invoice Design (or fallback to 7-Pattern Gallery Theme)
      */
     public function invoiceDesign(Request $request, Bill $bill, $template = null)
     {
@@ -879,69 +1006,32 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
 
-        $allCompanies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
-        $templateOptions = \App\Models\Company::templateOptions();
+        $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+        $templateOptions = Company::templateOptions();
 
-        // 1. Resolve Company
         $companyId = $request->query('company_id', $bill->company_id);
-        $company = $companyId ? ($allCompanies->firstWhere('id', $companyId) ?: \App\Models\Company::find($companyId)) : ($bill->company ?: $allCompanies->first());
+        $company = $companyId ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId)) : ($bill->company ?: $allCompanies->first());
 
-        // 2. Resolve Template: from route parameter -> query param -> company's invoice_template -> default
-        $activeTemplate = $template ?: ($request->query('template') ?: ($company?->invoice_template ?: 'navy_wave'));
-        if (!array_key_exists($activeTemplate, $templateOptions)) {
-            $activeTemplate = 'navy_wave';
-        }
-
-        // 3. Optional Markup (e.g. for Quotation 2 at +5% or Quotation 3 at +8%)
+        $docType = $request->query('doc_type', 'invoice');
+        $overrideGalleryTemplate = $template ?: $request->query('template');
         $markupPercent = (float) $request->query('markup', 0);
-        $factor = 1 + ($markupPercent / 100);
 
-        // Supplier Details
-        $vendorName = $company?->company_name ?: ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON');
-        $vendorAddress = $company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi';
-        $vendorPhone = $company?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892');
-        $vendorEmail = $company?->email ?: 'info@company.com';
-        $vendorNtn = $company?->ntn ?: ($bill->ntn_number ?: ($bill->vendor?->tax_number ?: '3437101-0'));
-        $vendorStrn = $company?->gst ?: ($bill->strn_number ?: ($bill->vendor?->strn_number ?: '3277876289057'));
-        $vendorSst = $company?->sst ?: ($bill->sst_number ?: 'S3437101-2');
-        $vendorNo = $company?->vendor_no ?: ($bill->agpr_vendor_no ?: '30368984');
+        $ctx = $this->prepareDocumentContext(
+            $bill,
+            $company,
+            $markupPercent,
+            $docType,
+            $request->query('tax_mode'),
+            $overrideGalleryTemplate
+        );
 
-        // Customer Details
-        $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi';
-        $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi';
-        $customerDept = $bill->department ? $bill->department->name : 'Department of Stores';
+        $activeTemplate = $ctx['resolution']['is_original_company_template']
+            ? $ctx['resolution']['company_key']
+            : ($ctx['resolution']['fallback_template'] ?: 'navy_wave');
 
-        // Line Items
-        $items = [];
-        $grossTotal = 0;
-        foreach ($bill->items as $item) {
-            $qty = (float) $item->quantity;
-            $basePrice = (float) $item->unit_price;
-            $unitPrice = round($basePrice * $factor, 2);
-            $total = round($qty * $unitPrice, 2);
-            $grossTotal += $total;
-
-            $items[] = [
-                'name' => $item->item_name,
-                'qty' => $qty,
-                'unit' => $item->unit ?: 'Nos',
-                'base_price' => $basePrice,
-                'unit_price' => $unitPrice,
-                'total_price' => $total,
-            ];
-        }
-
-        $gstRate = (float) ($bill->gst_rate > 0 ? $bill->gst_rate : 18.00);
-        $gstAmount = round($grossTotal * ($gstRate / 100), 2);
-        $taxDeduction = (float) ($bill->tax_deduction ?? 0);
-        $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
-
-        return view('bills.invoice_design', compact(
-            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent',
-            'vendorName', 'vendorAddress', 'vendorPhone', 'vendorEmail', 'vendorNtn', 'vendorStrn', 'vendorSst', 'vendorNo',
-            'customerName', 'customerAddress', 'customerDept',
-            'items', 'grossTotal', 'gstRate', 'gstAmount', 'taxDeduction', 'grandTotal'
-        ));
+        return view('bills.invoice_design', array_merge($ctx, compact(
+            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent'
+        )));
     }
 
     public function updateStatus(Request $request, Bill $bill)

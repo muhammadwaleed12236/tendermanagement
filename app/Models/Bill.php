@@ -24,6 +24,7 @@ class Bill extends Model
         'cost_center',
         'gross_amount',
         'gst_rate',
+        'tax_type',
         'gst_amount',
         'tax_deduction',
         'net_amount',
