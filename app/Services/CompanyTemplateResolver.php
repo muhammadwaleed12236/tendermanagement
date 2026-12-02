@@ -238,6 +238,60 @@ class CompanyTemplateResolver
     ];
 
     /**
+     * Verified official company Header & Footer artwork exported from "Letter Head (Header & Footer).rar" PDFs.
+     */
+    public const OFFICIAL_LETTERHEADS = [
+        'al_madina' => [
+            'header_pdf' => 'Al-Madina Enterprises 2 (H).pdf',
+            'footer_pdf' => 'Al-Madina Enterprises 2 (F).pdf',
+            'header_image' => 'letterheads/official/al_madina_header.png',
+            'footer_image' => 'letterheads/official/al_madina_footer.png',
+        ],
+        'shaheen' => [
+            'header_pdf' => 'Shaheen Enterprises 2 (H).pdf',
+            'footer_pdf' => 'Shaheen Enterprises 2 (F).pdf',
+            'header_image' => 'letterheads/official/shaheen_header.png',
+            'footer_image' => 'letterheads/official/shaheen_footer.png',
+        ],
+        'comzon' => [
+            'header_pdf' => 'Comzon LH plate (H).pdf',
+            'footer_pdf' => null,
+            'header_image' => 'letterheads/official/comzon_header.png',
+            'footer_image' => null,
+        ],
+        'asra_traders' => [
+            'header_pdf' => 'Asra Traders 2 (H).pdf',
+            'footer_pdf' => 'Asra Traders 2 (F).pdf',
+            'header_image' => 'letterheads/official/asra_traders_header.png',
+            'footer_image' => 'letterheads/official/asra_traders_footer.png',
+        ],
+        'al_noor' => [
+            'header_pdf' => 'Al Noor LH Plate (H).pdf',
+            'footer_pdf' => 'Al Noor LH Plate (F).pdf',
+            'header_image' => 'letterheads/official/al_noor_header.png',
+            'footer_image' => 'letterheads/official/al_noor_footer.png',
+        ],
+        'hayah' => [
+            'header_pdf' => 'Hayah Enterprises 2 (H).pdf',
+            'footer_pdf' => 'Hayah Enterprises 2 (F).pdf',
+            'header_image' => 'letterheads/official/hayah_header.png',
+            'footer_image' => 'letterheads/official/hayah_footer.png',
+        ],
+        'rizwan_autoes' => [
+            'header_pdf' => 'Rizwan Autoes 2 (H).pdf',
+            'footer_pdf' => 'Rizwan Autoes 2 (F).pdf',
+            'header_image' => 'letterheads/official/rizwan_autoes_header.png',
+            'footer_image' => 'letterheads/official/rizwan_autoes_footer.png',
+        ],
+        'al_mehran_gasoline' => [
+            'header_pdf' => 'Al Mehran Gasoline 2 (H).pdf',
+            'footer_pdf' => 'Al Mehran Gasoline 2 (F).pdf',
+            'header_image' => 'letterheads/official/al_mehran_gasoline_header.png',
+            'footer_image' => 'letterheads/official/al_mehran_gasoline_footer.png',
+        ],
+    ];
+
+    /**
      * Controlled alias lookup (prevents partial-name collisions like Al-Mehran Gasoline vs Al-Mehran Enterprises).
      */
     public const CONTROLLED_ALIASES = [
@@ -449,6 +503,8 @@ class CompanyTemplateResolver
             }
         }
 
+        $lh = self::OFFICIAL_LETTERHEADS[$companyKey] ?? null;
+
         return [
             'is_original_company_template' => true,
             'company_key' => $companyKey,
@@ -461,6 +517,14 @@ class CompanyTemplateResolver
             'tax_warning' => $warning,
             'available_documents' => $meta['documents'],
             'document_type' => $documentType,
+            'official_letterhead' => [
+                'has_header' => !empty($lh['header_image']),
+                'has_footer' => !empty($lh['footer_image']),
+                'header_image_url' => !empty($lh['header_image']) ? asset($lh['header_image']) : null,
+                'footer_image_url' => !empty($lh['footer_image']) ? asset($lh['footer_image']) : null,
+                'header_pdf' => $lh['header_pdf'] ?? null,
+                'footer_pdf' => $lh['footer_pdf'] ?? null,
+            ],
         ];
     }
 

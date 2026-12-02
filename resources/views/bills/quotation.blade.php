@@ -9,58 +9,200 @@
             box-sizing: border-box;
         }
         body {
-            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-            color: #0f172a;
-            background: #f8fafc;
+            font-family: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
+            color: #0e2443;
+            background: #ecf2f8;
             margin: 0;
-            padding: 24px;
+            padding: 24px 28px 44px;
             font-size: 13px;
         }
+        /* Unified Quotation Control Panel (Matches New Departments & Budget Module Design System) */
         .no-print {
+            max-width: 960px;
+            margin: 0 auto 22px;
+        }
+        .qtn-panel {
             background: #ffffff;
-            padding: 12px 18px;
-            border-radius: 10px;
-            margin-bottom: 24px;
+            border: 1px solid #d5e0ec;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(14, 36, 67, 0.06);
+            overflow: hidden;
+        }
+        .qtn-panel-head {
+            background: #f8fafd;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 22px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            gap: 14px;
+        }
+        .qtn-breadcrumb {
+            display: flex;
             flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .qtn-back-link {
+            color: #0e2443;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .qtn-back-link:hover { color: #1f62d6; }
+        .qtn-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0e2443;
+            margin: 0;
+            letter-spacing: -0.015em;
+        }
+        .qtn-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: #e8f1ff;
+            color: #1f62d6;
+        }
+        .qtn-panel-body {
+            padding: 16px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .qtn-section-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #5b6b82;
+            margin-bottom: 6px;
+        }
+        .qtn-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 720px) {
+            .qtn-slots-grid { grid-template-columns: 1fr; }
+        }
+        .qtn-slot-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 3px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #d5e0ec;
+            background: #f8fafd;
+            color: #0e2443;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .qtn-slot-card:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+        .qtn-slot-card.is-selected {
+            background: #1f62d6;
+            border-color: #1a54bd;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(31, 98, 214, 0.25);
+        }
+        .qtn-slot-name {
+            font-size: 0.84rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .qtn-slot-meta {
+            font-size: 0.72rem;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+        .qtn-controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
             gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #edf2f7;
+        }
+        .qtn-select {
+            height: 36px;
+            padding: 0 32px 0 12px;
+            background-color: #ffffff;
+            border: 1px solid #cfd9e6;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #0e2443;
+            cursor: pointer;
+            outline: none;
+        }
+        .qtn-select:focus {
+            border-color: #1f62d6;
+            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+        }
+        .qtn-toggle-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f6fb;
+            border: 1px solid #d5e0ec;
+            border-radius: 9px;
+            padding: 3px;
         }
         .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
-            padding: 7px 14px;
-            font-size: 12px;
-            font-weight: bold;
-            border-radius: 6px;
+            height: 36px;
+            padding: 0 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 8px;
             text-decoration: none;
             cursor: pointer;
-            border: none;
-            transition: all 0.15s;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
         }
         .btn-primary {
-            background: #0f172a;
-            color: #fff;
+            background: #1f62d6;
+            border-color: #1a54bd;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.25);
         }
-        .btn-primary:hover {
-            background: #1e293b;
+        .btn-primary:hover { background: #1851b5; }
+        .btn-navy {
+            background: #132c52;
+            border-color: #0e2443;
+            color: #ffffff;
         }
+        .btn-navy:hover { background: #0e2443; }
         .btn-outline {
-            background: #fff;
-            color: #334155;
-            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0e2443;
+            border: 1px solid #cfd9e6;
         }
         .btn-outline:hover {
-            background: #e2e8f0;
+            background: #f8fafd;
+            border-color: #93c5fd;
+            color: #1f62d6;
         }
         .btn-active {
-            background: #2563eb;
-            color: #fff;
-            border: 1px solid #1d4ed8;
+            background: #132c52;
+            color: #ffffff;
+            border-color: #0e2443;
         }
         .btn-group {
             display: flex;
@@ -68,16 +210,28 @@
             gap: 8px;
             flex-wrap: wrap;
         }
+        .qtn-warning-bar {
+            max-width: 960px;
+            margin: 0 auto 16px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
 
         /* Quotation Paper Container (A4 Proportioned) */
         .quotation-paper {
             max-width: 860px;
-            min-height: 1130px;
+            min-height: 297mm;
             margin: 0 auto;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #d5e0ec;
             padding: 40px 48px;
-            background: #fff;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(14, 36, 67, 0.08);
+            border-radius: 6px;
             position: relative;
             box-sizing: border-box;
         }
@@ -620,15 +774,19 @@
             font-size: 12px;
         }
 
-        /* Stationary Mode (Hides Header/Footer images for pre-printed stationary paper) */
+        /* Stationery / Body Only Mode (Clean Body Without Header & Footer) */
         body.stationary-mode .custom-header-banner,
         body.stationary-mode .custom-footer-banner,
-        body.stationary-mode .letterhead {
-            visibility: hidden !important;
-            opacity: 0 !important;
+        body.stationary-mode .letterhead,
+        body.body-only-mode .custom-header-banner,
+        body.body-only-mode .custom-footer-banner,
+        body.body-only-mode .letterhead {
+            display: none !important;
         }
-        body.stationary-mode .quotation-paper {
+        body.stationary-mode .quotation-paper,
+        body.body-only-mode .quotation-paper {
             background-image: none !important;
+            min-height: auto;
         }
 
         @media print {
@@ -689,152 +847,163 @@
     if ($showUnitColumn) $colSpan++;
     $colSpan++; // Rate
 @endphp
-<body class="body-{{ $bodyStyle }} {{ ($chosenCompany && !$chosenCompany->show_on_print) ? 'stationary-mode' : '' }}">
+@php
+    $activePrintMode = $printMode ?? 'letterhead';
+    $isBodyOnly = ($activePrintMode === 'body_only');
+    $s1 = $slotCompanies[1] ?? ($chosenCompany ?: $allCompanies->first());
+    $s2 = $slotCompanies[2] ?? $s1;
+    $s3 = $slotCompanies[3] ?? $s1;
+@endphp
+<body class="body-{{ $bodyStyle }} {{ $isBodyOnly ? 'body-only-mode stationary-mode' : '' }}">
 
     @php
         $hasCustomHeader = $chosenCompany && $chosenCompany->letterhead_type === 'header_footer' && $chosenCompany->header_image;
         $hasCustomFooter = $chosenCompany && $chosenCompany->letterhead_type === 'header_footer' && $chosenCompany->footer_image;
         $isFullPage = $chosenCompany && $chosenCompany->letterhead_type === 'full_page' && $chosenCompany->full_letterhead_image;
 
-        $topPadding = $hasCustomHeader ? ($chosenCompany->body_top_margin ?: 150) : ($isFullPage ? ($chosenCompany->body_top_margin ?: 150) : 40);
-        $bottomPadding = $hasCustomFooter ? ($chosenCompany->body_bottom_margin ?: 90) : ($isFullPage ? ($chosenCompany->body_bottom_margin ?: 90) : 40);
+        $topPadding = $isBodyOnly ? 32 : ($hasCustomHeader ? ($chosenCompany->body_top_margin ?: 150) : ($isFullPage ? ($chosenCompany->body_top_margin ?: 150) : 40));
+        $bottomPadding = $isBodyOnly ? 32 : ($hasCustomFooter ? ($chosenCompany->body_bottom_margin ?: 90) : ($isFullPage ? ($chosenCompany->body_bottom_margin ?: 90) : 40));
         $sidePadding = ($hasCustomHeader || $isFullPage) ? ($chosenCompany->body_side_margin ?: 48) : 48;
     @endphp
 
-    <!-- Top Action Bar -->
+    <!-- Redesigned Quotation Selection & Print Control Panel -->
     <div class="no-print">
-        <div class="btn-group">
-            <a href="{{ route('bills.show', $bill) }}" class="btn btn-outline">&larr; Back to Bill</a>
-            <button onclick="window.print()" class="btn btn-primary">
-                🖨️ Print Quotation # {{ $vendorNum }}
-            </button>
-            @if(!empty($resolution))
-                <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: {{ !empty($resolution['is_original_company_template']) && empty($useLetterheadMode) ? '#ecfdf5' : '#eff6ff' }}; color: {{ !empty($resolution['is_original_company_template']) && empty($useLetterheadMode) ? '#065f46' : '#1e40af' }}; border: 1px solid {{ !empty($resolution['is_original_company_template']) && empty($useLetterheadMode) ? '#a7f3d0' : '#bfdbfe' }};">
-                    {{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}
-                </span>
-                @if(!empty($resolution['is_original_company_template']))
-                    @if(!empty($useLetterheadMode))
-                        <a href="{{ request()->fullUrlWithQuery(['mode' => null]) }}" class="btn btn-outline" style="color: #065f46; border-color: #86efac; background: #ecfdf5;">
-                            Use Company Fixed Design
-                        </a>
-                    @else
-                        <a href="{{ request()->fullUrlWithQuery(['mode' => 'letterhead']) }}" class="btn btn-outline">
-                            Use Letterhead Designer
-                        </a>
-                    @endif
+        <div class="qtn-panel">
+            <!-- Header Bar -->
+            <div class="qtn-panel-head">
+                <div>
+                    <div class="qtn-breadcrumb">
+                        <a href="{{ route('bills.show', $bill) }}" class="qtn-back-link">&larr; Back to Bill #{{ $bill->bill_number }}</a>
+                        <span>&bull;</span>
+                        <span>Company Quotation &amp; Letterhead</span>
+                        @if(!empty($resolution))
+                            <span class="qtn-pill-badge">{{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}</span>
+                        @endif
+                    </div>
+                    <h1 class="qtn-title">{{ $vendorName }} &mdash; Quotation Preview</h1>
+                </div>
+
+                <div class="btn-group">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Print Quotation</span>
+                    </button>
+                    <a href="{{ route('bills.sales-tax-invoice', $bill) }}" class="btn btn-outline">Sales Tax Invoice</a>
+                    <a href="{{ route('bills.comparative-statement', $bill) }}" class="btn btn-outline">Comparative Statement</a>
+                    <a href="{{ route('bills.invoice-design', $bill) }}" class="btn btn-outline">Invoice Designs</a>
+                </div>
+            </div>
+
+            <!-- Interactive Company Selection & Print Mode Controls -->
+            <div class="qtn-panel-body">
+                <!-- 1. Company-wise Quotation Options (Actual Company Names Replacing Quotation 1/2/3) -->
+                <div>
+                    <div class="qtn-section-label">Quotation Companies (Select Company &amp; Rate Tier)</div>
+                    <div class="qtn-slots-grid">
+                        @foreach([1 => ['comp' => $s1, 'rate' => 'Bill Company · L1 (0%)'], 2 => ['comp' => $s2, 'rate' => 'Comparative · +5% Rate'], 3 => ['comp' => $s3, 'rate' => 'Comparative · +8% Rate']] as $slotIdx => $slotInfo)
+                            @if($slotInfo['comp'])
+                                @php
+                                    $isSlotSelected = ($vendorNum == $slotIdx && $chosenCompany && $chosenCompany->id == $slotInfo['comp']->id);
+                                @endphp
+                                <a href="{{ route('bills.quotation', [$bill, $slotIdx]) }}?company_id={{ $slotInfo['comp']->id }}&print_mode={{ $activePrintMode }}"
+                                   data-slot-link="{{ $slotIdx }}"
+                                   class="qtn-slot-card {{ $isSlotSelected ? 'is-selected' : '' }}">
+                                    <span class="qtn-slot-name">{{ $slotInfo['comp']->company_name }}</span>
+                                    <span class="qtn-slot-meta">{{ $slotInfo['rate'] }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- 2. Letterhead Selector + With Letterhead / Body Only Switch -->
+                <div class="qtn-controls-bar">
+                    <div class="btn-group">
+                        <label for="company_picker" style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #5b6b82;">Company Letterhead:</label>
+                        <select id="company_picker" onchange="updateQueryParam('company_id', this.value)" class="qtn-select">
+                            @if(isset($allCompanies))
+                                @foreach($allCompanies as $c)
+                                    <option value="{{ $c->id }}" {{ ($chosenCompany && $chosenCompany->id == $c->id) ? 'selected' : '' }}>
+                                        {{ $c->company_name }}{{ $bill->company_id === $c->id ? ' (Saved on Bill)' : '' }}
+                                    </option>
+                                @endforeach
+                            @endif
+                        </select>
+                        @if($chosenCompany)
+                            <a href="{{ route('companies.letterhead', $chosenCompany) }}" target="_blank" class="btn btn-outline" style="height: 36px; font-size: 0.76rem;">
+                                Setup Letterhead
+                            </a>
+                        @endif
+                        @if(!empty($resolution['is_original_company_template']))
+                            @if(!empty($useLetterheadMode))
+                                <a href="{{ request()->fullUrlWithQuery(['mode' => null]) }}" class="btn btn-navy" style="height: 36px; font-size: 0.76rem;">
+                                    Use Official Company Template
+                                </a>
+                            @else
+                                <a href="{{ request()->fullUrlWithQuery(['mode' => 'letterhead']) }}" class="btn btn-outline" style="height: 36px; font-size: 0.76rem;">
+                                    Legacy Designer Mode
+                                </a>
+                            @endif
+                        @endif
+                    </div>
+
+                    <div class="qtn-toggle-group" role="group" aria-label="Print Mode">
+                        <button type="button"
+                                id="btn_full_letterhead"
+                                onclick="setPrintMode('letterhead')"
+                                class="btn {{ !$isBodyOnly ? 'btn-active' : 'btn-outline' }}"
+                                style="height: 32px; padding: 0 12px; font-size: 0.76rem;">
+                            With Letterhead
+                        </button>
+                        <button type="button"
+                                id="btn_stationary"
+                                onclick="setPrintMode('body_only')"
+                                class="btn {{ $isBodyOnly ? 'btn-active' : 'btn-outline' }}"
+                                style="height: 32px; padding: 0 12px; font-size: 0.76rem;"
+                                title="Hide official Header and Footer while keeping the exact same company body design">
+                            Stationery (Body Only)
+                        </button>
+                    </div>
+                </div>
+
+                @if(!empty($useLetterheadMode) || empty($resolution['is_original_company_template']))
+                    <!-- Legacy Fallback Styling Controls (Only for unmapped new companies or manual designer override) -->
+                    <div class="qtn-controls-bar" style="padding-top: 10px;">
+                        <div class="btn-group">
+                            <label for="body_picker" style="font-size: 0.72rem; font-weight: 800; color: #5b6b82;">BODY STYLE:</label>
+                            <select id="body_picker" onchange="updateQueryParam('body_style', this.value)" class="qtn-select" style="height: 32px; font-size: 0.76rem;">
+                                @foreach($bodyStyleOptions as $bKey => $bOpt)
+                                    <option value="{{ $bKey }}" {{ $bodyStyle === $bKey ? 'selected' : '' }}>
+                                        {{ $bOpt['name'] }} ({{ $bOpt['badge'] }})
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <label for="layout_picker" style="font-size: 0.72rem; font-weight: 800; color: #5b6b82;">TOTALS:</label>
+                            <select id="layout_picker" onchange="updateQueryParam('total_layout', this.value)" class="qtn-select" style="height: 32px; font-size: 0.76rem;">
+                                @if(isset($totalLayoutOptions))
+                                    @foreach($totalLayoutOptions as $tKey => $tOpt)
+                                        <option value="{{ $tKey }}" {{ ($totalLayout ?? 'auto') === $tKey ? 'selected' : '' }}>
+                                            {{ $tOpt['name'] }}
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="button" onclick="updateQueryParam('unit', '{{ $showUnitColumn ? 0 : 1 }}')" class="btn {{ $showUnitColumn ? 'btn-active' : 'btn-outline' }}" style="height: 32px; font-size: 0.75rem;">Unit: {{ $showUnitColumn ? 'ON' : 'OFF' }}</button>
+                            <button type="button" onclick="updateQueryParam('sr', '{{ $showSrColumn ? 0 : 1 }}')" class="btn {{ $showSrColumn ? 'btn-active' : 'btn-outline' }}" style="height: 32px; font-size: 0.75rem;">S#: {{ $showSrColumn ? 'ON' : 'OFF' }}</button>
+                        </div>
+                    </div>
                 @endif
-            @endif
-        </div>
-
-        <!-- Live Company / Letterhead Selector -->
-        <div class="btn-group" style="align-items: center; background: #fff; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <label for="company_picker" style="font-size: 11px; font-weight: bold; color: #475569; display: flex; align-items: center; gap: 4px;">
-                <svg style="width: 14px; height: 14px; color: #2563eb;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                <span>COMPANY:</span>
-            </label>
-            <select id="company_picker" onchange="const u = new URL(window.location.href); u.searchParams.set('company_id', this.value); window.location.href = u.toString();" style="padding: 5px 10px; font-size: 12px; font-weight: bold; border-radius: 6px; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; max-width: 260px;">
-                @if(isset($allCompanies))
-                    @foreach($allCompanies as $c)
-                        <option value="{{ $c->id }}" {{ ($chosenCompany && $chosenCompany->id == $c->id) ? 'selected' : '' }}>
-                            {{ $c->company_name }}
-                        </option>
-                    @endforeach
-                @endif
-            </select>
-
-            @if($chosenCompany)
-                <a href="{{ route('companies.letterhead', $chosenCompany) }}" target="_blank" title="Customize Letterhead & Body Margins for {{ $chosenCompany->company_name }}" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px; color: #0056d2; border-color: #bfdbfe; background: #eff6ff;">
-                    ⚙️ Setup Letterhead
-                </a>
-            @endif
-        </div>
-
-        <!-- Live Body Design Pattern Selector ("sb k andar ka boddy change ho") -->
-        <div class="btn-group" style="align-items: center; background: #fff; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <label for="body_picker" style="font-size: 11px; font-weight: bold; color: #475569; display: flex; align-items: center; gap: 5px;">
-                <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: {{ $bodyStyleOptions[$bodyStyle]['color'] ?? '#1e3a8a' }};"></span>
-                <span>BODY DESIGN:</span>
-            </label>
-            <select id="body_picker" onchange="const u = new URL(window.location.href); u.searchParams.set('body_style', this.value); window.location.href = u.toString();" style="padding: 5px 10px; font-size: 12px; font-weight: bold; border-radius: 6px; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer;">
-                @foreach($bodyStyleOptions as $bKey => $bOpt)
-                    <option value="{{ $bKey }}" {{ $bodyStyle === $bKey ? 'selected' : '' }}>
-                        {{ $bOpt['name'] }} ({{ $bOpt['badge'] }})
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <!-- Column Visibility Toggles ("unit assing karna hai nh wo sb hat mai ho") -->
-        <div class="btn-group" style="align-items: center; background: #fff; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <button type="button" 
-                    onclick="const u = new URL(window.location.href); u.searchParams.set('unit', '{{ $showUnitColumn ? 0 : 1 }}'); window.location.href = u.toString();" 
-                    class="btn {{ $showUnitColumn ? 'btn-active' : 'btn-outline' }}" 
-                    style="padding: 4px 8px; font-size: 11px;"
-                    title="Toggle Unit Column (Show / Hide Unit)">
-                <span>Unit: {{ $showUnitColumn ? 'ON' : 'OFF' }}</span>
-            </button>
-            <button type="button" 
-                    onclick="const u = new URL(window.location.href); u.searchParams.set('sr', '{{ $showSrColumn ? 0 : 1 }}'); window.location.href = u.toString();" 
-                    class="btn {{ $showSrColumn ? 'btn-active' : 'btn-outline' }}" 
-                    style="padding: 4px 8px; font-size: 11px;"
-                    title="Toggle S# Column">
-                <span>S#: {{ $showSrColumn ? 'ON' : 'OFF' }}</span>
-            </button>
-        </div>
-
-        <!-- Totals Layout Selector ("layout change ho sakein nichy sb ka total same hai") -->
-        <div class="btn-group" style="align-items: center; background: #fff; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <label for="layout_picker" style="font-size: 11px; font-weight: bold; color: #475569;">TOTALS LAYOUT:</label>
-            <select id="layout_picker" onchange="const u = new URL(window.location.href); u.searchParams.set('total_layout', this.value); window.location.href = u.toString();" style="padding: 5px 8px; font-size: 12px; font-weight: bold; border-radius: 6px; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer;">
-                @if(isset($totalLayoutOptions))
-                    @foreach($totalLayoutOptions as $tKey => $tOpt)
-                        <option value="{{ $tKey }}" {{ ($totalLayout ?? 'auto') === $tKey ? 'selected' : '' }}>
-                            {{ $tOpt['name'] }}
-                        </option>
-                    @endforeach
-                @endif
-            </select>
-        </div>
-
-        <!-- Print Mode Toggle: Full Letterhead vs Blank Stationary -->
-        <div class="btn-group" style="align-items: center; background: #f1f5f9; padding: 3px 6px; border-radius: 6px; border: 1px solid #cbd5e1;">
-            <button type="button" 
-                    id="btn_full_letterhead"
-                    onclick="setPrintMode('full')" 
-                    class="btn btn-active" 
-                    style="padding: 5px 10px; font-size: 11px;">
-                📄 With Letterhead
-            </button>
-            <button type="button" 
-                    id="btn_stationary"
-                    onclick="setPrintMode('stationary')" 
-                    class="btn btn-outline" 
-                    style="padding: 5px 10px; font-size: 11px;"
-                    title="Hide Header & Footer images when feeding physical pre-printed stationary into printer">
-                🖨️ Stationary (Body Only)
-            </button>
-        </div>
-
-        <div class="btn-group">
-            <span style="font-size: 11px; font-weight: bold; color: #64748b;">QUOTATIONS:</span>
-            <a href="{{ route('bills.quotation', [$bill, 1]) }}" class="btn {{ $vendorNum == 1 ? 'btn-active' : 'btn-outline' }}">
-                Quotation 1
-            </a>
-            <a href="{{ route('bills.quotation', [$bill, 2]) }}" class="btn {{ $vendorNum == 2 ? 'btn-active' : 'btn-outline' }}">
-                Quotation 2
-            </a>
-            <a href="{{ route('bills.quotation', [$bill, 3]) }}" class="btn {{ $vendorNum == 3 ? 'btn-active' : 'btn-outline' }}">
-                Quotation 3
-            </a>
-            <a href="{{ route('bills.sales-tax-invoice', $bill) }}" class="btn btn-outline">Sales Tax Invoice</a>
-            <a href="{{ route('bills.comparative-statement', $bill) }}" class="btn btn-outline" style="color: #047857; font-weight: bold;">Comparative Statement</a>
-            <a href="{{ route('bills.invoice-design', $bill) }}" class="btn btn-outline" style="color: #0056d2; font-weight: bold; border-color: #bfdbfe; background: #eff6ff;">🎨 Invoice Designs</a>
+            </div>
         </div>
     </div>
 
     @if(!empty($resolution['tax_warning']))
-        <div class="no-print" style="background: #fffbeb; border-color: #fcd34d; color: #92400e; font-size: 12px; font-weight: 600;">
-            <div>⚠️ {{ $resolution['tax_warning'] }}</div>
+        <div class="no-print qtn-warning-bar">
+            <div>&#9888; {{ $resolution['tax_warning'] }}</div>
         </div>
     @endif
 
@@ -1062,16 +1231,36 @@
             const body = document.body;
             const btnFull = document.getElementById('btn_full_letterhead');
             const btnStat = document.getElementById('btn_stationary');
+            const isBodyOnly = (mode === 'body_only' || mode === 'stationary');
 
-            if (mode === 'stationary') {
-                body.classList.add('stationary-mode');
-                btnStat.className = 'btn btn-active';
-                btnFull.className = 'btn btn-outline';
+            if (isBodyOnly) {
+                body.classList.add('body-only-mode', 'stationary-mode');
+                if (btnStat) btnStat.className = 'btn btn-active';
+                if (btnFull) btnFull.className = 'btn btn-outline';
             } else {
-                body.classList.remove('stationary-mode');
-                btnFull.className = 'btn btn-active';
-                btnStat.className = 'btn btn-outline';
+                body.classList.remove('body-only-mode', 'stationary-mode');
+                if (btnFull) btnFull.className = 'btn btn-active';
+                if (btnStat) btnStat.className = 'btn btn-outline';
             }
+
+            const targetMode = isBodyOnly ? 'body_only' : 'letterhead';
+            const u = new URL(window.location.href);
+            u.searchParams.set('print_mode', targetMode);
+            window.history.replaceState({}, '', u.toString());
+
+            document.querySelectorAll('[data-slot-link]').forEach(function (el) {
+                try {
+                    const linkUrl = new window.URL(el.href, window.location.origin);
+                    linkUrl.searchParams.set('print_mode', targetMode);
+                    el.href = linkUrl.toString();
+                } catch (e) {}
+            });
+        }
+
+        function updateQueryParam(key, value) {
+            const u = new window.URL(window.location.href);
+            u.searchParams.set(key, value);
+            window.location.href = u.toString();
         }
     </script>
 </body>

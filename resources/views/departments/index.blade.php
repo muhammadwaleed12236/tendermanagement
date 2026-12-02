@@ -243,7 +243,7 @@
             }
         }
         .dcc-summary-label {
-            font-size: 0.84rem;
+            font-size: 0.88rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;

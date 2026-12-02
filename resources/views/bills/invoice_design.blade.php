@@ -12,26 +12,26 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-            padding: 24px;
+            background: #ecf2f8;
+            color: #0e2443;
+            padding: 20px;
             font-size: 13px;
         }
 
         /* Top Action Bar */
         .no-print {
             max-width: 900px;
-            margin: 0 auto 20px auto;
+            margin: 0 auto 18px auto;
             background: #ffffff;
             padding: 12px 18px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(14, 36, 67, 0.05);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #d5e0ec;
         }
         .btn-group {
             display: flex;
@@ -46,26 +46,52 @@
             padding: 7px 14px;
             font-size: 12px;
             font-weight: 700;
-            border-radius: 8px;
+            border-radius: 9px;
             text-decoration: none;
             cursor: pointer;
             border: none;
             transition: all 0.15s;
         }
-        .btn-primary { background: #0f172a; color: #fff; }
-        .btn-primary:hover { background: #1e293b; }
-        .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
-        .btn-outline:hover { background: #f8fafc; }
+        .btn-primary { background: #1f62d6; color: #fff; box-shadow: 0 4px 12px rgba(31, 98, 214, 0.25); }
+        .btn-primary:hover { background: #1851b4; }
+        .btn-navy { background: #0e2443; color: #fff; }
+        .btn-navy:hover { background: #163661; }
+        .btn-outline { background: #fff; color: #334155; border: 1px solid #d5e0ec; }
+        .btn-outline:hover { background: #f8fafc; border-color: #b7c9dd; }
         .select-pill {
             padding: 6px 10px;
             font-size: 12px;
             font-weight: 700;
             border-radius: 8px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #d5e0ec;
             background: #fff;
-            color: #0f172a;
+            color: #0e2443;
             cursor: pointer;
             outline: none;
+        }
+        .mode-toggle {
+            display: inline-flex;
+            background: #f4f7fb;
+            padding: 3px;
+            border-radius: 9px;
+            border: 1px solid #d5e0ec;
+            gap: 3px;
+        }
+        .mode-pill {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .mode-pill.active {
+            background: #0e2443;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
         }
 
         /* Invoice Paper Standard Container */
@@ -73,11 +99,15 @@
             max-width: 860px;
             margin: 0 auto;
             background: #fff;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05);
-            border-radius: 4px;
+            box-shadow: 0 10px 25px -5px rgba(14, 36, 67, 0.12), 0 8px 10px -6px rgba(14, 36, 67, 0.06);
+            border: 1px solid #d5e0ec;
+            border-radius: 6px;
             overflow: hidden;
             position: relative;
             min-height: 1100px;
+        }
+        body.body-only-mode .invoice-sheet {
+            min-height: auto;
         }
 
         @include('bills.partials.invoice_templates_css')
@@ -95,7 +125,7 @@
         }
     </style>
 </head>
-<body>
+<body class="{{ ($printMode ?? 'letterhead') === 'body_only' ? 'body-only-mode' : '' }}">
 
     <!-- Top Action Bar (Live Controls for Company, Document Type, Tax Variant & Fallback) -->
     <div class="no-print">
@@ -104,6 +134,14 @@
             <button onclick="window.print()" class="btn btn-primary">
                 🖨️ Print Invoice
             </button>
+            <div class="mode-toggle" title="Switch between Official Letterhead and Stationery Body Only">
+                <button type="button" id="mode-btn-letterhead" onclick="setPrintMode('letterhead')" class="mode-pill {{ ($printMode ?? 'letterhead') === 'letterhead' ? 'active' : '' }}">
+                    With Letterhead
+                </button>
+                <button type="button" id="mode-btn-body_only" onclick="setPrintMode('body_only')" class="mode-pill {{ ($printMode ?? 'letterhead') === 'body_only' ? 'active' : '' }}">
+                    Stationery (Body Only)
+                </button>
+            </div>
             @if($company)
                 <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: {{ !empty($resolution['is_original_company_template']) ? '#ecfdf5' : '#eff6ff' }}; color: {{ !empty($resolution['is_original_company_template']) ? '#065f46' : '#1e40af' }}; border: 1px solid {{ !empty($resolution['is_original_company_template']) ? '#a7f3d0' : '#bfdbfe' }};">
                     {{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}
@@ -214,6 +252,23 @@
             const url = new URL(window.location.href);
             url.searchParams.set('markup', m);
             window.location.href = url.toString();
+        }
+
+        function setPrintMode(mode) {
+            const isBodyOnly = mode === 'body_only';
+            document.body.classList.toggle('body-only-mode', isBodyOnly);
+            const lhBtn = document.getElementById('mode-btn-letterhead');
+            const boBtn = document.getElementById('mode-btn-body_only');
+            if (lhBtn) lhBtn.classList.toggle('active', !isBodyOnly);
+            if (boBtn) boBtn.classList.toggle('active', isBodyOnly);
+
+            const url = new URL(window.location.href);
+            if (isBodyOnly) {
+                url.searchParams.set('print_mode', 'body_only');
+            } else {
+                url.searchParams.delete('print_mode');
+            }
+            window.history.replaceState({}, '', url.toString());
         }
     </script>
 </body>

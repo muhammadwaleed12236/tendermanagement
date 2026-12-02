@@ -3,7 +3,7 @@
    ========================================================================== */
 @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 6mm 8mm;
 }
 
 .orig-doc-wrap {
@@ -15,16 +15,57 @@
     line-height: 1.45;
 }
 
-.orig-doc-wrap table {
+.lh-print-frame {
+    width: 100%;
+    border-collapse: collapse;
+    min-height: 297mm;
+    background: #ffffff;
+}
+
+.lh-print-frame > thead.lh-official-header > tr > td,
+.lh-print-frame > tbody.lh-body-frame > tr > td,
+.lh-print-frame > tfoot.lh-official-footer > tr > td {
+    padding: 0;
+    border: none;
+}
+
+.lh-print-frame > thead.lh-official-header > tr > td {
+    vertical-align: top;
+}
+
+.lh-print-frame > tbody.lh-body-frame > tr > td {
+    vertical-align: top;
+}
+
+.lh-print-frame > tfoot.lh-official-footer > tr > td {
+    vertical-align: bottom;
+}
+
+.lh-plate-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+body.body-only-mode .lh-print-frame {
+    min-height: auto !important;
+}
+
+body.body-only-mode thead.lh-official-header,
+body.body-only-mode tfoot.lh-official-footer {
+    display: none !important;
+}
+
+.orig-doc-wrap table:not(.lh-print-frame) {
     border-collapse: collapse;
     width: 100%;
 }
 
-.orig-doc-wrap thead {
+.orig-doc-wrap table:not(.lh-print-frame) thead {
     display: table-header-group;
 }
 
-.orig-doc-wrap tr,
+.orig-doc-wrap table:not(.lh-print-frame) tr,
 .orig-avoid-break {
     page-break-inside: avoid;
     break-inside: avoid;
@@ -39,11 +80,24 @@
         padding: 0 !important;
         box-shadow: none !important;
     }
+    .lh-print-frame {
+        min-height: 274mm;
+        width: 100%;
+    }
+    body.body-only-mode .lh-print-frame {
+        min-height: auto !important;
+    }
+    thead.lh-official-header {
+        display: table-header-group;
+    }
+    tfoot.lh-official-footer {
+        display: table-footer-group;
+    }
 }
 
 /* 1. AL MADINA ENTERPRISES */
 .tpl-al-madina {
-    padding: 36px 42px;
+    padding: 18px 38px 24px;
     font-family: 'Inter', Arial, sans-serif;
 }
 .tpl-al-madina .am-top-grid {
@@ -97,7 +151,7 @@
 
 /* 2. SHAHEEN ENTERPRISES */
 .tpl-shaheen {
-    padding: 40px 44px;
+    padding: 18px 40px 24px;
     font-family: 'Inter', Arial, sans-serif;
     color: #000000;
 }
@@ -168,7 +222,7 @@
 
 /* 3. COMZON */
 .tpl-comzon {
-    padding: 28px 36px;
+    padding: 16px 36px 24px;
     font-family: Arial, sans-serif;
     color: #111827;
 }
@@ -221,7 +275,7 @@
 
 /* 4. ASRA TRADERS */
 .tpl-asra {
-    padding: 24px 32px;
+    padding: 16px 32px 24px;
     font-family: Arial, sans-serif;
     color: #000000;
 }
@@ -260,13 +314,9 @@
     padding: 0;
     font-family: Arial, sans-serif;
     color: #111827;
-    min-height: 1040px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
 }
 .tpl-al-noor .an-body {
-    padding: 18px 36px 24px;
+    padding: 14px 36px 22px;
 }
 .tpl-al-noor .an-table th {
     background: #e5e7eb;
@@ -284,13 +334,9 @@
 
 /* 6. HAYAH ENTERPRISES */
 .tpl-hayah {
-    padding: 24px 34px;
+    padding: 16px 34px 24px;
     font-family: Arial, sans-serif;
     color: #111827;
-    min-height: 1040px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
 }
 .tpl-hayah .hy-grid-table th,
 .tpl-hayah .hy-grid-table td {
@@ -306,7 +352,7 @@
 
 /* 7. RIZWAN AUTOES */
 .tpl-rizwan {
-    padding: 36px 38px;
+    padding: 20px 38px 24px;
     font-family: 'Inter', Arial, sans-serif;
     color: #111827;
 }
@@ -370,10 +416,6 @@
     padding: 0;
     font-family: Arial, sans-serif;
     color: #111827;
-    min-height: 1040px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
 }
 .tpl-gasoline .gs-table th,
 .tpl-gasoline .gs-table td {
@@ -392,10 +434,6 @@
     padding: 0;
     font-family: Arial, sans-serif;
     color: #111827;
-    min-height: 1040px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
 }
 .tpl-al-mehran-ent .me-table th,
 .tpl-al-mehran-ent .me-table td {
@@ -415,10 +453,6 @@
     padding: 0;
     font-family: Arial, sans-serif;
     color: #111827;
-    min-height: 1040px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
 }
 .tpl-noble .nb-table th,
 .tpl-noble .nb-table td {

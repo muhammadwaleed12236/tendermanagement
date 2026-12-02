@@ -69,8 +69,12 @@ class BillController extends Controller
         $bills = $query->latest()->paginate(10)->withQueryString();
         $departments = Department::where('status', 'active')->get();
         $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $billSlotCompanies = [];
+        foreach ($bills as $b) {
+            $billSlotCompanies[$b->id] = self::resolveSlotCompanies($b, $companies);
+        }
 
-        return view('bills.index', compact('bills', 'departments', 'stats', 'companies'));
+        return view('bills.index', compact('bills', 'departments', 'stats', 'companies', 'billSlotCompanies'));
     }
 
     public function create(Request $request)
@@ -344,8 +348,9 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items', 'budgetHead']);
         $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $slotCompanies = self::resolveSlotCompanies($bill, $companies);
 
-        return view('bills.show', compact('bill', 'companies'));
+        return view('bills.show', compact('bill', 'companies', 'slotCompanies'));
     }
 
     public function edit(Bill $bill)
@@ -734,9 +739,10 @@ class BillController extends Controller
             if ($ctx['resolution']['is_original_company_template']) {
                 $activeTemplate = $ctx['resolution']['company_key'];
                 $markupPercent = 0;
+                $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
 
                 return view('bills.invoice_design', array_merge($ctx, compact(
-                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent'
+                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode'
                 )));
             }
         }
@@ -771,9 +777,10 @@ class BillController extends Controller
             if ($ctx['resolution']['is_original_company_template'] && in_array('sales_tax_invoice', $ctx['resolution']['available_documents'], true)) {
                 $activeTemplate = $ctx['resolution']['company_key'];
                 $markupPercent = 0;
+                $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
 
                 return view('bills.invoice_design', array_merge($ctx, compact(
-                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent'
+                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode'
                 )));
             }
         }
@@ -893,14 +900,34 @@ class BillController extends Controller
         $totalLayout = $request->query('total_layout') ?: ($chosenCompany?->total_layout ?: 'auto');
         $totalLayoutOptions = Company::totalLayoutOptions();
         $useLetterheadMode = $request->query('mode') === 'letterhead';
+        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $slotCompanies = self::resolveSlotCompanies($bill, $allCompanies);
 
         return view('bills.quotation', compact(
             'bill', 'vendorNum', 'markupPercent', 'vendorName', 'vendorAddress',
             'vendorPhone', 'vendorEmail', 'vendorNtn', 'vendorStrn', 'vendorSst', 'vendorNo',
             'customerName', 'customerAddress', 'customerDept', 'items', 'totalGross', 'grossTotal',
             'gstRate', 'gstAmount', 'taxDeduction', 'grandTotal', 'allCompanies', 'chosenCompany', 'company',
-            'showUnitColumn', 'showSrColumn', 'totalLayout', 'totalLayoutOptions', 'resolution', 'useLetterheadMode'
+            'showUnitColumn', 'showSrColumn', 'totalLayout', 'totalLayoutOptions', 'resolution', 'useLetterheadMode',
+            'printMode', 'slotCompanies'
         ));
+    }
+
+    /**
+     * Resolve actual companies mapped to the 3 quotation rate slots (1 = Default/Bill company, 2 = +5%, 3 = +8%).
+     */
+    public static function resolveSlotCompanies(Bill $bill, $allCompanies): array
+    {
+        $slot1 = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
+        $others = $slot1 ? $allCompanies->where('id', '!=', $slot1->id)->values() : $allCompanies->values();
+        $slot2 = $others->get(0) ?: $slot1;
+        $slot3 = $others->get(1) ?: ($others->get(0) ?: $slot1);
+
+        return [
+            1 => $slot1,
+            2 => $slot2,
+            3 => $slot3,
+        ];
     }
 
     /**
@@ -1028,9 +1055,10 @@ class BillController extends Controller
         $activeTemplate = $ctx['resolution']['is_original_company_template']
             ? $ctx['resolution']['company_key']
             : ($ctx['resolution']['fallback_template'] ?: 'navy_wave');
+        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
 
         return view('bills.invoice_design', array_merge($ctx, compact(
-            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent'
+            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode'
         )));
     }
 
