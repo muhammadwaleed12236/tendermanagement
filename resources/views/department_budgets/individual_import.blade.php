@@ -1,5 +1,10 @@
 <x-app-layout>
     @php
+        $isEdit = $isEdit ?? false;
+        $editingDepartment = $editingDepartment ?? null;
+        $editingHead = $editingHead ?? null;
+        $deptHeads = $deptHeads ?? collect();
+
         $deptJson = $departments->map(function ($d) {
             return [
                 'id' => $d->id,
@@ -7,15 +12,47 @@
                 'name' => $d->name,
                 'bill_to' => $d->cost_center_description ?: $d->name,
                 'heads' => $d->budgetHeads->map(fn ($h) => [
+                    'id' => $h->id,
                     'year' => $h->year,
+                    'quarter' => $h->quarter ?: '2nd Qtr',
                     'head_code' => strtoupper(trim((string) $h->head_code)),
                     'head_name' => $h->head_name,
+                    'bill_to_name' => $h->bill_to_name ?: ($d->cost_center_description ?: $d->name),
                     'original_budget' => (float) $h->original_budget,
                     'expenditure' => (float) $h->expenditure,
                     'released_budget' => (float) $h->released_budget,
+                    'remarks' => (string) ($h->remarks ?? ''),
                 ])->values(),
             ];
         })->values();
+
+        $editConfig = $isEdit ? [
+            'isEdit' => true,
+            'budgetHeadId' => old('budget_head_id', $editingHead?->id ?? ''),
+            'financialYear' => old('financial_year', $editingHead?->year ?? 'FY 2026-27'),
+            'quarter' => old('quarter', $editingHead?->quarter ?: '2nd Qtr'),
+            'departmentId' => (string) ($editingDepartment?->id ?? ''),
+            'headCode' => old('head_code', $editingHead?->head_code ?? ''),
+            'headName' => old('head_name', $editingHead?->head_name ?? ''),
+            'billToName' => old('bill_to_name', $editingHead?->bill_to_name ?: ($editingDepartment?->cost_center_description ?? '')),
+            'originalBudget' => (float) old('original_budget', $editingHead?->original_budget ?? ($editingDepartment?->budget_allocated ?? 0)),
+            'expenditure' => (float) old('expenditure', $editingHead?->expenditure ?? 0),
+            'releaseBudget' => (float) old('release_budget', $editingHead?->released_budget ?? 0),
+            'remarks' => (string) old('remarks', $editingHead?->remarks ?? ''),
+        ] : [
+            'isEdit' => false,
+            'budgetHeadId' => '',
+            'financialYear' => old('financial_year', 'FY 2026-27'),
+            'quarter' => old('quarter', '2nd Qtr'),
+            'departmentId' => (string) old('department_id', $selectedDepartmentId ?? ''),
+            'headCode' => old('head_code', ''),
+            'headName' => old('head_name', ''),
+            'billToName' => old('bill_to_name', ''),
+            'originalBudget' => (float) old('original_budget', 0),
+            'expenditure' => (float) old('expenditure', 0),
+            'releaseBudget' => (float) old('release_budget', 0),
+            'remarks' => (string) old('remarks', ''),
+        ];
     @endphp
 
     <style>
@@ -207,7 +244,7 @@
     </style>
 
     <div class="ii-shell"
-         x-data="individualBudgetForm({{ Js::from($deptJson) }}, '{{ old('department_id', $selectedDepartmentId ?? '') }}')">
+         x-data="individualBudgetForm({{ Js::from($deptJson) }}, {{ Js::from($editConfig) }})">
         <div class="ii-container">
 
             <!-- Back / Breadcrumb -->
@@ -217,21 +254,40 @@
                     <span>Department Budget Allocations</span>
                 </a>
                 <span>&bull;</span>
-                <span style="text-transform: uppercase; letter-spacing: 0.05em;">INDIVIDUAL IMPORT</span>
+                <span style="text-transform: uppercase; letter-spacing: 0.05em;">{{ $isEdit ? 'EDIT INDIVIDUAL BUDGET' : 'INDIVIDUAL IMPORT' }}</span>
             </div>
 
             <!-- Main White Card -->
             <div class="ii-card">
                 <div class="ii-card-header">
-                    <h1 class="ii-title">Budget Allocation Head Description &amp; Mapping</h1>
-                    <p class="ii-subtitle">Account Codes, Heads, Original Budget, and Released Balances.</p>
+                    <h1 class="ii-title">{{ $isEdit ? 'Edit Individual Budget Allocation' : 'Budget Allocation Head Description & Mapping' }}</h1>
+                    <p class="ii-subtitle">{{ $isEdit ? 'Update Account Code, Head Description, Original Budget, Expenditure, and Released Budget for the selected department allocation.' : 'Account Codes, Heads, Original Budget, and Released Balances.' }}</p>
                 </div>
 
-                <form method="POST" action="{{ route('department-budgets.individual-import.store') }}">
+                <form method="POST" action="{{ $isEdit ? route('department-budgets.update', $editingDepartment) : route('department-budgets.individual-import.store') }}">
                     @csrf
-                    <input type="hidden" name="submission_token" value="{{ old('submission_token', 'REL-' . strtoupper(Str::random(12))) }}">
+                    @if($isEdit)
+                        @method('PUT')
+                        <input type="hidden" name="budget_head_id" :value="budgetHeadId">
+                        <input type="hidden" name="department_id" value="{{ $editingDepartment->id }}">
+                    @else
+                        <input type="hidden" name="submission_token" value="{{ old('submission_token', 'REL-' . strtoupper(Str::random(12))) }}">
+                    @endif
 
                     <div class="ii-card-body">
+
+                        @if($isEdit && $deptHeads->count() > 1)
+                            <div style="background: #f8fafd; border: 1px solid #d5e0ec; border-radius: 10px; padding: 12px 16px;">
+                                <label class="ii-label" style="margin-bottom: 6px;">SELECT BUDGET HEAD RECORD TO EDIT ({{ $deptHeads->count() }} RECORDS)</label>
+                                <select x-model="budgetHeadId" @change="onSelectEditingHead()" class="ii-select">
+                                    @foreach($deptHeads as $hOption)
+                                        <option value="{{ $hOption->id }}">
+                                            {{ $hOption->head_code }} — {{ $hOption->head_name }} ({{ $hOption->year }}{{ $hOption->quarter ? ' / ' . $hOption->quarter : '' }}) — Orig: PKR {{ number_format($hOption->original_budget, 2) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
 
                         @if(session('error'))
                             <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
@@ -270,11 +326,11 @@
 
                             <div>
                                 <label class="ii-label">COST CENTER <span class="ii-req">*</span></label>
-                                <select name="department_id"
+                                <select @if(!$isEdit) name="department_id" @endif
                                         x-model="departmentId"
                                         @change="onDepartmentChange()"
-                                        required
-                                        class="ii-select"
+                                        {{ $isEdit ? 'disabled' : 'required' }}
+                                        class="ii-select {{ $isEdit ? 'ii-input-readonly' : '' }}"
                                         style="background-color: #f8fafd;">
                                     <option value="">Select Cost Center...</option>
                                     @foreach($departments as $dept)
@@ -354,7 +410,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label">RELEASE BUDGET <span class="ii-req">*</span></label>
+                                <label class="ii-label">{{ $isEdit ? 'RELEASED BUDGET' : 'RELEASE BUDGET' }} <span class="ii-req">*</span></label>
                                 <input type="number"
                                        step="0.01"
                                        min="0"
@@ -378,17 +434,27 @@
                         <div>
                             <label class="ii-label">REMARKS / SANCTION NOTE</label>
                             <textarea name="remarks"
+                                      x-model="remarks"
                                       rows="2"
                                       placeholder="Supplementary funds released for water supply bill"
-                                      class="ii-textarea">{{ old('remarks') }}</textarea>
+                                      class="ii-textarea"></textarea>
                         </div>
 
                         <!-- Green Balance Calculation Panel -->
-                        <div class="ii-calc-panel">
-                            Current Head Balance: <strong x-text="'PKR ' + formatMoney(currentHeadBalance)"></strong>
-                            + This Release: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
-                            = New Available Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
-                        </div>
+                        @if($isEdit)
+                            <div class="ii-calc-panel">
+                                Original Budget: <strong x-text="'PKR ' + formatMoney(originalBudget)"></strong>
+                                &nbsp;|&nbsp; Released Budget: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
+                                &nbsp;&minus;&nbsp; Expenditure: <strong x-text="'PKR ' + formatMoney(expenditure)"></strong>
+                                = Released Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                            </div>
+                        @else
+                            <div class="ii-calc-panel">
+                                Current Head Balance: <strong x-text="'PKR ' + formatMoney(currentHeadBalance)"></strong>
+                                + This Release: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
+                                = New Available Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Footer Strip -->
@@ -396,7 +462,7 @@
                         <a href="{{ route('department-budgets.index') }}" class="ii-btn-cancel">Cancel</a>
                         <button type="submit" class="ii-btn-submit">
                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v8m-4-4h8"/></svg>
-                            <span>Confirm &amp; Release Funds</span>
+                            <span>{{ $isEdit ? 'Update Budget Allocation' : 'Confirm & Release Funds' }}</span>
                         </button>
                     </div>
                 </form>
@@ -405,24 +471,36 @@
     </div>
 
     <script>
-        function individualBudgetForm(departmentsList, initialDeptId) {
+        function individualBudgetForm(departmentsList, config) {
             return {
                 departments: departmentsList,
-                financialYear: '{{ old('financial_year', 'FY 2026-27') }}',
-                quarter: '{{ old('quarter', '2nd Qtr') }}',
-                departmentId: initialDeptId ? String(initialDeptId) : '',
+                isEdit: Boolean(config.isEdit),
+                budgetHeadId: config.budgetHeadId ? String(config.budgetHeadId) : '',
+                financialYear: config.financialYear || 'FY 2026-27',
+                quarter: config.quarter || '2nd Qtr',
+                departmentId: config.departmentId ? String(config.departmentId) : '',
                 departmentDisplay: '',
-                headCode: '{{ old('head_code', '') }}',
-                headName: '{{ old('head_name', '') }}',
-                billToName: @json(old('bill_to_name', '')),
-                originalBudget: {{ (float) old('original_budget', 0) }},
-                expenditure: {{ (float) old('expenditure', 0) }},
-                releaseBudget: {{ (float) old('release_budget', 0) }},
+                headCode: config.headCode || '',
+                headName: config.headName || '',
+                billToName: config.billToName || '',
+                originalBudget: Number(config.originalBudget) || 0,
+                expenditure: Number(config.expenditure) || 0,
+                releaseBudget: Number(config.releaseBudget) || 0,
+                remarks: config.remarks || '',
                 currentHeadBalance: 0,
 
                 init() {
                     if (this.departmentId) {
-                        this.onDepartmentChange();
+                        const dept = this.selectedDept;
+                        if (dept) {
+                            this.departmentDisplay = `${dept.name} (${dept.code})`;
+                            if (!this.billToName) {
+                                this.billToName = dept.bill_to || dept.name;
+                            }
+                            if (!this.isEdit) {
+                                this.lookupExistingHead();
+                            }
+                        }
                     }
                 },
 
@@ -431,10 +509,29 @@
                 },
 
                 get newAvailableBalance() {
-                    const base = Number(this.currentHeadBalance) || 0;
-                    const rel = Math.max(0, Number(this.releaseBudget) || 0);
                     const exp = Math.max(0, Number(this.expenditure) || 0);
+                    const rel = Math.max(0, Number(this.releaseBudget) || 0);
+                    if (this.isEdit) {
+                        return Math.max(0, rel - exp);
+                    }
+                    const base = Number(this.currentHeadBalance) || 0;
                     return Math.max(0, base + rel - exp);
+                },
+
+                onSelectEditingHead() {
+                    const dept = this.selectedDept;
+                    if (!dept || !this.budgetHeadId) return;
+                    const match = (dept.heads || []).find(h => String(h.id) === String(this.budgetHeadId));
+                    if (!match) return;
+                    this.financialYear = match.year || 'FY 2026-27';
+                    this.quarter = match.quarter || '2nd Qtr';
+                    this.headCode = match.head_code || '';
+                    this.headName = match.head_name || '';
+                    this.billToName = match.bill_to_name || dept.bill_to || dept.name;
+                    this.originalBudget = Number(match.original_budget) || 0;
+                    this.expenditure = Number(match.expenditure) || 0;
+                    this.releaseBudget = Number(match.released_budget) || 0;
+                    this.remarks = match.remarks || '';
                 },
 
                 onDepartmentChange() {
@@ -448,10 +545,13 @@
                     if (!this.billToName) {
                         this.billToName = dept.bill_to || dept.name;
                     }
-                    this.lookupExistingHead();
+                    if (!this.isEdit) {
+                        this.lookupExistingHead();
+                    }
                 },
 
                 lookupExistingHead() {
+                    if (this.isEdit) return;
                     const dept = this.selectedDept;
                     const code = (this.headCode || '').toUpperCase().trim();
                     if (!dept || !code) {

@@ -1,36 +1,208 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <a href="{{ route('departments.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Departments</a>
-                    <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500">Financial Overview</span>
-                </div>
-                <h2 class="font-extrabold text-2xl text-slate-900 leading-tight">
-                    {{ __('Budget Releases & Department Allocation Sheet') }}
-                </h2>
-                <p class="text-xs text-slate-500 mt-1">
-                    Department-wise comparative statement of original budget ceilings, authorized quarterly releases, and available released balances.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition inline-flex items-center gap-1.5 shadow-sm">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    Print Sheet
-                </button>
-                @if(Auth::user()->isAdmin())
-                    <button type="button" onclick="openReleaseModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                        + Issue Budget Release
-                    </button>
-                @endif
-            </div>
-        </div>
-    </x-slot>
+    <style>
+        .rs-shell {
+            background-color: #ecf2f8;
+            min-height: calc(100vh - 64px);
+            padding: 24px 28px 44px;
+            color: #0e2443;
+        }
+        .rs-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .rs-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .rs-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .rs-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #0e2443;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .rs-back-link:hover { color: #1f62d6; }
+        .rs-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0e2443;
+            letter-spacing: -0.02em;
+            margin: 0;
+            line-height: 1.2;
+        }
+        .rs-subtitle {
+            font-size: 0.875rem;
+            color: #5b6b82;
+            margin: 4px 0 0;
+        }
+        .rs-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .rs-btn-primary {
+            background-color: #1f62d6 !important;
+            border: 1px solid #1a54bd !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.25);
+        }
+        .rs-btn-primary:hover { background-color: #1851b5 !important; }
+        .rs-btn-navy {
+            background-color: #132c52 !important;
+            border: 1px solid #0e2443 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
+        }
+        .rs-btn-navy:hover { background-color: #0e2443 !important; }
+        .rs-btn-white {
+            background-color: #ffffff !important;
+            border: 1px solid #cfd9e6 !important;
+            color: #0e2443 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .rs-btn-white:hover { background-color: #f8fafc !important; border-color: #93c5fd !important; color: #1f62d6 !important; }
+        .rs-cc-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background-color: #e8f1ff;
+            color: #1f62d6;
+        }
+        .rs-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 1200px) { .rs-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 768px) { .rs-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .rs-stats-grid { grid-template-columns: 1fr; } }
+        .rs-stat-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            padding: 15px 16px;
+            box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .rs-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(14, 36, 67, 0.05);
+            overflow: hidden;
+        }
+        .rs-card-head {
+            background: #f8fafd;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .rs-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .rs-table thead tr { background-color: #0e2443 !important; color: #ffffff !important; }
+        .rs-table thead th {
+            padding: 12px 14px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffffff !important;
+            white-space: nowrap;
+        }
+        .rs-table tbody tr:nth-child(odd) { background-color: #ffffff; }
+        .rs-table tbody tr:nth-child(even) { background-color: #f8fafd; }
+        .rs-table tbody tr:hover { background-color: #f1f6fc; }
+        .rs-table tbody td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e6edf5;
+            font-size: 0.83rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+        .rs-table tfoot tr { background-color: #f1f6fb; border-top: 2px solid #cbd5e1; }
+        .rs-table tfoot td { padding: 12px 14px; font-size: 0.83rem; font-weight: 800; color: #0e2443; }
+        .rs-select {
+            height: 36px;
+            padding: 0 30px 0 12px !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cfd9e6 !important;
+            border-radius: 8px !important;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .rs-shell { background: #ffffff; padding: 0; }
+        }
+    </style>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="rs-shell">
+        <div class="rs-container">
+
+            <!-- Unified Header -->
+            <div class="rs-header-row">
+                <div>
+                    <div class="rs-breadcrumb">
+                        <a href="{{ route('department-budgets.index') }}" class="rs-back-link">&larr; Budget Allocations</a>
+                        <span>&bull;</span>
+                        <a href="{{ route('departments.index') }}" class="rs-back-link">Departments</a>
+                        <span>&bull;</span>
+                        <span class="rs-cc-badge">Financial Overview</span>
+                    </div>
+                    <h1 class="rs-title">{{ __('Budget Releases & Department Allocation Sheet') }}</h1>
+                    <p class="rs-subtitle">
+                        Department-wise comparative statement of original budget ceilings, authorized quarterly releases, and available released balances.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" onclick="window.print()" class="rs-btn rs-btn-white">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Print Sheet</span>
+                    </button>
+                    @if(Auth::user()->isAdmin())
+                        <button type="button" onclick="openReleaseModal()" class="rs-btn rs-btn-primary">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                            <span>Issue Budget Release</span>
+                        </button>
+                    @endif
+                </div>
+            </div>
 
             <!-- Alerts -->
             @if(session('success'))
@@ -64,181 +236,152 @@
                 $unrelPct = $origBudget > 0 ? min(100, round(($unreleased / $origBudget) * 100)) : 0;
             @endphp
 
-            <!-- 5 High-Level 3D Metric Cards with Candy Icons & Circular Ring Gauges -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
-                <!-- 1. Original Budget (Electric Blue 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-blue">
-                        <div class="stat-candy-icon candy-icon-blue">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <!-- 5 Unified Summary Cards -->
+            <div class="rs-stats-grid">
+                <!-- 1. Original Budget -->
+                <div class="rs-stat-card" style="border-bottom: 3.5px solid #1f62d6;">
+                    <div class="min-w-0 flex-1">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6b82;">Original Budget</div>
+                        <div style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin-top: 4px; white-space: nowrap;">
+                            PKR {{ number_format($origBudget, 0) }}
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Original Budget</span>
-                            <div class="text-lg sm:text-xl font-black stat-card-value my-0.5 truncate">
-                                <span class="text-xs mr-0.5 font-extrabold text-blue-600">PKR</span>{{ number_format($origBudget, 0) }}
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate">Total ceiling</div>
-                        </div>
-                        <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 54px; height: 54px;" title="Total Ceiling">
-                            <svg class="w-[54px] h-[54px] -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#dbeafe" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#0056d2" stroke-width="3.5" stroke-dasharray="88" stroke-dashoffset="0" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-[11px] font-black font-mono text-[#0056d2]">100%</span>
-                        </div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;" class="truncate">Total ceiling</div>
+                    </div>
+                    <div class="relative shrink-0 flex items-center justify-center" style="width: 50px; height: 50px;" title="Total Ceiling">
+                        <svg width="50" height="50" style="transform: rotate(-90deg);" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#dbeafe" stroke-width="3.5" />
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#1f62d6" stroke-width="3.5" stroke-dasharray="88" stroke-dashoffset="0" stroke-linecap="round" />
+                        </svg>
+                        <span class="absolute text-[10.5px] font-extrabold" style="color: #1f62d6;">100%</span>
                     </div>
                 </div>
 
-                <!-- 2. Expenditure (Deep Maroon 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-maroon">
-                        <div class="stat-candy-icon candy-icon-maroon">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+                <!-- 2. Expenditure -->
+                <div class="rs-stat-card" style="border-bottom: 3.5px solid #e11d48;">
+                    <div class="min-w-0 flex-1">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #be123c;">Expenditure</div>
+                        <div style="font-size: 1.02rem; font-weight: 800; color: #be123c; margin-top: 4px; white-space: nowrap;">
+                            PKR {{ number_format($expenditure, 0) }}
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Expenditure</span>
-                            <div class="text-lg sm:text-xl font-black stat-card-value my-0.5 truncate">
-                                <span class="text-xs mr-0.5 font-extrabold text-rose-800">PKR</span>{{ number_format($expenditure, 0) }}
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate">Disbursed</div>
-                        </div>
-                        <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 54px; height: 54px;" title="{{ $expPct }}% Expended">
-                            <svg class="w-[54px] h-[54px] -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#ffe4e6" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#881337" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $expPct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-[11px] font-black font-mono text-[#881337]">{{ $expPct }}%</span>
-                        </div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;" class="truncate">Disbursed</div>
+                    </div>
+                    <div class="relative shrink-0 flex items-center justify-center" style="width: 50px; height: 50px;" title="{{ $expPct }}% Expended">
+                        <svg width="50" height="50" style="transform: rotate(-90deg);" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#ffe4e6" stroke-width="3.5" />
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#e11d48" stroke-width="3.5"
+                                    stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $expPct / 100) }}" stroke-linecap="round" />
+                        </svg>
+                        <span class="absolute text-[10.5px] font-extrabold" style="color: #be123c;">{{ $expPct }}%</span>
                     </div>
                 </div>
 
-                <!-- 3. Released Budget (Indigo 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-purple">
-                        <div class="stat-candy-icon candy-icon-purple">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <!-- 3. Released Budget -->
+                <div class="rs-stat-card" style="border-bottom: 3.5px solid #0e2443;">
+                    <div class="min-w-0 flex-1">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0e2443;">Released</div>
+                        <div style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin-top: 4px; white-space: nowrap;">
+                            PKR {{ number_format($relBudget, 0) }}
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Released</span>
-                            <div class="text-lg sm:text-xl font-black stat-card-value my-0.5 truncate">
-                                <span class="text-xs mr-0.5 font-extrabold text-indigo-700">PKR</span>{{ number_format($relBudget, 0) }}
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate">Authorized</div>
-                        </div>
-                        <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 54px; height: 54px;" title="{{ $relPct }}% Released">
-                            <svg class="w-[54px] h-[54px] -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#e0e7ff" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#6366f1" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $relPct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-[11px] font-black font-mono text-[#6366f1]">{{ $relPct }}%</span>
-                        </div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;" class="truncate">Authorized</div>
+                    </div>
+                    <div class="relative shrink-0 flex items-center justify-center" style="width: 50px; height: 50px;" title="{{ $relPct }}% Released">
+                        <svg width="50" height="50" style="transform: rotate(-90deg);" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#e2e8f0" stroke-width="3.5" />
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#0e2443" stroke-width="3.5"
+                                    stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $relPct / 100) }}" stroke-linecap="round" />
+                        </svg>
+                        <span class="absolute text-[10.5px] font-extrabold" style="color: #0e2443;">{{ $relPct }}%</span>
                     </div>
                 </div>
 
-                <!-- 4. Released Budget Balance (Emerald Green 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-green">
-                        <div class="stat-candy-icon candy-icon-green">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke-width="2.2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-width="2.2"></path></svg>
+                <!-- 4. Available Balance -->
+                <div class="rs-stat-card" style="border-bottom: 3.5px solid #10b981;">
+                    <div class="min-w-0 flex-1">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #047857;">Available Balance</div>
+                        <div style="font-size: 1.02rem; font-weight: 800; color: #059669; margin-top: 4px; white-space: nowrap;">
+                            PKR {{ number_format($relBalance, 0) }}
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Available Balance</span>
-                            <div class="text-lg sm:text-xl font-black stat-card-value my-0.5 truncate">
-                                <span class="text-xs mr-0.5 font-extrabold text-emerald-600">PKR</span>{{ number_format($relBalance, 0) }}
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate">For invoices</div>
-                        </div>
-                        <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 54px; height: 54px;" title="{{ $relBalPct }}% Remaining">
-                            <svg class="w-[54px] h-[54px] -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#d1fae5" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#0d9467" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $relBalPct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-[11px] font-black font-mono text-[#0d9467]">{{ $relBalPct }}%</span>
-                        </div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;" class="truncate">For invoices</div>
+                    </div>
+                    <div class="relative shrink-0 flex items-center justify-center" style="width: 50px; height: 50px;" title="{{ $relBalPct }}% Remaining">
+                        <svg width="50" height="50" style="transform: rotate(-90deg);" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#d1fae5" stroke-width="3.5" />
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#10b981" stroke-width="3.5"
+                                    stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $relBalPct / 100) }}" stroke-linecap="round" />
+                        </svg>
+                        <span class="absolute text-[10.5px] font-extrabold" style="color: #059669;">{{ $relBalPct }}%</span>
                     </div>
                 </div>
 
-                <!-- 5. Unreleased Balance (Sunset Orange 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-orange">
-                        <div class="stat-candy-icon candy-icon-orange">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <!-- 5. Unreleased Balance -->
+                <div class="rs-stat-card" style="border-bottom: 3.5px solid #9b51e0;">
+                    <div class="min-w-0 flex-1">
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #6d28d9;">Unreleased</div>
+                        <div style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin-top: 4px; white-space: nowrap;">
+                            PKR {{ number_format($unreleased, 0) }}
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Unreleased</span>
-                            <div class="text-lg sm:text-xl font-black stat-card-value my-0.5 truncate">
-                                <span class="text-xs mr-0.5 font-extrabold text-orange-600">PKR</span>{{ number_format($unreleased, 0) }}
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate">Awaiting tranches</div>
-                        </div>
-                        <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 54px; height: 54px;" title="{{ $unrelPct }}% Unreleased">
-                            <svg class="w-[54px] h-[54px] -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#ffedd5" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#cd3805" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $unrelPct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-[11px] font-black font-mono text-[#cd3805]">{{ $unrelPct }}%</span>
-                        </div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;" class="truncate">Awaiting tranches</div>
+                    </div>
+                    <div class="relative shrink-0 flex items-center justify-center" style="width: 50px; height: 50px;" title="{{ $unrelPct }}% Unreleased">
+                        <svg width="50" height="50" style="transform: rotate(-90deg);" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#f3e8ff" stroke-width="3.5" />
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="#9b51e0" stroke-width="3.5"
+                                    stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * $unrelPct / 100) }}" stroke-linecap="round" />
+                        </svg>
+                        <span class="absolute text-[10.5px] font-extrabold" style="color: #7c3aed;">{{ $unrelPct }}%</span>
                     </div>
                 </div>
             </div>
 
             <!-- Department Wise Budget Release Statement -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="rs-card">
                 <!-- Header with Filters -->
-                <div class="px-6 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="rs-card-head">
                     <div>
-                        <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
-                            <span>Department-wise Budget & Release Statement</span>
-                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">FY {{ $selectedYear }}</span>
+                        <h3 class="font-extrabold text-lg flex items-center gap-2" style="color: #0e2443;">
+                            <span>Department-wise Budget &amp; Release Statement</span>
+                            <span class="rs-cc-badge">FY {{ $selectedYear }}</span>
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
-                            Comparative statement of original sanctioned budgets, expenditures, releases, and remaining released balance. <span class="text-indigo-600 font-semibold">Click any Original Budget to view/add Detail Object Heads.</span>
+                            Comparative statement of original sanctioned budgets, expenditures, releases, and remaining released balance. <span style="color: #1f62d6;" class="font-semibold">Click any Original Budget to view/add Detail Object Heads.</span>
                         </p>
                     </div>
 
                     <!-- Filter Form -->
-                    <form method="GET" action="{{ route('releases.index') }}" style="display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 8px;">
-                        <div>
-                            <select name="year" onchange="this.form.submit()" class="text-xs rounded-lg border-slate-300 py-1.5 font-semibold text-slate-700 focus:ring-indigo-500 focus:border-indigo-500 whitespace-nowrap">
-                                <option value="2026" {{ $selectedYear == '2026' ? 'selected' : '' }}>Year: 2026</option>
-                                <option value="2026-2027" {{ $selectedYear == '2026-2027' ? 'selected' : '' }}>Year: 2026-2027</option>
-                                <option value="2025" {{ $selectedYear == '2025' ? 'selected' : '' }}>Year: 2025</option>
-                            </select>
-                        </div>
-                        <div>
-                            <select name="department_id" onchange="this.form.submit()" class="text-xs rounded-lg border-slate-300 py-1.5 font-semibold text-slate-700 focus:ring-indigo-500 focus:border-indigo-500 whitespace-nowrap">
-                                <option value="">All Departments</option>
-                                @foreach($dropdownDepartments as $dept)
-                                    <option value="{{ $dept->id }}" {{ $departmentId == $dept->id ? 'selected' : '' }}>
-                                        {{ $dept->code }} - {{ $dept->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                    <form method="GET" action="{{ route('releases.index') }}" style="display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <select name="year" onchange="this.form.submit()" class="rs-select">
+                            <option value="2026" {{ $selectedYear == '2026' ? 'selected' : '' }}>Year: 2026</option>
+                            <option value="2026-2027" {{ $selectedYear == '2026-2027' ? 'selected' : '' }}>Year: 2026-2027</option>
+                            <option value="2025" {{ $selectedYear == '2025' ? 'selected' : '' }}>Year: 2025</option>
+                        </select>
+                        <select name="department_id" onchange="this.form.submit()" class="rs-select">
+                            <option value="">All Departments</option>
+                            @foreach($dropdownDepartments as $dept)
+                                <option value="{{ $dept->id }}" {{ $departmentId == $dept->id ? 'selected' : '' }}>
+                                    {{ $dept->code }} - {{ $dept->name }}
+                                </option>
+                            @endforeach
+                        </select>
                         @if($departmentId || $selectedYear != '2026')
-                            <a href="{{ route('releases.index') }}" class="text-xs text-rose-600 hover:underline px-2 py-1 font-semibold whitespace-nowrap">
+                            <a href="{{ route('releases.index') }}" class="rs-btn rs-btn-white" style="height: 36px; font-size: 0.78rem; color: #dc2626 !important;">
                                 Reset
                             </a>
                         @endif
                     </form>
                 </div>
 
-                <!-- The Statement Table (Title Case / Abcd Headings) -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">
+                <!-- The Statement Table -->
+                <div style="overflow-x: auto;">
+                    <table class="rs-table">
+                        <thead>
                             <tr>
-                                <th class="py-3 px-4 text-center w-20">Year</th>
-                                <th class="py-3 px-4">Detail Object Desc</th>
-                                <th class="py-3 px-4 text-right">Original Budget</th>
-                                <th class="py-3 px-4 text-right">Expenditure</th>
-                                <th class="py-3 px-4 text-right">Released Budget</th>
-                                <th class="py-3 px-4 text-right">Released Budget Balance</th>
-                                <th class="py-3 px-4 text-center w-28 no-print">Actions</th>
+                                <th style="text-align: center; width: 84px;">Year</th>
+                                <th>Detail Object Desc</th>
+                                <th style="text-align: right;">Original Budget</th>
+                                <th style="text-align: right;">Expenditure</th>
+                                <th style="text-align: right;">Released Budget</th>
+                                <th style="text-align: right;">Released Budget Balance</th>
+                                <th style="text-align: center; width: 220px;" class="no-print">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-sans">
@@ -351,16 +494,14 @@
                 </div>
             </div>
 
-            <!-- Detail Object Desc Statement (Exact layout from user sheet) -->
+            <!-- Detail Object Desc Statement -->
             @if($selectedDepartment || $detailObjectHeads->isNotEmpty())
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-6 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
+                <div class="rs-card">
+                    <div class="rs-card-head">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-100">
-                                    {{ $selectedDepartment->code ?? 'DEPT' }}
-                                </span>
-                                <h3 class="font-extrabold text-lg text-slate-900">
+                                <span class="rs-cc-badge">{{ $selectedDepartment->code ?? 'DEPT' }}</span>
+                                <h3 class="font-extrabold text-lg" style="color: #0e2443;">
                                     {{ $selectedDepartment->name ?? 'Department' }} - Detail Object Desc Statement
                                 </h3>
                             </div>
@@ -368,27 +509,27 @@
                                 Head-wise original sanctioned budgets, expenditures, releases, and remaining released balance.
                             </p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" 
+                        <div class="flex items-center gap-2 no-print">
+                            <button type="button"
                                     onclick="openBudgetDetailModal({{ $selectedDepartment->id ?? 2 }}, '{{ addslashes($selectedDepartment->name ?? 'Civil Works') }}', '{{ $selectedDepartment->code ?? 'CWD' }}', {{ $selectedDepartment->budget_allocated ?? 8500000 }})"
-                                    class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                + Add / Edit Budget Heads
+                                    class="rs-btn rs-btn-navy" style="height: 36px; font-size: 0.78rem;">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                <span>+ Add / Edit Budget Heads</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">
+                    <div style="overflow-x: auto;">
+                        <table class="rs-table">
+                            <thead>
                                 <tr>
-                                    <th class="py-3 px-4 text-center w-20">Year</th>
-                                    <th class="py-3 px-4">Detail Object Desc</th>
-                                    <th class="py-3 px-4 text-right">Original Budget</th>
-                                    <th class="py-3 px-4 text-right">Expenditure</th>
-                                    <th class="py-3 px-4 text-right">Released Budget</th>
-                                    <th class="py-3 px-4 text-right">Released Budget Balance</th>
-                                    <th class="py-3 px-4 text-center w-20 no-print">Action</th>
+                                    <th style="text-align: center; width: 84px;">Year</th>
+                                    <th>Detail Object Desc</th>
+                                    <th style="text-align: right;">Original Budget</th>
+                                    <th style="text-align: right;">Expenditure</th>
+                                    <th style="text-align: right;">Released Budget</th>
+                                    <th style="text-align: right;">Released Budget Balance</th>
+                                    <th style="text-align: center; width: 84px;" class="no-print">Action</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 font-sans">
@@ -456,31 +597,31 @@
             @endif
 
             <!-- Individual Release Tranches & Transaction History -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="rs-card">
+                <div class="rs-card-head">
                     <div>
-                        <h3 class="font-extrabold text-base text-slate-900">Individual Release Tranches & Sanction Orders</h3>
+                        <h3 class="font-extrabold text-base" style="color: #0e2443;">Individual Release Tranches &amp; Sanction Orders</h3>
                         <p class="text-xs text-slate-500">Historical transaction log of all fund release notifications issued to departments</p>
                     </div>
 
                     @if(Auth::user()->isAdmin())
-                        <button type="button" onclick="openReleaseModal()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                        <button type="button" onclick="openReleaseModal()" class="rs-btn rs-btn-primary no-print" style="height: 36px; font-size: 0.78rem;">
                             + Release New Funds
                         </button>
                     @endif
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <div style="overflow-x: auto;">
+                    <table class="rs-table">
+                        <thead>
                             <tr>
-                                <th class="p-3">Release Date</th>
-                                <th class="p-3">Department</th>
-                                <th class="p-3">Quarter / Tranche</th>
-                                <th class="p-3">Sanction Ref #</th>
-                                <th class="p-3 text-right">Released Amount</th>
-                                <th class="p-3">Remarks / Head</th>
-                                <th class="p-3 text-center no-print">Action</th>
+                                <th>Release Date</th>
+                                <th>Department</th>
+                                <th>Quarter / Tranche</th>
+                                <th>Sanction Ref #</th>
+                                <th style="text-align: right;">Released Amount</th>
+                                <th>Remarks / Head</th>
+                                <th style="text-align: center;" class="no-print">Action</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-sans">
@@ -544,12 +685,12 @@
     @if(Auth::user()->isAdmin())
         <div id="release-modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
             <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 flex flex-col max-h-[92vh]">
-                <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="px-6 py-4 text-white flex items-center justify-between shrink-0" style="background: #0e2443;">
                     <div>
                         <h3 class="font-bold text-base text-white">Issue Budget Release Tranche</h3>
                         <p class="text-xs text-slate-300">Authorize quarterly fund releases per Detail Object Head</p>
                     </div>
-                    <button type="button" onclick="closeReleaseModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
+                    <button type="button" onclick="closeReleaseModal()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
                 </div>
 
                 <form method="POST" action="{{ route('releases.store') }}" class="p-6 space-y-4 overflow-y-auto flex-1" id="global-release-form">
@@ -653,10 +794,10 @@
                             Total Release: PKR 0.00
                         </div>
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="closeReleaseModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800">
+                            <button type="button" onclick="closeReleaseModal()" class="rs-btn rs-btn-white" style="height: 36px;">
                                 Cancel
                             </button>
-                            <button type="submit" id="btn-modal-confirm-release" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                            <button type="submit" id="btn-modal-confirm-release" class="rs-btn rs-btn-navy" style="height: 36px;">
                                 Confirm Fund Release
                             </button>
                         </div>
@@ -671,15 +812,15 @@
         <div class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 flex flex-col max-h-[92vh]">
             
             <!-- Modal Header -->
-            <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
+            <div class="px-6 py-4 text-white flex items-center justify-between shrink-0" style="background: #0e2443;">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span id="modal-head-dept-code" class="text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">DEPT</span>
+                        <span id="modal-head-dept-code" class="rs-cc-badge">DEPT</span>
                         <h3 class="text-base font-bold text-white tracking-wide" id="modal-head-dept-name">Department Name</h3>
                     </div>
-                    <p class="text-xs text-slate-300 mt-0.5">Detail Object Desc & Head-wise Budget Allocation (Original & Released Breakdown)</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Detail Object Desc &amp; Head-wise Budget Allocation (Original &amp; Released Breakdown)</p>
                 </div>
-                <button type="button" onclick="closeBudgetDetailModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
+                <button type="button" onclick="closeBudgetDetailModal()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
             </div>
 
             <!-- Department Budget Summary Pill Bar -->
@@ -707,16 +848,16 @@
                 
                 <!-- Table (Title Case / Abcd style) -->
                 <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold text-[11px]">
+                    <table class="rs-table" style="font-size: 0.78rem;">
+                        <thead>
                             <tr>
-                                <th class="py-2.5 px-3 text-center w-16">Year</th>
-                                <th class="py-2.5 px-3">Detail Object Desc</th>
-                                <th class="py-2.5 px-3 text-right">Original Budget</th>
-                                <th class="py-2.5 px-3 text-right">Expenditure</th>
-                                <th class="py-2.5 px-3 text-right">Released Budget</th>
-                                <th class="py-2.5 px-3 text-right">Released Budget Balance</th>
-                                <th class="py-2.5 px-3 text-center w-14">Action</th>
+                                <th style="text-align: center; width: 64px;">Year</th>
+                                <th>Detail Object Desc</th>
+                                <th style="text-align: right;">Original Budget</th>
+                                <th style="text-align: right;">Expenditure</th>
+                                <th style="text-align: right;">Released Budget</th>
+                                <th style="text-align: right;">Released Budget Balance</th>
+                                <th style="text-align: center; width: 70px;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="modal-heads-tbody" class="divide-y divide-slate-100 font-sans">

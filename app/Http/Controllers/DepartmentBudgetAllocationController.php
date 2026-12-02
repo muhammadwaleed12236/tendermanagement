@@ -376,4 +376,101 @@ class DepartmentBudgetAllocationController extends Controller
         return redirect()->route('department-budgets.index')
             ->with('success', "Budget head '{$headCode}' allocated and PKR " . number_format($releaseBudget, 2) . " released for {$department->name}.");
     }
+
+    public function edit(Request $request, Department $department)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $departments = Department::with('budgetHeads')->orderBy('code')->get();
+        $deptHeads = $department->budgetHeads()->orderByDesc('id')->get();
+        $requestedHeadId = $request->query('head_id');
+        $editingHead = $requestedHeadId
+            ? $deptHeads->firstWhere('id', (int) $requestedHeadId)
+            : $deptHeads->first();
+
+        return view('department_budgets.individual_import', [
+            'departments' => $departments,
+            'selectedDepartmentId' => $department->id,
+            'isEdit' => true,
+            'editingDepartment' => $department,
+            'editingHead' => $editingHead,
+            'deptHeads' => $deptHeads,
+        ]);
+    }
+
+    public function update(Request $request, Department $department)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'budget_head_id' => 'nullable|integer',
+            'financial_year' => 'required|string|max:20',
+            'quarter' => 'required|string|max:30',
+            'head_code' => 'required|string|max:50',
+            'head_name' => 'required|string|max:255',
+            'bill_to_name' => 'nullable|string|max:1000',
+            'original_budget' => 'required|numeric|min:0',
+            'expenditure' => 'nullable|numeric|min:0',
+            'release_budget' => 'required|numeric|min:0',
+            'remarks' => 'nullable|string|max:1000',
+        ]);
+
+        $headCode = strtoupper(trim($validated['head_code']));
+        $headName = trim($validated['head_name']);
+        $year = trim($validated['financial_year']);
+        $quarter = trim($validated['quarter']);
+        $originalBudget = (float) $validated['original_budget'];
+        $expenditure = (float) ($validated['expenditure'] ?? 0);
+        $releasedBudget = (float) $validated['release_budget'];
+
+        DB::transaction(function () use ($validated, $department, $headCode, $headName, $year, $quarter, $originalBudget, $expenditure, $releasedBudget) {
+            $budgetHeadId = !empty($validated['budget_head_id']) ? (int) $validated['budget_head_id'] : null;
+
+            if ($budgetHeadId) {
+                $head = DepartmentBudgetHead::where('department_id', $department->id)->findOrFail($budgetHeadId);
+                $head->update([
+                    'year' => $year,
+                    'quarter' => $quarter,
+                    'head_code' => $headCode,
+                    'head_name' => $headName,
+                    'bill_to_name' => $validated['bill_to_name'] ?: ($head->bill_to_name ?: $department->cost_center_description),
+                    'original_budget' => $originalBudget,
+                    'expenditure' => $expenditure,
+                    'released_budget' => $releasedBudget,
+                    'remarks' => $validated['remarks'] ?? null,
+                ]);
+            } else {
+                $head = DepartmentBudgetHead::create([
+                    'department_id' => $department->id,
+                    'year' => $year,
+                    'quarter' => $quarter,
+                    'head_code' => $headCode,
+                    'head_name' => $headName,
+                    'bill_to_name' => $validated['bill_to_name'] ?: $department->cost_center_description,
+                    'original_budget' => $originalBudget,
+                    'expenditure' => $expenditure,
+                    'released_budget' => $releasedBudget,
+                    'remarks' => $validated['remarks'] ?? null,
+                ]);
+            }
+
+            $department->update([
+                'budget_allocated' => (float) $department->budgetHeads()->sum('original_budget'),
+            ]);
+
+            ActivityLog::record(
+                action: 'updated',
+                module: 'Department Budget Allocations',
+                description: "Updated individual budget allocation [{$headCode}] for [{$department->name}] ({$year} - {$quarter}). Original: PKR " . number_format($originalBudget, 2) . ", Released: PKR " . number_format($releasedBudget, 2) . ".",
+                subject: $head
+            );
+        });
+
+        return redirect()->route('department-budgets.index')
+            ->with('success', "Individual budget '{$headCode}' updated successfully for {$department->name}.");
+    }
 }

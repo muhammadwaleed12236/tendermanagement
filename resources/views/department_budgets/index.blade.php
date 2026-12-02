@@ -210,7 +210,9 @@
             box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
         .dba-stat-green { border-bottom: 3.5px solid #10b981; }
         .dba-stat-blue { border-bottom: 3.5px solid #1f62d6; }
@@ -219,12 +221,16 @@
 
         .dba-stat-head {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            text-align: center;
         }
         .dba-stat-icon {
-            width: 34px;
-            height: 34px;
+            width: 42px;
+            height: 42px;
             border-radius: 8px;
             background-color: #132c52;
             color: #ffffff;
@@ -235,16 +241,18 @@
             box-shadow: 0 3px 8px rgba(14, 36, 67, 0.22);
         }
         .dba-stat-label {
-            font-size: 0.72rem;
+            font-size: 0.82rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.03em;
             color: #0e2443;
             line-height: 1.25;
+            text-align: center;
         }
         .dba-stat-body {
             text-align: center;
-            margin-top: 10px;
+            margin-top: 8px;
+            width: 100%;
         }
         .dba-stat-value {
             font-size: 1.22rem;
@@ -253,9 +261,10 @@
             line-height: 1.2;
         }
         .dba-stat-sub {
-            font-size: 0.76rem;
-            color: #5b6b82;
-            margin-top: 2px;
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: #475569;
+            margin-top: 4px;
         }
 
         /* Department Budget Summary Cards */
@@ -398,6 +407,7 @@
             letter-spacing: 0.04em;
             color: #ffffff !important;
             white-space: nowrap;
+            vertical-align: middle;
         }
         .dba-table tbody tr:nth-child(odd) { background-color: #ffffff; }
         .dba-table tbody tr:nth-child(even) { background-color: #f8fafd; }
@@ -651,7 +661,7 @@
                 <div class="dba-stat-card dba-stat-green">
                     <div class="dba-stat-head">
                         <div class="dba-stat-icon">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <div class="dba-stat-label">TOTAL DEPARTMENTS</div>
                     </div>
@@ -665,7 +675,7 @@
                 <div class="dba-stat-card dba-stat-blue">
                     <div class="dba-stat-head">
                         <div class="dba-stat-icon">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                         </div>
                         <div class="dba-stat-label">ORIGINAL BUDGET</div>
                     </div>
@@ -679,7 +689,7 @@
                 <div class="dba-stat-card dba-stat-purple">
                     <div class="dba-stat-head">
                         <div class="dba-stat-icon">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                         </div>
                         <div class="dba-stat-label">TOTAL EXPENDITURE</div>
                     </div>
@@ -693,7 +703,7 @@
                 <div class="dba-stat-card dba-stat-navy">
                     <div class="dba-stat-head">
                         <div class="dba-stat-icon">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <div class="dba-stat-label">TOTAL RELEASED BUDGET</div>
                     </div>
@@ -707,7 +717,7 @@
                 <div class="dba-stat-card dba-stat-green">
                     <div class="dba-stat-head">
                         <div class="dba-stat-icon">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         </div>
                         <div class="dba-stat-label">TOTAL RELEASED BUDGET BALANCE</div>
                     </div>
@@ -797,7 +807,7 @@
                                         View Details &amp; Bills &rarr;
                                     </a>
                                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                                        <a href="{{ route('departments.edit', $dept) }}" class="dba-card-edit-btn" title="Edit Department">
+                                        <a href="{{ route('department-budgets.edit', $dept) }}" class="dba-card-edit-btn" title="Edit Individual Budget">
                                             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </a>
                                     @endif
@@ -821,9 +831,9 @@
                                 <th>S.NO.</th>
                                 <th>COST CENTER</th>
                                 <th>DEPARTMENT NAME</th>
-                                <th style="text-align: right;">ORIGINAL BUDGET (PKR)</th>
-                                <th style="text-align: right;">TOTAL EXPENDITURE (PKR)</th>
-                                <th style="text-align: right;">TOTAL RELEASE BUDGET BALANCE (PKR)</th>
+                                <th style="text-align: center; line-height: 1.35;">ORIGINAL BUDGET<br>(PKR)</th>
+                                <th style="text-align: center; line-height: 1.35;">TOTAL EXPENDITURE<br>(PKR)</th>
+                                <th style="text-align: center; line-height: 1.35;">TOTAL RELEASE BUDGET<br>BALANCE (PKR)</th>
                                 <th>UTILIZATION</th>
                                 <th style="text-align: center;">INVOICES</th>
                                 <th style="text-align: center;">STATUS</th>
@@ -871,7 +881,7 @@
                                                 <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                             </a>
                                             @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                                                <a href="{{ route('departments.edit', $dept) }}" class="dba-action-btn" title="Edit Department">
+                                                <a href="{{ route('department-budgets.edit', $dept) }}" class="dba-action-btn" title="Edit Individual Budget">
                                                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 </a>
                                             @endif

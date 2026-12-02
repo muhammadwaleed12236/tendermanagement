@@ -29,6 +29,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'storeBulkImport'])->name('department-budgets.bulk-import.store');
     Route::get('/department-budget-allocations/individual-import', [DepartmentBudgetAllocationController::class, 'individualImport'])->name('department-budgets.individual-import');
     Route::post('/department-budget-allocations/individual-import', [DepartmentBudgetAllocationController::class, 'storeIndividualImport'])->name('department-budgets.individual-import.store');
+    Route::get('/department-budget-allocations/{department}/edit', [DepartmentBudgetAllocationController::class, 'edit'])->name('department-budgets.edit');
+    Route::put('/department-budget-allocations/{department}', [DepartmentBudgetAllocationController::class, 'update'])->name('department-budgets.update');
     Route::get('/budget-releases', [\App\Http\Controllers\BudgetReleaseController::class, 'index'])->name('releases.index');
     Route::post('/budget-releases', [\App\Http\Controllers\BudgetReleaseController::class, 'store'])->name('releases.store');
     Route::post('/departments/{department}/releases', [\App\Http\Controllers\BudgetReleaseController::class, 'store'])->name('departments.releases.store');

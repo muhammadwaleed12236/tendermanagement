@@ -63,11 +63,18 @@
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 9px;
-            padding: 6px 12px;
+            padding: 6px 14px;
             box-shadow: 0 2px 6px rgba(14, 36, 67, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
         .bi-selector-label {
             display: block;
+            width: 100%;
+            text-align: center;
             font-size: 0.68rem;
             font-weight: 700;
             color: #64748b;
@@ -76,17 +83,21 @@
         .bi-selector-select {
             border: none !important;
             background: transparent !important;
-            padding: 0 24px 0 0 !important;
+            padding: 0 22px 0 6px !important;
             font-size: 0.86rem;
             font-weight: 800;
             color: #0e2443;
+            text-align: center;
+            text-align-last: center;
+            width: auto;
+            cursor: pointer;
             outline: none;
             box-shadow: none !important;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             appearance: none !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
-            background-position: right 0 center !important;
+            background-position: right 2px center !important;
             background-repeat: no-repeat !important;
             background-size: 1.15em 1.15em !important;
         }
@@ -210,7 +221,7 @@
             border: 1px solid #cbd8e8;
             border-radius: 7px;
             font-size: 0.8rem;
-            font-weight: 700;
+            font-weight: 400;
             color: #0e2443;
         }
         .bi-btn-cancel {
@@ -237,16 +248,20 @@
             gap: 8px;
             height: 40px;
             padding: 0 20px;
-            background-color: #132c52 !important;
-            border: 1px solid #0e2443 !important;
+            background-color: #1E4F80 !important;
+            border: 1px solid #183f67 !important;
             border-radius: 8px;
             font-size: 0.86rem;
             font-weight: 700;
             color: #ffffff !important;
-            box-shadow: 0 3px 8px rgba(14, 36, 67, 0.22);
+            box-shadow: 0 3px 8px rgba(30, 79, 128, 0.24);
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
-        .bi-btn-import:hover:not(:disabled) { background-color: #0e2443 !important; }
+        .bi-btn-import:hover:not(:disabled) {
+            background-color: #163d64 !important;
+            border-color: #123354 !important;
+        }
         .bi-btn-import:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 
@@ -474,13 +489,13 @@
                             Total <span x-text="validRows.length"></span> Heads
                         </span>
                         <span class="bi-total-pill">
-                            Original Budget: <span x-text="'PKR ' + formatNum(totalOriginal)"></span>
+                            Original Budget: <span style="font-weight: 700;" x-text="'PKR ' + formatNum(totalOriginal)"></span>
                         </span>
                         <span class="bi-total-pill">
-                            Total Released: <span x-text="'PKR ' + formatNum(totalReleased)"></span>
+                            Total Released: <span style="font-weight: 700;" x-text="'PKR ' + formatNum(totalReleased)"></span>
                         </span>
                         <span class="bi-total-pill">
-                            Released Budget Balance: <span x-text="'PKR ' + formatNum(totalBalance)"></span>
+                            Released Budget Balance: <span style="font-weight: 700;" x-text="'PKR ' + formatNum(totalBalance)"></span>
                         </span>
                     </div>
 

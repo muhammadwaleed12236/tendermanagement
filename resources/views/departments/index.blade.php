@@ -40,12 +40,16 @@
         .dcc-header-row {
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-start;
+            align-items: stretch;
             justify-content: space-between;
-            gap: 20px;
+            gap: 16px;
         }
         .dcc-header-left {
-            flex: 1 1 620px;
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
         }
         .dcc-title {
             font-size: 1.6rem;
@@ -144,7 +148,6 @@
             padding: 3px;
             height: 38px;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            margin-left: auto;
         }
         .dcc-toggle-btn {
             width: 30px;
@@ -214,18 +217,39 @@
             border: 1px solid #d5e0ec;
             border-bottom: 3.5px solid #1f62d6;
             border-radius: 12px;
-            padding: 14px 20px;
-            min-width: 280px;
-            box-shadow: 0 4px 12px rgba(14, 36, 67, 0.06);
+            padding: 18px 20px;
+            flex: 0 0 calc(25% - 12px);
+            width: calc(25% - 12px);
+            min-height: 158px;
+            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.07);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        @media (max-width: 1180px) {
+            .dcc-header-left {
+                flex: 1 1 100%;
+            }
+            .dcc-summary-card {
+                flex: 0 0 calc(50% - 8px);
+                width: calc(50% - 8px);
+                min-width: 260px;
+            }
+        }
+        @media (max-width: 640px) {
+            .dcc-summary-card {
+                flex: 1 1 100%;
+                width: 100%;
+            }
         }
         .dcc-summary-label {
-            font-size: 0.72rem;
+            font-size: 0.84rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: #1e293b;
+            color: #0e2443;
             text-align: center;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
         .dcc-summary-body {
             display: flex;
@@ -234,9 +258,9 @@
             gap: 16px;
         }
         .dcc-summary-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
             background-color: #1f62d6;
             color: #ffffff;
             display: flex;
@@ -246,23 +270,23 @@
             flex-shrink: 0;
         }
         .dcc-summary-count {
-            font-size: 1.6rem;
+            font-size: 2.15rem;
             font-weight: 800;
             color: #0e2443;
-            line-height: 1.05;
+            line-height: 1;
             text-align: center;
         }
         .dcc-summary-sub {
-            font-size: 0.78rem;
-            color: #475569;
-            font-weight: 500;
-            margin-top: 2px;
+            font-size: 0.94rem;
+            color: #334155;
+            font-weight: 600;
+            margin-top: 5px;
             text-align: center;
         }
         .dcc-ring-wrap {
             position: relative;
-            width: 48px;
-            height: 48px;
+            width: 60px;
+            height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -270,7 +294,7 @@
         }
         .dcc-ring-text {
             position: absolute;
-            font-size: 0.7rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: #0e2443;
         }
@@ -513,6 +537,18 @@
             cursor: pointer;
         }
         .dcc-btn-danger-sm:hover { background: #ffe4e6; }
+        [x-cloak] { display: none !important; }
+        .dcc-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
     </style>
 
     <div class="dcc-shell"
@@ -608,23 +644,23 @@
 
                 <!-- TOTAL DEPARTMENTS Summary Card -->
                 <div class="dcc-summary-card">
-                    <div class="dcc-summary-label">TOTAL DEPARTMENTS</div>
                     <div class="dcc-summary-body">
                         <div class="dcc-summary-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <div>
+                            <div class="dcc-summary-label">TOTAL DEPARTMENTS</div>
                             <div class="dcc-summary-count">{{ str_pad((string) $totalDepartments, 2, '0', STR_PAD_LEFT) }}</div>
-                            <div class="dcc-summary-sub">Active tracking</div>
+                            <div class="dcc-summary-sub">Active Departments</div>
                         </div>
                         <div class="dcc-ring-wrap">
                             @php
-                                $circumference = 2 * pi() * 19;
+                                $circumference = 2 * pi() * 23;
                                 $dashOffset = $circumference * (1 - ($activeTrackingPct / 100));
                             @endphp
-                            <svg width="48" height="48" style="transform: rotate(-90deg);" viewBox="0 0 44 44">
-                                <circle cx="22" cy="22" r="19" fill="none" stroke="#e2e8f0" stroke-width="4"></circle>
-                                <circle cx="22" cy="22" r="19" fill="none" stroke="#1f62d6" stroke-width="4"
+                            <svg width="60" height="60" style="transform: rotate(-90deg);" viewBox="0 0 54 54">
+                                <circle cx="27" cy="27" r="23" fill="none" stroke="#e2e8f0" stroke-width="4.5"></circle>
+                                <circle cx="27" cy="27" r="23" fill="none" stroke="#1f62d6" stroke-width="4.5"
                                         stroke-dasharray="{{ round($circumference, 2) }}"
                                         stroke-dashoffset="{{ round($dashOffset, 2) }}"
                                         stroke-linecap="round"></circle>
@@ -678,7 +714,9 @@
                                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
                                         <a href="{{ route('departments.edit', $dept) }}" class="dcc-btn-secondary-sm">Edit</a>
                                         <button type="button"
-                                                @click="confirmDelete('{{ route('departments.destroy', $dept) }}', '{{ addslashes($dept->name) }}')"
+                                                data-action="{{ route('departments.destroy', $dept) }}"
+                                                data-name="{{ $dept->name }}"
+                                                @click="confirmDelete($el.dataset.action, $el.dataset.name)"
                                                 class="dcc-btn-danger-sm">
                                             Delete
                                         </button>
@@ -738,7 +776,9 @@
                                                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 </a>
                                                 <button type="button"
-                                                        @click="confirmDelete('{{ route('departments.destroy', $dept) }}', '{{ addslashes($dept->name) }}')"
+                                                        data-action="{{ route('departments.destroy', $dept) }}"
+                                                        data-name="{{ $dept->name }}"
+                                                        @click="confirmDelete($el.dataset.action, $el.dataset.name)"
                                                         class="dcc-action-btn dcc-action-delete"
                                                         title="Delete Department">
                                                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -816,8 +856,8 @@
         <!-- Delete Confirmation Modal -->
         <div x-show="deleteModalOpen"
              x-cloak
-             style="display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 16px;"
-             :style="deleteModalOpen ? 'display: flex;' : 'display: none;'">
+             @keydown.escape.window="deleteModalOpen = false"
+             class="dcc-modal-backdrop">
             <div @click.outside="deleteModalOpen = false"
                  style="background: #ffffff; border: 1px solid #d5e0ec; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(14, 36, 67, 0.22);">
                 <div style="display: flex; align-items: flex-start; gap: 12px;">

@@ -183,7 +183,14 @@ class DepartmentController extends Controller
         $name = $department->name;
         $code = $department->code;
 
-        $department->delete();
+        try {
+            $department->delete();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('departments.index')->with(
+                'error',
+                "Cannot delete department '{$name}' ({$code}) because it is referenced by existing financial or operational records."
+            );
+        }
 
         \App\Models\ActivityLog::record(
             action: 'deleted',
