@@ -160,6 +160,44 @@
             border-radius: 9px;
             padding: 3px;
         }
+        .qtn-mode-stamp-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .qtn-stamp-checkbox-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 14px;
+            background: #ffffff;
+            border: 1px solid #cfd9e6;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #0e2443;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+        .qtn-stamp-checkbox-pill:hover {
+            border-color: #93c5fd;
+            background: #f8fafd;
+        }
+        .qtn-stamp-checkbox-pill.is-checked {
+            background: #eef4ff;
+            border-color: #1f62d6;
+            color: #132c52;
+        }
+        .qtn-stamp-checkbox-pill input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            accent-color: #1f62d6;
+            cursor: pointer;
+        }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -774,7 +812,7 @@
             font-size: 12px;
         }
 
-        /* Stationery / Body Only Mode (Clean Body Without Header & Footer) */
+        /* Body Only Mode (Without Letterhead - Clean Body Without Header & Footer) */
         body.stationary-mode .custom-header-banner,
         body.stationary-mode .custom-footer-banner,
         body.stationary-mode .letterhead,
@@ -854,7 +892,7 @@
     $s2 = $slotCompanies[2] ?? $s1;
     $s3 = $slotCompanies[3] ?? $s1;
 @endphp
-<body class="body-{{ $bodyStyle }} {{ $isBodyOnly ? 'body-only-mode stationary-mode' : '' }}">
+<body class="body-{{ $bodyStyle }} {{ $isBodyOnly ? 'body-only-mode stationary-mode' : '' }} {{ !empty($showStamp) ? 'show-stamp-mode' : '' }}">
 
     @php
         $hasCustomHeader = $chosenCompany && $chosenCompany->letterhead_type === 'header_footer' && $chosenCompany->header_image;
@@ -905,7 +943,7 @@
                                 @php
                                     $isSlotSelected = ($vendorNum == $slotIdx && $chosenCompany && $chosenCompany->id == $slotInfo['comp']->id);
                                 @endphp
-                                <a href="{{ route('bills.quotation', [$bill, $slotIdx]) }}?company_id={{ $slotInfo['comp']->id }}&print_mode={{ $activePrintMode }}"
+                                <a href="{{ route('bills.quotation', [$bill, $slotIdx]) }}?company_id={{ $slotInfo['comp']->id }}&print_mode={{ $activePrintMode }}{{ !empty($showStamp) ? '&stamp=1' : '' }}"
                                    data-slot-link="{{ $slotIdx }}"
                                    class="qtn-slot-card {{ $isSlotSelected ? 'is-selected' : '' }}">
                                     <span class="qtn-slot-name">{{ $slotInfo['comp']->company_name }}</span>
@@ -947,22 +985,37 @@
                         @endif
                     </div>
 
-                    <div class="qtn-toggle-group" role="group" aria-label="Print Mode">
-                        <button type="button"
-                                id="btn_full_letterhead"
-                                onclick="setPrintMode('letterhead')"
-                                class="btn {{ !$isBodyOnly ? 'btn-active' : 'btn-outline' }}"
-                                style="height: 32px; padding: 0 12px; font-size: 0.76rem;">
-                            With Letterhead
-                        </button>
-                        <button type="button"
-                                id="btn_stationary"
-                                onclick="setPrintMode('body_only')"
-                                class="btn {{ $isBodyOnly ? 'btn-active' : 'btn-outline' }}"
-                                style="height: 32px; padding: 0 12px; font-size: 0.76rem;"
-                                title="Hide official Header and Footer while keeping the exact same company body design">
-                            Stationery (Body Only)
-                        </button>
+                    <div class="qtn-mode-stamp-group">
+                        <div class="qtn-toggle-group" role="group" aria-label="Print Mode">
+                            <button type="button"
+                                    id="btn_full_letterhead"
+                                    onclick="setPrintMode('letterhead')"
+                                    class="btn {{ !$isBodyOnly ? 'btn-active' : 'btn-outline' }}"
+                                    style="height: 32px; padding: 0 12px; font-size: 0.76rem;">
+                                With Letterhead
+                            </button>
+                            <button type="button"
+                                    id="btn_stationary"
+                                    onclick="setPrintMode('body_only')"
+                                    class="btn {{ $isBodyOnly ? 'btn-active' : 'btn-outline' }}"
+                                    style="height: 32px; padding: 0 12px; font-size: 0.76rem;"
+                                    title="Hide official Header and Footer while keeping the exact same company body design">
+                                Without Letterhead
+                            </button>
+                        </div>
+
+                        @if(!empty($resolution['stamp']['available']))
+                            <label class="qtn-stamp-checkbox-pill {{ !empty($showStamp) ? 'is-checked' : '' }}"
+                                   id="stamp_checkbox_label"
+                                   for="toggle_stamp_checkbox"
+                                   title="Show or hide the official company stamp and signature">
+                                <input type="checkbox"
+                                       id="toggle_stamp_checkbox"
+                                       onchange="toggleStampMode(this.checked)"
+                                       {{ !empty($showStamp) ? 'checked' : '' }}>
+                                <span>Add Stamp &amp; Signature</span>
+                            </label>
+                        @endif
                     </div>
                 </div>
 
@@ -1205,7 +1258,8 @@
                 <div class="sig-block">
                     Prepared By (Sales Dept)
                 </div>
-                <div class="sig-block">
+                <div class="sig-block" style="position: relative;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 42, 'align' => 'center'])
                     For {{ $vendorName }}<br>
                     <span style="font-size: 11px; font-weight: normal; color: #64748b;">
                         {{ ($chosenCompany && $chosenCompany->signatory_title) ? $chosenCompany->signatory_title : 'Authorized Signatory & Stamp' }}
@@ -1252,6 +1306,35 @@
                 try {
                     const linkUrl = new window.URL(el.href, window.location.origin);
                     linkUrl.searchParams.set('print_mode', targetMode);
+                    el.href = linkUrl.toString();
+                } catch (e) {}
+            });
+        }
+
+        function toggleStampMode(checked) {
+            const isEnabled = Boolean(checked);
+            document.body.classList.toggle('show-stamp-mode', isEnabled);
+            const labelEl = document.getElementById('stamp_checkbox_label');
+            if (labelEl) {
+                labelEl.classList.toggle('is-checked', isEnabled);
+            }
+
+            const u = new URL(window.location.href);
+            if (isEnabled) {
+                u.searchParams.set('stamp', '1');
+            } else {
+                u.searchParams.delete('stamp');
+            }
+            window.history.replaceState({}, '', u.toString());
+
+            document.querySelectorAll('[data-slot-link]').forEach(function (el) {
+                try {
+                    const linkUrl = new window.URL(el.href, window.location.origin);
+                    if (isEnabled) {
+                        linkUrl.searchParams.set('stamp', '1');
+                    } else {
+                        linkUrl.searchParams.delete('stamp');
+                    }
                     el.href = linkUrl.toString();
                 } catch (e) {}
             });

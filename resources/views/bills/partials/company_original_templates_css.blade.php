@@ -47,6 +47,51 @@
     display: block;
 }
 
+/* Company-Wise Stamp & Signature Overlays (Hidden unless Add Stamp & Signature is enabled) */
+.lh-stamp-wrap {
+    position: relative;
+    display: inline-block;
+}
+.lh-stamp-overlay {
+    display: none;
+    position: absolute;
+    bottom: var(--stamp-bottom, 14px);
+    pointer-events: none;
+    user-select: none;
+    z-index: 6;
+    line-height: 0;
+}
+.lh-stamp-overlay.lh-stamp-center {
+    left: calc(50% + var(--stamp-offset-x, 0px));
+    transform: translateX(-50%);
+}
+.lh-stamp-overlay.lh-stamp-left {
+    left: var(--stamp-offset-x, 0px);
+}
+.lh-stamp-overlay.lh-stamp-right {
+    right: calc(0px - var(--stamp-offset-x, 0px));
+}
+.lh-stamp-img {
+    display: block;
+    height: auto;
+    max-width: none;
+    mix-blend-mode: multiply;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+body.show-stamp-mode .lh-stamp-overlay {
+    display: block;
+}
+body.show-stamp-mode .lh-sig-spaced {
+    margin-top: 98px !important;
+}
+body.show-stamp-mode .lh-sig-spaced-tall {
+    margin-top: 118px !important;
+}
+body.show-stamp-mode .lh-sig-spaced-rz {
+    margin-top: 52px !important;
+}
+
 body.body-only-mode .lh-print-frame {
     min-height: auto !important;
 }

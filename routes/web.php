@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdvancePaymentController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\DashboardController;
@@ -21,7 +22,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Departments Management
+    Route::get('/departments/{department}/report', [DepartmentController::class, 'exportReport'])->name('departments.report');
     Route::resource('departments', DepartmentController::class);
+
+    // Head-wise Budget Allocations Bulk Delete
+    Route::delete('/departments/{department}/budget-heads/bulk-destroy', [\App\Http\Controllers\DepartmentBudgetHeadController::class, 'bulkDestroy'])->name('departments.budget-heads.bulk-destroy');
 
     // Department Budget Allocations & Imports
     Route::get('/department-budget-allocations', [DepartmentBudgetAllocationController::class, 'index'])->name('department-budgets.index');
@@ -165,6 +170,19 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/notifications/clear-read', [\App\Http\Controllers\NotificationController::class, 'clearRead'])->name('notifications.clear-read');
     Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::get('/api/notifications/feed', [\App\Http\Controllers\NotificationController::class, 'apiFeed'])->name('notifications.api.feed');
+
+    // Advance Payment Management Module
+    Route::prefix('advance-payment')->name('advance-payments.')->group(function () {
+        Route::get('/dashboard', [AdvancePaymentController::class, 'dashboard'])->name('dashboard');
+        Route::get('/register', [AdvancePaymentController::class, 'register'])->name('register');
+        Route::post('/register', [AdvancePaymentController::class, 'store'])->name('register.store');
+        Route::put('/transactions/{transaction}', [AdvancePaymentController::class, 'update'])->name('transactions.update');
+        Route::delete('/transactions/{transaction}', [AdvancePaymentController::class, 'destroy'])->name('transactions.destroy');
+        Route::get('/ledger', [AdvancePaymentController::class, 'ledger'])->name('ledger');
+        Route::get('/ledger/export', [AdvancePaymentController::class, 'exportLedger'])->name('ledger.export');
+        Route::get('/receive-payment', [AdvancePaymentController::class, 'receivePayment'])->name('receive-payment');
+        Route::post('/receive-payment', [AdvancePaymentController::class, 'storePayment'])->name('receive-payment.store');
+    });
 
     // To-Do List & Task Management
     Route::get('/todos', [TodoController::class, 'index'])->name('todos.index');

@@ -3,7 +3,7 @@
         $isEdit = $isEdit ?? false;
         $editingDepartment = $editingDepartment ?? null;
         $editingHead = $editingHead ?? null;
-        $deptHeads = $deptHeads ?? collect();
+        $backUrl = $backUrl ?? route('department-budgets.index');
 
         $deptJson = $departments->map(function ($d) {
             return [
@@ -29,7 +29,7 @@
         $editConfig = $isEdit ? [
             'isEdit' => true,
             'budgetHeadId' => old('budget_head_id', $editingHead?->id ?? ''),
-            'financialYear' => old('financial_year', $editingHead?->year ?? 'FY 2026-27'),
+            'financialYear' => old('financial_year', \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix($editingHead?->year ?: '2026-2027')),
             'quarter' => old('quarter', $editingHead?->quarter ?: '2nd Qtr'),
             'departmentId' => (string) ($editingDepartment?->id ?? ''),
             'headCode' => old('head_code', $editingHead?->head_code ?? ''),
@@ -42,7 +42,7 @@
         ] : [
             'isEdit' => false,
             'budgetHeadId' => '',
-            'financialYear' => old('financial_year', 'FY 2026-27'),
+            'financialYear' => old('financial_year', '2026-2027'),
             'quarter' => old('quarter', '2nd Qtr'),
             'departmentId' => (string) old('department_id', $selectedDepartmentId ?? ''),
             'headCode' => old('head_code', ''),
@@ -249,9 +249,9 @@
 
             <!-- Back / Breadcrumb -->
             <div class="ii-breadcrumb">
-                <a href="{{ route('department-budgets.index') }}" class="ii-back-link">
+                <a href="{{ $backUrl }}" class="ii-back-link">
                     <span>&larr;</span>
-                    <span>Department Budget Allocations</span>
+                    <span>Back to Department Budget Allocations</span>
                 </a>
                 <span>&bull;</span>
                 <span style="text-transform: uppercase; letter-spacing: 0.05em;">{{ $isEdit ? 'EDIT INDIVIDUAL BUDGET' : 'INDIVIDUAL IMPORT' }}</span>
@@ -266,6 +266,7 @@
 
                 <form method="POST" action="{{ $isEdit ? route('department-budgets.update', $editingDepartment) : route('department-budgets.individual-import.store') }}">
                     @csrf
+                    <input type="hidden" name="return_to" value="{{ $backUrl }}">
                     @if($isEdit)
                         @method('PUT')
                         <input type="hidden" name="budget_head_id" :value="budgetHeadId">
@@ -275,19 +276,6 @@
                     @endif
 
                     <div class="ii-card-body">
-
-                        @if($isEdit && $deptHeads->count() > 1)
-                            <div style="background: #f8fafd; border: 1px solid #d5e0ec; border-radius: 10px; padding: 12px 16px;">
-                                <label class="ii-label" style="margin-bottom: 6px;">SELECT BUDGET HEAD RECORD TO EDIT ({{ $deptHeads->count() }} RECORDS)</label>
-                                <select x-model="budgetHeadId" @change="onSelectEditingHead()" class="ii-select">
-                                    @foreach($deptHeads as $hOption)
-                                        <option value="{{ $hOption->id }}">
-                                            {{ $hOption->head_code }} — {{ $hOption->head_name }} ({{ $hOption->year }}{{ $hOption->quarter ? ' / ' . $hOption->quarter : '' }}) — Orig: PKR {{ number_format($hOption->original_budget, 2) }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
 
                         @if(session('error'))
                             <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
@@ -309,7 +297,7 @@
                                 <input type="text"
                                        name="financial_year"
                                        x-model="financialYear"
-                                       placeholder="FY 2026-27"
+                                       placeholder="2026-2027"
                                        required
                                        class="ii-input">
                             </div>
@@ -459,7 +447,7 @@
 
                     <!-- Footer Strip -->
                     <div class="ii-footer">
-                        <a href="{{ route('department-budgets.index') }}" class="ii-btn-cancel">Cancel</a>
+                        <a href="{{ $backUrl }}" class="ii-btn-cancel">Cancel</a>
                         <button type="submit" class="ii-btn-submit">
                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v8m-4-4h8"/></svg>
                             <span>{{ $isEdit ? 'Update Budget Allocation' : 'Confirm & Release Funds' }}</span>
@@ -476,7 +464,7 @@
                 departments: departmentsList,
                 isEdit: Boolean(config.isEdit),
                 budgetHeadId: config.budgetHeadId ? String(config.budgetHeadId) : '',
-                financialYear: config.financialYear || 'FY 2026-27',
+                financialYear: config.financialYear || '2026-2027',
                 quarter: config.quarter || '2nd Qtr',
                 departmentId: config.departmentId ? String(config.departmentId) : '',
                 departmentDisplay: '',
@@ -518,22 +506,6 @@
                     return Math.max(0, base + rel - exp);
                 },
 
-                onSelectEditingHead() {
-                    const dept = this.selectedDept;
-                    if (!dept || !this.budgetHeadId) return;
-                    const match = (dept.heads || []).find(h => String(h.id) === String(this.budgetHeadId));
-                    if (!match) return;
-                    this.financialYear = match.year || 'FY 2026-27';
-                    this.quarter = match.quarter || '2nd Qtr';
-                    this.headCode = match.head_code || '';
-                    this.headName = match.head_name || '';
-                    this.billToName = match.bill_to_name || dept.bill_to || dept.name;
-                    this.originalBudget = Number(match.original_budget) || 0;
-                    this.expenditure = Number(match.expenditure) || 0;
-                    this.releaseBudget = Number(match.released_budget) || 0;
-                    this.remarks = match.remarks || '';
-                },
-
                 onDepartmentChange() {
                     const dept = this.selectedDept;
                     if (!dept) {
@@ -558,7 +530,8 @@
                         this.currentHeadBalance = 0;
                         return;
                     }
-                    const match = (dept.heads || []).find(h => h.head_code === code && h.year === this.financialYear);
+                    const cleanFy = String(this.financialYear || '').replace(/^\s*FY\s+/i, '').trim();
+                    const match = (dept.heads || []).find(h => h.head_code === code && String(h.year || '').replace(/^\s*FY\s+/i, '').trim() === cleanFy);
                     if (match) {
                         this.currentHeadBalance = Math.max(0, (Number(match.released_budget) || 0) - (Number(match.expenditure) || 0));
                         if (!this.headName) this.headName = match.head_name;

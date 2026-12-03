@@ -292,6 +292,72 @@ class CompanyTemplateResolver
     ];
 
     /**
+     * Verified company-wise Stamp & Signature transparent PNG assets (extracted from client stamp sheets).
+     */
+    public const OFFICIAL_STAMPS = [
+        'al_madina' => [
+            'image' => 'letterheads/official/stamps/al_madina_stamp.png',
+            'width' => 148,
+            'bottom' => 16,
+            'offset_x' => 6,
+        ],
+        'shaheen' => [
+            'image' => 'letterheads/official/stamps/shaheen_stamp.png',
+            'width' => 116,
+            'bottom' => 14,
+            'offset_x' => 0,
+        ],
+        'comzon' => [
+            'image' => 'letterheads/official/stamps/comzon_stamp.png',
+            'width' => 136,
+            'bottom' => 12,
+            'offset_x' => 4,
+        ],
+        'asra_traders' => [
+            'image' => 'letterheads/official/stamps/asra_traders_stamp.png',
+            'width' => 122,
+            'bottom' => 12,
+            'offset_x' => 0,
+        ],
+        'al_noor' => [
+            'image' => 'letterheads/official/stamps/al_noor_stamp.png',
+            'width' => 140,
+            'bottom' => -6,
+            'offset_x' => -8,
+        ],
+        'hayah' => [
+            'image' => 'letterheads/official/stamps/hayah_stamp.png',
+            'width' => 108,
+            'bottom' => -10,
+            'offset_x' => 6,
+        ],
+        'rizwan_autoes' => [
+            'image' => 'letterheads/official/stamps/rizwan_autoes_stamp.png',
+            'width' => 126,
+            'bottom' => -12,
+            'offset_x' => 6,
+        ],
+        'al_mehran_gasoline' => [
+            'image' => 'letterheads/official/stamps/al_mehran_gasoline_stamp.png',
+            'width' => 132,
+            'bottom' => 10,
+            'offset_x' => 4,
+        ],
+        'al_mehran_enterprises' => [
+            'image' => 'letterheads/official/stamps/al_mehran_enterprises_stamp.png',
+            'width' => 184,
+            'bottom' => 12,
+            'offset_x' => 4,
+        ],
+        'noble_traders' => [
+            'image' => 'letterheads/official/stamps/noble_traders_stamp.png',
+            'width' => 172,
+            'bottom' => 6,
+            'offset_x' => 8,
+        ],
+    ];
+
+    /**
      * Controlled alias lookup (prevents partial-name collisions like Al-Mehran Gasoline vs Al-Mehran Enterprises).
      */
     public const CONTROLLED_ALIASES = [
@@ -433,9 +499,12 @@ class CompanyTemplateResolver
 
         // Explicit gallery pattern override (e.g. /bills/{bill}/invoice-design/navy_wave)
         if ($overrideGalleryTemplate && array_key_exists($overrideGalleryTemplate, $galleryOptions)) {
+            $resolvedKey = $this->resolveCompanyKey($company);
+            $stampMeta = $resolvedKey ? (self::OFFICIAL_STAMPS[$resolvedKey] ?? null) : null;
+
             return [
                 'is_original_company_template' => false,
-                'company_key' => $this->resolveCompanyKey($company),
+                'company_key' => $resolvedKey,
                 'fallback_template' => $overrideGalleryTemplate,
                 'template_name' => $galleryOptions[$overrideGalleryTemplate]['name'],
                 'variant_key' => $tax['mode'],
@@ -445,6 +514,13 @@ class CompanyTemplateResolver
                 'tax_warning' => null,
                 'available_documents' => ['invoice'],
                 'document_type' => $documentType,
+                'stamp' => [
+                    'available' => !empty($stampMeta['image']),
+                    'image_url' => !empty($stampMeta['image']) ? asset($stampMeta['image']) : null,
+                    'width' => $stampMeta['width'] ?? 145,
+                    'bottom' => $stampMeta['bottom'] ?? 14,
+                    'offset_x' => $stampMeta['offset_x'] ?? 0,
+                ],
             ];
         }
 
@@ -468,6 +544,13 @@ class CompanyTemplateResolver
                 'tax_warning' => null,
                 'available_documents' => ['invoice'],
                 'document_type' => $documentType,
+                'stamp' => [
+                    'available' => false,
+                    'image_url' => null,
+                    'width' => 145,
+                    'bottom' => 14,
+                    'offset_x' => 0,
+                ],
             ];
         }
 
@@ -504,6 +587,7 @@ class CompanyTemplateResolver
         }
 
         $lh = self::OFFICIAL_LETTERHEADS[$companyKey] ?? null;
+        $stampMeta = self::OFFICIAL_STAMPS[$companyKey] ?? null;
 
         return [
             'is_original_company_template' => true,
@@ -524,6 +608,13 @@ class CompanyTemplateResolver
                 'footer_image_url' => !empty($lh['footer_image']) ? asset($lh['footer_image']) : null,
                 'header_pdf' => $lh['header_pdf'] ?? null,
                 'footer_pdf' => $lh['footer_pdf'] ?? null,
+            ],
+            'stamp' => [
+                'available' => !empty($stampMeta['image']),
+                'image_url' => !empty($stampMeta['image']) ? asset($stampMeta['image']) : null,
+                'width' => $stampMeta['width'] ?? 145,
+                'bottom' => $stampMeta['bottom'] ?? 14,
+                'offset_x' => $stampMeta['offset_x'] ?? 0,
             ],
         ];
     }

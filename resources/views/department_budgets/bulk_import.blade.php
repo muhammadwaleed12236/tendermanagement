@@ -56,6 +56,7 @@
         }
         .bi-selectors {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
         }
@@ -282,18 +283,21 @@
                 </div>
             @endif
 
+            @php
+                $backUrl = $backUrl ?? route('department-budgets.index');
+            @endphp
             <!-- Breadcrumb, Title & Year/Quarter -->
             <div class="bi-header-row">
                 <div>
                     <div class="bi-breadcrumb">
-                        <a href="{{ route('department-budgets.index') }}">Department Budget Allocations</a>
+                        <a href="{{ $backUrl }}">Department Budget Allocations</a>
                         <span style="margin: 0 4px;">/</span>
                         <span>Bulk Import</span>
                     </div>
                     <div>
-                        <a href="{{ route('department-budgets.index') }}" class="bi-back-link">
+                        <a href="{{ $backUrl }}" class="bi-back-link">
                             <span>&larr;</span>
-                            <span>Back to Departments</span>
+                            <span>Back to Department Budget Allocations</span>
                         </a>
                     </div>
                     <h1 class="bi-title">Bulk Import / Paste Budget Allocation from Excel</h1>
@@ -438,7 +442,8 @@
                                                     <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.released_budget" @input="recalcBalance(row)" style="width: 90px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-align: right;"></template>
                                                 </td>
                                                 <td style="text-align: right; font-weight: 700; color: #0e2443; white-space: nowrap;">
-                                                    <span x-text="formatNum(row.released_budget_balance)"></span>
+                                                    <template x-if="!row.editing"><span x-text="formatNum(row.released_budget_balance)"></span></template>
+                                                    <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.released_budget_balance" @input="row.has_explicit_balance = true; validateRow(row)" style="width: 90px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-align: right;"></template>
                                                 </td>
                                                 <td style="text-align: center; white-space: nowrap;">
                                                     <div style="display: inline-flex; align-items: center; gap: 4px;">
@@ -482,6 +487,8 @@
                     @csrf
                     <input type="hidden" name="financial_year" :value="financialYear">
                     <input type="hidden" name="quarter" :value="quarter">
+                    <input type="hidden" name="import_mode" :value="importMode">
+                    <input type="hidden" name="return_to" value="{{ $backUrl }}">
                     <input type="hidden" name="rows_json" x-ref="rowsJsonInput">
 
                     <div class="bi-totals-row">
@@ -500,7 +507,7 @@
                     </div>
 
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <a href="{{ route('department-budgets.index') }}" class="bi-btn-cancel">Cancel</a>
+                        <a href="{{ $backUrl }}" class="bi-btn-cancel">Cancel</a>
                         <button type="submit" :disabled="validRows.length === 0 || invalidCount > 0" class="bi-btn-import">
                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                             <span>Import &amp; Save <span x-text="validRows.length"></span> Budget Heads</span>
@@ -516,7 +523,8 @@
             return {
                 departments: departmentsList,
                 financialYear: '2026-2027',
-                quarter: '2nd Qtr',
+                quarter: '1st Qtr',
+                importMode: 'cumulative_ytd',
                 rawText: '',
                 rows: [],
                 ignoredTotalRows: 0,
@@ -596,11 +604,13 @@
                         const orig = this.parseNumber(cols[6]);
                         const exp = this.parseNumber(cols[7] || '0');
                         const rel = this.parseNumber(cols[8]);
-                        const bal = cols[9] !== undefined && cols[9] !== '' ? this.parseNumber(cols[9]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+                        const hasExplicitBal = cols[9] !== undefined && cols[9].trim() !== '';
+                        const bal = hasExplicitBal ? this.parseNumber(cols[9]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+                        const cleanYear = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim();
 
                         const row = {
                             _id: this.nextId++,
-                            year: cols[0] || this.financialYear,
+                            year: cleanYear || this.financialYear,
                             quarter: cols[1] || this.quarter,
                             cost_center: (cols[2] || '').toUpperCase(),
                             department_name: cols[3] || '',
@@ -610,7 +620,8 @@
                             expenditure: Number.isFinite(exp) ? exp : 0,
                             released_budget: Number.isFinite(rel) ? rel : 0,
                             released_budget_balance: Number.isFinite(bal) ? bal : 0,
-                            _rawInvalidNum: Number.isNaN(orig) || Number.isNaN(exp) || Number.isNaN(rel),
+                            has_explicit_balance: hasExplicitBal,
+                            _rawInvalidNum: Number.isNaN(orig) || Number.isNaN(exp) || Number.isNaN(rel) || (hasExplicitBal && Number.isNaN(bal)),
                             _rawColCount: cols.length,
                             editing: false,
                             error: '',
@@ -622,7 +633,9 @@
                 },
 
                 recalcBalance(row) {
-                    row.released_budget_balance = Math.max(0, (Number(row.released_budget) || 0) - (Number(row.expenditure) || 0));
+                    if (!row.has_explicit_balance) {
+                        row.released_budget_balance = Math.max(0, (Number(row.released_budget) || 0) - (Number(row.expenditure) || 0));
+                    }
                     this.validateRow(row);
                 },
 
@@ -649,7 +662,7 @@
                         row.error = 'Account Head and Head Description are required.';
                         return;
                     }
-                    if (row._rawInvalidNum || row.original_budget < 0 || row.expenditure < 0 || row.released_budget < 0) {
+                    if (row._rawInvalidNum || row.original_budget < 0 || row.expenditure < 0 || row.released_budget < 0 || row.released_budget_balance < 0) {
                         row.error = 'Invalid or negative budget amount.';
                         return;
                     }
@@ -678,6 +691,8 @@
                         original_budget: r.original_budget,
                         expenditure: r.expenditure,
                         released_budget: r.released_budget,
+                        released_budget_balance: r.released_budget_balance,
+                        has_explicit_balance: Boolean(r.has_explicit_balance),
                     }));
                     this.$refs.rowsJsonInput.value = JSON.stringify(payload);
                 }

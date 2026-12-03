@@ -93,6 +93,38 @@
             color: #ffffff;
             box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
         }
+        .stamp-checkbox-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 30px;
+            padding: 0 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            color: #0e2443;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s;
+        }
+        .stamp-checkbox-pill:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+        }
+        .stamp-checkbox-pill.is-checked {
+            background: #eef4ff;
+            border-color: #1f62d6;
+            color: #0e2443;
+        }
+        .stamp-checkbox-pill input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            accent-color: #1f62d6;
+            cursor: pointer;
+        }
 
         /* Invoice Paper Standard Container */
         .invoice-sheet {
@@ -125,7 +157,7 @@
         }
     </style>
 </head>
-<body class="{{ ($printMode ?? 'letterhead') === 'body_only' ? 'body-only-mode' : '' }}">
+<body class="{{ ($printMode ?? 'letterhead') === 'body_only' ? 'body-only-mode' : '' }} {{ !empty($showStamp) ? 'show-stamp-mode' : '' }}">
 
     <!-- Top Action Bar (Live Controls for Company, Document Type, Tax Variant & Fallback) -->
     <div class="no-print">
@@ -134,14 +166,26 @@
             <button onclick="window.print()" class="btn btn-primary">
                 🖨️ Print Invoice
             </button>
-            <div class="mode-toggle" title="Switch between Official Letterhead and Stationery Body Only">
+            <div class="mode-toggle" title="Switch between With Letterhead and Without Letterhead">
                 <button type="button" id="mode-btn-letterhead" onclick="setPrintMode('letterhead')" class="mode-pill {{ ($printMode ?? 'letterhead') === 'letterhead' ? 'active' : '' }}">
                     With Letterhead
                 </button>
                 <button type="button" id="mode-btn-body_only" onclick="setPrintMode('body_only')" class="mode-pill {{ ($printMode ?? 'letterhead') === 'body_only' ? 'active' : '' }}">
-                    Stationery (Body Only)
+                    Without Letterhead
                 </button>
             </div>
+            @if(!empty($resolution['stamp']['available']))
+                <label class="stamp-checkbox-pill {{ !empty($showStamp) ? 'is-checked' : '' }}"
+                       id="stamp_checkbox_label"
+                       for="toggle_stamp_checkbox"
+                       title="Show or hide official company stamp and signature">
+                    <input type="checkbox"
+                           id="toggle_stamp_checkbox"
+                           onchange="toggleStampMode(this.checked)"
+                           {{ !empty($showStamp) ? 'checked' : '' }}>
+                    <span>Add Stamp &amp; Signature</span>
+                </label>
+            @endif
             @if($company)
                 <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: {{ !empty($resolution['is_original_company_template']) ? '#ecfdf5' : '#eff6ff' }}; color: {{ !empty($resolution['is_original_company_template']) ? '#065f46' : '#1e40af' }}; border: 1px solid {{ !empty($resolution['is_original_company_template']) ? '#a7f3d0' : '#bfdbfe' }};">
                     {{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}
@@ -267,6 +311,22 @@
                 url.searchParams.set('print_mode', 'body_only');
             } else {
                 url.searchParams.delete('print_mode');
+            }
+            window.history.replaceState({}, '', url.toString());
+        }
+
+        function toggleStampMode(checked) {
+            const isEnabled = Boolean(checked);
+            document.body.classList.toggle('show-stamp-mode', isEnabled);
+            const labelEl = document.getElementById('stamp_checkbox_label');
+            if (labelEl) {
+                labelEl.classList.toggle('is-checked', isEnabled);
+            }
+            const url = new URL(window.location.href);
+            if (isEnabled) {
+                url.searchParams.set('stamp', '1');
+            } else {
+                url.searchParams.delete('stamp');
             }
             window.history.replaceState({}, '', url.toString());
         }

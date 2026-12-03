@@ -220,6 +220,18 @@
             font-weight: 600;
             font-size: 0.86rem;
         }
+        [x-cloak] { display: none !important; }
+        .ds-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(14, 36, 67, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
         @media print {
             .no-print { display: none !important; }
             .ds-shell { background: #ffffff; padding: 0; }
@@ -233,7 +245,7 @@
             <div class="ds-header-card">
                 <div>
                     <div class="ds-breadcrumb">
-                        <a href="{{ route('departments.index') }}" class="ds-back-link">&larr; Back to Departments</a>
+                        <a href="{{ $backUrl ?? route('departments.index') }}" class="ds-back-link">&larr; {{ $backLabel ?? 'Back to Departments' }}</a>
                         <span>&bull;</span>
                         <span class="ds-cc-badge">Cost Center: {{ $department->code }}</span>
                     </div>
@@ -250,23 +262,12 @@
                 </div>
 
                 <div class="ds-actions-row no-print">
-                    <button type="button"
-                            onclick="openBudgetDetailModal({{ $department->id }}, '{{ addslashes($department->name) }}', '{{ $department->code }}', {{ $totalAllocated }})"
-                            class="ds-btn ds-btn-primary">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        <span>Manage Detail Budget Heads</span>
-                    </button>
-                    <a href="{{ route('releases.index', ['department_id' => $department->id]) }}" class="ds-btn ds-btn-white">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        <span>Releases Sheet</span>
-                    </a>
-                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                        <a href="{{ route('departments.edit', $department) }}" class="ds-btn ds-btn-white">
-                            Edit Department
-                        </a>
-                    @endif
-                    <a href="{{ route('bills.create', ['department_id' => $department->id]) }}" class="ds-btn ds-btn-green">
-                        + Generate Bill for Dept
+                    <a href="{{ route('departments.report', ['department' => $department, 'year' => $selectedYear]) }}"
+                       class="ds-btn ds-btn-primary">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Report</span>
                     </a>
                 </div>
             </div>
@@ -318,19 +319,33 @@
                 </div>
             </div>
 
-            <!-- Detail Object Desc Statement -->
-            <div class="ds-section-card">
+            <!-- Detail Object Desc Statement (with Multi-Select & Bulk Delete) -->
+            <div class="ds-section-card"
+                 x-data="bulkHeadDelete({{ Js::from($budgetHeads->pluck('id')->map(fn($id) => (string) $id)->values()) }})">
                 <div class="ds-section-head">
                     <div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span class="ds-cc-badge">{{ $department->code }}</span>
                             <h3 class="ds-section-title">Detail Object Desc Statement</h3>
+                            <span x-show="selectedIds.length > 0"
+                                  style="display: none; padding: 2px 10px; border-radius: 9999px; font-size: 0.74rem; font-weight: 800; background: #fee2e2; color: #be123c;"
+                                  x-text="selectedIds.length + ' selected'"></span>
                         </div>
                         <p class="ds-section-sub">
-                            Breakdown of original sanctioned budget, expenditure, releases, and remaining balance across all object heads.
+                            One consolidated annual record per object head for the selected financial year. Quarterly imports update the latest financial position cleanly.
                         </p>
                     </div>
-                    <div class="no-print">
+                    <div class="no-print" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                            <button type="button"
+                                    x-show="selectedIds.length > 0"
+                                    @click="confirmModalOpen = true"
+                                    class="ds-btn"
+                                    style="display: none; height: 36px; font-size: 0.8rem; background-color: #dc2626 !important; border: 1px solid #b91c1c !important; color: #ffffff !important; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Delete Selected (<span x-text="selectedIds.length"></span>)</span>
+                            </button>
+                        @endif
                         <button type="button"
                                 onclick="openBudgetDetailModal({{ $department->id }}, '{{ addslashes($department->name) }}', '{{ $department->code }}', {{ $totalAllocated }})"
                                 class="ds-btn ds-btn-navy" style="height: 36px; font-size: 0.8rem;">
@@ -344,7 +359,17 @@
                     <table class="ds-table">
                         <thead>
                             <tr>
-                                <th style="text-align: center; width: 88px;">Year</th>
+                                @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                                    <th style="text-align: center; width: 44px;" class="no-print">
+                                        <input type="checkbox"
+                                               :checked="allSelected"
+                                               @change="toggleAll($event.target.checked)"
+                                               title="Select all budget rows"
+                                               style="width: 15px; height: 15px; cursor: pointer; accent-color: #1f62d6; border-radius: 4px;">
+                                    </th>
+                                @endif
+                                <th style="text-align: center; width: 105px;">Financial Year</th>
+                                <th style="text-align: center; width: 95px;">Quarter</th>
                                 <th>Detail Object Desc</th>
                                 <th style="text-align: right;">Original Budget</th>
                                 <th style="text-align: right;">Expenditure</th>
@@ -355,323 +380,53 @@
                         </thead>
                         <tbody>
                             @forelse($budgetHeads as $head)
+                                @php
+                                    $cleanHeadYear = \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year);
+                                @endphp
                                 <tr>
-                                    <td style="text-align: center; font-weight: 700; color: #475569;">
-                                        {{ $head->year }}
+                                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                                        <td style="text-align: center;" class="no-print">
+                                            <input type="checkbox"
+                                                   value="{{ $head->id }}"
+                                                   x-model="selectedIds"
+                                                   style="width: 15px; height: 15px; cursor: pointer; accent-color: #1f62d6; border-radius: 4px;">
+                                        </td>
+                                    @endif
+                                    <td style="text-align: center; font-weight: 700; color: #475569; white-space: nowrap;">
+                                        {{ $cleanHeadYear }}
+                                    </td>
+                                    <td style="text-align: center; white-space: nowrap;">
+                                        @if($head->quarter)
+                                            <span class="ds-cc-badge">{{ $head->quarter }}</span>
+                                        @else
+                                            <span style="color: #94a3b8; font-size: 0.78rem; font-weight: 600;">—</span>
+                                        @endif
                                     </td>
                                     <td style="font-weight: 700; color: #0e2443;">
-                                        {{ $head->head_name }}
+                                        <div>{{ $head->head_name }}</div>
+                                        @if($head->head_code)
+                                            <div style="font-size: 0.74rem; color: #64748b; font-weight: 600; margin-top: 2px;">{{ $head->head_code }}</div>
+                                        @endif
                                     </td>
                                     <td style="text-align: right; font-weight: 600; color: #0e2443;">
-                                        {{ number_format($head->original_budget) }}
+                                        {{ number_format($head->original_budget, 2) }}
                                     </td>
                                     <td style="text-align: right; font-weight: 600; color: {{ $head->expenditure > 0 ? '#be123c' : '#94a3b8' }};">
-                                        {{ number_format($head->expenditure) }}
+                                        {{ number_format($head->expenditure, 2) }}
                                     </td>
                                     <td style="text-align: right; font-weight: 700; color: #1f62d6;">
-                                        {{ number_format($head->released_budget) }}
+                                        {{ number_format($head->released_budget, 2) }}
                                     </td>
                                     <td style="text-align: right; font-weight: 700; color: #047857;">
-                                        {{ number_format($head->released_balance) }}
+                                        {{ number_format($head->released_balance, 2) }}
                                     </td>
                                     <td style="text-align: center;" class="no-print">
-                                        <form method="POST" action="{{ route('budget-heads.destroy', $head) }}" onsubmit="return confirm('Remove this budget head?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" style="background: transparent; border: none; color: #64748b; cursor: pointer; padding: 4px;" title="Delete head">
-                                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" style="padding: 28px 16px; text-align: center; color: #64748b; font-size: 0.84rem;">
-                                        No detail object heads recorded yet for this department. Click &ldquo;Add / Edit Budget Heads&rdquo; to allocate ceiling.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2">Total:</td>
-                                <td style="text-align: right;">{{ number_format($budgetHeads->sum('original_budget')) }}</td>
-                                <td style="text-align: right; color: #be123c;">{{ number_format($budgetHeads->sum('expenditure')) }}</td>
-                                <td style="text-align: right; color: #1f62d6;">{{ number_format($budgetHeads->sum('released_budget')) }}</td>
-                                <td style="text-align: right; color: #047857;">{{ number_format($budgetHeads->sum(fn($h) => $h->released_balance)) }}</td>
-                                <td class="no-print"></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Quarterly Budget Releases Management -->
-            <div class="ds-section-card">
-                <div class="ds-section-head">
-                    <div>
-                        <h3 class="ds-section-title">Quarterly Budget Releases (Tranches)</h3>
-                        <p class="ds-section-sub">Government fund releases per quarter to allow departmental spending</p>
-                    </div>
-
-                    @if(Auth::user()->isAdmin() && $unreleased > 0)
-                        <button type="button" onclick="document.getElementById('release-modal').classList.toggle('hidden')" class="ds-btn ds-btn-primary no-print" style="height: 36px; font-size: 0.8rem;">
-                            + Release New Quarter Funds
-                        </button>
-                    @endif
-                </div>
-
-                <!-- Quick Inline Release Form (Head-wise Release Allocation) -->
-                @if(Auth::user()->isAdmin())
-                    <div id="release-modal" class="{{ $errors->any() ? '' : 'hidden' }} p-6 bg-slate-50 border-b border-slate-200">
-                        <form method="POST" action="{{ route('departments.releases.store', $department) }}" class="space-y-5" id="dept-release-form">
-                            @csrf
-
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                                <div>
-                                    <h4 class="font-bold text-sm" style="color: #0e2443;">Fund Release Authorization Form</h4>
-                                    <p class="text-xs text-slate-500">Allocate quarterly authorized release per Detail Object Head. (Max Unreleased Ceiling: PKR {{ number_format($unreleased, 2) }})</p>
-                                </div>
-                                <div class="ds-cc-badge" style="padding: 6px 12px;">
-                                    Total Release: <span id="form-total-release-badge" style="margin-left: 4px;">PKR 0.00</span>
-                                </div>
-                            </div>
-
-                            <!-- Basic Notification Info -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Quarter / Tranche <span class="text-rose-500">*</span></label>
-                                    <select name="quarter" required class="w-full text-xs rounded-lg border-slate-300">
-                                        <option value="Q1 (Jul - Sep)">Q1 (Jul - Sep)</option>
-                                        <option value="Q2 (Oct - Dec)">Q2 (Oct - Dec)</option>
-                                        <option value="Q3 (Jan - Mar)">Q3 (Jan - Mar)</option>
-                                        <option value="Q4 (Apr - Jun)">Q4 (Apr - Jun)</option>
-                                        <option value="Special Supplementary Tranche">Special Supplementary Tranche</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Financial Year <span class="text-rose-500">*</span></label>
-                                    <input type="text" name="financial_year" value="2026-2027" required class="w-full text-xs rounded-lg border-slate-300 font-medium">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Release Date <span class="text-rose-500">*</span></label>
-                                    <input type="date" name="release_date" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-lg border-slate-300">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Sanction / Notification Ref #</label>
-                                    <input type="text" name="reference_no" placeholder="e.g. FD/EXP/2026/049" class="w-full text-xs rounded-lg border-slate-300">
-                                </div>
-                            </div>
-
-                            @if($budgetHeads->isNotEmpty())
-                                <!-- Head-wise Release Allocation Table -->
-                                <div class="space-y-3">
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                        <label class="block text-xs font-bold" style="color: #0e2443;">
-                                            Allocate Release per Detail Object Head ({{ $budgetHeads->count() }} Heads)
-                                        </label>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white overflow-hidden">
-                                                <span class="px-2 py-1 text-[11px] font-bold text-slate-500 bg-slate-50 border-r border-slate-200 select-none">Auto %</span>
-                                                <input type="number"
-                                                       id="custom-release-pct"
-                                                       step="0.01"
-                                                       min="0"
-                                                       max="100"
-                                                       placeholder="e.g. 25"
-                                                       class="w-16 px-2 py-1 text-xs font-bold text-slate-800 text-right border-0 focus:ring-0 focus:outline-none"
-                                                       oninput="applyCustomPercentage(this.value)">
-                                                <span class="px-1.5 py-1 text-xs font-bold text-slate-500 select-none">%</span>
-                                            </div>
-
-                                            <button type="button" onclick="setCustomPercentage(25)" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 rounded border border-blue-200 transition">
-                                                Auto 25% (Q1)
-                                            </button>
-                                            <button type="button" onclick="setCustomPercentage(38.75)" class="px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded border border-emerald-200 transition">
-                                                Auto 38.75%
-                                            </button>
-                                            <button type="button" onclick="clearHeadReleases()" class="px-2 py-1 text-[11px] font-semibold text-rose-500 hover:text-rose-700 transition">
-                                                Clear
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div class="border border-slate-200 rounded-xl overflow-hidden max-h-80 overflow-y-auto">
-                                        <table class="ds-table" style="font-size: 0.78rem;">
-                                            <thead class="sticky top-0 z-10">
-                                                <tr>
-                                                    <th>Detail Object Desc</th>
-                                                    <th style="text-align: right;">Original Budget</th>
-                                                    <th style="text-align: right;">Expenditure</th>
-                                                    <th style="text-align: right;">Released Budget</th>
-                                                    <th style="text-align: right;">Released Budget Balance</th>
-                                                    <th style="text-align: right; width: 170px;">Tranche Release (PKR)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach($budgetHeads as $h)
-                                                    @php
-                                                        $headUnreleased = max(0, (float) $h->original_budget - (float) $h->released_budget);
-                                                        $headBalance = max(0, (float) $h->released_budget - (float) $h->expenditure);
-                                                    @endphp
-                                                    <tr>
-                                                        <td style="font-weight: 700; color: #0e2443;">{{ $h->head_name }}</td>
-                                                        <td style="text-align: right; font-weight: 600;" data-orig="{{ (float) $h->original_budget }}">{{ number_format($h->original_budget) }}</td>
-                                                        <td style="text-align: right; font-weight: 600; color: {{ $h->expenditure > 0 ? '#be123c' : '#94a3b8' }};">{{ number_format($h->expenditure) }}</td>
-                                                        <td style="text-align: right; font-weight: 700; color: #1f62d6;">{{ number_format($h->released_budget) }}</td>
-                                                        <td style="text-align: right; font-weight: 700; color: #047857;">{{ number_format($headBalance) }}</td>
-                                                        <td style="text-align: right;">
-                                                            <input type="number"
-                                                                   step="0.01"
-                                                                   min="0"
-                                                                   max="{{ $headUnreleased > 0 ? $headUnreleased : '' }}"
-                                                                   name="heads[{{ $h->id }}][amount]"
-                                                                   data-orig="{{ (float) $h->original_budget }}"
-                                                                   placeholder="0"
-                                                                   class="head-release-input w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-emerald-700 focus:ring-emerald-500 focus:border-emerald-500"
-                                                                   oninput="recalculateTotalRelease()">
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                            <tfoot class="sticky bottom-0 z-10">
-                                                <tr>
-                                                    <td colspan="5">Total Tranche Release:</td>
-                                                    <td style="text-align: right; color: #047857;" id="table-total-release">PKR 0.00</td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                </div>
-                            @else
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Release Amount (PKR) <span class="text-rose-500">*</span></label>
-                                    <input type="number" step="0.01" min="1" max="{{ $unreleased }}" name="amount" id="lump-sum-amount" placeholder="e.g. 5000000" required class="w-full text-xs rounded-lg border-slate-300 font-bold">
-                                </div>
-                            @endif
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Remarks / Purpose</label>
-                                <input type="text" name="remarks" placeholder="e.g. 1st Quarter Budget Release sanction order..." class="w-full text-xs rounded-lg border-slate-300">
-                            </div>
-
-                            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
-                                <button type="button" onclick="document.getElementById('release-modal').classList.add('hidden')" class="ds-btn ds-btn-white" style="height: 36px;">
-                                    Cancel
-                                </button>
-                                <button type="submit" id="btn-submit-release" class="ds-btn ds-btn-navy" style="height: 36px;">
-                                    Authorize Head-wise Release
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <script>
-                        function recalculateTotalRelease() {
-                            const inputs = document.querySelectorAll('.head-release-input');
-                            let total = 0;
-                            inputs.forEach(inp => {
-                                const val = parseFloat(inp.value) || 0;
-                                total += val;
-                            });
-
-                            const formatted = 'PKR ' + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                            const badge = document.getElementById('form-total-release-badge');
-                            const tableTot = document.getElementById('table-total-release');
-                            if (badge) badge.textContent = formatted;
-                            if (tableTot) tableTot.textContent = formatted;
-
-                            const btn = document.getElementById('btn-submit-release');
-                            if (btn && total > 0) {
-                                btn.textContent = 'Authorize Release (' + formatted + ')';
-                            } else if (btn) {
-                                btn.textContent = 'Authorize Head-wise Release';
-                            }
-                        }
-
-                        function applyCustomPercentage(val) {
-                            const pct = parseFloat(val);
-                            if (isNaN(pct) || pct < 0) {
-                                clearHeadReleases(false);
-                                return;
-                            }
-                            const ratio = pct / 100;
-                            const inputs = document.querySelectorAll('.head-release-input');
-                            inputs.forEach(inp => {
-                                const orig = parseFloat(inp.getAttribute('data-orig')) || 0;
-                                if (orig > 0) {
-                                    inp.value = Math.round(orig * ratio);
-                                }
-                            });
-                            recalculateTotalRelease();
-                        }
-
-                        function setCustomPercentage(pct) {
-                            const input = document.getElementById('custom-release-pct');
-                            if (input) input.value = pct;
-                            applyCustomPercentage(pct);
-                        }
-
-                        function autoFillHeadRelease(percentage) {
-                            setCustomPercentage(percentage * 100);
-                        }
-
-                        function clearHeadReleases(clearPctInput = true) {
-                            if (clearPctInput) {
-                                const input = document.getElementById('custom-release-pct');
-                                if (input) input.value = '';
-                            }
-                            const inputs = document.querySelectorAll('.head-release-input');
-                            inputs.forEach(inp => {
-                                inp.value = '';
-                            });
-                            recalculateTotalRelease();
-                        }
-                    </script>
-                @endif
-
-                <!-- Releases Table -->
-                <div style="overflow-x: auto;">
-                    <table class="ds-table">
-                        <thead>
-                            <tr>
-                                <th>Release Date</th>
-                                <th>Quarter / Tranche</th>
-                                <th>Sanction Ref #</th>
-                                <th style="text-align: right;">Released Amount</th>
-                                <th>Remarks</th>
-                                <th>Authorized By</th>
-                                <th style="text-align: center;" class="no-print">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($department->releases as $release)
-                                <tr>
-                                    <td style="font-weight: 700; color: #0e2443;">
-                                        {{ $release->release_date->format('d M, Y') }}
-                                    </td>
-                                    <td>
-                                        <span class="ds-cc-badge">{{ $release->quarter }} ({{ $release->financial_year }})</span>
-                                    </td>
-                                    <td style="color: #475569;">
-                                        {{ $release->reference_no ?: '---' }}
-                                    </td>
-                                    <td style="text-align: right; font-weight: 700; color: #1f62d6;">
-                                        PKR {{ number_format($release->amount, 2) }}
-                                    </td>
-                                    <td style="color: #5b6b82;">
-                                        {{ $release->remarks ?: 'General Authorized Release' }}
-                                    </td>
-                                    <td style="color: #475569;">
-                                        {{ $release->creator ? $release->creator->name : 'System Admin' }}
-                                    </td>
-                                    <td style="text-align: center;" class="no-print">
-                                        @if(Auth::user()->isAdmin())
-                                            <form method="POST" action="{{ route('releases.destroy', $release) }}" onsubmit="return confirm('Revoke this release?')">
+                                        @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                                            <form method="POST" action="{{ route('budget-heads.destroy', $head) }}" onsubmit="return confirm('Remove this budget head record? Records linked to existing bills are protected.')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" style="background: transparent; border: none; color: #dc2626; font-weight: 700; font-size: 0.78rem; cursor: pointer;">
-                                                    Revoke
+                                                <button type="submit" style="background: transparent; border: none; color: #64748b; cursor: pointer; padding: 4px;" title="Delete head">
+                                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                                 </button>
                                             </form>
                                         @endif
@@ -679,74 +434,153 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" style="padding: 28px 16px; text-align: center; color: #64748b;">
-                                        No releases authorized yet. Click &ldquo;+ Release New Quarter Funds&rdquo; to authorize budget spending.
+                                    <td colspan="{{ (Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage')) ? 9 : 8 }}" style="padding: 28px 16px; text-align: center; color: #64748b; font-size: 0.84rem;">
+                                        No detail object heads recorded yet for this department. Use Bulk Import or Individual Import to allocate budgets.
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
-                        @if($department->releases->count() > 0)
-                            <tfoot>
-                                <tr>
-                                    <td colspan="3">Total Authorized Releases:</td>
-                                    <td style="text-align: right; color: #1f62d6;">PKR {{ number_format($totalReleased, 2) }}</td>
-                                    <td colspan="3" style="font-size: 0.78rem; color: #5b6b82;">(Remaining Unreleased: PKR {{ number_format($unreleased, 2) }})</td>
-                                </tr>
-                            </tfoot>
-                        @endif
+                        <tfoot>
+                            <tr>
+                                @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                                    <td class="no-print"></td>
+                                @endif
+                                <td colspan="3">Total:</td>
+                                <td style="text-align: right;">{{ number_format($budgetHeads->sum('original_budget'), 2) }}</td>
+                                <td style="text-align: right; color: #be123c;">{{ number_format($budgetHeads->sum('expenditure'), 2) }}</td>
+                                <td style="text-align: right; color: #1f62d6;">{{ number_format($budgetHeads->sum('released_budget'), 2) }}</td>
+                                <td style="text-align: right; color: #047857;">{{ number_format($budgetHeads->sum(fn($h) => $h->released_balance), 2) }}</td>
+                                <td class="no-print"></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
+
+                <!-- Bulk Delete Confirmation Modal -->
+                @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                    <div x-show="confirmModalOpen"
+                         x-cloak
+                         @click.self="confirmModalOpen = false"
+                         @keydown.escape.window="confirmModalOpen = false"
+                         class="ds-modal-backdrop">
+                        <div style="background: #ffffff; border: 1px solid #d5e0ec; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(14, 36, 67, 0.22);">
+                            <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 style="margin: 0; font-size: 1rem; font-weight: 800; color: #0e2443;">Confirm Bulk Deletion</h3>
+                                    <p style="margin: 6px 0 0; font-size: 0.85rem; color: #475569; line-height: 1.45;">
+                                        Are you sure you want to delete <strong x-text="selectedIds.length"></strong> selected budget record(s)? Unselected records, the department, and records linked to existing bills are protected.
+                                    </p>
+                                </div>
+                            </div>
+                            <form method="POST" action="{{ route('departments.budget-heads.bulk-destroy', $department) }}" style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                                @csrf
+                                @method('DELETE')
+                                <template x-for="id in selectedIds" :key="id">
+                                    <input type="hidden" name="head_ids[]" :value="id">
+                                </template>
+                                <button type="button" @click="confirmModalOpen = false" class="ds-btn ds-btn-white" style="height: 36px;">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="ds-btn" style="height: 36px; background-color: #dc2626 !important; border: 1px solid #b91c1c !important; color: #ffffff !important;">
+                                    Yes, Delete Selected
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
             </div>
 
-            <!-- Invoices & Bills Incurred under this Department -->
+            <!-- Four-Quarter Budget Summary -->
             <div class="ds-section-card">
                 <div class="ds-section-head">
                     <div>
-                        <h3 class="ds-section-title">Departmental Invoices &amp; Running Bills ({{ $department->bills->count() }})</h3>
-                        <p class="ds-section-sub">Bills processed within the released budget envelope</p>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span class="ds-cc-badge">{{ $selectedYear }}</span>
+                            <h3 class="ds-section-title">Four-Quarter Budget Summary</h3>
+                        </div>
+                        <p class="ds-section-sub">
+                            Quarter-wise financial progression for {{ $department->name }} ({{ $selectedYear }}). Original Annual Budget: <strong style="color: #0e2443;">PKR {{ number_format($totalAllocated, 2) }}</strong>
+                        </p>
                     </div>
-                    <a href="{{ route('bills.create', ['department_id' => $department->id]) }}" class="ds-btn ds-btn-green no-print" style="height: 36px; font-size: 0.8rem;">
-                        + Generate Bill
-                    </a>
+                    <div class="no-print" style="display: flex; align-items: center; gap: 8px;">
+                        @if($availableYears->count() > 1)
+                            <form method="GET" action="{{ route('departments.show', $department) }}">
+                                @if(!empty($fromContext))
+                                    <input type="hidden" name="from" value="{{ $fromContext }}">
+                                @endif
+                                @if(!empty($backUrl))
+                                    <input type="hidden" name="return_to" value="{{ $backUrl }}">
+                                @endif
+                                <select name="year" onchange="this.form.submit()" class="rounded-lg border-slate-300 text-xs font-bold text-[#0e2443] py-1.5 pr-7">
+                                    @foreach($availableYears as $yrOption)
+                                        <option value="{{ $yrOption }}" {{ $selectedYear === $yrOption ? 'selected' : '' }}>
+                                            {{ $yrOption }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="divide-y divide-slate-100">
-                    @forelse($department->bills as $bill)
-                        <div class="p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="ds-cc-badge">{{ $bill->bill_number }}</span>
-                                    <span class="text-sm font-bold" style="color: #0e2443;">{{ $bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'Department Direct' }}</span>
-                                </div>
-                                <div class="text-xs text-slate-600 mt-1 font-medium">
-                                    {{ $bill->milestone_description }}
-                                </div>
-                                <div class="text-xs text-slate-500 mt-0.5">
-                                    Date: {{ $bill->invoice_date->format('M d, Y') }} &bull; Products Billed: <strong style="color: #0e2443;">{{ $bill->items->count() }} Items</strong>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-4">
-                                <div class="text-right">
-                                    <div class="text-base font-extrabold" style="color: #0e2443;">PKR {{ number_format($bill->net_amount, 2) }}</div>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold mt-0.5
-                                        @if($bill->status === 'paid') bg-emerald-50 text-emerald-700
-                                        @elseif($bill->status === 'approved') bg-blue-50 text-blue-700
-                                        @elseif($bill->status === 'verified_by_dept') bg-blue-50 text-blue-700
-                                        @elseif($bill->status === 'rejected') bg-rose-50 text-rose-700
-                                        @else bg-amber-50 text-amber-700 @endif">
-                                        {{ ucfirst(str_replace('_', ' ', $bill->status)) }}
-                                    </span>
-                                </div>
-                                <a href="{{ route('bills.show', $bill) }}" class="ds-btn ds-btn-white no-print" style="height: 34px; padding: 0 12px; font-size: 0.78rem;">
-                                    View
-                                </a>
-                            </div>
-                        </div>
-                    @empty
-                        <div style="padding: 32px 16px; text-align: center; font-size: 0.85rem; color: #64748b;">
-                            No bills generated for this department yet.
-                        </div>
-                    @endforelse
+                <div style="overflow-x: auto;">
+                    <table class="ds-table">
+                        <thead>
+                            <tr>
+                                <th>Quarter</th>
+                                <th style="text-align: center;">Financial Year</th>
+                                <th style="text-align: right;">Expenditure</th>
+                                <th style="text-align: right;">Released Budget</th>
+                                <th style="text-align: right;">Released Budget Balance</th>
+                                <th style="text-align: center;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($fourQuarterSummary as $qRow)
+                                <tr>
+                                    <td style="font-weight: 800; color: #0e2443;">
+                                        <span>{{ $qRow['quarter_name'] }}</span>
+                                        <span style="margin-left: 6px; font-size: 0.72rem; font-weight: 700; color: #64748b;">({{ $qRow['short_label'] }})</span>
+                                    </td>
+                                    <td style="text-align: center; font-weight: 700; color: #475569;">
+                                        {{ $selectedYear }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; color: {{ $qRow['expenditure'] > 0 ? '#be123c' : '#94a3b8' }};">
+                                        PKR {{ number_format($qRow['expenditure'], 2) }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; color: {{ $qRow['released_budget'] > 0 ? '#1f62d6' : '#94a3b8' }};">
+                                        PKR {{ number_format($qRow['released_budget'], 2) }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; color: {{ $qRow['has_data'] ? '#047857' : '#94a3b8' }};">
+                                        PKR {{ number_format($qRow['released_budget_balance'], 2) }}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        @if($qRow['has_data'])
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #15803d;">
+                                                Imported
+                                            </span>
+                                        @else
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; background: #f1f5f9; color: #64748b;">
+                                                Not Available
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">Total Across Quarters ({{ $selectedYear }}):</td>
+                                <td style="text-align: right; color: #be123c;">PKR {{ number_format($fourQuarterSummary->sum('expenditure'), 2) }}</td>
+                                <td style="text-align: right; color: #1f62d6;">PKR {{ number_format($fourQuarterSummary->sum('released_budget'), 2) }}</td>
+                                <td style="text-align: right; color: #047857;">Latest Balance: PKR {{ number_format($availableReleased, 2) }}</td>
+                                <td style="text-align: center; font-size: 0.74rem; color: #475569;">Orig: PKR {{ number_format($totalAllocated, 2) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
             </div>
 
@@ -894,8 +728,22 @@
         </div>
     </div>
 
-    <!-- Script for Dynamic Budget Heads Modal -->
+    <!-- Script for Bulk Selection & Dynamic Budget Heads Modal -->
     <script>
+        function bulkHeadDelete(allHeadIds) {
+            return {
+                allIds: allHeadIds || [],
+                selectedIds: [],
+                confirmModalOpen: false,
+                get allSelected() {
+                    return this.allIds.length > 0 && this.selectedIds.length === this.allIds.length;
+                },
+                toggleAll(checked) {
+                    this.selectedIds = checked ? [...this.allIds] : [];
+                }
+            };
+        }
+
         let currentModalDeptId = {{ $department->id }};
 
         function openBudgetDetailModal(deptId, deptName, deptCode, originalBudget) {
@@ -928,7 +776,7 @@
             const tbody = document.getElementById('modal-heads-tbody');
             tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Loading budget heads...</td></tr>`;
 
-            fetch(`/departments/${deptId}/budget-heads?year=2026`, {
+            fetch(`/departments/${deptId}/budget-heads?year=`, {
                 headers: { 'Accept': 'application/json' }
             })
             .then(res => res.json())
@@ -968,7 +816,7 @@
                 const balance = Math.max(0, (parseFloat(h.released_budget) || 0) - (parseFloat(h.expenditure) || 0));
                 html += `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 px-3 text-center font-mono text-slate-600 font-bold">${h.year || '2026'}</td>
+                        <td class="py-2.5 px-3 text-center font-mono text-slate-600 font-bold">${String(h.year || '2026-2027').replace(/^\s*FY\s+/i, '')}</td>
                         <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHtml(h.head_name)}</td>
                         <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${Number(h.original_budget).toLocaleString()}</td>
                         <td class="py-2.5 px-3 text-right font-mono font-bold ${h.expenditure > 0 ? 'text-rose-600' : 'text-slate-400'}">${Number(h.expenditure).toLocaleString()}</td>
@@ -1088,13 +936,17 @@
                     head_name: headName,
                     original_budget: originalBudget,
                     released_budget: releasedBudget,
-                    year: '2026'
+                    year: @json($selectedYear)
                 })
             })
             .then(res => res.json())
             .then(res => {
                 btn.disabled = false;
-                resetHeadForm();
+                if (res && res.success === false && res.message) {
+                    alert(res.message);
+                } else {
+                    resetHeadForm();
+                }
                 loadBudgetHeads(deptId);
             })
             .catch(err => {
@@ -1117,6 +969,9 @@
             })
             .then(res => res.json())
             .then(res => {
+                if (res && res.success === false && res.message) {
+                    alert(res.message);
+                }
                 if (currentModalDeptId) {
                     loadBudgetHeads(currentModalDeptId);
                 }

@@ -143,10 +143,17 @@ class Department extends Model
     }
 
     /**
-     * Remaining released budget balance.
+     * Remaining released budget balance across budget heads (respecting client-provided balance when set).
      */
     public function releasedBalanceTotal(): float
     {
+        $heads = $this->relationLoaded('budgetHeads') ? $this->budgetHeads : $this->budgetHeads()->get();
+        if ($heads->isNotEmpty()) {
+            $headsBal = (float) $heads->sum(fn ($h) => (float) $h->released_balance);
+            $bills = $this->relationLoaded('bills') ? $this->bills : $this->bills()->get();
+            $unheadedPaid = (float) $bills->whereNull('budget_head_id')->where('status', 'paid')->sum('net_amount');
+            return (float) max(0, $headsBal - $unheadedPaid);
+        }
         return (float) max(0, $this->releasedBudgetTotal() - $this->expenditureTotal());
     }
 }

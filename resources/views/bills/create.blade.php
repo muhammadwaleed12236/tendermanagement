@@ -285,7 +285,7 @@
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="openNewCompanyModal()" class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition shadow-2xs">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                    <span>+ New Company</span>
+                                    <span>New Company</span>
                                 </button>
                                 <a href="{{ route('companies.index') }}" target="_blank" class="text-[11px] text-slate-500 hover:text-blue-600 font-semibold underline">
                                     Manage Companies &rarr;
@@ -388,7 +388,7 @@
                             </button>
                             <button type="button" onclick="addProductRow()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                + Add Item
+                                Add Item
                             </button>
                         </div>
                     </div>

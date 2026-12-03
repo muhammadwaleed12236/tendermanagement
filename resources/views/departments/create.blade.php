@@ -1,6 +1,7 @@
 @php
     $isEdit = isset($department);
     $formAction = $isEdit ? route('departments.update', $department) : route('departments.store');
+    $backUrl = $backUrl ?? route('departments.index');
 @endphp
 
 <x-app-layout>
@@ -212,9 +213,9 @@
 
             <!-- Breadcrumb & Title -->
             <div class="dcf-breadcrumb">
-                <a href="{{ route('departments.index') }}" class="dcf-back-link">
+                <a href="{{ $backUrl }}" class="dcf-back-link">
                     <span>&larr;</span>
-                    <span>Departments &amp; Cost Centres Details</span>
+                    <span>Back to Departments &amp; Cost Centres Details</span>
                 </a>
                 <span>&bull;</span>
                 <span style="text-transform: uppercase; letter-spacing: 0.05em;">{{ $isEdit ? 'EDIT RECORD' : 'NEW RECORD' }}</span>
@@ -231,6 +232,7 @@
             <div class="dcf-card">
                 <form method="POST" action="{{ $formAction }}">
                     @csrf
+                    <input type="hidden" name="return_to" value="{{ $backUrl }}">
                     @if($isEdit)
                         @method('PUT')
                     @endif
@@ -345,7 +347,7 @@
 
                     <!-- Footer Strip -->
                     <div class="dcf-card-footer">
-                        <a href="{{ route('departments.index') }}" class="dcf-btn-cancel">Cancel</a>
+                        <a href="{{ $backUrl }}" class="dcf-btn-cancel">Cancel</a>
                         <button type="submit" class="dcf-btn-save">
                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
                             <span>{{ $isEdit ? 'Update Department' : 'Save Department' }}</span>

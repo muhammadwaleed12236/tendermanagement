@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\Bill;
+use App\Models\BudgetRelease;
 use App\Models\Department;
 use App\Models\DepartmentBudgetHead;
+use App\Models\DepartmentBudgetHeadQuarter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DepartmentBudgetHeadController extends Controller
 {
@@ -72,7 +78,7 @@ class DepartmentBudgetHeadController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $year = $validated['year'] ?: '2026';
+        $year = DepartmentBudgetHeadQuarter::stripFyPrefix($validated['year'] ?? '2026-2027') ?: '2026-2027';
         $headName = trim($validated['head_name']);
         $headCode = trim($validated['head_code'] ?? '');
 
@@ -138,12 +144,36 @@ class DepartmentBudgetHeadController extends Controller
     }
 
     /**
-     * Delete a budget head
+     * Delete a single budget head safely (blocking if linked bills/financial records exist).
      */
     public function destroy(Request $request, DepartmentBudgetHead $budgetHead)
     {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $linkedBillsCount = Bill::where('budget_head_id', $budgetHead->id)->count();
+        $linkedReleasesCount = BudgetRelease::where('budget_head_id', $budgetHead->id)->count();
+        if ($linkedBillsCount > 0 || $linkedReleasesCount > 0) {
+            $msg = "Cannot delete budget head '{$budgetHead->head_name}' because it has associated "
+                . ($linkedBillsCount > 0 ? "{$linkedBillsCount} bill(s)" : '')
+                . ($linkedBillsCount > 0 && $linkedReleasesCount > 0 ? ' and ' : '')
+                . ($linkedReleasesCount > 0 ? "{$linkedReleasesCount} budget release(s)" : '') . '.';
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->with('error', $msg);
+        }
+
         $name = $budgetHead->head_name;
+        $department = $budgetHead->department;
         $budgetHead->delete();
+
+        if ($department) {
+            $department->update([
+                'budget_allocated' => (float) $department->budgetHeads()->sum('original_budget'),
+            ]);
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -153,5 +183,69 @@ class DepartmentBudgetHeadController extends Controller
         }
 
         return back()->with('success', "Budget head '{$name}' removed!");
+    }
+
+    /**
+     * Bulk delete multiple selected budget heads for a department safely.
+     */
+    public function bulkDestroy(Request $request, Department $department)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'head_ids' => 'required|array|min:1',
+            'head_ids.*' => 'integer|min:1',
+        ], [
+            'head_ids.required' => 'Please select at least one budget head record to delete.',
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['head_ids'])));
+        $heads = DepartmentBudgetHead::where('department_id', $department->id)
+            ->whereIn('id', $ids)
+            ->get();
+
+        if ($heads->isEmpty()) {
+            return back()->with('error', 'No matching budget head records were found for deletion.');
+        }
+
+        // Protect heads that have linked bills or financial releases.
+        $protectedLabels = [];
+        foreach ($heads as $head) {
+            $hasBills = Bill::where('budget_head_id', $head->id)->exists();
+            $hasReleases = BudgetRelease::where('budget_head_id', $head->id)->exists();
+            if ($hasBills || $hasReleases) {
+                $protectedLabels[] = $head->head_code ?: $head->head_name;
+            }
+        }
+
+        if (!empty($protectedLabels)) {
+            $list = implode(', ', $protectedLabels);
+            return back()->with(
+                'error',
+                "Cannot delete selected budget record(s) [{$list}] because they have linked bills or financial release records. Unselect protected rows before deleting."
+            );
+        }
+
+        $deletedCount = 0;
+        DB::transaction(function () use ($heads, $department, &$deletedCount) {
+            foreach ($heads as $head) {
+                $head->delete();
+                $deletedCount++;
+            }
+
+            $department->update([
+                'budget_allocated' => (float) $department->budgetHeads()->sum('original_budget'),
+            ]);
+
+            ActivityLog::record(
+                action: 'deleted',
+                module: 'Department Budget Allocations',
+                description: "Bulk deleted {$deletedCount} budget allocation record(s) from department [{$department->name}] ({$department->code})."
+            );
+        });
+
+        return back()->with('success', "Successfully deleted {$deletedCount} selected budget record(s).");
     }
 }

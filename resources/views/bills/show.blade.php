@@ -173,7 +173,7 @@
                                                 @click="modalPrintMode = 'body_only'"
                                                 :style="modalPrintMode === 'body_only' ? 'background-color: #132c52; color: #ffffff; border-color: #0e2443;' : 'background-color: #ffffff; color: #0e2443; border-color: #cbd5e1;'"
                                                 class="px-3 py-2 rounded-xl border text-xs font-bold transition">
-                                            Stationery (Body Only)
+                                            Without Letterhead
                                         </button>
                                     </div>
                                 </div>

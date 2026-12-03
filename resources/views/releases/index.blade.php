@@ -340,7 +340,7 @@
                     <div>
                         <h3 class="font-extrabold text-lg flex items-center gap-2" style="color: #0e2443;">
                             <span>Department-wise Budget &amp; Release Statement</span>
-                            <span class="rs-cc-badge">FY {{ $selectedYear }}</span>
+                            <span class="rs-cc-badge">{{ \App\Models\DepartmentBudgetHeadQuarter::stripFyPrefix($selectedYear) }}</span>
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Comparative statement of original sanctioned budgets, expenditures, releases, and remaining released balance. <span style="color: #1f62d6;" class="font-semibold">Click any Original Budget to view/add Detail Object Heads.</span>

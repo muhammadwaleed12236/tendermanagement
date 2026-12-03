@@ -70,7 +70,8 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 5. Seed Finance Categories & Bank Accounts
+        // 5. Seed Standard Bidder Companies & Finance Categories
+        $this->call(CompanySeeder::class);
         $this->call(FinanceSeeder::class);
     }
 }

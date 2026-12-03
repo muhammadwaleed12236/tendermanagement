@@ -68,7 +68,7 @@ class BillController extends Controller
 
         $bills = $query->latest()->paginate(10)->withQueryString();
         $departments = Department::where('status', 'active')->get();
-        $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $companies = \App\Models\Company::selectable()->get();
         $billSlotCompanies = [];
         foreach ($bills as $b) {
             $billSlotCompanies[$b->id] = self::resolveSlotCompanies($b, $companies);
@@ -106,7 +106,7 @@ class BillController extends Controller
         $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
 
         // Load configured companies / suppliers (Name, Vendor No, NTN, GST, SST)
-        $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $companies = \App\Models\Company::selectable()->get();
         $defaultCompany = $companies->firstWhere('is_default', true) ?: $companies->first();
 
         return view('bills.create', compact('departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany'));
@@ -316,7 +316,7 @@ class BillController extends Controller
         if (!empty($validated['budget_head_id'])) {
             $budgetHead = \App\Models\DepartmentBudgetHead::find($validated['budget_head_id']);
             if ($budgetHead) {
-                $budgetHead->increment('expenditure', $totalPayable);
+                $this->adjustBudgetHeadExpenditure($budgetHead, $totalPayable, $billQuarter);
             }
         }
 
@@ -347,7 +347,7 @@ class BillController extends Controller
         }
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items', 'budgetHead']);
-        $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $companies = \App\Models\Company::selectable()->get();
         $slotCompanies = self::resolveSlotCompanies($bill, $companies);
 
         return view('bills.show', compact('bill', 'companies', 'slotCompanies'));
@@ -371,7 +371,7 @@ class BillController extends Controller
         $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads'])->get();
         $tenders = Tender::with('department')->get();
         $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
-        $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $companies = \App\Models\Company::selectable()->get();
 
         return view('bills.edit', compact('bill', 'departments', 'companies', 'products', 'vendors', 'tenders'));
     }
@@ -492,10 +492,11 @@ class BillController extends Controller
         }
 
         // Manage budget head expenditure adjustment after validation passes
+        $targetQuarterStr = $validated['quarter'] ?? $bill->quarter;
         if ($oldHeadId && $oldHeadId != $newHeadId) {
             $oldHead = \App\Models\DepartmentBudgetHead::find($oldHeadId);
             if ($oldHead) {
-                $oldHead->decrement('expenditure', min($oldHead->expenditure, $oldNetAmount));
+                $this->adjustBudgetHeadExpenditure($oldHead, -$oldNetAmount, $bill->quarter);
             }
         }
         if ($newHeadId) {
@@ -503,19 +504,17 @@ class BillController extends Controller
             if ($newHead) {
                 if ($oldHeadId == $newHeadId) {
                     $diff = $totalPayable - $oldNetAmount;
-                    if ($diff > 0) {
-                        $newHead->increment('expenditure', $diff);
-                    } elseif ($diff < 0) {
-                        $newHead->decrement('expenditure', min($newHead->expenditure, abs($diff)));
+                    if (abs($diff) > 0.0001) {
+                        $this->adjustBudgetHeadExpenditure($newHead, $diff, $targetQuarterStr);
                     }
                 } else {
-                    $newHead->increment('expenditure', $totalPayable);
+                    $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
                 }
             }
         } elseif ($oldHeadId) {
             $oldHead = \App\Models\DepartmentBudgetHead::find($oldHeadId);
             if ($oldHead) {
-                $oldHead->decrement('expenditure', min($oldHead->expenditure, $oldNetAmount));
+                $this->adjustBudgetHeadExpenditure($oldHead, -$oldNetAmount, $bill->quarter);
             }
         }
 
@@ -614,7 +613,7 @@ class BillController extends Controller
         if ($bill->budget_head_id) {
             $head = \App\Models\DepartmentBudgetHead::find($bill->budget_head_id);
             if ($head) {
-                $head->decrement('expenditure', min($head->expenditure, (float) $bill->net_amount));
+                $this->adjustBudgetHeadExpenditure($head, -((float) $bill->net_amount), $bill->quarter);
             }
         }
 
@@ -726,7 +725,7 @@ class BillController extends Controller
         $docType = $request->query('doc_type', 'invoice');
 
         if ($request->query('mode') !== 'cash_memo') {
-            $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+            $allCompanies = Company::selectable()->get();
             $templateOptions = Company::templateOptions();
             $ctx = $this->prepareDocumentContext(
                 $bill,
@@ -740,9 +739,10 @@ class BillController extends Controller
                 $activeTemplate = $ctx['resolution']['company_key'];
                 $markupPercent = 0;
                 $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+                $showStamp = $request->boolean('stamp');
 
                 return view('bills.invoice_design', array_merge($ctx, compact(
-                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode'
+                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
                 )));
             }
         }
@@ -764,7 +764,7 @@ class BillController extends Controller
         $company = $bill->company ?: Company::where('is_default', true)->first();
 
         if ($request->query('mode') !== 'classic') {
-            $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+            $allCompanies = Company::selectable()->get();
             $templateOptions = Company::templateOptions();
             $ctx = $this->prepareDocumentContext(
                 $bill,
@@ -778,9 +778,10 @@ class BillController extends Controller
                 $activeTemplate = $ctx['resolution']['company_key'];
                 $markupPercent = 0;
                 $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+                $showStamp = $request->boolean('stamp');
 
                 return view('bills.invoice_design', array_merge($ctx, compact(
-                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode'
+                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
                 )));
             }
         }
@@ -833,7 +834,7 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
 
-        $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+        $allCompanies = Company::selectable()->get();
 
         $vendorNum = (int) $vendor_num;
         if (!in_array($vendorNum, [1, 2, 3], true)) {
@@ -901,6 +902,7 @@ class BillController extends Controller
         $totalLayoutOptions = Company::totalLayoutOptions();
         $useLetterheadMode = $request->query('mode') === 'letterhead';
         $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $showStamp = $request->boolean('stamp');
         $slotCompanies = self::resolveSlotCompanies($bill, $allCompanies);
 
         return view('bills.quotation', compact(
@@ -909,7 +911,7 @@ class BillController extends Controller
             'customerName', 'customerAddress', 'customerDept', 'items', 'totalGross', 'grossTotal',
             'gstRate', 'gstAmount', 'taxDeduction', 'grandTotal', 'allCompanies', 'chosenCompany', 'company',
             'showUnitColumn', 'showSrColumn', 'totalLayout', 'totalLayoutOptions', 'resolution', 'useLetterheadMode',
-            'printMode', 'slotCompanies'
+            'printMode', 'showStamp', 'slotCompanies'
         ));
     }
 
@@ -942,7 +944,7 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
 
-        $allCompanies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $allCompanies = \App\Models\Company::selectable()->get();
 
         // Resolve Company 1
         $c1Id = $request->query('c1', $bill->company_id);
@@ -1033,7 +1035,7 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
 
-        $allCompanies = Company::where('status', 'active')->orderBy('company_name')->get();
+        $allCompanies = Company::selectable()->get();
         $templateOptions = Company::templateOptions();
 
         $companyId = $request->query('company_id', $bill->company_id);
@@ -1056,9 +1058,10 @@ class BillController extends Controller
             ? $ctx['resolution']['company_key']
             : ($ctx['resolution']['fallback_template'] ?: 'navy_wave');
         $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $showStamp = $request->boolean('stamp');
 
         return view('bills.invoice_design', array_merge($ctx, compact(
-            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode'
+            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
         )));
     }
 
@@ -1176,7 +1179,7 @@ class BillController extends Controller
         ];
 
         $departments = Department::where('status', 'active')->orderBy('name')->get();
-        $companies = \App\Models\Company::where('status', 'active')->orderBy('company_name')->get();
+        $companies = \App\Models\Company::selectable()->get();
         $quarters = ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr'];
 
         return view('bills.daily_report', compact('allBills', 'stats', 'departments', 'companies', 'quarters', 'selectedDate', 'dateFrom', 'dateTo'));
@@ -1335,5 +1338,41 @@ class BillController extends Controller
         }
 
         return back()->with('success', "Bill #{$bill->bill_number} dispatch & remarks updated successfully.");
+    }
+
+    /**
+     * Synchronize annual and active quarterly budget head expenditure and remaining balance cleanly.
+     */
+    private function adjustBudgetHeadExpenditure(\App\Models\DepartmentBudgetHead $head, float $delta, ?string $quarterLabel = null): void
+    {
+        if (abs($delta) < 0.0001) {
+            return;
+        }
+
+        $newExp = max(0, (float) $head->expenditure + $delta);
+        $headUpdates = ['expenditure' => $newExp];
+        if ($head->client_released_balance !== null) {
+            $headUpdates['client_released_balance'] = max(0, (float) $head->client_released_balance - $delta);
+        }
+        $head->update($headUpdates);
+
+        $qNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($quarterLabel ?: $head->quarter);
+        $quarterRow = $qNum !== null
+            ? $head->quarters()->where('quarter_number', $qNum)->first()
+            : null;
+        if (!$quarterRow) {
+            $quarterRow = $head->quarters()->reorder('quarter_number', 'desc')->first();
+        }
+
+        if ($quarterRow) {
+            $qUpdates = [
+                'expenditure' => max(0, (float) $quarterRow->expenditure + $delta),
+                'released_budget_balance' => max(0, (float) $quarterRow->released_budget_balance - $delta),
+            ];
+            if ($quarterRow->ytd_expenditure !== null) {
+                $qUpdates['ytd_expenditure'] = max(0, (float) $quarterRow->ytd_expenditure + $delta);
+            }
+            $quarterRow->update($qUpdates);
+        }
     }
 }

@@ -168,8 +168,9 @@
 
         <div class="am-dashed"></div>
 
-        <div class="orig-avoid-break" style="display: flex; justify-content: flex-end; margin-top: 70px;">
-            <div style="width: 240px; border-top: 1.5px solid #0f172a; text-align: center; padding-top: 6px; font-size: 12.5px; font-weight: 800;">
+        <div class="orig-avoid-break lh-sig-spaced" style="display: flex; justify-content: flex-end; margin-top: 70px;">
+            <div style="position: relative; width: 240px; border-top: 1.5px solid #0f172a; text-align: center; padding-top: 6px; font-size: 12.5px; font-weight: 800;">
+                @include('bills.partials.stamp_overlay', ['bottom' => 14, 'align' => 'center'])
                 For {{ $vendorName }}
             </div>
         </div>
@@ -243,8 +244,9 @@
             </table>
         </div>
 
-        <div class="orig-avoid-break" style="display: flex; justify-content: flex-end; margin-top: 80px;">
-            <div style="width: 240px; border-top: 2px solid #000000; text-align: center; padding-top: 6px; font-size: 16px; font-weight: 800;">
+        <div class="orig-avoid-break lh-sig-spaced" style="display: flex; justify-content: flex-end; margin-top: 80px;">
+            <div style="position: relative; width: 240px; border-top: 2px solid #000000; text-align: center; padding-top: 6px; font-size: 16px; font-weight: 800;">
+                @include('bills.partials.stamp_overlay', ['bottom' => 16, 'align' => 'center'])
                 For {{ $vendorName }}
             </div>
         </div>
@@ -282,7 +284,8 @@
                 </tbody>
             </table>
             <div class="orig-avoid-break" style="display: flex; justify-content: space-between; margin-top: 90px; font-size: 12px; text-align: center;">
-                <div style="width: 240px; border-top: 1.5px solid #000000; padding-top: 6px;">
+                <div style="position: relative; width: 240px; border-top: 1.5px solid #000000; padding-top: 6px;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 26, 'align' => 'center'])
                     <strong>CONTRACTOR SIGNATURE</strong><br><span style="font-size: 10.5px;">WITH RUBBER STAMP</span>
                 </div>
                 <div style="width: 240px; border-top: 1.5px solid #000000; padding-top: 6px;">
@@ -353,7 +356,8 @@
                 </tbody>
             </table>
             <div class="orig-avoid-break" style="margin-top: 75px;">
-                <div style="width: 230px; border-top: 1.5px solid #000000; text-align: center; padding-top: 5px; font-weight: 800; font-size: 12px;">
+                <div style="position: relative; width: 230px; border-top: 1.5px solid #000000; text-align: center; padding-top: 5px; font-weight: 800; font-size: 12px;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 14, 'align' => 'center'])
                     FOR M/S. {{ strtoupper($vendorName) }}
                 </div>
             </div>
@@ -416,7 +420,8 @@
             </div>
 
             <div class="orig-avoid-break" style="margin-top: 75px;">
-                <div style="width: 240px; border-top: 1.5px solid #000000; text-align: center; padding-top: 5px; font-weight: 800; font-size: 12.5px;">
+                <div style="position: relative; width: 240px; border-top: 1.5px solid #000000; text-align: center; padding-top: 5px; font-weight: 800; font-size: 12.5px;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 14, 'align' => 'center'])
                     FOR M/S. {{ strtoupper($vendorName) }}
                 </div>
             </div>
@@ -457,7 +462,12 @@
                 </tbody>
             </table>
             <div style="margin-top: 20px; font-size: 12.5px;">Thanking you in anticipation</div>
-            <div class="orig-avoid-break" style="text-align: right; margin-top: 55px; font-weight: 800; text-decoration: underline;">{{ strtoupper($vendorName) }}</div>
+            <div class="orig-avoid-break lh-sig-spaced-tall" style="text-align: right; margin-top: 55px; font-weight: 800;">
+                <span class="lh-stamp-wrap" style="text-decoration: underline;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 0, 'align' => 'center'])
+                    {{ strtoupper($vendorName) }}
+                </span>
+            </div>
         @elseif($variantKey === 'sales_tax_invoice')
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                 <div style="border: 1.5px solid #000; font-size: 12px; font-weight: 800; padding: 3px 10px;">
@@ -517,8 +527,11 @@
                     </tr>
                 </tbody>
             </table>
-            <div class="orig-avoid-break" style="text-align: center; margin-top: 65px; font-weight: 800; text-decoration: underline;">
-                FOR {{ strtoupper($vendorName) }}
+            <div class="orig-avoid-break lh-sig-spaced-tall" style="text-align: center; margin-top: 65px; font-weight: 800;">
+                <span class="lh-stamp-wrap" style="text-decoration: underline;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 0, 'align' => 'center'])
+                    FOR {{ strtoupper($vendorName) }}
+                </span>
             </div>
         @else
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px;">
@@ -581,8 +594,11 @@
             </table>
 
             <div style="margin-top: 22px; font-size: 12px;">Thanking you in anticipation</div>
-            <div class="orig-avoid-break" style="text-align: right; margin-top: 50px; font-weight: 900; text-decoration: underline;">
-                {{ strtoupper($vendorName) }}
+            <div class="orig-avoid-break lh-sig-spaced-tall" style="text-align: right; margin-top: 50px; font-weight: 900;">
+                <span class="lh-stamp-wrap" style="text-decoration: underline;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 0, 'align' => 'center'])
+                    {{ strtoupper($vendorName) }}
+                </span>
             </div>
         @endif
     </div>
@@ -621,8 +637,11 @@
                     </tbody>
                 </table>
                 <div style="margin-top: 18px; font-size: 12.5px;">Thanking you in anticipation.</div>
-                <div class="orig-avoid-break" style="display: flex; justify-content: space-between; margin-top: 75px; font-size: 12px; font-weight: 800;">
-                    <div style="width: 220px; border-top: 1px solid #000; text-align: center; padding-top: 5px;">M/S. {{ strtoupper($vendorName) }}</div>
+                <div class="orig-avoid-break lh-sig-spaced-tall" style="display: flex; justify-content: space-between; margin-top: 75px; font-size: 12px; font-weight: 800;">
+                    <div style="position: relative; width: 220px; border-top: 1px solid #000; text-align: center; padding-top: 5px;">
+                        @include('bills.partials.stamp_overlay', ['bottom' => -4, 'align' => 'center'])
+                        M/S. {{ strtoupper($vendorName) }}
+                    </div>
                     <div style="width: 220px; border-top: 1px solid #000; text-align: center; padding-top: 5px;">RECEIVING SIGNATURE</div>
                 </div>
             </div>
@@ -695,8 +714,11 @@
                         </tr>
                     </tbody>
                 </table>
-                <div class="orig-avoid-break" style="text-align: right; margin-top: 65px; font-size: 12px; font-weight: 800;">
-                    For {{ $vendorName }}
+                <div class="orig-avoid-break lh-sig-spaced-tall" style="text-align: right; margin-top: 65px; font-size: 12px; font-weight: 800;">
+                    <span class="lh-stamp-wrap">
+                        @include('bills.partials.stamp_overlay', ['bottom' => -6, 'align' => 'center'])
+                        For {{ $vendorName }}
+                    </span>
                 </div>
             </div>
         @else
@@ -762,8 +784,11 @@
                     </div>
                 </div>
 
-                <div class="orig-avoid-break" style="text-align: right; margin-top: 50px; font-size: 12px; font-weight: 700;">
-                    For {{ $vendorName }}
+                <div class="orig-avoid-break lh-sig-spaced-tall" style="text-align: right; margin-top: 50px; font-size: 12px; font-weight: 700;">
+                    <span class="lh-stamp-wrap">
+                        @include('bills.partials.stamp_overlay', ['bottom' => -6, 'align' => 'center'])
+                        For {{ $vendorName }}
+                    </span>
                 </div>
             </div>
         @endif
@@ -802,8 +827,11 @@
                     @endforeach
                 </tbody>
             </table>
-            <div class="orig-avoid-break" style="display: flex; justify-content: space-between; margin-top: 75px; font-size: 12px; font-weight: 800; text-decoration: underline;">
-                <span>M/S. {{ strtoupper($vendorName) }}</span>
+            <div class="orig-avoid-break lh-sig-spaced-tall" style="display: flex; justify-content: space-between; margin-top: 75px; font-size: 12px; font-weight: 800; text-decoration: underline;">
+                <span class="lh-stamp-wrap">
+                    @include('bills.partials.stamp_overlay', ['bottom' => -10, 'align' => 'left'])
+                    M/S. {{ strtoupper($vendorName) }}
+                </span>
                 <span>RECEIVING SIGNATURE</span>
             </div>
         @elseif($variantKey === 'sales_tax_invoice')
@@ -860,7 +888,8 @@
                     @endforeach
                 </tbody>
             </table>
-            <div class="orig-avoid-break" style="width: 240px; margin-left: auto; margin-top: 28px; border: 1.5px dashed #000; height: 70px; padding: 6px 10px; font-size: 11px;">
+            <div class="orig-avoid-break" style="position: relative; width: 240px; margin-left: auto; margin-top: 28px; border: 1.5px dashed #000; height: 70px; padding: 6px 10px; font-size: 11px;">
+                @include('bills.partials.stamp_overlay', ['bottom' => -14, 'align' => 'center'])
                 Signature:
             </div>
         @else
@@ -923,8 +952,11 @@
                 </tr>
             </table>
 
-            <div class="orig-avoid-break" style="margin-top: 50px; font-size: 12.5px; font-weight: 800; text-decoration: underline;">
-                M/S. {{ strtoupper($vendorName) }}
+            <div class="orig-avoid-break lh-sig-spaced-tall" style="margin-top: 50px; font-size: 12.5px; font-weight: 800;">
+                <span class="lh-stamp-wrap" style="text-decoration: underline;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => -10, 'align' => 'left'])
+                    M/S. {{ strtoupper($vendorName) }}
+                </span>
             </div>
         @endif
     </div>
@@ -968,8 +1000,9 @@
             </div>
         @endforeach
 
-        <div class="orig-avoid-break" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px;">
-            <div>
+        <div class="orig-avoid-break lh-sig-spaced-rz" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px;">
+            <div style="position: relative; padding-bottom: 4px;">
+                @include('bills.partials.stamp_overlay', ['bottom' => -12, 'align' => 'center'])
                 <div class="rz-stamp-pill">M/S. {{ strtoupper($vendorName) }}</div>
                 <div style="font-size: 15px; font-weight: 800; color: #b91c1c; margin-top: 10px; padding-left: 16px;">For Stamp</div>
             </div>
@@ -1069,8 +1102,11 @@
                 </tbody>
             </table>
 
-            <div class="orig-avoid-break" style="text-align: center; margin-top: 65px; font-size: 12px; font-weight: 700;">
-                FOR {{ strtoupper($vendorName) }}<br>PROPRIETOR
+            <div class="orig-avoid-break lh-sig-spaced-tall" style="text-align: center; margin-top: 65px; font-size: 12px; font-weight: 700;">
+                <span class="lh-stamp-wrap">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 10, 'align' => 'center'])
+                    FOR {{ strtoupper($vendorName) }}<br>PROPRIETOR
+                </span>
             </div>
         </div>
     </div>
@@ -1135,8 +1171,11 @@
                 </div>
             </div>
 
-            <div class="orig-avoid-break" style="margin-top: 60px; font-size: 12.5px; font-weight: 800; text-decoration: underline;">
-                {{ strtoupper($vendorName) }}
+            <div class="orig-avoid-break" style="margin-top: 60px; font-size: 12.5px; font-weight: 800;">
+                <span class="lh-stamp-wrap" style="text-decoration: underline;">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 12, 'align' => 'left'])
+                    {{ strtoupper($vendorName) }}
+                </span>
             </div>
         </div>
     </div>
@@ -1202,7 +1241,10 @@
             </div>
 
             <div class="orig-avoid-break" style="margin-top: 55px; font-size: 12.5px; font-weight: 800;">
-                M/S. {{ strtoupper($vendorName) }}
+                <span class="lh-stamp-wrap">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 6, 'align' => 'left'])
+                    M/S. {{ strtoupper($vendorName) }}
+                </span>
             </div>
         </div>
     </div>
