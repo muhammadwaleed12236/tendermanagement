@@ -14,6 +14,7 @@ class Company extends Model
     protected $fillable = [
         'company_name',
         'vendor_no',
+        'vendor_ag_sindh',
         'ntn',
         'gst',
         'sst',
@@ -39,10 +40,28 @@ class Company extends Model
         'address',
         'contact_number',
         'email',
+        'account_title',
+        'bank_name',
+        'bank_branch_code',
+        'account_no',
+        'iban',
+        'cnic',
+        'ddo_code',
         'status',
         'is_default',
         'created_by',
     ];
+
+    /**
+     * Scope selectable companies cleanly (active or nullable/legacy status, never explicitly inactive).
+     */
+    public function scopeSelectable($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereRaw("LOWER(COALESCE(status, 'active')) != 'inactive'")
+              ->orWhereNull('status');
+        })->orderBy('company_name');
+    }
 
     /**
      * Accessor so $company->name works seamlessly alongside $company->company_name

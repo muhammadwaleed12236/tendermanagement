@@ -14,18 +14,27 @@ class CompanyController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->query('search');
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('status', 'all');
 
-        $query = Company::query()->latest();
+        $query = Company::query()->orderByDesc('is_default')->orderBy('id', 'asc');
 
-        if ($search) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('company_name', 'like', "%{$search}%")
                   ->orWhere('vendor_no', 'like', "%{$search}%")
+                  ->orWhere('vendor_ag_sindh', 'like', "%{$search}%")
                   ->orWhere('ntn', 'like', "%{$search}%")
                   ->orWhere('gst', 'like', "%{$search}%")
-                  ->orWhere('sst', 'like', "%{$search}%");
+                  ->orWhere('sst', 'like', "%{$search}%")
+                  ->orWhere('cnic', 'like', "%{$search}%")
+                  ->orWhere('ddo_code', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%");
             });
+        }
+
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('status', $status);
         }
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -34,12 +43,25 @@ class CompanyController extends Controller
             ]);
         }
 
-        $companies = $query->paginate(15)->withQueryString();
+        $companies = $query->paginate(9)->withQueryString();
         $totalCount = Company::count();
+        $activeCount = Company::whereRaw("LOWER(COALESCE(status, 'active')) = 'active'")->count();
+        $activeTrackingPct = $totalCount > 0 ? (int) round(($activeCount / $totalCount) * 100) : 0;
+        $thisMonthCount = Company::where('created_at', '>=', now()->startOfMonth())->count();
         $templateOptions = Company::templateOptions();
         $bodyStyleOptions = Company::bodyStyleOptions();
 
-        return view('companies.index', compact('companies', 'search', 'totalCount', 'templateOptions', 'bodyStyleOptions'));
+        return view('companies.index', compact(
+            'companies',
+            'search',
+            'status',
+            'totalCount',
+            'activeCount',
+            'activeTrackingPct',
+            'thisMonthCount',
+            'templateOptions',
+            'bodyStyleOptions'
+        ));
     }
 
     /**
@@ -50,6 +72,7 @@ class CompanyController extends Controller
         $validated = $request->validate([
             'company_name' => 'required|string|max:255',
             'vendor_no' => 'nullable|string|max:100',
+            'vendor_ag_sindh' => 'nullable|string|max:100',
             'ntn' => 'nullable|string|max:100',
             'gst' => 'nullable|string|max:100',
             'sst' => 'nullable|string|max:100',
@@ -61,6 +84,13 @@ class CompanyController extends Controller
             'address' => 'nullable|string|max:1000',
             'contact_number' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:100',
+            'account_title' => 'nullable|string|max:255',
+            'bank_name' => 'nullable|string|max:255',
+            'bank_branch_code' => 'nullable|string|max:100',
+            'account_no' => 'nullable|string|max:100',
+            'iban' => 'nullable|string|max:100',
+            'cnic' => 'nullable|string|max:100',
+            'ddo_code' => 'nullable|string|max:100',
             'is_default' => 'nullable|boolean',
         ]);
 
@@ -74,6 +104,7 @@ class CompanyController extends Controller
         $company = Company::create([
             'company_name' => trim($validated['company_name']),
             'vendor_no' => $validated['vendor_no'] ?? null,
+            'vendor_ag_sindh' => $validated['vendor_ag_sindh'] ?? null,
             'ntn' => $validated['ntn'] ?? null,
             'gst' => $validated['gst'] ?? null,
             'sst' => $validated['sst'] ?? null,
@@ -85,6 +116,13 @@ class CompanyController extends Controller
             'address' => $validated['address'] ?? null,
             'contact_number' => $validated['contact_number'] ?? null,
             'email' => $validated['email'] ?? null,
+            'account_title' => $validated['account_title'] ?? null,
+            'bank_name' => $validated['bank_name'] ?? null,
+            'bank_branch_code' => $validated['bank_branch_code'] ?? null,
+            'account_no' => $validated['account_no'] ?? null,
+            'iban' => $validated['iban'] ?? null,
+            'cnic' => $validated['cnic'] ?? null,
+            'ddo_code' => $validated['ddo_code'] ?? null,
             'status' => 'active',
             'is_default' => $isDefault,
             'created_by' => Auth::id(),
@@ -117,6 +155,7 @@ class CompanyController extends Controller
         $validated = $request->validate([
             'company_name' => 'required|string|max:255',
             'vendor_no' => 'nullable|string|max:100',
+            'vendor_ag_sindh' => 'nullable|string|max:100',
             'ntn' => 'nullable|string|max:100',
             'gst' => 'nullable|string|max:100',
             'sst' => 'nullable|string|max:100',
@@ -128,6 +167,13 @@ class CompanyController extends Controller
             'address' => 'nullable|string|max:1000',
             'contact_number' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:100',
+            'account_title' => 'nullable|string|max:255',
+            'bank_name' => 'nullable|string|max:255',
+            'bank_branch_code' => 'nullable|string|max:100',
+            'account_no' => 'nullable|string|max:100',
+            'iban' => 'nullable|string|max:100',
+            'cnic' => 'nullable|string|max:100',
+            'ddo_code' => 'nullable|string|max:100',
             'is_default' => 'nullable|boolean',
             'status' => 'nullable|in:active,inactive',
         ]);
@@ -140,6 +186,7 @@ class CompanyController extends Controller
         $company->update([
             'company_name' => trim($validated['company_name']),
             'vendor_no' => $validated['vendor_no'] ?? null,
+            'vendor_ag_sindh' => $validated['vendor_ag_sindh'] ?? null,
             'ntn' => $validated['ntn'] ?? null,
             'gst' => $validated['gst'] ?? null,
             'sst' => $validated['sst'] ?? null,
@@ -151,6 +198,13 @@ class CompanyController extends Controller
             'address' => $validated['address'] ?? null,
             'contact_number' => $validated['contact_number'] ?? null,
             'email' => $validated['email'] ?? null,
+            'account_title' => $validated['account_title'] ?? null,
+            'bank_name' => $validated['bank_name'] ?? null,
+            'bank_branch_code' => $validated['bank_branch_code'] ?? null,
+            'account_no' => $validated['account_no'] ?? null,
+            'iban' => $validated['iban'] ?? null,
+            'cnic' => $validated['cnic'] ?? null,
+            'ddo_code' => $validated['ddo_code'] ?? null,
             'status' => $validated['status'] ?? $company->status,
             'is_default' => $isDefault,
         ]);
