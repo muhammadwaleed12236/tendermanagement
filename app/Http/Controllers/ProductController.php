@@ -2,40 +2,144 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\DepartmentBudgetHead;
 use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Services\XlsxExporter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use ZipArchive;
 
 class ProductController extends Controller
 {
     /**
-     * Display listing of products and creation/import hub
+     * Display redesigned Product & Item Catalog directory and creation/import hub
      */
     public function index(Request $request)
     {
-        $search = $request->query('search');
-
-        $query = Product::query()->latest();
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('description', 'like', "%{$search}%")
-                  ->orWhere('item_code', 'like', "%{$search}%")
-                  ->orWhere('head_of_account', 'like', "%{$search}%")
-                  ->orWhere('head_description', 'like', "%{$search}%");
-            });
-        }
-
         if ($request->wantsJson() || $request->ajax()) {
+            $ajaxSearch = trim((string) $request->query('search', ''));
+            $ajaxQuery = Product::query()->latest();
+            if ($ajaxSearch !== '') {
+                $ajaxQuery->where(function ($q) use ($ajaxSearch) {
+                    $q->where('description', 'like', "%{$ajaxSearch}%")
+                      ->orWhere('item_code', 'like', "%{$ajaxSearch}%")
+                      ->orWhere('head_of_account', 'like', "%{$ajaxSearch}%")
+                      ->orWhere('head_description', 'like', "%{$ajaxSearch}%");
+                });
+            }
             return response()->json([
-                'products' => $query->take(100)->get(['id', 'description', 'unit', 'default_price', 'head_of_account', 'head_description', 'item_code']),
+                'products' => $ajaxQuery->take(100)->get(['id', 'description', 'quantity', 'unit', 'default_price', 'head_of_account', 'head_description', 'category_id', 'item_code']),
             ]);
         }
 
-        $products = $query->paginate(20);
+        $query = Product::with('category');
+        $this->applyFiltersAndSorting($query, $request);
+
+        $products = $query->paginate(15)->withQueryString();
         $totalCount = Product::count();
 
-        return view('products.index', compact('products', 'search', 'totalCount'));
+        $activeHeadsCount = Product::whereNotNull('head_of_account')
+            ->where('head_of_account', '!=', '')
+            ->distinct('head_of_account')
+            ->count('head_of_account');
+
+        $lastImportLog = ActivityLog::where('module', 'Products')
+            ->where('action', 'imported')
+            ->latest()
+            ->first();
+        $lastImportDate = $lastImportLog?->created_at ?? Product::latest('created_at')->value('created_at');
+        $lastImportSub = $lastImportLog
+            ? (($lastImportLog->properties['count'] ?? 0) . ' items successfully processed')
+            : ($totalCount > 0 ? ($totalCount . ' catalog items active') : 'No bulk import run yet');
+
+        $categories = ProductCategory::orderBy('name')->get();
+
+        $productHeads = Product::whereNotNull('head_of_account')
+            ->where('head_of_account', '!=', '')
+            ->distinct()
+            ->orderBy('head_of_account')
+            ->pluck('head_of_account');
+
+        $budgetHeadCodes = DepartmentBudgetHead::whereNotNull('head_code')
+            ->where('head_code', '!=', '')
+            ->distinct()
+            ->orderBy('head_code')
+            ->pluck('head_code');
+
+        $allAccountHeads = $productHeads->merge($budgetHeadCodes)
+            ->merge($categories->pluck('head_of_account')->filter())
+            ->unique()
+            ->sort()
+            ->values();
+
+        $allUnits = Product::whereNotNull('unit')
+            ->where('unit', '!=', '')
+            ->distinct()
+            ->orderBy('unit')
+            ->pluck('unit');
+
+        $distinctOptions = [
+            'head_of_account' => Product::whereNotNull('head_of_account')->where('head_of_account', '!=', '')->distinct()->orderBy('head_of_account')->pluck('head_of_account')->values(),
+            'head_description' => Product::whereNotNull('head_description')->where('head_description', '!=', '')->distinct()->orderBy('head_description')->pluck('head_description')->values(),
+            'description' => Product::whereNotNull('description')->where('description', '!=', '')->distinct()->orderBy('description')->pluck('description')->values(),
+            'quantity' => Product::select('quantity')->distinct()->orderBy('quantity')->pluck('quantity')->map(fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.'))->unique()->values(),
+            'default_price' => Product::select('default_price')->distinct()->orderBy('default_price')->pluck('default_price')->map(fn ($v) => number_format((float) $v, 2, '.', ''))->unique()->values(),
+            'unit' => $allUnits->values(),
+        ];
+
+        return view('products.index', [
+            'products' => $products,
+            'totalCount' => $totalCount,
+            'activeHeadsCount' => $activeHeadsCount,
+            'lastImportDate' => $lastImportDate,
+            'lastImportSub' => $lastImportSub,
+            'categories' => $categories,
+            'productHeads' => $productHeads,
+            'allAccountHeads' => $allAccountHeads,
+            'allUnits' => $allUnits,
+            'distinctOptions' => $distinctOptions,
+            'search' => trim((string) $request->query('search', '')),
+            'selectedHead' => trim((string) $request->query('head_of_account', '')),
+            'selectedCategory' => trim((string) $request->query('category_id', '')),
+            'selectedUnit' => trim((string) $request->query('unit', '')),
+            'sortBy' => (string) $request->query('sort_by', ''),
+            'sortDir' => strtolower((string) $request->query('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc',
+            'colFilters' => $request->query('col_filter', []),
+        ]);
+    }
+
+    /**
+     * Store a new product category cleanly without duplicates
+     */
+    public function storeCategory(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:150|unique:product_categories,name',
+            'head_of_account' => 'nullable|string|max:100',
+            'description' => 'nullable|string|max:255',
+        ], [
+            'name.unique' => 'A category with this name already exists.',
+        ]);
+
+        $category = ProductCategory::create([
+            'name' => trim($validated['name']),
+            'head_of_account' => !empty($validated['head_of_account']) ? strtoupper(trim($validated['head_of_account'])) : null,
+            'description' => !empty($validated['description']) ? trim($validated['description']) : null,
+            'created_by' => Auth::id(),
+        ]);
+
+        ActivityLog::record(
+            action: 'created',
+            module: 'Products',
+            description: "Added product category [{$category->name}].",
+            subject: $category
+        );
+
+        return redirect()->route('products.index')->with('success', "Category '{$category->name}' added successfully!");
     }
 
     /**
@@ -47,25 +151,33 @@ class ProductController extends Controller
             'description' => 'required|string|max:1000',
             'head_of_account' => 'nullable|string|max:255',
             'head_description' => 'nullable|string|max:255',
+            'category_id' => 'nullable|exists:product_categories,id',
+            'quantity' => 'nullable|numeric|min:0.01',
             'unit' => 'nullable|string|max:50',
             'default_price' => 'nullable|numeric|min:0',
             'item_code' => 'nullable|string|max:100',
         ]);
 
+        $category = !empty($validated['category_id']) ? ProductCategory::find($validated['category_id']) : null;
+        $headOfAccount = !empty($validated['head_of_account']) ? trim($validated['head_of_account']) : ($category?->head_of_account ?: null);
+        $headDescription = !empty($validated['head_description']) ? trim($validated['head_description']) : ($category?->name ?: null);
+
         $product = Product::create([
             'description' => trim($validated['description']),
-            'head_of_account' => !empty($validated['head_of_account']) ? trim($validated['head_of_account']) : null,
-            'head_description' => !empty($validated['head_description']) ? trim($validated['head_description']) : null,
+            'head_of_account' => $headOfAccount,
+            'head_description' => $headDescription,
+            'category_id' => $category?->id,
+            'quantity' => round((float) ($validated['quantity'] ?? 1), 2),
             'unit' => $validated['unit'] ?: 'Nos',
-            'default_price' => $validated['default_price'] ?? 0,
+            'default_price' => round((float) ($validated['default_price'] ?? 0), 2),
             'item_code' => $validated['item_code'] ?? null,
             'created_by' => Auth::id(),
         ]);
 
-        \App\Models\ActivityLog::record(
+        ActivityLog::record(
             action: 'created',
             module: 'Products',
-            description: "Added product [{$product->description}] to catalog (Head: {$product->head_of_account}, Desc: {$product->head_description}, Unit: {$product->unit}, Price: PKR " . number_format($product->default_price, 2) . ").",
+            description: "Added product [{$product->description}] to catalog (Head: {$product->head_of_account}, Qty: {$product->quantity}, Unit: {$product->unit}, Price: PKR " . number_format($product->default_price, 2) . ").",
             subject: $product
         );
 
@@ -77,7 +189,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return redirect()->route('products.index')->with('success', "Product '{$product->description}' created successfully!");
+        return redirect()->route('products.index')->with('success', "Product '{$product->description}' saved to catalog!");
     }
 
     /**
@@ -89,6 +201,8 @@ class ProductController extends Controller
             'description' => 'required|string|max:1000',
             'head_of_account' => 'nullable|string|max:255',
             'head_description' => 'nullable|string|max:255',
+            'category_id' => 'nullable|exists:product_categories,id',
+            'quantity' => 'nullable|numeric|min:0.01',
             'unit' => 'nullable|string|max:50',
             'default_price' => 'nullable|numeric|min:0',
             'item_code' => 'nullable|string|max:100',
@@ -98,12 +212,14 @@ class ProductController extends Controller
             'description' => trim($validated['description']),
             'head_of_account' => !empty($validated['head_of_account']) ? trim($validated['head_of_account']) : null,
             'head_description' => !empty($validated['head_description']) ? trim($validated['head_description']) : null,
+            'category_id' => $validated['category_id'] ?? null,
+            'quantity' => round((float) ($validated['quantity'] ?? ($product->quantity ?: 1)), 2),
             'unit' => $validated['unit'] ?: 'Nos',
-            'default_price' => $validated['default_price'] ?? 0,
+            'default_price' => round((float) ($validated['default_price'] ?? 0), 2),
             'item_code' => $validated['item_code'] ?? null,
         ]);
 
-        \App\Models\ActivityLog::record(
+        ActivityLog::record(
             action: 'updated',
             module: 'Products',
             description: "Updated product [{$product->description}] (Head: {$product->head_of_account}, Desc: {$product->head_description}, Unit: {$product->unit}, Price: PKR " . number_format($product->default_price, 2) . ").",
@@ -122,7 +238,46 @@ class ProductController extends Controller
     }
 
     /**
-     * Import products via CSV/Excel file or Bulk Text Paste
+     * Export all matching catalog products as Product_Item_Catalog.xlsx
+     */
+    public function export(Request $request)
+    {
+        $query = Product::with('category');
+        $this->applyFiltersAndSorting($query, $request);
+        $products = $query->get();
+
+        $headers = [
+            'Head of Account',
+            'Head Description',
+            'Category',
+            'Product Description',
+            'Qty',
+            'Rate (PKR)',
+            'Unit',
+        ];
+
+        $rows = [];
+        foreach ($products as $prod) {
+            $rows[] = [
+                $prod->head_of_account ?: '-',
+                $prod->head_description ?: '-',
+                $prod->category?->name ?: '-',
+                $prod->description ?: '-',
+                (float) ($prod->quantity ?? 1),
+                (float) ($prod->default_price ?? 0),
+                $prod->unit ?: 'Nos',
+            ];
+        }
+
+        $tmpFile = XlsxExporter::generate($headers, $rows, 'Product Item Catalog');
+
+        return response()->download($tmpFile, 'Product_Item_Catalog.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Import products via CSV/Excel file or Bulk Text Paste with duplicate protection
      */
     public function import(Request $request)
     {
@@ -133,82 +288,33 @@ class ProductController extends Controller
         ]);
 
         $defaultUnit = $request->input('default_unit', 'Nos');
-        $importedCount = 0;
-        $descriptions = [];
+        $items = [];
+        $errors = [];
 
-        // 1. Process bulk pasted text if provided (supports Excel copy-paste: description \t qty \t default_price)
         if ($request->filled('paste_text')) {
             $lines = preg_split('/\r\n|\r|\n/', $request->input('paste_text'));
             foreach ($lines as $lineIndex => $line) {
                 $line = trim($line);
-                if (empty($line)) continue;
+                if ($line === '') continue;
 
-                // Skip header row if user copied headers (e.g. description \t qty \t default_price)
                 $lower = strtolower($line);
-                if ($lineIndex === 0 && str_contains($lower, 'description') && (str_contains($lower, 'qty') || str_contains($lower, 'price'))) {
+                if ($lineIndex === 0 && (str_contains($lower, 'description') || str_contains($lower, 'head of account')) && (str_contains($lower, 'rate') || str_contains($lower, 'price') || str_contains($lower, 'qty'))) {
                     continue;
                 }
 
-                // Detect tab-separated (standard Excel paste) or comma/pipe separated
                 $delimiter = str_contains($line, "\t") ? "\t" : (str_contains($line, ",") ? "," : (str_contains($line, "|") ? "|" : null));
-
                 if ($delimiter) {
                     $parts = array_map('trim', explode($delimiter, $line));
-                    $desc = $parts[0] ?? '';
-                    if (empty($desc)) continue;
-
-                    $headOfAccount = null;
-                    $headDescription = null;
-                    $unit = $defaultUnit;
-                    $price = 0;
-
-                    if (count($parts) >= 5) {
-                        // Col 0: Description | Col 1: Head of Account | Col 2: Head Description | Col 3: Unit | Col 4: Price
-                        $headOfAccount = $parts[1] ?: null;
-                        $headDescription = $parts[2] ?: null;
-                        $unit = $parts[3] ?: $defaultUnit;
-                        $priceStr = str_replace([',', 'PKR', 'Rs', ' '], '', $parts[4] ?? '');
-                        $price = is_numeric($priceStr) ? (float) $priceStr : 0;
-                    } elseif (count($parts) === 4) {
-                        // Col 0: Description | Col 1: Head of Account | Col 2: Unit/Qty | Col 3: Price
-                        $headOfAccount = $parts[1] ?: null;
-                        $unit = $parts[2] ?: $defaultUnit;
-                        $priceStr = str_replace([',', 'PKR', 'Rs', ' '], '', $parts[3] ?? '');
-                        $price = is_numeric($priceStr) ? (float) $priceStr : 0;
-                    } elseif (count($parts) === 3) {
-                        // Check if middle column is text (Head of Account) or numeric (Qty)
-                        $middle = $parts[1] ?? '';
-                        $third = str_replace([',', 'PKR', 'Rs', ' '], '', $parts[2] ?? '');
-                        if (!is_numeric($middle) && is_numeric($third)) {
-                            // Col 0: Description | Col 1: Head of Account | Col 2: Price
-                            $headOfAccount = $middle ?: null;
-                            $price = (float) $third;
-                        } else {
-                            // Col 0: Description | Col 1: Qty | Col 2: Price
-                            $price = is_numeric($third) ? (float) $third : 0;
-                        }
-                    } elseif (count($parts) === 2) {
-                        // Col 0: Description | Col 1: Price or Head of Account
-                        $valStr = str_replace([',', 'PKR', 'Rs', ' '], '', $parts[1] ?? '');
-                        if (is_numeric($valStr)) {
-                            $price = (float) $valStr;
-                        } else {
-                            $headOfAccount = $parts[1] ?: null;
-                        }
+                    $parsed = $this->mapProductLineParts($parts, $defaultUnit, $lineIndex + 1, $errors);
+                    if ($parsed) {
+                        $items[] = $parsed;
                     }
-
-                    $descriptions[] = [
-                        'description' => $desc,
-                        'head_of_account' => $headOfAccount,
-                        'head_description' => $headDescription,
-                        'unit' => $unit,
-                        'default_price' => $price,
-                    ];
                 } else {
-                    $descriptions[] = [
+                    $items[] = [
                         'description' => $line,
                         'head_of_account' => null,
                         'head_description' => null,
+                        'quantity' => 1,
                         'unit' => $defaultUnit,
                         'default_price' => 0,
                     ];
@@ -216,57 +322,97 @@ class ProductController extends Controller
             }
         }
 
-        // 2. Process uploaded file if provided
         if ($request->hasFile('file') && $request->file('file')->isValid()) {
             $file = $request->file('file');
             $extension = strtolower($file->getClientOriginalExtension());
             $path = $file->getRealPath();
 
-            if (in_array($extension, ['csv', 'txt'])) {
-                $descriptions = array_merge($descriptions, $this->parseCsvFile($path, $defaultUnit));
+            if (in_array($extension, ['csv', 'txt'], true)) {
+                $items = array_merge($items, $this->parseCsvFile($path, $defaultUnit, $errors));
             } elseif ($extension === 'xlsx') {
-                $descriptions = array_merge($descriptions, $this->parseXlsxFile($path, $defaultUnit));
+                $items = array_merge($items, $this->parseXlsxFile($path, $defaultUnit, $errors));
+            } else {
+                $errors[] = 'Legacy .xls binary format is not supported directly; please save as .xlsx or .csv.';
             }
         }
 
-        if (empty($descriptions)) {
-            return back()->with('error', 'No valid product descriptions were found to import. Please check your file or pasted text.');
+        if (!empty($errors)) {
+            return back()->with('error', implode(' ', array_slice($errors, 0, 3)));
         }
 
-        // Batch insert or individual creation
-        foreach ($descriptions as $item) {
-            $desc = trim($item['description']);
-            if (empty($desc)) continue;
-
-            Product::create([
-                'description' => $desc,
-                'head_of_account' => !empty($item['head_of_account']) ? trim($item['head_of_account']) : null,
-                'head_description' => !empty($item['head_description']) ? trim($item['head_description']) : null,
-                'unit' => $item['unit'] ?: $defaultUnit,
-                'default_price' => $item['default_price'] ?? 0,
-                'created_by' => Auth::id(),
-            ]);
-            $importedCount++;
+        if (empty($items)) {
+            return back()->with('error', 'No valid product rows were found to import. Please check your file or pasted text.');
         }
+
+        $importedCount = 0;
+        $skippedDuplicates = 0;
+
+        DB::transaction(function () use ($items, $defaultUnit, &$importedCount, &$skippedDuplicates) {
+            $seenKeys = [];
+
+            foreach ($items as $item) {
+                $desc = trim((string) ($item['description'] ?? ''));
+                if ($desc === '') continue;
+
+                $head = !empty($item['head_of_account']) ? trim((string) $item['head_of_account']) : null;
+                $headDesc = !empty($item['head_description']) ? trim((string) $item['head_description']) : null;
+                $unit = !empty($item['unit']) ? trim((string) $item['unit']) : $defaultUnit;
+                $qty = max(0.01, round((float) ($item['quantity'] ?? 1), 2));
+                $price = max(0, round((float) ($item['default_price'] ?? 0), 2));
+
+                $key = mb_strtolower($desc . '|' . ($head ?? '') . '|' . $unit);
+                if (isset($seenKeys[$key])) {
+                    $skippedDuplicates++;
+                    continue;
+                }
+                $seenKeys[$key] = true;
+
+                $exists = Product::whereRaw('LOWER(description) = ?', [mb_strtolower($desc)])
+                    ->whereRaw('LOWER(COALESCE(head_of_account, "")) = ?', [mb_strtolower($head ?? '')])
+                    ->whereRaw('LOWER(COALESCE(unit, "nos")) = ?', [mb_strtolower($unit)])
+                    ->exists();
+
+                if ($exists) {
+                    $skippedDuplicates++;
+                    continue;
+                }
+
+                Product::create([
+                    'description' => $desc,
+                    'head_of_account' => $head,
+                    'head_description' => $headDesc,
+                    'quantity' => $qty,
+                    'unit' => $unit,
+                    'default_price' => $price,
+                    'created_by' => Auth::id(),
+                ]);
+                $importedCount++;
+            }
+        });
 
         if ($importedCount > 0) {
-            \App\Models\ActivityLog::record(
+            ActivityLog::record(
                 action: 'imported',
                 module: 'Products',
-                description: "Imported {$importedCount} products into catalog.",
-                properties: ['count' => $importedCount]
+                description: "Imported {$importedCount} products into catalog" . ($skippedDuplicates > 0 ? " ({$skippedDuplicates} duplicates skipped)" : '') . '.',
+                properties: ['count' => $importedCount, 'skipped' => $skippedDuplicates]
             );
+        }
+
+        $msg = "Successfully imported {$importedCount} product(s) into catalog!";
+        if ($skippedDuplicates > 0) {
+            $msg .= " ({$skippedDuplicates} duplicate row(s) skipped.)";
         }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => "Successfully imported {$importedCount} products!",
+                'message' => $msg,
                 'count' => $importedCount,
             ]);
         }
 
-        return redirect()->route('products.index')->with('success', "Successfully imported {$importedCount} products into catalog!");
+        return redirect()->route('products.index')->with('success', $msg);
     }
 
     /**
@@ -281,12 +427,10 @@ class ProductController extends Controller
 
         $callback = function () {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['description', 'head_of_account', 'head_description', 'unit', 'default_price']);
-            fputcsv($handle, ['Cat6 Shielded Ethernet Cable 305m Roll', 'A03901', 'Stationary & General Store', 'Nos', '18500.00']);
-            fputcsv($handle, ['A4 Photocopy Paper 80gsm 500 Sheets', 'A03901', 'Office Supplies', 'Box', '1450.00']);
-            fputcsv($handle, ['Fresh Apples & Fruit Basket', '00343', 'FRUIT HEADS OF ACCOUNTS', 'Kg', '250.00']);
-            fputcsv($handle, ['Heavy Duty Office Executive Chair', 'A09601', 'Purchase of Furniture', 'Nos', '24000.00']);
-            fputcsv($handle, ['Laserjet Toner Cartridge Black 85A', 'A03901', 'Computer Consumables', 'Units', '6500.00']);
+            fputcsv($handle, ['description', 'head_of_account', 'head_description', 'qty', 'default_price', 'unit']);
+            fputcsv($handle, ['A4 Offset Printing Paper 80gsm - Ream', 'A03901', 'Stationery', '1', '1450.00', 'Nos']);
+            fputcsv($handle, ['Cat6 Shielded Ethernet Cable 305m Roll', 'A03919', 'Computer Hardware & IT', '1', '18500.00', 'Roll']);
+            fputcsv($handle, ['HP LaserJet Printer Toner 151A Original', 'A03901', 'Stationery', '1', '24000.00', 'Nos']);
             fclose($handle);
         };
 
@@ -301,7 +445,7 @@ class ProductController extends Controller
         $desc = $product->description;
         $product->delete();
 
-        \App\Models\ActivityLog::record(
+        ActivityLog::record(
             action: 'deleted',
             module: 'Products',
             description: "Deleted product [{$desc}] from catalog.",
@@ -318,32 +462,164 @@ class ProductController extends Controller
         return back()->with('success', "Product '{$desc}' removed from catalog.");
     }
 
-    /**
-     * Parse CSV / TXT file
-     */
-    private function parseCsvFile(string $path, string $defaultUnit): array
+    private function applyFiltersAndSorting(Builder $query, Request $request): void
+    {
+        $search = trim((string) $request->query('search', ''));
+        $head = trim((string) $request->query('head_of_account', ''));
+        $catId = trim((string) $request->query('category_id', ''));
+        $unit = trim((string) $request->query('unit', ''));
+        $colFilters = $request->query('col_filter', []);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('description', 'like', "%{$search}%")
+                  ->orWhere('item_code', 'like', "%{$search}%")
+                  ->orWhere('head_of_account', 'like', "%{$search}%")
+                  ->orWhere('head_description', 'like', "%{$search}%")
+                  ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($head !== '') {
+            $query->where('head_of_account', $head);
+        }
+        if ($catId !== '') {
+            $query->where('category_id', $catId);
+        }
+        if ($unit !== '') {
+            $query->where('unit', $unit);
+        }
+
+        if (is_array($colFilters)) {
+            $allowedCols = ['head_of_account', 'head_description', 'description', 'quantity', 'default_price', 'unit'];
+            foreach ($colFilters as $field => $vals) {
+                if (!in_array($field, $allowedCols, true) || !is_array($vals) || count($vals) === 0) {
+                    continue;
+                }
+                if ($field === 'quantity' || $field === 'default_price') {
+                    $nums = array_map(fn ($v) => (float) $v, $vals);
+                    $query->whereIn($field, $nums);
+                } else {
+                    $query->whereIn($field, $vals);
+                }
+            }
+        }
+
+        $sortBy = (string) $request->query('sort_by', '');
+        $sortDir = strtolower((string) $request->query('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $sortable = ['head_of_account', 'head_description', 'description', 'quantity', 'default_price', 'unit'];
+
+        if (in_array($sortBy, $sortable, true)) {
+            $query->orderBy($sortBy, $sortDir);
+        } else {
+            $query->latest('id');
+        }
+    }
+
+    private function mapProductLineParts(array $parts, string $defaultUnit, int $rowNum, array &$errors): ?array
+    {
+        $desc = trim((string) ($parts[0] ?? ''));
+        if ($desc === '') {
+            $errors[] = "Row {$rowNum}: Product Description is required.";
+            return null;
+        }
+
+        $headOfAccount = null;
+        $headDescription = null;
+        $qty = 1;
+        $unit = $defaultUnit;
+        $price = 0;
+
+        if (count($parts) >= 6) {
+            $headOfAccount = $parts[1] ?: null;
+            $headDescription = $parts[2] ?: null;
+            $qty = is_numeric(str_replace(',', '', $parts[3] ?? '1')) ? (float) str_replace(',', '', $parts[3]) : 1;
+            $price = $this->parsePrice($parts[4] ?? 0, $rowNum, $errors);
+            $unit = $parts[5] ?: $defaultUnit;
+        } elseif (count($parts) === 5) {
+            $headOfAccount = $parts[1] ?: null;
+            $headDescription = $parts[2] ?: null;
+            $col3 = trim((string) ($parts[3] ?? ''));
+            if (is_numeric(str_replace(',', '', $col3))) {
+                $qty = (float) str_replace(',', '', $col3);
+                $price = $this->parsePrice($parts[4] ?? 0, $rowNum, $errors);
+            } else {
+                $unit = $col3 ?: $defaultUnit;
+                $price = $this->parsePrice($parts[4] ?? 0, $rowNum, $errors);
+            }
+        } elseif (count($parts) === 4) {
+            $headOfAccount = $parts[1] ?: null;
+            $unit = $parts[2] ?: $defaultUnit;
+            $price = $this->parsePrice($parts[3] ?? 0, $rowNum, $errors);
+        } elseif (count($parts) === 3) {
+            $middle = $parts[1] ?? '';
+            $third = str_replace([',', 'PKR', 'Rs', ' '], '', $parts[2] ?? '');
+            if (!is_numeric($middle) && is_numeric($third)) {
+                $headOfAccount = $middle ?: null;
+                $price = (float) $third;
+            } else {
+                $qty = is_numeric($middle) ? (float) $middle : 1;
+                $price = is_numeric($third) ? (float) $third : 0;
+            }
+        } elseif (count($parts) === 2) {
+            $valStr = str_replace([',', 'PKR', 'Rs', ' '], '', $parts[1] ?? '');
+            if (is_numeric($valStr)) {
+                $price = (float) $valStr;
+            } else {
+                $headOfAccount = $parts[1] ?: null;
+            }
+        }
+
+        return [
+            'description' => $desc,
+            'head_of_account' => $headOfAccount,
+            'head_description' => $headDescription,
+            'quantity' => max(0.01, $qty),
+            'unit' => $unit,
+            'default_price' => max(0, $price),
+        ];
+    }
+
+    private function parsePrice($raw, int $rowNum, array &$errors): float
+    {
+        $str = trim((string) $raw);
+        if ($str === '' || $str === '-') return 0.0;
+        $clean = str_replace([',', 'PKR', 'Rs.', 'Rs', ' '], '', $str);
+        if (!is_numeric($clean)) {
+            $errors[] = "Row {$rowNum}: Invalid numeric Rate '{$raw}'.";
+            return 0.0;
+        }
+        $val = (float) $clean;
+        if ($val < 0) {
+            $errors[] = "Row {$rowNum}: Rate cannot be negative.";
+            return 0.0;
+        }
+        return $val;
+    }
+
+    private function parseCsvFile(string $path, string $defaultUnit, array &$errors): array
     {
         $items = [];
         if (($handle = fopen($path, 'r')) !== false) {
-            $header = null;
             $descIndex = 0;
             $headIndex = null;
             $headDescIndex = null;
+            $qtyIndex = null;
             $unitIndex = null;
             $priceIndex = null;
             $isFirstRow = true;
+            $rowNum = 0;
 
-            while (($row = fgetcsv($handle, 2048, ',')) !== false) {
-                // If single column or string separated by other delimiters
+            while (($row = fgetcsv($handle, 4096, ',')) !== false) {
+                $rowNum++;
                 if (count($row) === 1 && str_contains($row[0], "\t")) {
                     $row = explode("\t", $row[0]);
                 }
 
                 if ($isFirstRow) {
                     $isFirstRow = false;
-                    // Detect if this is a header
-                    $lowered = array_map(fn($v) => strtolower(trim($v)), $row);
-                    if (in_array('description', $lowered) || in_array('item', $lowered) || in_array('product', $lowered)) {
+                    $lowered = array_map(fn ($v) => strtolower(trim((string) $v)), $row);
+                    if (in_array('description', $lowered, true) || in_array('product description', $lowered, true) || in_array('item', $lowered, true) || in_array('product', $lowered, true)) {
                         foreach ($lowered as $idx => $colName) {
                             if (str_contains($colName, 'head_desc') || (str_contains($colName, 'head') && str_contains($colName, 'desc'))) {
                                 $headDescIndex = $idx;
@@ -351,110 +627,144 @@ class ProductController extends Controller
                                 $headIndex = $idx;
                             } elseif (str_contains($colName, 'desc') || str_contains($colName, 'item') || str_contains($colName, 'product') || str_contains($colName, 'title') || str_contains($colName, 'name')) {
                                 $descIndex = $idx;
+                            } elseif ($colName === 'qty' || str_contains($colName, 'quantity')) {
+                                $qtyIndex = $idx;
                             } elseif (str_contains($colName, 'unit') || str_contains($colName, 'uom')) {
                                 $unitIndex = $idx;
                             } elseif (str_contains($colName, 'price') || str_contains($colName, 'rate')) {
                                 $priceIndex = $idx;
                             }
                         }
-                        continue; // Skip header row
+                        continue;
                     }
                 }
 
-                $desc = isset($row[$descIndex]) ? trim($row[$descIndex]) : '';
-                if (!empty($desc)) {
-                    $headOfAccount = ($headIndex !== null && isset($row[$headIndex]) && trim($row[$headIndex]) !== '') ? trim($row[$headIndex]) : null;
-                    $headDescription = ($headDescIndex !== null && isset($row[$headDescIndex]) && trim($row[$headDescIndex]) !== '') ? trim($row[$headDescIndex]) : null;
-                    $unit = ($unitIndex !== null && isset($row[$unitIndex]) && trim($row[$unitIndex]) !== '') ? trim($row[$unitIndex]) : $defaultUnit;
-                    $price = ($priceIndex !== null && isset($row[$priceIndex])) ? (float) preg_replace('/[^0-9.]/', '', $row[$priceIndex]) : 0;
-                    $items[] = [
-                        'description' => $desc,
-                        'head_of_account' => $headOfAccount,
-                        'head_description' => $headDescription,
-                        'unit' => $unit,
-                        'default_price' => $price,
-                    ];
-                }
+                $desc = isset($row[$descIndex]) ? trim((string) $row[$descIndex]) : '';
+                if ($desc === '') continue;
+
+                $items[] = [
+                    'description' => $desc,
+                    'head_of_account' => ($headIndex !== null && isset($row[$headIndex]) && trim((string) $row[$headIndex]) !== '') ? trim((string) $row[$headIndex]) : null,
+                    'head_description' => ($headDescIndex !== null && isset($row[$headDescIndex]) && trim((string) $row[$headDescIndex]) !== '') ? trim((string) $row[$headDescIndex]) : null,
+                    'quantity' => ($qtyIndex !== null && isset($row[$qtyIndex]) && is_numeric(str_replace(',', '', $row[$qtyIndex]))) ? max(0.01, (float) str_replace(',', '', $row[$qtyIndex])) : 1,
+                    'unit' => ($unitIndex !== null && isset($row[$unitIndex]) && trim((string) $row[$unitIndex]) !== '') ? trim((string) $row[$unitIndex]) : $defaultUnit,
+                    'default_price' => ($priceIndex !== null && isset($row[$priceIndex])) ? $this->parsePrice($row[$priceIndex], $rowNum, $errors) : 0,
+                ];
             }
             fclose($handle);
         }
         return $items;
     }
 
-    /**
-     * Parse XLSX file using ZipArchive without requiring external heavy libraries
-     */
-    private function parseXlsxFile(string $path, string $defaultUnit): array
+    private function parseXlsxFile(string $path, string $defaultUnit, array &$errors): array
     {
         $items = [];
-        $zip = new \ZipArchive();
-        if ($zip->open($path) === true) {
-            $sharedStrings = [];
-            // 1. Read shared strings if present
-            if (($xmlString = $zip->getFromName('xl/sharedStrings.xml')) !== false) {
-                $xml = simplexml_load_string($xmlString);
-                if ($xml) {
-                    foreach ($xml->si as $si) {
-                        $sharedStrings[] = (string) ($si->t ?? $si->r->t ?? '');
-                    }
-                }
-            }
-
-            // 2. Read first sheet
-            if (($xmlSheet = $zip->getFromName('xl/worksheets/sheet1.xml')) !== false) {
-                $sheet = simplexml_load_string($xmlSheet);
-                if ($sheet && isset($sheet->sheetData->row)) {
-                    $isFirstRow = true;
-                    foreach ($sheet->sheetData->row as $row) {
-                        $rowCells = [];
-                        foreach ($row->c as $c) {
-                            $val = (string) $c->v;
-                            if (isset($c['t']) && (string) $c['t'] === 's') {
-                                $val = $sharedStrings[(int) $val] ?? $val;
-                            }
-                            $rowCells[] = $val;
-                        }
-
-                        if (empty($rowCells)) continue;
-
-                        $firstCell = trim($rowCells[0] ?? '');
-                        if ($isFirstRow) {
-                            $isFirstRow = false;
-                            if (stripos($firstCell, 'desc') !== false || stripos($firstCell, 'item') !== false || stripos($firstCell, 'product') !== false) {
-                                continue; // Skip header
-                            }
-                        }
-
-                        if (!empty($firstCell)) {
-                            $headOfAccount = null;
-                            $unit = $defaultUnit;
-                            $price = 0;
-
-                            if (count($rowCells) >= 4) {
-                                $headOfAccount = trim($rowCells[1] ?? '') ?: null;
-                                $unit = trim($rowCells[2] ?? '') ?: $defaultUnit;
-                                $price = isset($rowCells[3]) ? (float) preg_replace('/[^0-9.]/', '', $rowCells[3]) : 0;
-                            } elseif (count($rowCells) === 3) {
-                                $c1 = trim($rowCells[1] ?? '');
-                                $c2 = isset($rowCells[2]) ? (float) preg_replace('/[^0-9.]/', '', $rowCells[2]) : 0;
-                                $unit = $c1 ?: $defaultUnit;
-                                $price = $c2;
-                            } elseif (count($rowCells) === 2) {
-                                $price = isset($rowCells[1]) ? (float) preg_replace('/[^0-9.]/', '', $rowCells[1]) : 0;
-                            }
-
-                            $items[] = [
-                                'description' => $firstCell,
-                                'head_of_account' => $headOfAccount,
-                                'unit' => $unit,
-                                'default_price' => $price,
-                            ];
-                        }
-                    }
-                }
-            }
-            $zip->close();
+        $zip = new ZipArchive();
+        if ($zip->open($path) !== true) {
+            $errors[] = 'Unable to open .xlsx file.';
+            return [];
         }
+
+        $sharedStrings = [];
+        if (($xmlString = $zip->getFromName('xl/sharedStrings.xml')) !== false) {
+            $xml = @simplexml_load_string($xmlString);
+            if ($xml) {
+                foreach ($xml->si as $si) {
+                    if (isset($si->t)) {
+                        $sharedStrings[] = (string) $si->t;
+                    } elseif (isset($si->r)) {
+                        $buf = '';
+                        foreach ($si->r as $r) {
+                            $buf .= (string) ($r->t ?? '');
+                        }
+                        $sharedStrings[] = $buf;
+                    } else {
+                        $sharedStrings[] = '';
+                    }
+                }
+            }
+        }
+
+        if (($xmlSheet = $zip->getFromName('xl/worksheets/sheet1.xml')) !== false) {
+            $sheet = @simplexml_load_string($xmlSheet);
+            if ($sheet && isset($sheet->sheetData->row)) {
+                $isFirstRow = true;
+                $colMap = [];
+                $rowNum = 0;
+
+                foreach ($sheet->sheetData->row as $row) {
+                    $rowNum++;
+                    $rowCells = [];
+                    foreach ($row->c as $c) {
+                        $ref = (string) ($c['r'] ?? '');
+                        $colIdx = 0;
+                        if (preg_match('/^([A-Z]+)/i', $ref, $m)) {
+                            $letters = strtoupper($m[1]);
+                            for ($k = 0; $k < strlen($letters); $k++) {
+                                $colIdx = $colIdx * 26 + (ord($letters[$k]) - 64);
+                            }
+                            $colIdx = max(0, $colIdx - 1);
+                        }
+                        while (count($rowCells) < $colIdx) {
+                            $rowCells[] = '';
+                        }
+                        $t = (string) ($c['t'] ?? '');
+                        if ($t === 'inlineStr') {
+                            $val = (string) ($c->is->t ?? '');
+                        } elseif ($t === 's') {
+                            $val = $sharedStrings[(int) $c->v] ?? '';
+                        } else {
+                            $val = (string) ($c->v ?? '');
+                        }
+                        $rowCells[$colIdx] = trim($val);
+                    }
+
+                    if (empty(array_filter($rowCells, fn ($v) => $v !== ''))) continue;
+
+                    if ($isFirstRow) {
+                        $isFirstRow = false;
+                        $lowered = array_map(fn ($v) => strtolower(trim((string) $v)), $rowCells);
+                        if (collect($lowered)->contains(fn ($v) => str_contains($v, 'desc') || str_contains($v, 'item') || str_contains($v, 'product') || str_contains($v, 'head'))) {
+                            foreach ($lowered as $idx => $colName) {
+                                if (str_contains($colName, 'head') && str_contains($colName, 'desc')) {
+                                    $colMap['head_description'] = $idx;
+                                } elseif (str_contains($colName, 'head') || str_contains($colName, 'account')) {
+                                    $colMap['head_of_account'] = $idx;
+                                } elseif (str_contains($colName, 'desc') || str_contains($colName, 'item') || str_contains($colName, 'product')) {
+                                    $colMap['description'] = $idx;
+                                } elseif ($colName === 'qty' || str_contains($colName, 'quantity')) {
+                                    $colMap['quantity'] = $idx;
+                                } elseif (str_contains($colName, 'unit') || str_contains($colName, 'uom')) {
+                                    $colMap['unit'] = $idx;
+                                } elseif (str_contains($colName, 'price') || str_contains($colName, 'rate')) {
+                                    $colMap['price'] = $idx;
+                                }
+                            }
+                            continue;
+                        }
+                    }
+
+                    if (!empty($colMap)) {
+                        $desc = trim((string) ($rowCells[$colMap['description'] ?? 0] ?? ''));
+                        if ($desc === '') continue;
+                        $items[] = [
+                            'description' => $desc,
+                            'head_of_account' => trim((string) ($rowCells[$colMap['head_of_account'] ?? -1] ?? '')) ?: null,
+                            'head_description' => trim((string) ($rowCells[$colMap['head_description'] ?? -1] ?? '')) ?: null,
+                            'quantity' => isset($colMap['quantity']) && is_numeric(str_replace(',', '', $rowCells[$colMap['quantity']] ?? '1')) ? max(0.01, (float) str_replace(',', '', $rowCells[$colMap['quantity']])) : 1,
+                            'unit' => trim((string) ($rowCells[$colMap['unit'] ?? -1] ?? '')) ?: $defaultUnit,
+                            'default_price' => isset($colMap['price']) ? $this->parsePrice($rowCells[$colMap['price']] ?? 0, $rowNum, $errors) : 0,
+                        ];
+                    } else {
+                        $parsed = $this->mapProductLineParts($rowCells, $defaultUnit, $rowNum, $errors);
+                        if ($parsed) {
+                            $items[] = $parsed;
+                        }
+                    }
+                }
+            }
+        }
+        $zip->close();
         return $items;
     }
 }

@@ -1,133 +1,234 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <a href="{{ route('users.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Users Registry</a>
-                    <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Access Control</span>
-                </div>
-                <h2 class="font-black text-2xl text-slate-900 leading-tight">
-                    {{ __('Role & Permission Management Matrix') }}
-                </h2>
-                <p class="text-xs text-slate-500 mt-1">
-                    Review and configure default access privileges for every system role across all modules.
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('activity-logs.index') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition inline-flex items-center gap-1.5 shadow-2xs">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Activity Logs</span>
-                </a>
-                <a href="{{ route('users.index') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    <span>Manage Users</span>
-                </a>
-            </div>
-        </div>
-    </x-slot>
+    <style>
+        .rol-shell {
+            background-color: #ecf2f8;
+            min-height: calc(100vh - 64px);
+            padding: 24px 28px 44px;
+            color: #0e2443;
+        }
+        .rol-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .rol-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .rol-breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+        .rol-breadcrumb a { color: #1f62d6; text-decoration: none; }
+        .rol-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0e2443;
+            letter-spacing: -0.02em;
+            margin: 0;
+            line-height: 1.2;
+        }
+        .rol-subtitle {
+            font-size: 0.875rem;
+            color: #5b6b82;
+            margin: 4px 0 0;
+        }
+        .rol-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+        .rol-btn-white { background: #ffffff; border-color: #cfd9e6; color: #0e2443; }
+        .rol-btn-white:hover { background: #f8fafd; border-color: #93c5fd; color: #1f62d6; }
+        .rol-btn-primary { background: #1f62d6; border-color: #1a54bd; color: #ffffff; box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24); }
+        .rol-btn-primary:hover { background: #1851b5; }
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        .rol-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 960px) { .rol-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .rol-cards-grid { grid-template-columns: 1fr; } }
 
-            <!-- Alerts -->
-            @if(session('success'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-semibold flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                        <span>{{ session('success') }}</span>
+        .rol-overview-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-bottom: 3px solid #1f62d6;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .rol-matrix-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05);
+            overflow: hidden;
+        }
+        .rol-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.78rem;
+        }
+        .rol-table thead tr {
+            background-color: #0e2443;
+            color: #ffffff;
+        }
+        .rol-table thead th {
+            padding: 12px 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+        .rol-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e6edf5;
+        }
+    </style>
+
+    <div class="rol-shell">
+        <div class="rol-container">
+
+            <!-- Header -->
+            <div class="rol-header-row">
+                <div>
+                    <div class="rol-breadcrumb">
+                        <a href="{{ route('dashboard') }}">Dashboard</a>
+                        <span>/</span>
+                        <a href="{{ route('users.index') }}">Users &amp; Roles</a>
+                        <span>/</span>
+                        <span style="color: #0e2443;">Permissions Matrix</span>
                     </div>
+                    <h1 class="rol-title">Role &amp; Permission Management Matrix</h1>
+                    <p class="rol-subtitle">Review and configure default access privileges for every system role across all modules.</p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('activity_logs.view'))
+                        <a href="{{ route('activity-logs.index') }}" class="rol-btn rol-btn-white">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Activity Logs</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('users.index') }}" class="rol-btn rol-btn-primary">
+                        <span>&larr; Manage Users</span>
+                    </a>
+                </div>
+            </div>
+
+            @if(session('success'))
+                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
+                    {{ session('success') }}
                 </div>
             @endif
 
-            <!-- Role Overviews Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Role Overview Cards -->
+            <div class="rol-cards-grid">
                 @foreach($roles as $key => $roleData)
-                    <div class="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div class="rol-overview-card">
                         <div>
-                            <div class="flex items-center justify-between">
-                                <span class="font-black text-sm text-slate-900">{{ $roleData['name'] }}</span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border {{ $roleData['badge'] }}">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                <span style="font-size: 0.94rem; font-weight: 800; color: #0e2443;">{{ $roleData['name'] }}</span>
+                                <span style="padding: 2px 8px; border-radius: 9999px; font-size: 0.68rem; font-weight: 800; background: #e8f1ff; color: #1f62d6;">
                                     {{ strtoupper($key) }}
                                 </span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            <p style="font-size: 0.78rem; color: #5b6b82; margin: 8px 0 0; line-height: 1.45;">
                                 {{ $roleData['description'] }}
                             </p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="text-slate-400">Assigned Members:</span>
-                            <strong class="font-mono text-slate-800 bg-slate-100 px-2 py-0.5 rounded">{{ $roleCounts[$key] ?? 0 }} Users</strong>
+                        <div style="padding-top: 10px; border-top: 1px solid #e6edf5; display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem;">
+                            <span style="color: #64748b; font-weight: 600;">Assigned Members:</span>
+                            <span style="padding: 2px 9px; border-radius: 6px; background: #f1f6fb; border: 1px solid #d5e0ec; font-weight: 800; font-family: monospace; color: #0e2443;">
+                                {{ $roleCounts[$key] ?? 0 }} Users
+                            </span>
                         </div>
                     </div>
                 @endforeach
             </div>
 
             <!-- Role Permissions Matrix Form -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+            <div class="rol-matrix-card">
+                <div style="background: #f8fafd; border-bottom: 1px solid #e2e8f0; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
                     <div>
-                        <h3 class="font-extrabold text-base text-slate-900">
-                            Role Permissions Matrix
-                        </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Toggle permissions for each role. (Administrator role always retains 100% full access).
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs text-slate-400">💡 Changes apply immediately to all role holders</span>
+                        <h2 style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin: 0;">Role Permissions Matrix</h2>
+                        <p style="font-size: 0.78rem; color: #5b6b82; margin: 2px 0 0;">Toggle permissions for each operational role (Administrator always retains full access).</p>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('roles.update-permissions') }}">
                     @csrf
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead class="bg-slate-100 border-b-2 border-slate-200 text-slate-800 uppercase font-black sticky top-0 text-[10px]">
+                    <div style="overflow-x: auto;">
+                        <table class="rol-table">
+                            <thead>
                                 <tr>
-                                    <th class="p-3.5 bg-slate-100 w-72">Module & Permission</th>
+                                    <th style="width: 280px;">Module &amp; Permission</th>
                                     @foreach($roles as $key => $roleData)
-                                        <th class="p-3 text-center whitespace-nowrap {{ $key === 'admin' ? 'bg-rose-50 text-rose-900' : 'bg-slate-100' }}">
-                                            <div class="font-bold text-[11px]">{{ $roleData['name'] }}</div>
-                                            <div class="text-[9px] font-mono text-slate-400 lowercase font-normal">{{ $key }}</div>
+                                        <th style="text-align: center; white-space: nowrap;">
+                                            <div>{{ $roleData['name'] }}</div>
+                                            <div style="font-size: 0.66rem; font-weight: 500; color: #93c5fd; text-transform: lowercase;">{{ $key }}</div>
                                         </th>
                                     @endforeach
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 font-sans">
+                            <tbody>
                                 @foreach($permissionGroups as $groupName => $perms)
-                                    <!-- Group Header Row -->
-                                    <tr class="bg-slate-50/80 font-black text-slate-900">
-                                        <td colspan="{{ count($roles) + 1 }}" class="p-2.5 px-4 text-xs tracking-wider uppercase bg-slate-100/70 border-y border-slate-200">
-                                            <span class="flex items-center gap-2">
-                                                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                                                {{ $groupName }}
-                                            </span>
+                                    <tr style="background: #eef4fc;">
+                                        <td colspan="{{ count($roles) + 1 }}" style="padding: 9px 14px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0e2443;">
+                                            {{ $groupName }}
                                         </td>
                                     </tr>
 
-                                    <!-- Permissions Rows -->
                                     @foreach($perms as $permKey => $permLabel)
-                                        <tr class="hover:bg-slate-50/50 transition">
-                                            <td class="p-3 font-semibold text-slate-800 border-r border-slate-100">
-                                                <div class="text-xs font-bold text-slate-900">{{ $permLabel }}</div>
-                                                <div class="text-[10px] text-slate-400 font-mono">{{ $permKey }}</div>
+                                        <tr style="background: #ffffff;">
+                                            <td style="border-right: 1px solid #e6edf5;">
+                                                <div style="font-weight: 700; color: #0e2443;">{{ $permLabel }}</div>
+                                                <div style="font-size: 0.68rem; color: #64748b; font-family: monospace;">{{ $permKey }}</div>
                                             </td>
 
                                             @foreach($roles as $roleKey => $roleData)
                                                 @php
                                                     $isAllowed = in_array($permKey, $rolePermissionsMap[$roleKey] ?? []);
                                                 @endphp
-                                                <td class="p-3 text-center border-r border-slate-100 {{ $roleKey === 'admin' ? 'bg-rose-50/20' : '' }}">
+                                                <td style="text-align: center; border-right: 1px solid #e6edf5;">
                                                     @if($roleKey === 'admin')
-                                                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black" title="Administrator has all permissions">&#10003;</span>
+                                                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 9999px; background: #ecfdf5; color: #059669; font-weight: 800;" title="Administrator has all permissions">&#10003;</span>
                                                     @else
-                                                        <input type="checkbox" 
-                                                               name="role_permissions[{{ $roleKey }}][]" 
-                                                               value="{{ $permKey }}" 
-                                                               {{ $isAllowed ? 'checked' : '' }} 
-                                                               class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                                        <input type="checkbox"
+                                                               name="role_permissions[{{ $roleKey }}][]"
+                                                               value="{{ $permKey }}"
+                                                               {{ $isAllowed ? 'checked' : '' }}
+                                                               style="width: 15px; height: 15px; accent-color: #1f62d6; cursor: pointer;">
                                                     @endif
                                                 </td>
                                             @endforeach
@@ -138,13 +239,10 @@
                         </table>
                     </div>
 
-                    <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                        <span class="text-xs text-slate-500">
-                            Configure permissions and click Save to apply system-wide.
-                        </span>
-                        <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-2">
+                    <div style="padding: 14px 20px; background: #f8fafd; border-top: 1px solid #d5e0ec; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                        <span style="font-size: 0.78rem; font-weight: 600; color: #5b6b82;">Changes apply to role holders immediately upon saving.</span>
+                        <button type="submit" class="rol-btn rol-btn-primary">
                             <span>Save Role Permissions Matrix</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </button>
                     </div>
                 </form>

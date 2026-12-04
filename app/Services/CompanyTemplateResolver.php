@@ -407,6 +407,25 @@ class CompanyTemplateResolver
     }
 
     /**
+     * Resolve official Stamp & Signature asset metadata for a Company (used across Bills & Advance Ledger statements).
+     */
+    public function resolveStampForCompany(?Company $company): array
+    {
+        $companyKey = $this->resolveCompanyKey($company);
+        $stampMeta = $companyKey ? (self::OFFICIAL_STAMPS[$companyKey] ?? null) : null;
+        $relativePath = $stampMeta['image'] ?? null;
+        $exists = $relativePath && file_exists(public_path($relativePath));
+
+        return [
+            'company_key' => $companyKey,
+            'available' => $exists,
+            'image_path' => $exists ? $relativePath : null,
+            'image_url' => $exists ? asset($relativePath) : null,
+            'width' => $stampMeta['width'] ?? 145,
+        ];
+    }
+
+    /**
      * Determine actual bill tax mode & rate without forcing 18% when bill is 0% (Without Tax).
      */
     public function resolveTaxConfiguration(Bill $bill, ?string $overrideTaxMode = null): array

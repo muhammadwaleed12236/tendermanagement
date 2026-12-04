@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -62,6 +63,71 @@ class CompanyController extends Controller
             'templateOptions',
             'bodyStyleOptions'
         ));
+    }
+
+    /**
+     * Download Excel report containing all configured bidding companies
+     */
+    public function exportReport()
+    {
+        $companies = Company::query()
+            ->orderByDesc('is_default')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $headers = [
+            'Company Name',
+            'Status',
+            'Contact No',
+            'Email',
+            'NTN',
+            'GST Number',
+            'SST Number',
+            'Vendor AGPR',
+            'Vendor AG Sindh',
+            'Office / Business Address',
+            'Account Title',
+            'Bank Name',
+            'Bank Branch Code',
+            'Account No.',
+            'IBAN',
+            'CNIC Number',
+            'DDO Code',
+        ];
+
+        $rows = [];
+        foreach ($companies as $comp) {
+            $statusLabel = $comp->is_default
+                ? 'Primary Default'
+                : (strtolower((string) ($comp->status ?? 'active')) === 'inactive' ? 'Inactive' : 'Active');
+
+            $rows[] = [
+                (string) ($comp->company_name ?: '-'),
+                $statusLabel,
+                (string) ($comp->contact_number ?: '-'),
+                (string) ($comp->email ?: '-'),
+                (string) ($comp->ntn ?: '-'),
+                (string) ($comp->gst ?: '-'),
+                (string) ($comp->sst ?: '-'),
+                (string) ($comp->vendor_no ?: '-'),
+                (string) ($comp->vendor_ag_sindh ?: '-'),
+                (string) ($comp->address ?: '-'),
+                (string) ($comp->account_title ?: '-'),
+                (string) ($comp->bank_name ?: '-'),
+                (string) ($comp->bank_branch_code ?: '-'),
+                (string) ($comp->account_no ?: '-'),
+                (string) ($comp->iban ?: '-'),
+                (string) ($comp->cnic ?: '-'),
+                (string) ($comp->ddo_code ?: '-'),
+            ];
+        }
+
+        $tmpFile = XlsxExporter::generate($headers, $rows, 'Configured Companies');
+        $filename = 'configured-companies-report-' . now()->format('Y-m-d-His') . '.xlsx';
+
+        return response()->download($tmpFile, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /**
@@ -392,11 +458,92 @@ class CompanyController extends Controller
      */
     public function allLetterheads(Request $request)
     {
-        $companies = Company::orderBy('company_name')->get();
+        $companies = Company::orderByDesc('is_default')->orderBy('id', 'asc')->get();
         $totalCount = $companies->count();
         $customCount = $companies->filter(fn($c) => $c->hasCustomLetterhead())->count();
 
-        return view('companies.letterheads_index', compact('companies', 'totalCount', 'customCount'));
+        $sampleBill = \App\Models\Bill::with(['items', 'department'])->latest()->first();
+        $sampleSetup = $this->buildTemplatePreviewContext($sampleBill);
+        $resolver = app(\App\Services\CompanyTemplateResolver::class);
+
+        $companyPreviews = [];
+        foreach ($companies as $comp) {
+            $companyPreviews[$comp->id] = $resolver->resolveForDocument($comp, $sampleSetup['bill'], 'invoice');
+        }
+
+        return view('companies.letterheads_index', compact(
+            'companies',
+            'totalCount',
+            'customCount',
+            'companyPreviews',
+            'sampleSetup'
+        ));
+    }
+
+    /**
+     * Build shared preview bill, items, and tax figures from the latest real bill or a fallback.
+     */
+    private function buildTemplatePreviewContext(?\App\Models\Bill $bill = null): array
+    {
+        $previewItems = [];
+        $previewGross = 0.0;
+        if ($bill && $bill->items->count() > 0) {
+            foreach ($bill->items as $item) {
+                $qty = (float) ($item->quantity ?: 1);
+                $rate = (float) $item->unit_price;
+                $tot = round($qty * $rate, 2);
+                $previewGross += $tot;
+                $previewItems[] = [
+                    'name' => $item->item_name,
+                    'qty' => $qty,
+                    'unit' => $item->unit ?: 'Nos',
+                    'unit_price' => $rate,
+                    'rate' => $rate,
+                    'total_price' => $tot,
+                    'total' => $tot,
+                ];
+            }
+        }
+
+        if (empty($previewItems)) {
+            $previewItems = [
+                ['name' => 'Computer Paper Legal Size, 80 Gsm', 'qty' => 10, 'unit' => 'Ream', 'unit_price' => 1850.00, 'rate' => 1850.00, 'total_price' => 18500.00, 'total' => 18500.00],
+                ['name' => 'HP LaserJet Printer Toner 151A Original', 'qty' => 2, 'unit' => 'Nos', 'unit_price' => 24000.00, 'rate' => 24000.00, 'total_price' => 48000.00, 'total' => 48000.00],
+                ['name' => 'Heavy Duty Office Executive Mesh Chair', 'qty' => 1, 'unit' => 'Nos', 'unit_price' => 24500.00, 'rate' => 24500.00, 'total_price' => 24500.00, 'total' => 24500.00],
+            ];
+            $previewGross = 91000.00;
+        }
+
+        if (!$bill) {
+            $bill = new \App\Models\Bill([
+                'bill_number' => 'INV-2026-0045',
+                'invoice_date' => now(),
+                'tax_type' => 'gst_18',
+                'gst_rate' => 18.00,
+                'gross_amount' => $previewGross,
+                'gst_amount' => round($previewGross * 0.18, 2),
+                'net_amount' => round($previewGross * 1.18, 2),
+                'notes' => 'Official supply tender order fulfillment',
+            ]);
+            $bill->id = 0;
+        }
+
+        $gstRate = (float) ($bill->gst_rate > 0 ? $bill->gst_rate : 18.00);
+        $previewGst = round($previewGross * ($gstRate / 100), 2);
+        $previewGrandTotal = $previewGross + $previewGst;
+
+        return [
+            'bill' => $bill,
+            'items' => $previewItems,
+            'grossTotal' => $previewGross,
+            'gstRate' => $gstRate,
+            'gstAmount' => $previewGst,
+            'grandTotal' => $previewGrandTotal,
+            'customerName' => $bill->customer_name ?: ($bill->department?->cost_center_description ?: ($bill->department?->name ?: 'The Directorate of Transit Trade Karachi')),
+            'customerAddress' => $bill->customer_address ?: ($bill->department?->city ?: 'Custom House, Karachi'),
+            'customerDept' => $bill->department?->name ?: 'Transit Trade & Commerce',
+            'taxDeduction' => (float) ($bill->tax_deduction ?? 0),
+        ];
     }
 
     /**
@@ -405,44 +552,33 @@ class CompanyController extends Controller
     public function letterhead(Request $request, Company $company)
     {
         $allCompanies = Company::orderBy('company_name')->get();
-        $bill = \App\Models\Bill::with('items')->latest()->first();
+        $bill = \App\Models\Bill::with(['items', 'department'])->latest()->first();
         $bodyStyleOptions = Company::bodyStyleOptions();
         $totalLayoutOptions = Company::totalLayoutOptions();
 
-        $previewItems = [];
-        $previewGross = 0;
-        if ($bill && $bill->items->count() > 0) {
-            foreach ($bill->items as $item) {
-                $qty = (float) $item->quantity;
-                $rate = (float) $item->unit_price;
-                $tot = round($qty * $rate, 2);
-                $previewGross += $tot;
-                $previewItems[] = [
-                    'name' => $item->item_name,
-                    'qty' => $qty,
-                    'unit' => $item->unit ?: 'Nos',
-                    'rate' => $rate,
-                    'total' => $tot,
-                ];
-            }
-        }
+        $sampleSetup = $this->buildTemplatePreviewContext($bill);
+        $previewItems = $sampleSetup['items'];
+        $previewGross = $sampleSetup['grossTotal'];
+        $gstRate = $sampleSetup['gstRate'];
+        $previewGst = $sampleSetup['gstAmount'];
+        $previewGrandTotal = $sampleSetup['grandTotal'];
 
-        if (empty($previewItems)) {
-            $previewItems = [
-                ['name' => 'Computer Paper Legal Size, 80 Gsm', 'qty' => 10, 'unit' => 'Ream', 'rate' => 1850.00, 'total' => 18500.00],
-                ['name' => 'HP LaserJet Printer Toner 151A Original', 'qty' => 2, 'unit' => 'Nos', 'rate' => 24000.00, 'total' => 48000.00],
-                ['name' => 'Heavy Duty Office Executive Mesh Chair', 'qty' => 1, 'unit' => 'Nos', 'rate' => 24500.00, 'total' => 24500.00],
-            ];
-            $previewGross = 91000.00;
-        }
-
-        $gstRate = (float) ($bill?->gst_rate > 0 ? $bill->gst_rate : 18.00);
-        $previewGst = round($previewGross * ($gstRate / 100), 2);
-        $previewGrandTotal = $previewGross + $previewGst;
+        $resolver = app(\App\Services\CompanyTemplateResolver::class);
+        $resolution = $resolver->resolveForDocument($company, $sampleSetup['bill'], 'quotation');
 
         return view('companies.letterhead', compact(
-            'company', 'allCompanies', 'bill', 'bodyStyleOptions', 'totalLayoutOptions',
-            'previewItems', 'previewGross', 'gstRate', 'previewGst', 'previewGrandTotal'
+            'company',
+            'allCompanies',
+            'bill',
+            'bodyStyleOptions',
+            'totalLayoutOptions',
+            'previewItems',
+            'previewGross',
+            'gstRate',
+            'previewGst',
+            'previewGrandTotal',
+            'sampleSetup',
+            'resolution'
         ));
     }
 

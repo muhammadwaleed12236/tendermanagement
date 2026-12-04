@@ -114,28 +114,7 @@ class DepartmentController extends Controller
         $totalSpent = $department->expenditureTotal();
         $availableReleased = $department->releasedBalanceTotal();
         $unreleased = max(0, $totalAllocated - $totalReleased);
-        $allHeads = $department->budgetHeads()->with('quarters')->orderBy('head_code')->get();
-
-        // Ensure Detail Object Desc Statement shows strictly ONE latest-quarter row per budget head
-        // (preserving any historical/duplicate DB rows safely for summary & audit without duplicate display).
-        $budgetHeads = $allHeads
-            ->groupBy(function ($head) {
-                $yrKey = DepartmentBudgetHeadQuarter::normalizeYearKey((string) $head->year);
-                $codeKey = DepartmentBudgetHeadQuarter::normalizeHeadCode($head->head_code ?: $head->head_name);
-                return $yrKey . '|' . $codeKey;
-            })
-            ->map(function ($group) {
-                return $group->sort(function ($a, $b) {
-                    $qA = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($a->quarter) ?? 0;
-                    $qB = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter) ?? 0;
-                    if ($qA !== $qB) {
-                        return $qB <=> $qA;
-                    }
-                    $cmpTime = ($b->updated_at?->timestamp ?? 0) <=> ($a->updated_at?->timestamp ?? 0);
-                    return $cmpTime !== 0 ? $cmpTime : ($b->id <=> $a->id);
-                })->first();
-            })
-            ->values();
+        $budgetHeads = $this->resolveConsolidatedBudgetHeads($department);
 
         $availableYears = $budgetHeads->pluck('year')
             ->filter()
@@ -220,32 +199,55 @@ class DepartmentController extends Controller
         ));
     }
 
+    private function resolveConsolidatedBudgetHeads(Department $department)
+    {
+        $allHeads = $department->budgetHeads()->with('quarters')->orderBy('head_code')->get();
+
+        // Ensure consolidated view & Excel export show strictly ONE latest-quarter row per budget head
+        return $allHeads
+            ->groupBy(function ($head) {
+                $yrKey = DepartmentBudgetHeadQuarter::normalizeYearKey((string) $head->year);
+                $codeKey = DepartmentBudgetHeadQuarter::normalizeHeadCode($head->head_code ?: $head->head_name);
+                return $yrKey . '|' . $codeKey;
+            })
+            ->map(function ($group) {
+                return $group->sort(function ($a, $b) {
+                    $qA = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($a->quarter) ?? 0;
+                    $qB = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter) ?? 0;
+                    if ($qA !== $qB) {
+                        return $qB <=> $qA;
+                    }
+                    $cmpTime = ($b->updated_at?->timestamp ?? 0) <=> ($a->updated_at?->timestamp ?? 0);
+                    return $cmpTime !== 0 ? $cmpTime : ($b->id <=> $a->id);
+                })->first();
+            })
+            ->values();
+    }
+
     public function exportReport(Request $request, Department $department)
     {
-        $budgetHeads = $department->budgetHeads()->orderBy('head_code')->get();
+        $budgetHeads = $this->resolveConsolidatedBudgetHeads($department);
 
         $headers = [
-            'S.No.',
-            'Cost Center',
+            'Year',
+            'QTR',
+            'Cost Centre',
             'Department Name',
-            'Financial Year',
-            'Quarter',
-            'Account / Object Code',
+            'Account Head',
             'Detail Object Desc',
-            'Original Budget (PKR)',
-            'Expenditure (PKR)',
-            'Released Budget (PKR)',
-            'Released Budget Balance (PKR)',
+            'Original Budget',
+            'Expenditure',
+            'Released Budget',
+            'Released Bud. Balance',
         ];
 
         $rows = [];
-        foreach ($budgetHeads as $idx => $head) {
+        foreach ($budgetHeads as $head) {
             $rows[] = [
-                $idx + 1,
-                $department->code,
-                $department->name,
                 DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year),
                 $head->quarter ?: '-',
+                $department->code,
+                $department->name,
                 $head->head_code ?: '-',
                 $head->head_name,
                 (float) $head->original_budget,
@@ -259,9 +261,8 @@ class DepartmentController extends Controller
             $rows[] = [
                 '',
                 '',
+                '',
                 'TOTAL',
-                '',
-                '',
                 '',
                 '',
                 (float) $budgetHeads->sum('original_budget'),

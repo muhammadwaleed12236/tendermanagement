@@ -292,7 +292,7 @@
     }
 </style>
 <!-- Two-Tier ERP Navigation Header -->
-<div x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = (window.pageYOffset > 15)" class="sticky top-0 z-50 transition-all duration-300 w-full max-w-full" :class="{ 'shadow-xl shadow-slate-900/10': scrolled }">
+<div x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = (window.pageYOffset > 15)" class="sticky top-0 z-50 no-print print:hidden transition-all duration-300 w-full max-w-full" :class="{ 'shadow-xl shadow-slate-900/10': scrolled }">
     <!-- Top Bar: Executive Midnight Slate (#090d16) -->
     <div class="nav-top-bar bg-[#090d16] border-b border-slate-800/80 text-white select-none shadow-sm transition-all duration-300 flex items-center" style="background: linear-gradient(90deg, #090d16 0%, #0f172a 45%, #0d1527 100%);">
         <div class="w-full max-w-full px-3 sm:px-6 lg:px-8 xl:px-10 py-2 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
@@ -1007,8 +1007,8 @@
                         <!-- 6. Setup & Master Data (2-Column Mega Dropdown - Exact to Reference Image) -->
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
-                                    class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('departments.*') || request()->routeIs('department-budgets.*') || request()->routeIs('companies.*') || request()->routeIs('products.*') || request()->routeIs('users.*') || request()->routeIs('activity-logs.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
-                                <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('departments.*') || request()->routeIs('department-budgets.*') || request()->routeIs('companies.*') || request()->routeIs('products.*') || request()->routeIs('users.*') || request()->routeIs('activity-logs.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('departments.*') || request()->routeIs('department-budgets.*') || request()->routeIs('companies.*') || request()->routeIs('products.*') || request()->routeIs('department-billing-ledger.*') || request()->routeIs('users.*') || request()->routeIs('activity-logs.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
+                                <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('departments.*') || request()->routeIs('department-budgets.*') || request()->routeIs('companies.*') || request()->routeIs('products.*') || request()->routeIs('department-billing-ledger.*') || request()->routeIs('users.*') || request()->routeIs('activity-logs.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 </svg>
@@ -1077,17 +1077,6 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Header images, body font & sign</div>
                                             </div>
                                         </a>
-
-                                        <a href="{{ route('companies.invoice-gallery') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('companies.invoice-gallery') ? 'bg-rose-50 text-[#881337] font-black' : 'text-slate-700 hover:text-[#881337]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-rose-100 text-[#881337] border-b-2 border-rose-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#881337] truncate">Invoice Templates</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Print templates & letterhead layouts</div>
-                                            </div>
-                                        </a>
                                     </div>
 
                                     <!-- Column 2: Items Catalog & System Controls -->
@@ -1105,6 +1094,17 @@
                                             <div class="flex-1 min-w-0">
                                                 <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">Products & Items Catalog</div>
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Standard inventory & supply item rates</div>
+                                            </div>
+                                        </a>
+
+                                        <a href="{{ route('department-billing-ledger.index') }}" @click="open = false" 
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('department-billing-ledger.*') ? 'bg-blue-50 text-[#1f62d6] font-black' : 'text-slate-700 hover:text-[#1f62d6]' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#1f62d6] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#1f62d6] truncate">Department Billing Ledger</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Departmental ledger, vendor items & tax records</div>
                                             </div>
                                         </a>
 
@@ -1409,11 +1409,11 @@
                     <a href="{{ route('companies.letterheads') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Official Letterheads</span>
                     </a>
-                    <a href="{{ route('companies.invoice-gallery') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Invoice Templates Gallery</span>
-                    </a>
                     <a href="{{ route('products.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Products Catalog</span>
+                    </a>
+                    <a href="{{ route('department-billing-ledger.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                        <span>Department Billing Ledger</span>
                     </a>
                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('users.view'))
                         <a href="{{ route('users.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">

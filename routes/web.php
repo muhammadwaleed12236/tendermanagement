@@ -3,7 +3,9 @@
 use App\Http\Controllers\AdvancePaymentController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\BillController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DepartmentBillingLedgerController;
 use App\Http\Controllers\DepartmentBudgetAllocationController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EpadController;
@@ -117,13 +119,25 @@ Route::middleware(['auth'])->group(function () {
 
     // Products Catalog & Bill Import System
     Route::get('/products', [\App\Http\Controllers\ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/export', [\App\Http\Controllers\ProductController::class, 'export'])->name('products.export');
     Route::post('/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('products.store');
     Route::put('/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('products.update');
     Route::post('/products/import', [\App\Http\Controllers\ProductController::class, 'import'])->name('products.import');
     Route::get('/products/sample-csv', [\App\Http\Controllers\ProductController::class, 'sampleCsv'])->name('products.sample-csv');
     Route::delete('/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('/product-categories', [\App\Http\Controllers\ProductController::class, 'storeCategory'])->name('product-categories.store');
+
+    // Department Billing Ledger
+    Route::get('/department-billing-ledger', [DepartmentBillingLedgerController::class, 'index'])->name('department-billing-ledger.index');
+    Route::get('/department-billing-ledger/export', [DepartmentBillingLedgerController::class, 'export'])->name('department-billing-ledger.export');
+    Route::get('/department-billing-ledger/sample-excel', [DepartmentBillingLedgerController::class, 'sampleExcel'])->name('department-billing-ledger.sample-excel');
+    Route::post('/department-billing-ledger/parse-excel', [DepartmentBillingLedgerController::class, 'parseExcel'])->name('department-billing-ledger.parse-excel');
+    Route::post('/department-billing-ledger/bulk-import', [DepartmentBillingLedgerController::class, 'storeBulkImport'])->name('department-billing-ledger.bulk-import.store');
+    Route::put('/department-billing-ledger/{sourceType}/{sourceId}', [DepartmentBillingLedgerController::class, 'updateEntry'])->name('department-billing-ledger.update');
+    Route::delete('/department-billing-ledger/{sourceType}/{sourceId}', [DepartmentBillingLedgerController::class, 'destroyEntry'])->name('department-billing-ledger.destroy');
 
     // Companies & Supplier Setup & Letterhead Management
+    Route::get('/companies/export', [\App\Http\Controllers\CompanyController::class, 'exportReport'])->name('companies.export');
     Route::get('/companies/invoice-gallery', [\App\Http\Controllers\CompanyController::class, 'invoiceGallery'])->name('companies.invoice-gallery');
     Route::post('/companies/assign-template', [\App\Http\Controllers\CompanyController::class, 'assignTemplate'])->name('companies.assign-template');
     Route::get('/companies/letterheads', [\App\Http\Controllers\CompanyController::class, 'allLetterheads'])->name('companies.letterheads');
@@ -181,6 +195,8 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/transactions/{transaction}', [AdvancePaymentController::class, 'update'])->name('transactions.update');
         Route::delete('/transactions/{transaction}', [AdvancePaymentController::class, 'destroy'])->name('transactions.destroy');
         Route::get('/ledger', [AdvancePaymentController::class, 'ledger'])->name('ledger');
+        Route::post('/ledger', [AdvancePaymentController::class, 'storeLedger'])->name('ledger.store');
+        Route::get('/ledger/print', [AdvancePaymentController::class, 'printLedger'])->name('ledger.print');
         Route::get('/ledger/export', [AdvancePaymentController::class, 'exportLedger'])->name('ledger.export');
         Route::get('/receive-payment', [AdvancePaymentController::class, 'receivePayment'])->name('receive-payment');
         Route::post('/receive-payment', [AdvancePaymentController::class, 'storePayment'])->name('receive-payment.store');

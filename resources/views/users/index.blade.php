@@ -1,251 +1,536 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Access Control & Security</span>
-                    <span class="text-slate-300">•</span>
-                    <span class="text-xs font-semibold text-rose-600">Enterprise RBAC</span>
-                </div>
-                <h2 class="font-black text-2xl text-slate-900 leading-tight">
-                    {{ __('User Accounts & Role Permissions') }}
-                </h2>
-                <p class="text-xs text-slate-500 mt-1">
-                    Manage team members, assign operational roles, customize fine-grained permissions, and monitor access status.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('activity-logs.index') }}" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-bold rounded-lg shadow-2xs transition inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>View Activity Logs</span>
-                </a>
-                <a href="{{ route('roles.index') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition inline-flex items-center gap-1.5 shadow-2xs">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                    <span>Role Permissions Matrix</span>
-                </a>
-                <a href="{{ route('users.create') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-                    <span>+ Add New User</span>
-                </a>
-            </div>
-        </div>
-    </x-slot>
+    <style>
+        .usr-shell {
+            background-color: #ecf2f8;
+            min-height: calc(100vh - 64px);
+            padding: 24px 28px 44px;
+            color: #0e2443;
+        }
+        .usr-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .usr-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .usr-breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+        .usr-breadcrumb a {
+            color: #1f62d6;
+            text-decoration: none;
+        }
+        .usr-breadcrumb a:hover { text-decoration: underline; }
+        .usr-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0e2443;
+            letter-spacing: -0.02em;
+            margin: 0;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .usr-subtitle {
+            font-size: 0.875rem;
+            color: #5b6b82;
+            margin: 4px 0 0;
+        }
+        .usr-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .usr-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .usr-btn-white {
+            background: #ffffff;
+            border-color: #cfd9e6;
+            color: #0e2443;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .usr-btn-white:hover {
+            background: #f8fafd;
+            border-color: #93c5fd;
+            color: #1f62d6;
+        }
+        .usr-btn-navy {
+            background: #132c52;
+            border-color: #0e2443;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
+        }
+        .usr-btn-navy:hover { background: #0e2443; }
+        .usr-btn-primary {
+            background: #1f62d6;
+            border-color: #1a54bd;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24);
+        }
+        .usr-btn-primary:hover { background: #1851b5; }
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        /* 4 Summary Cards (Department & Cost Centers Style) */
+        .usr-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 1024px) { .usr-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .usr-stats-grid { grid-template-columns: 1fr; } }
+        .usr-stat-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-bottom: 3.5px solid #1f62d6;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .usr-stat-card.is-green { border-bottom-color: #059669; }
+        .usr-stat-card.is-navy { border-bottom-color: #0e2443; }
+        .usr-stat-card.is-indigo { border-bottom-color: #4f46e5; }
+        .usr-stat-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #5b6b82;
+        }
+        .usr-stat-val {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0e2443;
+            line-height: 1.1;
+            margin: 5px 0 3px;
+        }
+        .usr-stat-sub {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .usr-stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            background: #e8f1ff;
+            border: 1px solid #bfdbfe;
+            color: #1f62d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .usr-stat-icon.is-green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+        .usr-stat-icon.is-navy { background: #eef2f7; border-color: #cbd5e1; color: #0e2443; }
+        .usr-stat-icon.is-indigo { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+
+        /* Main Table Section Card */
+        .usr-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05);
+            overflow: hidden;
+        }
+        .usr-card-head {
+            background: #f8fafd;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .usr-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .usr-search-wrap {
+            position: relative;
+            width: 240px;
+            max-width: 100%;
+        }
+        .usr-search-input {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px 0 34px !important;
+            border: 1px solid #cfd9e6 !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem;
+            color: #0e2443;
+            background: #ffffff;
+            outline: none;
+        }
+        .usr-search-input:focus {
+            border-color: #1f62d6 !important;
+            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+        }
+        .usr-select {
+            height: 36px;
+            padding: 0 30px 0 10px !important;
+            border: 1px solid #cfd9e6 !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0e2443;
+            background-color: #ffffff;
+        }
+
+        /* Navy Header Data Table */
+        .usr-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .usr-table thead tr {
+            background-color: #0e2443;
+            color: #ffffff;
+        }
+        .usr-table thead th {
+            padding: 12px 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .usr-table tbody tr:nth-child(odd) { background: #ffffff; }
+        .usr-table tbody tr:nth-child(even) { background: #f8fafd; }
+        .usr-table tbody tr:hover { background: #f1f6fc; }
+        .usr-table tbody td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e6edf5;
+            font-size: 0.82rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+
+        .usr-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #132c52;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .usr-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .usr-pill-active { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .usr-pill-inactive { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .usr-pill-blue { background: #e8f1ff; color: #1f62d6; border: 1px solid #bfdbfe; }
+        .usr-pill-navy { background: #eef2f7; color: #0e2443; border: 1px solid #cbd5e1; }
+        .usr-pill-amber { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+        /* Compact Icon-Only Actions */
+        .usr-icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid #d5e0ec;
+            background: #ffffff;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .usr-icon-btn:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            color: #1f62d6;
+        }
+        .usr-icon-btn-danger:hover {
+            border-color: #fecdd3;
+            background: #fff1f2;
+            color: #be123c;
+        }
+    </style>
+
+    <div class="usr-shell">
+        <div class="usr-container">
+
+            <!-- Unified Page Header -->
+            <div class="usr-header-row">
+                <div>
+                    <div class="usr-breadcrumb">
+                        <a href="{{ route('dashboard') }}">Dashboard</a>
+                        <span>/</span>
+                        <span>Master Data Management</span>
+                        <span>/</span>
+                        <span style="color: #0e2443;">Users &amp; Roles</span>
+                    </div>
+                    <h1 class="usr-title">
+                        <svg width="26" height="26" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span>User Accounts &amp; Role Permissions</span>
+                    </h1>
+                    <p class="usr-subtitle">
+                        Manage team members, assign operational roles, customize fine-grained permissions, and monitor account status.
+                    </p>
+                </div>
+
+                <div class="usr-actions">
+                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('activity_logs.view'))
+                        <a href="{{ route('activity-logs.index') }}" class="usr-btn usr-btn-white">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>View Activity Logs</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('roles.index') }}" class="usr-btn usr-btn-navy">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span>Role Permissions Matrix</span>
+                    </a>
+                    <a href="{{ route('users.create') }}" id="btn_add_new_user" class="usr-btn usr-btn-primary">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>+ Add New User</span>
+                    </a>
+                </div>
+            </div>
 
             <!-- Alerts -->
             @if(session('success'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-semibold flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                        <span>{{ session('success') }}</span>
-                    </div>
+                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
+                    {{ session('success') }}
                 </div>
             @endif
-
             @if(session('error'))
-                <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm font-semibold flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
-                        <span>{{ session('error') }}</span>
-                    </div>
+                <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
+                    {{ session('error') }}
                 </div>
             @endif
 
-            <!-- 4 Metric KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- 1. Total Users -->
-                <div class="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <!-- 4 Dynamic KPI Summary Cards -->
+            <div class="usr-stats-grid">
+                <div class="usr-stat-card">
                     <div>
-                        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Accounts</div>
-                        <div class="text-2xl font-black text-slate-900 mt-1 font-mono">{{ $totalUsers }}</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">Registered system users</div>
+                        <div class="usr-stat-label">Total Accounts</div>
+                        <div class="usr-stat-val">{{ str_pad((string) $totalUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Registered system users</div>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 font-bold">
-                        👥
+                    <div class="usr-stat-icon">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     </div>
                 </div>
 
-                <!-- 2. Active Accounts -->
-                <div class="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div class="usr-stat-card is-green">
                     <div>
-                        <div class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Active Users</div>
-                        <div class="text-2xl font-black text-emerald-800 mt-1 font-mono">{{ $activeUsers }}</div>
-                        <div class="text-[10px] text-emerald-600 mt-0.5">Can authenticate & act</div>
+                        <div class="usr-stat-label" style="color: #047857;">Active Users</div>
+                        <div class="usr-stat-val" style="color: #059669;">{{ str_pad((string) $activeUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Can authenticate &amp; operate</div>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 font-bold">
-                        ⚡
+                    <div class="usr-stat-icon is-green">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                 </div>
 
-                <!-- 3. Admins & Managers -->
-                <div class="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div class="usr-stat-card is-navy">
                     <div>
-                        <div class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Admins & Managers</div>
-                        <div class="text-2xl font-black text-rose-800 mt-1 font-mono">{{ $adminUsers }}</div>
-                        <div class="text-[10px] text-rose-600 mt-0.5">Elevated administrative privileges</div>
+                        <div class="usr-stat-label" style="color: #0e2443;">Admins &amp; Managers</div>
+                        <div class="usr-stat-val">{{ str_pad((string) $adminUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Elevated administrative access</div>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 font-bold">
-                        🛡️
+                    <div class="usr-stat-icon is-navy">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                     </div>
                 </div>
 
-                <!-- 4. Operators & Staff -->
-                <div class="bg-white p-4.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div class="usr-stat-card is-indigo">
                     <div>
-                        <div class="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">Operational Staff</div>
-                        <div class="text-2xl font-black text-indigo-800 mt-1 font-mono">{{ $staffUsers }}</div>
-                        <div class="text-[10px] text-indigo-600 mt-0.5">Accountants, Operators, Auditors</div>
+                        <div class="usr-stat-label" style="color: #4338ca;">Operational Staff</div>
+                        <div class="usr-stat-val" style="color: #4338ca;">{{ str_pad((string) $staffUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Accountants, Operators, Auditors</div>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 font-bold">
-                        💼
+                    <div class="usr-stat-icon is-indigo">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                     </div>
                 </div>
             </div>
 
             <!-- Users Registry Card -->
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                
-                <!-- Filter Bar -->
-                <div class="px-6 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
+            <div class="usr-card">
+                <div class="usr-card-head">
                     <div>
-                        <h3 class="font-extrabold text-base text-slate-900">
-                            Team Members & Assigned Roles
-                        </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Filter by operational role, account activity status, or search user credentials.
-                        </p>
+                        <h2 style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin: 0;">Team Members &amp; Assigned Roles</h2>
+                        <p style="font-size: 0.78rem; color: #5b6b82; margin: 2px 0 0;">Filter by operational role, account status, or search user credentials</p>
                     </div>
 
-                    <form method="GET" action="{{ route('users.index') }}" class="flex flex-wrap items-center gap-2">
-                        <div>
-                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Name, Email, Phone..." class="text-xs rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500 focus:border-indigo-500 w-52">
+                    <form method="GET" action="{{ route('users.index') }}" class="usr-filter-row">
+                        <div class="usr-search-wrap">
+                            <svg style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #7b8ba1; pointer-events: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Name, Email, Phone..." class="usr-search-input">
                         </div>
-                        <div>
-                            <select name="role" onchange="this.form.submit()" class="text-xs rounded-lg border-slate-300 py-1.5 font-semibold text-slate-700 focus:ring-indigo-500 focus:border-indigo-500">
-                                <option value="">All Roles</option>
-                                @foreach($roles as $key => $roleData)
-                                    <option value="{{ $key }}" {{ request('role') === $key ? 'selected' : '' }}>{{ $roleData['name'] }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <select name="status" onchange="this.form.submit()" class="text-xs rounded-lg border-slate-300 py-1.5 font-semibold text-slate-700 focus:ring-indigo-500 focus:border-indigo-500">
-                                <option value="">All Statuses</option>
-                                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active Only</option>
-                                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive Only</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition whitespace-nowrap">
-                            Filter
-                        </button>
+
+                        <select name="role" onchange="this.form.submit()" class="usr-select">
+                            <option value="">All Roles</option>
+                            @foreach($roles as $key => $roleData)
+                                <option value="{{ $key }}" {{ request('role') === $key ? 'selected' : '' }}>{{ $roleData['name'] }}</option>
+                            @endforeach
+                        </select>
+
+                        <select name="status" onchange="this.form.submit()" class="usr-select">
+                            <option value="">All Statuses</option>
+                            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active Only</option>
+                            <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive Only</option>
+                        </select>
+
+                        <button type="submit" class="usr-btn usr-btn-navy" style="height: 36px; padding: 0 13px;">Filter</button>
+
                         @if(request('search') || request('role') || request('status'))
-                            <a href="{{ route('users.index') }}" class="text-xs text-rose-600 hover:underline px-2 py-1 font-semibold whitespace-nowrap">
-                                Reset
-                            </a>
+                            <a href="{{ route('users.index') }}" class="usr-btn usr-btn-white" style="height: 36px; padding: 0 12px; color: #be123c;">Reset</a>
                         @endif
                     </form>
                 </div>
 
-                <!-- Table Container -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-bold text-[10.5px]">
+                <div style="overflow-x: auto;">
+                    <table class="usr-table">
+                        <thead>
                             <tr>
-                                <th class="p-3.5 text-center w-12">#</th>
-                                <th class="p-3.5">User / Contact Details</th>
-                                <th class="p-3.5">Assigned Role</th>
-                                <th class="p-3.5">Permissions Status</th>
-                                <th class="p-3.5 text-center">Account Status</th>
-                                <th class="p-3.5">Last Login</th>
-                                <th class="p-3.5 text-right w-28">Actions</th>
+                                <th style="text-align: center; width: 48px;">#</th>
+                                <th>User / Contact Details</th>
+                                <th>Assigned Role</th>
+                                <th>Permissions Status</th>
+                                <th style="text-align: center;">Account Status</th>
+                                <th>Last Login</th>
+                                <th style="text-align: center; width: 96px;">Action</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 font-sans">
+                        <tbody>
                             @forelse($users as $index => $u)
                                 @php
                                     $badge = $u->getRoleBadge();
                                 @endphp
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="p-3.5 text-center font-bold text-slate-400">
+                                <tr>
+                                    <td style="text-align: center; font-weight: 700; color: #64748b;">
                                         {{ $users->firstItem() + $index }}
                                     </td>
-                                    <td class="p-3.5">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                                {{ strtoupper(substr($u->name, 0, 1)) }}
-                                            </div>
+
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 11px;">
+                                            <div class="usr-avatar">{{ strtoupper(substr($u->name, 0, 1)) }}</div>
                                             <div>
-                                                <div class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                                <div style="font-weight: 800; color: #0e2443; font-size: 0.86rem; display: flex; align-items: center; gap: 6px;">
                                                     <span>{{ $u->name }}</span>
                                                     @if($u->id === Auth::id())
-                                                        <span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-blue-100 text-blue-800 border border-blue-200">You</span>
+                                                        <span class="usr-pill usr-pill-blue" style="padding: 1px 7px; font-size: 0.66rem;">You</span>
                                                     @endif
                                                 </div>
-                                                <div class="text-xs text-slate-500 font-mono">{{ $u->email }}</div>
+                                                <div style="font-size: 0.75rem; color: #5b6b82; font-family: monospace;">{{ $u->email }}</div>
                                                 @if($u->company_name)
-                                                    <div class="text-[11px] text-indigo-700 font-semibold mt-0.5">{{ $u->company_name }}</div>
+                                                    <div style="font-size: 0.72rem; color: #1f62d6; font-weight: 700; margin-top: 1px;">{{ $u->company_name }}</div>
                                                 @endif
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="p-3.5">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border {{ $badge['badge'] }}">
+
+                                    <td>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border {{ $badge['badge'] }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
                                             <span>{{ $badge['name'] }}</span>
                                         </span>
-                                        <div class="text-[10px] text-slate-400 mt-0.5 line-clamp-1 max-w-xs">{{ $badge['description'] }}</div>
+                                        <div style="font-size: 0.7rem; color: #64748b; margin-top: 3px; max-width: 240px;">{{ $badge['description'] }}</div>
                                     </td>
-                                    <td class="p-3.5">
+
+                                    <td>
                                         @if($u->isAdmin())
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
-                                                <svg class="w-3 h-3 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                                                Full System Access
-                                            </span>
+                                            <span class="usr-pill usr-pill-blue">Full System Access</span>
                                         @elseif(!empty($u->custom_permissions))
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200" title="{{ implode(', ', $u->custom_permissions) }}">
-                                                <span>⚙️ Custom Overrides ({{ count($u->custom_permissions) }})</span>
+                                            <span class="usr-pill usr-pill-amber" title="{{ implode(', ', $u->custom_permissions) }}">
+                                                Custom Overrides ({{ count($u->custom_permissions) }})
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                                <span>Standard Role Defaults</span>
-                                            </span>
+                                            <span class="usr-pill usr-pill-navy">Standard Role Defaults</span>
                                         @endif
                                     </td>
-                                    <td class="p-3.5 text-center">
+
+                                    <td style="text-align: center;">
                                         @if($u->isActive())
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                                Active
+                                            <span class="usr-pill usr-pill-active">
+                                                <span style="width: 6px; height: 6px; border-radius: 9999px; background: #10b981;"></span>
+                                                <span>Active</span>
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                                Inactive
+                                            <span class="usr-pill usr-pill-inactive">
+                                                <span style="width: 6px; height: 6px; border-radius: 9999px; background: #94a3b8;"></span>
+                                                <span>Inactive</span>
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="p-3.5 text-slate-600 font-mono text-[11px]">
+
+                                    <td style="font-family: monospace; font-size: 0.75rem; color: #475569;">
                                         @if($u->last_login_at)
-                                            <div>{{ $u->last_login_at->format('d-M-y h:i A') }}</div>
-                                            <div class="text-[10px] text-slate-400">{{ $u->last_login_ip ?: 'Local' }} &bull; {{ $u->last_login_at->diffForHumans() }}</div>
+                                            <div style="font-weight: 700; color: #0e2443;">{{ $u->last_login_at->format('d-M-y h:i A') }}</div>
+                                            <div style="font-size: 0.68rem; color: #64748b; font-family: sans-serif;">{{ $u->last_login_ip ?: 'Local' }} &bull; {{ $u->last_login_at->diffForHumans() }}</div>
                                         @else
-                                            <span class="text-slate-400">Never logged in</span>
+                                            <span style="color: #94a3b8;">Never logged in</span>
                                         @endif
                                     </td>
-                                    <td class="p-3.5 text-right whitespace-nowrap">
-                                        <div class="flex items-center justify-end gap-1.5">
-                                            <a href="{{ route('users.edit', $u) }}" class="px-2.5 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-lg text-xs font-semibold border border-slate-200 hover:border-indigo-300 transition inline-flex items-center gap-1">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                                Edit
+
+                                    <td style="text-align: center; white-space: nowrap;">
+                                        <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                            <a href="{{ route('users.edit', $u) }}" class="usr-icon-btn" title="Edit User">
+                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </a>
+
                                             @if($u->id !== Auth::id())
-                                                <form method="POST" action="{{ route('users.destroy', $u) }}" onsubmit="return confirm('Are you sure you want to delete user account [{{ $u->name }}]? This action cannot be undone.');" class="inline">
+                                                <form method="POST" action="{{ route('users.destroy', $u) }}"
+                                                      onsubmit="return confirm('Are you sure you want to delete user account [{{ $u->name }}]? This action cannot be undone.');"
+                                                      style="display: inline;">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete User">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                    <button type="submit" class="usr-icon-btn usr-icon-btn-danger" title="Delete User">
+                                                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                                     </button>
                                                 </form>
                                             @endif
@@ -254,8 +539,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="p-8 text-center text-slate-400">
-                                        No users matching criteria found. Click "+ Add New User" to register team members.
+                                    <td colspan="7" style="padding: 36px 16px; text-align: center; color: #64748b; font-size: 0.85rem;">
+                                        No users matching criteria found. Click "+ Add New User" above to register team members.
                                     </td>
                                 </tr>
                             @endforelse
@@ -263,9 +548,14 @@
                     </table>
                 </div>
 
-                @if($users->hasPages())
-                    <div class="px-6 py-4 border-t border-slate-100">
-                        {{ $users->withQueryString()->links() }}
+                @if($users->hasPages() || $users->total() > 0)
+                    <div style="padding: 13px 20px; border-top: 1px solid #e2e8f0; background: #f8fafd; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                        <div style="font-size: 0.78rem; font-weight: 700; color: #475569;">
+                            Showing {{ $users->firstItem() ?? 0 }}&ndash;{{ $users->lastItem() ?? 0 }} of {{ number_format($users->total()) }} user account(s)
+                        </div>
+                        <div>
+                            {{ $users->withQueryString()->links() }}
+                        </div>
                     </div>
                 @endif
             </div>

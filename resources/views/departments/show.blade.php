@@ -126,9 +126,41 @@
             padding: 16px 18px;
             box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
             display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .ds-stat-left {
+            min-width: 0;
+            flex: 1 1 auto;
+            display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .ds-stat-title {
+            font-size: 0.86rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            line-height: 1.25;
+        }
+        .ds-ring-wrap {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            align-self: center;
+        }
+        .ds-ring-text {
+            position: absolute;
+            font-size: 0.8rem;
+            font-weight: 800;
+            line-height: 1;
         }
         .ds-stat-blue { border-bottom: 3.5px solid #1f62d6; }
         .ds-stat-rose { border-bottom: 3.5px solid #e11d48; }
@@ -281,41 +313,97 @@
             @endif
 
             <!-- 4 Financial Budget Metric Cards -->
+            @php
+                $pctBase = (float) $totalAllocated;
+                $annualBudgetPct = $pctBase > 0 ? 100 : 0;
+                $expenditurePct = $pctBase > 0 ? (int) min(100, max(0, round(((float) $totalSpent / $pctBase) * 100))) : 0;
+                $releasedPct = $pctBase > 0 ? (int) min(100, max(0, round(((float) $totalReleased / $pctBase) * 100))) : 0;
+                $balancePct = $pctBase > 0 ? (int) min(100, max(0, round(((float) $availableReleased / $pctBase) * 100))) : 0;
+
+                $dsRingRadius = 24;
+                $dsRingCircumference = round(2 * pi() * $dsRingRadius, 2);
+                $annualRingOffset = round($dsRingCircumference * (1 - ($annualBudgetPct / 100)), 2);
+                $expenditureRingOffset = round($dsRingCircumference * (1 - ($expenditurePct / 100)), 2);
+                $releasedRingOffset = round($dsRingCircumference * (1 - ($releasedPct / 100)), 2);
+                $balanceRingOffset = round($dsRingCircumference * (1 - ($balancePct / 100)), 2);
+            @endphp
             <div class="ds-stats-grid">
                 <!-- 1. Annual Budget (Clickable to open Head details) -->
                 <div class="ds-stat-card ds-stat-blue ds-stat-card-clickable"
                      style="cursor: pointer;"
                      onclick="openBudgetDetailModal({{ $department->id }}, '{{ addslashes($department->name) }}', '{{ $department->code }}', {{ $totalAllocated }})">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6b82;">Annual Budget</span>
-                        <span style="font-size: 0.72rem; font-weight: 700; color: #1f62d6;">Click for Heads &rarr;</span>
+                    <div class="ds-stat-left">
+                        <div class="ds-stat-title" style="color: #5b6b82;">Annual Budget</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #0e2443; margin-top: 8px;">PKR {{ number_format($totalAllocated, 2) }}</div>
+                        <div style="margin-top: 8px; font-size: 0.8rem; color: #475569;">Total approved ceiling</div>
                     </div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #0e2443; margin-top: 8px;">PKR {{ number_format($totalAllocated, 2) }}</div>
-                    <div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #475569;">
-                        <span>Total approved ceiling</span>
-                        <span class="ds-cc-badge">{{ $budgetHeads->count() }} Heads</span>
+                    <div class="ds-ring-wrap" title="{{ $annualBudgetPct }}% Approved Ceiling">
+                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#dbeafe" stroke-width="5.5" />
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#1f62d6" stroke-width="5.5"
+                                    stroke-dasharray="{{ $dsRingCircumference }}"
+                                    stroke-dashoffset="{{ $annualRingOffset }}"
+                                    stroke-linecap="round" />
+                        </svg>
+                        <span class="ds-ring-text" style="color: #1f62d6;">{{ $annualBudgetPct }}%</span>
                     </div>
                 </div>
 
                 <!-- 2. Expenditure -->
                 <div class="ds-stat-card ds-stat-rose">
-                    <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #be123c;">Expenditure</div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #be123c; margin-top: 8px;">PKR {{ number_format($totalSpent, 2) }}</div>
-                    <div style="font-size: 0.8rem; color: #475569; margin-top: 8px;">Across {{ $department->bills->where('status', 'paid')->count() }} cleared bills</div>
+                    <div class="ds-stat-left">
+                        <div class="ds-stat-title" style="color: #be123c;">Expenditure</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #be123c; margin-top: 8px;">PKR {{ number_format($totalSpent, 2) }}</div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 8px;">Across {{ $department->bills->where('status', 'paid')->count() }} cleared bills</div>
+                    </div>
+                    <div class="ds-ring-wrap" title="{{ $expenditurePct }}% of Annual Budget">
+                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#ffe4e6" stroke-width="5.5" />
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#e11d48" stroke-width="5.5"
+                                    stroke-dasharray="{{ $dsRingCircumference }}"
+                                    stroke-dashoffset="{{ $expenditureRingOffset }}"
+                                    stroke-linecap="round" />
+                        </svg>
+                        <span class="ds-ring-text" style="color: #be123c;">{{ $expenditurePct }}%</span>
+                    </div>
                 </div>
 
                 <!-- 3. Released Budget -->
                 <div class="ds-stat-card ds-stat-navy">
-                    <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0e2443;">Released Budget</div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #1f62d6; margin-top: 8px;">PKR {{ number_format($totalReleased, 2) }}</div>
-                    <div style="font-size: 0.8rem; color: #475569; margin-top: 8px;">{{ $department->releases->count() }} Release Tranches (Unreleased: PKR {{ number_format($unreleased, 2) }})</div>
+                    <div class="ds-stat-left">
+                        <div class="ds-stat-title" style="color: #0e2443;">Released Budget</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #1f62d6; margin-top: 8px;">PKR {{ number_format($totalReleased, 2) }}</div>
+                        <div style="font-size: 0.8rem; color: #475569; margin-top: 8px;">{{ $department->releases->count() }} Release Tranches (Unreleased: PKR {{ number_format($unreleased, 2) }})</div>
+                    </div>
+                    <div class="ds-ring-wrap" title="{{ $releasedPct }}% of Annual Budget">
+                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#e2e8f0" stroke-width="5.5" />
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#0e2443" stroke-width="5.5"
+                                    stroke-dasharray="{{ $dsRingCircumference }}"
+                                    stroke-dashoffset="{{ $releasedRingOffset }}"
+                                    stroke-linecap="round" />
+                        </svg>
+                        <span class="ds-ring-text" style="color: #0e2443;">{{ $releasedPct }}%</span>
+                    </div>
                 </div>
 
                 <!-- 4. Released Budget Balance -->
                 <div class="ds-stat-card ds-stat-green">
-                    <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #047857;">Released Budget Balance</div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #059669; margin-top: 8px;">PKR {{ number_format($availableReleased, 2) }}</div>
-                    <div style="font-size: 0.8rem; color: #047857; font-weight: 600; margin-top: 8px;">&#10003; Available for new product invoices</div>
+                    <div class="ds-stat-left">
+                        <div class="ds-stat-title" style="color: #047857;">Released Budget Balance</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #059669; margin-top: 8px;">PKR {{ number_format($availableReleased, 2) }}</div>
+                        <div style="font-size: 0.8rem; color: #047857; font-weight: 600; margin-top: 8px;">&#10003; Available for new product invoices</div>
+                    </div>
+                    <div class="ds-ring-wrap" title="{{ $balancePct }}% of Annual Budget">
+                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#d1fae5" stroke-width="5.5" />
+                            <circle cx="30" cy="30" r="{{ $dsRingRadius }}" fill="none" stroke="#059669" stroke-width="5.5"
+                                    stroke-dasharray="{{ $dsRingCircumference }}"
+                                    stroke-dashoffset="{{ $balanceRingOffset }}"
+                                    stroke-linecap="round" />
+                        </svg>
+                        <span class="ds-ring-text" style="color: #047857;">{{ $balancePct }}%</span>
+                    </div>
                 </div>
             </div>
 

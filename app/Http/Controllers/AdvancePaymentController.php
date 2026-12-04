@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\AdvanceTransaction;
+use App\Models\Bill;
 use App\Models\Company;
 use App\Models\Department;
+use App\Models\Tender;
 use App\Services\AdvanceLedgerXlsxExporter;
+use App\Services\CompanyTemplateResolver;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,16 +84,11 @@ class AdvancePaymentController extends Controller
     }
 
     /**
-     * 1. Advance Payment Dashboard
+     * Load unified ledger summaries from advance_transactions (shared by Dashboard & Ledger page).
      */
-    public function dashboard()
+    private function getCustomerLedgerSummaries(?string $search = null)
     {
-        $this->authorizeModule();
-
-        $stats = $this->computeDashboardStats();
-
-        // Customer-wise summary grouped dynamically from advance_transactions
-        $customerBalances = AdvanceTransaction::with('department')
+        $rows = AdvanceTransaction::with('department')
             ->select(
                 'department_id',
                 DB::raw("SUM(CASE WHEN transaction_type = 'debit' THEN amount ELSE 0 END) as total_debit"),
@@ -113,8 +111,91 @@ class AdvancePaymentController extends Controller
                     'last_date' => $row->last_date ? Carbon::parse($row->last_date) : null,
                 ];
             })
-            ->sortByDesc('balance')
-            ->values();
+            ->filter(fn (array $row) => $row['department'] !== null);
+
+        if ($search !== null && trim($search) !== '') {
+            $needle = mb_strtolower(trim($search));
+            $rows = $rows->filter(function (array $row) use ($needle) {
+                $p = $row['profile'];
+                return str_contains(mb_strtolower((string) $p['name']), $needle)
+                    || str_contains(mb_strtolower((string) $p['department']), $needle)
+                    || str_contains(mb_strtolower((string) $p['code']), $needle)
+                    || str_contains(mb_strtolower((string) $p['mobile']), $needle)
+                    || str_contains(mb_strtolower((string) $p['contact_person']), $needle);
+            });
+        }
+
+        return $rows->sortByDesc('balance')->values();
+    }
+
+    /**
+     * Dynamically resolve associated Company & official Stamp/Signature asset for a Ledger Statement.
+     */
+    private function resolveLedgerCompany(?Department $department, ?int $requestedCompanyId = null): array
+    {
+        $company = null;
+
+        if ($requestedCompanyId) {
+            $company = Company::find($requestedCompanyId);
+        }
+
+        if (!$company && $department) {
+            $txCompanyId = AdvanceTransaction::where('department_id', $department->id)
+                ->whereNotNull('company_id')
+                ->orderByDesc('transaction_date')
+                ->orderByDesc('id')
+                ->value('company_id');
+            if ($txCompanyId) {
+                $company = Company::find($txCompanyId);
+            }
+        }
+
+        if (!$company && $department) {
+            $billCompanyId = Bill::where('department_id', $department->id)
+                ->whereNotNull('company_id')
+                ->orderByDesc('id')
+                ->value('company_id');
+            if ($billCompanyId) {
+                $company = Company::find($billCompanyId);
+            }
+        }
+
+        if (!$company && $department) {
+            $tenderCompanyId = Tender::where('department_id', $department->id)
+                ->whereNotNull('company_id')
+                ->orderByDesc('id')
+                ->value('company_id');
+            if ($tenderCompanyId) {
+                $company = Company::find($tenderCompanyId);
+            }
+        }
+
+        if (!$company) {
+            $company = Company::where('is_default', true)->first() ?: Company::first();
+        }
+
+        $resolver = app(CompanyTemplateResolver::class);
+        $stamp = $resolver->resolveStampForCompany($company);
+
+        return [
+            'company' => $company,
+            'name' => $company?->company_name ?: config('app.name', 'Tender Management'),
+            'address' => $company?->address ?: 'Karachi, Pakistan',
+            'stamp' => $stamp,
+        ];
+    }
+
+    /**
+     * 1. Advance Payment Dashboard
+     */
+    public function dashboard()
+    {
+        $this->authorizeModule();
+
+        $stats = $this->computeDashboardStats();
+
+        // Customer-wise summary grouped dynamically from advance_transactions
+        $customerBalances = $this->getCustomerLedgerSummaries();
 
         $recentTransactions = AdvanceTransaction::with(['department', 'creator'])
             ->orderByDesc('transaction_date')
@@ -336,13 +417,18 @@ class AdvancePaymentController extends Controller
     }
 
     /**
-     * 3. Customer Advance Ledger
+     * 3. Customer Advance Ledger (Listing + Statement Preview + Add Ledger)
      */
     public function ledger(Request $request)
     {
         $this->authorizeModule();
 
+        $search = trim((string) $request->query('search', ''));
         $customers = $this->getCustomerList();
+        $ledgerAccounts = $this->getCustomerLedgerSummaries($search);
+        $companies = Company::selectable()->get(['id', 'company_name', 'address', 'is_default']);
+        $canWrite = !Auth::user()->isAuditor();
+
         $selectedCustomer = null;
         $customerProfile = null;
         $ledger = null;
@@ -355,17 +441,188 @@ class AdvancePaymentController extends Controller
             }
         }
 
-        $businessCompany = Company::where('is_default', true)->first() ?: Company::first();
-        $businessName = $businessCompany?->company_name ?: config('app.name', 'Tender Management');
-        $businessAddress = $businessCompany?->address ?: 'Karachi, Pakistan';
+        $requestedCompanyId = $request->filled('company_id') ? $request->integer('company_id') : null;
+        $companyCtx = $this->resolveLedgerCompany($selectedCustomer, $requestedCompanyId);
+        $businessCompany = $companyCtx['company'];
+        $businessName = $companyCtx['name'];
+        $businessAddress = $companyCtx['address'];
+        $companyStamp = $companyCtx['stamp'];
 
         return view('advance_payments.ledger', compact(
             'customers',
+            'ledgerAccounts',
+            'companies',
+            'canWrite',
+            'search',
             'selectedCustomer',
             'customerProfile',
             'ledger',
+            'businessCompany',
             'businessName',
-            'businessAddress'
+            'businessAddress',
+            'companyStamp'
+        ));
+    }
+
+    /**
+     * Create a new Ledger account (reusing existing Department + AdvanceTransaction + Company relationships).
+     */
+    public function storeLedger(Request $request)
+    {
+        $this->authorizeModule(requireWrite: true);
+
+        $mode = $request->input('ledger_mode', 'existing');
+
+        if ($mode === 'new') {
+            $validated = $request->validate([
+                'customer_name' => 'required|string|max:255',
+                'cost_center_code' => 'nullable|string|max:20|unique:departments,code',
+                'department_title' => 'nullable|string|max:255',
+                'contact_person' => 'nullable|string|max:255',
+                'mobile' => 'nullable|string|max:50',
+                'city' => 'nullable|string|max:100',
+                'company_id' => 'nullable|exists:companies,id',
+                'transaction_type' => 'required|in:debit,credit',
+                'amount' => 'nullable|numeric|min:0|max:999999999999',
+                'transaction_date' => 'required|date',
+                'description' => 'nullable|string|max:1000',
+            ], [
+                'customer_name.required' => 'Customer / Ledger Name is required.',
+                'cost_center_code.unique' => 'This Cost Center Code already exists in master departments.',
+            ]);
+        } else {
+            $validated = $request->validate([
+                'department_id' => 'required|exists:departments,id',
+                'company_id' => 'nullable|exists:companies,id',
+                'transaction_type' => 'required|in:debit,credit',
+                'amount' => 'nullable|numeric|min:0|max:999999999999',
+                'transaction_date' => 'required|date',
+                'description' => 'nullable|string|max:1000',
+            ], [
+                'department_id.required' => 'Please select an existing Customer / Department.',
+            ]);
+        }
+
+        $result = DB::transaction(function () use ($mode, $validated) {
+            if ($mode === 'new') {
+                $cleanName = trim((string) $validated['customer_name']);
+                $existing = Department::whereRaw('LOWER(name) = ?', [mb_strtolower($cleanName)])->first();
+
+                if ($existing) {
+                    $department = $existing;
+                    $dirty = false;
+                    if (empty($department->cost_center_description) && !empty($validated['department_title'])) {
+                        $department->cost_center_description = trim((string) $validated['department_title']);
+                        $dirty = true;
+                    }
+                    if (empty($department->contact_no) && !empty($validated['mobile'])) {
+                        $department->contact_no = trim((string) $validated['mobile']);
+                        $dirty = true;
+                    }
+                    if (empty($department->head_of_department) && !empty($validated['contact_person'])) {
+                        $department->head_of_department = trim((string) $validated['contact_person']);
+                        $dirty = true;
+                    }
+                    if (empty($department->city) && !empty($validated['city'])) {
+                        $department->city = trim((string) $validated['city']);
+                        $dirty = true;
+                    }
+                    if ($dirty) {
+                        $department->save();
+                    }
+                } else {
+                    $rawCode = strtoupper(trim((string) ($validated['cost_center_code'] ?? '')));
+                    if ($rawCode === '') {
+                        $prefix = strtoupper(Str::substr(preg_replace('/[^A-Za-z0-9]/', '', $cleanName), 0, 5)) ?: 'LED';
+                        $rawCode = $prefix . '-' . strtoupper(Str::random(4));
+                        while (Department::where('code', $rawCode)->exists()) {
+                            $rawCode = $prefix . '-' . strtoupper(Str::random(4));
+                        }
+                    }
+
+                    $department = Department::create([
+                        'name' => $cleanName,
+                        'code' => $rawCode,
+                        'cost_center_description' => trim((string) ($validated['department_title'] ?? '')) ?: $cleanName,
+                        'head_of_department' => trim((string) ($validated['contact_person'] ?? '')) ?: null,
+                        'contact_no' => trim((string) ($validated['mobile'] ?? '')) ?: null,
+                        'city' => trim((string) ($validated['city'] ?? '')) ?: null,
+                        'budget_allocated' => 0,
+                        'status' => 'active',
+                    ]);
+                }
+            } else {
+                $department = Department::findOrFail($validated['department_id']);
+            }
+
+            $amount = round((float) ($validated['amount'] ?? 0), 2);
+            $description = trim((string) ($validated['description'] ?? ''));
+            if ($description === '') {
+                $description = $amount > 0 ? 'Opening Advance Balance' : 'Opening Ledger Account';
+            }
+
+            $tx = AdvanceTransaction::create([
+                'department_id' => $department->id,
+                'company_id' => !empty($validated['company_id']) ? (int) $validated['company_id'] : null,
+                'transaction_type' => $validated['transaction_type'],
+                'entry_source' => AdvanceTransaction::SOURCE_LEDGER,
+                'amount' => $amount,
+                'transaction_date' => $validated['transaction_date'],
+                'description' => $description,
+                'created_by' => Auth::id(),
+            ]);
+
+            ActivityLog::record(
+                action: 'created',
+                module: 'Advance Payment',
+                description: "Created Advance Ledger account for {$department->name} (Opening " . ($amount > 0 ? 'PKR ' . number_format($amount, 2) : 'PKR 0.00') . ').',
+                subject: $tx,
+                properties: [
+                    'department_id' => $department->id,
+                    'company_id' => $tx->company_id,
+                    'amount' => $amount,
+                    'transaction_type' => $tx->transaction_type,
+                ]
+            );
+
+            return $department;
+        });
+
+        return redirect()
+            ->route('advance-payments.ledger', [
+                'customer_id' => $result->id,
+                'company_id' => $request->input('company_id') ?: null,
+            ])
+            ->with('success', "Ledger for [{$result->name}] saved and synchronized with Advance Payment Dashboard.");
+    }
+
+    /**
+     * Dedicated Print-Ready A4 Ledger Statement View (No Navigation/UI Clutter).
+     */
+    public function printLedger(Request $request)
+    {
+        $this->authorizeModule();
+
+        $customerId = $request->integer('customer_id');
+        $selectedCustomer = Department::findOrFail($customerId);
+        $customerProfile = AdvanceTransaction::customerProfile($selectedCustomer);
+        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id);
+
+        $requestedCompanyId = $request->filled('company_id') ? $request->integer('company_id') : null;
+        $companyCtx = $this->resolveLedgerCompany($selectedCustomer, $requestedCompanyId);
+        $businessCompany = $companyCtx['company'];
+        $businessName = $companyCtx['name'];
+        $businessAddress = $companyCtx['address'];
+        $companyStamp = $companyCtx['stamp'];
+
+        return view('advance_payments.ledger_print', compact(
+            'selectedCustomer',
+            'customerProfile',
+            'ledger',
+            'businessCompany',
+            'businessName',
+            'businessAddress',
+            'companyStamp'
         ));
     }
 
@@ -381,8 +638,9 @@ class AdvancePaymentController extends Controller
         $customerProfile = AdvanceTransaction::customerProfile($selectedCustomer);
         $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id);
 
-        $businessCompany = Company::where('is_default', true)->first() ?: Company::first();
-        $businessName = $businessCompany?->company_name ?: config('app.name', 'Tender Management');
+        $requestedCompanyId = $request->filled('company_id') ? $request->integer('company_id') : null;
+        $companyCtx = $this->resolveLedgerCompany($selectedCustomer, $requestedCompanyId);
+        $businessName = $companyCtx['name'];
 
         $filePath = AdvanceLedgerXlsxExporter::generate($businessName, $customerProfile, $ledger);
         $safeSlug = Str::slug($selectedCustomer->name) ?: ('customer-' . $selectedCustomer->id);

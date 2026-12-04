@@ -137,6 +137,10 @@
         letter-spacing: 0.05em;
         color: #5b6b82;
     }
+    .adv-dash-kpi-card .adv-kpi-label {
+        font-size: 1rem;
+        line-height: 1.3;
+    }
     .adv-kpi-value {
         font-size: 1.55rem;
         font-weight: 800;
@@ -398,17 +402,49 @@
         gap: 10px;
     }
     @media print {
-        body { background: #ffffff !important; }
-        .no-print, nav, header { display: none !important; }
-        .adv-shell { background: #ffffff !important; padding: 0 !important; min-height: auto !important; }
-        .adv-container { max-width: 100% !important; gap: 10px !important; }
-        .adv-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; }
+        @page {
+            size: A4 portrait;
+            margin: 12mm 11mm 14mm 11mm;
+        }
+        html, body, body > div {
+            background: #ffffff !important;
+            min-height: auto !important;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .no-print, .print\:hidden, nav, header, .nav-top-bar, .nav-tier2-bar {
+            display: none !important;
+        }
+        .adv-shell {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: auto !important;
+        }
+        .adv-container {
+            max-width: 100% !important;
+            display: block !important;
+        }
+        .adv-card {
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            overflow: visible !important;
+        }
+        .adv-table-wrap {
+            overflow: visible !important;
+        }
+        .adv-table thead {
+            display: table-header-group;
+        }
+        .adv-table tbody tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
     }
 </style>
-
-@php
-    $activeRoute = request()->route()?->getName();
-@endphp
 
 <div class="adv-header-bar no-print">
     <div>
@@ -421,21 +457,6 @@
         @if(!empty($pageSubtitle))
             <p class="adv-subtitle">{{ $pageSubtitle }}</p>
         @endif
-    </div>
-
-    <div class="adv-subnav" role="navigation" aria-label="Advance Payment Navigation">
-        <a href="{{ route('advance-payments.dashboard') }}" class="adv-subnav-link {{ $activeRoute === 'advance-payments.dashboard' ? 'is-active' : '' }}">
-            Dashboard
-        </a>
-        <a href="{{ route('advance-payments.register') }}" class="adv-subnav-link {{ $activeRoute === 'advance-payments.register' ? 'is-active' : '' }}">
-            Advance Register
-        </a>
-        <a href="{{ route('advance-payments.ledger') }}" class="adv-subnav-link {{ str_starts_with((string) $activeRoute, 'advance-payments.ledger') ? 'is-active' : '' }}">
-            Ledger
-        </a>
-        <a href="{{ route('advance-payments.receive-payment') }}" class="adv-subnav-link {{ str_starts_with((string) $activeRoute, 'advance-payments.receive-payment') ? 'is-active' : '' }}">
-            Receive Payment
-        </a>
     </div>
 </div>
 

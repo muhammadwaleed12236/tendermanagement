@@ -16,9 +16,11 @@ class AdvanceTransaction extends Model
 
     public const SOURCE_REGISTER = 'advance_register';
     public const SOURCE_RECEIVE_PAYMENT = 'receive_payment';
+    public const SOURCE_LEDGER = 'ledger';
 
     protected $fillable = [
         'department_id',
+        'company_id',
         'transaction_type',
         'entry_source',
         'amount',
@@ -43,6 +45,14 @@ class AdvanceTransaction extends Model
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    /**
+     * Optional linked bidding/operating company for branding & official stamp.
+     */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function creator(): BelongsTo

@@ -12,9 +12,11 @@ class Product extends Model
 
     protected $fillable = [
         'description',
+        'quantity',
         'item_code',
         'head_of_account',
         'head_description',
+        'category_id',
         'unit',
         'default_price',
         'created_by',
@@ -23,8 +25,14 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'quantity' => 'decimal:2',
             'default_price' => 'decimal:2',
         ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ProductCategory::class, 'category_id');
     }
 
     public function creator(): BelongsTo

@@ -451,10 +451,10 @@
         .cmp-modal-dialog {
             background: #ffffff;
             border: 1px solid #d5e0ec;
-            border-radius: 14px;
-            box-shadow: 0 22px 45px rgba(14, 36, 67, 0.25);
+            border-radius: 16px;
+            box-shadow: 0 24px 50px rgba(14, 36, 67, 0.24);
             width: 100%;
-            max-width: 900px;
+            max-width: 920px;
             max-height: calc(100vh - 32px);
             display: flex;
             flex-direction: column;
@@ -463,25 +463,45 @@
         .cmp-modal-head {
             background: #f8fafd;
             border-bottom: 1px solid #dce5f0;
-            padding: 16px 24px;
+            padding: 18px 24px;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
+            gap: 14px;
+        }
+        .cmp-modal-head-left {
+            display: flex;
+            align-items: center;
             gap: 12px;
+            min-width: 0;
+        }
+        .cmp-modal-head-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #e8f1ff;
+            border: 1px solid #bfdbfe;
+            color: #1f62d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
         .cmp-modal-title {
-            font-size: 1.15rem;
+            font-size: 1.18rem;
             font-weight: 800;
             color: #0e2443;
             margin: 0;
+            line-height: 1.25;
         }
         .cmp-modal-sub {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             color: #5b6b82;
             margin: 3px 0 0;
+            line-height: 1.35;
         }
         .cmp-modal-body {
-            padding: 16px 22px;
+            padding: 20px 24px;
             flex: 1 1 auto;
             min-height: 0;
             max-height: calc(100vh - 195px);
@@ -490,7 +510,8 @@
             scrollbar-color: #93b4dc #f1f6fb;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 18px;
+            background: #f8fbff;
         }
         .cmp-modal-body > * {
             flex-shrink: 0;
@@ -510,21 +531,34 @@
         .cmp-modal-body::-webkit-scrollbar-thumb:hover {
             background: #1f62d6;
         }
+        .cmp-modal-section-card {
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.03);
+        }
         .cmp-modal-sec-title {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: #0e2443;
-            padding-bottom: 6px;
+            padding-bottom: 10px;
             border-bottom: 1px solid #e2e8f0;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
         }
         .cmp-form-grid-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px 14px;
+            gap: 14px 16px;
+        }
+        .cmp-disbursement-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            row-gap: 22px;
+            column-gap: 16px;
         }
         .cmp-form-grid-4 {
             display: grid;
@@ -534,47 +568,50 @@
         .cmp-form-grid-2 {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px 14px;
+            gap: 14px 16px;
         }
         @media (max-width: 820px) {
-            .cmp-form-grid-4, .cmp-form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cmp-form-grid-4, .cmp-form-grid-3, .cmp-disbursement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 560px) {
-            .cmp-form-grid-4, .cmp-form-grid-3, .cmp-form-grid-2 { grid-template-columns: 1fr; }
+            .cmp-form-grid-4, .cmp-form-grid-3, .cmp-disbursement-grid, .cmp-form-grid-2 { grid-template-columns: 1fr; }
         }
         .cmp-field-label {
             display: block;
-            font-size: 0.74rem;
+            font-size: 0.76rem;
             font-weight: 700;
             color: #0e2443;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            line-height: 1.25;
         }
         .cmp-field-input, .cmp-field-select {
             width: 100%;
-            height: 36px;
-            padding: 0 11px;
+            height: 38px;
+            padding: 0 12px;
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 0.81rem;
+            font-size: 0.82rem;
             color: #0f172a;
             outline: none;
             text-overflow: ellipsis;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .cmp-field-input:focus, .cmp-field-select:focus {
             border-color: #1f62d6;
             box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
         }
         .cmp-bank-box {
-            background: #f1f6fb;
+            background: #ffffff;
             border: 1px solid #d5e0ec;
             border-radius: 12px;
             overflow: hidden;
+            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.03);
         }
         .cmp-bank-head {
-            background: #e8f1ff;
+            background: #eef4fc;
             border-bottom: 1px solid #d5e0ec;
-            padding: 11px 16px;
+            padding: 12px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -727,53 +764,31 @@
                 </div>
             </div>
 
-            <!-- 2. Configured Companies Action Toolbar & Search/Filter Row (Matches Image 1) -->
+            <!-- 2. Configured Companies Action Toolbar -->
             <div class="cmp-toolbar-row">
                 <div class="cmp-toolbar-left">
                     <span class="cmp-toolbar-heading">Configured Companies</span>
-
-                    <a href="{{ route('companies.letterheads') }}" class="cmp-btn cmp-btn-outline">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span>Letterhead Manager</span>
-                    </a>
-
-                    <a href="{{ route('companies.invoice-gallery') }}" class="cmp-btn cmp-btn-outline">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-                        <span>Invoice Designs Gallery</span>
-                        <span class="cmp-badge-pill">7 Patterns</span>
-                    </a>
-
-                    <button type="button" id="btn_open_add_company" @click="openCreate()" class="cmp-btn cmp-btn-primary">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        <span>+ Add New Company</span>
-                    </button>
                 </div>
 
-                <form method="GET" action="{{ route('companies.index') }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-                    <div class="cmp-search-wrap">
-                        <svg class="cmp-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <input type="text" name="search" value="{{ $search }}" placeholder="Search company, NTN, GST..." class="cmp-search-input">
-                    </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                    <button type="button" id="btn_open_add_company" @click="openCreate()" class="cmp-btn cmp-btn-primary">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>+ Add Company</span>
+                    </button>
 
-                    <select name="status" class="cmp-select">
-                        <option value="all" {{ ($status ?? 'all') === 'all' ? 'selected' : '' }}>Filter: All</option>
-                        <option value="active" {{ ($status ?? '') === 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="inactive" {{ ($status ?? '') === 'inactive' ? 'selected' : '' }}>Inactive</option>
-                    </select>
-
-                    <button type="submit" class="cmp-btn cmp-btn-navy">Filter</button>
-                    @if($search !== '' || ($status ?? 'all') !== 'all')
-                        <a href="{{ route('companies.index') }}" class="cmp-btn cmp-btn-outline">Reset</a>
-                    @endif
-                </form>
+                    <a href="{{ route('companies.export') }}" id="btn_download_companies_report" class="cmp-btn cmp-btn-navy">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Download Report</span>
+                    </a>
+                </div>
             </div>
 
             <!-- 3. Configured Company Cards Grid (3-Column Grid Matching Image 1) -->
             @if($companies->isEmpty())
                 <div style="background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 52px 24px; text-align: center;">
                     <div style="font-size: 1.05rem; font-weight: 800; color: #0e2443;">No Bidding Companies Found</div>
-                    <p style="font-size: 0.875rem; color: #64748b; margin: 6px 0 16px;">Click "+ Add New Company" above to register a bidding company profile.</p>
-                    <button type="button" @click="openCreate()" class="cmp-btn cmp-btn-primary">+ Add New Company</button>
+                    <p style="font-size: 0.875rem; color: #64748b; margin: 6px 0 16px;">Click "+ Add Company" above to register a bidding company profile.</p>
+                    <button type="button" @click="openCreate()" class="cmp-btn cmp-btn-primary">+ Add Company</button>
                 </div>
             @else
                 @php
@@ -893,12 +908,6 @@
                                 </div>
 
                                 <div style="display: flex; align-items: center; gap: 6px;">
-                                    <a href="{{ route('companies.letterhead', $comp) }}"
-                                       class="cmp-icon-btn"
-                                       title="Letterhead &amp; Body Designer">
-                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    </a>
-
                                     <button type="button"
                                             @click="openEdit({{ json_encode($comp) }})"
                                             class="cmp-icon-btn"
@@ -943,12 +952,17 @@
              style="display: none;">
             <div @click.outside="createModalOpen = false" class="cmp-modal-dialog">
                 <div class="cmp-modal-head">
-                    <div>
-                        <h3 class="cmp-modal-title">Add New Company</h3>
-                        <p class="cmp-modal-sub">Configure billing, tax, and invoice preferences for registrations, accounts, and disbursements</p>
+                    <div class="cmp-modal-head-left">
+                        <div class="cmp-modal-head-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="cmp-modal-title">Add New Company</h3>
+                            <p class="cmp-modal-sub">Configure billing, tax registrations, invoice preferences, and disbursement account details</p>
+                        </div>
                     </div>
                     <button type="button" @click="createModalOpen = false"
-                            style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #d5e0ec; background: #ffffff; color: #475569; cursor: pointer; font-size: 1rem;">
+                            style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #d5e0ec; background: #ffffff; color: #475569; cursor: pointer; font-size: 1.1rem; line-height: 1; flex-shrink: 0;">
                         &times;
                     </button>
                 </div>
@@ -959,7 +973,7 @@
 
                     <div class="cmp-modal-body">
                         <!-- 01. Company Identification & Registration -->
-                        <div>
+                        <div class="cmp-modal-section-card">
                             <div class="cmp-modal-sec-title">
                                 <svg width="16" height="16" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                                 <span>01. Company Identification &amp; Registration</span>
@@ -1016,7 +1030,7 @@
                             </div>
 
                             <!-- Template Design Selectors (Preserved Cleanly) -->
-                            <div class="cmp-form-grid-2" style="margin-top: 14px;">
+                            <div class="cmp-form-grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #dce5f0;">
                                 <div>
                                     <label for="add_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
                                     <select id="add_invoice_template" name="invoice_template" class="cmp-field-select">
@@ -1040,7 +1054,7 @@
                             </div>
                         </div>
 
-                        <!-- Account & Disbursement Details (Optional) — Mobile Payee, Mobile DDO, Email Payee, Email DDO Removed -->
+                        <!-- Account & Disbursement Details (Optional) -->
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="bankOpen = !bankOpen">
                                 <span style="display: flex; align-items: center; gap: 8px;">
@@ -1050,8 +1064,8 @@
                                 <svg width="15" height="15" :style="bankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </div>
 
-                            <div x-show="bankOpen" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;">
-                                <div class="cmp-form-grid-4">
+                            <div x-show="bankOpen" style="padding: 18px 20px;">
+                                <div class="cmp-disbursement-grid">
                                     <div>
                                         <label for="add_account_title" class="cmp-field-label">Account Title (Optional)</label>
                                         <input type="text" id="add_account_title" name="account_title" value="{{ old('account_title') }}"
@@ -1067,14 +1081,12 @@
                                         <input type="text" id="add_bank_branch_code" name="bank_branch_code" value="{{ old('bank_branch_code') }}"
                                                placeholder="e.g. 0164" class="cmp-field-input">
                                     </div>
+
                                     <div>
                                         <label for="add_account_no" class="cmp-field-label">Account No. (Optional)</label>
                                         <input type="text" id="add_account_no" name="account_no" value="{{ old('account_no') }}"
                                                placeholder="e.g. 100234567891" class="cmp-field-input">
                                     </div>
-                                </div>
-
-                                <div class="cmp-form-grid-3">
                                     <div>
                                         <label for="add_iban" class="cmp-field-label">IBAN (Optional)</label>
                                         <input type="text" id="add_iban" name="iban" value="{{ old('iban') }}"
@@ -1084,11 +1096,6 @@
                                         <label for="add_cnic" class="cmp-field-label">CNIC Number (Optional)</label>
                                         <input type="text" id="add_cnic" name="cnic" value="{{ old('cnic') }}"
                                                placeholder="e.g. 42101-1234567-1" class="cmp-field-input">
-                                    </div>
-                                    <div>
-                                        <label for="add_ddo_code" class="cmp-field-label">DDO Code (Optional)</label>
-                                        <input type="text" id="add_ddo_code" name="ddo_code" value="{{ old('ddo_code') }}"
-                                               placeholder="e.g. KQ-1234" class="cmp-field-input">
                                     </div>
                                 </div>
                             </div>

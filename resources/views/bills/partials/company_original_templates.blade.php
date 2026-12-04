@@ -84,6 +84,9 @@
         <tr>
             <td>
 
+@if(!empty($blankPreview))
+    <div class="lh-blank-spacer" style="min-height: 540px;"></div>
+@else
 {{-- =======================================================================
      1. AL MADINA ENTERPRISES (Without Tax, 15% SST, 18% GST)
      ======================================================================= --}}
@@ -1248,6 +1251,7 @@
             </div>
         </div>
     </div>
+@endif
 @endif
 
             </td>

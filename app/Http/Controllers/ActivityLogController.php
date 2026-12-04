@@ -34,10 +34,18 @@ class ActivityLogController extends Controller
 
         // 4. Filter by Date range
         if ($dateFrom = $request->query('date_from')) {
-            $query->whereDate('created_at', '>=', Carbon::parse($dateFrom)->startOfDay());
+            try {
+                $query->whereDate('created_at', '>=', Carbon::parse($dateFrom)->startOfDay());
+            } catch (\Throwable) {
+                // Ignore malformed date_from filter inputs gracefully
+            }
         }
         if ($dateTo = $request->query('date_to')) {
-            $query->whereDate('created_at', '<=', Carbon::parse($dateTo)->endOfDay());
+            try {
+                $query->whereDate('created_at', '<=', Carbon::parse($dateTo)->endOfDay());
+            } catch (\Throwable) {
+                // Ignore malformed date_to filter inputs gracefully
+            }
         }
 
         // 5. Keyword search
@@ -56,10 +64,12 @@ class ActivityLogController extends Controller
         $totalCount = ActivityLog::count();
         $todayCount = ActivityLog::whereDate('created_at', today())->count();
         $uniqueUsersCount = ActivityLog::distinct('user_id')->whereNotNull('user_id')->count('user_id');
-        $topModule = ActivityLog::selectRaw('module, count(*) as count')
+        $topModuleRow = ActivityLog::selectRaw('module, count(*) as count')
             ->groupBy('module')
             ->orderByDesc('count')
-            ->first()?->module ?: 'Bills';
+            ->first();
+        $topModule = $topModuleRow?->module ?: 'Bills';
+        $topModuleCount = (int) ($topModuleRow?->count ?? 0);
 
         // Filter Options
         $usersList = User::orderBy('name')->get(['id', 'name', 'email', 'role']);
@@ -80,6 +90,7 @@ class ActivityLogController extends Controller
             'todayCount',
             'uniqueUsersCount',
             'topModule',
+            'topModuleCount',
             'usersList',
             'modulesList',
             'actionsList'
