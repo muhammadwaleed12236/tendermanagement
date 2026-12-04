@@ -87,16 +87,37 @@ class DepartmentBudgetHeadController extends Controller
             $headCode = $matches[1];
         }
 
-        $head = DepartmentBudgetHead::create([
-            'department_id' => $department->id,
-            'year' => $year,
-            'head_code' => $headCode,
-            'head_name' => $headName,
-            'original_budget' => isset($validated['original_budget']) ? (float)$validated['original_budget'] : 0,
-            'released_budget' => isset($validated['released_budget']) ? (float)$validated['released_budget'] : 0,
-            'expenditure' => isset($validated['expenditure']) ? (float)$validated['expenditure'] : 0,
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        $existing = null;
+        if ($headCode !== '') {
+            $yearNormKey = DepartmentBudgetHeadQuarter::normalizeYearKey($year);
+            $existing = app(\App\Services\QuarterlyBudgetImportService::class)->findMatchingHead(
+                $department->id,
+                $yearNormKey,
+                $headCode
+            );
+        }
+
+        if ($existing) {
+            $existing->update([
+                'head_name' => $headName,
+                'original_budget' => isset($validated['original_budget']) ? (float) $validated['original_budget'] : $existing->original_budget,
+                'released_budget' => isset($validated['released_budget']) ? (float) $validated['released_budget'] : $existing->released_budget,
+                'expenditure' => isset($validated['expenditure']) ? (float) $validated['expenditure'] : $existing->expenditure,
+                'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $existing->notes,
+            ]);
+            $head = $existing->fresh();
+        } else {
+            $head = DepartmentBudgetHead::create([
+                'department_id' => $department->id,
+                'year' => $year,
+                'head_code' => $headCode,
+                'head_name' => $headName,
+                'original_budget' => isset($validated['original_budget']) ? (float)$validated['original_budget'] : 0,
+                'released_budget' => isset($validated['released_budget']) ? (float)$validated['released_budget'] : 0,
+                'expenditure' => isset($validated['expenditure']) ? (float)$validated['expenditure'] : 0,
+                'notes' => $validated['notes'] ?? null,
+            ]);
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

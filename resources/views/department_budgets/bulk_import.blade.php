@@ -329,18 +329,26 @@
             <div class="bi-card">
                 <div class="bi-card-body">
 
-                    <!-- 1. PASTE EXCEL DATA -->
+                    <!-- 1. UPLOAD EXCEL FILE OR PASTE EXCEL DATA -->
                     <div>
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                            <h2 class="bi-section-heading">1. PASTE EXCEL DATA (TAB-SEPARATED)</h2>
-                            <button type="button" x-show="rawText.length > 0" @click="clearData()"
-                                    style="background: none; border: none; color: #dc2626; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
-                                Clear Pasted Data
-                            </button>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                            <h2 class="bi-section-heading">1. UPLOAD EXCEL (.XLSX / .CSV) OR PASTE EXCEL DATA</h2>
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; color: #1f62d6; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    <span x-text="uploadingFile ? 'Parsing Excel...' : 'Choose Excel File (.xlsx / .csv)'">Choose Excel File (.xlsx / .csv)</span>
+                                    <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcelFile($event)" style="display: none;">
+                                </label>
+                                <span x-show="uploadedFileName !== ''" style="font-size: 0.76rem; font-weight: 700; color: #047857;" x-text="'Loaded: ' + uploadedFileName"></span>
+                                <button type="button" x-show="rawText.length > 0 || rows.length > 0" @click="clearData()"
+                                        style="background: none; border: none; color: #dc2626; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                                    Clear Data
+                                </button>
+                            </div>
                         </div>
                         <textarea x-model="rawText"
                                   @input="parseExcelData()"
-                                  placeholder="Copy rows from Excel (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) and paste here (Ctrl+V)..."
+                                  placeholder="Copy rows from Excel (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) and paste here (Ctrl+V), or choose an Excel file above..."
                                   class="bi-textarea"></textarea>
                     </div>
 
@@ -526,6 +534,8 @@
                 quarter: '1st Qtr',
                 importMode: 'cumulative_ytd',
                 rawText: '',
+                uploadedFileName: '',
+                uploadingFile: false,
                 rows: [],
                 ignoredTotalRows: 0,
                 structureError: '',
@@ -551,10 +561,75 @@
 
                 clearData() {
                     this.rawText = '';
+                    this.uploadedFileName = '';
                     this.rows = [];
                     this.ignoredTotalRows = 0;
                     this.structureError = '';
                     this.currentPage = 1;
+                },
+
+                async uploadExcelFile(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    this.uploadingFile = true;
+                    this.structureError = '';
+                    this.uploadedFileName = file.name;
+
+                    const formData = new FormData();
+                    formData.append('excel_file', file);
+                    formData.append('financial_year', this.financialYear);
+                    formData.append('quarter', this.quarter);
+
+                    try {
+                        const res = await fetch('{{ route("department-budgets.parse-excel") }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            this.structureError = data.message || 'Unable to parse Excel file.';
+                            this.rows = [];
+                            return;
+                        }
+
+                        this.rawText = '';
+                        this.rows = [];
+                        this.ignoredTotalRows = Number(data.ignored_totals || 0);
+                        this.currentPage = 1;
+
+                        (data.rows || []).forEach(r => {
+                            const row = {
+                                _id: this.nextId++,
+                                year: r.year || this.financialYear,
+                                quarter: r.quarter || this.quarter,
+                                cost_center: (r.cost_center || '').toUpperCase(),
+                                department_name: r.department_name || '',
+                                account_head: (r.account_head || '').toUpperCase(),
+                                head_description: r.head_description || '',
+                                original_budget: Number(r.original_budget) || 0,
+                                expenditure: Number(r.expenditure) || 0,
+                                released_budget: Number(r.released_budget) || 0,
+                                released_budget_balance: Number(r.released_budget_balance) || 0,
+                                has_explicit_balance: Boolean(r.has_explicit_balance),
+                                _rawInvalidNum: Boolean(r._raw_invalid_num),
+                                _rawColCount: Number(r._raw_col_count || 10),
+                                editing: false,
+                                error: '',
+                            };
+                            this.validateRow(row);
+                            this.rows.push(row);
+                        });
+                        this.flagDuplicateHeads();
+                    } catch (err) {
+                        this.structureError = 'Error reading Excel file: ' + err.message;
+                    } finally {
+                        this.uploadingFile = false;
+                        event.target.value = '';
+                    }
                 },
 
                 parseNumber(val) {
@@ -629,6 +704,27 @@
 
                         this.validateRow(row);
                         this.rows.push(row);
+                    });
+                    this.flagDuplicateHeads();
+                },
+
+                flagDuplicateHeads() {
+                    const seen = new Set();
+                    this.rows.forEach(r => {
+                        if (r.error && r.error.startsWith('Duplicate Account Head')) {
+                            r.error = '';
+                            this.validateRow(r);
+                        }
+                        if (!r.error) {
+                            const y = String(r.year || '').replace(/^\s*FY\s+/i, '').trim().toUpperCase();
+                            const h = String(r.account_head || '').replace(/[\s\-_]+/g, '').toUpperCase();
+                            const key = `${r.cost_center}|${y}|${h}`;
+                            if (seen.has(key)) {
+                                r.error = `Duplicate Account Head "${r.account_head}" in uploaded rows.`;
+                            } else {
+                                seen.add(key);
+                            }
+                        }
                     });
                 },
 

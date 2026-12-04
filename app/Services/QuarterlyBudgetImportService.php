@@ -1,0 +1,674 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ActivityLog;
+use App\Models\Bill;
+use App\Models\Department;
+use App\Models\DepartmentBudgetHead;
+use App\Models\DepartmentBudgetHeadQuarter;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use ZipArchive;
+
+class QuarterlyBudgetImportService
+{
+    /**
+     * Find an existing annual budget head cleanly using:
+     * Department ID + Normalized Financial Year + Normalized Account Head Code.
+     * Never matches by description alone.
+     */
+    public function findMatchingHead(int $departmentId, string $yearNormKey, string $headCode): ?DepartmentBudgetHead
+    {
+        $exactCode = strtoupper(trim($headCode));
+        $normCode = DepartmentBudgetHeadQuarter::normalizeHeadCode($headCode);
+
+        $candidates = DepartmentBudgetHead::where('department_id', $departmentId)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get()
+            ->filter(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeYearKey($h->year) === $yearNormKey);
+
+        // Prefer exact trimmed uppercase code match first, then punctuation/hyphen-insensitive head code match
+        $exact = $candidates->first(fn (DepartmentBudgetHead $h) => strtoupper(trim((string) $h->head_code)) === $exactCode);
+        if ($exact) {
+            return $exact;
+        }
+
+        return $candidates->first(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code) === $normCode);
+    }
+
+    /**
+     * Process a batch of parsed quarterly budget rows atomically inside a DB transaction.
+     * Enforces rolling/latest-quarter replacement so only ONE visible row exists per budget head,
+     * while maintaining per-quarter records in department_budget_head_quarters for the Four-Quarter Summary.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  string  $selectedYear
+     * @param  string  $selectedQuarter
+     * @param  string  $importMode
+     * @param  Department|null  $lockedDepartment  When provided (e.g. Department View), enforces strict department lock
+     * @param  bool  $enforceSelectedYear  When true, rejects rows belonging to a different financial year
+     * @return array{created: int, updated: int, affected_departments: int, year: string, quarter: string}
+     */
+    public function processBatch(
+        array $rows,
+        string $selectedYear,
+        string $selectedQuarter,
+        string $importMode = 'cumulative_ytd',
+        ?Department $lockedDepartment = null,
+        bool $enforceSelectedYear = false
+    ): array {
+        $selectedCleanYear = DepartmentBudgetHeadQuarter::stripFyPrefix($selectedYear);
+        $selectedYearNorm = DepartmentBudgetHeadQuarter::normalizeYearKey($selectedYear);
+        $selectedQuarterNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($selectedQuarter);
+
+        $deptByCode = Department::all()->keyBy(fn ($d) => strtoupper(trim((string) $d->code)));
+        $createdCount = 0;
+        $updatedCount = 0;
+
+        DB::transaction(function () use (
+            $rows,
+            $selectedCleanYear,
+            $selectedYearNorm,
+            $selectedQuarterNum,
+            $selectedQuarter,
+            $importMode,
+            $lockedDepartment,
+            $enforceSelectedYear,
+            $deptByCode,
+            &$createdCount,
+            &$updatedCount
+        ) {
+            $seenBatchKeys = [];
+            $affectedDepartments = [];
+
+            foreach ($rows as $idx => $row) {
+                $rowNum = $idx + 1;
+
+                $rawYear = trim((string) ($row['year'] ?? $selectedCleanYear));
+                $cleanYear = DepartmentBudgetHeadQuarter::stripFyPrefix($rawYear) ?: $selectedCleanYear;
+                $yearNormKey = DepartmentBudgetHeadQuarter::normalizeYearKey($cleanYear);
+
+                if ($enforceSelectedYear && $selectedYearNorm !== '' && $yearNormKey !== $selectedYearNorm) {
+                    throw ValidationException::withMessages([
+                        'rows_json' => "Row {$rowNum}: Financial Year '{$cleanYear}' does not match selected Financial Year '{$selectedCleanYear}'.",
+                    ]);
+                }
+
+                // Prefer the explicitly chosen quarter when valid, otherwise row quarter
+                $rawRowQuarter = trim((string) ($row['quarter'] ?? ''));
+                $rowQuarterNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($rawRowQuarter);
+                if ($selectedQuarterNum !== null && $rowQuarterNum !== null && $rowQuarterNum !== $selectedQuarterNum && $lockedDepartment !== null) {
+                    throw ValidationException::withMessages([
+                        'rows_json' => "Row {$rowNum}: Row Quarter '{$rawRowQuarter}' does not match selected Quarter '{$selectedQuarter}'.",
+                    ]);
+                }
+                $quarterNumber = $lockedDepartment !== null
+                    ? ($selectedQuarterNum ?? $rowQuarterNum)
+                    : ($rowQuarterNum ?? $selectedQuarterNum);
+
+                $costCenter = strtoupper(trim((string) ($row['cost_center'] ?? '')));
+                $deptNameInRow = trim((string) ($row['department_name'] ?? ''));
+
+                if ($lockedDepartment !== null) {
+                    $lockedCode = strtoupper(trim((string) $lockedDepartment->code));
+                    if ($costCenter !== '' && $costCenter !== $lockedCode) {
+                        throw ValidationException::withMessages([
+                            'rows_json' => "Row {$rowNum}: Cost Center '{$costCenter}' belongs to a different department. This import is locked to {$lockedDepartment->name} ({$lockedDepartment->code}).",
+                        ]);
+                    }
+                    if ($deptNameInRow !== '' && $costCenter === '' && strcasecmp($deptNameInRow, trim((string) $lockedDepartment->name)) !== 0) {
+                        throw ValidationException::withMessages([
+                            'rows_json' => "Row {$rowNum}: Department '{$deptNameInRow}' does not match {$lockedDepartment->name} ({$lockedDepartment->code}).",
+                        ]);
+                    }
+                    $dept = $lockedDepartment;
+                    $costCenter = $lockedCode;
+                } else {
+                    if ($costCenter === '' || !$deptByCode->has($costCenter)) {
+                        throw ValidationException::withMessages([
+                            'rows_json' => "Row {$rowNum}: Cost Center '{$costCenter}' does not exist in Departments & Cost Centres Details.",
+                        ]);
+                    }
+                    /** @var Department $dept */
+                    $dept = $deptByCode->get($costCenter);
+                }
+
+                $accountHead = strtoupper(trim((string) ($row['account_head'] ?? '')));
+                $headCodeNorm = DepartmentBudgetHeadQuarter::normalizeHeadCode($accountHead);
+                $headDesc = trim((string) ($row['head_description'] ?? ''));
+
+                $originalBudget = is_numeric($row['original_budget'] ?? null) ? (float) $row['original_budget'] : -1;
+                $expenditure = is_numeric($row['expenditure'] ?? 0) ? (float) $row['expenditure'] : -1;
+                $releasedBudget = is_numeric($row['released_budget'] ?? null) ? (float) $row['released_budget'] : -1;
+                $hasExplicitBalance = !empty($row['has_explicit_balance'])
+                    || (isset($row['released_budget_balance']) && $row['released_budget_balance'] !== '' && $row['released_budget_balance'] !== null);
+                $releasedBalance = is_numeric($row['released_budget_balance'] ?? null)
+                    ? (float) $row['released_budget_balance']
+                    : max(0, $releasedBudget - max(0, $expenditure));
+
+                if ($accountHead === '' || $headDesc === '') {
+                    throw ValidationException::withMessages([
+                        'rows_json' => "Row {$rowNum}: Account Head and Head Description are required.",
+                    ]);
+                }
+
+                if ($cleanYear === '' || $quarterNumber === null) {
+                    throw ValidationException::withMessages([
+                        'rows_json' => "Row {$rowNum}: Valid Financial Year and Quarter (Q1–Q4 / 1st Qtr–4th Qtr) are required.",
+                    ]);
+                }
+
+                if ($originalBudget < 0 || $expenditure < 0 || $releasedBudget < 0 || $releasedBalance < 0) {
+                    throw ValidationException::withMessages([
+                        'rows_json' => "Row {$rowNum}: Budget, expenditure, released, and balance amounts must be non-negative numbers.",
+                    ]);
+                }
+
+                // Prevent duplicate account heads within the same batch
+                $dupKey = "{$dept->id}|{$yearNormKey}|{$headCodeNorm}";
+                if (isset($seenBatchKeys[$dupKey])) {
+                    throw ValidationException::withMessages([
+                        'rows_json' => "Row {$rowNum}: Duplicate Account Head '{$accountHead}' detected for {$costCenter} ({$cleanYear}) within this file.",
+                    ]);
+                }
+                $seenBatchKeys[$dupKey] = true;
+
+                $result = $this->upsertQuarterlyAllocation(
+                    department: $dept,
+                    cleanYear: $cleanYear,
+                    yearNormKey: $yearNormKey,
+                    quarterNumber: $quarterNumber,
+                    headCode: $accountHead,
+                    headName: $headDesc,
+                    billToName: $dept->cost_center_description ?: $dept->name,
+                    originalBudget: $originalBudget,
+                    expenditure: $expenditure,
+                    releasedBudget: $releasedBudget,
+                    releasedBalance: $releasedBalance,
+                    hasExplicitBalance: $hasExplicitBalance,
+                    importMode: $importMode,
+                    remarks: "Quarterly Import ({$cleanYear} - " . DepartmentBudgetHeadQuarter::canonicalQuarterLabel($quarterNumber) . ")",
+                    rowNum: $rowNum,
+                    validateOriginalConflict: true
+                );
+
+                if ($result['created']) {
+                    $createdCount++;
+                } else {
+                    $updatedCount++;
+                }
+
+                $affectedDepartments[$dept->id] = $dept;
+            }
+
+            foreach ($affectedDepartments as $dept) {
+                $dept->update([
+                    'budget_allocated' => (float) $dept->budgetHeads()->sum('original_budget'),
+                ]);
+            }
+
+            ActivityLog::record(
+                action: 'updated',
+                module: 'Department Budget Allocations',
+                description: ($lockedDepartment ? "[{$lockedDepartment->name}] Quarterly import" : 'Bulk budget import')
+                    . " ({$selectedCleanYear} - {$selectedQuarter}): {$createdCount} created, {$updatedCount} updated."
+            );
+        });
+
+        return [
+            'created' => $createdCount,
+            'updated' => $updatedCount,
+            'affected_departments' => count($rows),
+            'year' => $selectedCleanYear,
+            'quarter' => $selectedQuarter,
+        ];
+    }
+
+    /**
+     * Upsert ONE consolidated annual DepartmentBudgetHead per (department, year, head_code) and update
+     * its visible row to the latest imported quarter (no duplicate visible rows, Original Budget preserved),
+     * while saving quarter-wise progression in department_budget_head_quarters for the Four-Quarter Summary.
+     */
+    public function upsertQuarterlyAllocation(
+        Department $department,
+        string $cleanYear,
+        string $yearNormKey,
+        int $quarterNumber,
+        string $headCode,
+        string $headName,
+        ?string $billToName,
+        float $originalBudget,
+        float $expenditure,
+        float $releasedBudget,
+        float $releasedBalance,
+        bool $hasExplicitBalance,
+        string $importMode = 'cumulative_ytd',
+        ?string $remarks = null,
+        ?int $rowNum = null,
+        bool $validateOriginalConflict = true
+    ): array {
+        $canonicalQuarter = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($quarterNumber);
+        $existingHead = $this->findMatchingHead($department->id, $yearNormKey, $headCode);
+
+        if (!$existingHead) {
+            $head = DepartmentBudgetHead::create([
+                'department_id' => $department->id,
+                'year' => $cleanYear,
+                'quarter' => $canonicalQuarter,
+                'import_mode' => $importMode,
+                'head_code' => $headCode,
+                'head_name' => $headName,
+                'bill_to_name' => $billToName ?: ($department->cost_center_description ?: $department->name),
+                'original_budget' => $originalBudget,
+                'expenditure' => $expenditure,
+                'released_budget' => $releasedBudget,
+                'client_released_balance' => $hasExplicitBalance ? $releasedBalance : null,
+                'legacy_released_offset' => 0,
+                'remarks' => $remarks,
+            ]);
+
+            DepartmentBudgetHeadQuarter::create([
+                'department_budget_head_id' => $head->id,
+                'department_id' => $department->id,
+                'financial_year' => $cleanYear,
+                'quarter_number' => $quarterNumber,
+                'quarter_label' => $canonicalQuarter,
+                'released_budget' => $releasedBudget,
+                'ytd_released_budget' => $releasedBudget,
+                'expenditure' => $expenditure,
+                'ytd_expenditure' => $expenditure,
+                'released_budget_balance' => $releasedBalance,
+                'remarks' => $remarks,
+            ]);
+
+            return ['head' => $head, 'created' => true];
+        }
+
+        // Preserve annual Original Budget: validate mismatches safely instead of silently changing it.
+        $existingOrig = (float) $existingHead->original_budget;
+        if ($validateOriginalConflict && $existingOrig > 0 && abs($existingOrig - $originalBudget) > 0.01) {
+            $prefix = $rowNum ? "Row {$rowNum}: " : '';
+            throw ValidationException::withMessages([
+                'rows_json' => "{$prefix}Original Budget mismatch for Account Head '{$headCode}' ({$department->code} / {$cleanYear}): file has PKR "
+                    . number_format($originalBudget, 2) . ', but existing approved annual Original Budget is PKR ' . number_format($existingOrig, 2) . '.',
+            ]);
+        }
+
+        // Backfill legacy pre-quarter snapshot once so Four-Quarter Summary retains prior quarter info cleanly.
+        if ($existingHead->quarters()->count() === 0 && ((float) $existingHead->released_budget > 0 || (float) $existingHead->expenditure > 0)) {
+            $legacyQNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($existingHead->quarter);
+            if ($legacyQNum !== null && $legacyQNum !== $quarterNumber) {
+                DepartmentBudgetHeadQuarter::create([
+                    'department_budget_head_id' => $existingHead->id,
+                    'department_id' => $department->id,
+                    'financial_year' => DepartmentBudgetHeadQuarter::stripFyPrefix($existingHead->year),
+                    'quarter_number' => $legacyQNum,
+                    'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($legacyQNum),
+                    'released_budget' => (float) $existingHead->released_budget,
+                    'ytd_released_budget' => (float) $existingHead->released_budget,
+                    'expenditure' => (float) $existingHead->expenditure,
+                    'ytd_expenditure' => (float) $existingHead->expenditure,
+                    'released_budget_balance' => (float) $existingHead->released_balance,
+                    'remarks' => $existingHead->remarks,
+                ]);
+            }
+        }
+
+        $linkedBills = Bill::where('budget_head_id', $existingHead->id)->get(['id', 'quarter', 'net_amount']);
+        $totalLinkedBillSum = (float) $linkedBills->sum('net_amount');
+        $quarterBillSum = (float) $linkedBills
+            ->filter(fn ($b) => DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter) === $quarterNumber)
+            ->sum('net_amount');
+
+        $priorQuartersRel = (float) $existingHead->quarters()
+            ->where('quarter_number', '<', $quarterNumber)
+            ->sum('released_budget');
+        $priorQuartersExp = (float) $existingHead->quarters()
+            ->where('quarter_number', '<', $quarterNumber)
+            ->sum('expenditure');
+
+        if ($importMode === 'incremental') {
+            $quarterRelValue = $releasedBudget;
+            $quarterExpValue = max($quarterBillSum, $expenditure);
+            $ytdReleased = $releasedBudget;
+            $ytdExpenditure = max($totalLinkedBillSum, $expenditure);
+        } else {
+            // Cumulative YTD (default rolling quarterly position): store quarter delta for Summary table & YTD position for main row
+            $ytdReleased = $releasedBudget;
+            $ytdExpenditure = max($totalLinkedBillSum, $expenditure);
+            $quarterRelValue = max(0, $ytdReleased - $priorQuartersRel);
+            $quarterExpValue = max($quarterBillSum, max(0, $ytdExpenditure - $priorQuartersExp));
+        }
+
+        DepartmentBudgetHeadQuarter::updateOrCreate(
+            [
+                'department_budget_head_id' => $existingHead->id,
+                'quarter_number' => $quarterNumber,
+            ],
+            [
+                'department_id' => $department->id,
+                'financial_year' => $cleanYear,
+                'quarter_label' => $canonicalQuarter,
+                'released_budget' => $quarterRelValue,
+                'ytd_released_budget' => $ytdReleased,
+                'expenditure' => $quarterExpValue,
+                'ytd_expenditure' => $ytdExpenditure,
+                'released_budget_balance' => $releasedBalance,
+                'remarks' => $remarks,
+            ]
+        );
+
+        // Replace visible main row directly with the latest quarter's figures (no accumulation/duplication)
+        $latestQuarterRow = $existingHead->quarters()->reorder('quarter_number', 'desc')->first();
+        $latestQuarterNum = (int) ($latestQuarterRow?->quarter_number ?? $quarterNumber);
+        $visibleReleased = $latestQuarterRow && $latestQuarterRow->ytd_released_budget !== null
+            ? (float) $latestQuarterRow->ytd_released_budget
+            : (float) $releasedBudget;
+        $visibleExpenditure = max(
+            $totalLinkedBillSum,
+            (float) ($latestQuarterRow?->ytd_expenditure ?? $expenditure)
+        );
+        $visibleClientBalance = $hasExplicitBalance && $latestQuarterRow
+            ? (float) $latestQuarterRow->released_budget_balance
+            : ($latestQuarterRow && $latestQuarterRow->released_budget_balance !== null
+                ? (float) $latestQuarterRow->released_budget_balance
+                : $existingHead->client_released_balance);
+
+        $existingHead->update([
+            'year' => $cleanYear,
+            'quarter' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($latestQuarterNum),
+            'import_mode' => $importMode,
+            'head_code' => $headCode !== '' ? $headCode : $existingHead->head_code,
+            'head_name' => $headName !== '' ? $headName : $existingHead->head_name,
+            'bill_to_name' => $billToName ?: ($existingHead->bill_to_name ?: ($department->cost_center_description ?: $department->name)),
+            'original_budget' => $existingOrig > 0 ? $existingOrig : $originalBudget,
+            'released_budget' => $visibleReleased,
+            'expenditure' => $visibleExpenditure,
+            'client_released_balance' => $visibleClientBalance,
+            'remarks' => $remarks ?? $existingHead->remarks,
+        ]);
+
+        return ['head' => $existingHead->fresh(), 'created' => false];
+    }
+
+    /**
+     * Parse uploaded .xlsx or .csv file into normalized row arrays matching the Bulk Import preview format.
+     * Supports header-based column detection OR fixed 9/10-column spreadsheet layout.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, ignored_totals: int}
+     */
+    public function parseUploadedSpreadsheet(
+        UploadedFile $file,
+        string $defaultYear,
+        string $defaultQuarter,
+        ?Department $lockedDepartment = null
+    ): array {
+        $ext = strtolower($file->getClientOriginalExtension());
+        $rawMatrix = match ($ext) {
+            'csv', 'txt', 'tsv' => $this->readDelimitedMatrix($file->getRealPath(), $ext === 'tsv' ? "\t" : ','),
+            'xlsx' => $this->readXlsxMatrix($file->getRealPath()),
+            default => throw ValidationException::withMessages([
+                'excel_file' => 'Unsupported file format. Please upload an .xlsx or .csv Excel file (or paste Excel rows).',
+            ]),
+        };
+
+        $nonEmpty = array_values(array_filter($rawMatrix, function ($row) {
+            foreach ($row as $cell) {
+                if (trim((string) $cell) !== '') {
+                    return true;
+                }
+            }
+            return false;
+        }));
+
+        if (count($nonEmpty) === 0) {
+            throw ValidationException::withMessages([
+                'excel_file' => 'The uploaded spreadsheet appears to be empty.',
+            ]);
+        }
+
+        // Detect header row & column mapping
+        $firstRow = array_map(fn ($c) => strtolower(trim((string) $c)), $nonEmpty[0]);
+        $hasHeader = false;
+        foreach ($firstRow as $hCell) {
+            if (preg_match('/cost\s*cent|account\s*head|head\s*code|original\s*budget|released|detail\s*object/i', $hCell)) {
+                $hasHeader = true;
+                break;
+            }
+        }
+
+        $colMap = $hasHeader ? $this->mapHeaderColumns($firstRow) : [];
+        $startIdx = $hasHeader ? 1 : 0;
+
+        $parsedRows = [];
+        $ignoredTotals = 0;
+
+        for ($i = $startIdx; $i < count($nonEmpty); $i++) {
+            $cols = $nonEmpty[$i];
+            $joined = strtolower(implode(' ', array_slice($cols, 0, 6)));
+            $ccVal = trim((string) ($cols[$colMap['cost_center'] ?? 2] ?? ''));
+            $headVal = trim((string) ($cols[$colMap['account_head'] ?? 4] ?? ''));
+            if (preg_match('/\b(total|grand total|sub total)\b/', $joined) && ($ccVal === '' || $headVal === '')) {
+                $ignoredTotals++;
+                continue;
+            }
+
+            $yearRaw = trim((string) ($cols[$colMap['year'] ?? 0] ?? $defaultYear));
+            $yearClean = DepartmentBudgetHeadQuarter::stripFyPrefix($yearRaw) ?: $defaultYear;
+            $quarterRaw = trim((string) ($cols[$colMap['quarter'] ?? 1] ?? $defaultQuarter));
+            $costCenter = strtoupper(trim((string) ($cols[$colMap['cost_center'] ?? 2] ?? ($lockedDepartment?->code ?? ''))));
+            $deptName = trim((string) ($cols[$colMap['department_name'] ?? 3] ?? ($lockedDepartment?->name ?? '')));
+            $accountHead = strtoupper(trim((string) ($cols[$colMap['account_head'] ?? 4] ?? '')));
+            $headDesc = trim((string) ($cols[$colMap['head_description'] ?? 5] ?? ''));
+
+            $origNum = $this->parseNumber($cols[$colMap['original_budget'] ?? 6] ?? 0);
+            $expNum = $this->parseNumber($cols[$colMap['expenditure'] ?? 7] ?? 0);
+            $relNum = $this->parseNumber($cols[$colMap['released_budget'] ?? 8] ?? 0);
+
+            $balIdx = $colMap['released_budget_balance'] ?? 9;
+            $rawBalCell = $cols[$balIdx] ?? null;
+            $hasExplicitBal = $rawBalCell !== null && trim((string) $rawBalCell) !== '';
+            $balNum = $hasExplicitBal
+                ? $this->parseNumber($rawBalCell)
+                : ($relNum !== null && $expNum !== null ? max(0, $relNum - $expNum) : null);
+
+            $parsedRows[] = [
+                'year' => $yearClean,
+                'quarter' => $quarterRaw !== '' ? $quarterRaw : $defaultQuarter,
+                'cost_center' => $costCenter,
+                'department_name' => $deptName,
+                'account_head' => $accountHead,
+                'head_description' => $headDesc,
+                'original_budget' => $origNum ?? 0,
+                'expenditure' => $expNum ?? 0,
+                'released_budget' => $relNum ?? 0,
+                'released_budget_balance' => $balNum ?? 0,
+                'has_explicit_balance' => $hasExplicitBal,
+                '_raw_invalid_num' => ($origNum === null || $expNum === null || $relNum === null || ($hasExplicitBal && $balNum === null)),
+                '_raw_col_count' => max(count($cols), 10),
+            ];
+        }
+
+        return [
+            'rows' => $parsedRows,
+            'ignored_totals' => $ignoredTotals,
+        ];
+    }
+
+    private function mapHeaderColumns(array $headers): array
+    {
+        $map = [];
+        foreach ($headers as $idx => $h) {
+            if (!isset($map['year']) && preg_match('/^(financial\s*)?year$|\bfy\b/i', $h)) {
+                $map['year'] = $idx;
+            } elseif (!isset($map['quarter']) && str_contains($h, 'quarter')) {
+                $map['quarter'] = $idx;
+            } elseif (!isset($map['cost_center']) && preg_match('/cost\s*cent|dept.*code/i', $h)) {
+                $map['cost_center'] = $idx;
+            } elseif (!isset($map['department_name']) && preg_match('/department(\s*name)?/i', $h)) {
+                $map['department_name'] = $idx;
+            } elseif (!isset($map['account_head']) && preg_match('/account\s*head|head\s*code|object\s*code/i', $h)) {
+                $map['account_head'] = $idx;
+            } elseif (!isset($map['head_description']) && preg_match('/head\s*desc|detail\s*object|object\s*desc|description/i', $h)) {
+                $map['head_description'] = $idx;
+            } elseif (!isset($map['original_budget']) && str_contains($h, 'original')) {
+                $map['original_budget'] = $idx;
+            } elseif (!isset($map['expenditure']) && str_contains($h, 'expend')) {
+                $map['expenditure'] = $idx;
+            } elseif (!isset($map['released_budget_balance']) && str_contains($h, 'balance')) {
+                $map['released_budget_balance'] = $idx;
+            } elseif (!isset($map['released_budget']) && str_contains($h, 'releas')) {
+                $map['released_budget'] = $idx;
+            }
+        }
+        return $map;
+    }
+
+    private function parseNumber(mixed $val): ?float
+    {
+        if ($val === null) {
+            return 0.0;
+        }
+        $clean = trim(str_ireplace(['PKR', 'RS.', 'RS', ','], '', (string) $val));
+        if ($clean === '' || $clean === '-') {
+            return 0.0;
+        }
+        return is_numeric($clean) ? (float) $clean : null;
+    }
+
+    private function readDelimitedMatrix(string $path, string $delimiter): array
+    {
+        $rows = [];
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return $rows;
+        }
+        $firstLine = fgets($handle);
+        if ($firstLine !== false) {
+            // Auto-detect tab vs semicolon vs comma delimiter cleanly
+            if (substr_count($firstLine, "\t") >= 3) {
+                $delimiter = "\t";
+            } elseif (substr_count($firstLine, ';') >= 3 && substr_count($firstLine, ',') < 3) {
+                $delimiter = ';';
+            }
+            rewind($handle);
+        }
+        while (($data = fgetcsv($handle, 0, $delimiter)) !== false) {
+            if (!empty($data[0])) {
+                $data[0] = ltrim((string) $data[0], "\xEF\xBB\xBF");
+            }
+            $rows[] = $data;
+        }
+        fclose($handle);
+        return $rows;
+    }
+
+    private function readXlsxMatrix(string $path): array
+    {
+        $zip = new ZipArchive();
+        if ($zip->open($path) !== true) {
+            throw ValidationException::withMessages([
+                'excel_file' => 'Unable to open .xlsx file. Please verify it is a valid Excel workbook.',
+            ]);
+        }
+
+        // 1. Read shared strings table
+        $sharedStrings = [];
+        $ssXmlStr = $zip->getFromName('xl/sharedStrings.xml');
+        if ($ssXmlStr !== false) {
+            $ssXml = @simplexml_load_string($ssXmlStr);
+            if ($ssXml) {
+                $ssXml->registerXPathNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+                foreach ($ssXml->si as $si) {
+                    if (isset($si->t)) {
+                        $sharedStrings[] = (string) $si->t;
+                    } else {
+                        $buf = '';
+                        foreach ($si->r as $r) {
+                            $buf .= (string) ($r->t ?? '');
+                        }
+                        $sharedStrings[] = $buf;
+                    }
+                }
+            }
+        }
+
+        // 2. Find first worksheet XML path
+        $sheetXmlStr = $zip->getFromName('xl/worksheets/sheet1.xml');
+        if ($sheetXmlStr === false) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $name = $zip->getNameIndex($i);
+                if (preg_match('#^xl/worksheets/sheet\d+\.xml$#i', $name)) {
+                    $sheetXmlStr = $zip->getFromName($name);
+                    break;
+                }
+            }
+        }
+        $zip->close();
+
+        if ($sheetXmlStr === false) {
+            throw ValidationException::withMessages([
+                'excel_file' => 'No worksheet found inside uploaded Excel workbook.',
+            ]);
+        }
+
+        $xml = @simplexml_load_string($sheetXmlStr);
+        if (!$xml) {
+            throw ValidationException::withMessages([
+                'excel_file' => 'Malformed Excel worksheet XML.',
+            ]);
+        }
+
+        $matrix = [];
+        foreach ($xml->sheetData->row as $rowNode) {
+            $rowVals = [];
+            foreach ($rowNode->c as $cell) {
+                $ref = (string) ($cell['r'] ?? '');
+                $colIdx = $this->colRefToIndex($ref);
+                if ($colIdx === null) {
+                    $colIdx = count($rowVals);
+                }
+                while (count($rowVals) < $colIdx) {
+                    $rowVals[] = '';
+                }
+
+                $type = (string) ($cell['t'] ?? '');
+                $val = '';
+                if ($type === 's') {
+                    $idx = (int) ($cell->v ?? 0);
+                    $val = $sharedStrings[$idx] ?? '';
+                } elseif ($type === 'inlineStr') {
+                    if (isset($cell->is->t)) {
+                        $val = (string) $cell->is->t;
+                    } else {
+                        foreach ($cell->is->r as $r) {
+                            $val .= (string) ($r->t ?? '');
+                        }
+                    }
+                } else {
+                    $val = (string) ($cell->v ?? '');
+                }
+                $rowVals[$colIdx] = $val;
+            }
+            $matrix[] = $rowVals;
+        }
+
+        return $matrix;
+    }
+
+    private function colRefToIndex(string $ref): ?int
+    {
+        if (!preg_match('/^([A-Z]+)\d+$/i', $ref, $m)) {
+            return null;
+        }
+        $letters = strtoupper($m[1]);
+        $index = 0;
+        for ($i = 0; $i < strlen($letters); $i++) {
+            $index = $index * 26 + (ord($letters[$i]) - ord('A') + 1);
+        }
+        return $index - 1;
+    }
+}

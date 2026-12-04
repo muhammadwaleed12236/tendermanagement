@@ -347,10 +347,11 @@
                             </button>
                         @endif
                         <button type="button"
-                                onclick="openBudgetDetailModal({{ $department->id }}, '{{ addslashes($department->name) }}', '{{ $department->code }}', {{ $totalAllocated }})"
+                                id="btn_update_quarterly_budget"
+                                onclick="openQuarterlyUpdateModal()"
                                 class="ds-btn ds-btn-navy" style="height: 36px; font-size: 0.8rem;">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                            <span>Add / Edit Budget Heads</span>
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span>Update Quarterly Budget</span>
                         </button>
                     </div>
                 </div>
@@ -728,6 +729,168 @@
         </div>
     </div>
 
+    <!-- ======================================================================
+         DEPARTMENT-SPECIFIC UPDATE QUARTERLY BUDGET MODAL (REUSES BULK IMPORT)
+         ====================================================================== -->
+    <div id="quarterly-update-modal-overlay"
+         x-data="departmentQuarterUpdater()"
+         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative w-full max-w-6xl bg-white rounded-2xl shadow-2xl border border-[#d5e0ec] overflow-hidden flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="px-6 py-4 text-white flex flex-wrap items-center justify-between gap-3 shrink-0" style="background: #0e2443;">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-200 text-xs font-extrabold border border-blue-400/30">{{ $department->code }}</span>
+                        <h3 class="text-base font-extrabold text-white tracking-tight">Update Quarterly Budget &mdash; {{ $department->name }}</h3>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-0.5">Upload Excel (.xlsx / .csv) or paste rows to update existing matching budget heads cleanly for the next quarter.</p>
+                </div>
+                <button type="button" onclick="closeQuarterlyUpdateModal()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
+            </div>
+
+            <!-- Department Lock & Year / Quarter Controls -->
+            <div class="px-6 py-3.5 bg-[#f1f6fb] border-b border-[#d5e0ec] grid grid-cols-1 md:grid-cols-12 gap-3 items-center shrink-0">
+                <div class="md:col-span-5">
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Locked Target Department</span>
+                    <div class="px-3 py-2 bg-white border border-[#cbd5e1] rounded-lg text-xs font-extrabold text-[#0e2443] flex items-center justify-between">
+                        <span>{{ $department->name }} ({{ $department->code }})</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Auto-Verified</span>
+                    </div>
+                </div>
+                <div class="md:col-span-3">
+                    <label for="qu_financial_year" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Financial Year</label>
+                    <select id="qu_financial_year" x-model="financialYear" @change="revalidateAll()" class="w-full h-9 px-3 bg-white border border-[#cbd5e1] rounded-lg text-xs font-bold text-[#0e2443]">
+                        @foreach(collect(['2025-2026', '2026-2027', '2027-2028', $selectedYear])->unique()->values() as $yrOpt)
+                            <option value="{{ $yrOpt }}">{{ $yrOpt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="md:col-span-4">
+                    <label for="qu_quarter" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Target Quarter</label>
+                    <select id="qu_quarter" x-model="quarter" @change="revalidateAll()" class="w-full h-9 px-3 bg-white border border-[#cbd5e1] rounded-lg text-xs font-bold text-[#0e2443]">
+                        <option value="1st Qtr">1st Qtr (Q1)</option>
+                        <option value="2nd Qtr">2nd Qtr (Q2)</option>
+                        <option value="3rd Qtr">3rd Qtr (Q3)</option>
+                        <option value="4th Qtr">4th Qtr (Q4)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Scrollable Body: File Upload / Paste + Live Preview -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <label class="inline-flex items-center gap-2 px-4 py-2 bg-[#eff6ff] hover:bg-[#dbeafe] border border-[#93c5fd] rounded-lg text-xs font-extrabold text-[#1f62d6] cursor-pointer transition">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span x-text="uploading ? 'Reading Spreadsheet...' : 'Choose Excel File (.xlsx / .csv)'">Choose Excel File (.xlsx / .csv)</span>
+                        <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcel($event)" class="hidden">
+                    </label>
+                    <span x-show="uploadedFileName !== ''" class="text-xs font-bold text-emerald-700" x-text="'Loaded File: ' + uploadedFileName"></span>
+                    <button type="button" x-show="rawText.length > 0 || rows.length > 0" @click="clearAll()" class="text-xs font-bold text-rose-600 hover:underline">
+                        Clear Imported Data
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Or Paste Tab-Separated Excel Rows (Ctrl+V)</label>
+                    <textarea x-model="rawText"
+                              @input="parsePasted()"
+                              rows="4"
+                              placeholder="Paste Excel rows for {{ $department->code }} (Year, Quarter, Cost Center, Department, Account Head, Description, Original Budget, Expenditure, Released Budget, Released Budget Balance)..."
+                              class="w-full p-3 border border-[#cbd5e1] rounded-lg font-mono text-xs text-slate-800 focus:border-[#1f62d6] focus:ring-1 focus:ring-[#1f62d6]"></textarea>
+                </div>
+
+                <!-- Status Pills -->
+                <div class="flex flex-wrap items-center gap-2" x-show="rows.length > 0 || parseError !== ''">
+                    <div x-show="validRows.length > 0" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                        <span x-text="validRows.length"></span> Valid Budget Head Row(s) Ready
+                    </div>
+                    <div x-show="invalidCount > 0" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+                        <span x-text="invalidCount"></span> Row(s) Have Validation Errors
+                    </div>
+                    <div x-show="parseError !== ''" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold" x-text="parseError"></div>
+                </div>
+
+                <!-- Live Preview Table -->
+                <div class="border border-[#d5e0ec] rounded-xl overflow-hidden">
+                    <div style="overflow-x: auto;">
+                        <table class="ds-table" style="font-size: 0.76rem;">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Quarter</th>
+                                    <th>Cost Center</th>
+                                    <th>Account Head</th>
+                                    <th>Head Description</th>
+                                    <th style="text-align: right;">Original Budget</th>
+                                    <th style="text-align: right;">Expenditure</th>
+                                    <th style="text-align: right;">Released Budget</th>
+                                    <th style="text-align: right;">Balance</th>
+                                    <th style="text-align: center;">Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-if="rows.length === 0">
+                                    <tr>
+                                        <td colspan="10" style="padding: 24px; text-align: center; color: #64748b;">
+                                            Upload an Excel workbook (.xlsx/.csv) or paste rows above to preview &amp; validate updates before saving.
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template x-for="row in rows" :key="row._id">
+                                    <tr :style="row.error ? 'background: #fff1f2;' : ''">
+                                        <td x-text="row.year"></td>
+                                        <td x-text="row.quarter"></td>
+                                        <td style="font-weight: 700;" x-text="row.cost_center"></td>
+                                        <td style="font-family: monospace; font-weight: 700;" x-text="row.account_head"></td>
+                                        <td>
+                                            <div x-text="row.head_description"></div>
+                                            <div x-show="row.error" style="color: #dc2626; font-weight: 700; font-size: 0.72rem;" x-text="row.error"></div>
+                                        </td>
+                                        <td style="text-align: right;" x-text="formatNum(row.original_budget)"></td>
+                                        <td style="text-align: right;" x-text="formatNum(row.expenditure)"></td>
+                                        <td style="text-align: right;" x-text="formatNum(row.released_budget)"></td>
+                                        <td style="text-align: right; font-weight: 700;" x-text="formatNum(row.released_budget_balance)"></td>
+                                        <td style="text-align: center;">
+                                            <button type="button" @click="removeRow(row._id)" style="border: none; background: transparent; color: #dc2626; font-weight: 800; cursor: pointer;">&times;</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer & Form Submit -->
+            <form method="POST"
+                  action="{{ route('departments.quarterly-import.store', $department) }}"
+                  @submit="submitQuarterImport($event)"
+                  class="px-6 py-3.5 bg-[#f1f6fb] border-t border-[#d5e0ec] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                @csrf
+                <input type="hidden" name="financial_year" :value="financialYear">
+                <input type="hidden" name="quarter" :value="quarter">
+                <input type="hidden" name="rows_json" x-ref="deptRowsJson">
+
+                <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-[#0e2443]">
+                    <span>Orig: <strong x-text="'PKR ' + formatNum(totalOriginal)"></strong></span>
+                    <span>Exp: <strong class="text-rose-700" x-text="'PKR ' + formatNum(totalExp)"></strong></span>
+                    <span>Released: <strong class="text-[#1f62d6]" x-text="'PKR ' + formatNum(totalReleased)"></strong></span>
+                    <span>Balance: <strong class="text-emerald-700" x-text="'PKR ' + formatNum(totalBalance)"></strong></span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeQuarterlyUpdateModal()" class="ds-btn ds-btn-white" style="height: 36px;">Cancel</button>
+                    <button type="submit"
+                            :disabled="validRows.length === 0 || invalidCount > 0 || submitting"
+                            :class="(validRows.length === 0 || invalidCount > 0 || submitting) ? 'opacity-50 cursor-not-allowed' : ''"
+                            class="ds-btn ds-btn-primary" style="height: 36px;">
+                        <span x-text="submitting ? 'Updating Budget...' : 'Confirm & Update Quarterly Budget'">Confirm &amp; Update Quarterly Budget</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Script for Bulk Selection & Dynamic Budget Heads Modal -->
     <script>
         function bulkHeadDelete(allHeadIds) {
@@ -984,6 +1147,233 @@
         function escapeHtml(text) {
             if (!text) return '';
             return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function openQuarterlyUpdateModal() {
+            document.getElementById('quarterly-update-modal-overlay')?.classList.remove('hidden');
+        }
+        function closeQuarterlyUpdateModal() {
+            document.getElementById('quarterly-update-modal-overlay')?.classList.add('hidden');
+        }
+
+        function departmentQuarterUpdater() {
+            const lockedCode = @js(strtoupper(trim((string) $department->code)));
+            const lockedName = @js(trim((string) $department->name));
+
+            return {
+                financialYear: @js($selectedYear),
+                quarter: @js($nextQuarterLabel),
+                rawText: '',
+                uploadedFileName: '',
+                uploading: false,
+                submitting: false,
+                parseError: '',
+                rows: [],
+                nextId: 1,
+
+                get validRows() { return this.rows.filter(r => !r.error); },
+                get invalidCount() { return this.rows.filter(r => !!r.error).length; },
+                get totalOriginal() { return this.validRows.reduce((s, r) => s + (Number(r.original_budget) || 0), 0); },
+                get totalExp() { return this.validRows.reduce((s, r) => s + (Number(r.expenditure) || 0), 0); },
+                get totalReleased() { return this.validRows.reduce((s, r) => s + (Number(r.released_budget) || 0), 0); },
+                get totalBalance() { return this.validRows.reduce((s, r) => s + (Number(r.released_budget_balance) || 0), 0); },
+
+                clearAll() {
+                    this.rawText = '';
+                    this.uploadedFileName = '';
+                    this.parseError = '';
+                    this.rows = [];
+                },
+                formatNum(val) {
+                    return (Number(val) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                },
+                parseNumber(val) {
+                    if (val === undefined || val === null) return 0;
+                    const cleaned = String(val).replace(/,/g, '').replace(/PKR/gi, '').trim();
+                    if (cleaned === '' || cleaned === '-') return 0;
+                    const num = Number(cleaned);
+                    return Number.isFinite(num) ? num : NaN;
+                },
+                normYear(y) {
+                    const clean = String(y || '').replace(/^\s*FY\s+/i, '').trim();
+                    const m = clean.match(/^(\d{4})\s*-\s*(\d{2})$/);
+                    return (m ? (m[1] + '-' + m[1].slice(0, 2) + m[2]) : clean).toUpperCase();
+                },
+                normQNum(q) {
+                    const raw = String(q || '').trim().toLowerCase();
+                    if (/^(q?1|1st|first)\b/.test(raw) || raw === '1') return 1;
+                    if (/^(q?2|2nd|second)\b/.test(raw) || raw === '2') return 2;
+                    if (/^(q?3|3rd|third)\b/.test(raw) || raw === '3') return 3;
+                    if (/^(q?4|4th|fourth)\b/.test(raw) || raw === '4') return 4;
+                    return null;
+                },
+
+                async uploadExcel(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    this.uploading = true;
+                    this.parseError = '';
+                    this.uploadedFileName = file.name;
+
+                    const formData = new FormData();
+                    formData.append('excel_file', file);
+                    formData.append('financial_year', this.financialYear);
+                    formData.append('quarter', this.quarter);
+                    formData.append('department_id', '{{ $department->id }}');
+
+                    try {
+                        const res = await fetch('{{ route("department-budgets.parse-excel") }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            this.parseError = data.message || 'Unable to parse spreadsheet.';
+                            this.rows = [];
+                            return;
+                        }
+                        this.rawText = '';
+                        this.rows = (data.rows || []).map(r => ({
+                            _id: this.nextId++,
+                            year: r.year || this.financialYear,
+                            quarter: r.quarter || this.quarter,
+                            cost_center: (r.cost_center || lockedCode).toUpperCase(),
+                            department_name: r.department_name || lockedName,
+                            account_head: (r.account_head || '').toUpperCase(),
+                            head_description: r.head_description || '',
+                            original_budget: Number(r.original_budget) || 0,
+                            expenditure: Number(r.expenditure) || 0,
+                            released_budget: Number(r.released_budget) || 0,
+                            released_budget_balance: Number(r.released_budget_balance) || 0,
+                            has_explicit_balance: Boolean(r.has_explicit_balance),
+                            _rawInvalidNum: Boolean(r._raw_invalid_num),
+                            _rawColCount: Number(r._raw_col_count || 10),
+                            error: '',
+                        }));
+                        this.revalidateAll();
+                    } catch (err) {
+                        this.parseError = 'Failed to parse spreadsheet: ' + err.message;
+                    } finally {
+                        this.uploading = false;
+                        event.target.value = '';
+                    }
+                },
+
+                parsePasted() {
+                    this.parseError = '';
+                    this.rows = [];
+                    const lines = this.rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+                    lines.forEach((line, idx) => {
+                        const cols = line.split('\t').map(c => c.trim());
+                        if (idx === 0 && (/^(year|fy)$/i.test(cols[0] || '') || /cost\s*cent/i.test(cols[2] || '') || /account\s*head/i.test(cols[4] || ''))) {
+                            return;
+                        }
+                        const joined = cols.slice(0, 6).join(' ').toLowerCase();
+                        if (/\b(total|grand total|sub total)\b/.test(joined) && (!cols[2] || !cols[4])) {
+                            return;
+                        }
+                        const orig = this.parseNumber(cols[6]);
+                        const exp = this.parseNumber(cols[7] || '0');
+                        const rel = this.parseNumber(cols[8]);
+                        const hasExplicitBal = cols[9] !== undefined && cols[9].trim() !== '';
+                        const bal = hasExplicitBal ? this.parseNumber(cols[9]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+
+                        this.rows.push({
+                            _id: this.nextId++,
+                            year: String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear,
+                            quarter: cols[1] || this.quarter,
+                            cost_center: (cols[2] || '').toUpperCase(),
+                            department_name: cols[3] || lockedName,
+                            account_head: (cols[4] || '').toUpperCase(),
+                            head_description: cols[5] || '',
+                            original_budget: Number.isFinite(orig) ? orig : 0,
+                            expenditure: Number.isFinite(exp) ? exp : 0,
+                            released_budget: Number.isFinite(rel) ? rel : 0,
+                            released_budget_balance: Number.isFinite(bal) ? bal : 0,
+                            has_explicit_balance: hasExplicitBal,
+                            _rawInvalidNum: Number.isNaN(orig) || Number.isNaN(exp) || Number.isNaN(rel) || (hasExplicitBal && Number.isNaN(bal)),
+                            _rawColCount: cols.length,
+                            error: '',
+                        });
+                    });
+                    this.revalidateAll();
+                },
+
+                revalidateAll() {
+                    const selYearNorm = this.normYear(this.financialYear);
+                    const selQNum = this.normQNum(this.quarter);
+                    const seenHeads = new Set();
+
+                    this.rows.forEach(row => {
+                        row.cost_center = (row.cost_center || '').toUpperCase().trim();
+                        row.account_head = (row.account_head || '').toUpperCase().trim();
+
+                        if (row._rawColCount < 9) {
+                            row.error = 'Incomplete column structure (expected at least 9 columns).';
+                            return;
+                        }
+                        if (row.cost_center !== '' && row.cost_center !== lockedCode) {
+                            row.error = `Wrong department (${row.cost_center}). This modal is locked to ${lockedCode}.`;
+                            return;
+                        }
+                        if (this.normYear(row.year) !== selYearNorm) {
+                            row.error = `Year mismatch (${row.year} vs selected ${this.financialYear}).`;
+                            return;
+                        }
+                        const rowQ = this.normQNum(row.quarter);
+                        if (rowQ !== null && selQNum !== null && rowQ !== selQNum) {
+                            row.error = `Quarter mismatch (${row.quarter} vs selected ${this.quarter}).`;
+                            return;
+                        }
+                        if (!row.account_head || !row.head_description) {
+                            row.error = 'Account Head and Description are required.';
+                            return;
+                        }
+                        const normHead = row.account_head.replace(/[\s\-_]+/g, '');
+                        if (seenHeads.has(normHead)) {
+                            row.error = `Duplicate Account Head "${row.account_head}" inside upload.`;
+                            return;
+                        }
+                        seenHeads.add(normHead);
+
+                        if (row._rawInvalidNum || row.original_budget < 0 || row.expenditure < 0 || row.released_budget < 0 || row.released_budget_balance < 0) {
+                            row.error = 'Invalid or negative budget amount.';
+                            return;
+                        }
+                        row.error = '';
+                    });
+                },
+
+                removeRow(id) {
+                    this.rows = this.rows.filter(r => r._id !== id);
+                    this.revalidateAll();
+                },
+
+                submitQuarterImport(e) {
+                    if (this.validRows.length === 0 || this.invalidCount > 0 || this.submitting) {
+                        e.preventDefault();
+                        return;
+                    }
+                    this.submitting = true;
+                    this.$refs.deptRowsJson.value = JSON.stringify(this.validRows.map(r => ({
+                        year: r.year,
+                        quarter: r.quarter,
+                        cost_center: r.cost_center || lockedCode,
+                        department_name: r.department_name || lockedName,
+                        account_head: r.account_head,
+                        head_description: r.head_description,
+                        original_budget: r.original_budget,
+                        expenditure: r.expenditure,
+                        released_budget: r.released_budget,
+                        released_budget_balance: r.released_budget_balance,
+                        has_explicit_balance: Boolean(r.has_explicit_balance),
+                    })));
+                }
+            };
         }
     </script>
 </x-app-layout>

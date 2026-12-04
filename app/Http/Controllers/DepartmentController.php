@@ -114,7 +114,28 @@ class DepartmentController extends Controller
         $totalSpent = $department->expenditureTotal();
         $availableReleased = $department->releasedBalanceTotal();
         $unreleased = max(0, $totalAllocated - $totalReleased);
-        $budgetHeads = $department->budgetHeads()->with('quarters')->orderBy('head_code')->get();
+        $allHeads = $department->budgetHeads()->with('quarters')->orderBy('head_code')->get();
+
+        // Ensure Detail Object Desc Statement shows strictly ONE latest-quarter row per budget head
+        // (preserving any historical/duplicate DB rows safely for summary & audit without duplicate display).
+        $budgetHeads = $allHeads
+            ->groupBy(function ($head) {
+                $yrKey = DepartmentBudgetHeadQuarter::normalizeYearKey((string) $head->year);
+                $codeKey = DepartmentBudgetHeadQuarter::normalizeHeadCode($head->head_code ?: $head->head_name);
+                return $yrKey . '|' . $codeKey;
+            })
+            ->map(function ($group) {
+                return $group->sort(function ($a, $b) {
+                    $qA = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($a->quarter) ?? 0;
+                    $qB = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter) ?? 0;
+                    if ($qA !== $qB) {
+                        return $qB <=> $qA;
+                    }
+                    $cmpTime = ($b->updated_at?->timestamp ?? 0) <=> ($a->updated_at?->timestamp ?? 0);
+                    return $cmpTime !== 0 ? $cmpTime : ($b->id <=> $a->id);
+                })->first();
+            })
+            ->values();
 
         $availableYears = $budgetHeads->pluck('year')
             ->filter()
@@ -131,6 +152,21 @@ class DepartmentController extends Controller
         $yearQuarterRows = DepartmentBudgetHeadQuarter::where('department_id', $department->id)
             ->get()
             ->filter(fn (DepartmentBudgetHeadQuarter $q) => DepartmentBudgetHeadQuarter::normalizeYearKey($q->financial_year) === $selectedYearNorm);
+
+        $maxImportedQuarter = (int) ($yearQuarterRows->max('quarter_number') ?? 0);
+        $nextQuarterNum = $maxImportedQuarter > 0 && $maxImportedQuarter < 4 ? ($maxImportedQuarter + 1) : ($maxImportedQuarter === 4 ? 4 : 1);
+        $nextQuarterLabel = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($nextQuarterNum);
+
+        // Clean total metrics synced directly to consolidated visible heads when present
+        if ($budgetHeads->isNotEmpty()) {
+            $totalAllocated = (float) $budgetHeads->sum('original_budget');
+            $totalReleased = (float) $budgetHeads->sum('released_budget');
+            $headsExp = (float) $budgetHeads->sum('expenditure');
+            $unheadedPaid = (float) $department->bills->whereNull('budget_head_id')->where('status', 'paid')->sum('net_amount');
+            $totalSpent = $headsExp + $unheadedPaid;
+            $availableReleased = (float) max(0, $budgetHeads->sum(fn ($h) => (float) $h->released_balance) - $unheadedPaid);
+            $unreleased = max(0, $totalAllocated - $totalReleased);
+        }
 
         $fourQuarterSummary = collect([1, 2, 3, 4])->map(function (int $qNum) use ($yearQuarterRows) {
             $matching = $yearQuarterRows->where('quarter_number', $qNum);
@@ -176,6 +212,7 @@ class DepartmentController extends Controller
             'budgetHeads',
             'availableYears',
             'selectedYear',
+            'nextQuarterLabel',
             'fourQuarterSummary',
             'backUrl',
             'backLabel',

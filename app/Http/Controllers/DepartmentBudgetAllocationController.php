@@ -8,6 +8,7 @@ use App\Models\BudgetRelease;
 use App\Models\Department;
 use App\Models\DepartmentBudgetHead;
 use App\Models\DepartmentBudgetHeadQuarter;
+use App\Services\QuarterlyBudgetImportService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -136,7 +137,50 @@ class DepartmentBudgetAllocationController extends Controller
         return view('department_budgets.bulk_import', compact('departments', 'backUrl'));
     }
 
-    public function storeBulkImport(Request $request)
+    public function parseExcel(Request $request, QuarterlyBudgetImportService $importService)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'excel_file' => 'required|file|max:10240',
+            'financial_year' => 'nullable|string|max:20',
+            'quarter' => 'nullable|string|max:30',
+            'department_id' => 'nullable|integer|exists:departments,id',
+        ]);
+
+        $lockedDept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
+        $defaultYear = $validated['financial_year'] ?? '2026-2027';
+        $defaultQuarter = $validated['quarter'] ?? '1st Qtr';
+
+        try {
+            $parsed = $importService->parseUploadedSpreadsheet(
+                $request->file('excel_file'),
+                $defaultYear,
+                $defaultQuarter,
+                $lockedDept
+            );
+
+            return response()->json([
+                'success' => true,
+                'rows' => $parsed['rows'],
+                'ignored_totals' => $parsed['ignored_totals'],
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?: 'Invalid spreadsheet format.',
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to read spreadsheet: ' . $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    public function storeBulkImport(Request $request, QuarterlyBudgetImportService $importService)
     {
         if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
             abort(403, 'Unauthorized.');
@@ -156,124 +200,28 @@ class DepartmentBudgetAllocationController extends Controller
             return back()->withInput()->with('error', 'No valid budget rows found to import.');
         }
 
-        $deptByCode = Department::all()->keyBy(fn ($d) => strtoupper(trim($d->code)));
-        $createdCount = 0;
-        $updatedCount = 0;
-
         try {
-            DB::transaction(function () use ($rows, $validated, $importMode, $deptByCode, &$createdCount, &$updatedCount) {
-                $seenKeys = [];
-                $affectedDepartmentIds = [];
-
-                foreach ($rows as $idx => $row) {
-                    $rowNum = $idx + 1;
-                    $rawYear = trim((string) ($row['year'] ?? $validated['financial_year']));
-                    $cleanYear = DepartmentBudgetHeadQuarter::stripFyPrefix($rawYear);
-                    $yearNormKey = DepartmentBudgetHeadQuarter::normalizeYearKey($rawYear);
-
-                    $rawQuarter = trim((string) ($row['quarter'] ?? $validated['quarter']));
-                    $quarterNumber = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($rawQuarter);
-
-                    $costCenter = strtoupper(trim((string) ($row['cost_center'] ?? '')));
-                    $accountHead = strtoupper(trim((string) ($row['account_head'] ?? '')));
-                    $headDesc = trim((string) ($row['head_description'] ?? ''));
-
-                    $originalBudget = is_numeric($row['original_budget'] ?? null) ? (float) $row['original_budget'] : -1;
-                    $expenditure = is_numeric($row['expenditure'] ?? 0) ? (float) $row['expenditure'] : -1;
-                    $releasedBudget = is_numeric($row['released_budget'] ?? null) ? (float) $row['released_budget'] : -1;
-                    $hasExplicitBalance = !empty($row['has_explicit_balance']) || array_key_exists('released_budget_balance', $row);
-                    $releasedBalance = is_numeric($row['released_budget_balance'] ?? null)
-                        ? (float) $row['released_budget_balance']
-                        : max(0, $releasedBudget - max(0, $expenditure));
-
-                    if ($costCenter === '' || !$deptByCode->has($costCenter)) {
-                        throw ValidationException::withMessages([
-                            'rows_json' => "Row {$rowNum}: Cost Center '{$costCenter}' does not exist in Departments & Cost Centres Details.",
-                        ]);
-                    }
-
-                    if ($accountHead === '' || $headDesc === '') {
-                        throw ValidationException::withMessages([
-                            'rows_json' => "Row {$rowNum}: Account Head and Head Description are required.",
-                        ]);
-                    }
-
-                    if ($cleanYear === '' || $quarterNumber === null) {
-                        throw ValidationException::withMessages([
-                            'rows_json' => "Row {$rowNum}: Valid Financial Year and Quarter (1st Qtr - 4th Qtr) are required.",
-                        ]);
-                    }
-
-                    if ($originalBudget < 0 || $expenditure < 0 || $releasedBudget < 0 || $releasedBalance < 0) {
-                        throw ValidationException::withMessages([
-                            'rows_json' => "Row {$rowNum}: Budget, expenditure, and balance amounts must be non-negative numbers.",
-                        ]);
-                    }
-
-                    /** @var Department $dept */
-                    $dept = $deptByCode->get($costCenter);
-                    $dupKey = "{$dept->id}|{$yearNormKey}|{$quarterNumber}|{$accountHead}";
-                    if (isset($seenKeys[$dupKey])) {
-                        throw ValidationException::withMessages([
-                            'rows_json' => "Row {$rowNum}: Duplicate Account Head '{$accountHead}' for {$costCenter} ({$cleanYear} / Q{$quarterNumber}) in pasted data.",
-                        ]);
-                    }
-                    $seenKeys[$dupKey] = true;
-
-                    $result = $this->upsertQuarterlyAllocation(
-                        department: $dept,
-                        cleanYear: $cleanYear,
-                        yearNormKey: $yearNormKey,
-                        quarterNumber: $quarterNumber,
-                        headCode: $accountHead,
-                        headName: $headDesc,
-                        billToName: $dept->cost_center_description ?: $dept->name,
-                        originalBudget: $originalBudget,
-                        expenditure: $expenditure,
-                        releasedBudget: $releasedBudget,
-                        releasedBalance: $releasedBalance,
-                        hasExplicitBalance: $hasExplicitBalance,
-                        importMode: $importMode,
-                        remarks: "Bulk Excel Import ({$cleanYear} - " . DepartmentBudgetHeadQuarter::canonicalQuarterLabel($quarterNumber) . ")",
-                        rowNum: $rowNum,
-                        validateOriginalConflict: true
-                    );
-
-                    if ($result['created']) {
-                        $createdCount++;
-                    } else {
-                        $updatedCount++;
-                    }
-
-                    $affectedDepartmentIds[$dept->id] = $dept;
-                }
-
-                foreach ($affectedDepartmentIds as $dept) {
-                    $dept->update([
-                        'budget_allocated' => (float) $dept->budgetHeads()->sum('original_budget'),
-                    ]);
-                }
-
-                $displayYear = DepartmentBudgetHeadQuarter::stripFyPrefix($validated['financial_year']);
-                ActivityLog::record(
-                    action: 'created',
-                    module: 'Department Budget Allocations',
-                    description: "Bulk import ({$importMode}) for {$displayYear} ({$validated['quarter']}): {$createdCount} created, {$updatedCount} updated."
-                );
-            });
+            $stats = $importService->processBatch(
+                rows: $rows,
+                selectedYear: $validated['financial_year'],
+                selectedQuarter: $validated['quarter'],
+                importMode: $importMode,
+                lockedDepartment: null,
+                enforceSelectedYear: false
+            );
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
             return back()->withInput()->with('error', 'Bulk import failed: ' . $e->getMessage());
         }
 
-        $totalAffected = $createdCount + $updatedCount;
+        $totalAffected = $stats['created'] + $stats['updated'];
         $summaryParts = [];
-        if ($createdCount > 0) {
-            $summaryParts[] = "{$createdCount} created";
+        if ($stats['created'] > 0) {
+            $summaryParts[] = "{$stats['created']} created";
         }
-        if ($updatedCount > 0) {
-            $summaryParts[] = "{$updatedCount} updated";
+        if ($stats['updated'] > 0) {
+            $summaryParts[] = "{$stats['updated']} updated";
         }
         $detailText = !empty($summaryParts) ? ' (' . implode(', ', $summaryParts) . ')' : '';
 
@@ -283,9 +231,58 @@ class DepartmentBudgetAllocationController extends Controller
             ->with('success', "Successfully processed {$totalAffected} budget head(s){$detailText} for {$validated['quarter']} ({$validated['financial_year']}).");
     }
 
+    public function storeDepartmentQuarterImport(Request $request, Department $department, QuarterlyBudgetImportService $importService)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('departments.manage')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'financial_year' => 'required|string|max:20',
+            'quarter' => 'required|string|max:30',
+            'rows_json' => 'required|string',
+        ]);
+
+        $rows = json_decode($validated['rows_json'], true);
+        if (!is_array($rows) || count($rows) === 0) {
+            return back()->withInput()->with('error', 'No valid budget rows found to import for ' . $department->name . '.');
+        }
+
+        try {
+            $stats = $importService->processBatch(
+                rows: $rows,
+                selectedYear: $validated['financial_year'],
+                selectedQuarter: $validated['quarter'],
+                importMode: 'cumulative_ytd',
+                lockedDepartment: $department,
+                enforceSelectedYear: true
+            );
+        } catch (ValidationException $e) {
+            $firstErr = collect($e->errors())->flatten()->first() ?: 'Validation failed during quarterly budget import.';
+            return redirect()->route('departments.show', ['department' => $department, 'year' => $validated['financial_year']])
+                ->with('error', $firstErr);
+        } catch (\Throwable $e) {
+            return redirect()->route('departments.show', ['department' => $department, 'year' => $validated['financial_year']])
+                ->with('error', 'Quarterly budget update failed: ' . $e->getMessage());
+        }
+
+        $totalAffected = $stats['created'] + $stats['updated'];
+        $summaryParts = [];
+        if ($stats['created'] > 0) {
+            $summaryParts[] = "{$stats['created']} created";
+        }
+        if ($stats['updated'] > 0) {
+            $summaryParts[] = "{$stats['updated']} updated";
+        }
+        $detailText = !empty($summaryParts) ? ' (' . implode(', ', $summaryParts) . ')' : '';
+
+        return redirect()
+            ->route('departments.show', ['department' => $department, 'year' => $stats['year']])
+            ->with('success', "Quarterly budget updated for {$department->name}: {$totalAffected} budget head(s) processed{$detailText} for {$validated['quarter']} ({$stats['year']}).");
+    }
+
     /**
-     * Upsert ONE annual DepartmentBudgetHead per (department, year, account code) and maintain
-     * quarter-by-quarter progress without duplicating annual Original Budget or double-counting releases.
+     * Upsert ONE annual DepartmentBudgetHead via the shared QuarterlyBudgetImportService.
      */
     private function upsertQuarterlyAllocation(
         Department $department,
@@ -305,169 +302,24 @@ class DepartmentBudgetAllocationController extends Controller
         ?int $rowNum = null,
         bool $validateOriginalConflict = true
     ): array {
-        $canonicalQuarter = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($quarterNumber);
-
-        $existingHead = DepartmentBudgetHead::where('department_id', $department->id)
-            ->whereRaw('UPPER(TRIM(head_code)) = ?', [$headCode])
-            ->get()
-            ->first(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeYearKey($h->year) === $yearNormKey);
-
-        if (!$existingHead) {
-            $head = DepartmentBudgetHead::create([
-                'department_id' => $department->id,
-                'year' => $cleanYear,
-                'quarter' => $canonicalQuarter,
-                'import_mode' => $importMode,
-                'head_code' => $headCode,
-                'head_name' => $headName,
-                'bill_to_name' => $billToName ?: ($department->cost_center_description ?: $department->name),
-                'original_budget' => $originalBudget,
-                'expenditure' => $expenditure,
-                'released_budget' => $releasedBudget,
-                'client_released_balance' => ($importMode === 'cumulative_ytd' && $hasExplicitBalance) ? $releasedBalance : null,
-                'legacy_released_offset' => 0,
-                'remarks' => $remarks,
-            ]);
-
-            DepartmentBudgetHeadQuarter::create([
-                'department_budget_head_id' => $head->id,
-                'department_id' => $department->id,
-                'financial_year' => $cleanYear,
-                'quarter_number' => $quarterNumber,
-                'quarter_label' => $canonicalQuarter,
-                'released_budget' => $releasedBudget,
-                'ytd_released_budget' => $importMode === 'cumulative_ytd' ? $releasedBudget : null,
-                'expenditure' => $expenditure,
-                'ytd_expenditure' => $importMode === 'cumulative_ytd' ? $expenditure : null,
-                'released_budget_balance' => $releasedBalance,
-                'remarks' => $remarks,
-            ]);
-
-            return ['head' => $head, 'created' => true];
-        }
-
-        // Preserve fixed annual Original Budget and reject conflicting values during bulk quarterly imports.
-        $existingOrig = (float) $existingHead->original_budget;
-        if ($validateOriginalConflict && $existingOrig > 0 && abs($existingOrig - $originalBudget) > 0.01) {
-            $prefix = $rowNum ? "Row {$rowNum}: " : '';
-            throw ValidationException::withMessages([
-                'rows_json' => "{$prefix}Conflicting Original Budget (PKR " . number_format($originalBudget, 2) . ") for account head '{$headCode}' ({$department->code} / {$cleanYear}). Existing approved annual Original Budget is PKR " . number_format($existingOrig, 2) . ".",
-            ]);
-        }
-
-        // Backfill pre-migration unquartered baseline if this head existed prior to quarter table tracking.
-        if ($existingHead->quarters()->count() === 0 && ((float) $existingHead->released_budget > 0 || (float) $existingHead->expenditure > 0)) {
-            $legacyQNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($existingHead->quarter);
-            if ($legacyQNum !== null && $legacyQNum !== $quarterNumber) {
-                DepartmentBudgetHeadQuarter::create([
-                    'department_budget_head_id' => $existingHead->id,
-                    'department_id' => $department->id,
-                    'financial_year' => DepartmentBudgetHeadQuarter::stripFyPrefix($existingHead->year),
-                    'quarter_number' => $legacyQNum,
-                    'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($legacyQNum),
-                    'released_budget' => (float) $existingHead->released_budget,
-                    'ytd_released_budget' => $importMode === 'cumulative_ytd' ? (float) $existingHead->released_budget : null,
-                    'expenditure' => (float) $existingHead->expenditure,
-                    'ytd_expenditure' => $importMode === 'cumulative_ytd' ? (float) $existingHead->expenditure : null,
-                    'released_budget_balance' => (float) $existingHead->released_balance,
-                    'remarks' => $existingHead->remarks,
-                ]);
-            } elseif ($legacyQNum === null && (float) $existingHead->legacy_released_offset == 0.0) {
-                $existingHead->legacy_released_offset = (float) $existingHead->released_budget;
-                $existingHead->save();
-            }
-        }
-
-        $linkedBills = Bill::where('budget_head_id', $existingHead->id)->get(['id', 'quarter', 'net_amount']);
-        $totalLinkedBillSum = (float) $linkedBills->sum('net_amount');
-        $quarterBillSum = (float) $linkedBills
-            ->filter(fn ($b) => DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter) === $quarterNumber)
-            ->sum('net_amount');
-
-        if ($importMode === 'cumulative_ytd') {
-            $priorQuartersRel = (float) $existingHead->quarters()
-                ->where('quarter_number', '<', $quarterNumber)
-                ->sum('released_budget');
-            $priorQuartersExp = (float) $existingHead->quarters()
-                ->where('quarter_number', '<', $quarterNumber)
-                ->sum('expenditure');
-
-            $effectiveYtdExp = max($totalLinkedBillSum, $expenditure);
-            $quarterRelDelta = max(0, $releasedBudget - $priorQuartersRel);
-            $quarterExpDelta = max($quarterBillSum, max(0, $effectiveYtdExp - $priorQuartersExp));
-
-            DepartmentBudgetHeadQuarter::updateOrCreate(
-                [
-                    'department_budget_head_id' => $existingHead->id,
-                    'quarter_number' => $quarterNumber,
-                ],
-                [
-                    'department_id' => $department->id,
-                    'financial_year' => $cleanYear,
-                    'quarter_label' => $canonicalQuarter,
-                    'released_budget' => $quarterRelDelta,
-                    'ytd_released_budget' => $releasedBudget,
-                    'expenditure' => $quarterExpDelta,
-                    'ytd_expenditure' => $effectiveYtdExp,
-                    'released_budget_balance' => $releasedBalance,
-                    'remarks' => $remarks,
-                ]
-            );
-
-            $latestQuarterRow = $existingHead->quarters()->reorder('quarter_number', 'desc')->first();
-            $highestQuarterNum = (int) ($latestQuarterRow?->quarter_number ?? $quarterNumber);
-            $annualReleased = $latestQuarterRow && $latestQuarterRow->ytd_released_budget !== null
-                ? (float) $latestQuarterRow->ytd_released_budget
-                : ((float) $existingHead->legacy_released_offset + (float) $existingHead->quarters()->sum('released_budget'));
-            $annualExpenditure = max(
-                $totalLinkedBillSum,
-                (float) ($latestQuarterRow?->ytd_expenditure ?? $existingHead->quarters()->sum('expenditure'))
-            );
-            $annualClientBalance = $hasExplicitBalance && $latestQuarterRow
-                ? (float) $latestQuarterRow->released_budget_balance
-                : $existingHead->client_released_balance;
-        } else {
-            // Incremental mode: store quarter-specific release/balance and sum all quarters cleanly (re-imports replace this quarter in-place).
-            $quarterExp = max($quarterBillSum, $expenditure);
-
-            DepartmentBudgetHeadQuarter::updateOrCreate(
-                [
-                    'department_budget_head_id' => $existingHead->id,
-                    'quarter_number' => $quarterNumber,
-                ],
-                [
-                    'department_id' => $department->id,
-                    'financial_year' => $cleanYear,
-                    'quarter_label' => $canonicalQuarter,
-                    'released_budget' => $releasedBudget,
-                    'ytd_released_budget' => null,
-                    'expenditure' => $quarterExp,
-                    'ytd_expenditure' => null,
-                    'released_budget_balance' => $releasedBalance,
-                    'remarks' => $remarks,
-                ]
-            );
-
-            $highestQuarterNum = (int) ($existingHead->quarters()->max('quarter_number') ?? $quarterNumber);
-            $annualReleased = (float) $existingHead->legacy_released_offset + (float) $existingHead->quarters()->sum('released_budget');
-            $annualExpenditure = max($totalLinkedBillSum, (float) $existingHead->quarters()->sum('expenditure'));
-            $annualClientBalance = null;
-        }
-
-        $existingHead->update([
-            'year' => $cleanYear,
-            'quarter' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($highestQuarterNum),
-            'import_mode' => $importMode,
-            'head_name' => $headName !== '' ? $headName : $existingHead->head_name,
-            'bill_to_name' => $billToName ?: ($existingHead->bill_to_name ?: ($department->cost_center_description ?: $department->name)),
-            'original_budget' => $existingOrig > 0 ? $existingOrig : $originalBudget,
-            'released_budget' => $annualReleased,
-            'expenditure' => $annualExpenditure,
-            'client_released_balance' => $annualClientBalance,
-            'remarks' => $remarks ?? $existingHead->remarks,
-        ]);
-
-        return ['head' => $existingHead->fresh(), 'created' => false];
+        return app(QuarterlyBudgetImportService::class)->upsertQuarterlyAllocation(
+            department: $department,
+            cleanYear: $cleanYear,
+            yearNormKey: $yearNormKey,
+            quarterNumber: $quarterNumber,
+            headCode: $headCode,
+            headName: $headName,
+            billToName: $billToName,
+            originalBudget: $originalBudget,
+            expenditure: $expenditure,
+            releasedBudget: $releasedBudget,
+            releasedBalance: $releasedBalance,
+            hasExplicitBalance: $hasExplicitBalance,
+            importMode: $importMode,
+            remarks: $remarks,
+            rowNum: $rowNum,
+            validateOriginalConflict: $validateOriginalConflict
+        );
     }
 
     public function individualImport(Request $request)

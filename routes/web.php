@@ -32,6 +32,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/department-budget-allocations', [DepartmentBudgetAllocationController::class, 'index'])->name('department-budgets.index');
     Route::get('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'bulkImport'])->name('department-budgets.bulk-import');
     Route::post('/department-budget-allocations/bulk-import', [DepartmentBudgetAllocationController::class, 'storeBulkImport'])->name('department-budgets.bulk-import.store');
+    Route::post('/department-budget-allocations/parse-excel', [DepartmentBudgetAllocationController::class, 'parseExcel'])->name('department-budgets.parse-excel');
+    Route::post('/departments/{department}/quarterly-import', [DepartmentBudgetAllocationController::class, 'storeDepartmentQuarterImport'])->name('departments.quarterly-import.store');
     Route::get('/department-budget-allocations/individual-import', [DepartmentBudgetAllocationController::class, 'individualImport'])->name('department-budgets.individual-import');
     Route::post('/department-budget-allocations/individual-import', [DepartmentBudgetAllocationController::class, 'storeIndividualImport'])->name('department-budgets.individual-import.store');
     Route::get('/department-budget-allocations/{department}/edit', [DepartmentBudgetAllocationController::class, 'edit'])->name('department-budgets.edit');

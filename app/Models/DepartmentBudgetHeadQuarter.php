@@ -53,12 +53,17 @@ class DepartmentBudgetHeadQuarter extends Model
             return null;
         }
         return match (true) {
-            preg_match('/^(q?1|1st|first)\b/i', $raw) === 1 || str_contains($raw, '1st') || str_contains($raw, 'first') || str_contains($raw, 'q1') => 1,
-            preg_match('/^(q?2|2nd|second)\b/i', $raw) === 1 || str_contains($raw, '2nd') || str_contains($raw, 'second') || str_contains($raw, 'q2') => 2,
-            preg_match('/^(q?3|3rd|third)\b/i', $raw) === 1 || str_contains($raw, '3rd') || str_contains($raw, 'third') || str_contains($raw, 'q3') => 3,
-            preg_match('/^(q?4|4th|fourth)\b/i', $raw) === 1 || str_contains($raw, '4th') || str_contains($raw, 'fourth') || str_contains($raw, 'q4') => 4,
+            preg_match('/^(q?1|1st|first)$/i', $raw) === 1 || preg_match('/^(q?1|1st|first)\b/i', $raw) === 1 || str_contains($raw, '1st') || str_contains($raw, 'first') || str_contains($raw, 'q1') => 1,
+            preg_match('/^(q?2|2nd|second)$/i', $raw) === 1 || preg_match('/^(q?2|2nd|second)\b/i', $raw) === 1 || str_contains($raw, '2nd') || str_contains($raw, 'second') || str_contains($raw, 'q2') => 2,
+            preg_match('/^(q?3|3rd|third)$/i', $raw) === 1 || preg_match('/^(q?3|3rd|third)\b/i', $raw) === 1 || str_contains($raw, '3rd') || str_contains($raw, 'third') || str_contains($raw, 'q3') => 3,
+            preg_match('/^(q?4|4th|fourth)$/i', $raw) === 1 || preg_match('/^(q?4|4th|fourth)\b/i', $raw) === 1 || str_contains($raw, '4th') || str_contains($raw, 'fourth') || str_contains($raw, 'q4') => 4,
             default => null,
         };
+    }
+
+    public static function normalizeHeadCode(?string $code): string
+    {
+        return strtoupper((string) preg_replace('/[\s\-_]+/', '', trim((string) $code)));
     }
 
     public static function canonicalQuarterLabel(int $quarterNumber): string

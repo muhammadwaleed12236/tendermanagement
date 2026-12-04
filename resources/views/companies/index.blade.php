@@ -482,10 +482,33 @@
         }
         .cmp-modal-body {
             padding: 16px 22px;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: calc(100vh - 195px);
             overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #93b4dc #f1f6fb;
             display: flex;
             flex-direction: column;
             gap: 14px;
+        }
+        .cmp-modal-body > * {
+            flex-shrink: 0;
+        }
+        .cmp-modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        .cmp-modal-body::-webkit-scrollbar-track {
+            background: #f1f6fb;
+            border-radius: 9999px;
+        }
+        .cmp-modal-body::-webkit-scrollbar-thumb {
+            background: #93b4dc;
+            border-radius: 9999px;
+            border: 2px solid #f1f6fb;
+        }
+        .cmp-modal-body::-webkit-scrollbar-thumb:hover {
+            background: #1f62d6;
         }
         .cmp-modal-sec-title {
             display: flex;
@@ -930,7 +953,7 @@
                     </button>
                 </div>
 
-                <form method="POST" action="{{ route('companies.store') }}" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto;">
+                <form method="POST" action="{{ route('companies.store') }}" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto; min-height: 0;">
                     @csrf
                     <input type="hidden" name="_form_mode" value="create">
 
@@ -1109,7 +1132,7 @@
                     </button>
                 </div>
 
-                <form :action="'{{ url('/companies') }}/' + editCompany.id" method="POST" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto;">
+                <form :action="'{{ url('/companies') }}/' + editCompany.id" method="POST" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto; min-height: 0;">
                     @csrf
                     @method('PUT')
 
