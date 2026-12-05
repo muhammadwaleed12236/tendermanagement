@@ -233,10 +233,10 @@ class Company extends Model
         if ($this->letterhead_type === 'full_page') {
             return !empty($this->full_letterhead_image);
         }
-        if ($this->letterhead_type === 'header_footer') {
-            return !empty($this->header_image) || !empty($this->footer_image);
-        }
-        return false;
+
+        // Uploaded header/footer images should always be honoured, even when an
+        // older record still carries the system_default letterhead type.
+        return !empty($this->header_image) || !empty($this->footer_image);
     }
 
     public function creator(): BelongsTo

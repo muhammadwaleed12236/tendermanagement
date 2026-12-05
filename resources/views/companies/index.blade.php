@@ -531,24 +531,7 @@
         .cmp-modal-body::-webkit-scrollbar-thumb:hover {
             background: #1f62d6;
         }
-        .cmp-modal-section-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            padding: 18px 20px;
-            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.03);
-        }
-        .cmp-modal-sec-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.88rem;
-            font-weight: 800;
-            color: #0e2443;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #e2e8f0;
-            margin-bottom: 14px;
-        }
+
         .cmp-form-grid-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -609,8 +592,8 @@
             box-shadow: 0 2px 8px rgba(14, 36, 67, 0.03);
         }
         .cmp-bank-head {
-            background: #eef4fc;
-            border-bottom: 1px solid #d5e0ec;
+            background: #132C52;
+            border-bottom: 1px solid #0d1f3c;
             padding: 12px 18px;
             display: flex;
             align-items: center;
@@ -618,7 +601,7 @@
             cursor: pointer;
             font-size: 0.86rem;
             font-weight: 800;
-            color: #0e2443;
+            color: #ffffff;
         }
         .cmp-modal-footer {
             background: #f8fafd;
@@ -640,8 +623,11 @@
          x-data="{
             createModalOpen: {{ $initialFormMode === 'create' ? 'true' : 'false' }},
             editModalOpen: false,
+            infoOpen: true,
             bankOpen: true,
+            editInfoOpen: true,
             editBankOpen: true,
+            pdfDownloading: false,
             editCompany: {
                 id: null,
                 company_name: '',
@@ -666,6 +652,7 @@
                 is_default: false
             },
             openCreate() {
+                this.infoOpen = true;
                 this.bankOpen = true;
                 this.createModalOpen = true;
             },
@@ -683,8 +670,117 @@
                 }, comp);
                 if (!this.editCompany.invoice_template) this.editCompany.invoice_template = 'navy_wave';
                 if (!this.editCompany.body_style) this.editCompany.body_style = 'corporate_navy';
+                this.editInfoOpen = true;
                 this.editBankOpen = true;
                 this.editModalOpen = true;
+            },
+            async downloadCompaniesPdf() {
+                const grid = document.querySelector('.cmp-cards-grid');
+                if (!grid || !grid.querySelector('.cmp-card')) {
+                    alert('No company cards are available to download.');
+                    return;
+                }
+                if (this.pdfDownloading) return;
+                if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+                    alert('The PDF library is still loading. Please try again in a moment.');
+                    return;
+                }
+
+                this.pdfDownloading = true;
+                const holder = document.createElement('div');
+
+                try {
+                    if (document.fonts && document.fonts.ready) {
+                        await document.fonts.ready;
+                    }
+
+                    const cardWidth = 392;
+                    const gap = 18;
+                    const padding = 12;
+                    const rowWidth = (cardWidth * 3) + (gap * 2);
+
+                    holder.style.position = 'fixed';
+                    holder.style.left = '-12000px';
+                    holder.style.top = '0';
+                    holder.style.width = (rowWidth + (padding * 2)) + 'px';
+                    holder.style.background = '#ecf2f8';
+                    holder.style.padding = padding + 'px';
+                    holder.style.display = 'flex';
+                    holder.style.flexDirection = 'column';
+                    holder.style.gap = gap + 'px';
+                    holder.style.zIndex = '-1';
+
+                    const cards = Array.from(grid.querySelectorAll('.cmp-card')).map(card => card.cloneNode(true));
+                    const rows = [];
+
+                    for (let i = 0; i < cards.length; i += 3) {
+                        const row = document.createElement('div');
+                        row.style.display = 'flex';
+                        row.style.alignItems = 'stretch';
+                        row.style.gap = gap + 'px';
+                        row.style.width = rowWidth + 'px';
+
+                        cards.slice(i, i + 3).forEach(card => {
+                            card.style.width = cardWidth + 'px';
+                            card.style.maxWidth = cardWidth + 'px';
+                            card.style.boxSizing = 'border-box';
+                            row.appendChild(card);
+                        });
+
+                        holder.appendChild(row);
+                        rows.push(row);
+                    }
+
+                    document.body.appendChild(holder);
+
+                    const rowCanvases = [];
+                    for (const row of rows) {
+                        rowCanvases.push(await window.html2canvas(row, {
+                            scale: 2,
+                            backgroundColor: '#ecf2f8',
+                            useCORS: true
+                        }));
+                    }
+
+                    const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+                    const margin = 8;
+                    const contentWidth = pageWidth - (margin * 2);
+                    const contentHeight = pageHeight - (margin * 2);
+                    let cursorY = margin;
+
+                    rowCanvases.forEach((canvas, index) => {
+                        let drawWidth = contentWidth;
+                        let drawHeight = (canvas.height * contentWidth) / canvas.width;
+
+                        if (drawHeight > contentHeight) {
+                            drawHeight = contentHeight;
+                            drawWidth = (canvas.width * drawHeight) / canvas.height;
+                        }
+
+                        if (index > 0 && cursorY + drawHeight > pageHeight - margin) {
+                            pdf.addPage();
+                            cursorY = margin;
+                        }
+
+                        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                        const offsetX = margin + ((contentWidth - drawWidth) / 2);
+                        pdf.addImage(imgData, 'JPEG', offsetX, cursorY, drawWidth, drawHeight);
+                        cursorY += drawHeight + 6;
+                    });
+
+                    const stamp = new Date().toISOString().slice(0, 10);
+                    pdf.save('configured-companies-' + stamp + '.pdf');
+                } catch (error) {
+                    console.error(error);
+                    alert('Unable to generate the PDF right now. Please try again.');
+                } finally {
+                    if (holder.parentNode) {
+                        holder.parentNode.removeChild(holder);
+                    }
+                    this.pdfDownloading = false;
+                }
             }
          }">
         <div class="cmp-container">
@@ -776,9 +872,14 @@
                         <span>+ Add Company</span>
                     </button>
 
+                    <button type="button" id="btn_download_companies_pdf" @click="downloadCompaniesPdf()" class="cmp-btn cmp-btn-navy" :disabled="pdfDownloading" :style="pdfDownloading ? 'opacity: 0.7; cursor: wait;' : ''">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-6 4h6m-6-8h2"/></svg>
+                        <span x-text="pdfDownloading ? 'Preparing PDF...' : 'Download PDF'"></span>
+                    </button>
+
                     <a href="{{ route('companies.export') }}" id="btn_download_companies_report" class="cmp-btn cmp-btn-navy">
                         <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span>Download Report</span>
+                        <span>Download Excel</span>
                     </a>
                 </div>
             </div>
@@ -972,84 +1073,89 @@
                     <input type="hidden" name="_form_mode" value="create">
 
                     <div class="cmp-modal-body">
-                        <!-- 01. Company Identification & Registration -->
-                        <div class="cmp-modal-section-card">
-                            <div class="cmp-modal-sec-title">
-                                <svg width="16" height="16" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                <span>01. Company Identification &amp; Registration</span>
+                        <!-- Company Identification & Registration -->
+                        <div class="cmp-bank-box">
+                            <div class="cmp-bank-head" @click="infoOpen = !infoOpen">
+                                <span style="display: flex; align-items: center; gap: 8px;">
+                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    <span>Company Identification &amp; Registration</span>
+                                </span>
+                                <svg width="15" height="15" :style="infoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </div>
 
-                            <div class="cmp-form-grid-3">
-                                <div>
-                                    <label for="add_company_name" class="cmp-field-label">Company Name <span style="color: #e11d48;">*</span></label>
-                                    <input type="text" id="add_company_name" name="company_name" value="{{ old('company_name') }}" required
-                                           placeholder="e.g. Al Madina Enterprises" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label for="add_vendor_no" class="cmp-field-label">Vendor No (AGPR)</label>
-                                    <input type="text" id="add_vendor_no" name="vendor_no" value="{{ old('vendor_no') }}"
-                                           placeholder="Vendor No AGPR" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label for="add_vendor_ag_sindh" class="cmp-field-label">Vendor No (AG Sindh)</label>
-                                    <input type="text" id="add_vendor_ag_sindh" name="vendor_ag_sindh" value="{{ old('vendor_ag_sindh') }}"
-                                           placeholder="Vendor No (AG Sindh)" class="cmp-field-input">
+                            <div x-show="infoOpen" style="padding: 18px 20px;">
+                                <div class="cmp-form-grid-3">
+                                    <div>
+                                        <label for="add_company_name" class="cmp-field-label">Company Name <span style="color: #e11d48;">*</span></label>
+                                        <input type="text" id="add_company_name" name="company_name" value="{{ old('company_name') }}" required
+                                               placeholder="e.g. Al Madina Enterprises" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="add_vendor_no" class="cmp-field-label">Vendor No (AGPR)</label>
+                                        <input type="text" id="add_vendor_no" name="vendor_no" value="{{ old('vendor_no') }}"
+                                               placeholder="Vendor No AGPR" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="add_vendor_ag_sindh" class="cmp-field-label">Vendor No (AG Sindh)</label>
+                                        <input type="text" id="add_vendor_ag_sindh" name="vendor_ag_sindh" value="{{ old('vendor_ag_sindh') }}"
+                                               placeholder="Vendor No (AG Sindh)" class="cmp-field-input">
+                                    </div>
+
+                                    <div>
+                                        <label for="add_ntn" class="cmp-field-label">NTN Number</label>
+                                        <input type="text" id="add_ntn" name="ntn" value="{{ old('ntn') }}"
+                                               placeholder="e.g. 4102388-1" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="add_gst" class="cmp-field-label">GST Number</label>
+                                        <input type="text" id="add_gst" name="gst" value="{{ old('gst') }}"
+                                               placeholder="e.g. STRN / GST Number" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="add_sst" class="cmp-field-label">SST Number (Sindh Tax)</label>
+                                        <input type="text" id="add_sst" name="sst" value="{{ old('sst') }}"
+                                               placeholder="e.g. S4102725-1" class="cmp-field-input">
+                                    </div>
+
+                                    <div>
+                                        <label for="add_contact_number" class="cmp-field-label">Contact Phone</label>
+                                        <input type="text" id="add_contact_number" name="contact_number" value="{{ old('contact_number') }}"
+                                               placeholder="+92 300 0000000" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="add_email" class="cmp-field-label">Email (Optional)</label>
+                                        <input type="email" id="add_email" name="email" value="{{ old('email') }}"
+                                               placeholder="company@example.com" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="add_address" class="cmp-field-label">Office / Business Address</label>
+                                        <input type="text" id="add_address" name="address" value="{{ old('address') }}"
+                                               placeholder="Office address, city" class="cmp-field-input">
+                                    </div>
                                 </div>
 
-                                <div>
-                                    <label for="add_ntn" class="cmp-field-label">NTN Number</label>
-                                    <input type="text" id="add_ntn" name="ntn" value="{{ old('ntn') }}"
-                                           placeholder="e.g. 4102388-1" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label for="add_gst" class="cmp-field-label">GST Number</label>
-                                    <input type="text" id="add_gst" name="gst" value="{{ old('gst') }}"
-                                           placeholder="e.g. STRN / GST Number" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label for="add_sst" class="cmp-field-label">SST Number (Sindh Tax)</label>
-                                    <input type="text" id="add_sst" name="sst" value="{{ old('sst') }}"
-                                           placeholder="e.g. S4102725-1" class="cmp-field-input">
-                                </div>
-
-                                <div>
-                                    <label for="add_contact_number" class="cmp-field-label">Contact Phone</label>
-                                    <input type="text" id="add_contact_number" name="contact_number" value="{{ old('contact_number') }}"
-                                           placeholder="+92 300 0000000" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label for="add_email" class="cmp-field-label">Email (Optional)</label>
-                                    <input type="email" id="add_email" name="email" value="{{ old('email') }}"
-                                           placeholder="company@example.com" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label for="add_address" class="cmp-field-label">Office / Business Address</label>
-                                    <input type="text" id="add_address" name="address" value="{{ old('address') }}"
-                                           placeholder="Office address, city" class="cmp-field-input">
-                                </div>
-                            </div>
-
-                            <!-- Template Design Selectors (Preserved Cleanly) -->
-                            <div class="cmp-form-grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #dce5f0;">
-                                <div>
-                                    <label for="add_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
-                                    <select id="add_invoice_template" name="invoice_template" class="cmp-field-select">
-                                        @foreach($templateOptions as $tKey => $tOpt)
-                                            <option value="{{ $tKey }}" {{ old('invoice_template', 'navy_wave') === $tKey ? 'selected' : '' }}>
-                                                {{ $tOpt['name'] }} ({{ $tOpt['badge'] }})
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="add_body_style" class="cmp-field-label">Quotation Body Table Style</label>
-                                    <select id="add_body_style" name="body_style" class="cmp-field-select">
-                                        @foreach($bodyStyleOptions as $bKey => $bOpt)
-                                            <option value="{{ $bKey }}" {{ old('body_style', 'corporate_navy') === $bKey ? 'selected' : '' }}>
-                                                {{ $bOpt['name'] }} ({{ $bOpt['badge'] }})
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                <!-- Template Design Selectors -->
+                                <div class="cmp-form-grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #dce5f0;">
+                                    <div>
+                                        <label for="add_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
+                                        <select id="add_invoice_template" name="invoice_template" class="cmp-field-select">
+                                            @foreach($templateOptions as $tKey => $tOpt)
+                                                <option value="{{ $tKey }}" {{ old('invoice_template', 'navy_wave') === $tKey ? 'selected' : '' }}>
+                                                    {{ $tOpt['name'] }} ({{ $tOpt['badge'] }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="add_body_style" class="cmp-field-label">Quotation Body Table Style</label>
+                                        <select id="add_body_style" name="body_style" class="cmp-field-select">
+                                            @foreach($bodyStyleOptions as $bKey => $bOpt)
+                                                <option value="{{ $bKey }}" {{ old('body_style', 'corporate_navy') === $bKey ? 'selected' : '' }}>
+                                                    {{ $bOpt['name'] }} ({{ $bOpt['badge'] }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1058,7 +1164,7 @@
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="bankOpen = !bankOpen">
                                 <span style="display: flex; align-items: center; gap: 8px;">
-                                    <svg width="16" height="16" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                                     <span>Account &amp; Disbursement Details (Optional)</span>
                                 </span>
                                 <svg width="15" height="15" :style="bankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
@@ -1121,7 +1227,7 @@
         </div>
 
         <!-- ======================================================================
-             EDIT COMPANY MODAL (Consistent Labels & Bank/Registration Support)
+             EDIT COMPANY MODAL (Matches Add New Company Design & Layout)
              ====================================================================== -->
         <div x-show="editModalOpen"
              x-cloak
@@ -1129,12 +1235,17 @@
              style="display: none;">
             <div @click.outside="editModalOpen = false" class="cmp-modal-dialog">
                 <div class="cmp-modal-head">
-                    <div>
-                        <h3 class="cmp-modal-title">Edit Company Details</h3>
-                        <p class="cmp-modal-sub">Update registration numbers, invoice preferences, and disbursement account details</p>
+                    <div class="cmp-modal-head-left">
+                        <div class="cmp-modal-head-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="cmp-modal-title">Edit Company Details</h3>
+                            <p class="cmp-modal-sub">Update billing, tax registrations, invoice preferences, and disbursement account details</p>
+                        </div>
                     </div>
                     <button type="button" @click="editModalOpen = false"
-                            style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #d5e0ec; background: #ffffff; color: #475569; cursor: pointer; font-size: 1rem;">
+                            style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #d5e0ec; background: #ffffff; color: #475569; cursor: pointer; font-size: 1.1rem; line-height: 1; flex-shrink: 0;">
                         &times;
                     </button>
                 </div>
@@ -1142,119 +1253,117 @@
                 <form :action="'{{ url('/companies') }}/' + editCompany.id" method="POST" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto; min-height: 0;">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="ddo_code" :value="editCompany.ddo_code">
 
                     <div class="cmp-modal-body">
-                        <div>
-                            <div class="cmp-modal-sec-title">
-                                <span>01. Company Identification &amp; Registration</span>
+                        <div class="cmp-bank-box">
+                            <div class="cmp-bank-head" @click="editInfoOpen = !editInfoOpen">
+                                <span style="display: flex; align-items: center; gap: 8px;">
+                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    <span>Company Identification &amp; Registration</span>
+                                </span>
+                                <svg width="15" height="15" :style="editInfoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </div>
 
-                            <div class="cmp-form-grid-3">
-                                <div>
-                                    <label class="cmp-field-label">Company Name <span style="color: #e11d48;">*</span></label>
-                                    <input type="text" name="company_name" x-model="editCompany.company_name" required class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">Vendor No (AGPR)</label>
-                                    <input type="text" name="vendor_no" x-model="editCompany.vendor_no" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">Vendor No (AG Sindh)</label>
-                                    <input type="text" name="vendor_ag_sindh" x-model="editCompany.vendor_ag_sindh" class="cmp-field-input">
+                            <div x-show="editInfoOpen" style="padding: 18px 20px;">
+                                <div class="cmp-form-grid-3">
+                                    <div>
+                                        <label for="edit_company_name" class="cmp-field-label">Company Name <span style="color: #e11d48;">*</span></label>
+                                        <input type="text" id="edit_company_name" name="company_name" x-model="editCompany.company_name" required placeholder="e.g. Al Madina Enterprises" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="edit_vendor_no" class="cmp-field-label">Vendor No (AGPR)</label>
+                                        <input type="text" id="edit_vendor_no" name="vendor_no" x-model="editCompany.vendor_no" placeholder="Vendor No AGPR" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="edit_vendor_ag_sindh" class="cmp-field-label">Vendor No (AG Sindh)</label>
+                                        <input type="text" id="edit_vendor_ag_sindh" name="vendor_ag_sindh" x-model="editCompany.vendor_ag_sindh" placeholder="Vendor No (AG Sindh)" class="cmp-field-input">
+                                    </div>
+
+                                    <div>
+                                        <label for="edit_ntn" class="cmp-field-label">NTN Number</label>
+                                        <input type="text" id="edit_ntn" name="ntn" x-model="editCompany.ntn" placeholder="e.g. 4102388-1" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="edit_gst" class="cmp-field-label">GST Number</label>
+                                        <input type="text" id="edit_gst" name="gst" x-model="editCompany.gst" placeholder="e.g. STRN / GST Number" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="edit_sst" class="cmp-field-label">SST Number (Sindh Tax)</label>
+                                        <input type="text" id="edit_sst" name="sst" x-model="editCompany.sst" placeholder="e.g. S4102725-1" class="cmp-field-input">
+                                    </div>
+
+                                    <div>
+                                        <label for="edit_contact_number" class="cmp-field-label">Contact Phone</label>
+                                        <input type="text" id="edit_contact_number" name="contact_number" x-model="editCompany.contact_number" placeholder="+92 300 0000000" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="edit_email" class="cmp-field-label">Email (Optional)</label>
+                                        <input type="email" id="edit_email" name="email" x-model="editCompany.email" placeholder="company@example.com" class="cmp-field-input">
+                                    </div>
+                                    <div>
+                                        <label for="edit_address" class="cmp-field-label">Office / Business Address</label>
+                                        <input type="text" id="edit_address" name="address" x-model="editCompany.address" placeholder="Office address, city" class="cmp-field-input">
+                                    </div>
                                 </div>
 
-                                <div>
-                                    <label class="cmp-field-label">NTN Number</label>
-                                    <input type="text" name="ntn" x-model="editCompany.ntn" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">GST Number</label>
-                                    <input type="text" name="gst" x-model="editCompany.gst" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">SST Number (Sindh Tax)</label>
-                                    <input type="text" name="sst" x-model="editCompany.sst" class="cmp-field-input">
-                                </div>
-
-                                <div>
-                                    <label class="cmp-field-label">Contact Phone</label>
-                                    <input type="text" name="contact_number" x-model="editCompany.contact_number" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">Email (Optional)</label>
-                                    <input type="email" name="email" x-model="editCompany.email" class="cmp-field-input">
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">Office / Business Address</label>
-                                    <input type="text" name="address" x-model="editCompany.address" class="cmp-field-input">
-                                </div>
-                            </div>
-
-                            <div class="cmp-form-grid-3" style="margin-top: 14px;">
-                                <div>
-                                    <label class="cmp-field-label">Sales Tax Invoice Pattern</label>
-                                    <select name="invoice_template" x-model="editCompany.invoice_template" class="cmp-field-select">
-                                        @foreach($templateOptions as $tKey => $tOpt)
-                                            <option value="{{ $tKey }}">{{ $tOpt['name'] }} ({{ $tOpt['badge'] }})</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">Quotation Body Table Style</label>
-                                    <select name="body_style" x-model="editCompany.body_style" class="cmp-field-select">
-                                        @foreach($bodyStyleOptions as $bKey => $bOpt)
-                                            <option value="{{ $bKey }}">{{ $bOpt['name'] }} ({{ $bOpt['badge'] }})</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="cmp-field-label">Status</label>
-                                    <select name="status" x-model="editCompany.status" class="cmp-field-select">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                    </select>
+                                <!-- Template Design Selectors -->
+                                <div class="cmp-form-grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #dce5f0;">
+                                    <div>
+                                        <label for="edit_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
+                                        <select id="edit_invoice_template" name="invoice_template" x-model="editCompany.invoice_template" class="cmp-field-select">
+                                            @foreach($templateOptions as $tKey => $tOpt)
+                                                <option value="{{ $tKey }}">{{ $tOpt['name'] }} ({{ $tOpt['badge'] }})</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="edit_body_style" class="cmp-field-label">Quotation Body Table Style</label>
+                                        <select id="edit_body_style" name="body_style" x-model="editCompany.body_style" class="cmp-field-select">
+                                            @foreach($bodyStyleOptions as $bKey => $bOpt)
+                                                <option value="{{ $bKey }}">{{ $bOpt['name'] }} ({{ $bOpt['badge'] }})</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="editBankOpen = !editBankOpen">
-                                <span>Account &amp; Disbursement Details (Optional)</span>
+                                <span style="display: flex; align-items: center; gap: 8px;">
+                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                    <span>Account &amp; Disbursement Details (Optional)</span>
+                                </span>
                                 <svg width="15" height="15" :style="editBankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </div>
 
-                            <div x-show="editBankOpen" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;">
-                                <div class="cmp-form-grid-4">
+                            <div x-show="editBankOpen" style="padding: 18px 20px;">
+                                <div class="cmp-disbursement-grid">
                                     <div>
-                                        <label class="cmp-field-label">Account Title (Optional)</label>
-                                        <input type="text" name="account_title" x-model="editCompany.account_title" class="cmp-field-input">
+                                        <label for="edit_account_title" class="cmp-field-label">Account Title (Optional)</label>
+                                        <input type="text" id="edit_account_title" name="account_title" x-model="editCompany.account_title" placeholder="e.g. Al Madina Enterprises" class="cmp-field-input">
                                     </div>
                                     <div>
-                                        <label class="cmp-field-label">Bank Name (Optional)</label>
-                                        <input type="text" name="bank_name" x-model="editCompany.bank_name" class="cmp-field-input">
+                                        <label for="edit_bank_name" class="cmp-field-label">Bank Name (Optional)</label>
+                                        <input type="text" id="edit_bank_name" name="bank_name" x-model="editCompany.bank_name" placeholder="e.g. National Bank of Pakistan" class="cmp-field-input">
                                     </div>
                                     <div>
-                                        <label class="cmp-field-label">Bank Branch Code (Optional)</label>
-                                        <input type="text" name="bank_branch_code" x-model="editCompany.bank_branch_code" class="cmp-field-input">
+                                        <label for="edit_bank_branch_code" class="cmp-field-label">Bank Branch Code (Optional)</label>
+                                        <input type="text" id="edit_bank_branch_code" name="bank_branch_code" x-model="editCompany.bank_branch_code" placeholder="e.g. 0164" class="cmp-field-input">
                                     </div>
-                                    <div>
-                                        <label class="cmp-field-label">Account No. (Optional)</label>
-                                        <input type="text" name="account_no" x-model="editCompany.account_no" class="cmp-field-input">
-                                    </div>
-                                </div>
 
-                                <div class="cmp-form-grid-3">
                                     <div>
-                                        <label class="cmp-field-label">IBAN (Optional)</label>
-                                        <input type="text" name="iban" x-model="editCompany.iban" class="cmp-field-input">
+                                        <label for="edit_account_no" class="cmp-field-label">Account No. (Optional)</label>
+                                        <input type="text" id="edit_account_no" name="account_no" x-model="editCompany.account_no" placeholder="e.g. 100234567891" class="cmp-field-input">
                                     </div>
                                     <div>
-                                        <label class="cmp-field-label">CNIC Number (Optional)</label>
-                                        <input type="text" name="cnic" x-model="editCompany.cnic" class="cmp-field-input">
+                                        <label for="edit_iban" class="cmp-field-label">IBAN (Optional)</label>
+                                        <input type="text" id="edit_iban" name="iban" x-model="editCompany.iban" placeholder="e.g. PK01NBBP0100234567892" class="cmp-field-input">
                                     </div>
                                     <div>
-                                        <label class="cmp-field-label">DDO Code (Optional)</label>
-                                        <input type="text" name="ddo_code" x-model="editCompany.ddo_code" class="cmp-field-input">
+                                        <label for="edit_cnic" class="cmp-field-label">CNIC Number (Optional)</label>
+                                        <input type="text" id="edit_cnic" name="cnic" x-model="editCompany.cnic" placeholder="e.g. 42101-1234567-1" class="cmp-field-input">
                                     </div>
                                 </div>
                             </div>
@@ -1269,11 +1378,17 @@
 
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <button type="button" @click="editModalOpen = false" class="cmp-btn cmp-btn-outline">Cancel</button>
-                            <button type="submit" class="cmp-btn cmp-btn-primary">Update Company Profile</button>
+                            <button type="submit" class="cmp-btn cmp-btn-primary">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>Update Company Profile</span>
+                            </button>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     </div>
 </x-app-layout>

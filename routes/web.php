@@ -106,6 +106,10 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/bills/{bill}', [BillController::class, 'destroy'])->name('bills.destroy');
     Route::get('/bills/{bill}/print', [BillController::class, 'print'])->name('bills.print');
     Route::get('/bills/{bill}/sales-tax-invoice', [BillController::class, 'salesTaxInvoice'])->name('bills.sales-tax-invoice');
+    Route::get('/bills/{bill}/sindh-sales-tax-invoice', [BillController::class, 'sindhSalesTaxInvoice'])->name('bills.sindh-sales-tax-invoice');
+    Route::get('/bills/{bill}/delivery-challan', [BillController::class, 'deliveryChallan'])->name('bills.delivery-challan');
+    Route::get('/bills/{bill}/bill-cash-memo', [BillController::class, 'billCashMemo'])->name('bills.bill-cash-memo');
+    Route::get('/bills/{bill}/work-completion-certificate', [BillController::class, 'workCompletionCertificate'])->name('bills.work-completion-certificate');
     Route::get('/bills/{bill}/quotation/{vendor_num?}', [BillController::class, 'quotation'])->name('bills.quotation');
     Route::get('/bills/{bill}/comparative-statement', [BillController::class, 'comparativeStatement'])->name('bills.comparative-statement');
     Route::get('/bills/{bill}/invoice-design/{template?}', [BillController::class, 'invoiceDesign'])->name('bills.invoice-design');
@@ -138,6 +142,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Companies & Supplier Setup & Letterhead Management
     Route::get('/companies/export', [\App\Http\Controllers\CompanyController::class, 'exportReport'])->name('companies.export');
+    Route::get('/companies/export-pdf', [\App\Http\Controllers\CompanyController::class, 'exportPdf'])->name('companies.export-pdf');
     Route::get('/companies/invoice-gallery', [\App\Http\Controllers\CompanyController::class, 'invoiceGallery'])->name('companies.invoice-gallery');
     Route::post('/companies/assign-template', [\App\Http\Controllers\CompanyController::class, 'assignTemplate'])->name('companies.assign-template');
     Route::get('/companies/letterheads', [\App\Http\Controllers\CompanyController::class, 'allLetterheads'])->name('companies.letterheads');
@@ -179,6 +184,18 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/expenses/categories/{category}', [\App\Http\Controllers\ExpenseController::class, 'destroyCategory'])->name('expenses.categories.destroy');
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class);
 
+    // Expenses Module (5-category dashboard) — reuses existing expenses table
+    Route::prefix('expenses-module')->name('expenses.module.')->middleware('permission:finance.expenses')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ExpenseModuleController::class, 'dashboard'])->name('dashboard');
+        Route::get('/reminders', [\App\Http\Controllers\ExpenseModuleController::class, 'reminders'])->name('reminders');
+        Route::get('/{category}/form-id', [\App\Http\Controllers\ExpenseModuleController::class, 'formId'])->name('form-id');
+        Route::get('/{category}', [\App\Http\Controllers\ExpenseModuleController::class, 'category'])->name('category');
+        Route::post('/{category}', [\App\Http\Controllers\ExpenseModuleController::class, 'store'])->name('store');
+        Route::get('/{category}/{expense}/edit', [\App\Http\Controllers\ExpenseModuleController::class, 'edit'])->name('edit');
+        Route::put('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'update'])->name('update');
+        Route::delete('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'destroy'])->name('destroy');
+    });
+
     // System Notifications Center
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
@@ -200,6 +217,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/ledger/export', [AdvancePaymentController::class, 'exportLedger'])->name('ledger.export');
         Route::get('/receive-payment', [AdvancePaymentController::class, 'receivePayment'])->name('receive-payment');
         Route::post('/receive-payment', [AdvancePaymentController::class, 'storePayment'])->name('receive-payment.store');
+        Route::get('/transaction-history', [AdvancePaymentController::class, 'history'])->name('history');
     });
 
     // To-Do List & Task Management

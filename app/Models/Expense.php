@@ -26,11 +26,21 @@ class Expense extends Model
         'status',
         'user_id',
         'approved_by',
+        // Expenses Module extensions
+        'module_category',
+        'paid_amount',
+        'due_date',
+        'payment_source',
+        'cost_centre',
+        'meta',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
         'expense_date' => 'date',
+        'due_date' => 'date',
+        'meta' => 'array',
     ];
 
     public function category()
@@ -71,6 +81,43 @@ class Expense extends Model
     public function getFormattedAmountAttribute(): string
     {
         return 'PKR ' . number_format($this->amount, 2);
+    }
+
+    /**
+     * Amount actually paid. Falls back to status for legacy rows.
+     */
+    public function getPaidAmountValueAttribute(): float
+    {
+        if ($this->paid_amount !== null) {
+            return (float) $this->paid_amount;
+        }
+
+        return $this->status === 'paid' ? (float) $this->amount : 0.0;
+    }
+
+    /**
+     * Outstanding amount.
+     */
+    public function getPendingAmountValueAttribute(): float
+    {
+        if ($this->status === 'cancelled') {
+            return 0.0;
+        }
+
+        return max(0.0, (float) $this->amount - $this->getPaidAmountValueAttribute());
+    }
+
+    /**
+     * Scope to Expenses Module rows for a given category key.
+     */
+    public function scopeModule($query, ?string $category = null)
+    {
+        $query->whereNotNull('module_category');
+        if ($category !== null) {
+            $query->where('module_category', $category);
+        }
+
+        return $query;
     }
 
     public function getStatusBadge(): array

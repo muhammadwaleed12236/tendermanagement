@@ -392,7 +392,8 @@
              distinctOptions: @js($distinctOptions),
              activeColFilters: @js($colFilters),
              sortBy: @js($sortBy),
-             sortDir: @js($sortDir)
+             sortDir: @js($sortDir),
+             headAccounts: @js($headAccountMap)
          })">
         <div class="pic-container">
 
@@ -423,10 +424,6 @@
                         <span>Export Catalog (Excel)</span>
                     </a>
 
-                    <button type="button" id="btn_open_add_category" @click="categoryModalOpen = true" class="pic-btn pic-btn-primary">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        <span>+ Add New Category</span>
-                    </button>
                 </div>
             </div>
 
@@ -500,7 +497,6 @@
                                 <div style="font-size: 0.82rem; font-weight: 800; color: #0e2443; text-transform: uppercase; letter-spacing: 0.04em;">Quick Add Product</div>
                                 <div style="font-size: 0.72rem; color: #5b6b82;">Head of Account, Desc, Product, Qty &amp; Rate</div>
                             </div>
-                            <span style="padding: 2px 8px; border-radius: 9999px; background: #e8f1ff; color: #1f62d6; font-size: 0.68rem; font-weight: 800;">SINGLE</span>
                         </div>
 
                         <form method="POST" action="{{ route('products.store') }}" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;">
@@ -510,7 +506,8 @@
                                 <div>
                                     <label for="head_of_account" class="pic-label">Head of Account</label>
                                     <input type="text" name="head_of_account" id="head_of_account" list="catalog-head-list" value="{{ old('head_of_account') }}"
-                                           placeholder="e.g. A03901" class="pic-input" style="font-family: monospace;">
+                                           placeholder="e.g. A03901" class="pic-input" style="font-family: monospace;"
+                                           @input="applyHeadAccount()" @change="applyHeadAccount()">
                                     <datalist id="catalog-head-list">
                                         @foreach($allAccountHeads as $hCode)
                                             <option value="{{ $hCode }}">
@@ -579,7 +576,6 @@
                                 <div style="font-size: 0.82rem; font-weight: 800; color: #0e2443; text-transform: uppercase; letter-spacing: 0.04em;">Bulk Import</div>
                                 <div style="font-size: 0.72rem; color: #5b6b82;">Upload CSV / Excel or paste rows</div>
                             </div>
-                            <a href="{{ route('products.sample-csv') }}" style="font-size: 0.74rem; font-weight: 700; color: #1f62d6; text-decoration: none;">Sample CSV</a>
                         </div>
 
                         <div style="padding: 16px 18px;">
@@ -729,8 +725,8 @@
                             <tbody>
                                 @forelse($products as $prod)
                                     @php
-                                        $qtyFormatted = rtrim(rtrim(number_format((float) ($prod->quantity ?? 1), 2, '.', ''), '0'), '.') ?: '1';
-                                        $rateFormatted = number_format((float) ($prod->default_price ?? 0), 2);
+                                        $qtyFormatted = number_format((float) ($prod->quantity ?? 1), 0, '.', '');
+                                        $rateFormatted = number_format((float) ($prod->default_price ?? 0), 0, '.', '');
                                         $unitFormatted = $prod->unit ?: 'Nos';
                                     @endphp
                                     <tr>
@@ -773,7 +769,7 @@
                                                             'head_description' => $prod->head_description ?: ($prod->category?->name ?: '-'),
                                                             'description' => $prod->description,
                                                             'quantity' => $qtyFormatted,
-                                                            'rate' => number_format((float) ($prod->default_price ?? 0), 2, '.', ''),
+                                                            'rate' => number_format((float) ($prod->default_price ?? 0), 0, '.', ''),
                                                             'unit' => $unitFormatted,
                                                         ]) }})"
                                                         class="pic-icon-btn"
@@ -1000,6 +996,8 @@
                 activeColFilters: config.activeColFilters || {},
                 sortBy: config.sortBy || '',
                 sortDir: config.sortDir || 'asc',
+                headAccounts: config.headAccounts || {},
+                lastHeadAccount: '',
 
                 categoryModalOpen: false,
                 editModalOpen: false,
@@ -1018,6 +1016,42 @@
 
                 toastMessage: '',
                 toastTimer: null,
+
+                applyHeadAccount() {
+                    const input = document.getElementById('head_of_account');
+                    if (!input) return;
+
+                    const key = (input.value || '').trim().toUpperCase();
+                    const data = key ? this.headAccounts[key] : null;
+                    const previousKey = (this.lastHeadAccount || '').toUpperCase();
+
+                    if (!data) {
+                        if (previousKey !== '' && previousKey !== key) {
+                            this.lastHeadAccount = '';
+                        }
+                        return;
+                    }
+
+                    const isDifferent = key !== previousKey;
+                    const headDesc = document.getElementById('head_description');
+                    const categorySelect = document.getElementById('category_id');
+
+                    if (headDesc && data.head_description) {
+                        const canFill = headDesc.value.trim() === '' || headDesc.dataset.autoHead === 'true' || isDifferent;
+                        if (canFill) {
+                            headDesc.value = data.head_description;
+                            headDesc.dataset.autoHead = 'true';
+                        }
+                    }
+
+                    if (categorySelect && data.category_id) {
+                        if (categorySelect.value === '' || isDifferent) {
+                            categorySelect.value = String(data.category_id);
+                        }
+                    }
+
+                    this.lastHeadAccount = key;
+                },
 
                 get filteredPopoverValues() {
                     const q = (this.filterPopover.search || '').toLowerCase().trim();

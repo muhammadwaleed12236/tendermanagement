@@ -761,10 +761,14 @@ class BillController extends Controller
         }
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
-        $company = $bill->company ?: Company::where('is_default', true)->first();
+        $allCompanies = Company::selectable()->get();
+        $companyId = $request->query('company_id', $bill->company_id);
+        $company = $companyId
+            ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId))
+            : ($bill->company ?: Company::where('is_default', true)->first());
+        $isSindh = $request->query('scheme') === 'sindh';
 
         if ($request->query('mode') !== 'classic') {
-            $allCompanies = Company::selectable()->get();
             $templateOptions = Company::templateOptions();
             $ctx = $this->prepareDocumentContext(
                 $bill,
@@ -819,7 +823,154 @@ class BillController extends Controller
             $totalInclTax += $valIncl;
         }
 
-        return view('bills.sales_tax_invoice', compact('bill', 'items', 'totalQty', 'totalExclTax', 'totalGst', 'totalInclTax', 'gstRate'));
+        return view('bills.sales_tax_invoice', compact('bill', 'company', 'items', 'totalQty', 'totalExclTax', 'totalGst', 'totalInclTax', 'gstRate', 'isSindh'));
+    }
+
+    /**
+     * Sindh Sales Tax Invoice (15% SST scheme, company template when available).
+     */
+    public function sindhSalesTaxInvoice(Request $request, Bill $bill)
+    {
+        $request->query->set('scheme', 'sindh');
+        $request->query->set('tax_mode', $request->query('tax_mode', 'sst_15'));
+        // The archive templates do not contain a Sindh-specific variant, so use
+        // the ledger-style fallback while keeping the bill's exact figures.
+        $request->query->set('mode', $request->query('mode', 'classic'));
+
+        return $this->salesTaxInvoice($request, $bill);
+    }
+
+    /**
+     * Delivery Challan (company-specific archive template when available, otherwise bill-data document).
+     */
+    public function deliveryChallan(Request $request, Bill $bill)
+    {
+        $user = Auth::user();
+        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
+
+        $allCompanies = Company::selectable()->get();
+        $companyId = $request->query('company_id', $bill->company_id);
+        $company = $companyId
+            ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId))
+            : ($bill->company ?: $allCompanies->first());
+
+        $ctx = $this->prepareDocumentContext(
+            $bill,
+            $company,
+            0.0,
+            'delivery_challan',
+            $request->query('tax_mode')
+        );
+
+        if (app(CompanyTemplateResolver::class)->resolveCompanyKey($company) === 'al_madina') {
+            return view('bills.al_madina_document', array_merge($ctx, compact('bill', 'company'), [
+                'documentType' => 'delivery_challan',
+                'documentTitle' => 'DELIVERY CHALLAN',
+                'printMode' => $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead',
+            ]));
+        }
+
+        if (
+            !empty($ctx['resolution']['is_original_company_template'])
+            && in_array('delivery_challan', $ctx['resolution']['available_documents'] ?? [], true)
+        ) {
+            $templateOptions = Company::templateOptions();
+            $activeTemplate = $ctx['resolution']['company_key'];
+            $markupPercent = 0;
+            $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+            $showStamp = $request->boolean('stamp');
+
+            return view('bills.invoice_design', array_merge($ctx, compact(
+                'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
+            )));
+        }
+
+        return view('bills.document_certificate', array_merge($ctx, compact('bill', 'company'), [
+            'documentType' => 'delivery_challan',
+            'documentTitle' => 'Delivery Challan',
+        ]));
+    }
+
+    /**
+     * Work Completion Certificate generated from the saved bill, company and item data.
+     */
+    public function workCompletionCertificate(Request $request, Bill $bill)
+    {
+        $user = Auth::user();
+        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
+
+        $allCompanies = Company::selectable()->get();
+        $companyId = $request->query('company_id', $bill->company_id);
+        $company = $companyId
+            ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId))
+            : ($bill->company ?: $allCompanies->first());
+
+        $ctx = $this->prepareDocumentContext(
+            $bill,
+            $company,
+            0.0,
+            'delivery_challan',
+            $request->query('tax_mode')
+        );
+
+        if (app(CompanyTemplateResolver::class)->resolveCompanyKey($company) === 'al_madina') {
+            return view('bills.al_madina_document', array_merge($ctx, compact('bill', 'company'), [
+                'documentType' => 'work_completion',
+                'documentTitle' => 'WORK COMPLETION CERTIFICATE',
+                'printMode' => $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead',
+            ]));
+        }
+
+        return view('bills.document_certificate', array_merge($ctx, compact('bill', 'company'), [
+            'documentType' => 'work_completion',
+            'documentTitle' => 'Work Completion Certificate',
+        ]));
+    }
+
+    /**
+     * Al Madina Enterprises Bill / Cash Memo (exclusive template).
+     */
+    public function billCashMemo(Request $request, Bill $bill)
+    {
+        $user = Auth::user();
+        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
+
+        $allCompanies = Company::selectable()->get();
+        $companyId = $request->query('company_id', $bill->company_id);
+        $company = $companyId
+            ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId))
+            : ($bill->company ?: $allCompanies->first());
+
+        // This template is scoped strictly to Al Madina Enterprises.
+        if (app(CompanyTemplateResolver::class)->resolveCompanyKey($company) !== 'al_madina') {
+            return redirect()->route('bills.print', $bill);
+        }
+
+        $ctx = $this->prepareDocumentContext(
+            $bill,
+            $company,
+            0.0,
+            'invoice',
+            $request->query('tax_mode')
+        );
+
+        return view('bills.al_madina_document', array_merge($ctx, compact('bill', 'company'), [
+            'documentType' => 'bill_cash_memo',
+            'documentTitle' => 'BILL / CASH MEMO',
+            'printMode' => $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead',
+        ]));
     }
 
     /**

@@ -765,4 +765,67 @@ class AdvancePaymentController extends Controller
             ->route('advance-payments.receive-payment', ['customer_id' => $department->id])
             ->with('success', 'Payment of PKR ' . number_format((float) $transaction->amount, 2) . " received from {$department->name}. New Outstanding Balance: PKR " . number_format($ledger['net_outstanding'], 2) . '.');
     }
+
+    /**
+     * 5. Dedicated Advance Payment Transaction History Page
+     */
+    public function history(Request $request)
+    {
+        $this->authorizeModule();
+
+        $customers = $this->getCustomerList();
+
+        $query = AdvanceTransaction::with(['department', 'company', 'creator'])
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id');
+
+        if ($request->filled('filter_customer_id')) {
+            $query->where('department_id', $request->integer('filter_customer_id'));
+        }
+
+        if ($request->filled('filter_type') && in_array($request->query('filter_type'), ['debit', 'credit'], true)) {
+            $query->where('transaction_type', $request->query('filter_type'));
+        }
+
+        if ($request->filled('date_from')) {
+            try {
+                $query->whereDate('transaction_date', '>=', Carbon::parse($request->query('date_from')));
+            } catch (\Throwable) {
+            }
+        }
+
+        if ($request->filled('date_to')) {
+            try {
+                $query->whereDate('transaction_date', '<=', Carbon::parse($request->query('date_to')));
+            } catch (\Throwable) {
+            }
+        }
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->query('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('description', 'like', "%{$search}%")
+                    ->orWhereHas('department', function ($dq) use ($search) {
+                        $dq->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%")
+                            ->orWhere('head_of_department', 'like', "%{$search}%")
+                            ->orWhere('cost_center_description', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $totalDebit = (float) (clone $query)->where('transaction_type', AdvanceTransaction::TYPE_DEBIT)->sum('amount');
+        $totalCredit = (float) (clone $query)->where('transaction_type', AdvanceTransaction::TYPE_CREDIT)->sum('amount');
+        $netBalance = round($totalDebit - $totalCredit, 2);
+
+        $transactions = $query->paginate(25)->withQueryString();
+
+        return view('advance_payments.history', compact(
+            'customers',
+            'transactions',
+            'totalDebit',
+            'totalCredit',
+            'netBalance'
+        ));
+    }
 }

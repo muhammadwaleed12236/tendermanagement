@@ -86,10 +86,12 @@ class ProductController extends Controller
             'head_of_account' => Product::whereNotNull('head_of_account')->where('head_of_account', '!=', '')->distinct()->orderBy('head_of_account')->pluck('head_of_account')->values(),
             'head_description' => Product::whereNotNull('head_description')->where('head_description', '!=', '')->distinct()->orderBy('head_description')->pluck('head_description')->values(),
             'description' => Product::whereNotNull('description')->where('description', '!=', '')->distinct()->orderBy('description')->pluck('description')->values(),
-            'quantity' => Product::select('quantity')->distinct()->orderBy('quantity')->pluck('quantity')->map(fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.'))->unique()->values(),
-            'default_price' => Product::select('default_price')->distinct()->orderBy('default_price')->pluck('default_price')->map(fn ($v) => number_format((float) $v, 2, '.', ''))->unique()->values(),
+            'quantity' => Product::select('quantity')->distinct()->orderBy('quantity')->pluck('quantity')->map(fn ($v) => number_format((float) $v, 0, '.', ''))->unique()->values(),
+            'default_price' => Product::select('default_price')->distinct()->orderBy('default_price')->pluck('default_price')->map(fn ($v) => number_format((float) $v, 0, '.', ''))->unique()->values(),
             'unit' => $allUnits->values(),
         ];
+
+        $headAccountMap = $this->buildHeadAccountMap();
 
         return view('products.index', [
             'products' => $products,
@@ -102,6 +104,7 @@ class ProductController extends Controller
             'allAccountHeads' => $allAccountHeads,
             'allUnits' => $allUnits,
             'distinctOptions' => $distinctOptions,
+            'headAccountMap' => $headAccountMap,
             'search' => trim((string) $request->query('search', '')),
             'selectedHead' => trim((string) $request->query('head_of_account', '')),
             'selectedCategory' => trim((string) $request->query('category_id', '')),
@@ -110,6 +113,79 @@ class ProductController extends Controller
             'sortDir' => strtolower((string) $request->query('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc',
             'colFilters' => $request->query('col_filter', []),
         ]);
+    }
+
+    /**
+     * Build a lookup of saved Head Account values for Quick Add auto-fill.
+     *
+     * @return array<string, array{head_description?: string, category_id?: int}>
+     */
+    private function buildHeadAccountMap(): array
+    {
+        $map = [];
+
+        $categories = ProductCategory::query()
+            ->whereNotNull('head_of_account')
+            ->where('head_of_account', '!=', '')
+            ->orderBy('id')
+            ->get(['id', 'head_of_account', 'name']);
+
+        foreach ($categories as $category) {
+            $code = strtoupper(trim((string) $category->head_of_account));
+            if ($code === '') {
+                continue;
+            }
+            if (empty($map[$code]['category_id'])) {
+                $map[$code]['category_id'] = (int) $category->id;
+            }
+        }
+
+        $budgetHeads = DepartmentBudgetHead::query()
+            ->whereNotNull('head_code')
+            ->where('head_code', '!=', '')
+            ->orderByDesc('id')
+            ->get(['head_code', 'head_name']);
+
+        foreach ($budgetHeads as $budgetHead) {
+            $code = strtoupper(trim((string) $budgetHead->head_code));
+            if ($code === '') {
+                continue;
+            }
+            if (!isset($map[$code])) {
+                $map[$code] = [];
+            }
+            if (empty($map[$code]['head_description'])) {
+                $headName = trim((string) $budgetHead->head_name);
+                if ($headName !== '') {
+                    $cleanName = preg_replace('/^' . preg_quote(trim((string) $budgetHead->head_code), '/') . '\s*[-–—:]\s*/iu', '', $headName);
+                    $map[$code]['head_description'] = trim((string) $cleanName) ?: $headName;
+                }
+            }
+        }
+
+        $products = Product::query()
+            ->whereNotNull('head_of_account')
+            ->where('head_of_account', '!=', '')
+            ->orderByDesc('id')
+            ->get(['head_of_account', 'head_description', 'category_id']);
+
+        foreach ($products as $product) {
+            $code = strtoupper(trim((string) $product->head_of_account));
+            if ($code === '') {
+                continue;
+            }
+            if (!isset($map[$code])) {
+                $map[$code] = [];
+            }
+            if (empty($map[$code]['head_description']) && trim((string) $product->head_description) !== '') {
+                $map[$code]['head_description'] = trim((string) $product->head_description);
+            }
+            if (empty($map[$code]['category_id']) && $product->category_id) {
+                $map[$code]['category_id'] = (int) $product->category_id;
+            }
+        }
+
+        return $map;
     }
 
     /**
@@ -263,13 +339,13 @@ class ProductController extends Controller
                 $prod->head_description ?: '-',
                 $prod->category?->name ?: '-',
                 $prod->description ?: '-',
-                (float) ($prod->quantity ?? 1),
-                (float) ($prod->default_price ?? 0),
+                (int) round((float) ($prod->quantity ?? 1)),
+                (int) round((float) ($prod->default_price ?? 0)),
                 $prod->unit ?: 'Nos',
             ];
         }
 
-        $tmpFile = XlsxExporter::generate($headers, $rows, 'Product Item Catalog');
+        $tmpFile = XlsxExporter::generate($headers, $rows, 'Product Item Catalog', [4, 5]);
 
         return response()->download($tmpFile, 'Product_Item_Catalog.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

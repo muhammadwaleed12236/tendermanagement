@@ -147,13 +147,40 @@
         }
         @media (max-width: 1100px) {
             .lhd-workspace {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
         }
         .lhd-side-col {
             display: flex;
             flex-direction: column;
             gap: 16px;
+            min-width: 0;
+        }
+        @media (min-width: 1101px) {
+            .lhd-side-col {
+                position: sticky;
+                top: 16px;
+                max-height: calc(100vh - 32px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                padding-right: 4px;
+                scrollbar-width: thin;
+                scrollbar-color: #b7cbe3 transparent;
+            }
+            .lhd-side-col::-webkit-scrollbar {
+                width: 7px;
+            }
+            .lhd-side-col::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .lhd-side-col::-webkit-scrollbar-thumb {
+                background: #b7cbe3;
+                border-radius: 9999px;
+            }
+            .lhd-center-card {
+                position: sticky;
+                top: 16px;
+            }
         }
         .lhd-panel-card {
             background: #ffffff;
@@ -161,10 +188,12 @@
             border-radius: 12px;
             padding: 16px 18px;
             box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
+            min-width: 0;
         }
         .lhd-panel-head {
             display: flex;
-            align-items: center;
+            flex-wrap: wrap;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 8px;
             padding-bottom: 10px;
@@ -174,6 +203,7 @@
         .lhd-panel-title {
             font-size: 0.8rem;
             font-weight: 800;
+            line-height: 1.35;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             color: #0e2443;
@@ -181,6 +211,12 @@
             align-items: center;
             gap: 7px;
             margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .lhd-panel-title > span:last-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
         .lhd-dot-blue {
             width: 9px;
@@ -206,16 +242,21 @@
             background: #e8f1ff;
             color: #1f62d6;
             white-space: nowrap;
+            flex-shrink: 0;
         }
         .lhd-label {
             display: block;
             font-size: 0.75rem;
             font-weight: 700;
+            line-height: 1.4;
             color: #0e2443;
             margin-bottom: 5px;
+            overflow-wrap: anywhere;
         }
         .lhd-input, .lhd-textarea, .lhd-select {
             width: 100%;
+            min-width: 0;
+            max-width: 100%;
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
@@ -238,6 +279,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
         .lhd-center-bar {
             background: #f8fafd;
@@ -285,10 +327,12 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
+            min-height: 320px;
+            overflow: hidden;
         }
         .lhd-preview-viewport {
-            width: 100%;
-            max-width: 794px;
+            width: 794px;
+            max-width: 100%;
             aspect-ratio: 794 / 1123;
             position: relative;
             overflow: hidden;
@@ -296,6 +340,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             box-shadow: 0 14px 34px rgba(14, 36, 67, 0.16);
+            flex-shrink: 0;
         }
         .lhd-a4-canvas {
             width: 794px;
@@ -508,7 +553,7 @@
                                 <h3 class="lhd-panel-title"><span class="lhd-dot-blue"></span><span>2. Letterhead File Uploads</span></h3>
                             </div>
 
-                            <div x-show="form.letterhead_type === 'header_footer'" style="display: flex; flex-direction: column; gap: 14px;">
+                            <div x-show="form.letterhead_type === 'header_footer' || headerPreview || footerPreview" style="display: flex; flex-direction: column; gap: 14px;">
                                 <div>
                                     <label class="lhd-label">Top Header Banner (PNG, JPG, SVG)</label>
                                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -754,14 +799,14 @@
                                          }">
 
                                         <!-- Uploaded Header Banner -->
-                                        <div x-show="form.letterhead_type === 'header_footer' && headerPreview && previewPaperMode !== 'stationary'"
+                                        <div x-show="headerPreview && form.letterhead_type !== 'full_page' && previewPaperMode !== 'stationary'"
                                              class="absolute top-0 left-0 w-full overflow-hidden"
                                              :style="{ height: form.header_height + 'px' }">
                                             <img :src="headerPreview" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                                         </div>
 
                                         <!-- System Built-in Header -->
-                                        <div x-show="form.letterhead_type === 'system_default' && previewPaperMode !== 'stationary'"
+                                        <div x-show="form.letterhead_type === 'system_default' && !headerPreview && previewPaperMode !== 'stationary'"
                                              class="absolute top-0 left-0 w-full px-10 pt-8 pb-4"
                                              style="border-bottom: 3px double #0e2443;">
                                             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -932,7 +977,7 @@
                                         </div>
 
                                         <!-- Uploaded Footer Banner -->
-                                        <div x-show="form.letterhead_type === 'header_footer' && footerPreview && previewPaperMode !== 'stationary'"
+                                        <div x-show="footerPreview && form.letterhead_type !== 'full_page' && previewPaperMode !== 'stationary'"
                                              class="absolute bottom-0 left-0 w-full overflow-hidden"
                                              :style="{ height: form.footer_height + 'px' }">
                                             <img :src="footerPreview" style="width: 100%; height: 100%; object-fit: contain; display: block;">
@@ -1090,9 +1135,9 @@
                     default_terms: @js($company->default_terms ?: ''),
                     signatory_title: @js($company->signatory_title ?: '')
                 },
-                headerPreview: '{{ $company->header_image_url }}',
-                footerPreview: '{{ $company->footer_image_url }}',
-                fullPreview: '{{ $company->full_letterhead_image_url }}',
+                headerPreview: @js($company->header_image_url),
+                footerPreview: @js($company->footer_image_url),
+                fullPreview: @js($company->full_letterhead_image_url),
 
                 previewItems: @json($previewItems),
                 grossTotal: {{ $previewGross }},
@@ -1104,16 +1149,31 @@
                     const rescale = () => {
                         const canvas = document.getElementById('lhd_a4_canvas');
                         if (!canvas || !canvas.parentElement) return;
-                        const w = canvas.parentElement.clientWidth;
-                        if (w > 0) {
-                            canvas.style.transform = 'scale(' + (w / 794) + ')';
-                        }
+                        const viewport = canvas.parentElement;
+                        const stage = viewport.parentElement;
+                        if (!stage) return;
+
+                        const stageStyle = window.getComputedStyle(stage);
+                        const padX = (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0);
+                        const padY = (parseFloat(stageStyle.paddingTop) || 0) + (parseFloat(stageStyle.paddingBottom) || 0);
+                        const availableWidth = Math.max(260, stage.clientWidth - padX);
+                        const isDesktop = window.matchMedia('(min-width: 1101px)').matches;
+                        const stageTop = stage.getBoundingClientRect().top;
+                        const availableHeight = isDesktop
+                            ? Math.max(320, window.innerHeight - stageTop - padY - 18)
+                            : Math.max(420, window.innerHeight * 0.8);
+
+                        const scale = Math.max(0.28, Math.min(1, availableWidth / 794, availableHeight / 1123));
+                        viewport.style.width = Math.round(794 * scale) + 'px';
+                        viewport.style.height = Math.round(1123 * scale) + 'px';
+                        canvas.style.transform = 'scale(' + scale + ')';
                     };
                     this.$nextTick(rescale);
+                    setTimeout(rescale, 120);
                     window.addEventListener('resize', rescale);
                     if (typeof ResizeObserver !== 'undefined') {
-                        const vp = document.querySelector('.lhd-preview-viewport');
-                        if (vp) new ResizeObserver(rescale).observe(vp);
+                        const stage = document.querySelector('.lhd-preview-stage-wrap');
+                        if (stage) new ResizeObserver(rescale).observe(stage);
                     }
                 },
 
@@ -1144,6 +1204,11 @@
                 onFileChange(event, type) {
                     const file = event.target.files[0];
                     if (!file) return;
+                    if (type === 'header' || type === 'footer') {
+                        this.form.letterhead_type = 'header_footer';
+                    } else if (type === 'full_page') {
+                        this.form.letterhead_type = 'full_page';
+                    }
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         if (type === 'header') {

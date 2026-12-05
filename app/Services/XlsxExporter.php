@@ -12,9 +12,10 @@ class XlsxExporter
      * @param  array<int, string>  $headers
      * @param  array<int, array<int, string|int|float|null>>  $rows
      * @param  string  $sheetName
+     * @param  array<int, int>  $wholeNumberColumns  Zero-based column indexes rendered without decimals
      * @return string
      */
-    public static function generate(array $headers, array $rows, string $sheetName = 'Tender Report'): string
+    public static function generate(array $headers, array $rows, string $sheetName = 'Tender Report', array $wholeNumberColumns = []): string
     {
         $tmpFile = tempnam(sys_get_temp_dir(), 'xlsx_');
         $zip = new ZipArchive();
@@ -29,7 +30,7 @@ class XlsxExporter
         $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRelsXml());
         $zip->addFromString('xl/workbook.xml', self::workbookXml($safeSheetName));
         $zip->addFromString('xl/styles.xml', self::stylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::sheetXml($headers, $rows));
+        $zip->addFromString('xl/worksheets/sheet1.xml', self::sheetXml($headers, $rows, $wholeNumberColumns));
 
         $zip->close();
 
@@ -51,7 +52,7 @@ class XlsxExporter
         return $letter;
     }
 
-    private static function sheetXml(array $headers, array $rows): string
+    private static function sheetXml(array $headers, array $rows, array $wholeNumberColumns = []): string
     {
         $colCount = count($headers);
         $widths = array_fill(0, $colCount, 14);
@@ -90,7 +91,8 @@ class XlsxExporter
             foreach ($row as $c => $val) {
                 $ref = self::colLetter($c) . $rowNum;
                 if (is_int($val) || is_float($val)) {
-                    $sheetData .= '<c r="' . $ref . '" s="2"><v>' . $val . '</v></c>';
+                    $numberStyle = in_array($c, $wholeNumberColumns, true) ? 4 : 2;
+                    $sheetData .= '<c r="' . $ref . '" s="' . $numberStyle . '"><v>' . $val . '</v></c>';
                 } else {
                     $text = (string) ($val ?? '-');
                     $sheetData .= '<c r="' . $ref . '" t="inlineStr" s="3"><is><t>' . self::xmlEscape($text) . '</t></is></c>';
@@ -128,11 +130,12 @@ class XlsxExporter
             . '<border><left style="thin"><color rgb="FFD6D3D1"/></left><right style="thin"><color rgb="FFD6D3D1"/></right><top style="thin"><color rgb="FFD6D3D1"/></top><bottom style="thin"><color rgb="FFD6D3D1"/></bottom><diagonal/></border>'
             . '</borders>'
             . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="4">'
+            . '<cellXfs count="5">'
             . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
             . '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
             . '<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
             . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
             . '</cellXfs>'
             . '</styleSheet>';
     }

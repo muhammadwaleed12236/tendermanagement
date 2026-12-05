@@ -71,6 +71,118 @@
             background: #e8f1ff;
             color: #1f62d6;
         }
+        .qtn-panel-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0e2443;
+            margin: 0;
+            letter-spacing: -0.015em;
+        }
+        /* Document Navigation & Actions */
+        .qtn-doc-nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .qtn-doc-card {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-height: 72px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid #d5e0ec;
+            background: #f8fafd;
+            color: #0e2443;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            min-width: 0;
+        }
+        .qtn-doc-card:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            color: #132c52;
+        }
+        .qtn-doc-card.is-current {
+            background: #132c52;
+            border-color: #0e2443;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 36, 67, 0.24);
+        }
+        .qtn-doc-num {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.65;
+        }
+        .qtn-doc-name {
+            font-size: 0.84rem;
+            font-weight: 800;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+        .qtn-doc-meta {
+            font-size: 0.69rem;
+            font-weight: 600;
+            line-height: 1.3;
+            opacity: 0.78;
+        }
+        .qtn-doc-card.is-quotation {
+            grid-column: span 2;
+        }
+        .qtn-quotation-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 7px;
+        }
+        .qtn-quotation-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            max-width: 100%;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .qtn-quotation-link:hover {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .qtn-quotation-link.is-selected {
+            background: #ffffff;
+            border-color: #ffffff;
+            color: #132c52;
+        }
+        .qtn-quotation-link .qtn-company-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: currentColor;
+            opacity: 0.75;
+            flex-shrink: 0;
+        }
+        @media (max-width: 980px) {
+            .qtn-doc-nav {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 620px) {
+            .qtn-doc-nav {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .qtn-doc-card.is-quotation {
+                grid-column: span 1;
+            }
+        }
         .qtn-panel-body {
             padding: 16px 22px;
             display: flex;
@@ -888,20 +1000,52 @@
 @php
     $activePrintMode = $printMode ?? 'letterhead';
     $isBodyOnly = ($activePrintMode === 'body_only');
-    $s1 = $slotCompanies[1] ?? ($chosenCompany ?: $allCompanies->first());
-    $s2 = $slotCompanies[2] ?? $s1;
-    $s3 = $slotCompanies[3] ?? $s1;
+    $quotationEntries = [];
+    foreach ([1 => 'Bill Company · L1 (0%)', 2 => 'Comparative · +5% Rate', 3 => 'Comparative · +8% Rate'] as $slotIdx => $slotRateLabel) {
+        $slotComp = $slotCompanies[$slotIdx] ?? null;
+        if (!$slotComp || isset($quotationEntries[$slotComp->id])) {
+            continue;
+        }
+        $quotationEntries[$slotComp->id] = [
+            'slot' => $slotIdx,
+            'company' => $slotComp,
+            'rate_label' => $slotRateLabel,
+        ];
+    }
+
+    // Always offer the company currently being previewed, even when it was chosen
+    // from the letterhead picker rather than one of the three rate slots.
+    if ($chosenCompany && !isset($quotationEntries[$chosenCompany->id])) {
+        $quotationEntries[$chosenCompany->id] = [
+            'slot' => $vendorNum,
+            'company' => $chosenCompany,
+            'rate_label' => 'Selected Company · ' . rtrim(rtrim(number_format((float) $markupPercent, 2), '0'), '.') . '% markup',
+        ];
+    }
 @endphp
 <body class="body-{{ $bodyStyle }} {{ $isBodyOnly ? 'body-only-mode stationary-mode' : '' }} {{ !empty($showStamp) ? 'show-stamp-mode' : '' }}">
 
     @php
-        $hasCustomHeader = $chosenCompany && $chosenCompany->letterhead_type === 'header_footer' && $chosenCompany->header_image;
-        $hasCustomFooter = $chosenCompany && $chosenCompany->letterhead_type === 'header_footer' && $chosenCompany->footer_image;
+        $hasCustomHeader = $chosenCompany && $chosenCompany->header_image && $chosenCompany->letterhead_type !== 'full_page';
+        $hasCustomFooter = $chosenCompany && $chosenCompany->footer_image && $chosenCompany->letterhead_type !== 'full_page';
         $isFullPage = $chosenCompany && $chosenCompany->letterhead_type === 'full_page' && $chosenCompany->full_letterhead_image;
+        $hasAnyCustomLetterhead = $hasCustomHeader || $hasCustomFooter || $isFullPage;
+        $forceOfficialTemplate = request()->query('mode') === 'official';
+        $useLegacyBody = empty($resolution['is_original_company_template'])
+            || $useLetterheadMode
+            || ($hasAnyCustomLetterhead && !$forceOfficialTemplate);
 
         $topPadding = $isBodyOnly ? 32 : ($hasCustomHeader ? ($chosenCompany->body_top_margin ?: 150) : ($isFullPage ? ($chosenCompany->body_top_margin ?: 150) : 40));
         $bottomPadding = $isBodyOnly ? 32 : ($hasCustomFooter ? ($chosenCompany->body_bottom_margin ?: 90) : ($isFullPage ? ($chosenCompany->body_bottom_margin ?: 90) : 40));
         $sidePadding = ($hasCustomHeader || $isFullPage) ? ($chosenCompany->body_side_margin ?: 48) : 48;
+
+        $isAlMadina = ($resolution['company_key'] ?? null) === 'al_madina';
+        $docBaseQuery = array_filter([
+            'company_id' => $chosenCompany?->id,
+            'print_mode' => $activePrintMode,
+            'tax_mode' => request()->query('tax_mode'),
+            'stamp' => request()->boolean('stamp') ? 1 : null,
+        ], fn ($value) => $value !== null && $value !== '');
     @endphp
 
     <!-- Redesigned Quotation Selection & Print Control Panel -->
@@ -918,7 +1062,7 @@
                             <span class="qtn-pill-badge">{{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}</span>
                         @endif
                     </div>
-                    <h1 class="qtn-title">{{ $vendorName }} &mdash; Quotation Preview</h1>
+                    <h1 class="qtn-panel-title">{{ $vendorName }} &mdash; Quotation Preview</h1>
                 </div>
 
                 <div class="btn-group">
@@ -926,32 +1070,82 @@
                         <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         <span>Print Quotation</span>
                     </button>
-                    <a href="{{ route('bills.sales-tax-invoice', $bill) }}" class="btn btn-outline">Sales Tax Invoice</a>
-                    <a href="{{ route('bills.comparative-statement', $bill) }}" class="btn btn-outline">Comparative Statement</a>
                     <a href="{{ route('bills.invoice-design', $bill) }}" class="btn btn-outline">Invoice Designs</a>
                 </div>
             </div>
 
             <!-- Interactive Company Selection & Print Mode Controls -->
             <div class="qtn-panel-body">
-                <!-- 1. Company-wise Quotation Options (Actual Company Names Replacing Quotation 1/2/3) -->
-                <div>
-                    <div class="qtn-section-label">Quotation Companies (Select Company &amp; Rate Tier)</div>
-                    <div class="qtn-slots-grid">
-                        @foreach([1 => ['comp' => $s1, 'rate' => 'Bill Company · L1 (0%)'], 2 => ['comp' => $s2, 'rate' => 'Comparative · +5% Rate'], 3 => ['comp' => $s3, 'rate' => 'Comparative · +8% Rate']] as $slotIdx => $slotInfo)
-                            @if($slotInfo['comp'])
+                <!-- Document Navigation & Actions -->
+                <div class="qtn-doc-nav">
+                    @if($isAlMadina)
+                        <a href="{{ route('bills.bill-cash-memo', $bill) }}?{{ http_build_query($docBaseQuery) }}" class="qtn-doc-card">
+                            <span class="qtn-doc-num">01</span>
+                            <span class="qtn-doc-name">Bill / Cash Memo</span>
+                            <span class="qtn-doc-meta">Bill #{{ $bill->bill_number }}</span>
+                        </a>
+                    @else
+                        <a href="{{ route('bills.show', $bill) }}" class="qtn-doc-card">
+                            <span class="qtn-doc-num">01</span>
+                            <span class="qtn-doc-name">Bill</span>
+                            <span class="qtn-doc-meta">Bill #{{ $bill->bill_number }}</span>
+                        </a>
+                    @endif
+
+                    <div class="qtn-doc-card is-current is-quotation">
+                        <span class="qtn-doc-num">02</span>
+                        <span class="qtn-doc-name">Quotation &mdash; All Companies Quotations</span>
+                        <div class="qtn-quotation-links">
+                            @foreach($quotationEntries as $entry)
                                 @php
-                                    $isSlotSelected = ($vendorNum == $slotIdx && $chosenCompany && $chosenCompany->id == $slotInfo['comp']->id);
+                                    $entryCompany = $entry['company'];
+                                    $entrySelected = $chosenCompany && $chosenCompany->id == $entryCompany->id;
+                                    $entryUrl = route('bills.quotation', [$bill, $entry['slot']])
+                                        . '?' . http_build_query(array_merge(request()->query(), [
+                                            'company_id' => $entryCompany->id,
+                                            'print_mode' => $activePrintMode,
+                                            'stamp' => !empty($showStamp) ? 1 : null,
+                                        ]));
                                 @endphp
-                                <a href="{{ route('bills.quotation', [$bill, $slotIdx]) }}?company_id={{ $slotInfo['comp']->id }}&print_mode={{ $activePrintMode }}{{ !empty($showStamp) ? '&stamp=1' : '' }}"
-                                   data-slot-link="{{ $slotIdx }}"
-                                   class="qtn-slot-card {{ $isSlotSelected ? 'is-selected' : '' }}">
-                                    <span class="qtn-slot-name">{{ $slotInfo['comp']->company_name }}</span>
-                                    <span class="qtn-slot-meta">{{ $slotInfo['rate'] }}</span>
+                                <a href="{{ $entryUrl }}"
+                                   class="qtn-quotation-link {{ $entrySelected ? 'is-selected' : '' }}"
+                                   title="{{ $entryCompany->company_name }} — {{ $entry['rate_label'] }}">
+                                    <span class="qtn-company-dot"></span>
+                                    <span>{{ $entryCompany->company_name }}</span>
                                 </a>
-                            @endif
-                        @endforeach
+                            @endforeach
+                        </div>
                     </div>
+
+                    <a href="{{ route('bills.comparative-statement', $bill) }}?{{ http_build_query(array_merge($docBaseQuery, ['c1' => $chosenCompany?->id])) }}" class="qtn-doc-card">
+                        <span class="qtn-doc-num">03</span>
+                        <span class="qtn-doc-name">Comparative Statement</span>
+                        <span class="qtn-doc-meta">Company rate comparison</span>
+                    </a>
+
+                    <a href="{{ route('bills.sales-tax-invoice', $bill) }}?{{ http_build_query($docBaseQuery) }}" class="qtn-doc-card">
+                        <span class="qtn-doc-num">04</span>
+                        <span class="qtn-doc-name">Sales Tax Invoice</span>
+                        <span class="qtn-doc-meta">Company tax invoice</span>
+                    </a>
+
+                    <a href="{{ route('bills.sindh-sales-tax-invoice', $bill) }}?{{ http_build_query(array_merge($docBaseQuery, ['tax_mode' => 'sst_15'])) }}" class="qtn-doc-card">
+                        <span class="qtn-doc-num">05</span>
+                        <span class="qtn-doc-name">Sindh Sales Tax Invoice</span>
+                        <span class="qtn-doc-meta">Sindh SST document</span>
+                    </a>
+
+                    <a href="{{ route('bills.delivery-challan', $bill) }}?{{ http_build_query($docBaseQuery) }}" class="qtn-doc-card">
+                        <span class="qtn-doc-num">06</span>
+                        <span class="qtn-doc-name">Delivery Challan</span>
+                        <span class="qtn-doc-meta">Delivery / dispatch record</span>
+                    </a>
+
+                    <a href="{{ route('bills.work-completion-certificate', $bill) }}?{{ http_build_query($docBaseQuery) }}" class="qtn-doc-card">
+                        <span class="qtn-doc-num">07</span>
+                        <span class="qtn-doc-name">Work Completion Certificate</span>
+                        <span class="qtn-doc-meta">Completion certification</span>
+                    </a>
                 </div>
 
                 <!-- 2. Letterhead Selector + With Letterhead / Body Only Switch -->
@@ -973,8 +1167,8 @@
                             </a>
                         @endif
                         @if(!empty($resolution['is_original_company_template']))
-                            @if(!empty($useLetterheadMode))
-                                <a href="{{ request()->fullUrlWithQuery(['mode' => null]) }}" class="btn btn-navy" style="height: 36px; font-size: 0.76rem;">
+                            @if($useLegacyBody)
+                                <a href="{{ request()->fullUrlWithQuery(['mode' => 'official']) }}" class="btn btn-navy" style="height: 36px; font-size: 0.76rem;">
                                     Use Official Company Template
                                 </a>
                             @else
@@ -1019,7 +1213,7 @@
                     </div>
                 </div>
 
-                @if(!empty($useLetterheadMode) || empty($resolution['is_original_company_template']))
+                @if(!empty($useLetterheadMode) || $useLegacyBody)
                     <!-- Legacy Fallback Styling Controls (Only for unmapped new companies or manual designer override) -->
                     <div class="qtn-controls-bar" style="padding-top: 10px;">
                         <div class="btn-group">
@@ -1061,7 +1255,7 @@
     @endif
 
     <!-- Official Quotation Document -->
-    @if(empty($useLetterheadMode) && !empty($resolution['is_original_company_template']))
+    @if(empty($useLetterheadMode) && !$useLegacyBody)
         <div class="quotation-paper" style="padding: 0; overflow: hidden;">
             @include('bills.partials.company_original_templates')
         </div>

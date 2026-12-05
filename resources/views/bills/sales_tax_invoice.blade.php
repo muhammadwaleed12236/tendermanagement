@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales Tax Invoice - Bill # {{ $bill->bill_number }}</title>
+    <title>{{ !empty($isSindh) ? 'Sindh Sales Tax Invoice' : 'Sales Tax Invoice' }} - Bill # {{ $bill->bill_number }}</title>
     <style>
         * {
             box-sizing: border-box;
@@ -178,7 +178,7 @@
         <div class="btn-group">
             <a href="{{ route('bills.show', $bill) }}" class="btn btn-outline">&larr; Back to Bill</a>
             <button onclick="window.print()" class="btn btn-primary">
-                🖨️ Print Sales Tax Invoice
+                🖨️ Print {{ !empty($isSindh) ? 'Sindh Sales Tax Invoice' : 'Sales Tax Invoice' }}
             </button>
         </div>
 
@@ -195,40 +195,40 @@
     <!-- Official Sales Tax Invoice Sheet (Exact Match of User's Excel Screenshot) -->
     <div class="invoice-sheet">
         <div class="title-bar">
-            Sales Tax Invoice
+            {{ !empty($isSindh) ? 'Sindh Sales Tax Invoice' : 'Sales Tax Invoice' }}
         </div>
 
         <table class="meta-table">
             <tr>
                 <td class="meta-label">Name of Supplier's</td>
-                <td class="meta-val"><strong>{{ $bill->company ? $bill->company->company_name : ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON') }}</strong></td>
+                <td class="meta-val"><strong>{{ $company ? $company->company_name : ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON') }}</strong></td>
                 <td class="meta-label">Name of Buyer's</td>
                 <td class="meta-val"><strong>{{ $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi' }}</strong></td>
             </tr>
             <tr>
                 <td class="meta-label">Address</td>
-                <td class="meta-val">{{ $bill->company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi' }}</td>
+                <td class="meta-val">{{ $company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi' }}</td>
                 <td class="meta-label">Address</td>
                 <td class="meta-val">{{ $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi' }}</td>
             </tr>
             <tr>
                 <td class="meta-label">Contact #.</td>
-                <td class="meta-val">{{ $bill->company?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892') }}</td>
+                <td class="meta-val">{{ $company?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892') }}</td>
                 <td class="meta-label">Contact #.</td>
                 <td class="meta-val">-</td>
             </tr>
             <tr>
                 <td class="meta-label">NTN #.</td>
-                <td class="meta-val"><strong>{{ $bill->ntn_number ?: ($bill->company?->ntn ?: ($bill->vendor?->tax_number ?: '3437101-0')) }}</strong></td>
+                <td class="meta-val"><strong>{{ $bill->ntn_number ?: ($company?->ntn ?: ($bill->vendor?->tax_number ?: '3437101-0')) }}</strong></td>
                 <td class="meta-label">ST Registration #.</td>
-                <td class="meta-val"><strong>{{ $bill->strn_number ?: ($bill->company?->gst ?: ($bill->vendor?->strn_number ?: '3277876289057')) }}</strong></td>
+                <td class="meta-val"><strong>{{ $bill->strn_number ?: ($company?->gst ?: ($bill->vendor?->strn_number ?: '3277876289057')) }}</strong></td>
             </tr>
-            @if(($bill->sst_number ?: $bill->company?->sst) || ($bill->vendor_number ?: ($bill->agpr_vendor_no ?: $bill->company?->vendor_no)))
+            @if(($bill->sst_number ?: $company?->sst) || ($bill->vendor_number ?: ($bill->agpr_vendor_no ?: $company?->vendor_no)))
             <tr>
                 <td class="meta-label">SST / SRB #.</td>
-                <td class="meta-val"><strong>{{ $bill->sst_number ?: ($bill->company?->sst ?: '-') }}</strong></td>
+                <td class="meta-val"><strong>{{ $bill->sst_number ?: ($company?->sst ?: '-') }}</strong></td>
                 <td class="meta-label">Vendor # ({{ $bill->vendor_type ?: 'AGPR' }})</td>
-                <td class="meta-val"><strong>{{ $bill->vendor_number ?: ($bill->agpr_vendor_no ?: ($bill->company?->vendor_no ?: '-')) }}</strong></td>
+                <td class="meta-val"><strong>{{ $bill->vendor_number ?: ($bill->agpr_vendor_no ?: ($company?->vendor_no ?: '-')) }}</strong></td>
             </tr>
             @endif
             <tr>
@@ -240,7 +240,7 @@
         </table>
 
         <div class="sale-row">
-            Sale : General Sales Tax
+            Sale : {{ !empty($isSindh) ? 'Sindh Sales Tax' : 'General Sales Tax' }}
         </div>
 
         <!-- Line Items Table -->

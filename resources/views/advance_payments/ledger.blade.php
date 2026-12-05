@@ -90,7 +90,13 @@
                 'pageSubtitle' => 'Chronological debit/credit account statement with running balance, print sheet, and Excel export.'
             ])
 
-            <!-- 1. Search Customer Statement & Ledger Actions Card (Hidden on Print) -->
+            <div class="adv-module-layout">
+                @include('advance_payments._sidebar')
+
+                <div class="adv-main-content">
+                    @include('advance_payments._quick_actions')
+
+                    <!-- 1. Search Customer Statement & Ledger Actions Card (Hidden on Print) -->
             <div class="adv-card no-print">
                 <div class="adv-card-head">
                     <div class="adv-card-head-title">
@@ -343,6 +349,8 @@
                     }
                 </script>
             @endif
+                </div>
+            </div>
         </div>
 
         <!-- New Ledger Modal -->

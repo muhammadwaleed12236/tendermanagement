@@ -102,8 +102,7 @@
                 @endif
             </div>
             <div style="text-align: left; font-size: 12.5px; line-height: 1.55;">
-                <div style="font-size: 14px; font-weight: 900;">{{ $isQuotation ? 'Quotation #.' : 'Bill #.' }} {{ $isQuotation ? ('QTN-' . $bill->bill_number . '-0' . ($vendorNum ?? 1)) : $bill->bill_number }}</div>
-                <div>Date: <strong>{{ $invSlashDate }}</strong></div>
+                <div style="font-size: 14px; font-weight: 900;">Bill #. {{ $bill->bill_number }}</div>
                 <div style="font-size: 13.5px; font-weight: 900;">Vender #. {{ $vendorNo }}</div>
                 <div>NTN #. {{ $vendorNtn }}</div>
                 @if($taxInfo['mode'] === 'sst_15')

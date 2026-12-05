@@ -7,7 +7,13 @@
                 'pageSubtitle' => 'Manage customer advance given (Debit) and advance returned (Credit) entries with automatic department linking.'
             ])
 
-            <!-- 1. Add Advance Transaction Form Card -->
+            <div class="adv-module-layout">
+                @include('advance_payments._sidebar')
+
+                <div class="adv-main-content">
+                    @include('advance_payments._quick_actions')
+
+                    <!-- 1. Add Advance Transaction Form Card -->
             @if($canWrite)
                 <div id="tx-form" class="adv-card">
                     <div class="adv-card-head">
@@ -251,32 +257,6 @@
                     </div>
                 @endif
             </div>
-
-            <!-- 3. Bottom Quick Actions Card -->
-            <div class="adv-card">
-                <div class="adv-card-light-head">
-                    <div style="font-size: 0.9rem; font-weight: 800; color: #0e2443;">Quick Actions</div>
-                </div>
-                <div class="adv-card-body">
-                    <div class="adv-quick-actions">
-                        @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                            <a href="{{ route('departments.create', ['return_to' => route('advance-payments.register')]) }}" class="adv-btn adv-btn-amber">
-                                + Add Customer
-                            </a>
-                        @endif
-                        <a href="#tx-form" @click="$nextTick(() => document.getElementById('department_id')?.focus())" class="adv-btn adv-btn-primary">
-                            New Advance Transaction
-                        </a>
-                        <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-emerald">
-                            Receive Payment
-                        </a>
-                        <a href="{{ route('advance-payments.ledger') }}" class="adv-btn adv-btn-navy">
-                            Ledger
-                        </a>
-                        <a href="#tx-history" class="adv-btn adv-btn-outline">
-                            Transaction History
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>

@@ -6,7 +6,9 @@ use App\Models\Company;
 use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Process\Process;
 
 class CompanyController extends Controller
 {
@@ -128,6 +130,91 @@ class CompanyController extends Controller
         return response()->download($tmpFile, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Generate and download a visual PDF containing the Configured Companies cards.
+     */
+    public function exportPdf(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('status', 'all');
+
+        $query = Company::query()->orderByDesc('is_default')->orderBy('id', 'asc');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('company_name', 'like', "%{$search}%")
+                  ->orWhere('vendor_no', 'like', "%{$search}%")
+                  ->orWhere('vendor_ag_sindh', 'like', "%{$search}%")
+                  ->orWhere('ntn', 'like', "%{$search}%")
+                  ->orWhere('gst', 'like', "%{$search}%")
+                  ->orWhere('sst', 'like', "%{$search}%")
+                  ->orWhere('cnic', 'like', "%{$search}%")
+                  ->orWhere('ddo_code', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('status', $status);
+        }
+
+        $companies = $query->get();
+        $html = view('companies.pdf_cards', compact('companies'))->render();
+
+        $browserPath = null;
+        foreach ([
+            'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+            'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
+            'C:\Program Files\Google\Chrome\Application\chrome.exe',
+            'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+        ] as $candidate) {
+            if (is_file($candidate)) {
+                $browserPath = $candidate;
+                break;
+            }
+        }
+
+        if ($browserPath) {
+            $uid = uniqid('cmp_pdf_', true);
+            $htmlFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $uid . '.html';
+            $pdfFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $uid . '.pdf';
+            $profileDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $uid . '_prof';
+
+            file_put_contents($htmlFile, $html);
+
+            $fileUri = 'file:///' . str_replace('\\', '/', $htmlFile);
+            $process = new Process([
+                $browserPath,
+                '--headless=new',
+                '--disable-gpu',
+                '--no-sandbox',
+                '--allow-file-access-from-files',
+                '--no-pdf-header-footer',
+                '--user-data-dir=' . $profileDir,
+                '--print-to-pdf=' . $pdfFile,
+                $fileUri,
+            ]);
+            $process->setTimeout(45);
+            $process->run();
+
+            @unlink($htmlFile);
+            if (is_dir($profileDir)) {
+                File::deleteDirectory($profileDir);
+            }
+
+            if (is_file($pdfFile) && filesize($pdfFile) > 0) {
+                $downloadName = 'configured-companies-' . now()->format('Y-m-d-His') . '.pdf';
+                return response()->download($pdfFile, $downloadName, [
+                    'Content-Type' => 'application/pdf',
+                ])->deleteFileAfterSend(true);
+            }
+
+            @unlink($pdfFile);
+        }
+
+        return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
     /**
@@ -611,14 +698,14 @@ class CompanyController extends Controller
             'letterhead_type' => $validated['letterhead_type'],
             'body_style' => $validated['body_style'] ?? ($company->body_style ?: 'corporate_navy'),
             'total_layout' => $validated['total_layout'] ?? ($company->total_layout ?: 'auto'),
-            'show_unit_column' => $request->boolean('show_unit_column', true),
-            'show_sr_column' => $request->boolean('show_sr_column', true),
+            'show_unit_column' => $request->boolean('show_unit_column', false),
+            'show_sr_column' => $request->boolean('show_sr_column', false),
             'header_height' => $validated['header_height'] ?? 140,
             'footer_height' => $validated['footer_height'] ?? 80,
             'body_top_margin' => $validated['body_top_margin'] ?? 150,
             'body_bottom_margin' => $validated['body_bottom_margin'] ?? 90,
             'body_side_margin' => $validated['body_side_margin'] ?? 45,
-            'show_on_print' => $request->boolean('show_on_print', true),
+            'show_on_print' => $request->boolean('show_on_print', false),
             'default_subject' => $validated['default_subject'] ?? null,
             'default_terms' => $validated['default_terms'] ?? null,
             'signatory_title' => $validated['signatory_title'] ?? null,
@@ -630,6 +717,9 @@ class CompanyController extends Controller
                 Storage::disk('public')->delete($company->header_image);
             }
             $data['header_image'] = $request->file('header_image_file')->store('letterheads', 'public');
+            if (($data['letterhead_type'] ?? 'system_default') === 'system_default') {
+                $data['letterhead_type'] = 'header_footer';
+            }
         }
 
         // Store Footer image
@@ -638,6 +728,9 @@ class CompanyController extends Controller
                 Storage::disk('public')->delete($company->footer_image);
             }
             $data['footer_image'] = $request->file('footer_image_file')->store('letterheads', 'public');
+            if (($data['letterhead_type'] ?? 'system_default') === 'system_default') {
+                $data['letterhead_type'] = 'header_footer';
+            }
         }
 
         // Store Full Page background image
@@ -646,6 +739,9 @@ class CompanyController extends Controller
                 Storage::disk('public')->delete($company->full_letterhead_image);
             }
             $data['full_letterhead_image'] = $request->file('full_letterhead_image_file')->store('letterheads', 'public');
+            if (($data['letterhead_type'] ?? 'system_default') === 'system_default') {
+                $data['letterhead_type'] = 'full_page';
+            }
         }
 
         $company->update($data);

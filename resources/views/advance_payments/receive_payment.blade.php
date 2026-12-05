@@ -7,7 +7,13 @@
                 'pageSubtitle' => 'Record customer recovery payments as Credit transactions in the unified Advance Payment ledger.'
             ])
 
-            <!-- 1. Receive Payment Form Card -->
+            <div class="adv-module-layout">
+                @include('advance_payments._sidebar')
+
+                <div class="adv-main-content">
+                    @include('advance_payments._quick_actions')
+
+                    <!-- 1. Receive Payment Form Card -->
             @if($canWrite)
                 <div class="adv-card">
                     <div class="adv-card-head">
@@ -165,6 +171,8 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+            </div>
                 </div>
             </div>
         </div>

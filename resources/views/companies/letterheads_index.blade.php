@@ -516,7 +516,7 @@
                                         @else
                                             <div style="width: 794px; min-height: 1123px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; {{ ($comp->letterhead_type === 'full_page' && $comp->full_letterhead_image_url) ? 'background-image: url(' . $comp->full_letterhead_image_url . '); background-size: 100% 100%;' : '' }}">
                                                 <div>
-                                                    @if($comp->letterhead_type === 'header_footer' && $comp->header_image_url)
+                                                    @if($comp->letterhead_type !== 'full_page' && $comp->header_image_url)
                                                         <img src="{{ $comp->header_image_url }}" alt="{{ $comp->company_name }} Header" style="width: 100%; height: auto; display: block;">
                                                     @elseif($comp->letterhead_type !== 'full_page')
                                                         <div style="padding: 32px 44px 18px; border-bottom: 3px double #0e2443; display: flex; justify-content: space-between; align-items: flex-start;">
@@ -537,7 +537,7 @@
                                                 </div>
                                                 <div style="flex: 1;"></div>
                                                 <div>
-                                                    @if($comp->letterhead_type === 'header_footer' && $comp->footer_image_url)
+                                                    @if($comp->letterhead_type !== 'full_page' && $comp->footer_image_url)
                                                         <img src="{{ $comp->footer_image_url }}" alt="{{ $comp->company_name }} Footer" style="width: 100%; height: auto; display: block;">
                                                     @elseif($comp->letterhead_type !== 'full_page')
                                                         <div style="padding: 12px 44px; background: #0e2443; color: #ffffff; text-align: center; font-size: 11px; font-weight: 600;">
@@ -571,7 +571,7 @@
                                         @else
                                             <div style="width: 794px; min-height: 1123px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; {{ ($comp->letterhead_type === 'full_page' && $comp->full_letterhead_image_url) ? 'background-image: url(' . $comp->full_letterhead_image_url . '); background-size: 100% 100%;' : '' }}">
                                                 <div>
-                                                    @if($comp->letterhead_type === 'header_footer' && $comp->header_image_url)
+                                                    @if($comp->letterhead_type !== 'full_page' && $comp->header_image_url)
                                                         <img src="{{ $comp->header_image_url }}" alt="{{ $comp->company_name }} Header" style="width: 100%; height: auto; display: block;">
                                                     @elseif($comp->letterhead_type !== 'full_page')
                                                         <div style="padding: 32px 44px 18px; border-bottom: 3px double #0e2443; display: flex; justify-content: space-between; align-items: flex-start;">
@@ -638,7 +638,7 @@
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    @if($comp->letterhead_type === 'header_footer' && $comp->footer_image_url)
+                                                    @if($comp->letterhead_type !== 'full_page' && $comp->footer_image_url)
                                                         <img src="{{ $comp->footer_image_url }}" alt="{{ $comp->company_name }} Footer" style="width: 100%; height: auto; display: block;">
                                                     @elseif($comp->letterhead_type !== 'full_page')
                                                         <div style="padding: 12px 44px; background: #0e2443; color: #ffffff; text-align: center; font-size: 11px; font-weight: 600;">
