@@ -756,6 +756,20 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Daily invoices, dispatch dates & remarks</div>
                                             </div>
                                         </a>
+
+                                        <a href="{{ route('fuel-rates.index') }}" @click="open = false" 
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-700 font-black' : 'text-slate-700 hover:text-cyan-700' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 border-b-2 border-cyan-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-cyan-700 flex items-center gap-1.5 truncate">
+                                                    <span>Al-Mahran Fuel Rates</span>
+                                                    <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-cyan-100 text-cyan-800 border border-cyan-200">POL</span>
+                                                </div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Daily Premier/Diesel rates &amp; Excel import</div>
+                                            </div>
+                                        </a>
                                     </div>
 
                                     <!-- Column 2: Cheques & AGPR -->
@@ -1277,6 +1291,10 @@
                     </a>
                     <a href="{{ route('bills.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>+ Create New Bill</span>
+                    </a>
+                    <a href="{{ route('fuel-rates.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-800' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Al-Mahran Fuel Rates</span>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800">POL</span>
                     </a>
                     <a href="{{ route('cheques.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Cheque Details Register</span>

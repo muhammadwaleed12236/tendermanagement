@@ -148,8 +148,17 @@ class BillController extends Controller
             'items' => 'required|array|min:1',
             'items.*.item_name' => 'required|string|max:255',
             'items.*.unit' => 'nullable|string|max:50',
-            'items.*.quantity' => 'required|numeric|min:0.01',
+            'items.*.quantity' => 'required|numeric|min:0.001',
             'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.item_date' => 'nullable|date',
+            'items.*.vehicle_type' => 'nullable|string|max:50',
+            'items.*.vehicle_no' => 'nullable|string|max:80',
+            'items.*.fuel_type' => 'nullable|string|max:30',
+            'items.*.premier_rate' => 'nullable|numeric|min:0',
+            'items.*.diesel_rate' => 'nullable|numeric|min:0',
+            'items.*.oil_amount' => 'nullable|numeric|min:0',
+            'items.*.brake_oil_amount' => 'nullable|numeric|min:0',
+            'items.*.accessories_amount' => 'nullable|numeric|min:0',
         ], [
             'department_id.required' => 'Target Department select karna lazmi hai.',
             'items.required' => 'Kam az kam ek product item add karna lazmi hai.',
@@ -168,13 +177,16 @@ class BillController extends Controller
             abort(403, 'Unauthorized vendor submission.');
         }
 
-        // Calculate gross total from all line items
+        // Calculate gross total from all line items (including POL extras if provided)
         $gross = 0;
         $itemsData = [];
         foreach ($validated['items'] as $item) {
             $qty = (float) $item['quantity'];
             $price = (float) $item['unit_price'];
-            $total = $qty * $price;
+            $oilAmt = round((float) ($item['oil_amount'] ?? 0), 2);
+            $brakeAmt = round((float) ($item['brake_oil_amount'] ?? 0), 2);
+            $accAmt = round((float) ($item['accessories_amount'] ?? 0), 2);
+            $total = round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 2);
             $gross += $total;
 
             $itemsData[] = [
@@ -183,6 +195,15 @@ class BillController extends Controller
                 'quantity' => $qty,
                 'unit_price' => $price,
                 'total_price' => $total,
+                'item_date' => !empty($item['item_date']) ? $item['item_date'] : null,
+                'vehicle_type' => !empty($item['vehicle_type']) ? trim($item['vehicle_type']) : null,
+                'vehicle_no' => !empty($item['vehicle_no']) ? trim($item['vehicle_no']) : null,
+                'fuel_type' => !empty($item['fuel_type']) ? trim($item['fuel_type']) : null,
+                'premier_rate' => isset($item['premier_rate']) && $item['premier_rate'] !== '' ? (float) $item['premier_rate'] : null,
+                'diesel_rate' => isset($item['diesel_rate']) && $item['diesel_rate'] !== '' ? (float) $item['diesel_rate'] : null,
+                'oil_amount' => $oilAmt,
+                'brake_oil_amount' => $brakeAmt,
+                'accessories_amount' => $accAmt,
             ];
         }
 
@@ -190,17 +211,28 @@ class BillController extends Controller
             return back()->withInput()->with('error', 'Invoice must have at least one product with a valid price and quantity.');
         }
 
-        // GST Calculation (Support both PKR direct amount or % rate, including explicit 0% Without Tax)
-        if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
-            $gstAmount = round((float) $request->gst_amount, 2);
-            $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
-        } else {
-            $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 18.00;
-            $gstAmount = round(($gross * $gstRate) / 100, 2);
-        }
-        $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
+        $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : null;
+        $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
 
-        $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
+        if ($isAlMehranPol) {
+            // Al-Mehran Gasoline: Strictly Fuel / POL simple bill without any tax or deduction
+            $gstRate = 0.00;
+            $gstAmount = 0.00;
+            $taxType = 'without_tax';
+            $taxDeduction = 0.00;
+        } else {
+            // GST Calculation (Support both PKR direct amount or % rate, including explicit 0% Without Tax)
+            if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
+                $gstAmount = round((float) $request->gst_amount, 2);
+                $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
+            } else {
+                $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 18.00;
+                $gstAmount = round(($gross * $gstRate) / 100, 2);
+            }
+            $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
+            $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
+        }
+
         $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
 
         // 1. Account Head Budget Validation (Strict - prevents over-budget bill creation)
@@ -415,19 +447,31 @@ class BillController extends Controller
             'items' => 'required|array|min:1',
             'items.*.item_name' => 'required|string|max:255',
             'items.*.unit' => 'nullable|string|max:50',
-            'items.*.quantity' => 'required|numeric|min:0.01',
+            'items.*.quantity' => 'required|numeric|min:0.001',
             'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.item_date' => 'nullable|date',
+            'items.*.vehicle_type' => 'nullable|string|max:50',
+            'items.*.vehicle_no' => 'nullable|string|max:80',
+            'items.*.fuel_type' => 'nullable|string|max:30',
+            'items.*.premier_rate' => 'nullable|numeric|min:0',
+            'items.*.diesel_rate' => 'nullable|numeric|min:0',
+            'items.*.oil_amount' => 'nullable|numeric|min:0',
+            'items.*.brake_oil_amount' => 'nullable|numeric|min:0',
+            'items.*.accessories_amount' => 'nullable|numeric|min:0',
         ]);
 
         $department = Department::findOrFail($validated['department_id']);
 
-        // Calculate gross total from line items
+        // Calculate gross total from line items (including POL extras if provided)
         $gross = 0;
         $itemsData = [];
         foreach ($validated['items'] as $item) {
             $qty = (float) $item['quantity'];
             $price = (float) $item['unit_price'];
-            $total = $qty * $price;
+            $oilAmt = round((float) ($item['oil_amount'] ?? 0), 2);
+            $brakeAmt = round((float) ($item['brake_oil_amount'] ?? 0), 2);
+            $accAmt = round((float) ($item['accessories_amount'] ?? 0), 2);
+            $total = round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 2);
             $gross += $total;
 
             $itemsData[] = [
@@ -436,6 +480,15 @@ class BillController extends Controller
                 'quantity' => $qty,
                 'unit_price' => $price,
                 'total_price' => $total,
+                'item_date' => !empty($item['item_date']) ? $item['item_date'] : null,
+                'vehicle_type' => !empty($item['vehicle_type']) ? trim($item['vehicle_type']) : null,
+                'vehicle_no' => !empty($item['vehicle_no']) ? trim($item['vehicle_no']) : null,
+                'fuel_type' => !empty($item['fuel_type']) ? trim($item['fuel_type']) : null,
+                'premier_rate' => isset($item['premier_rate']) && $item['premier_rate'] !== '' ? (float) $item['premier_rate'] : null,
+                'diesel_rate' => isset($item['diesel_rate']) && $item['diesel_rate'] !== '' ? (float) $item['diesel_rate'] : null,
+                'oil_amount' => $oilAmt,
+                'brake_oil_amount' => $brakeAmt,
+                'accessories_amount' => $accAmt,
             ];
         }
 
@@ -443,17 +496,27 @@ class BillController extends Controller
             return back()->withInput()->with('error', 'Invoice must have at least one product with a valid price and quantity.');
         }
 
-        // GST Calculation
-        if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
-            $gstAmount = round((float) $request->gst_amount, 2);
-            $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
-        } else {
-            $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 0.00;
-            $gstAmount = round(($gross * $gstRate) / 100, 2);
-        }
-        $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
+        $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : $bill->company;
+        $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
 
-        $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
+        if ($isAlMehranPol) {
+            $gstRate = 0.00;
+            $gstAmount = 0.00;
+            $taxType = 'without_tax';
+            $taxDeduction = 0.00;
+        } else {
+            // GST Calculation
+            if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
+                $gstAmount = round((float) $request->gst_amount, 2);
+                $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
+            } else {
+                $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 0.00;
+                $gstAmount = round(($gross * $gstRate) / 100, 2);
+            }
+            $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
+            $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
+        }
+
         $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
 
         $department = Department::findOrFail($validated['department_id']);
@@ -672,7 +735,10 @@ class BillController extends Controller
             $qty = (float) $item->quantity;
             $basePrice = (float) $item->unit_price;
             $unitPrice = round($basePrice * $factor, 2);
-            $total = round($qty * $unitPrice, 2);
+            $oilAmt = round((float) ($item->oil_amount ?? 0), 2);
+            $brakeAmt = round((float) ($item->brake_oil_amount ?? 0), 2);
+            $accAmt = round((float) ($item->accessories_amount ?? 0), 2);
+            $total = round(($qty * $unitPrice) + $oilAmt + $brakeAmt + $accAmt, 2);
             $grossTotal += $total;
 
             $items[] = [
@@ -682,13 +748,23 @@ class BillController extends Controller
                 'base_price' => $basePrice,
                 'unit_price' => $unitPrice,
                 'total_price' => $total,
+                'item_date' => $item->item_date ? $item->item_date->format('Y-m-d') : null,
+                'vehicle_type' => $item->vehicle_type,
+                'vehicle_no' => $item->vehicle_no,
+                'fuel_type' => $item->fuel_type,
+                'premier_rate' => $item->premier_rate !== null ? (float) $item->premier_rate : null,
+                'diesel_rate' => $item->diesel_rate !== null ? (float) $item->diesel_rate : null,
+                'oil_amount' => $oilAmt,
+                'brake_oil_amount' => $brakeAmt,
+                'accessories_amount' => $accAmt,
             ];
         }
 
         $gstRate = (float) ($resolution['tax']['rate'] ?? 0.0);
         $gstAmount = $gstRate > 0 ? round($grossTotal * ($gstRate / 100), 2) : 0.0;
-        $taxDeduction = (float) ($bill->tax_deduction ?? 0);
+        $taxDeduction = !empty($resolution['is_simple_bill_only']) ? 0.0 : (float) ($bill->tax_deduction ?? 0);
         $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
+        $billingPeriodLabel = $resolver->billingPeriodLabel($bill);
 
         return compact(
             'resolution',
@@ -708,7 +784,8 @@ class BillController extends Controller
             'gstRate',
             'gstAmount',
             'taxDeduction',
-            'grandTotal'
+            'grandTotal',
+            'billingPeriodLabel'
         );
     }
 
@@ -767,6 +844,7 @@ class BillController extends Controller
             ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId))
             : ($bill->company ?: Company::where('is_default', true)->first());
         $isSindh = $request->query('scheme') === 'sindh';
+        $docTypeKey = $isSindh ? 'sindh_sales_tax_invoice' : 'sales_tax_invoice';
 
         if ($request->query('mode') !== 'classic') {
             $templateOptions = Company::templateOptions();
@@ -774,11 +852,13 @@ class BillController extends Controller
                 $bill,
                 $company,
                 0.0,
-                'sales_tax_invoice',
+                $docTypeKey,
                 $request->query('tax_mode')
             );
 
-            if ($ctx['resolution']['is_original_company_template'] && in_array('sales_tax_invoice', $ctx['resolution']['available_documents'], true)) {
+            $avail = $ctx['resolution']['available_documents'] ?? [];
+            $supportsRequested = in_array($docTypeKey, $avail, true) || in_array('sales_tax_invoice', $avail, true);
+            if (!empty($ctx['resolution']['is_original_company_template']) && $supportsRequested) {
                 $activeTemplate = $ctx['resolution']['company_key'];
                 $markupPercent = 0;
                 $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
@@ -833,9 +913,6 @@ class BillController extends Controller
     {
         $request->query->set('scheme', 'sindh');
         $request->query->set('tax_mode', $request->query('tax_mode', 'sst_15'));
-        // The archive templates do not contain a Sindh-specific variant, so use
-        // the ledger-style fallback while keeping the bill's exact figures.
-        $request->query->set('mode', $request->query('mode', 'classic'));
 
         return $this->salesTaxInvoice($request, $bill);
     }
@@ -917,7 +994,7 @@ class BillController extends Controller
             $bill,
             $company,
             0.0,
-            'delivery_challan',
+            'work_completion',
             $request->query('tax_mode')
         );
 
@@ -927,6 +1004,21 @@ class BillController extends Controller
                 'documentTitle' => 'WORK COMPLETION CERTIFICATE',
                 'printMode' => $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead',
             ]));
+        }
+
+        if (
+            !empty($ctx['resolution']['is_original_company_template'])
+            && in_array('work_completion', $ctx['resolution']['available_documents'] ?? [], true)
+        ) {
+            $templateOptions = Company::templateOptions();
+            $activeTemplate = $ctx['resolution']['company_key'];
+            $markupPercent = 0;
+            $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+            $showStamp = $request->boolean('stamp');
+
+            return view('bills.invoice_design', array_merge($ctx, compact(
+                'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
+            )));
         }
 
         return view('bills.document_certificate', array_merge($ctx, compact('bill', 'company'), [
@@ -974,7 +1066,23 @@ class BillController extends Controller
     }
 
     /**
-     * Quotation (1 = Original Base, 2 = +5%, 3 = +8%)
+     * Map Print Studio document key to CompanyTemplateResolver document type.
+     */
+    private function mapStudioDocType(string $docKey): string
+    {
+        return match ($docKey) {
+            'sales_tax_invoice' => 'sales_tax_invoice',
+            'sindh_sales_tax_invoice' => 'sindh_sales_tax_invoice',
+            'delivery_challan' => 'delivery_challan',
+            'work_completion' => 'work_completion',
+            'comparative_statement' => 'comparative_statement',
+            'quotation' => 'quotation',
+            default => 'invoice',
+        };
+    }
+
+    /**
+     * Unified Print Preview Studio (replaces old quotation-only view while keeping URL & vendor_num compatibility).
      */
     public function quotation(Request $request, Bill $bill, $vendor_num = 1)
     {
@@ -984,23 +1092,24 @@ class BillController extends Controller
         }
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
-
-        $allCompanies = Company::selectable()->get();
+        $allCompanies = Company::selectable()->orderBy('id')->get();
+        $resolver = app(CompanyTemplateResolver::class);
 
         $vendorNum = (int) $vendor_num;
         if (!in_array($vendorNum, [1, 2, 3], true)) {
             $vendorNum = 1;
         }
 
-        $chosenCompanyId = $request->query('company_id');
-        $chosenCompany = null;
-        if ($chosenCompanyId) {
-            $chosenCompany = $allCompanies->firstWhere('id', $chosenCompanyId) ?: Company::find($chosenCompanyId);
-        }
+        $billCompany = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
+
+        $chosenCompanyId = $request->query('quotation_company_id', $request->query('company_id'));
+        $chosenCompany = $chosenCompanyId
+            ? ($allCompanies->firstWhere('id', $chosenCompanyId) ?: Company::find($chosenCompanyId))
+            : null;
 
         if (!$chosenCompany) {
             if ($vendorNum === 1) {
-                $chosenCompany = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
+                $chosenCompany = $billCompany;
             } elseif ($vendorNum === 2) {
                 $chosenCompany = $allCompanies->where('id', '!=', $bill->company_id)->skip(0)->first() ?: $allCompanies->first();
             } else {
@@ -1010,60 +1119,176 @@ class BillController extends Controller
             }
         }
 
-        if ($vendorNum === 1) {
-            $markupPercent = 0;
-        } elseif ($vendorNum === 2) {
-            $markupPercent = (float) $request->query('markup', 5);
+        $markupPercent = $request->has('markup')
+            ? (float) $request->query('markup', 0)
+            : ($vendorNum === 2 ? 5.0 : ($vendorNum === 3 ? 8.0 : 0.0));
+
+        $taxModeOverride = $request->query('tax_mode');
+        $availableDocs = $resolver->availableDocumentsForBill($bill, $billCompany, $taxModeOverride);
+        $validDocKeys = array_column($availableDocs, 'key');
+
+        $requestedDoc = $request->query('doc');
+        if ($requestedDoc === 'quotation') {
+            $activeDocKey = 'quotation';
+        } elseif ($requestedDoc && in_array($requestedDoc, $validDocKeys, true)) {
+            $activeDocKey = $requestedDoc;
+        } elseif ($vendorNum > 1 || $request->has('company_id')) {
+            $activeDocKey = 'quotation';
         } else {
-            $markupPercent = (float) $request->query('markup', 8);
+            $activeDocKey = $availableDocs[0]['key'] ?? 'bill';
         }
 
+        $primaryCompany = ($activeDocKey === 'quotation') ? $chosenCompany : $billCompany;
+        $primaryMarkup = ($activeDocKey === 'quotation') ? $markupPercent : 0.0;
         $ctx = $this->prepareDocumentContext(
+            $bill,
+            $primaryCompany,
+            $primaryMarkup,
+            $this->mapStudioDocType($activeDocKey),
+            $taxModeOverride
+        );
+
+        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $showStamp = $request->boolean('stamp');
+        $slotCompanies = self::resolveSlotCompanies($bill, $allCompanies);
+        $isAlMehran = $resolver->isAlMehranGasoline($billCompany);
+
+        $quotationCtx = $this->prepareDocumentContext(
             $bill,
             $chosenCompany,
             $markupPercent,
             'quotation',
-            $request->query('tax_mode')
+            $taxModeOverride
         );
 
-        $totalGross = $ctx['grossTotal'];
-        $grossTotal = $totalGross;
-        $gstRate = $ctx['gstRate'];
-        $gstAmount = $ctx['gstAmount'];
-        $grandTotal = $ctx['grandTotal'];
-        $vendorName = $ctx['vendorName'];
-        $vendorAddress = $ctx['vendorAddress'];
-        $vendorPhone = $ctx['vendorPhone'];
-        $vendorEmail = $ctx['vendorEmail'];
-        $vendorNtn = $ctx['vendorNtn'];
-        $vendorStrn = $ctx['vendorStrn'];
-        $vendorSst = $ctx['vendorSst'];
-        $vendorNo = $ctx['vendorNo'];
-        $customerName = $ctx['customerName'];
-        $customerAddress = $ctx['customerAddress'];
-        $customerDept = $ctx['customerDept'];
-        $items = $ctx['items'];
-        $taxDeduction = $ctx['taxDeduction'];
-        $resolution = $ctx['resolution'];
-        $company = $chosenCompany;
+        $activeDocMeta = collect($availableDocs)->firstWhere('key', $activeDocKey) ?? [
+            'key' => $activeDocKey,
+            'label' => $activeDocKey === 'quotation' ? 'Quotation' : 'Bill / Invoice',
+            'orientation' => ($activeDocKey === 'comparative_statement' || $isAlMehran) ? 'landscape' : 'portrait',
+        ];
 
-        $showUnitColumn = $request->has('unit') ? $request->boolean('unit') : ($chosenCompany?->show_unit_column ?? true);
-        $showSrColumn = $request->has('sr') ? $request->boolean('sr') : ($chosenCompany?->show_sr_column ?? true);
-        $totalLayout = $request->query('total_layout') ?: ($chosenCompany?->total_layout ?: 'auto');
-        $totalLayoutOptions = Company::totalLayoutOptions();
-        $useLetterheadMode = $request->query('mode') === 'letterhead';
+        $initialPrimaryHtml = view('bills.partials.preview_fragment', array_merge($ctx, compact(
+            'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum', 'markupPercent'
+        ), ['company' => $primaryCompany, 'docType' => $this->mapStudioDocType($activeDocKey)]))->render();
+
+        $initialQuotationHtml = view('bills.partials.preview_fragment', array_merge($quotationCtx, compact(
+            'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum', 'markupPercent'
+        ), ['company' => $chosenCompany, 'docType' => 'quotation']))->render();
+
+        return view('bills.quotation', array_merge($ctx, [
+            'bill' => $bill,
+            'company' => $primaryCompany,
+            'billCompany' => $billCompany,
+            'chosenCompany' => $chosenCompany,
+            'allCompanies' => $allCompanies,
+            'slotCompanies' => $slotCompanies,
+            'availableDocs' => $availableDocs,
+            'activeDocKey' => $activeDocKey,
+            'activeDocMeta' => $activeDocMeta,
+            'isAlMehran' => $isAlMehran,
+            'vendorNum' => $vendorNum,
+            'markupPercent' => $markupPercent,
+            'printMode' => $printMode,
+            'showStamp' => $showStamp,
+            'initialPrimaryHtml' => $initialPrimaryHtml,
+            'initialQuotationHtml' => $initialQuotationHtml,
+            'totalGross' => $ctx['grossTotal'],
+            'useLetterheadMode' => $printMode === 'letterhead',
+            'showUnitColumn' => $primaryCompany?->show_unit_column ?? true,
+            'showSrColumn' => $primaryCompany?->show_sr_column ?? true,
+            'totalLayout' => $primaryCompany?->total_layout ?: 'auto',
+            'totalLayoutOptions' => Company::totalLayoutOptions(),
+        ]));
+    }
+
+    /**
+     * Live AJAX endpoint for Print Preview Studio document/company switching.
+     */
+    public function previewDocument(Request $request, Bill $bill)
+    {
+        $user = Auth::user();
+        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
+        $allCompanies = Company::selectable()->orderBy('id')->get();
+        $resolver = app(CompanyTemplateResolver::class);
+
+        $billCompany = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
+        $taxModeOverride = $request->query('tax_mode');
+        $availableDocs = $resolver->availableDocumentsForBill($bill, $billCompany, $taxModeOverride);
+        $validDocKeys = array_column($availableDocs, 'key');
+
+        $docKey = (string) $request->query('doc', $availableDocs[0]['key'] ?? 'bill');
+        if ($docKey !== 'quotation' && !in_array($docKey, $validDocKeys, true)) {
+            $docKey = $availableDocs[0]['key'] ?? 'bill';
+        }
+
+        $qCompanyId = $request->query('quotation_company_id', $request->query('company_id'));
+        $quotationCompany = $qCompanyId
+            ? ($allCompanies->firstWhere('id', $qCompanyId) ?: Company::find($qCompanyId))
+            : $billCompany;
+        $quotationCompany = $quotationCompany ?: $billCompany;
+
+        $markupPercent = (float) $request->query('markup', 0);
         $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
         $showStamp = $request->boolean('stamp');
-        $slotCompanies = self::resolveSlotCompanies($bill, $allCompanies);
+        $vendorNum = 1;
 
-        return view('bills.quotation', compact(
-            'bill', 'vendorNum', 'markupPercent', 'vendorName', 'vendorAddress',
-            'vendorPhone', 'vendorEmail', 'vendorNtn', 'vendorStrn', 'vendorSst', 'vendorNo',
-            'customerName', 'customerAddress', 'customerDept', 'items', 'totalGross', 'grossTotal',
-            'gstRate', 'gstAmount', 'taxDeduction', 'grandTotal', 'allCompanies', 'chosenCompany', 'company',
-            'showUnitColumn', 'showSrColumn', 'totalLayout', 'totalLayoutOptions', 'resolution', 'useLetterheadMode',
-            'printMode', 'showStamp', 'slotCompanies'
-        ));
+        $primaryCompany = ($docKey === 'quotation') ? $quotationCompany : $billCompany;
+        $primaryMarkup = ($docKey === 'quotation') ? $markupPercent : 0.0;
+        $mappedType = $this->mapStudioDocType($docKey);
+
+        $primaryCtx = $this->prepareDocumentContext(
+            $bill,
+            $primaryCompany,
+            $primaryMarkup,
+            $mappedType,
+            $taxModeOverride
+        );
+
+        $primaryHtml = view('bills.partials.preview_fragment', array_merge($primaryCtx, compact(
+            'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum'
+        ), [
+            'markupPercent' => $primaryMarkup,
+            'company' => $primaryCompany,
+            'docType' => $mappedType,
+        ]))->render();
+
+        $quotationHtml = '';
+        if ($docKey !== 'quotation') {
+            $qCtx = $this->prepareDocumentContext(
+                $bill,
+                $quotationCompany,
+                $markupPercent,
+                'quotation',
+                $taxModeOverride
+            );
+            $quotationHtml = view('bills.partials.preview_fragment', array_merge($qCtx, compact(
+                'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum', 'markupPercent'
+            ), [
+                'company' => $quotationCompany,
+                'docType' => 'quotation',
+            ]))->render();
+        }
+
+        $docMeta = collect($availableDocs)->firstWhere('key', $docKey) ?? [
+            'label' => $docKey === 'quotation' ? 'Quotation' : 'Document',
+            'orientation' => ($docKey === 'comparative_statement' || $resolver->isAlMehranGasoline($primaryCompany)) ? 'landscape' : 'portrait',
+        ];
+
+        return response()->json([
+            'html' => $primaryHtml,
+            'quotation_html' => $quotationHtml,
+            'doc_key' => $docKey,
+            'doc_label' => $docMeta['label'],
+            'orientation' => $docMeta['orientation'],
+            'tax_badge' => $primaryCtx['resolution']['tax']['label'] ?? 'Without Tax',
+            'company_name' => $primaryCtx['vendorName'],
+            'quotation_company_name' => $quotationCompany?->company_name ?? '',
+            'has_stamp' => !empty($primaryCtx['resolution']['stamp']['available']),
+        ]);
     }
 
     /**

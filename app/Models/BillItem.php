@@ -17,14 +17,29 @@ class BillItem extends Model
         'quantity',
         'unit_price',
         'total_price',
+        'item_date',
+        'vehicle_type',
+        'vehicle_no',
+        'fuel_type',
+        'premier_rate',
+        'diesel_rate',
+        'oil_amount',
+        'brake_oil_amount',
+        'accessories_amount',
     ];
 
     protected function casts(): array
     {
         return [
-            'quantity' => 'decimal:2',
+            'quantity' => 'decimal:3',
             'unit_price' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'item_date' => 'date',
+            'premier_rate' => 'decimal:2',
+            'diesel_rate' => 'decimal:2',
+            'oil_amount' => 'decimal:2',
+            'brake_oil_amount' => 'decimal:2',
+            'accessories_amount' => 'decimal:2',
         ];
     }
 

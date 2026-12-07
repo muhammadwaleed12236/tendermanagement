@@ -1,10 +1,7 @@
 /* ==========================================================================
    DIGITAL ORIGINAL COMPANY INVOICE & QUOTATION TEMPLATES (A4 PRINT-READY)
+   Note: @page size & orientation are injected per-page (e.g. Print Studio / Invoice Design)
    ========================================================================== */
-@page {
-    size: A4 portrait;
-    margin: 6mm 8mm;
-}
 
 .orig-doc-wrap {
     width: 100%;

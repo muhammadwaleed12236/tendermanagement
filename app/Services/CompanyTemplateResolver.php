@@ -35,7 +35,7 @@ class CompanyTemplateResolver
                     'source_file' => 'Al Madina Enterprises (With Tax 18% GST).png',
                 ],
             ],
-            'documents' => ['invoice'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'shaheen' => [
             'name' => 'Shaheen Enterprises',
@@ -55,7 +55,7 @@ class CompanyTemplateResolver
                     'source_file' => 'Shahen Enterprises (With Tax 15% SST).png',
                 ],
             ],
-            'documents' => ['invoice'],
+            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'comzon' => [
             'name' => 'Comzon',
@@ -87,7 +87,7 @@ class CompanyTemplateResolver
                     'source_file' => 'Delivery Challan.jpg',
                 ],
             ],
-            'documents' => ['invoice', 'sales_tax_invoice', 'delivery_challan'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'delivery_challan', 'comparative_statement', 'quotation'],
         ],
         'asra_traders' => [
             'name' => 'Asra Traders',
@@ -113,7 +113,7 @@ class CompanyTemplateResolver
                     'source_file' => 'Delivery Challan.jpg',
                 ],
             ],
-            'documents' => ['invoice', 'sales_tax_invoice', 'delivery_challan'],
+            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'delivery_challan', 'comparative_statement', 'quotation'],
         ],
         'al_noor' => [
             'name' => 'Al Noor Enterprises',
@@ -145,7 +145,7 @@ class CompanyTemplateResolver
                     'source_file' => 'Delivery Challan.jpg',
                 ],
             ],
-            'documents' => ['invoice', 'sales_tax_invoice', 'delivery_challan'],
+            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'hayah' => [
             'name' => 'Hayah Enterprises',
@@ -177,7 +177,7 @@ class CompanyTemplateResolver
                     'source_file' => 'Delivery Challan.jpg',
                 ],
             ],
-            'documents' => ['invoice', 'sales_tax_invoice', 'delivery_challan'],
+            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'rizwan_autoes' => [
             'name' => 'Rizwan Autoes',
@@ -190,18 +190,25 @@ class CompanyTemplateResolver
                     'tax_badge' => '18% GST',
                     'source_file' => 'Rizwan Autoes.jpg',
                 ],
+                'sst_15' => [
+                    'label' => 'Rizwan Autoes (15% SST)',
+                    'tax_rate' => 15.0,
+                    'tax_badge' => '15% SST',
+                    'source_file' => 'Sindh Sales Tax Invoice.jpeg',
+                ],
             ],
-            'documents' => ['invoice'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'al_mehran_gasoline' => [
             'name' => 'Al-Mehran Gasoline & Petroleum Service',
             'folder' => 'Al-Mehran Gasoline & Petroleum Service',
             'default_variant' => 'without_tax',
+            'is_simple_bill_only' => true,
             'variants' => [
                 'without_tax' => [
-                    'label' => 'Petroleum & Fuel Bill (CNG / Vehicle / Generator)',
+                    'label' => 'Petroleum & Fuel Bill (Simple Bill Only)',
                     'tax_rate' => 0.0,
-                    'tax_badge' => 'FUEL BILL',
+                    'tax_badge' => 'FUEL BILL (EXEMPT)',
                     'source_file' => 'Vehicle.jpg / CNG.jpg / Generator.jpg / Different.jpg',
                 ],
             ],
@@ -545,7 +552,19 @@ class CompanyTemplateResolver
 
         $companyKey = $this->resolveCompanyKey($company);
 
-        // New / unmapped company -> automatic fallback to existing system default template
+        // Al-Mehran Gasoline Special Exemption: strictly simple tax-exempt fuel bill only
+        if ($companyKey === 'al_mehran_gasoline') {
+            $tax = [
+                'mode' => 'without_tax',
+                'rate' => 0.0,
+                'label' => 'Fuel / POL Bill (Tax Exempt)',
+                'short_label' => 'Exempt',
+                'is_tax_exempt' => true,
+            ];
+            $documentType = 'invoice';
+        }
+
+        // New / unmapped company -> automatic explicit fallback without cloning another company's design
         if (!$companyKey) {
             $fallback = ($company && !empty($company->invoice_template) && array_key_exists($company->invoice_template, $galleryOptions))
                 ? $company->invoice_template
@@ -555,13 +574,13 @@ class CompanyTemplateResolver
                 'is_original_company_template' => false,
                 'company_key' => null,
                 'fallback_template' => $fallback,
-                'template_name' => 'Default System Template (' . ($galleryOptions[$fallback]['name'] ?? 'Executive Navy Wave') . ')',
+                'template_name' => 'System Fallback (' . ($galleryOptions[$fallback]['name'] ?? 'Executive Navy Wave') . ')',
                 'variant_key' => $tax['mode'],
                 'variant_label' => $tax['label'],
                 'source_file' => null,
                 'tax' => $tax,
-                'tax_warning' => null,
-                'available_documents' => ['invoice'],
+                'tax_warning' => 'No custom supplied template mapped for this company. Displaying explicit system template with company details.',
+                'available_documents' => array_column($this->availableDocumentsForBill($bill, $company, $overrideTaxMode), 'key'),
                 'document_type' => $documentType,
                 'stamp' => [
                     'available' => false,
@@ -577,31 +596,33 @@ class CompanyTemplateResolver
         $variants = $meta['variants'];
         $warning = null;
 
-        // Special document modes (sales_tax_invoice or delivery_challan) when supported by the company archive
-        if ($documentType === 'sales_tax_invoice' && isset($variants['sales_tax_invoice'])) {
+        // Normalize documentType aliases cleanly
+        $normalizedDoc = match ($documentType) {
+            'bill', 'bill_cash_memo', 'invoice' => 'invoice',
+            'sindh_sales_tax_invoice' => 'sindh_sales_tax_invoice',
+            'sales_tax_invoice' => 'sales_tax_invoice',
+            'work_completion', 'work_completion_certificate' => 'work_completion',
+            'delivery_challan' => 'delivery_challan',
+            'comparative_statement' => 'comparative_statement',
+            'quotation' => 'quotation',
+            default => 'invoice',
+        };
+
+        // Select archive variant while keeping Bill's true document type
+        if (in_array($normalizedDoc, ['sales_tax_invoice', 'sindh_sales_tax_invoice'], true) && isset($variants['sales_tax_invoice'])) {
             $variantKey = 'sales_tax_invoice';
             $variant = $variants['sales_tax_invoice'];
-            if ($tax['rate'] != $variant['tax_rate']) {
-                $warning = "Archive Sales Tax Invoice scan for {$meta['name']} uses {$variant['tax_badge']}, while this bill uses {$tax['label']}. Displaying the bill's exact tax calculation ({$tax['label']}).";
-            }
-        } elseif ($documentType === 'delivery_challan' && isset($variants['delivery_challan'])) {
+        } elseif (in_array($normalizedDoc, ['delivery_challan', 'work_completion'], true) && isset($variants['delivery_challan'])) {
             $variantKey = 'delivery_challan';
             $variant = $variants['delivery_challan'];
         } else {
-            // Tax-mode selection among company's archive variants
             $requestedMode = $tax['mode'];
             if (isset($variants[$requestedMode])) {
                 $variantKey = $requestedMode;
                 $variant = $variants[$requestedMode];
             } else {
-                // Safe fallback within THIS company's own layout without mislabeling tax
                 $variantKey = $meta['default_variant'];
                 $variant = $variants[$variantKey];
-                $availableLabels = collect($variants)
-                    ->filter(fn ($v, $k) => in_array($k, ['without_tax', 'sst_15', 'gst_18'], true))
-                    ->pluck('tax_badge')
-                    ->implode(', ');
-                $warning = "No separate '{$tax['label']}' scan exists in the archive for {$meta['name']} (archive contains: {$availableLabels}). Rendering {$meta['name']}'s original layout safely with exact bill tax figures ({$tax['label']}).";
             }
         }
 
@@ -611,6 +632,7 @@ class CompanyTemplateResolver
         return [
             'is_original_company_template' => true,
             'company_key' => $companyKey,
+            'is_simple_bill_only' => !empty($meta['is_simple_bill_only']),
             'fallback_template' => null,
             'template_name' => $meta['name'] . ' — ' . $variant['label'],
             'variant_key' => $variantKey,
@@ -618,8 +640,8 @@ class CompanyTemplateResolver
             'source_file' => $variant['source_file'],
             'tax' => $tax,
             'tax_warning' => $warning,
-            'available_documents' => $meta['documents'],
-            'document_type' => $documentType,
+            'available_documents' => array_column($this->availableDocumentsForBill($bill, $company, $overrideTaxMode), 'key'),
+            'document_type' => $normalizedDoc,
             'official_letterhead' => [
                 'has_header' => !empty($lh['header_image']),
                 'has_footer' => !empty($lh['footer_image']),
@@ -636,6 +658,170 @@ class CompanyTemplateResolver
                 'offset_x' => $stampMeta['offset_x'] ?? 0,
             ],
         ];
+    }
+
+    /**
+     * Check whether a company/bill is Al-Mehran Gasoline & Petroleum Service (Simple Fuel Bill only).
+     */
+    public function isAlMehranGasoline(?Company $company, ?Bill $bill = null): bool
+    {
+        $target = $company ?: $bill?->company;
+        return $this->resolveCompanyKey($target) === 'al_mehran_gasoline';
+    }
+
+    /**
+     * Return strictly the allowed Document Type cards for the Print Preview Studio
+     * based on Tax Category (GST 18% vs SST 15% vs Al-Mehran Gasoline vs Without Tax).
+     */
+    public function availableDocumentsForBill(Bill $bill, ?Company $company = null, ?string $overrideTaxMode = null): array
+    {
+        $comp = $company ?: $bill->company;
+        $companyKey = $this->resolveCompanyKey($comp);
+
+        // Phase 7: Al-Mehran Gasoline has strictly ONLY a simple fuel Bill (no GST, SST, Challan, WCC, CS).
+        if ($companyKey === 'al_mehran_gasoline') {
+            return [
+                [
+                    'key' => 'bill',
+                    'label' => 'Fuel / POL Bill',
+                    'sub' => 'Simple Bill (No Tax / Exempt)',
+                    'icon' => 'bill',
+                    'orientation' => 'portrait',
+                ],
+            ];
+        }
+
+        $tax = $this->resolveTaxConfiguration($bill, $overrideTaxMode);
+
+        // Phase 4B: SST 15% Matrix
+        if ($tax['mode'] === 'sst_15') {
+            return [
+                [
+                    'key' => 'bill',
+                    'label' => 'Bill',
+                    'sub' => 'Bill / Cash Memo',
+                    'icon' => 'bill',
+                    'orientation' => 'portrait',
+                ],
+                [
+                    'key' => 'sindh_sales_tax_invoice',
+                    'label' => 'Sindh Sales Tax Invoice',
+                    'sub' => 'SRB 15% SST Invoice',
+                    'icon' => 'tax',
+                    'orientation' => 'portrait',
+                ],
+                [
+                    'key' => 'work_completion',
+                    'label' => 'Work Completion Certificate',
+                    'sub' => 'Completion & Service Sign-off',
+                    'icon' => 'certificate',
+                    'orientation' => 'portrait',
+                ],
+                [
+                    'key' => 'comparative_statement',
+                    'label' => 'Comparative Statement',
+                    'sub' => '3-Vendor Comparison Sheet',
+                    'icon' => 'compare',
+                    'orientation' => 'landscape',
+                ],
+            ];
+        }
+
+        // Phase 4A: GST 18% (and standard GST bills)
+        if ($tax['mode'] === 'gst_18' || ($tax['rate'] > 0 && $tax['mode'] !== 'sst_15')) {
+            return [
+                [
+                    'key' => 'bill',
+                    'label' => 'Bill',
+                    'sub' => 'Bill / Cash Memo',
+                    'icon' => 'bill',
+                    'orientation' => 'portrait',
+                ],
+                [
+                    'key' => 'sales_tax_invoice',
+                    'label' => 'Sales Tax Invoice',
+                    'sub' => 'FBR ' . rtrim(rtrim(number_format((float) $tax['rate'], 2), '0'), '.') . '% GST Invoice',
+                    'icon' => 'tax',
+                    'orientation' => 'portrait',
+                ],
+                [
+                    'key' => 'delivery_challan',
+                    'label' => 'Delivery Challan',
+                    'sub' => 'Goods Delivery Note',
+                    'icon' => 'challan',
+                    'orientation' => 'portrait',
+                ],
+                [
+                    'key' => 'comparative_statement',
+                    'label' => 'Comparative Statement',
+                    'sub' => '3-Vendor Comparison Sheet',
+                    'icon' => 'compare',
+                    'orientation' => 'landscape',
+                ],
+            ];
+        }
+
+        // Without Tax (0% non-fuel)
+        return [
+            [
+                'key' => 'bill',
+                'label' => 'Bill',
+                'sub' => 'Without Tax (0%)',
+                'icon' => 'bill',
+                'orientation' => 'portrait',
+            ],
+            [
+                'key' => 'delivery_challan',
+                'label' => 'Delivery Challan',
+                'sub' => 'Goods Delivery Note',
+                'icon' => 'challan',
+                'orientation' => 'portrait',
+            ],
+            [
+                'key' => 'work_completion',
+                'label' => 'Work Completion Certificate',
+                'sub' => 'Completion Sign-off',
+                'icon' => 'certificate',
+                'orientation' => 'portrait',
+            ],
+            [
+                'key' => 'comparative_statement',
+                'label' => 'Comparative Statement',
+                'sub' => '3-Vendor Comparison Sheet',
+                'icon' => 'compare',
+                'orientation' => 'landscape',
+            ],
+        ];
+    }
+
+    /**
+     * Compute dynamic billing period string from line item dates (fallback: invoice_date).
+     */
+    public static function billingPeriodLabel(Bill $bill): string
+    {
+        $dates = $bill->items
+            ->pluck('item_date')
+            ->filter()
+            ->map(fn ($d) => $d instanceof \Carbon\Carbon ? $d : \Carbon\Carbon::parse($d))
+            ->sort();
+
+        if ($dates->isEmpty()) {
+            $ref = $bill->invoice_date
+                ? ($bill->invoice_date instanceof \Carbon\Carbon ? $bill->invoice_date : \Carbon\Carbon::parse($bill->invoice_date))
+                : ($bill->created_at ?: now());
+            return 'Bill for the Month of ' . $ref->format('F-Y');
+        }
+
+        $first = $dates->first();
+        $last = $dates->last();
+        $firstStr = $first->format('F-Y');
+        $lastStr = $last->format('F-Y');
+
+        if ($firstStr === $lastStr) {
+            return 'Bill for the Month of ' . $firstStr;
+        }
+
+        return 'Bill for the Month of ' . $firstStr . ' to ' . $lastStr;
     }
 
     /**

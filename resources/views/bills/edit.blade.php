@@ -74,8 +74,8 @@
                                     value="{{ old('cost_center', $bill->cost_center) }}"
                                     placeholder="e.g. KA-8914"
                                     class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
-                                <div class="mt-1.5 text-[11px] text-slate-400">
-                                    Cost center code
+                                <div class="mt-1.5 text-[11px] text-slate-500 truncate">
+                                    Org: <strong id="organization_resolved_text" class="text-slate-700">{{ $bill->department?->cost_center_description ?: ($bill->department?->name ?: '—') }}</strong>
                                 </div>
                             </div>
 
@@ -272,6 +272,7 @@
                                     @foreach($companies as $comp)
                                         <option value="{{ $comp->id }}" 
                                                 data-name="{{ $comp->company_name }}"
+                                                data-template-key="{{ $comp->original_template_key }}"
                                                 data-vendor-no="{{ $comp->vendor_no }}"
                                                 data-ntn="{{ $comp->ntn }}"
                                                 data-gst="{{ $comp->gst }}"
@@ -414,12 +415,30 @@
                         </div>
                     </div>
 
+                    <!-- Al-Mehran Gasoline POL Mode Banner & Dynamic Period -->
+                    <div id="pol-mode-banner" class="hidden p-3.5 bg-cyan-50/90 border border-cyan-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs mb-3">
+                        <div>
+                            <div class="font-extrabold text-cyan-950 flex items-center gap-2">
+                                <span>Al-Mehran Gasoline POL Billing Active (0% Tax / Simple Bill Only)</span>
+                                <span id="pol_period_label" class="px-2 py-0.5 rounded-full bg-white text-cyan-800 border border-cyan-300 font-bold text-[11px]">Bill for the Month of ...</span>
+                            </div>
+                            <p class="text-[11px] text-cyan-800 mt-0.5">Select fuel date to auto-fetch Premier/Diesel rate from DB. Weekends &amp; holidays are frozen.</p>
+                        </div>
+                        <a href="{{ route('fuel-rates.index') }}" target="_blank" class="px-3 py-1.5 bg-cyan-700 hover:bg-cyan-800 text-white font-bold rounded-lg text-[11px] shrink-0">
+                            Manage / Import Fuel Rates &rarr;
+                        </a>
+                    </div>
+
                     <!-- Products Table -->
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs" id="items-table">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider">
                                     <th class="p-3 w-12 text-center">#</th>
+                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Date (Rate Lookup)</th>
+                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Vehicle / Type</th>
+                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Fuel &amp; Daily Rates</th>
+                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Oil / Brake / Acc.</th>
                                     <th class="p-3 min-w-[260px]">Item Description <span class="text-rose-500">*</span></th>
                                     <th class="p-3 w-28 unit-col">Unit</th>
                                     <th class="p-3 w-28">Qty <span class="text-rose-500">*</span></th>
@@ -432,19 +451,52 @@
                                 @forelse($bill->items as $idx => $item)
                                     <tr class="item-row hover:bg-slate-50/50 transition">
                                         <td class="p-3 text-center font-bold text-slate-400 row-num">{{ $idx + 1 }}</td>
+                                        <td class="p-2.5 pol-col min-w-[140px]">
+                                            <input type="date" name="items[{{ $idx }}][item_date]" value="{{ $item->item_date ? $item->item_date->format('Y-m-d') : '' }}" class="w-full text-[11px] rounded-lg border-slate-200 pol-date-input font-mono" onchange="lookupFuelRateForRow(this)">
+                                            <div class="pol-rate-status"></div>
+                                        </td>
+                                        <td class="p-2.5 pol-col min-w-[160px]">
+                                            <div class="flex flex-col gap-1">
+                                                <select name="items[{{ $idx }}][vehicle_type]" class="w-full text-[11px] rounded-lg border-slate-200 pol-vehicle-type font-semibold" onchange="syncPolItemDescription(this.closest('tr'))">
+                                                    @foreach(['Vehicle #.', 'Generator', 'Motor Cycle', 'CNG', 'Different'] as $vt)
+                                                        <option value="{{ $vt }}" {{ ($item->vehicle_type ?? 'Vehicle #.') === $vt ? 'selected' : '' }}>{{ $vt }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <input type="text" name="items[{{ $idx }}][vehicle_no]" value="{{ $item->vehicle_no }}" placeholder="Vehicle # / Label" class="w-full text-[11px] rounded-lg border-slate-200 pol-vehicle-no font-mono" oninput="syncPolItemDescription(this.closest('tr'))">
+                                            </div>
+                                        </td>
+                                        <td class="p-2.5 pol-col min-w-[170px]">
+                                            <div class="flex flex-col gap-1">
+                                                <select name="items[{{ $idx }}][fuel_type]" class="w-full text-[11px] rounded-lg border-slate-200 pol-fuel-select font-bold" onchange="applyFuelTypeRateToRow(this.closest('tr'))">
+                                                    <option value="Premier" {{ ($item->fuel_type ?? 'Premier') === 'Premier' ? 'selected' : '' }}>Premier</option>
+                                                    <option value="Diesel" {{ ($item->fuel_type ?? '') === 'Diesel' ? 'selected' : '' }}>Diesel</option>
+                                                </select>
+                                                <div class="grid grid-cols-2 gap-1">
+                                                    <input type="number" step="0.01" min="0" name="items[{{ $idx }}][premier_rate]" value="{{ $item->premier_rate }}" placeholder="Prem." class="w-full text-[10px] rounded border-slate-200 pol-premier-rate font-mono" oninput="applyFuelTypeRateToRow(this.closest('tr'))">
+                                                    <input type="number" step="0.01" min="0" name="items[{{ $idx }}][diesel_rate]" value="{{ $item->diesel_rate }}" placeholder="Dies." class="w-full text-[10px] rounded border-slate-200 pol-diesel-rate font-mono" oninput="applyFuelTypeRateToRow(this.closest('tr'))">
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2.5 pol-col min-w-[210px]">
+                                            <div class="pol-extras-grid">
+                                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][oil_amount]" value="{{ (float)($item->oil_amount ?? 0) ?: '' }}" placeholder="Oil" class="w-full text-[10px] rounded border-slate-200 pol-oil-amt font-mono" oninput="calcRow(this)">
+                                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][brake_oil_amount]" value="{{ (float)($item->brake_oil_amount ?? 0) ?: '' }}" placeholder="Brake" class="w-full text-[10px] rounded border-slate-200 pol-brake-amt font-mono" oninput="calcRow(this)">
+                                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][accessories_amount]" value="{{ (float)($item->accessories_amount ?? 0) ?: '' }}" placeholder="Acc." class="w-full text-[10px] rounded border-slate-200 pol-acc-amt font-mono" oninput="calcRow(this)">
+                                            </div>
+                                        </td>
                                         <td class="p-3">
-                                            <input type="text" name="items[{{ $idx }}][item_name]" value="{{ $item->item_name }}" list="products-catalog-list" oninput="handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
+                                            <input type="text" name="items[{{ $idx }}][item_name]" value="{{ $item->item_name }}" list="products-catalog-list" oninput="this.dataset.manualPolEdit='1'; handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
                                         </td>
                                         <td class="p-3 unit-col">
                                             <select name="items[{{ $idx }}][unit]" class="w-full text-xs rounded-lg border-slate-200 unit-select" onchange="unitColumnForced = false; checkUnitColumnVisibility()">
                                                 <option value="">-- No Unit --</option>
-                                                @foreach(['Nos', 'Units', 'Pcs', 'Kg', 'Box', 'Pack', 'Meters', 'Set', 'LumpSum', 'Job'] as $u)
+                                                @foreach(['Nos', 'Units', 'Pcs', 'Ltrs', 'Kg', 'Box', 'Pack', 'Meters', 'Set', 'LumpSum', 'Job'] as $u)
                                                     <option value="{{ $u }}" {{ strtolower($item->unit ?? '') == strtolower($u) ? 'selected' : '' }}>{{ $u }}</option>
                                                 @endforeach
                                             </select>
                                         </td>
                                         <td class="p-3">
-                                            <input type="number" step="0.01" min="0.01" name="items[{{ $idx }}][quantity]" value="{{ (float)$item->quantity }}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
+                                            <input type="number" step="0.001" min="0.001" name="items[{{ $idx }}][quantity]" value="{{ (float)$item->quantity }}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
                                         </td>
                                         <td class="p-3">
                                             <input type="number" step="0.01" min="0" name="items[{{ $idx }}][unit_price]" value="{{ (float)$item->unit_price }}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-price font-bold" oninput="calcRow(this)">
@@ -461,8 +513,43 @@
                                 @empty
                                     <tr class="item-row hover:bg-slate-50/50 transition">
                                         <td class="p-3 text-center font-bold text-slate-400 row-num">1</td>
+                                        <td class="p-2.5 pol-col min-w-[140px]">
+                                            <input type="date" name="items[0][item_date]" class="w-full text-[11px] rounded-lg border-slate-200 pol-date-input font-mono" onchange="lookupFuelRateForRow(this)">
+                                            <div class="pol-rate-status"></div>
+                                        </td>
+                                        <td class="p-2.5 pol-col min-w-[160px]">
+                                            <div class="flex flex-col gap-1">
+                                                <select name="items[0][vehicle_type]" class="w-full text-[11px] rounded-lg border-slate-200 pol-vehicle-type font-semibold" onchange="syncPolItemDescription(this.closest('tr'))">
+                                                    <option value="Vehicle #.">Vehicle #.</option>
+                                                    <option value="Generator">Generator</option>
+                                                    <option value="Motor Cycle">Motor Cycle</option>
+                                                    <option value="CNG">CNG</option>
+                                                    <option value="Different">Different</option>
+                                                </select>
+                                                <input type="text" name="items[0][vehicle_no]" placeholder="Vehicle # / Label" class="w-full text-[11px] rounded-lg border-slate-200 pol-vehicle-no font-mono" oninput="syncPolItemDescription(this.closest('tr'))">
+                                            </div>
+                                        </td>
+                                        <td class="p-2.5 pol-col min-w-[170px]">
+                                            <div class="flex flex-col gap-1">
+                                                <select name="items[0][fuel_type]" class="w-full text-[11px] rounded-lg border-slate-200 pol-fuel-select font-bold" onchange="applyFuelTypeRateToRow(this.closest('tr'))">
+                                                    <option value="Premier">Premier</option>
+                                                    <option value="Diesel">Diesel</option>
+                                                </select>
+                                                <div class="grid grid-cols-2 gap-1">
+                                                    <input type="number" step="0.01" min="0" name="items[0][premier_rate]" placeholder="Prem." class="w-full text-[10px] rounded border-slate-200 pol-premier-rate font-mono" oninput="applyFuelTypeRateToRow(this.closest('tr'))">
+                                                    <input type="number" step="0.01" min="0" name="items[0][diesel_rate]" placeholder="Dies." class="w-full text-[10px] rounded border-slate-200 pol-diesel-rate font-mono" oninput="applyFuelTypeRateToRow(this.closest('tr'))">
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2.5 pol-col min-w-[210px]">
+                                            <div class="pol-extras-grid">
+                                                <input type="number" step="0.01" min="0" name="items[0][oil_amount]" placeholder="Oil" class="w-full text-[10px] rounded border-slate-200 pol-oil-amt font-mono" oninput="calcRow(this)">
+                                                <input type="number" step="0.01" min="0" name="items[0][brake_oil_amount]" placeholder="Brake" class="w-full text-[10px] rounded border-slate-200 pol-brake-amt font-mono" oninput="calcRow(this)">
+                                                <input type="number" step="0.01" min="0" name="items[0][accessories_amount]" placeholder="Acc." class="w-full text-[10px] rounded border-slate-200 pol-acc-amt font-mono" oninput="calcRow(this)">
+                                            </div>
+                                        </td>
                                         <td class="p-3">
-                                            <input type="text" name="items[0][item_name]" list="products-catalog-list" oninput="handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
+                                            <input type="text" name="items[0][item_name]" list="products-catalog-list" oninput="this.dataset.manualPolEdit='1'; handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
                                         </td>
                                         <td class="p-3 unit-col">
                                             <select name="items[0][unit]" class="w-full text-xs rounded-lg border-slate-200 unit-select" onchange="unitColumnForced = false; checkUnitColumnVisibility()">
@@ -470,6 +557,7 @@
                                                 <option value="Nos">Nos</option>
                                                 <option value="Units">Units</option>
                                                 <option value="Pcs">Pcs</option>
+                                                <option value="Ltrs">Ltrs</option>
                                                 <option value="Kg">Kg</option>
                                                 <option value="Box">Box</option>
                                                 <option value="Pack">Pack</option>
@@ -479,7 +567,7 @@
                                             </select>
                                         </td>
                                         <td class="p-3">
-                                            <input type="number" step="0.01" min="0.01" name="items[0][quantity]" value="1" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
+                                            <input type="number" step="0.001" min="0.001" name="items[0][quantity]" value="1" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
                                         </td>
                                         <td class="p-3">
                                             <input type="number" step="0.01" min="0" name="items[0][unit_price]" value="0" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-price font-bold" oninput="calcRow(this)">
@@ -584,9 +672,12 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- Left: Taxes & Deductions (7 cols) -->
                     <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                        <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                            <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">3</span>
-                            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Taxes & Deductions</h3>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">3</span>
+                                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Taxes & Deductions</h3>
+                            </div>
+                            <span id="pol-tax-lock-badge" class="hidden text-[10px] font-extrabold text-cyan-800 bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-300">Locked 0% (Al-Mehran POL)</span>
                         </div>
 
                         <!-- Linked Dual-Input: GST -->
@@ -1047,17 +1138,19 @@
             const tr = document.createElement('tr');
             tr.className = 'item-row hover:bg-slate-50/50 transition';
 
-            const units = ['Nos', 'Units', 'Pcs', 'Kg', 'Box', 'Pack', 'Meters', 'Set', 'LumpSum', 'Job'];
+            const units = ['Nos', 'Units', 'Pcs', 'Ltrs', 'Kg', 'Box', 'Pack', 'Meters', 'Set', 'LumpSum', 'Job'];
             let unitOptions = '<option value="">-- No Unit --</option>';
             units.forEach(u => {
                 const sel = (unit && u.toLowerCase() === unit.toLowerCase()) ? 'selected' : '';
                 unitOptions += `<option value="${u}" ${sel}>${u}</option>`;
             });
 
+            const polQtyStep = (typeof isAlMehranCompanySelected === 'function' && isAlMehranCompanySelected()) ? '0.001' : '0.01';
             tr.innerHTML = `
                 <td class="p-3 text-center font-bold text-slate-400 row-num">` + (tbody.children.length + 1) + `</td>
+                ` + (typeof buildPolCellsHtml === 'function' ? buildPolCellsHtml(newIndex) : '') + `
                 <td class="p-3">
-                    <input type="text" name="items[` + newIndex + `][item_name]" value="${escapeHtml(desc)}" list="products-catalog-list" oninput="handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="items[` + newIndex + `][item_name]" value="${escapeHtml(desc)}" list="products-catalog-list" oninput="this.dataset.manualPolEdit='1'; handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
                 </td>
                 <td class="p-3 unit-col">
                     <select name="items[` + newIndex + `][unit]" class="w-full text-xs rounded-lg border-slate-200 unit-select" onchange="unitColumnForced = false; checkUnitColumnVisibility()">
@@ -1065,7 +1158,7 @@
                     </select>
                 </td>
                 <td class="p-3">
-                    <input type="number" step="0.01" min="0.01" name="items[` + newIndex + `][quantity]" value="${qty}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
+                    <input type="number" step="${polQtyStep}" min="${polQtyStep}" name="items[` + newIndex + `][quantity]" value="${qty}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
                 </td>
                 <td class="p-3">
                     <input type="number" step="0.01" min="0" name="items[` + newIndex + `][unit_price]" value="${price}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-price font-bold" oninput="calcRow(this)">
@@ -1963,4 +2056,5 @@
             checkUnitColumnVisibility();
         });
     </script>
+    @include('bills.partials.pol_billing_engine')
 </x-app-layout>

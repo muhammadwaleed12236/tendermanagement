@@ -111,9 +111,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/bills/{bill}/bill-cash-memo', [BillController::class, 'billCashMemo'])->name('bills.bill-cash-memo');
     Route::get('/bills/{bill}/work-completion-certificate', [BillController::class, 'workCompletionCertificate'])->name('bills.work-completion-certificate');
     Route::get('/bills/{bill}/quotation/{vendor_num?}', [BillController::class, 'quotation'])->name('bills.quotation');
+    Route::get('/bills/{bill}/preview-document', [BillController::class, 'previewDocument'])->name('bills.preview-document');
     Route::get('/bills/{bill}/comparative-statement', [BillController::class, 'comparativeStatement'])->name('bills.comparative-statement');
     Route::get('/bills/{bill}/invoice-design/{template?}', [BillController::class, 'invoiceDesign'])->name('bills.invoice-design');
     Route::patch('/bills/{bill}/status', [BillController::class, 'updateStatus'])->name('bills.status');
+
+    // Al-Mahran Daily Fuel Rates & Excel/CSV Importer
+    Route::get('/fuel-rates', [\App\Http\Controllers\FuelRateController::class, 'index'])->name('fuel-rates.index');
+    Route::get('/fuel-rates/lookup', [\App\Http\Controllers\FuelRateController::class, 'lookup'])->name('fuel-rates.lookup');
+    Route::get('/fuel-rates/sample', [\App\Http\Controllers\FuelRateController::class, 'sampleDownload'])->name('fuel-rates.sample');
+    Route::post('/fuel-rates', [\App\Http\Controllers\FuelRateController::class, 'store'])->name('fuel-rates.store');
+    Route::put('/fuel-rates/{fuelRate}', [\App\Http\Controllers\FuelRateController::class, 'update'])->name('fuel-rates.update');
+    Route::delete('/fuel-rates/{fuelRate}', [\App\Http\Controllers\FuelRateController::class, 'destroy'])->name('fuel-rates.destroy');
+    Route::post('/fuel-rates/import/parse', [\App\Http\Controllers\FuelRateController::class, 'parseImport'])->name('fuel-rates.import.parse');
+    Route::post('/fuel-rates/import/confirm', [\App\Http\Controllers\FuelRateController::class, 'confirmImport'])->name('fuel-rates.import.confirm');
+    Route::post('/fuel-rates/import/cancel', [\App\Http\Controllers\FuelRateController::class, 'cancelImport'])->name('fuel-rates.import.cancel');
 
     // Cheques & Deductions Management
     Route::get('/cheques', [\App\Http\Controllers\ChequeController::class, 'index'])->name('cheques.index');
@@ -188,10 +200,17 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('expenses-module')->name('expenses.module.')->middleware('permission:finance.expenses')->group(function () {
         Route::get('/', [\App\Http\Controllers\ExpenseModuleController::class, 'dashboard'])->name('dashboard');
         Route::get('/reminders', [\App\Http\Controllers\ExpenseModuleController::class, 'reminders'])->name('reminders');
+        Route::get('/reminders/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'showReminder'])->name('reminders.show');
+        Route::post('/reminders/{expense}/action', [\App\Http\Controllers\ExpenseModuleController::class, 'reminderAction'])->name('reminders.action');
         Route::get('/{category}/form-id', [\App\Http\Controllers\ExpenseModuleController::class, 'formId'])->name('form-id');
+        Route::get('/{category}/export', [\App\Http\Controllers\ExpenseModuleController::class, 'export'])->name('export');
+        Route::get('/{category}/print', [\App\Http\Controllers\ExpenseModuleController::class, 'printList'])->name('print-list');
         Route::get('/{category}', [\App\Http\Controllers\ExpenseModuleController::class, 'category'])->name('category');
         Route::post('/{category}', [\App\Http\Controllers\ExpenseModuleController::class, 'store'])->name('store');
+        Route::get('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'show'])->name('show');
         Route::get('/{category}/{expense}/edit', [\App\Http\Controllers\ExpenseModuleController::class, 'edit'])->name('edit');
+        Route::get('/{category}/{expense}/attachment', [\App\Http\Controllers\ExpenseModuleController::class, 'attachment'])->name('attachment');
+        Route::get('/{category}/{expense}/print', [\App\Http\Controllers\ExpenseModuleController::class, 'printVoucher'])->name('print');
         Route::put('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'update'])->name('update');
         Route::delete('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'destroy'])->name('destroy');
     });
