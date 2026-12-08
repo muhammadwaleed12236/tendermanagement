@@ -415,21 +415,11 @@
                         </div>
                     </div>
 
-                    <!-- Al-Mehran Gasoline POL Mode Banner & Dynamic Period -->
-                    <div id="pol-mode-banner" class="hidden p-3.5 bg-cyan-50/90 border border-cyan-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs mb-3">
-                        <div>
-                            <div class="font-extrabold text-cyan-950 flex items-center gap-2">
-                                <span>Al-Mehran Gasoline POL Billing Active (0% Tax / Simple Bill Only)</span>
-                                <span id="pol_period_label" class="px-2 py-0.5 rounded-full bg-white text-cyan-800 border border-cyan-300 font-bold text-[11px]">Bill for the Month of ...</span>
-                            </div>
-                            <p class="text-[11px] text-cyan-800 mt-0.5">Select fuel date to auto-fetch Premier/Diesel rate from DB. Weekends &amp; holidays are frozen.</p>
-                        </div>
-                        <a href="{{ route('fuel-rates.index') }}" target="_blank" class="px-3 py-1.5 bg-cyan-700 hover:bg-cyan-800 text-white font-bold rounded-lg text-[11px] shrink-0">
-                            Manage / Import Fuel Rates &rarr;
-                        </a>
-                    </div>
+                    <!-- Dedicated POL Billing System Invoice Sheet (Active when Al-Mehran Gasoline is selected) -->
+                    @include('bills.partials.pol_invoice_sheet')
 
-                    <!-- Products Table -->
+                    <!-- Standard Non-POL Products Table -->
+                    <div id="non-pol-items-wrap" class="space-y-2">
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs" id="items-table">
                             <thead>
@@ -589,6 +579,7 @@
                     <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
                         <span class="text-slate-400">Manage line items or paste rows directly from Excel</span>
                         <button type="button" onclick="addProductRow()" class="text-indigo-600 font-bold hover:underline">+ Add Another Line Item</button>
+                    </div>
                     </div>
                 </div>
 

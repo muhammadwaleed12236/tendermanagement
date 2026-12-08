@@ -1,135 +1,91 @@
 <div class="adv-stmt-sheet">
-    <!-- Business Header & Ledger Account Badge -->
-    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid #0e2443;">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid #083d91;">
         <div>
-            <div style="font-size: 1.4rem; font-weight: 900; color: #0e2443; text-transform: uppercase; letter-spacing: 0.01em;">
+            <div style="font-size:1.35rem;font-weight:900;color:#083d91;text-transform:uppercase;letter-spacing:0.01em;">
                 {{ $businessName }}
             </div>
-            <div style="font-size: 0.8rem; font-weight: 700; color: #5b6b82; margin-top: 2px;">
-                General Order Supplier &amp; Procurement Management System
+            <div style="font-size:0.78rem;font-weight:700;color:#1e293b;margin-top:2px;">
+                {{ strtoupper($businessCompany?->tagline ?? 'GENERAL ORDER SUPPLIER & SERVICE PROVIDER') }}
             </div>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                {{ $businessAddress }}
-            </div>
+            <div style="font-size:0.76rem;color:#64748b;margin-top:2px;">{{ $businessAddress }}</div>
         </div>
-        <div style="text-align: right;">
-            <span style="display: inline-block; background: #132c52; color: #ffffff; padding: 6px 16px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em;">
+        <div style="text-align:right;">
+            <span style="display:inline-block;background:#f97316;color:#ffffff;padding:6px 16px;border-radius:7px;font-size:0.82rem;font-weight:900;letter-spacing:0.04em;">
                 LEDGER ACCOUNT
             </span>
-            <div style="font-size: 0.8rem; color: #475569; font-weight: 700; margin-top: 8px;">
+            <div style="font-size:0.76rem;color:#475569;font-weight:700;margin-top:6px;">
                 Date Generated: {{ now()->format('d-M-Y') }}
             </div>
         </div>
     </div>
 
-    <!-- Customer Details Metadata Box -->
     <div class="adv-stmt-meta">
         <div>
-            <div class="adv-stmt-meta-lbl">Customer Name</div>
-            <div class="adv-stmt-meta-val" style="font-size: 0.94rem; font-weight: 800;">{{ $customerProfile['name'] }}</div>
-            @if($customerProfile['contact_person'] !== '-')
-                <div style="font-size: 0.75rem; color: #5b6b82; margin-top: 2px;">Contact: {{ $customerProfile['contact_person'] }}</div>
-            @endif
+            <div class="adv-stmt-meta-lbl">Contact Person</div>
+            <div class="adv-stmt-meta-val" style="font-weight:800;">{{ $customerProfile['contact_person'] }}</div>
         </div>
         <div>
-            <div class="adv-stmt-meta-lbl">Department</div>
-            <div class="adv-stmt-meta-val">{{ $customerProfile['department'] }}</div>
-        </div>
-        <div>
-            <div class="adv-stmt-meta-lbl">Mobile Number</div>
+            <div class="adv-stmt-meta-lbl">Contact No.</div>
             <div class="adv-stmt-meta-val">{{ $customerProfile['mobile'] }}</div>
         </div>
         <div>
-            <div class="adv-stmt-meta-lbl">Address</div>
-            <div class="adv-stmt-meta-val">{{ $customerProfile['address'] }}</div>
+            <div class="adv-stmt-meta-lbl">Cost Centre</div>
+            <div class="adv-stmt-meta-val">{{ $customerProfile['code'] }}</div>
+        </div>
+        <div>
+            <div class="adv-stmt-meta-lbl">Department Name</div>
+            <div class="adv-stmt-meta-val">{{ $selectedCustomer->name }}</div>
         </div>
     </div>
 
-    <!-- Chronological Ledger Table -->
     <div class="adv-table-wrap">
-        <table class="adv-table adv-stmt-table" style="border: 1px solid #d5e0ec; table-layout: fixed;">
+        <table class="adv-table adv-stmt-table" style="border:1px solid #d5e2f2;">
             <thead>
                 <tr>
-                    <th style="width: 13%; background: #132c52; color: #ffffff; border-bottom-color: #0e2443;">Date</th>
-                    <th style="width: 39%; background: #132c52; color: #ffffff; border-bottom-color: #0e2443;">Description / Remarks</th>
-                    <th style="width: 15%; background: #132c52; color: #ffffff; border-bottom-color: #0e2443; text-align: right;">
-                        Debit (+)<br><span style="font-size: 0.65rem; font-weight: 600; color: #fca5a5;">Advance Given</span>
-                    </th>
-                    <th style="width: 15%; background: #132c52; color: #ffffff; border-bottom-color: #0e2443; text-align: right;">
-                        Credit (-)<br><span style="font-size: 0.65rem; font-weight: 600; color: #86efac;">Returned / Payment</span>
-                    </th>
-                    <th style="width: 18%; background: #132c52; color: #ffffff; border-bottom-color: #0e2443; text-align: right;">Running Balance</th>
+                    <th style="width:7%;background:#083d91;color:#fff;">S. No.</th>
+                    <th style="width:14%;background:#083d91;color:#fff;">Date</th>
+                    <th style="width:37%;background:#083d91;color:#fff;">Description / Remarks</th>
+                    <th style="width:14%;background:#083d91;color:#fff;text-align:right;">Debit (+)<br><span style="font-size:0.65rem;color:#fca5a5;">Udhar</span></th>
+                    <th style="width:14%;background:#083d91;color:#fff;text-align:right;">Credit (-)<br><span style="font-size:0.65rem;color:#86efac;">Payment</span></th>
+                    <th style="width:14%;background:#083d91;color:#fff;text-align:right;">Running Balance</th>
                 </tr>
             </thead>
             <tbody>
-                <tr style="background: #f8fafd; font-style: italic; color: #64748b;">
+                <tr style="background:#f8fafc;font-style:italic;color:#64748b;">
+                    <td>-</td>
                     <td>-</td>
                     <td>Opening Balance</td>
-                    <td style="text-align: right;">-</td>
-                    <td style="text-align: right;">-</td>
-                    <td style="text-align: right; font-weight: 700;">PKR {{ number_format($ledger['opening_balance'], 2) }}</td>
+                    <td style="text-align:right;">-</td>
+                    <td style="text-align:right;">-</td>
+                    <td style="text-align:right;font-weight:700;">Rs. {{ number_format($ledger['opening_balance'], 2) }}</td>
                 </tr>
-
-                @forelse($ledger['rows'] as $row)
+                @forelse($ledger['rows'] as $i => $row)
                     <tr>
-                        <td style="white-space: nowrap; font-weight: 600;">{{ $row['date']->format('d-M-Y') }}</td>
-                        <td style="color: #1e293b; word-break: break-word; overflow-wrap: anywhere;">{{ $row['description'] }}</td>
-                        <td style="text-align: right; white-space: nowrap;" class="adv-debit">
-                            @if($row['debit'] > 0)
-                                PKR {{ number_format($row['debit'], 2) }}
-                            @else
-                                <span style="color: #94a3b8; font-weight: 600;">-</span>
-                            @endif
-                        </td>
-                        <td style="text-align: right; white-space: nowrap;" class="adv-credit">
-                            @if($row['credit'] > 0)
-                                PKR {{ number_format($row['credit'], 2) }}
-                            @else
-                                <span style="color: #94a3b8; font-weight: 600;">-</span>
-                            @endif
-                        </td>
-                        <td style="text-align: right; white-space: nowrap;" class="adv-balance">
-                            PKR {{ number_format($row['running_balance'], 2) }}
-                        </td>
+                        <td style="font-weight:700;">{{ $i + 1 }}</td>
+                        <td style="white-space:nowrap;font-weight:600;">{{ $row['date_formatted'] }}</td>
+                        <td style="font-weight:700;">{{ $row['description'] }}</td>
+                        <td style="text-align:right;white-space:nowrap;" class="adv-debit">{{ $row['debit'] > 0 ? number_format($row['debit'], 2) : '-' }}</td>
+                        <td style="text-align:right;white-space:nowrap;" class="adv-credit">{{ $row['credit'] > 0 ? number_format($row['credit'], 2) : '-' }}</td>
+                        <td style="text-align:right;white-space:nowrap;color:#dc2626;font-weight:800;">Rs. {{ number_format($row['running_balance'], 2) }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" style="text-align: center; padding: 28px 16px; color: #64748b;">
-                            No advance transactions recorded for this customer yet.
-                        </td>
-                    </tr>
+                    <tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">No ledger entries found.</td></tr>
                 @endforelse
-            </tbody>
-            <tbody class="adv-summary-group">
-                <tr style="background: #f1f6fb; border-top: 2px solid #0e2443;">
-                    <td colspan="2" style="padding: 12px 14px; text-align: right; font-weight: 800; color: #0e2443; text-transform: uppercase; letter-spacing: 0.03em;">
-                        TOTAL SUMMARY:
-                    </td>
-                    <td style="padding: 12px 14px; text-align: right; white-space: nowrap;" class="adv-debit">
-                        PKR {{ number_format($ledger['total_debit'], 2) }}
-                    </td>
-                    <td style="padding: 12px 14px; text-align: right; white-space: nowrap;" class="adv-credit">
-                        PKR {{ number_format($ledger['total_credit'], 2) }}
-                    </td>
-                    <td style="padding: 12px 14px; text-align: right; white-space: nowrap; background: #132c52; color: #ffffff; font-weight: 900; font-size: 0.9rem;">
-                        Net: PKR {{ number_format($ledger['net_outstanding'], 2) }}
-                    </td>
-                </tr>
             </tbody>
         </table>
     </div>
 
-    <!-- Official Company Stamp & Signature Block -->
-    <div class="adv-stamp-block">
-        <div class="adv-stamp-inner">
-            @if(!empty($companyStamp['available']) && !empty($companyStamp['image_url']))
-                <img src="{{ $companyStamp['image_url'] }}"
-                     alt="{{ $businessName }} Official Stamp & Signature"
-                     style="width: {{ max((int) ($companyStamp['width'] ?? 145), 125) }}px; max-width: 190px; height: auto; display: block; margin: 0 auto 6px;">
-            @endif
-            <div style="font-size: 0.78rem; font-weight: 800; color: #0e2443; letter-spacing: 0.02em;">
-                {{ $businessName }}
-            </div>
+    <div class="adv-summary-group" style="display:flex;align-items:center;justify-content:space-between;background:#eff6ff;border:1px solid #d5e2f2;padding:10px 14px;border-radius:0 0 8px 8px;">
+        <strong style="color:#083d91;">TOTAL SUMMARY:</strong>
+        <div style="display:flex;align-items:center;gap:18px;">
+            <strong style="color:#dc2626;">Rs. {{ number_format($ledger['total_debit'], 2) }}</strong>
+            <strong style="color:#16a34a;">Rs. {{ number_format($ledger['total_credit'], 2) }}</strong>
+            <span style="padding:6px 14px;border-radius:6px;background:#f97316;color:#ffffff;font-weight:900;">Net Rs. {{ number_format($ledger['net_outstanding'], 2) }}</span>
         </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:46px;">
+        <div style="width:210px;border-top:1px solid #64748b;padding-top:6px;text-align:center;font-weight:700;">Prepared By (Authorized Sign)</div>
+        <div style="width:210px;border-top:1px solid #64748b;padding-top:6px;text-align:center;font-weight:700;">Customer Acknowledgement</div>
     </div>
 </div>

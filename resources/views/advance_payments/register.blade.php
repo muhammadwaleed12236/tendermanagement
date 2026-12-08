@@ -1,355 +1,169 @@
 <x-app-layout>
-    <div class="adv-shell"
-         x-data="advanceRegisterApp()">
+    <div class="adv-shell">
         <div class="adv-container">
             @include('advance_payments._styles_and_tabs', [
-                'pageTitle' => 'Advance Register',
-                'pageSubtitle' => 'Manage customer advance given (Debit) and advance returned (Credit) entries with automatic department linking.'
+                'breadcrumbs' => ['Advance Payment Management', 'Advance Register']
             ])
 
-            <div class="adv-module-layout">
+            <div class="adv-layout">
                 @include('advance_payments._sidebar')
 
-                <div class="adv-main-content">
-                    @include('advance_payments._quick_actions')
-
-                    <!-- 1. Add Advance Transaction Form Card -->
-            @if($canWrite)
-                <div id="tx-form" class="adv-card">
-                    <div class="adv-card-head">
-                        <div class="adv-card-head-title">
-                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                            <span>Add Advance Transaction</span>
-                        </div>
-                        <span style="font-size: 0.76rem; color: #cbd5e1; font-weight: 600;">Customer &amp; department linked directly to master data</span>
-                    </div>
-                    <form method="POST"
-                          action="{{ route('advance-payments.register.store') }}"
-                          @submit="if (submitting) { $event.preventDefault(); return; } submitting = true;"
-                          class="adv-card-body">
-                        @csrf
-                        <input type="hidden" name="idempotency_token" value="{{ $idempotencyToken }}">
-
-                        <div class="adv-form-grid-2">
-                            <!-- Customer Name -->
-                            <div>
-                                <label for="department_id" class="adv-label">Customer Name <span class="adv-req">*</span></label>
-                                <select id="department_id"
-                                        name="department_id"
-                                        required
-                                        class="adv-select"
-                                        x-model="selectedCustomerId"
-                                        @change="syncDepartment()">
-                                    <option value="">Select Customer</option>
-                                    @foreach($customers as $c)
-                                        @php $p = $c['profile']; @endphp
-                                        <option value="{{ $p['id'] }}"
-                                                data-department="{{ $p['department'] }}"
-                                                {{ (string) old('department_id', $selectedCustomerId) === (string) $p['id'] ? 'selected' : '' }}>
-                                            {{ $p['name'] }}@if($p['contact_person'] !== '-') — {{ $p['contact_person'] }}@endif
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Auto Department (Read-only) -->
-                            <div>
-                                <label for="auto_department" class="adv-label">Department</label>
-                                <input type="text"
-                                       id="auto_department"
-                                       readonly
-                                       :value="autoDepartment"
-                                       placeholder="Customer department will auto-load"
-                                       class="adv-input">
-                            </div>
-
-                            <!-- Transaction Type -->
-                            <div>
-                                <label for="transaction_type" class="adv-label">Transaction Type <span class="adv-req">*</span></label>
-                                <select id="transaction_type" name="transaction_type" required class="adv-select">
-                                    <option value="debit" {{ old('transaction_type', 'debit') === 'debit' ? 'selected' : '' }}>
-                                        Advance Given (Debit)
-                                    </option>
-                                    <option value="credit" {{ old('transaction_type') === 'credit' ? 'selected' : '' }}>
-                                        Advance Returned (Credit)
-                                    </option>
-                                </select>
-                            </div>
-
-                            <!-- Amount (PKR) -->
-                            <div>
-                                <label for="amount" class="adv-label">Amount (PKR) <span class="adv-req">*</span></label>
-                                <input type="number"
-                                       id="amount"
-                                       name="amount"
-                                       step="0.01"
-                                       min="0.01"
-                                       required
-                                       value="{{ old('amount') }}"
-                                       placeholder="0.00"
-                                       class="adv-input">
-                            </div>
-
-                            <!-- Date -->
-                            <div>
-                                <label for="transaction_date" class="adv-label">Date <span class="adv-req">*</span></label>
-                                <input type="date"
-                                       id="transaction_date"
-                                       name="transaction_date"
-                                       required
-                                       value="{{ old('transaction_date', now()->toDateString()) }}"
-                                       class="adv-input">
-                            </div>
-
-                            <!-- Description / Remarks -->
-                            <div>
-                                <label for="description" class="adv-label">Description / Remarks <span class="adv-req">*</span></label>
-                                <input type="text"
-                                       id="description"
-                                       name="description"
-                                       required
-                                       maxlength="1000"
-                                       value="{{ old('description') }}"
-                                       placeholder="Enter description, purpose, or payment details..."
-                                       class="adv-input">
+                <div class="adv-main">
+                    <div class="adv-panel">
+                        <div class="adv-panel-head">
+                            <h2 class="adv-panel-title">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                                <span>Advance Register</span>
+                            </h2>
+                            <div class="adv-panel-actions" x-data="{ exportOpen: false }">
+                                @if($canWrite)
+                                    <a href="{{ route('advance-payments.register.create') }}" class="adv-btn adv-btn-green">+ New Advance</a>
+                                    <a href="{{ route('advance-payments.bulk-import') }}" class="adv-btn adv-btn-purple">Bulk Import</a>
+                                @endif
+                                <div style="position:relative;">
+                                    <button type="button" class="adv-btn adv-btn-blue" @click="exportOpen = !exportOpen">
+                                        Export &#9662;
+                                    </button>
+                                    <div x-show="exportOpen" x-cloak @click.outside="exportOpen = false" style="position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,0.14);min-width:150px;z-index:30;padding:4px;">
+                                        <a href="{{ route('advance-payments.register.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" style="display:block;padding:7px 12px;font-size:0.78rem;font-weight:700;color:#0e2443;text-decoration:none;">Export Excel (.xlsx)</a>
+                                        <a href="{{ route('advance-payments.register.export', array_merge(request()->query(), ['format' => 'csv'])) }}" style="display:block;padding:7px 12px;font-size:0.78rem;font-weight:700;color:#0e2443;text-decoration:none;">Export CSV (.csv)</a>
+                                        <button type="button" onclick="window.print()" style="display:block;width:100%;text-align:left;background:none;border:none;padding:7px 12px;font-size:0.78rem;font-weight:700;color:#0e2443;cursor:pointer;">Print / Save PDF</button>
+                                    </div>
+                                </div>
+                                <a href="{{ route('advance-payments.register', request()->query()) }}" class="adv-btn adv-btn-white">Refresh</a>
                             </div>
                         </div>
 
-                        <div style="margin-top: 20px; display: flex; align-items: center; gap: 12px;">
-                            <button type="submit"
-                                    class="adv-btn adv-btn-primary"
-                                    :disabled="submitting"
-                                    :style="submitting ? 'opacity:0.65; cursor:wait;' : ''">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <span x-text="submitting ? 'Saving Transaction...' : 'Save Transaction'">Save Transaction</span>
-                            </button>
+                        <div class="adv-panel-body" style="display:flex;flex-direction:column;gap:14px;">
+                            {{-- 6-Parameter Filter Bar --}}
+                            <form method="GET" action="{{ route('advance-payments.register') }}" class="adv-filter-bar">
+                                <div class="adv-filter-col">
+                                    <label class="adv-label">Date From</label>
+                                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
+                                </div>
+                                <div class="adv-filter-col">
+                                    <label class="adv-label">Date To</label>
+                                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input">
+                                </div>
+                                <div class="adv-filter-col">
+                                    <label class="adv-label">Contact Person</label>
+                                    <select name="filter_contact_person" class="adv-select">
+                                        <option value="">All Contact Persons</option>
+                                        @foreach($contactPersons as $cp)
+                                            <option value="{{ $cp }}" {{ request('filter_contact_person') === $cp ? 'selected' : '' }}>{{ $cp }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="adv-filter-col">
+                                    <label class="adv-label">Contact No.</label>
+                                    <select name="filter_contact_no" class="adv-select">
+                                        <option value="">All Contact Nos.</option>
+                                        @foreach($contactNos as $cn)
+                                            <option value="{{ $cn }}" {{ request('filter_contact_no') === $cn ? 'selected' : '' }}>{{ $cn }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="adv-filter-col">
+                                    <label class="adv-label">Cost Centre</label>
+                                    <select name="filter_cost_centre" class="adv-select">
+                                        <option value="">All Cost Centres</option>
+                                        @foreach($costCentres as $cc)
+                                            <option value="{{ $cc }}" {{ request('filter_cost_centre') === $cc ? 'selected' : '' }}>{{ $cc }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="adv-filter-col">
+                                    <label class="adv-label">Department</label>
+                                    <select name="filter_department_id" class="adv-select">
+                                        <option value="">All Departments</option>
+                                        @foreach($departments as $dept)
+                                            <option value="{{ $dept->id }}" {{ (string) request('filter_department_id') === (string) $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div style="display:flex;gap:8px;align-items:center;">
+                                    <button type="submit" class="adv-btn adv-btn-blue">Search</button>
+                                    <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white">Reset</a>
+                                </div>
+                            </form>
+
+                            {{-- Register Table --}}
+                            <div class="adv-table-wrap">
+                                <table class="adv-table">
+                                    <thead>
+                                        <tr>
+                                            <th>S. No.</th>
+                                            <th>Date</th>
+                                            <th>Contact Person</th>
+                                            <th>Contact No.</th>
+                                            <th>Cost Centre</th>
+                                            <th>Department Name</th>
+                                            <th>Description</th>
+                                            <th style="text-align:right;">Debit (PKR)</th>
+                                            <th style="text-align:right;">Credit (PKR)</th>
+                                            <th style="text-align:right;">Outstanding (PKR)</th>
+                                            <th style="text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($transactions as $idx => $tx)
+                                            @php $sn = ($transactions->currentPage() - 1) * $transactions->perPage() + $idx + 1; @endphp
+                                            <tr>
+                                                <td style="font-weight:700;">{{ $sn }}</td>
+                                                <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
+                                                <td style="font-weight:700;">{{ $tx->display_contact_person }}</td>
+                                                <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
+                                                <td style="font-weight:700;">{{ $tx->display_cost_centre }}</td>
+                                                <td>{{ $tx->department?->name ?: '-' }}</td>
+                                                <td>{{ $tx->description }}</td>
+                                                <td class="adv-num adv-debit">{{ number_format($tx->debit_value, 2) }}</td>
+                                                <td class="adv-num adv-credit">{{ number_format($tx->credit_value, 2) }}</td>
+                                                <td class="adv-num adv-balance">{{ number_format($tx->outstanding_value, 2) }}</td>
+                                                <td style="text-align:center;white-space:nowrap;">
+                                                    <div style="display:inline-flex;align-items:center;gap:6px;">
+                                                        <a href="{{ route('advance-payments.transactions.show', $tx->id) }}" title="View Details" class="adv-icon-action adv-act-doc" style="background:#eef5ff;color:#0b6ef6;">
+                                                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                        </a>
+                                                        @if($canWrite)
+                                                            <a href="{{ route('advance-payments.transactions.edit', $tx->id) }}" title="Edit Entry" class="adv-icon-action" style="background:#eef5ff;color:#0a3d91;">
+                                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                            </a>
+                                                        @endif
+                                                        @if($canDelete)
+                                                            <form action="{{ route('advance-payments.transactions.destroy', $tx->id) }}" method="POST" style="margin:0;display:inline;" onsubmit="return confirm('Soft-delete advance entry {{ $tx->advance_no }}?');">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit" title="Delete Entry" class="adv-icon-action" style="background:#fff1f2;color:#dc2626;">
+                                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                                </button>
+                                                            </form>
+                                                        @endif
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr><td colspan="11" style="text-align:center;padding:34px;color:#64748b;">No matching advance register records found.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {{-- Footer Totals & Pagination --}}
+                            <div class="adv-footer-strip">
+                                <div style="font-size:0.78rem;font-weight:700;color:#475569;">
+                                    Showing {{ $transactions->firstItem() ?? 0 }} to {{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }} entries
+                                </div>
+                                <div class="adv-totals-pills">
+                                    <span class="adv-tot-chip adv-tot-debit">Total Debit: PKR {{ number_format($filteredDebit, 2) }}</span>
+                                    <span class="adv-tot-chip adv-tot-credit">Total Credit: PKR {{ number_format($filteredCredit, 2) }}</span>
+                                    <span class="adv-tot-chip adv-tot-out">Outstanding: PKR {{ number_format($filteredOutstanding, 2) }}</span>
+                                </div>
+                                <div>{{ $transactions->links() }}</div>
+                            </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-
-            <!-- 2. Transaction History Table Card -->
-            <div id="tx-history" class="adv-card">
-                <div class="adv-card-head">
-                    <div class="adv-card-head-title">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Transaction History</span>
                     </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.78rem; font-weight: 700;">
-                        <span>Total Debit: <strong style="color: #fca5a5;">PKR {{ number_format($filteredDebit, 2) }}</strong></span>
-                        <span>Total Credit: <strong style="color: #86efac;">PKR {{ number_format($filteredCredit, 2) }}</strong></span>
-                    </div>
-                </div>
-
-                <!-- Compact Filter Bar -->
-                <div class="adv-card-light-head">
-                    <form method="GET" action="{{ route('advance-payments.register') }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%;">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search customer or remarks..." class="adv-input" style="max-width: 240px; height: 36px;">
-                        <select name="filter_customer_id" class="adv-select" style="max-width: 220px; height: 36px;">
-                            <option value="">All Customers</option>
-                            @foreach($customers as $c)
-                                <option value="{{ $c['profile']['id'] }}" {{ (string) request('filter_customer_id') === (string) $c['profile']['id'] ? 'selected' : '' }}>
-                                    {{ $c['profile']['name'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <select name="filter_type" class="adv-select" style="max-width: 190px; height: 36px;">
-                            <option value="">All Types</option>
-                            <option value="debit" {{ request('filter_type') === 'debit' ? 'selected' : '' }}>Advance Given (Debit)</option>
-                            <option value="credit" {{ request('filter_type') === 'credit' ? 'selected' : '' }}>Advance Returned (Credit)</option>
-                        </select>
-                        <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input" style="max-width: 155px; height: 36px;" title="From Date">
-                        <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input" style="max-width: 155px; height: 36px;" title="To Date">
-                        <button type="submit" class="adv-btn adv-btn-navy" style="height: 36px;">Filter</button>
-                        @if(request()->hasAny(['search', 'filter_customer_id', 'filter_type', 'date_from', 'date_to']))
-                            <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-outline" style="height: 36px;">Reset</a>
-                        @endif
-                    </form>
-                </div>
-
-                <div class="adv-table-wrap">
-                    <table class="adv-table">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Customer Name</th>
-                                <th>Description</th>
-                                <th style="text-align: right;">Debit (Advance Given)</th>
-                                <th style="text-align: right;">Credit (Advance Returned)</th>
-                                <th style="text-align: right;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($transactions as $tx)
-                                <tr>
-                                    <td style="white-space: nowrap; font-weight: 600;">{{ $tx->transaction_date->format('d-M-Y') }}</td>
-                                    <td>
-                                        <div style="font-weight: 700; color: #0e2443;">{{ $tx->department?->name ?? '-' }}</div>
-                                        @if($tx->department?->cost_center_description || $tx->department?->code)
-                                            <div style="font-size: 0.74rem; color: #64748b;">
-                                                {{ $tx->department?->cost_center_description ?: $tx->department?->code }}
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td style="color: #334155;">{{ $tx->description }}</td>
-                                    <td style="text-align: right; white-space: nowrap;" class="adv-debit">
-                                        @if($tx->isDebit())
-                                            PKR {{ number_format((float) $tx->amount, 2) }}
-                                        @else
-                                            <span style="color: #94a3b8; font-weight: 600;">-</span>
-                                        @endif
-                                    </td>
-                                    <td style="text-align: right; white-space: nowrap;" class="adv-credit">
-                                        @if($tx->isCredit())
-                                            PKR {{ number_format((float) $tx->amount, 2) }}
-                                        @else
-                                            <span style="color: #94a3b8; font-weight: 600;">-</span>
-                                        @endif
-                                    </td>
-                                    <td style="text-align: right; white-space: nowrap;">
-                                        <div style="display: inline-flex; align-items: center; gap: 6px;">
-                                            <a href="{{ route('advance-payments.ledger', ['customer_id' => $tx->department_id]) }}"
-                                               class="adv-btn adv-btn-outline"
-                                               style="height: 30px; padding: 0 10px; font-size: 0.76rem;">
-                                                Ledger
-                                            </a>
-                                            @if($canWrite)
-                                                <button type="button"
-                                                        class="adv-btn-edit-sm"
-                                                        @click="openEditModal({
-                                                            id: {{ $tx->id }},
-                                                            department_id: '{{ $tx->department_id }}',
-                                                            transaction_type: '{{ $tx->transaction_type }}',
-                                                            amount: '{{ number_format((float) $tx->amount, 2, '.', '') }}',
-                                                            transaction_date: '{{ $tx->transaction_date->format('Y-m-d') }}',
-                                                            description: @js($tx->description)
-                                                        })">
-                                                    Edit
-                                                </button>
-                                            @endif
-                                            @if($canDelete)
-                                                <form method="POST"
-                                                      action="{{ route('advance-payments.transactions.destroy', $tx) }}"
-                                                      onsubmit="return confirm('Delete this advance transaction? Customer ledger and dashboard balances will recalculate automatically.');"
-                                                      style="display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="adv-btn-danger-sm">Delete</button>
-                                                </form>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" style="text-align: center; padding: 40px 16px; color: #64748b;">
-                                        No advance transactions found matching the selected criteria.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if($transactions->hasPages())
-                    <div style="padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafd;">
-                        {{ $transactions->links() }}
-                    </div>
-                @endif
-            </div>
                 </div>
             </div>
         </div>
-
-        <!-- Edit Transaction Modal -->
-        @if($canWrite)
-            <div x-show="editModalOpen"
-                 x-cloak
-                 style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;">
-                <div @click.outside="editModalOpen = false"
-                     class="adv-card"
-                     style="width: 100%; max-width: 620px;">
-                    <div class="adv-card-head">
-                        <div class="adv-card-head-title">Edit Advance Transaction</div>
-                        <button type="button" @click="editModalOpen = false" style="background: none; border: none; color: #ffffff; font-size: 1.2rem; cursor: pointer;">&times;</button>
-                    </div>
-                    <form method="POST" :action="'{{ url('/advance-payment/transactions') }}/' + editForm.id" class="adv-card-body">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="adv-form-grid-2">
-                            <div>
-                                <label class="adv-label">Customer Name <span class="adv-req">*</span></label>
-                                <select name="department_id" required class="adv-select" x-model="editForm.department_id">
-                                    @foreach($customers as $c)
-                                        <option value="{{ $c['profile']['id'] }}">{{ $c['profile']['name'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <label class="adv-label">Transaction Type <span class="adv-req">*</span></label>
-                                <select name="transaction_type" required class="adv-select" x-model="editForm.transaction_type">
-                                    <option value="debit">Advance Given (Debit)</option>
-                                    <option value="credit">Advance Returned (Credit)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="adv-label">Amount (PKR) <span class="adv-req">*</span></label>
-                                <input type="number" name="amount" step="0.01" min="0.01" required class="adv-input" x-model="editForm.amount">
-                            </div>
-                            <div>
-                                <label class="adv-label">Date <span class="adv-req">*</span></label>
-                                <input type="date" name="transaction_date" required class="adv-input" x-model="editForm.transaction_date">
-                            </div>
-                        </div>
-
-                        <div style="margin-top: 16px;">
-                            <label class="adv-label">Description / Remarks <span class="adv-req">*</span></label>
-                            <input type="text" name="description" required maxlength="1000" class="adv-input" x-model="editForm.description">
-                        </div>
-
-                        <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
-                            <button type="button" @click="editModalOpen = false" class="adv-btn adv-btn-outline">Cancel</button>
-                            <button type="submit" class="adv-btn adv-btn-primary">Update &amp; Recalculate</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
     </div>
-
-    <script>
-        function advanceRegisterApp() {
-            const deptMap = {
-                @foreach($customers as $c)
-                    '{{ $c['profile']['id'] }}': @js($c['profile']['department']),
-                @endforeach
-            };
-
-            return {
-                selectedCustomerId: @js((string) old('department_id', $selectedCustomerId ?? '')),
-                autoDepartment: '',
-                submitting: false,
-                editModalOpen: false,
-                editForm: {
-                    id: null,
-                    department_id: '',
-                    transaction_type: 'debit',
-                    amount: '',
-                    transaction_date: '',
-                    description: ''
-                },
-                init() {
-                    this.syncDepartment();
-                },
-                syncDepartment() {
-                    this.autoDepartment = deptMap[this.selectedCustomerId] || '';
-                },
-                openEditModal(tx) {
-                    this.editForm = Object.assign({}, tx);
-                    this.editModalOpen = true;
-                }
-            };
-        }
-    </script>
 </x-app-layout>

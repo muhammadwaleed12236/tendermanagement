@@ -119,10 +119,14 @@
                                         </td>
                                         <td style="white-space:nowrap;">{{ $r->due_date ? $r->due_date->format('M d, Y') : '-' }}</td>
                                         <td>
-                                            <span class="exp-masked-pill" aria-label="Protected amount">
-                                                <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                                <span>&bull;&bull;&bull;&bull;&bull;&bull;</span>
-                                            </span>
+                                            @if(!empty($isAdmin))
+                                                <strong style="color:#0e2443;font-variant-numeric:tabular-nums;">PKR {{ number_format($r->pending_amount_value > 0 ? $r->pending_amount_value : (float) $r->amount, 2) }}</strong>
+                                            @else
+                                                <span class="exp-masked-pill" title="Visible to System Administrators only" aria-label="Protected amount">
+                                                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                                    <span>&bull;&bull;&bull;&bull;&bull;&bull;</span>
+                                                </span>
+                                            @endif
                                         </td>
                                         <td>
                                             @if($overdue)<span class="exp-badge exp-badge-overdue">Overdue</span>

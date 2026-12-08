@@ -127,10 +127,24 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/fuel-rates/import/confirm', [\App\Http\Controllers\FuelRateController::class, 'confirmImport'])->name('fuel-rates.import.confirm');
     Route::post('/fuel-rates/import/cancel', [\App\Http\Controllers\FuelRateController::class, 'cancelImport'])->name('fuel-rates.import.cancel');
 
-    // Cheques & Deductions Management
+    // Cheques & Deductions Management (Two-Sheet Module)
     Route::get('/cheques', [\App\Http\Controllers\ChequeController::class, 'index'])->name('cheques.index');
     Route::get('/cheques/create', [\App\Http\Controllers\ChequeController::class, 'create'])->name('cheques.create');
     Route::post('/cheques', [\App\Http\Controllers\ChequeController::class, 'store'])->name('cheques.store');
+    Route::get('/cheques/edit', [\App\Http\Controllers\ChequeController::class, 'edit'])->name('cheques.edit');
+    Route::get('/cheques/list', [\App\Http\Controllers\ChequeController::class, 'recordsList'])->name('cheques.list');
+    Route::get('/cheques/list/export', [\App\Http\Controllers\ChequeController::class, 'exportList'])->name('cheques.list.export');
+    Route::get('/cheques/backup', [\App\Http\Controllers\ChequeController::class, 'backupData'])->name('cheques.backup');
+    Route::get('/cheques/template', [\App\Http\Controllers\ChequeController::class, 'downloadTemplate'])->name('cheques.template');
+    Route::post('/cheques/import-sheet', [\App\Http\Controllers\ChequeController::class, 'parseImportSheet'])->name('cheques.import-sheet');
+    Route::get('/cheques/advance-summary', [\App\Http\Controllers\ChequeController::class, 'advanceByDeptJson'])->name('cheques.advance-summary');
+    Route::get('/cheques/reports/details', [\App\Http\Controllers\ChequeController::class, 'detailsReport'])->name('cheques.reports.details');
+    Route::get('/cheques/reports/details/export', [\App\Http\Controllers\ChequeController::class, 'exportDetailsReport'])->name('cheques.reports.details.export');
+    Route::get('/cheques/reports/summary', [\App\Http\Controllers\ChequeController::class, 'summaryReport'])->name('cheques.reports.summary');
+    Route::get('/cheques/reports/summary/export', [\App\Http\Controllers\ChequeController::class, 'exportSummaryReport'])->name('cheques.reports.summary.export');
+    Route::get('/cheques/{batch}/edit', [\App\Http\Controllers\ChequeController::class, 'edit'])->name('cheques.batch.edit');
+    Route::put('/cheques/{batch}', [\App\Http\Controllers\ChequeController::class, 'update'])->name('cheques.batch.update');
+    Route::delete('/cheques/batches/{batch}', [\App\Http\Controllers\ChequeController::class, 'destroyBatch'])->name('cheques.batch.destroy');
     Route::delete('/cheques/{cheque}', [\App\Http\Controllers\ChequeController::class, 'destroy'])->name('cheques.destroy');
 
     // Products Catalog & Bill Import System
@@ -196,21 +210,35 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/expenses/categories/{category}', [\App\Http\Controllers\ExpenseController::class, 'destroyCategory'])->name('expenses.categories.destroy');
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class);
 
-    // Expenses Module (5-category dashboard) — reuses existing expenses table
+    // Expenses Module (Integrated 5-category Expense Management, Reminders, Cost Center & Cash Flow)
     Route::prefix('expenses-module')->name('expenses.module.')->middleware('permission:finance.expenses')->group(function () {
         Route::get('/', [\App\Http\Controllers\ExpenseModuleController::class, 'dashboard'])->name('dashboard');
         Route::get('/reminders', [\App\Http\Controllers\ExpenseModuleController::class, 'reminders'])->name('reminders');
         Route::get('/reminders/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'showReminder'])->name('reminders.show');
         Route::post('/reminders/{expense}/action', [\App\Http\Controllers\ExpenseModuleController::class, 'reminderAction'])->name('reminders.action');
+
+        // Dynamic Cost Center Summary & Expenditure / Cash Flow Tracker (must precede /{category})
+        Route::get('/cost-center-summary', [\App\Http\Controllers\ExpenseModuleController::class, 'costCenterSummary'])->name('cost-center-summary');
+        Route::get('/cost-center-summary/print', [\App\Http\Controllers\ExpenseModuleController::class, 'costCenterPrint'])->name('cost-center-summary.print');
+        Route::get('/cost-center-summary/export', [\App\Http\Controllers\ExpenseModuleController::class, 'costCenterExport'])->name('cost-center-summary.export');
+
+        Route::get('/cash-flow', [\App\Http\Controllers\ExpenseModuleController::class, 'cashFlowTracker'])->name('cash-flow');
+        Route::post('/cash-flow/credit', [\App\Http\Controllers\ExpenseModuleController::class, 'storeCashFlowCredit'])->name('cash-flow.credit');
+        Route::get('/cash-flow/print', [\App\Http\Controllers\ExpenseModuleController::class, 'cashFlowPrint'])->name('cash-flow.print');
+        Route::get('/cash-flow/export', [\App\Http\Controllers\ExpenseModuleController::class, 'cashFlowExport'])->name('cash-flow.export');
+
         Route::get('/{category}/form-id', [\App\Http\Controllers\ExpenseModuleController::class, 'formId'])->name('form-id');
         Route::get('/{category}/export', [\App\Http\Controllers\ExpenseModuleController::class, 'export'])->name('export');
         Route::get('/{category}/print', [\App\Http\Controllers\ExpenseModuleController::class, 'printList'])->name('print-list');
+        Route::post('/{category}/settings', [\App\Http\Controllers\ExpenseModuleController::class, 'saveSettings'])->name('settings');
         Route::get('/{category}', [\App\Http\Controllers\ExpenseModuleController::class, 'category'])->name('category');
         Route::post('/{category}', [\App\Http\Controllers\ExpenseModuleController::class, 'store'])->name('store');
         Route::get('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'show'])->name('show');
         Route::get('/{category}/{expense}/edit', [\App\Http\Controllers\ExpenseModuleController::class, 'edit'])->name('edit');
         Route::get('/{category}/{expense}/attachment', [\App\Http\Controllers\ExpenseModuleController::class, 'attachment'])->name('attachment');
         Route::get('/{category}/{expense}/print', [\App\Http\Controllers\ExpenseModuleController::class, 'printVoucher'])->name('print');
+        Route::post('/{category}/{expense}/freeze', [\App\Http\Controllers\ExpenseModuleController::class, 'toggleFreeze'])->name('freeze');
+        Route::post('/{category}/{expense}/cancel', [\App\Http\Controllers\ExpenseModuleController::class, 'cancelRecord'])->name('cancel');
         Route::put('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'update'])->name('update');
         Route::delete('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'destroy'])->name('destroy');
     });
@@ -226,17 +254,43 @@ Route::middleware(['auth'])->group(function () {
     // Advance Payment Management Module
     Route::prefix('advance-payment')->name('advance-payments.')->group(function () {
         Route::get('/dashboard', [AdvancePaymentController::class, 'dashboard'])->name('dashboard');
+
+        // Advance Register + New / Edit / Details / Bulk Import / Export
         Route::get('/register', [AdvancePaymentController::class, 'register'])->name('register');
+        Route::get('/register/create', [AdvancePaymentController::class, 'createRegister'])->name('register.create');
         Route::post('/register', [AdvancePaymentController::class, 'store'])->name('register.store');
+        Route::get('/register/bulk-import', [AdvancePaymentController::class, 'bulkImportForm'])->name('bulk-import');
+        Route::post('/register/bulk-import', [AdvancePaymentController::class, 'bulkImportStore'])->name('bulk-import.store');
+        Route::get('/register/sample-template', [AdvancePaymentController::class, 'downloadImportTemplate'])->name('bulk-import.template');
+        Route::get('/register/export', [AdvancePaymentController::class, 'exportRegister'])->name('register.export');
+
+        Route::get('/transactions/{transaction}', [AdvancePaymentController::class, 'showTransaction'])->name('transactions.show');
+        Route::get('/transactions/{transaction}/print', [AdvancePaymentController::class, 'printTransaction'])->name('transactions.print');
+        Route::get('/transactions/{transaction}/edit', [AdvancePaymentController::class, 'editTransaction'])->name('transactions.edit');
         Route::put('/transactions/{transaction}', [AdvancePaymentController::class, 'update'])->name('transactions.update');
         Route::delete('/transactions/{transaction}', [AdvancePaymentController::class, 'destroy'])->name('transactions.destroy');
+
+        // Customer Statement (Ledger)
         Route::get('/ledger', [AdvancePaymentController::class, 'ledger'])->name('ledger');
         Route::post('/ledger', [AdvancePaymentController::class, 'storeLedger'])->name('ledger.store');
         Route::get('/ledger/print', [AdvancePaymentController::class, 'printLedger'])->name('ledger.print');
         Route::get('/ledger/export', [AdvancePaymentController::class, 'exportLedger'])->name('ledger.export');
+
+        // Receive Payment (List, New, Edit, Receipt View, Export)
         Route::get('/receive-payment', [AdvancePaymentController::class, 'receivePayment'])->name('receive-payment');
+        Route::get('/receive-payment/create', [AdvancePaymentController::class, 'createPayment'])->name('receive-payment.create');
         Route::post('/receive-payment', [AdvancePaymentController::class, 'storePayment'])->name('receive-payment.store');
+        Route::get('/receive-payment/export', [AdvancePaymentController::class, 'exportReceivePayments'])->name('receive-payment.export');
+        Route::get('/receive-payment/{transaction}', [AdvancePaymentController::class, 'showPaymentReceipt'])->name('receive-payment.show');
+        Route::get('/receive-payment/{transaction}/print', [AdvancePaymentController::class, 'printPaymentReceipt'])->name('receive-payment.print');
+        Route::get('/receive-payment/{transaction}/edit', [AdvancePaymentController::class, 'editPayment'])->name('receive-payment.edit');
+        Route::put('/receive-payment/{transaction}', [AdvancePaymentController::class, 'updatePayment'])->name('receive-payment.update');
+        Route::delete('/receive-payment/{transaction}', [AdvancePaymentController::class, 'destroyPayment'])->name('receive-payment.destroy');
+
+        // Transaction History + Exports + Detail Modals
         Route::get('/transaction-history', [AdvancePaymentController::class, 'history'])->name('history');
+        Route::get('/transaction-history/export', [AdvancePaymentController::class, 'exportHistory'])->name('history.export');
+        Route::get('/transaction-history/{transaction}/details', [AdvancePaymentController::class, 'historyDetailJson'])->name('history.details');
     });
 
     // To-Do List & Task Management

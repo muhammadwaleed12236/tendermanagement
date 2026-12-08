@@ -2,158 +2,135 @@
     <div class="adv-shell">
         <div class="adv-container">
             @include('advance_payments._styles_and_tabs', [
-                'pageTitle' => 'Advance Payment Dashboard',
-                'pageSubtitle' => 'Live overview of customer advance balances, daily recoveries, and active departmental accounts.'
+                'breadcrumbs' => ['Advance Payment Management']
             ])
 
-            <div class="adv-module-layout">
+            <div class="adv-layout">
                 @include('advance_payments._sidebar')
 
-                <div class="adv-main-content">
-                    <!-- 1. Quick Actions Card -->
-                    @include('advance_payments._quick_actions')
-
-                    <!-- 2. Four Main KPI Summary Cards (Tender Details 3D Card Design) -->
+                <div class="adv-main">
+                    {{-- Top 4 Executive KPI Cards (PDF 1 Figure 1 & Advance Payment Dashboard with Contact Numbers.png) --}}
                     <div class="adv-kpi-grid">
-                        <!-- Card 1: Total Outstanding -->
-                        <div class="stat-card-3d-wrap">
-                            <div class="stat-card-3d stat-card-vertical stat-card-navy">
-                                <div class="stat-candy-icon candy-icon-navy">
-                                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-                                </div>
-                                <div style="width: 100%;">
-                                    <span class="stat-card-label">TOTAL OUTSTANDING</span>
-                                    <div class="stat-card-value">PKR {{ number_format($stats['totalOutstanding'], 2) }}</div>
-                                    <div class="stat-card-sub">Net Debit minus Credit balance</div>
-                                </div>
+                        <div class="adv-kpi-card adv-kpi-blue">
+                            <div class="adv-kpi-icon">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+                            </div>
+                            <div>
+                                <div class="adv-kpi-lbl">Total Outstanding</div>
+                                <div class="adv-kpi-val">PKR {{ number_format($stats['totalOutstanding'], 2) }}</div>
+                                <div class="adv-kpi-sub">Net Debit minus Credit balance</div>
                             </div>
                         </div>
 
-                        <!-- Card 2: Today's Recovery -->
-                        <div class="stat-card-3d-wrap">
-                            <div class="stat-card-3d stat-card-vertical stat-card-green">
-                                <div class="stat-candy-icon candy-icon-green">
-                                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <div style="width: 100%;">
-                                    <span class="stat-card-label">TODAY'S RECOVERY</span>
-                                    <div class="stat-card-value">PKR {{ number_format($stats['todaysRecovery'], 2) }}</div>
-                                    <div class="stat-card-sub">{{ $stats['todaysRecoveryCount'] }} recovery {{ \Illuminate\Support\Str::plural('entry', $stats['todaysRecoveryCount']) }} today</div>
-                                </div>
+                        <div class="adv-kpi-card adv-kpi-green">
+                            <div class="adv-kpi-icon">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <div>
+                                <div class="adv-kpi-lbl">Today's Recovery</div>
+                                <div class="adv-kpi-val">PKR {{ number_format($stats['todaysRecovery'], 2) }}</div>
+                                <div class="adv-kpi-sub">{{ $stats['todaysRecoveryCount'] }} recovery {{ \Illuminate\Support\Str::plural('entry', $stats['todaysRecoveryCount']) }} today</div>
                             </div>
                         </div>
 
-                        <!-- Card 3: Total Customers -->
-                        <div class="stat-card-3d-wrap">
-                            <div class="stat-card-3d stat-card-vertical stat-card-blue">
-                                <div class="stat-candy-icon candy-icon-blue">
-                                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                </div>
-                                <div style="width: 100%;">
-                                    <span class="stat-card-label">TOTAL CUSTOMERS</span>
-                                    <div class="stat-card-value">{{ $stats['totalCustomers'] }}</div>
-                                    <div class="stat-card-sub">Customers with advance activity</div>
-                                </div>
+                        <div class="adv-kpi-card adv-kpi-purple">
+                            <div class="adv-kpi-icon">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </div>
+                            <div>
+                                <div class="adv-kpi-lbl">Total Customers</div>
+                                <div class="adv-kpi-val">{{ $stats['totalCustomers'] }}</div>
+                                <div class="adv-kpi-sub">Customers with advance activity</div>
                             </div>
                         </div>
 
-                        <!-- Card 4: Total Departments -->
-                        <div class="stat-card-3d-wrap">
-                            <div class="stat-card-3d stat-card-vertical stat-card-cyan">
-                                <div class="stat-candy-icon candy-icon-cyan">
-                                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                </div>
-                                <div style="width: 100%;">
-                                    <span class="stat-card-label">TOTAL DEPARTMENTS</span>
-                                    <div class="stat-card-value">{{ $stats['totalDepartments'] }}</div>
-                                    <div class="stat-card-sub">Represented master departments</div>
-                                </div>
+                        <div class="adv-kpi-card adv-kpi-amber">
+                            <div class="adv-kpi-icon">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            </div>
+                            <div>
+                                <div class="adv-kpi-lbl">Total Departments</div>
+                                <div class="adv-kpi-val">{{ $stats['totalDepartments'] }}</div>
+                                <div class="adv-kpi-sub">Represented master departments</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 3. Customer Balances & Recent Transactions -->
-            <div class="adv-dash-grid">
-                <!-- Customer Outstanding Balances -->
-                <div class="adv-card">
-                    <div class="adv-card-head">
-                        <div class="adv-card-head-title">Customer-Wise Advance Balances</div>
-                        <a href="{{ route('advance-payments.ledger') }}" style="color: #93c5fd; font-size: 0.78rem; font-weight: 700; text-decoration: none;">Open Ledger &rarr;</a>
-                    </div>
-                    <div class="adv-table-wrap">
-                        <table class="adv-table adv-table-compact">
-                            <thead>
-                                <tr>
-                                    <th>Customer</th>
-                                    <th>Department</th>
-                                    <th style="text-align: right;">Debit</th>
-                                    <th style="text-align: right;">Credit</th>
-                                    <th style="text-align: right;">Outstanding</th>
-                                    <th style="text-align: right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($customerBalances as $row)
-                                    <tr>
-                                        <td style="font-weight: 700; color: #0e2443;">{{ $row['profile']['name'] }}</td>
-                                        <td style="font-size: 0.8rem; color: #5b6b82;">{{ $row['profile']['department'] }}</td>
-                                        <td style="text-align: right;" class="adv-debit">PKR {{ number_format($row['total_debit'], 2) }}</td>
-                                        <td style="text-align: right;" class="adv-credit">PKR {{ number_format($row['total_credit'], 2) }}</td>
-                                        <td style="text-align: right;" class="adv-balance">PKR {{ number_format($row['balance'], 2) }}</td>
-                                        <td style="text-align: right; white-space: nowrap;">
-                                            <a href="{{ route('advance-payments.ledger', ['customer_id' => $row['profile']['id']]) }}" class="adv-btn-edit-sm" style="text-decoration: none; display: inline-flex; align-items: center;">Ledger</a>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" style="text-align: center; padding: 36px 16px; color: #64748b;">
-                                            No advance transactions recorded yet. Use <strong>New Advance Transaction</strong> to record the first entry.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                    {{-- Recent Advance Transactions Panel (10 rows paginated + View Full History -> + View button) --}}
+                    <div class="adv-panel">
+                        <div class="adv-panel-head">
+                            <h2 class="adv-panel-title">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span>Recent Advance Transactions</span>
+                            </h2>
+                            <a href="{{ route('advance-payments.history') }}" class="adv-btn adv-btn-sm" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.4);border-radius:999px;">
+                                View Full History &rarr;
+                            </a>
+                        </div>
 
-                <!-- Recent Advance Transactions -->
-                <div class="adv-card">
-                    <div class="adv-card-head">
-                        <div class="adv-card-head-title">Recent Advance Transactions</div>
-                        <a href="{{ route('advance-payments.history') }}" style="color: #93c5fd; font-size: 0.78rem; font-weight: 700; text-decoration: none;">Full History &rarr;</a>
+                        <div class="adv-panel-body">
+                            <div class="adv-table-wrap">
+                                <table class="adv-table">
+                                    <thead>
+                                        <tr>
+                                            <th>S. No.</th>
+                                            <th>Date</th>
+                                            <th>Contact Person</th>
+                                            <th>Contact No.</th>
+                                            <th>Cost Centre</th>
+                                            <th>Department Name</th>
+                                            <th>Description</th>
+                                            <th style="text-align:right;">Debit (PKR)</th>
+                                            <th style="text-align:right;">Credit (PKR)</th>
+                                            <th style="text-align:right;">Outstanding (PKR)</th>
+                                            <th style="text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($recentTransactions as $idx => $tx)
+                                            @php
+                                                $sn = ($recentTransactions->currentPage() - 1) * $recentTransactions->perPage() + $idx + 1;
+                                                $detailUrl = $tx->entry_source === \App\Models\AdvanceTransaction::SOURCE_RECEIVE_PAYMENT
+                                                    ? route('advance-payments.receive-payment.show', $tx->id)
+                                                    : route('advance-payments.transactions.show', $tx->id);
+                                            @endphp
+                                            <tr>
+                                                <td style="font-weight:700;">{{ $sn }}</td>
+                                                <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
+                                                <td style="font-weight:700;">{{ $tx->display_contact_person }}</td>
+                                                <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
+                                                <td style="font-weight:700;">{{ $tx->display_cost_centre }}</td>
+                                                <td>{{ $tx->department?->name ?: '-' }}</td>
+                                                <td>{{ $tx->description }}</td>
+                                                <td class="adv-num adv-debit">{{ number_format($tx->debit_value, 2) }}</td>
+                                                <td class="adv-num adv-credit">{{ number_format($tx->credit_value, 2) }}</td>
+                                                <td class="adv-num adv-balance">{{ number_format($tx->outstanding_value, 2) }}</td>
+                                                <td style="text-align:center;white-space:nowrap;">
+                                                    <a href="{{ $detailUrl }}" class="adv-btn adv-btn-white adv-btn-sm" style="color:#0b6ef6;border-color:#bfdbfe;">
+                                                        View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="11" style="text-align:center;padding:34px;color:#64748b;">
+                                                    No advance transactions recorded yet. Use <strong>Advance Register</strong> to create an entry.
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="adv-footer-strip">
+                                <div style="font-size:0.78rem;font-weight:700;color:#475569;">
+                                    Showing {{ $recentTransactions->firstItem() ?? 0 }} to {{ $recentTransactions->lastItem() ?? 0 }} of {{ $recentTransactions->total() }} entries
+                                </div>
+                                <div>{{ $recentTransactions->links() }}</div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="adv-table-wrap">
-                        <table class="adv-table adv-table-compact">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Customer</th>
-                                    <th>Description</th>
-                                    <th style="text-align: right;">Amount (PKR)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($recentTransactions as $tx)
-                                    <tr>
-                                        <td style="white-space: nowrap; font-size: 0.8rem;">{{ $tx->transaction_date->format('d-M-Y') }}</td>
-                                        <td style="font-weight: 700;">{{ $tx->department?->name ?? '-' }}</td>
-                                        <td style="max-width: 240px; color: #475569;">{{ \Illuminate\Support\Str::limit($tx->description, 52) }}</td>
-                                        <td style="text-align: right; white-space: nowrap;" class="{{ $tx->isDebit() ? 'adv-debit' : 'adv-credit' }}">
-                                            {{ $tx->isDebit() ? '+' : '-' }} PKR {{ number_format((float) $tx->amount, 2) }}
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" style="text-align: center; padding: 36px 16px; color: #64748b;">
-                                            Recent transaction activity will appear here automatically.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+
                 </div>
             </div>
         </div>

@@ -6,10 +6,14 @@ use App\Models\ActivityLog;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\Expense;
+use App\Models\ExpenseCashFlow;
 use App\Models\ExpenseCategory;
+use App\Models\ExpenseModuleSetting;
+use App\Models\ExpenseReminder;
 use App\Services\XlsxExporter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -19,53 +23,58 @@ use Illuminate\Validation\Rule;
 class ExpenseModuleController extends Controller
 {
     /**
-     * The five Expenses Module categories.
+     * Exact five Expense Categories matching PDF 1 & PDF 2 order, colors & ID prefixes.
      */
     public const CATEGORIES = [
         'home_expenses' => [
             'label' => 'Home Expenses',
             'short' => 'Home Expenses',
-            'description' => 'Household bills, groceries & family disbursements',
-            'prefix' => 'HOME',
+            'description' => 'Manage daily household expenses and payments.',
+            'prefix' => 'HE',
             'icon' => 'home',
-            'color' => '#1f62d6',
+            'color' => '#52008F',
+            'tint' => '#f3e8ff',
         ],
         'office_expenses' => [
             'label' => 'Office Expenses',
             'short' => 'Office Expenses',
-            'description' => 'Office supplies, maintenance & vendor invoices',
-            'prefix' => 'OFFICE',
+            'description' => 'Track office operational expenses and payments.',
+            'prefix' => 'OE',
             'icon' => 'office',
-            'color' => '#0e2443',
+            'color' => '#087A20',
+            'tint' => '#dcfce7',
         ],
         'department_daily_expenses' => [
             'label' => 'Department Daily Expenses',
             'short' => 'Department Daily',
-            'description' => 'Daily operational spend linked to cost centres',
-            'prefix' => 'DEPT',
+            'description' => 'Record and manage daily departmental expenses.',
+            'prefix' => 'DE',
             'icon' => 'department',
-            'color' => '#2b7de9',
+            'color' => '#0755B8',
+            'tint' => '#dbeafe',
         ],
         'credit_card_payments' => [
             'label' => 'Credit Card Payments',
-            'short' => 'Credit Card',
-            'description' => 'Card statements, due dates & partial settlements',
-            'prefix' => 'CARD',
+            'short' => 'Credit Card Payments',
+            'description' => 'Manage credit card bills and payment schedules.',
+            'prefix' => 'CC',
             'icon' => 'card',
-            'color' => '#475569',
+            'color' => '#E85B00',
+            'tint' => '#ffedd5',
         ],
         'utilities' => [
             'label' => 'Utilities (SSGC, Water, etc.)',
             'short' => 'Utilities',
-            'description' => 'SSGC, water, electricity, gas & internet bills',
-            'prefix' => 'UTIL',
+            'description' => 'Track utility bills like SSGC, Water and other services.',
+            'prefix' => 'UT',
             'icon' => 'utility',
-            'color' => '#60a5fa',
+            'color' => '#8E002D',
+            'tint' => '#ffe4e6',
         ],
     ];
 
     public const PAYMENT_SOURCES = [
-        'Cash', 'Bank Transfer', 'Credit Card', 'Debit Card', 'Cheque', 'Online', 'Petty Cash',
+        'Cash', 'Bank Transfer', 'Online', 'Cash / Online', 'Credit Card', 'Debit Card', 'Cheque', 'Petty Cash',
     ];
 
     public const PAYMENT_METHODS = [
@@ -75,25 +84,83 @@ class ExpenseModuleController extends Controller
         'Debit Card' => 'online',
         'Cheque' => 'cheque',
         'Online' => 'online',
+        'Cash / Online' => 'cash',
         'Petty Cash' => 'cash',
     ];
 
     /* --------------------------------------------------------------------- */
-    /* Navigation & Dashboard                                                 */
+    /* Permission & Privacy Helpers                                          */
+    /* --------------------------------------------------------------------- */
+
+    protected function canExpense(string $ability): bool
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isActive()) {
+            return false;
+        }
+        if ($user->isAdmin()) {
+            return true;
+        }
+        $granular = "finance.expenses.{$ability}";
+        if (is_array($user->custom_permissions)) {
+            if (in_array("!{$granular}", $user->custom_permissions, true)) {
+                return false;
+            }
+            if (in_array($granular, $user->custom_permissions, true)) {
+                return true;
+            }
+        }
+        if ($user->hasPermission($granular)) {
+            return true;
+        }
+        if ($user->hasPermission('finance.expenses')) {
+            return match ($ability) {
+                'view', 'create', 'edit', 'export', 'attachments' => true,
+                'delete', 'freeze' => $user->isManager() || $user->isAccountant(),
+                default => false,
+            };
+        }
+        if ($user->hasPermission('finance.view')) {
+            return in_array($ability, ['view', 'export', 'attachments'], true);
+        }
+
+        return false;
+    }
+
+    protected function authorizeExpense(string $ability): void
+    {
+        abort_unless($this->canExpense($ability), 403, "Unauthorized for expense action [{$ability}].");
+    }
+
+    protected function canViewReminderAmounts(): bool
+    {
+        $user = Auth::user();
+        return $user && $user->isAdmin();
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* Navigation & Main Overview Dashboard (MOD-01)                         */
     /* --------------------------------------------------------------------- */
 
     public function dashboard(Request $request)
     {
+        $this->authorizeExpense('view');
+
+        // Synchronize due/overdue/unsnoozed reminders automatically on dashboard access
+        Artisan::call('expenses:check-reminders');
+
         $period = $request->query('period', 'this_month');
         [$from, $to] = $this->periodRange($period, $request);
 
         $categories = self::CATEGORIES;
+        $isAdmin = $this->canViewReminderAmounts();
+        $sessionDismissedIds = session('expenses_dismissed_reminders', []);
 
         // Category cards + per-category stats (actual DB data)
         $categoryStats = [];
         $nextFormIds = [];
         foreach ($categories as $key => $meta) {
-            $base = Expense::module($key);
+            $base = Expense::module($key)->where('status', '!=', 'cancelled');
             $total = (float) (clone $base)->sum('amount');
             $paid = (float) (clone $base)->sum(DB::raw("COALESCE(paid_amount, CASE WHEN status = 'paid' THEN amount ELSE 0 END)"));
             $categoryStats[$key] = [
@@ -105,29 +172,65 @@ class ExpenseModuleController extends Controller
             $nextFormIds[$key] = $this->nextFormId($key);
         }
 
-        // Upcoming payment reminders (actual due dates, unpaid, excluding dismissed/snoozed)
-        $today = Carbon::today()->toDateString();
-        $reminders = Expense::module()
-            ->with('department')
-            ->whereNotNull('due_date')
-            ->whereNotIn('status', ['paid', 'cancelled'])
+        // Universal Payment Reminders Queue (Upcoming / Due / Overdue)
+        $today = Carbon::today();
+        $now = Carbon::now();
+        $allReminderModels = ExpenseReminder::with(['expense.department'])
+            ->whereIn('status', ['pending', 'due', 'overdue', 'snoozed'])
+            ->whereHas('expense', fn ($q) => $q->whereNotNull('module_category')->whereNotIn('status', ['paid', 'cancelled']))
             ->orderBy('due_date')
-            ->get()
-            ->filter(function (Expense $exp) use ($today) {
-                $m = $exp->meta ?? [];
-                if (!empty($m['reminder_dismissed'])) {
-                    return false;
-                }
-                if (!empty($m['reminder_snoozed_until']) && $m['reminder_snoozed_until'] > $today) {
-                    return false;
-                }
-                return true;
-            })
-            ->take(8)
-            ->values();
+            ->get();
 
-        // Expenses summary (filtered period)
-        $summaryQuery = Expense::module();
+        $reminders = $allReminderModels->filter(function (ExpenseReminder $rem) use ($now) {
+            if ($rem->status === 'snoozed' && $rem->snoozed_until && $rem->snoozed_until->gt($now)) {
+                return false;
+            }
+            return true;
+        })->take(10)->values();
+
+        // Triggerable queue for automatic dynamic popup on login (respects due date, overdue, 1-day-before, & session dismissal)
+        $triggerQueue = $allReminderModels->filter(function (ExpenseReminder $rem) use ($now, $sessionDismissedIds) {
+            if (in_array($rem->expense_id, $sessionDismissedIds, true)) {
+                return false;
+            }
+            return $rem->isTriggerableNow($now);
+        })->values()->map(fn (ExpenseReminder $rem) => [
+            'expense_id' => $rem->expense_id,
+            'category' => $rem->module_category,
+            'title' => self::CATEGORIES[$rem->module_category]['short'] ?? 'Expense',
+        ])->all();
+
+        // Enforce strict backend masking on reminder rows sent to Dashboard view
+        $reminderRows = $reminders->map(function (ExpenseReminder $rem) use ($categories, $isAdmin, $today) {
+            $r = $rem->expense;
+            $catMeta = $categories[$r->module_category] ?? ['short' => 'Expense', 'color' => '#1e293b'];
+            $m = $r->meta ?? [];
+            $refLabel = $r->payee_name ?: $r->title;
+            if ($r->module_category === 'credit_card_payments') {
+                $refLabel = ($m['card_name'] ?? $r->payee_name ?? 'Credit Card') . (!empty($m['card_last4']) ? ' (•••• ' . $m['card_last4'] . ')' : '');
+            } elseif ($r->module_category === 'utilities') {
+                $refLabel = ($m['utility_type'] ?? $r->title) . (!empty($m['consumer_number']) ? ' (' . $m['consumer_number'] . ')' : '');
+            }
+            $overdue = $r->due_date && $r->due_date->lt($today) && $r->status !== 'paid';
+
+            return [
+                'id' => $r->id,
+                'category' => $r->module_category,
+                'type_label' => $catMeta['short'],
+                'color' => $catMeta['color'],
+                'voucher_no' => $r->voucher_no,
+                'reference_label' => $refLabel,
+                'due_date_formatted' => $r->due_date ? $r->due_date->format('M d, Y') : '-',
+                'status_label' => $overdue ? 'Overdue' : ($rem->status === 'due' ? 'Due Today' : 'Upcoming'),
+                'is_overdue' => $overdue,
+                // Strict backend amount privacy: only Admin receives actual PKR figures
+                'amount_masked' => !$isAdmin,
+                'amount_display' => $isAdmin ? ('PKR ' . number_format($r->pending_amount_value > 0 ? $r->pending_amount_value : (float) $r->amount, 2)) : '••••••',
+            ];
+        });
+
+        // Filtered Summary Donut Chart
+        $summaryQuery = Expense::module()->where('status', '!=', 'cancelled');
         $this->applyPeriod($summaryQuery, $from, $to);
 
         $summaryTotal = (float) (clone $summaryQuery)->sum('amount');
@@ -136,7 +239,7 @@ class ExpenseModuleController extends Controller
 
         $breakdown = [];
         foreach ($categories as $key => $meta) {
-            $q = Expense::module($key);
+            $q = Expense::module($key)->where('status', '!=', 'cancelled');
             $this->applyPeriod($q, $from, $to);
             $total = (float) $q->sum('amount');
             $breakdown[$key] = [
@@ -152,18 +255,24 @@ class ExpenseModuleController extends Controller
         }
         unset($b);
 
-        // Bottom summary cards (all-time actual DB data)
-        $allModule = Expense::module();
-        $totalExpenses = (float) (clone $allModule)->sum('amount');
-        $paidAmount = (float) (clone $allModule)->sum(DB::raw("COALESCE(paid_amount, CASE WHEN status = 'paid' THEN amount ELSE 0 END)"));
+        // Bottom 4 KPI cards (respect selected period or all active totals)
+        $kpiQuery = Expense::module()->where('status', '!=', 'cancelled');
+        $this->applyPeriod($kpiQuery, $from, $to);
+        $totalExpenses = (float) (clone $kpiQuery)->sum('amount');
+        $paidAmount = (float) (clone $kpiQuery)->sum(DB::raw("COALESCE(paid_amount, CASE WHEN status = 'paid' THEN amount ELSE 0 END)"));
         $pendingAmount = max(0.0, $totalExpenses - $paidAmount);
-        $totalTransactions = (clone $allModule)->count();
+        $totalTransactions = (clone $kpiQuery)->count();
+        $paidPct = $totalExpenses > 0 ? round(($paidAmount / $totalExpenses) * 100, 2) : 0.0;
+        $pendingPct = $totalExpenses > 0 ? round(($pendingAmount / $totalExpenses) * 100, 2) : 0.0;
 
         return view('expenses_module.dashboard', [
             'categories' => $categories,
             'categoryStats' => $categoryStats,
             'nextFormIds' => $nextFormIds,
-            'reminders' => $reminders,
+            'reminderRows' => $reminderRows,
+            'activeReminderCount' => $allReminderModels->count(),
+            'triggerQueue' => $triggerQueue,
+            'isAdmin' => $isAdmin,
             'period' => $period,
             'summaryTotal' => $summaryTotal,
             'summaryPaid' => $summaryPaid,
@@ -174,22 +283,37 @@ class ExpenseModuleController extends Controller
             'totalExpenses' => $totalExpenses,
             'paidAmount' => $paidAmount,
             'pendingAmount' => $pendingAmount,
+            'paidPct' => $paidPct,
+            'pendingPct' => $pendingPct,
             'totalTransactions' => $totalTransactions,
             'departments' => $this->departments(),
             'costCentres' => $this->costCentres(),
             'paymentSources' => self::PAYMENT_SOURCES,
+            'dropdownConfig' => $this->dropdownConfig(),
             'from' => $from,
             'to' => $to,
         ]);
     }
 
+    /* --------------------------------------------------------------------- */
+    /* Universal Dynamic Reminder Engine (MOD-02)                            */
+    /* --------------------------------------------------------------------- */
+
     public function reminders(Request $request)
     {
-        $statusFilter = $request->query('filter', 'active'); // active, overdue, snoozed, dismissed, paid, all
-        $categoryFilter = $request->query('category', '');
-        $today = Carbon::today()->toDateString();
+        $this->authorizeExpense('view');
+        Artisan::call('expenses:check-reminders');
 
-        $query = Expense::module()->with('department')->whereNotNull('due_date')->orderBy('due_date');
+        $statusFilter = $request->query('filter', 'active');
+        $categoryFilter = $request->query('category', '');
+        $isAdmin = $this->canViewReminderAmounts();
+        $today = Carbon::today();
+        $now = Carbon::now();
+
+        $query = Expense::module()->with(['department', 'reminder'])
+            ->whereNotNull('due_date')
+            ->orderBy('due_date');
+
         if ($categoryFilter && array_key_exists($categoryFilter, self::CATEGORIES)) {
             $query->where('module_category', $categoryFilter);
         }
@@ -201,13 +325,16 @@ class ExpenseModuleController extends Controller
         $snoozedCount = 0;
 
         foreach ($allDue as $item) {
-            $m = $item->meta ?? [];
+            $rem = $item->reminder;
+            $remStatus = $rem?->status ?? ($item->status === 'paid' ? 'completed' : 'pending');
             $isSettled = in_array($item->status, ['paid', 'cancelled'], true);
-            $isDismissed = !empty($m['reminder_dismissed']);
-            $isSnoozed = !empty($m['reminder_snoozed_until']) && $m['reminder_snoozed_until'] > $today;
+            $isDismissed = $remStatus === 'dismissed' || !empty($item->meta['reminder_dismissed']);
+            $isSnoozed = ($remStatus === 'snoozed' && $rem?->snoozed_until && $rem->snoozed_until->gt($now))
+                || (!empty($item->meta['reminder_snoozed_until']) && $item->meta['reminder_snoozed_until'] > $today->toDateString());
+
             if (!$isSettled && !$isDismissed && !$isSnoozed) {
                 $activeCount++;
-                if ($item->due_date && $item->due_date->lt(Carbon::today())) {
+                if ($item->due_date && $item->due_date->lt($today)) {
                     $overdueCount++;
                 }
             }
@@ -216,23 +343,24 @@ class ExpenseModuleController extends Controller
             }
         }
 
-        $filtered = $allDue->filter(function (Expense $exp) use ($statusFilter, $today) {
-            $m = $exp->meta ?? [];
+        $filtered = $allDue->filter(function (Expense $exp) use ($statusFilter, $today, $now) {
+            $rem = $exp->reminder;
+            $remStatus = $rem?->status ?? ($exp->status === 'paid' ? 'completed' : 'pending');
             $isSettled = in_array($exp->status, ['paid', 'cancelled'], true);
-            $isDismissed = !empty($m['reminder_dismissed']);
-            $isSnoozed = !empty($m['reminder_snoozed_until']) && $m['reminder_snoozed_until'] > $today;
+            $isDismissed = $remStatus === 'dismissed' || !empty($exp->meta['reminder_dismissed']);
+            $isSnoozed = ($remStatus === 'snoozed' && $rem?->snoozed_until && $rem->snoozed_until->gt($now))
+                || (!empty($exp->meta['reminder_snoozed_until']) && $exp->meta['reminder_snoozed_until'] > $today->toDateString());
 
             return match ($statusFilter) {
-                'overdue' => !$isSettled && !$isDismissed && $exp->due_date && $exp->due_date->lt(Carbon::today()),
+                'overdue' => !$isSettled && !$isDismissed && $exp->due_date && $exp->due_date->lt($today),
                 'snoozed' => !$isSettled && $isSnoozed,
                 'dismissed' => $isDismissed,
                 'paid' => $exp->status === 'paid',
                 'all' => true,
-                default => !$isSettled && !$isDismissed && !$isSnoozed, // active
+                default => !$isSettled && !$isDismissed && !$isSnoozed,
             };
         })->values();
 
-        // Manual LengthAwarePaginator so filter logic matches exactly
         $perPage = 20;
         $page = max(1, (int) $request->query('page', 1));
         $reminders = new \Illuminate\Pagination\LengthAwarePaginator(
@@ -252,19 +380,21 @@ class ExpenseModuleController extends Controller
             'activeCount' => $activeCount,
             'overdueCount' => $overdueCount,
             'snoozedCount' => $snoozedCount,
+            'isAdmin' => $isAdmin,
         ]);
     }
 
     /**
-     * Authenticated JSON endpoint used ONLY when user opens the Payment Reminder popup.
-     * Prevents sensitive due amounts from ever being leaked into the dashboard table DOM.
+     * Universal Reminder JSON endpoint supporting all 5 categories with backend admin amount masking.
      */
     public function showReminder(Expense $expense)
     {
+        $this->authorizeExpense('view');
         abort_if(!$expense->module_category || !array_key_exists($expense->module_category, self::CATEGORIES), 404);
-        $expense->load('department');
+        $expense->load(['department', 'user', 'reminder']);
         $meta = $expense->meta ?? [];
         $catMeta = self::CATEGORIES[$expense->module_category];
+        $isAdmin = $this->canViewReminderAmounts();
 
         $today = Carbon::today();
         $due = $expense->due_date ? $expense->due_date->copy()->startOfDay() : null;
@@ -272,47 +402,101 @@ class ExpenseModuleController extends Controller
 
         $daysLabel = '-';
         if ($due) {
-            $diff = $today->diffInDays($due, false);
+            $diff = (int) round($today->diffInDays($due, false));
             if ($diff === 0) {
                 $daysLabel = 'Due Today';
             } elseif ($diff > 0) {
                 $daysLabel = "Due in {$diff} day" . ($diff === 1 ? '' : 's');
             } else {
-                $abs = abs($diff);
+                $abs = (int) abs($diff);
                 $daysLabel = "{$abs} day" . ($abs === 1 ? '' : 's') . ' overdue';
             }
         }
 
-        $accountLabel = $expense->payee_name ?: $expense->title;
+        // Dynamic Title & Category-Specific Fields per PDF 1 Page 3
+        $dueStr = $due ? $due->format('M d, Y') : 'N/A';
+        $amountMaskOrVal = fn (float $val) => $isAdmin ? ('Rs. ' . number_format($val, 0)) : '••••••';
+
+        $modalTitle = 'Expense Payment Reminder';
+        $subtitle = "Don't miss the due date to stay on schedule.";
+        $fields = [];
+
         if ($expense->module_category === 'credit_card_payments') {
             $cardName = $meta['card_name'] ?? $expense->payee_name ?? 'Credit Card';
             $last4 = $meta['card_last4'] ?? '';
-            $accountLabel = $last4 ? "{$cardName} (•••• {$last4})" : $cardName;
+            $modalTitle = 'Credit Card Payment Reminder';
+            $subtitle = 'Your Credit Card payment is due! Don\'t miss the due date to avoid late charges.';
+            $fields = [
+                ['label' => 'Card Name', 'value' => $cardName . ($last4 ? " (•••• {$last4})" : '')],
+                ['label' => 'Due Date', 'value' => $dueStr],
+                ['label' => 'Outstanding Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Minimum Due Amount', 'value' => isset($meta['minimum_due']) && $meta['minimum_due'] !== '' ? $amountMaskOrVal((float) $meta['minimum_due']) : 'N/A'],
+                ['label' => 'Linked Bank Account', 'value' => ($expense->payment_source ?: 'Bank Transfer') . ($last4 ? " (****{$last4})" : '')],
+            ];
         } elseif ($expense->module_category === 'utilities') {
             $uType = $meta['utility_type'] ?? $expense->title ?? 'Utility';
             $acc = $meta['consumer_number'] ?? '';
-            $accountLabel = $acc ? "{$uType} — Acc # {$acc}" : $uType;
+            $modalTitle = "Utility Bill Reminder — {$uType}";
+            $subtitle = 'Utility bill payment schedule! Review consumer details before clearing dues.';
+            $fields = [
+                ['label' => 'Utility Provider / Consumer ID', 'value' => $uType . ($acc ? " / {$acc}" : '')],
+                ['label' => 'Bill Due Date', 'value' => $dueStr],
+                ['label' => 'Payable Bill Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Billing Month', 'value' => $meta['billing_month'] ?? 'Current Cycle'],
+                ['label' => 'Payment Source Account', 'value' => $expense->payment_source ?: 'Not assigned'],
+            ];
+        } elseif ($expense->module_category === 'home_expenses') {
+            $modalTitle = 'Home Expense Reminder';
+            $subtitle = 'Scheduled household payment due. Keep domestic obligations updated.';
+            $fields = [
+                ['label' => 'Expense Title / Payee', 'value' => ($meta['expense_type'] ?? $expense->title) . (!empty($meta['paid_to_store']) ? ' — ' . $meta['paid_to_store'] : '')],
+                ['label' => 'Due Date', 'value' => $dueStr],
+                ['label' => 'Estimated / Fixed Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Frequency / Member', 'value' => ($meta['frequency'] ?? 'Scheduled') . (!empty($meta['household_member']) ? ' / ' . $meta['household_member'] : '')],
+                ['label' => 'Wallet / Bank', 'value' => $expense->payment_source ?: 'Cash / Household Wallet'],
+            ];
+        } elseif ($expense->module_category === 'department_daily_expenses') {
+            $modalTitle = 'Department Expense Reminder';
+            $subtitle = 'Departmental obligation approaching required date. Review before settling.';
+            $fields = [
+                ['label' => 'Department & Cost Center', 'value' => ($expense->department?->name ?? 'Department') . ($expense->cost_centre ? " ({$expense->cost_centre})" : '')],
+                ['label' => 'Required By Date', 'value' => $dueStr],
+                ['label' => 'Requested Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Particulars Summary', 'value' => Str::limit($expense->description ?: $expense->title, 60)],
+                ['label' => 'Approving Authority', 'value' => $expense->approver?->name ?? ($expense->department?->head_of_department ?: 'Finance Admin')],
+            ];
+        } else {
+            $modalTitle = 'Office Expense Payment Reminder';
+            $subtitle = 'Office invoice or operational commitment due for payment settlement.';
+            $fields = [
+                ['label' => 'Expense Category', 'value' => $meta['expense_category'] ?? $expense->title],
+                ['label' => 'Vendor / Payee', 'value' => $expense->payee_name ?: 'Vendor'],
+                ['label' => 'Due Date', 'value' => $dueStr],
+                ['label' => 'Payable Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Dept / Office & Invoice Ref', 'value' => trim(($expense->department?->name ?? ($meta['department'] ?? 'Office')) . (!empty($meta['bill_invoice_number']) ? " (#{$meta['bill_invoice_number']})" : ''))],
+            ];
         }
 
         return response()->json([
             'id' => $expense->id,
             'module_category' => $expense->module_category,
             'category_label' => $catMeta['label'],
+            'modal_title' => $modalTitle,
+            'subtitle' => $subtitle,
             'voucher_no' => $expense->voucher_no,
-            'title' => $expense->title,
-            'account_label' => $accountLabel,
-            'due_date_formatted' => $due ? $due->format('M d, Y') : '-',
+            'due_date_formatted' => $dueStr,
             'due_date_raw' => $due ? $due->toDateString() : '',
             'is_overdue' => $isOverdue,
             'days_label' => $daysLabel,
-            'amount' => (float) $expense->amount,
-            'paid_amount' => $expense->paid_amount_value,
-            'remaining_amount' => $expense->pending_amount_value,
-            'minimum_due' => isset($meta['minimum_due']) && $meta['minimum_due'] !== '' ? (float) $meta['minimum_due'] : null,
-            'payment_source' => $expense->payment_source ?: ($expense->module_category === 'credit_card_payments' ? 'Bank Transfer' : ''),
+            'fields' => $fields,
+            'amount_masked' => !$isAdmin,
+            'amount' => $isAdmin ? (float) $expense->amount : null,
+            'paid_amount' => $isAdmin ? $expense->paid_amount_value : null,
+            'remaining_amount' => $isAdmin ? $expense->pending_amount_value : null,
+            'formatted_remaining' => $isAdmin ? ('PKR ' . number_format($expense->pending_amount_value, 2)) : '••••••',
+            'payment_source' => $expense->payment_source ?: 'Bank Transfer',
             'status' => $expense->status,
-            'remind_before_days' => !empty($meta['remind_before_days']),
-            'snoozed_until' => $meta['reminder_snoozed_until'] ?? null,
+            'remind_before_days' => !empty($meta['remind_before_days']) || (bool) ($expense->reminder?->remind_before_days),
             'detail_url' => route('expenses.module.show', [$expense->module_category, $expense->id]),
             'category_url' => route('expenses.module.category', $expense->module_category),
             'action_url' => route('expenses.module.reminders.action', $expense->id),
@@ -329,6 +513,8 @@ class ExpenseModuleController extends Controller
             'payment_source' => ['nullable', 'string', 'max:100'],
             'payment_date' => ['nullable', 'date'],
             'payment_reference' => ['nullable', 'string', 'max:120'],
+            'receipt_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'snooze_mode' => ['nullable', Rule::in(['4_hours', 'tomorrow_morning', 'days'])],
             'snooze_days' => ['nullable', 'integer', 'min:1', 'max:30'],
             'remind_before_days' => ['nullable', 'boolean'],
         ]);
@@ -336,64 +522,123 @@ class ExpenseModuleController extends Controller
         $meta = $expense->meta ?? [];
         $action = $validated['action'];
         $message = 'Reminder updated.';
+        $reminder = ExpenseReminder::syncForExpense($expense);
 
         if ($action === 'pay_now') {
-            $remaining = $expense->pending_amount_value;
-            $payNow = isset($validated['pay_amount']) ? (float) $validated['pay_amount'] : $remaining;
-            if ($payNow <= 0) {
-                $payNow = (float) $expense->amount;
+            $this->authorizeExpense('edit');
+            $uploadedPath = $this->handleUpload($request);
+
+            DB::transaction(function () use ($expense, $validated, &$meta, $uploadedPath, &$message, $reminder) {
+                $prevPaid = $expense->paid_amount_value;
+                $remaining = $expense->pending_amount_value;
+                $payNow = isset($validated['pay_amount']) ? (float) $validated['pay_amount'] : ($remaining > 0 ? $remaining : (float) $expense->amount);
+
+                $newPaid = round($prevPaid + $payNow, 2);
+                $isOverpaid = $newPaid > ((float) $expense->amount + 0.009);
+                $newStatus = ($newPaid >= (float) $expense->amount && (float) $expense->amount > 0) ? 'paid' : 'pending';
+                $isFrozen = $newStatus === 'paid';
+
+                $payDate = $validated['payment_date'] ?? now()->toDateString();
+                $paySource = $validated['payment_source'] ?? $expense->payment_source ?? 'Bank Transfer';
+
+                $meta['payment_date'] = $payDate;
+                if (!empty($validated['payment_reference'])) {
+                    $meta['payment_reference'] = $validated['payment_reference'];
+                }
+                unset($meta['reminder_snoozed_until'], $meta['reminder_dismissed']);
+
+                $updateAttrs = [
+                    'paid_amount' => $newPaid,
+                    'status' => $newStatus,
+                    'is_frozen' => $isFrozen,
+                    'frozen_at' => $isFrozen ? ($expense->frozen_at ?? now()) : null,
+                    'frozen_by' => $isFrozen ? ($expense->frozen_by ?? Auth::id()) : null,
+                    'is_overpayment_flagged' => $isOverpaid,
+                    'payment_source' => $paySource,
+                    'payment_method' => self::PAYMENT_METHODS[$paySource] ?? $expense->payment_method,
+                    'updated_by' => Auth::id(),
+                    'meta' => $meta,
+                ];
+                if ($uploadedPath !== null) {
+                    $this->deleteStoredAttachment($expense->receipt_file);
+                    $updateAttrs['receipt_file'] = $uploadedPath;
+                }
+
+                $expense->update($updateAttrs);
+
+                // Record exact debit increment in Cash Flow & Cost Center ledger without duplicates
+                ExpenseCashFlow::recordExpensePaymentDebit(
+                    $expense->fresh(['department']),
+                    $payNow,
+                    $payDate,
+                    $paySource,
+                    $validated['payment_reference'] ?? null,
+                    'reminder_pay_' . $expense->id . '_' . ($expense->cashFlows()->count() + 1) . '_' . now()->format('YmdHis'),
+                    Auth::id()
+                );
+
+                if ($newStatus === 'paid' && $reminder) {
+                    $reminder->update(['status' => 'completed', 'completed_at' => now()]);
+                }
+
+                $message = $newStatus === 'paid'
+                    ? "Payment completed for [{$expense->voucher_no}]. Record frozen & Cash Flow debit logged."
+                    : 'Partial payment of PKR ' . number_format($payNow, 2) . " recorded for [{$expense->voucher_no}].";
+
+                ActivityLog::record(
+                    action: 'updated',
+                    module: 'Expenses',
+                    description: $message,
+                    subject: $expense,
+                    properties: ['voucher_no' => $expense->voucher_no, 'pay_amount' => $payNow, 'status' => $newStatus, 'frozen' => $isFrozen]
+                );
+            });
+        } elseif ($action === 'snooze') {
+            $mode = $validated['snooze_mode'] ?? '4_hours';
+            $untilDt = match ($mode) {
+                'tomorrow_morning' => Carbon::tomorrow()->setTime(9, 0),
+                'days' => Carbon::now()->addDays((int) ($validated['snooze_days'] ?? 3)),
+                default => Carbon::now()->addHours(4),
+            };
+
+            $meta['reminder_snoozed_until'] = $untilDt->toDateString();
+            unset($meta['reminder_dismissed']);
+            $expense->update(['meta' => $meta, 'updated_by' => Auth::id()]);
+
+            if ($reminder) {
+                $reminder->update([
+                    'status' => 'snoozed',
+                    'snoozed_until' => $untilDt,
+                    'dismissed_at' => null,
+                ]);
             }
-            $newPaid = min((float) $expense->amount, $expense->paid_amount_value + $payNow);
-            $newStatus = $newPaid >= (float) $expense->amount ? 'paid' : 'pending';
 
-            $payDate = $validated['payment_date'] ?? now()->toDateString();
-            $paySource = $validated['payment_source'] ?? $expense->payment_source ?? 'Bank Transfer';
-
-            $meta['payment_date'] = $payDate;
-            if (!empty($validated['payment_reference'])) {
-                $meta['payment_reference'] = $validated['payment_reference'];
+            $message = "Reminder [{$expense->voucher_no}] snoozed until " . $untilDt->format('M d, Y h:i A') . '.';
+        } elseif ($action === 'dismiss') {
+            // Dismiss only for the current session + record in audit trail without marking invoice Paid
+            $dismissedIds = session('expenses_dismissed_reminders', []);
+            if (!in_array($expense->id, $dismissedIds, true)) {
+                $dismissedIds[] = $expense->id;
+                session(['expenses_dismissed_reminders' => $dismissedIds]);
             }
-            unset($meta['reminder_snoozed_until'], $meta['reminder_dismissed']);
-
-            $expense->update([
-                'paid_amount' => $newPaid,
-                'status' => $newStatus,
-                'payment_source' => $paySource,
-                'payment_method' => self::PAYMENT_METHODS[$paySource] ?? $expense->payment_method,
-                'meta' => $meta,
-            ]);
-
-            $message = $newStatus === 'paid'
-                ? "Payment recorded cleanly for [{$expense->voucher_no}]. Marked as Paid."
-                : 'Partial payment of PKR ' . number_format($payNow, 2) . " recorded for [{$expense->voucher_no}].";
 
             ActivityLog::record(
                 action: 'updated',
                 module: 'Expenses',
-                subjectId: $expense->id,
-                subjectType: Expense::class,
-                description: $message,
-                properties: ['voucher_no' => $expense->voucher_no, 'pay_amount' => $payNow, 'status' => $newStatus]
+                description: "Reminder dismissed for [{$expense->voucher_no}] (remains active/unpaid for future schedule).",
+                subject: $expense,
+                properties: ['voucher_no' => $expense->voucher_no, 'dismissed_by' => Auth::id()]
             );
-        } elseif ($action === 'snooze') {
-            $days = (int) ($validated['snooze_days'] ?? 3);
-            $until = Carbon::today()->addDays($days)->toDateString();
-            $meta['reminder_snoozed_until'] = $until;
-            unset($meta['reminder_dismissed']);
-            $expense->update(['meta' => $meta]);
 
-            $message = "Reminder [{$expense->voucher_no}] snoozed until " . Carbon::parse($until)->format('M d, Y') . '.';
-        } elseif ($action === 'dismiss') {
-            $meta['reminder_dismissed'] = true;
-            $expense->update(['meta' => $meta]);
-
-            $message = "Reminder [{$expense->voucher_no}] dismissed.";
+            $message = "Reminder [{$expense->voucher_no}] dismissed for this session.";
         } elseif ($action === 'toggle_remind_before') {
-            $meta['remind_before_days'] = (bool) ($validated['remind_before_days'] ?? false);
-            $expense->update(['meta' => $meta]);
+            $flag = (bool) ($validated['remind_before_days'] ?? false);
+            $meta['remind_before_days'] = $flag;
+            $expense->update(['meta' => $meta, 'updated_by' => Auth::id()]);
+            ExpenseReminder::syncForExpense($expense->fresh());
 
-            $message = !empty($meta['remind_before_days'])
-                ? '1-day advance reminder enabled.'
+            $message = $flag
+                ? '1-day advance reminder scheduled (24h before due date).'
                 : '1-day advance reminder disabled.';
         }
 
@@ -401,7 +646,7 @@ class ExpenseModuleController extends Controller
             return response()->json([
                 'ok' => true,
                 'message' => $message,
-                'status' => $expense->status,
+                'status' => $expense->fresh()->status,
             ]);
         }
 
@@ -409,27 +654,340 @@ class ExpenseModuleController extends Controller
     }
 
     /* --------------------------------------------------------------------- */
-    /* Category inner pages, Export & Print List                              */
+    /* Dynamic Cost Center Summary (MOD-05)                                  */
+    /* --------------------------------------------------------------------- */
+
+    public function costCenterSummary(Request $request)
+    {
+        $this->authorizeExpense('view');
+        $data = $this->buildCostCenterSummaryData($request);
+
+        return view('expenses_module.cost_center_summary', $data);
+    }
+
+    public function costCenterPrint(Request $request)
+    {
+        $this->authorizeExpense('view');
+        $data = $this->buildCostCenterSummaryData($request);
+        $data['company'] = Company::first();
+
+        return view('expenses_module.cost_center_print', $data);
+    }
+
+    public function costCenterExport(Request $request)
+    {
+        $this->authorizeExpense('export');
+        $data = $this->buildCostCenterSummaryData($request);
+
+        $headers = ['S.N.', 'Date', 'Cost Center', 'Department', 'Description / Particulars', 'Credit (Rs.)', 'Debit (Rs.)', 'Balance (Rs.)'];
+        $rows = [];
+        foreach ($data['rows'] as $i => $row) {
+            $rows[] = [
+                $i + 1,
+                $row['date_formatted'],
+                $row['cost_centre'] ?: '-',
+                $row['department_name'] ?: '-',
+                $row['description'],
+                $row['credit'],
+                $row['debit'],
+                $row['balance'],
+            ];
+        }
+        $rows[] = ['', '', '', '', 'TOTAL', $data['totalCredit'], $data['totalDebit'], $data['netBalance']];
+
+        $tmpFile = XlsxExporter::generate($headers, $rows, 'Cost Center Summary');
+        return response()->download($tmpFile, 'cost-center-summary-' . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
+    }
+
+    protected function buildCostCenterSummaryData(Request $request): array
+    {
+        $departments = $this->departments();
+        $costCentres = $this->costCentres();
+
+        $selectedCostCentre = trim((string) $request->query('cost_centre', ''));
+        $selectedDepartmentId = $request->query('department_id', '');
+        $asOfDate = $request->query('as_of_date', now()->toDateString());
+        $sortBy = $request->query('sort_by', 'entry_date');
+        $sortDir = strtolower((string) $request->query('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $query = ExpenseCashFlow::with('department')->orderBy('entry_date')->orderBy('id');
+
+        if ($selectedCostCentre !== '') {
+            $query->where('cost_centre', 'like', "%{$selectedCostCentre}%");
+        }
+        if ($selectedDepartmentId !== '') {
+            $query->where('department_id', $selectedDepartmentId);
+        }
+        if ($asOfDate) {
+            try {
+                $query->whereDate('entry_date', '<=', Carbon::parse($asOfDate)->toDateString());
+            } catch (\Throwable $e) {
+                $asOfDate = now()->toDateString();
+            }
+        }
+
+        $entries = $query->get();
+
+        // Compute chronological running balance
+        $running = 0.0;
+        $rows = [];
+        foreach ($entries as $item) {
+            $cr = (float) $item->credit_amount;
+            $db = (float) $item->debit_amount;
+            $running += ($cr - $db);
+            $rows[] = [
+                'id' => $item->id,
+                'date_raw' => $item->entry_date ? $item->entry_date->toDateString() : '',
+                'date_formatted' => $item->entry_date ? $item->entry_date->format('d-m-Y') : '-',
+                'cost_centre' => $item->cost_centre ?: ($item->department?->code ?: '-'),
+                'department_name' => $item->department?->name ?: '-',
+                'description' => $item->description,
+                'credit' => $cr,
+                'debit' => $db,
+                'balance' => round($running, 2),
+                'expense_id' => $item->expense_id,
+            ];
+        }
+
+        // Apply client-requested column sorting safely on prepared rows
+        $validSorts = ['date_raw', 'cost_centre', 'department_name', 'description', 'credit', 'debit', 'balance'];
+        $sortKey = $sortBy === 'entry_date' ? 'date_raw' : (in_array($sortBy, $validSorts, true) ? $sortBy : 'date_raw');
+        if ($sortKey !== 'date_raw' || $sortDir === 'desc') {
+            usort($rows, function ($a, $b) use ($sortKey, $sortDir) {
+                $cmp = $a[$sortKey] <=> $b[$sortKey];
+                return $sortDir === 'desc' ? -$cmp : $cmp;
+            });
+        }
+
+        $totalCredit = array_sum(array_column($rows, 'credit'));
+        $totalDebit = array_sum(array_column($rows, 'debit'));
+        $netBalance = round($totalCredit - $totalDebit, 2);
+
+        return [
+            'rows' => $rows,
+            'totalCredit' => $totalCredit,
+            'totalDebit' => $totalDebit,
+            'netBalance' => $netBalance,
+            'departments' => $departments,
+            'costCentres' => $costCentres,
+            'selectedCostCentre' => $selectedCostCentre,
+            'selectedDepartmentId' => $selectedDepartmentId,
+            'asOfDate' => $asOfDate,
+            'asOfDisplay' => Carbon::parse($asOfDate)->format('d-m-Y'),
+            'sortBy' => $sortBy,
+            'sortDir' => $sortDir,
+        ];
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* Expenditure & Cash Flow Tracker (MOD-06)                              */
+    /* --------------------------------------------------------------------- */
+
+    public function cashFlowTracker(Request $request)
+    {
+        $this->authorizeExpense('view');
+        $data = $this->buildCashFlowLedgerData($request);
+
+        return view('expenses_module.cash_flow', $data);
+    }
+
+    public function cashFlowPrint(Request $request)
+    {
+        $this->authorizeExpense('view');
+        $data = $this->buildCashFlowLedgerData($request);
+        $data['company'] = Company::first();
+
+        return view('expenses_module.cash_flow_print', $data);
+    }
+
+    public function cashFlowExport(Request $request)
+    {
+        $this->authorizeExpense('export');
+        $data = $this->buildCashFlowLedgerData($request);
+
+        $headers = ['S.No.', 'Date', 'Cost Center', 'Department', 'Description / Particulars', 'Credit (Inflow) (+)', 'Debit (Outflow) (-)', 'Balance (PKR)'];
+        $rows = [];
+        foreach ($data['rows'] as $row) {
+            $rows[] = [
+                $row['sn'],
+                $row['date_formatted'],
+                $row['cost_centre'] ?: '-',
+                $row['department_name'] ?: '-',
+                $row['description'],
+                $row['credit'],
+                $row['debit'],
+                $row['balance'],
+            ];
+        }
+        $rows[] = ['', '', '', '', 'TOTAL', $data['totalCredit'], $data['totalDebit'], $data['currentBalance']];
+
+        $tmpFile = XlsxExporter::generate($headers, $rows, 'Cash Flow Tracker');
+        return response()->download($tmpFile, 'expenditure-cash-flow-' . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
+    }
+
+    public function storeCashFlowCredit(Request $request)
+    {
+        $this->authorizeExpense('create');
+
+        $validated = $request->validate([
+            'entry_date' => ['required', 'date'],
+            'cost_centre' => ['nullable', 'string', 'max:60'],
+            'department_id' => ['nullable', 'exists:departments,id'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'payment_source' => ['nullable', 'string', 'max:80'],
+            'reference_no' => ['nullable', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $entry = DB::transaction(fn () => ExpenseCashFlow::recordCreditInflow($validated, Auth::id()));
+
+        ActivityLog::record(
+            action: 'created',
+            module: 'Expenses',
+            description: "Recorded Cash Flow Credit (Inflow) of PKR " . number_format($entry->credit_amount, 2) . " — {$entry->description}",
+            subject: $entry,
+            properties: $entry->toArray()
+        );
+
+        return redirect()->back()->with('success', 'Cash Flow Credit (Inflow) of PKR ' . number_format($entry->credit_amount, 2) . ' recorded.');
+    }
+
+    protected function buildCashFlowLedgerData(Request $request): array
+    {
+        $departments = $this->departments();
+        $costCentres = $this->costCentres();
+
+        $allEntries = ExpenseCashFlow::with('department')
+            ->orderBy('entry_date')
+            ->orderBy('id')
+            ->get();
+
+        // Compute true chronological running balance across the master cashbook: Balance(n) = Balance(n-1) + Credit(n) - Debit(n)
+        $running = 0.0;
+        $chronological = [];
+        foreach ($allEntries as $idx => $e) {
+            $cr = (float) $e->credit_amount;
+            $db = (float) $e->debit_amount;
+            $running += ($cr - $db);
+            $chronological[] = [
+                'sn' => $idx + 1,
+                'id' => $e->id,
+                'entry_type' => $e->entry_type,
+                'date_raw' => $e->entry_date ? $e->entry_date->toDateString() : '',
+                'date_formatted' => $e->entry_date ? $e->entry_date->format('d-m-y') : '-',
+                'cost_centre' => $e->cost_centre ?: ($e->department?->code ?: '-'),
+                'department_id' => $e->department_id,
+                'department_name' => $e->department?->name ?: '-',
+                'description' => $e->description,
+                'credit' => $cr,
+                'debit' => $db,
+                'balance' => round($running, 2),
+                'reference_no' => $e->reference_no,
+                'payment_source' => $e->payment_source,
+            ];
+        }
+
+        // Apply Global Search & Toolbar / Column-Level Filters
+        $search = strtolower(trim((string) $request->query('search', '')));
+        $dateFrom = $request->query('date_from', '');
+        $dateTo = $request->query('date_to', '');
+        $costCentreFilter = strtolower(trim((string) $request->query('cost_centre', '')));
+        $deptFilter = $request->query('department_id', '');
+        $typeFilter = $request->query('entry_type', '');
+        $colSn = trim((string) $request->query('col_sn', ''));
+        $colDate = strtolower(trim((string) $request->query('col_date', '')));
+        $colCc = strtolower(trim((string) $request->query('col_cc', '')));
+        $colDept = strtolower(trim((string) $request->query('col_dept', '')));
+        $colDesc = strtolower(trim((string) $request->query('col_desc', '')));
+
+        $filtered = array_values(array_filter($chronological, function ($row) use (
+            $search, $dateFrom, $dateTo, $costCentreFilter, $deptFilter, $typeFilter,
+            $colSn, $colDate, $colCc, $colDept, $colDesc
+        ) {
+            if ($search !== '') {
+                $hay = strtolower($row['cost_centre'] . ' ' . $row['department_name'] . ' ' . $row['description'] . ' ' . ($row['reference_no'] ?? '') . ' ' . $row['date_formatted']);
+                if (!str_contains($hay, $search)) {
+                    return false;
+                }
+            }
+            if ($dateFrom !== '' && $row['date_raw'] < $dateFrom) {
+                return false;
+            }
+            if ($dateTo !== '' && $row['date_raw'] > $dateTo) {
+                return false;
+            }
+            if ($costCentreFilter !== '' && !str_contains(strtolower($row['cost_centre']), $costCentreFilter)) {
+                return false;
+            }
+            if ($deptFilter !== '' && (string) $row['department_id'] !== (string) $deptFilter) {
+                return false;
+            }
+            if ($typeFilter !== '' && $row['entry_type'] !== $typeFilter) {
+                return false;
+            }
+            if ($colSn !== '' && (string) $row['sn'] !== $colSn) {
+                return false;
+            }
+            if ($colDate !== '' && !str_contains(strtolower($row['date_formatted'] . ' ' . $row['date_raw']), $colDate)) {
+                return false;
+            }
+            if ($colCc !== '' && !str_contains(strtolower($row['cost_centre']), $colCc)) {
+                return false;
+            }
+            if ($colDept !== '' && !str_contains(strtolower($row['department_name']), $colDept)) {
+                return false;
+            }
+            if ($colDesc !== '' && !str_contains(strtolower($row['description']), $colDesc)) {
+                return false;
+            }
+            return true;
+        }));
+
+        $totalCredit = array_sum(array_column($filtered, 'credit'));
+        $totalDebit = array_sum(array_column($filtered, 'debit'));
+        $currentBalance = round($totalCredit - $totalDebit, 2);
+
+        return [
+            'rows' => $filtered,
+            'totalCredit' => $totalCredit,
+            'totalDebit' => $totalDebit,
+            'currentBalance' => $currentBalance,
+            'departments' => $departments,
+            'costCentres' => $costCentres,
+        ];
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* Five Category Ledgers, Settings, Print & Export (MOD-03)              */
     /* --------------------------------------------------------------------- */
 
     public function category(Request $request, string $category)
     {
+        $this->authorizeExpense('view');
         $meta = $this->categoryMeta($category);
         $query = $this->buildCategoryQuery($request, $category);
 
-        // Capture filtered query for totals before paginating
         $totalsQuery = clone $query;
         $expenses = $query->orderByDesc('expense_date')->orderByDesc('id')->paginate(20)->withQueryString();
-
         $totals = $this->computeTotals($totalsQuery);
 
-        // Whole-category all-time counts for status pills
-        $base = Expense::module($category);
+        // Quick filter pill counts
+        $base = Expense::module($category)->where('status', '!=', 'cancelled');
         $statusCounts = [
             'all' => (clone $base)->count(),
             'paid' => (clone $base)->where('status', 'paid')->count(),
             'pending' => (clone $base)->where('status', 'pending')->count(),
         ];
+
+        // Settlement % / Monthly Budget calculation for KPI card 4
+        $settledPct = $totals['total'] > 0 ? min(100.0, round(($totals['paid'] / $totals['total']) * 100, 1)) : 0.0;
+        $monthlyBudgetLimit = ExpenseModuleSetting::getBudgetLimit($category, $category === 'home_expenses' ? 100000.0 : 200000.0);
+        $thisMonthSpend = (float) Expense::module($category)
+            ->where('status', '!=', 'cancelled')
+            ->whereMonth('expense_date', now()->month)
+            ->whereYear('expense_date', now()->year)
+            ->sum('amount');
+        $budgetUsedPct = $monthlyBudgetLimit > 0 ? round(($thisMonthSpend / $monthlyBudgetLimit) * 100, 1) : 0.0;
 
         return view('expenses_module.category', [
             'category' => $category,
@@ -437,17 +995,58 @@ class ExpenseModuleController extends Controller
             'expenses' => $expenses,
             'totals' => $totals,
             'statusCounts' => $statusCounts,
+            'settledPct' => $settledPct,
+            'monthlyBudgetLimit' => $monthlyBudgetLimit,
+            'thisMonthSpend' => $thisMonthSpend,
+            'budgetUsedPct' => $budgetUsedPct,
             'departments' => $this->departments(),
             'costCentres' => $this->costCentres(),
             'paymentSources' => self::PAYMENT_SOURCES,
             'categories' => self::CATEGORIES,
             'nextFormId' => $this->nextFormId($category),
-            'utilityTypes' => $this->distinctMetaValues($category, 'utility_type'),
+            'dropdownConfig' => $this->dropdownConfig(),
+            'utilityTypes' => $this->mergedOptions($category, 'utility_type', ExpenseModuleSetting::getList('utilities', 'utility_types', ['SSGC', 'K-Electric', 'Water', 'PTCL', 'Internet', 'Sewerage'])),
+            'cardBanks' => $this->mergedOptions($category, 'card_name', ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Meezan Bank', 'HBL', 'MCB', 'UBL'])),
+            'householdMembers' => $this->mergedOptions($category, 'household_member', ExpenseModuleSetting::getList('home_expenses', 'household_members', ['Family', 'Home'])),
+            'officeCategories' => $this->mergedOptions($category, 'expense_category', ExpenseModuleSetting::getList('office_expenses', 'expense_categories', ['Maintenance', 'Stationery', 'IT & Computer', 'Utilities', 'Office Supplies'])),
+            'canCreate' => $this->canExpense('create'),
+            'canEdit' => $this->canExpense('edit'),
+            'canExport' => $this->canExpense('export'),
+            'canFreeze' => $this->canExpense('freeze'),
         ]);
+    }
+
+    public function saveSettings(Request $request, string $category)
+    {
+        $this->authorizeExpense('edit');
+        $this->categoryMeta($category);
+
+        $validated = $request->validate([
+            'monthly_budget_limit' => ['nullable', 'numeric', 'min:0'],
+            'household_members' => ['nullable', 'string', 'max:1000'],
+            'expense_types' => ['nullable', 'string', 'max:1000'],
+            'expense_categories' => ['nullable', 'string', 'max:1000'],
+            'card_banks' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        if (isset($validated['monthly_budget_limit'])) {
+            ExpenseModuleSetting::setValue($category, 'monthly_budget_limit', $validated['monthly_budget_limit'], Auth::id());
+        }
+        foreach (['household_members', 'expense_types', 'expense_categories', 'card_banks'] as $listKey) {
+            if (!empty($validated[$listKey])) {
+                $arr = array_values(array_unique(array_filter(array_map('trim', explode(',', $validated[$listKey])))));
+                if (!empty($arr)) {
+                    ExpenseModuleSetting::setValue($category, $listKey, $arr, Auth::id());
+                }
+            }
+        }
+
+        return redirect()->back()->with('success', 'Category budget & list settings updated cleanly.');
     }
 
     public function export(Request $request, string $category)
     {
+        $this->authorizeExpense('export');
         $meta = $this->categoryMeta($category);
         $rowsCollection = $this->buildCategoryQuery($request, $category)
             ->orderByDesc('expense_date')
@@ -461,71 +1060,61 @@ class ExpenseModuleController extends Controller
             $headers = ['Form ID', 'Card / Bank Name', 'Last 4', 'Payment Date', 'Due Date', 'Total Bill (PKR)', 'Paid (PKR)', 'Pending (PKR)', 'Status', 'Description'];
         } elseif ($category === 'utilities') {
             $headers = ['Form ID', 'Utility Type', 'Consumer #', 'Billing Month', 'Due Date', 'Bill Amount (PKR)', 'Paid (PKR)', 'Pending (PKR)', 'Payment Date', 'Payment Source', 'Status'];
+        } elseif ($category === 'home_expenses') {
+            $headers = ['Form ID', 'Date', 'Expense Type', 'Household Member', 'Paid To / Store', 'Payment Source', 'Amount (PKR)', 'Paid (PKR)', 'Pending (PKR)', 'Status'];
+        } elseif ($category === 'office_expenses') {
+            $headers = ['Form ID', 'Date', 'Expense Category', 'Description', 'Department / Office', 'Payee / Vendor', 'Bill / Invoice #', 'Amount (PKR)', 'Paid (PKR)', 'Status'];
         }
 
         $rows = [];
+        $sumAmount = 0.0;
+        $sumPaid = 0.0;
+        $sumPending = 0.0;
+
         foreach ($rowsCollection as $e) {
             $m = $e->meta ?? [];
+            $sumAmount += (float) $e->amount;
+            $sumPaid += $e->paid_amount_value;
+            $sumPending += $e->pending_amount_value;
+
             if ($category === 'department_daily_expenses') {
                 $rows[] = [
-                    $e->voucher_no,
-                    $e->expense_date ? $e->expense_date->format('Y-m-d') : '-',
-                    $e->cost_centre ?: '-',
-                    $e->department?->name ?: '-',
-                    $e->payment_source ?: '-',
-                    $e->description ?: '-',
-                    (float) $e->amount,
-                    $e->paid_amount_value,
-                    $e->pending_amount_value,
-                    ucfirst($e->status),
+                    $e->voucher_no, $e->expense_date ? $e->expense_date->format('Y-m-d') : '-',
+                    $e->cost_centre ?: '-', $e->department?->name ?: '-', $e->payment_source ?: '-',
+                    $e->description ?: '-', (float) $e->amount, $e->paid_amount_value, $e->pending_amount_value, ucfirst($e->status),
                 ];
             } elseif ($category === 'credit_card_payments') {
                 $rows[] = [
-                    $e->voucher_no,
-                    $m['card_name'] ?? $e->payee_name ?? '-',
-                    $m['card_last4'] ?? '-',
-                    $e->expense_date ? $e->expense_date->format('Y-m-d') : '-',
-                    $e->due_date ? $e->due_date->format('Y-m-d') : '-',
-                    (float) $e->amount,
-                    $e->paid_amount_value,
-                    $e->pending_amount_value,
-                    ucfirst($e->status),
-                    $e->description ?: '-',
+                    $e->voucher_no, $m['card_name'] ?? $e->payee_name ?? '-', $m['card_last4'] ?? '-',
+                    $e->expense_date ? $e->expense_date->format('Y-m-d') : '-', $e->due_date ? $e->due_date->format('Y-m-d') : '-',
+                    (float) $e->amount, $e->paid_amount_value, $e->pending_amount_value, ucfirst($e->status), $e->description ?: '-',
                 ];
             } elseif ($category === 'utilities') {
                 $rows[] = [
-                    $e->voucher_no,
-                    $m['utility_type'] ?? $e->title,
-                    $m['consumer_number'] ?? '-',
-                    $m['billing_month'] ?? '-',
-                    $e->due_date ? $e->due_date->format('Y-m-d') : '-',
-                    (float) $e->amount,
-                    $e->paid_amount_value,
-                    $e->pending_amount_value,
-                    !empty($m['payment_date']) ? $m['payment_date'] : '-',
-                    $e->payment_source ?: '-',
-                    ucfirst($e->status),
+                    $e->voucher_no, $m['utility_type'] ?? $e->title, $m['consumer_number'] ?? '-',
+                    $m['billing_month'] ?? '-', $e->due_date ? $e->due_date->format('Y-m-d') : '-',
+                    (float) $e->amount, $e->paid_amount_value, $e->pending_amount_value,
+                    !empty($m['payment_date']) ? $m['payment_date'] : '-', $e->payment_source ?: '-', ucfirst($e->status),
+                ];
+            } elseif ($category === 'home_expenses') {
+                $rows[] = [
+                    $e->voucher_no, $e->expense_date ? $e->expense_date->format('Y-m-d') : '-',
+                    $m['expense_type'] ?? $e->title, $m['household_member'] ?? '-',
+                    $m['paid_to_store'] ?? $e->payee_name ?? '-', $e->payment_source ?: '-',
+                    (float) $e->amount, $e->paid_amount_value, $e->pending_amount_value, ucfirst($e->status),
                 ];
             } else {
-                $payee = $category === 'home_expenses'
-                    ? ($m['paid_to_store'] ?? $e->payee_name ?? '-')
-                    : ($e->payee_name ?? '-');
-                $detail = $category === 'home_expenses'
-                    ? ($m['expense_type'] ?? $e->title)
-                    : ($m['expense_category'] ?? $e->title);
                 $rows[] = [
-                    $e->voucher_no,
-                    $e->expense_date ? $e->expense_date->format('Y-m-d') : '-',
-                    $detail,
-                    $payee,
-                    $e->description ?: '-',
-                    $e->payment_source ?: '-',
-                    (float) $e->amount,
-                    $e->paid_amount_value,
-                    $e->pending_amount_value,
-                    ucfirst($e->status),
+                    $e->voucher_no, $e->expense_date ? $e->expense_date->format('Y-m-d') : '-',
+                    $m['expense_category'] ?? $e->title, $e->description ?: '-',
+                    $e->department?->name ?? ($m['department'] ?? '-'), $e->payee_name ?? '-',
+                    $m['bill_invoice_number'] ?? '-', (float) $e->amount, $e->paid_amount_value, ucfirst($e->status),
                 ];
             }
+        }
+
+        if ($category === 'office_expenses') {
+            $rows[] = ['TOTAL', '', '', '', '', '', '', round($sumAmount, 2), round($sumPaid, 2), ''];
         }
 
         $tmpFile = XlsxExporter::generate($headers, $rows, $meta['short'] ?? $meta['label']);
@@ -536,6 +1125,7 @@ class ExpenseModuleController extends Controller
 
     public function printList(Request $request, string $category)
     {
+        $this->authorizeExpense('view');
         $meta = $this->categoryMeta($category);
         $query = $this->buildCategoryQuery($request, $category);
         $totals = $this->computeTotals(clone $query);
@@ -548,20 +1138,21 @@ class ExpenseModuleController extends Controller
             'expenses' => $expenses,
             'totals' => $totals,
             'company' => $company,
-            'filters' => $request->only(['search', 'status', 'payment_source', 'date_from', 'date_to', 'department_id', 'cost_centre']),
+            'filters' => $request->only(['search', 'status', 'payment_source', 'date_from', 'date_to', 'department_id', 'cost_centre', 'utility_type', 'card_bank', 'household_member', 'expense_category']),
         ]);
     }
 
     /* --------------------------------------------------------------------- */
-    /* Individual Expense Detail Page, Attachment & Voucher Print             */
+    /* Individual Record Payment Details, Attachment & Print (MOD-04)        */
     /* --------------------------------------------------------------------- */
 
     public function show(string $category, Expense $expense)
     {
+        $this->authorizeExpense('view');
         $meta = $this->categoryMeta($category);
         abort_if($expense->module_category !== $category, 404);
 
-        $expense->load(['department', 'user', 'approver']);
+        $expense->load(['department', 'user', 'updater', 'approver', 'frozenByUser', 'reminder']);
         $attachmentInfo = $this->resolveAttachmentInfo($expense);
 
         return view('expenses_module.show', [
@@ -572,12 +1163,18 @@ class ExpenseModuleController extends Controller
             'departments' => $this->departments(),
             'costCentres' => $this->costCentres(),
             'paymentSources' => self::PAYMENT_SOURCES,
+            'dropdownConfig' => $this->dropdownConfig(),
             'nextFormId' => $expense->voucher_no,
+            'canEdit' => $this->canExpense('edit'),
+            'canDelete' => $this->canExpense('delete'),
+            'canFreeze' => $this->canExpense('freeze'),
+            'canAttachments' => $this->canExpense('attachments'),
         ]);
     }
 
     public function attachment(Request $request, string $category, Expense $expense)
     {
+        $this->authorizeExpense('attachments');
         $this->categoryMeta($category);
         abort_if($expense->module_category !== $category || empty($expense->receipt_file), 404);
 
@@ -593,10 +1190,11 @@ class ExpenseModuleController extends Controller
 
     public function printVoucher(string $category, Expense $expense)
     {
+        $this->authorizeExpense('view');
         $meta = $this->categoryMeta($category);
         abort_if($expense->module_category !== $category, 404);
 
-        $expense->load(['department', 'user', 'approver']);
+        $expense->load(['department', 'user', 'approver', 'frozenByUser']);
         $company = Company::first();
         $attachmentInfo = $this->resolveAttachmentInfo($expense);
 
@@ -610,11 +1208,12 @@ class ExpenseModuleController extends Controller
     }
 
     /* --------------------------------------------------------------------- */
-    /* Create / Update / Delete                                               */
+    /* Create / Update / Freeze / Cancel-Reversal / Delete                   */
     /* --------------------------------------------------------------------- */
 
     public function store(Request $request, string $category)
     {
+        $this->authorizeExpense('create');
         $meta = $this->categoryMeta($category);
         $validated = $this->validateExpense($request, $category);
 
@@ -625,15 +1224,32 @@ class ExpenseModuleController extends Controller
             if ($receiptPath !== null) {
                 $attrs['receipt_file'] = $receiptPath;
             }
-            return Expense::create($attrs);
+            $created = Expense::create($attrs);
+
+            // Auto-enroll scheduled reminder whenever valid due_date exists
+            ExpenseReminder::syncForExpense($created);
+
+            // Record initial payment outflow into Cash Flow & Cost Center ledger (only actual amount paid)
+            if ($created->paid_amount_value > 0 && $created->status !== 'cancelled') {
+                ExpenseCashFlow::recordExpensePaymentDebit(
+                    $created->load('department'),
+                    $created->paid_amount_value,
+                    $created->meta['payment_date'] ?? $created->expense_date?->toDateString(),
+                    $created->payment_source,
+                    $created->meta['payment_reference'] ?? null,
+                    'create_' . $created->id,
+                    Auth::id()
+                );
+            }
+
+            return $created;
         });
 
         ActivityLog::record(
             action: 'created',
             module: 'Expenses',
-            subjectId: $expense->id,
-            subjectType: Expense::class,
             description: "Recorded {$meta['label']} [{$expense->voucher_no}] '{$expense->title}' of PKR " . number_format($expense->amount, 2) . '.',
+            subject: $expense,
             properties: $expense->toArray()
         );
 
@@ -642,7 +1258,13 @@ class ExpenseModuleController extends Controller
 
     public function update(Request $request, string $category, Expense $expense)
     {
+        $this->authorizeExpense('edit');
         abort_if($expense->module_category !== $category, 404);
+
+        if ($expense->is_frozen) {
+            return redirect()->back()->with('error', "Record [{$expense->voucher_no}] is Frozen & locked. Unfreeze the record before editing.");
+        }
+
         $meta = $this->categoryMeta($category);
         $validated = $this->validateExpense($request, $category, $expense->id);
 
@@ -650,7 +1272,10 @@ class ExpenseModuleController extends Controller
         $removeAttachment = $request->boolean('remove_attachment');
 
         DB::transaction(function () use ($expense, $validated, $category, $meta, $newPath, $removeAttachment) {
+            $prevPaid = $expense->paid_amount_value;
             $attrs = $this->buildAttributes($validated, $category, $meta, $expense);
+            $attrs['updated_by'] = Auth::id();
+
             if ($newPath !== null) {
                 $this->deleteStoredAttachment($expense->receipt_file);
                 $attrs['receipt_file'] = $newPath;
@@ -658,24 +1283,117 @@ class ExpenseModuleController extends Controller
                 $this->deleteStoredAttachment($expense->receipt_file);
                 $attrs['receipt_file'] = null;
             }
+
             $expense->update($attrs);
+            $fresh = $expense->fresh(['department']);
+
+            ExpenseReminder::syncForExpense($fresh);
+
+            $deltaPaid = round($fresh->paid_amount_value - $prevPaid, 2);
+            if ($deltaPaid > 0 && $fresh->status !== 'cancelled') {
+                ExpenseCashFlow::recordExpensePaymentDebit(
+                    $fresh,
+                    $deltaPaid,
+                    $fresh->meta['payment_date'] ?? now()->toDateString(),
+                    $fresh->payment_source,
+                    $fresh->meta['payment_reference'] ?? null,
+                    'edit_delta_' . $fresh->id . '_' . ($fresh->cashFlows()->count() + 1) . '_' . now()->format('YmdHis'),
+                    Auth::id()
+                );
+            }
         });
 
         ActivityLog::record(
             action: 'updated',
             module: 'Expenses',
-            subjectId: $expense->id,
-            subjectType: Expense::class,
             description: "Updated {$meta['label']} [{$expense->voucher_no}] '{$expense->title}'.",
-            properties: $expense->toArray()
+            subject: $expense,
+            properties: $expense->fresh()->toArray()
         );
 
         return redirect()->back()->with('success', "{$meta['label']} [{$expense->voucher_no}] updated successfully.");
     }
 
+    public function toggleFreeze(string $category, Expense $expense)
+    {
+        $this->authorizeExpense('freeze');
+        abort_if($expense->module_category !== $category, 404);
+
+        $newState = !$expense->is_frozen;
+        $expense->update([
+            'is_frozen' => $newState,
+            'frozen_at' => $newState ? now() : null,
+            'frozen_by' => $newState ? Auth::id() : null,
+            'updated_by' => Auth::id(),
+        ]);
+
+        $label = $newState ? 'Frozen (Audit Locked)' : 'Unfrozen for controlled edit';
+        ActivityLog::record(
+            action: 'updated',
+            module: 'Expenses',
+            description: "Marked [{$expense->voucher_no}] as {$label}.",
+            subject: $expense,
+            properties: ['voucher_no' => $expense->voucher_no, 'is_frozen' => $newState]
+        );
+
+        return redirect()->back()->with('success', "Record [{$expense->voucher_no}] {$label}.");
+    }
+
+    public function cancelRecord(Request $request, string $category, Expense $expense)
+    {
+        $this->authorizeExpense('delete');
+        abort_if($expense->module_category !== $category, 404);
+
+        $validated = $request->validate([
+            'cancellation_reason' => ['required', 'string', 'min:3', 'max:500'],
+        ]);
+
+        if ($expense->status === 'cancelled') {
+            return redirect()->back()->with('error', "Record [{$expense->voucher_no}] is already cancelled.");
+        }
+
+        DB::transaction(function () use ($expense, $validated) {
+            $paidToReverse = $expense->paid_amount_value;
+            $expense->update([
+                'status' => 'cancelled',
+                'is_frozen' => false,
+                'cancellation_reason' => $validated['cancellation_reason'],
+                'updated_by' => Auth::id(),
+            ]);
+
+            ExpenseReminder::syncForExpense($expense->fresh());
+
+            if ($paidToReverse > 0) {
+                ExpenseCashFlow::recordExpenseReversalCredit(
+                    $expense->fresh(['department']),
+                    $paidToReverse,
+                    $validated['cancellation_reason'],
+                    Auth::id()
+                );
+            }
+        });
+
+        ActivityLog::record(
+            action: 'cancelled',
+            module: 'Expenses',
+            description: "Cancelled/reversed [{$expense->voucher_no}]. Reason: {$validated['cancellation_reason']}",
+            subject: $expense,
+            properties: ['voucher_no' => $expense->voucher_no, 'reason' => $validated['cancellation_reason']]
+        );
+
+        return redirect()->back()->with('success', "Record [{$expense->voucher_no}] cancelled & reversed with audit log.");
+    }
+
     public function destroy(string $category, Expense $expense)
     {
+        $this->authorizeExpense('delete');
         abort_if($expense->module_category !== $category, 404);
+
+        // Strict Financial Integrity: Paid or Frozen records must NOT be silently deleted
+        if ($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen) {
+            return redirect()->back()->with('error', "Paid or Frozen record [{$expense->voucher_no}] cannot be deleted directly. Use the audited Cancellation / Reversal workflow instead.");
+        }
+
         $meta = $this->categoryMeta($category);
         $voucher = $expense->voucher_no;
 
@@ -685,7 +1403,7 @@ class ExpenseModuleController extends Controller
         ActivityLog::record(
             action: 'deleted',
             module: 'Expenses',
-            description: "Deleted {$meta['label']} [{$voucher}].",
+            description: "Deleted unpaid {$meta['label']} [{$voucher}].",
             properties: ['voucher_no' => $voucher]
         );
 
@@ -693,11 +1411,12 @@ class ExpenseModuleController extends Controller
     }
 
     /* --------------------------------------------------------------------- */
-    /* Supporting data endpoints                                              */
+    /* Supporting JSON Endpoints                                             */
     /* --------------------------------------------------------------------- */
 
     public function edit(string $category, Expense $expense)
     {
+        $this->authorizeExpense('view');
         abort_if($expense->module_category !== $category, 404);
         $expense->load('department');
         $payload = $expense->toArray();
@@ -709,24 +1428,44 @@ class ExpenseModuleController extends Controller
     public function formId(string $category)
     {
         $this->categoryMeta($category);
-
         return response()->json(['form_id' => $this->nextFormId($category)]);
     }
 
     /* --------------------------------------------------------------------- */
-    /* Internals                                                              */
+    /* Internals                                                             */
     /* --------------------------------------------------------------------- */
 
     protected function categoryMeta(string $category): array
     {
         abort_unless(array_key_exists($category, self::CATEGORIES), 404);
-
         return self::CATEGORIES[$category];
+    }
+
+    protected function dropdownConfig(): array
+    {
+        return [
+            'home_expense_types' => ExpenseModuleSetting::getList('home_expenses', 'expense_types', ['Groceries', 'Milk & Dairy Supplies', 'Internet Bill', 'Utility - Water Tanker', 'Household Maintenance', 'Medical', 'Education']),
+            'household_members' => ExpenseModuleSetting::getList('home_expenses', 'household_members', ['Family', 'Home', 'Father', 'Mother', 'Personal']),
+            'office_categories' => ExpenseModuleSetting::getList('office_expenses', 'expense_categories', ['Maintenance', 'Stationery', 'IT & Computer', 'Utilities', 'Office Supplies']),
+            'card_banks' => ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Meezan Bank', 'HBL', 'MCB', 'UBL', 'Bank Alfalah', 'Standard Chartered']),
+            'utility_types' => ExpenseModuleSetting::getList('utilities', 'utility_types', ['SSGC', 'K-Electric', 'Water', 'PTCL', 'Internet', 'Sewerage']),
+        ];
+    }
+
+    protected function mergedOptions(string $category, string $metaKey, array $configured): array
+    {
+        $fromDb = $this->distinctMetaValues($category, $metaKey);
+        return collect(array_merge($configured, $fromDb))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
     }
 
     protected function buildCategoryQuery(Request $request, string $category)
     {
-        $query = Expense::module($category)->with(['department', 'user']);
+        $query = Expense::module($category)->with(['department', 'user', 'reminder']);
 
         if ($search = trim((string) $request->query('search'))) {
             $query->where(function ($q) use ($search) {
@@ -736,6 +1475,7 @@ class ExpenseModuleController extends Controller
                     ->orWhere('description', 'like', "%{$search}%")
                     ->orWhere('payment_source', 'like', "%{$search}%")
                     ->orWhere('cost_centre', 'like', "%{$search}%")
+                    ->orWhere('amount', 'like', "%{$search}%")
                     ->orWhere('meta', 'like', "%{$search}%");
             });
         }
@@ -758,14 +1498,12 @@ class ExpenseModuleController extends Controller
             try {
                 $query->whereDate('expense_date', '>=', Carbon::parse($dateFrom));
             } catch (\Throwable $e) {
-                // ignore malformed date filter
             }
         }
         if ($dateTo = $request->query('date_to')) {
             try {
                 $query->whereDate('expense_date', '<=', Carbon::parse($dateTo));
             } catch (\Throwable $e) {
-                // ignore malformed date filter
             }
         }
 
@@ -774,6 +1512,15 @@ class ExpenseModuleController extends Controller
         }
         if ($category === 'department_daily_expenses' && $request->query('cost_centre')) {
             $query->where('cost_centre', $request->query('cost_centre'));
+        }
+        if ($category === 'credit_card_payments' && $cardBank = $request->query('card_bank')) {
+            $query->where('payee_name', $cardBank);
+        }
+        if ($category === 'home_expenses' && $member = $request->query('household_member')) {
+            $query->where('meta->household_member', $member);
+        }
+        if ($category === 'office_expenses' && $expCat = $request->query('expense_category')) {
+            $query->where('meta->expense_category', $expCat);
         }
         if ($category === 'utilities' && $uType = $request->query('utility_type')) {
             $query->where('payee_name', $uType);
@@ -787,13 +1534,13 @@ class ExpenseModuleController extends Controller
 
     protected function computeTotals($query): array
     {
+        $activeQuery = (clone $query)->where('status', '!=', 'cancelled');
         $totals = [
             'count' => (clone $query)->count(),
-            'total' => (float) (clone $query)->sum('amount'),
-            'paid' => (float) (clone $query)->sum(DB::raw("COALESCE(paid_amount, CASE WHEN status = 'paid' THEN amount ELSE 0 END)")),
+            'total' => (float) (clone $activeQuery)->sum('amount'),
+            'paid' => (float) (clone $activeQuery)->sum(DB::raw("COALESCE(paid_amount, CASE WHEN status = 'paid' THEN amount ELSE 0 END)")),
         ];
         $totals['pending'] = max(0.0, $totals['total'] - $totals['paid']);
-
         return $totals;
     }
 
@@ -823,19 +1570,26 @@ class ExpenseModuleController extends Controller
         })->orderBy('code')->get(['id', 'code', 'name', 'cost_center_description']);
     }
 
+    /**
+     * Generates sequential Form IDs per PDF 2 specification: CC-001, DE-001, HE-001, UT-001, OE-001.
+     */
     public function nextFormId(string $category): string
     {
-        $meta = self::CATEGORIES[$category] ?? ['prefix' => 'EXP'];
-        $prefix = 'FORM-' . $meta['prefix'];
-        $year = date('Y');
+        $meta = self::CATEGORIES[$category] ?? ['prefix' => 'EX'];
+        $prefix = $meta['prefix'];
 
-        $count = Expense::module($category)
-            ->whereYear('created_at', $year)
-            ->count();
+        $existing = Expense::where('voucher_no', 'like', "{$prefix}-%")->pluck('voucher_no');
+        $maxNum = 0;
+        foreach ($existing as $code) {
+            if (preg_match('/^' . preg_quote($prefix, '/') . '-(\d+)$/', (string) $code, $m)) {
+                $maxNum = max($maxNum, (int) $m[1]);
+            }
+        }
 
+        $next = $maxNum;
         do {
-            $count++;
-            $candidate = sprintf('%s-%s-%04d', $prefix, $year, $count);
+            $next++;
+            $candidate = sprintf('%s-%03d', $prefix, $next);
         } while (Expense::where('voucher_no', $candidate)->exists());
 
         return $candidate;
@@ -845,9 +1599,7 @@ class ExpenseModuleController extends Controller
     {
         $rules = [
             'voucher_no' => [
-                'nullable',
-                'string',
-                'max:60',
+                'nullable', 'string', 'max:60',
                 Rule::unique('expenses', 'voucher_no')->ignore($ignoreId),
             ],
             'expense_date' => ['required', 'date'],
@@ -869,6 +1621,7 @@ class ExpenseModuleController extends Controller
                     'expense_type' => ['required', 'string', 'max:150'],
                     'paid_to_store' => ['nullable', 'string', 'max:200'],
                     'household_member' => ['nullable', 'string', 'max:150'],
+                    'frequency' => ['nullable', 'string', 'max:60'],
                     'title' => ['nullable', 'string', 'max:255'],
                 ];
                 break;
@@ -895,7 +1648,8 @@ class ExpenseModuleController extends Controller
                 $rules += [
                     'expense_date' => ['nullable', 'date'],
                     'card_name' => ['required', 'string', 'max:200'],
-                    'card_last4' => ['required', 'string', 'max:4', 'min:4'],
+                    // Strictly 4 digits only — full card number forbidden
+                    'card_last4' => ['required', 'string', 'regex:/^[0-9]{4}$/'],
                     'payment_date' => ['nullable', 'date'],
                     'due_date' => ['required', 'date'],
                     'amount' => ['required', 'numeric', 'min:0.01'],
@@ -921,14 +1675,16 @@ class ExpenseModuleController extends Controller
             $rules['paid_amount'] = ['nullable', 'numeric', 'min:0'];
         }
 
-        return $request->validate($rules);
+        return $request->validate($rules, [
+            'card_last4.regex' => 'Only the last 4 numeric digits of the card are allowed (e.g. 4321). Never enter a full card number.',
+        ]);
     }
 
     protected function buildAttributes(array $v, string $category, array $meta, ?Expense $existing = null): array
     {
         $existingMeta = $existing?->meta ?? [];
 
-        $paymentSource = $v['payment_source'] ?? ($category === 'credit_card_payments' ? ($existing->payment_source ?? 'Credit Card') : ($existing->payment_source ?? null));
+        $paymentSource = $v['payment_source'] ?? ($category === 'credit_card_payments' ? ($existing->payment_source ?? 'Bank Transfer') : ($existing->payment_source ?? null));
         $paymentMethod = self::PAYMENT_METHODS[$paymentSource] ?? 'cash';
 
         $amount = (float) $v['amount'];
@@ -956,6 +1712,15 @@ class ExpenseModuleController extends Controller
             $paidAmount = $status === 'paid' ? $amount : 0.0;
         }
 
+        // Flag overpayments for review rather than creating negative outstanding balances
+        $isOverpaid = ($paidAmount !== null && $paidAmount > ($amount + 0.009));
+
+        // Automatic freeze upon full payment completion
+        $isFrozen = ($status === 'paid' && ($paidAmount ?? $amount) >= $amount);
+        if ($existing && $existing->is_frozen && $status === 'paid') {
+            $isFrozen = true;
+        }
+
         $title = $v['title'] ?? null;
         if (!$title) {
             $title = match ($category) {
@@ -978,7 +1743,7 @@ class ExpenseModuleController extends Controller
         $categoryMeta = $existingMeta;
         $sharedMetaFields = ['payment_reference', 'payment_date', 'remarks', 'remind_before_days'];
         $categoryFields = match ($category) {
-            'home_expenses' => ['expense_type', 'paid_to_store', 'household_member'],
+            'home_expenses' => ['expense_type', 'paid_to_store', 'household_member', 'frequency'],
             'office_expenses' => ['expense_category', 'bill_invoice_number', 'department'],
             'department_daily_expenses' => [],
             'credit_card_payments' => ['card_name', 'card_last4', 'minimum_due'],
@@ -1018,9 +1783,7 @@ class ExpenseModuleController extends Controller
         }
 
         $expenseCategoryId = $existing->expense_category_id ?? $this->expenseCategoryIdFor($category, $meta['label']);
-        $voucherNo = !empty($v['voucher_no'])
-            ? $v['voucher_no']
-            : ($existing->voucher_no ?? $this->nextFormId($category));
+        $voucherNo = $existing?->voucher_no ?: $this->nextFormId($category);
 
         return [
             'voucher_no' => $voucherNo,
@@ -1036,9 +1799,14 @@ class ExpenseModuleController extends Controller
             'payee_name' => $payeeName,
             'description' => $v['description'] ?? $existing->description ?? null,
             'status' => $status,
+            'is_frozen' => $isFrozen,
+            'frozen_at' => $isFrozen ? ($existing?->frozen_at ?? now()) : null,
+            'frozen_by' => $isFrozen ? ($existing?->frozen_by ?? Auth::id()) : null,
+            'is_overpayment_flagged' => $isOverpaid,
             'department_id' => $departmentId,
             'cost_centre' => $costCentre,
             'user_id' => $existing->user_id ?? Auth::id(),
+            'updated_by' => Auth::id(),
             'meta' => $categoryMeta,
         ];
     }
@@ -1122,7 +1890,7 @@ class ExpenseModuleController extends Controller
             $cat = ExpenseCategory::create([
                 'name' => $label,
                 'code' => $category,
-                'color' => '#1f62d6',
+                'color' => self::CATEGORIES[$category]['color'] ?? '#0755B8',
                 'description' => $label,
                 'status' => 'active',
             ]);

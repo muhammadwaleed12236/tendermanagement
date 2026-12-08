@@ -2,262 +2,770 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\AdvanceTransaction;
 use App\Models\Bill;
 use App\Models\Cheque;
+use App\Models\ChequeBatch;
+use App\Models\Company;
 use App\Models\Department;
+use App\Services\ChequeSpreadsheetService;
+use App\Services\NotificationService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ChequeController extends Controller
 {
     /**
-     * Display the Cheque Details Registry and Management Sheet
+     * Compute net advance payment (Total Debit - Total Credit) dynamically from AdvanceTransaction.
      */
-    public function index(Request $request)
+    private function getAdvanceSummary(?int $departmentId = null, ?string $costCenter = null): array
     {
-        $query = Cheque::with(['department', 'bill', 'creator']);
-
-        if ($request->filled('cost_center')) {
-            $query->where('cost_center', $request->cost_center);
-        }
-
-        if ($request->filled('department_id')) {
-            $query->where('department_id', $request->department_id);
-        }
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('token_number', 'like', "%{$search}%")
-                  ->orWhere('document_number', 'like', "%{$search}%")
-                  ->orWhere('company_name', 'like', "%{$search}%")
-                  ->orWhere('department_name', 'like', "%{$search}%")
-                  ->orWhere('cost_center', 'like', "%{$search}%");
+        $query = AdvanceTransaction::query();
+        if ($departmentId) {
+            $query->where('department_id', $departmentId);
+        } elseif ($costCenter !== null && trim($costCenter) !== '') {
+            $cc = trim($costCenter);
+            $query->where(function ($q) use ($cc) {
+                $q->where('cost_centre', $cc)
+                    ->orWhereHas('department', fn ($dq) => $dq->where('cost_center_description', $cc)->orWhere('code', $cc));
             });
         }
 
-        $cheques = $query->orderBy('cheque_date', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString();
+        $txs = $query->with('department')->orderBy('transaction_date', 'desc')->get();
+        $totalDebit = round((float) $txs->sum(fn ($t) => $t->debit_value), 2);
+        $totalCredit = round((float) $txs->sum(fn ($t) => $t->credit_value), 2);
+        $netAdvance = round($totalDebit - $totalCredit, 2);
 
-        // Consolidated Totals across the active query
-        $totals = [
-            'cheque_amount' => (clone $query)->sum('cheque_amount'),
-            'bill_amount' => (clone $query)->sum('bill_amount'),
-            'gst_amount' => (clone $query)->sum('gst_amount'),
-            'itax_amount' => (clone $query)->sum('itax_amount'),
-            'itax_5_5_amount' => (clone $query)->sum('itax_5_5_amount'),
-            'itax_15_amount' => (clone $query)->sum('itax_15_amount'),
-            'sst_amount' => (clone $query)->sum('sst_amount'),
-            'sst_difference' => (clone $query)->sum('sst_difference'),
-            'vendor_gst_difference' => (clone $query)->sum('vendor_gst_difference'),
-            'agpr_purchased_gst' => (clone $query)->sum('agpr_purchased_gst'),
-            'agpr_purchased_itax' => (clone $query)->sum('agpr_purchased_itax'),
-            'agpr_repaired_sst' => (clone $query)->sum('agpr_repaired_sst'),
-            'agpr_repaired_itax' => (clone $query)->sum('agpr_repaired_itax'),
-            'xyz_commission' => (clone $query)->sum('xyz_commission'),
-            'our_commission' => (clone $query)->sum('our_commission'),
-            'other_commission' => (clone $query)->sum('other_commission'),
-            'total_deduction' => (clone $query)->sum('total_deduction'),
-            'amount_to_paid_department' => (clone $query)->sum('amount_to_paid_department'),
-            'vendor_profit' => (clone $query)->sum('vendor_profit'),
+        $byDepartment = $txs->groupBy(fn ($t) => (int) ($t->department_id ?? 0))
+            ->map(function ($rows) {
+                $dept = $rows->first()?->department;
+                $debit = round((float) $rows->sum(fn ($r) => $r->debit_value), 2);
+                $credit = round((float) $rows->sum(fn ($r) => $r->credit_value), 2);
+                return [
+                    'department_id' => $dept?->id,
+                    'department_name' => $dept?->name ?? 'General / Unassigned',
+                    'cost_center' => $rows->first()?->display_cost_centre ?? ($dept?->cost_center_description ?: $dept?->code ?: '-'),
+                    'total_debit' => $debit,
+                    'total_credit' => $credit,
+                    'net_advance' => round($debit - $credit, 2),
+                ];
+            })
+            ->sortByDesc('net_advance')
+            ->values();
+
+        return [
+            'total_debit' => $totalDebit,
+            'total_credit' => $totalCredit,
+            'net_advance' => $netAdvance,
+            'by_department' => $byDepartment,
         ];
-
-        // Cost centers list for filter
-        $costCenters = Cheque::select('cost_center')->whereNotNull('cost_center')->distinct()->pluck('cost_center');
-        $departments = Department::orderBy('name')->get();
-        $pendingBills = Bill::where('status', '!=', 'paid')->latest()->get();
-        $allCommissionCheques = (clone $query)->where('xyz_commission', '>', 0)->orderBy('cheque_date', 'desc')->orderBy('id', 'desc')->get();
-
-        return view('cheques.index', compact('cheques', 'totals', 'costCenters', 'departments', 'pendingBills', 'allCommissionCheques'));
     }
 
     /**
-     * Show the form for creating a new Cheque entry on a dedicated page
+     * Screen 1: Cheque Management Dashboard (/cheques)
+     */
+    public function index(Request $request)
+    {
+        $batches = ChequeBatch::with(['department', 'departmentCopyItems', 'officeRecordItems'])
+            ->orderByDesc('entry_date')
+            ->orderByDesc('id')
+            ->get();
+
+        // Totals driven by Department Copy (Sheet-1) across all batches + unbatched legacy cheques
+        $sheet1Cheques = Cheque::where(function ($q) {
+            $q->where('sheet_type', 'department_copy')->orWhereNull('batch_id');
+        })->orderBy('cheque_date')->get();
+
+        $totalBatches = $batches->count();
+        $totalCheques = $sheet1Cheques->count();
+        $totalBillAmount = round((float) $sheet1Cheques->sum('bill_amount'), 2);
+        $totalDeduction = round((float) $sheet1Cheques->sum('total_deduction'), 2);
+        $totalNetPayable = round((float) $sheet1Cheques->sum('amount_to_paid_department'), 2);
+        $onlinePayment = round($totalCheques * 100.0, 2);
+
+        $advanceData = $this->getAdvanceSummary();
+        $advancePayment = $advanceData['net_advance'];
+        $balanceAmount = round($totalNetPayable - $advancePayment, 2);
+
+        $kpis = [
+            'total_batches' => $totalBatches,
+            'total_cheques' => $totalCheques,
+            'total_bill_amount' => $totalBillAmount,
+            'total_deduction' => $totalDeduction,
+            'online_payment' => $onlinePayment,
+            'advance_payment' => $advancePayment,
+            'balance_amount' => $balanceAmount,
+            'total_net_payable' => $totalNetPayable,
+        ];
+
+        // Monthly Payment Trend chart (last 6 months or actual months)
+        $trendGroups = $sheet1Cheques->groupBy(fn ($c) => $c->cheque_date ? $c->cheque_date->format('M Y') : 'N/A');
+        $trendLabels = [];
+        $trendChequeAmounts = [];
+        $trendDeductions = [];
+        foreach ($trendGroups->take(-6) as $label => $rows) {
+            $trendLabels[] = $label;
+            $trendChequeAmounts[] = round((float) $rows->sum('cheque_amount'), 2);
+            $trendDeductions[] = round((float) $rows->sum('total_deduction'), 2);
+        }
+        if (empty($trendLabels)) {
+            $trendLabels = [Carbon::now()->format('M Y')];
+            $trendChequeAmounts = [0];
+            $trendDeductions = [0];
+        }
+
+        // Recent Cheque Entries (latest 6 batches)
+        $recentBatches = $batches->take(6);
+
+        // Department Wise Summary (Net Payable - Department Copy vs Advance Payment)
+        $deptGroups = $batches->groupBy(fn ($b) => ($b->cost_center ?? '') . '||' . ($b->department_name ?? $b->department?->name ?? 'Unassigned'));
+        $departmentSummary = [];
+        foreach ($deptGroups as $groupBatches) {
+            $first = $groupBatches->first();
+            $deptId = $first->department_id;
+            $costCenter = $first->cost_center ?: ($first->department?->cost_center_description ?: $first->department?->code ?: '-');
+            $deptName = $first->department_name ?: ($first->department?->name ?: 'Unassigned');
+
+            $s1Items = $groupBatches->flatMap(fn ($b) => $b->departmentCopyItems);
+            $cnt = $s1Items->count();
+            $bill = round((float) $s1Items->sum('bill_amount'), 2);
+            $ded = round((float) $s1Items->sum('total_deduction'), 2);
+            $net = round((float) $s1Items->sum('amount_to_paid_department'), 2);
+            $online = round($cnt * 100.0, 2);
+            $adv = $deptId ? $this->getAdvanceSummary((int) $deptId)['net_advance'] : 0.0;
+            $bal = round($net - $adv, 2);
+
+            $departmentSummary[] = [
+                'department_id' => $deptId,
+                'cost_center' => $costCenter,
+                'department_name' => $deptName,
+                'batch_count' => $groupBatches->count(),
+                'cheques_count' => $cnt,
+                'bill' => $bill,
+                'ded' => $ded,
+                'online' => $online,
+                'net' => $net,
+                'adv' => $adv,
+                'bal' => $bal,
+            ];
+        }
+
+        // Period Range label
+        $minDate = $sheet1Cheques->min('cheque_date') ?? $batches->min('entry_date') ?? Carbon::today();
+        $maxDate = $sheet1Cheques->max('cheque_date') ?? $batches->max('entry_date') ?? Carbon::today();
+        $periodLabel = Carbon::parse($minDate)->format('d M Y') . ' — ' . Carbon::parse($maxDate)->format('d M Y');
+
+        return view('cheques.index', compact(
+            'kpis',
+            'recentBatches',
+            'departmentSummary',
+            'advanceData',
+            'trendLabels',
+            'trendChequeAmounts',
+            'trendDeductions',
+            'periodLabel'
+        ));
+    }
+
+    /**
+     * Screen 2: Cheque Entry - Data From Excel (New Entry) (/cheques/create)
      */
     public function create(Request $request)
     {
         $departments = Department::orderBy('name')->get();
-        $companies = \App\Models\Company::where(function ($q) {
+        $companies = Company::where(function ($q) {
             $q->where('status', 'active')->orWhereNull('status');
         })->orderBy('company_name')->get();
-        $pendingBills = Bill::where('status', '!=', 'paid')->latest()->get();
-        $selectedBillId = $request->query('bill_id');
-        $selectedBill = $selectedBillId ? Bill::find($selectedBillId) : null;
 
-        $chequesCount = Cheque::count();
-        $totals = [
-            'bill_amount' => (float) Cheque::sum('bill_amount'),
-            'cheque_amount' => (float) Cheque::sum('cheque_amount'),
-            'xyz_commission' => (float) Cheque::sum('xyz_commission'),
-            'vendor_profit' => (float) Cheque::sum('vendor_profit'),
-        ];
+        $nextBatchNo = ChequeBatch::nextBatchNo();
+        $advanceData = $this->getAdvanceSummary();
 
-        return view('cheques.create', compact('departments', 'companies', 'pendingBills', 'selectedBill', 'chequesCount', 'totals'));
+        return view('cheques.create', compact('departments', 'companies', 'nextBatchNo', 'advanceData'));
     }
 
     /**
-     * Store incoming Cheque with Token and Deductions
+     * Save New Two-Sheet Cheque Batch (or legacy single cheque POST).
      */
     public function store(Request $request)
     {
+        // Support legacy single-row POST if submitted without sheet arrays
+        if (!$request->has('sheet1_items_json') && !$request->has('sheet2_items_json') && $request->filled('document_number')) {
+            return $this->storeLegacySingle($request);
+        }
+
         $validated = $request->validate([
-            'token_number' => 'required|string|max:50',
-            'document_number' => 'required|string|max:100', // Cheque / Doc #
-            'cheque_date' => 'required|date',
-            'company_name' => 'required|string|max:255',
-            'cheque_amount' => 'required|numeric|min:0',
-            'bill_amount' => 'required|numeric|min:0',
-            'cost_center' => 'nullable|string|max:100',
+            'batch_no' => 'nullable|string|max:60|unique:cheque_batches,batch_no',
+            'entry_date' => 'required|date',
             'department_id' => 'nullable|exists:departments,id',
+            'cost_center' => 'nullable|string|max:120',
             'department_name' => 'nullable|string|max:255',
-            'bill_id' => 'nullable|exists:bills,id',
-            'gst_amount' => 'nullable|numeric|min:0',
-            'itax_amount' => 'nullable|numeric|min:0',
-            'itax_5_5_amount' => 'nullable|numeric|min:0',
-            'itax_15_amount' => 'nullable|numeric|min:0',
-            'sst_amount' => 'nullable|numeric|min:0',
-            'sst_difference' => 'nullable|numeric|min:0',
-            'vendor_gst_difference' => 'nullable|numeric|min:0',
-            'agpr_purchased_gst' => 'nullable|numeric|min:0',
-            'agpr_purchased_itax' => 'nullable|numeric|min:0',
-            'agpr_repaired_sst' => 'nullable|numeric|min:0',
-            'agpr_repaired_itax' => 'nullable|numeric|min:0',
-            'xyz_commission' => 'nullable|numeric|min:0',
-            'our_commission' => 'nullable|numeric|min:0',
-            'other_commission' => 'nullable|numeric|min:0',
-            'total_deduction' => 'nullable|numeric|min:0',
-            'amount_to_paid_department' => 'nullable|numeric|min:0',
-            'vendor_profit' => 'nullable|numeric|min:0',
-            'remarks' => 'nullable|string|max:500',
-            'commissions' => 'nullable|array',
-            'commissions.*.type' => 'nullable|string|in:our,other',
-            'commissions.*.title' => 'nullable|string|max:255',
-            'commissions.*.percentage' => 'nullable|numeric|min:0',
-            'commissions.*.amount' => 'nullable|numeric|min:0',
+            'remarks' => 'nullable|string|max:1000',
+            'sheet1_items_json' => 'nullable|string',
+            'sheet2_items_json' => 'nullable|string',
+            'action_mode' => 'nullable|string|in:save,save_new',
         ]);
 
-        $chequeAmt = (float) $validated['cheque_amount'];
+        $sheet1Items = json_decode($request->input('sheet1_items_json', '[]'), true) ?: [];
+        $sheet2Items = json_decode($request->input('sheet2_items_json', '[]'), true) ?: [];
 
-        // Process dynamic commission breakdown entries (Our Commission vs Other Commission)
-        $commissionsList = [];
-        $totalCommission = 0;
-        $ourCommission = 0;
-        $otherCommission = 0;
-        if ($request->has('commissions') && is_array($request->input('commissions'))) {
-            foreach ($request->input('commissions') as $item) {
-                $amount = (float) ($item['amount'] ?? 0);
-                $title = trim($item['title'] ?? '');
-                $pct = isset($item['percentage']) && $item['percentage'] !== '' ? (float) $item['percentage'] : 0;
-                $type = in_array(strtolower($item['type'] ?? ''), ['our', 'other']) ? strtolower($item['type']) : 'our';
-                
-                if (!empty($title) || $amount > 0 || $pct > 0) {
-                    $commissionsList[] = [
-                        'type' => $type,
-                        'title' => !empty($title) ? $title : ($type === 'our' ? 'Our Commission' : 'Other Commission'),
-                        'percentage' => $pct,
-                        'amount' => $amount,
-                    ];
-                    $totalCommission += $amount;
-                    if ($type === 'other') {
-                        $otherCommission += $amount;
-                    } else {
-                        $ourCommission += $amount;
-                    }
-                }
-            }
+        if (empty($sheet1Items) && empty($sheet2Items)) {
+            return back()->withInput()->withErrors(['sheet1_items_json' => 'Please add or import at least one row in Department Copy (Sheet-1) or Office Record (Sheet-2).']);
         }
 
-        if ($totalCommission > 0 || !empty($commissionsList)) {
-            $validated['xyz_commission'] = $totalCommission;
-            $validated['our_commission'] = $ourCommission;
-            $validated['other_commission'] = $otherCommission;
-            $validated['commission_breakdown'] = $commissionsList;
-        } elseif (isset($validated['xyz_commission']) && $validated['xyz_commission'] > 0) {
-            $validated['our_commission'] = (float) $validated['xyz_commission'];
-            $validated['other_commission'] = 0;
-            $validated['commission_breakdown'] = [
-                [
-                    'type' => 'our',
-                    'title' => 'Our Commission',
-                    'percentage' => $chequeAmt > 0 ? round(($validated['xyz_commission'] / $chequeAmt) * 100, 2) : 0,
-                    'amount' => (float) $validated['xyz_commission'],
-                ]
-            ];
-        } else {
-            $validated['our_commission'] = 0;
-            $validated['other_commission'] = 0;
-        }
+        $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
+        $costCenter = trim((string) ($validated['cost_center'] ?? ($dept?->cost_center_description ?: $dept?->code ?: '')));
+        $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
+        $batchNo = trim((string) ($validated['batch_no'] ?? '')) ?: ChequeBatch::nextBatchNo();
 
-        // Auto-resolve department name if department_id provided
-        if (!empty($validated['department_id']) && empty($validated['department_name'])) {
-            $dept = Department::find($validated['department_id']);
-            $validated['department_name'] = $dept ? $dept->name : null;
-            if (empty($validated['cost_center']) && $dept) {
-                $validated['cost_center'] = $dept->cost_center_description ?: $dept->code;
-            }
-        }
+        $batch = DB::transaction(function () use ($validated, $dept, $costCenter, $deptName, $batchNo, $sheet1Items, $sheet2Items) {
+            $batch = ChequeBatch::create([
+                'batch_no' => $batchNo,
+                'department_id' => $dept?->id,
+                'cost_center' => $costCenter !== '' ? $costCenter : ($dept?->code ?: '-'),
+                'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'General'),
+                'entry_date' => $validated['entry_date'],
+                'remarks' => $validated['remarks'] ?? null,
+                'status' => 'saved',
+                'created_by' => Auth::id(),
+                'updated_by' => Auth::id(),
+            ]);
 
-        // Automatic calculation fallbacks
-        $itax55 = (float) ($validated['itax_5_5_amount'] ?? 0);
-        $itax15 = (float) ($validated['itax_15_amount'] ?? 0);
-        if (empty($validated['itax_amount']) && ($itax55 > 0 || $itax15 > 0)) {
-            $validated['itax_amount'] = $itax55 + $itax15;
-        }
+            $this->persistSheetItems($batch, 'department_copy', $sheet1Items);
+            $this->persistSheetItems($batch, 'office_record', $sheet2Items);
 
-        $gst = (float) ($validated['gst_amount'] ?? 0);
-        $itax = (float) ($validated['itax_amount'] ?? 0);
-        $sst = (float) ($validated['sst_amount'] ?? 0);
-        $comm = (float) ($validated['xyz_commission'] ?? 0);
+            return $batch;
+        });
 
-        if (empty($validated['total_deduction'])) {
-            $validated['total_deduction'] = $gst + $itax + $sst + $comm;
-        }
-
-        if (empty($validated['amount_to_paid_department'])) {
-            $validated['amount_to_paid_department'] = max(0, $chequeAmt - $comm);
-        }
-
-        if (!isset($validated['vendor_profit']) || $validated['vendor_profit'] === null || (float)$validated['vendor_profit'] == 0) {
-            $validated['vendor_profit'] = $comm;
-        }
-
-        $validated['created_by'] = Auth::id();
-
-        $cheque = Cheque::create($validated);
-
-        // If linked to an invoice bill, mark bill as paid
-        if (!empty($validated['bill_id'])) {
-            $bill = Bill::find($validated['bill_id']);
-            if ($bill) {
-                $bill->update([
-                    'status' => 'paid',
-                    'payment_reference' => 'Cheque #' . $validated['document_number'] . ' (Token: ' . $validated['token_number'] . ')',
-                    'paid_at' => $validated['cheque_date'],
-                ]);
-            }
-        }
-
-        \App\Models\ActivityLog::record(
+        ActivityLog::record(
             action: 'created',
             module: 'Cheques',
-            description: "Recorded Cheque #{$cheque->document_number} (Token: {$cheque->token_number}) for {$cheque->company_name} of PKR " . number_format($cheque->cheque_amount) . " (Total Deduction: PKR " . number_format($cheque->total_deduction) . ").",
-            subject: $cheque,
-            properties: [
-                'document_number' => $cheque->document_number,
-                'token_number' => $cheque->token_number,
-                'company_name' => $cheque->company_name,
-                'cheque_amount' => $cheque->cheque_amount,
-                'total_deduction' => $cheque->total_deduction,
-                'commission' => $cheque->xyz_commission,
-            ]
+            description: "Created Cheque Batch {$batch->batch_no} ({$batch->department_name}) with " . count($sheet1Items) . " Sheet-1 rows and " . count($sheet2Items) . " Sheet-2 rows.",
+            subject: $batch,
+            properties: ['batch_no' => $batch->batch_no, 'sheet1_count' => count($sheet1Items), 'sheet2_count' => count($sheet2Items)]
         );
 
-        \App\Services\NotificationService::chequeCreated($cheque);
+        if (($validated['action_mode'] ?? 'save') === 'save_new') {
+            return redirect()->route('cheques.create')->with('success', "Batch {$batch->batch_no} saved successfully! Ready for next batch.");
+        }
 
-        return redirect()->route('cheques.index')->with('success', 'Cheque #' . $validated['document_number'] . ' (Token ' . $validated['token_number'] . ') recorded successfully.');
+        return redirect()->route('cheques.batch.edit', $batch)->with('success', "Batch {$batch->batch_no} saved successfully.");
     }
 
     /**
-     * Delete a cheque record
+     * Screen 3: Edit Cheque Entry - Two Sheets (/cheques/edit or /cheques/{batch}/edit)
+     */
+    public function edit(Request $request, ?ChequeBatch $batch = null)
+    {
+        $allBatches = ChequeBatch::orderByDesc('entry_date')->orderByDesc('id')->get();
+        if (!$batch && $request->filled('batch_id')) {
+            $batch = ChequeBatch::find($request->query('batch_id'));
+        }
+        if (!$batch) {
+            $batch = $allBatches->first();
+        }
+
+        $departments = Department::orderBy('name')->get();
+        $companies = Company::where(function ($q) {
+            $q->where('status', 'active')->orWhereNull('status');
+        })->orderBy('company_name')->get();
+
+        $sheet1Items = [];
+        $sheet2Items = [];
+        $advanceData = $this->getAdvanceSummary($batch?->department_id, $batch?->cost_center);
+
+        if ($batch) {
+            $batch->load(['departmentCopyItems', 'officeRecordItems', 'department']);
+            $sheet1Items = $batch->departmentCopyItems->map(fn ($c) => $this->mapChequeToRow($c))->values()->all();
+            $sheet2Items = $batch->officeRecordItems->map(fn ($c) => $this->mapChequeToRow($c))->values()->all();
+        }
+
+        return view('cheques.edit', compact(
+            'batch',
+            'allBatches',
+            'departments',
+            'companies',
+            'sheet1Items',
+            'sheet2Items',
+            'advanceData'
+        ));
+    }
+
+    /**
+     * Update an existing Cheque Batch & both independent sheets.
+     */
+    public function update(Request $request, ChequeBatch $batch)
+    {
+        $validated = $request->validate([
+            'entry_date' => 'required|date',
+            'department_id' => 'nullable|exists:departments,id',
+            'cost_center' => 'nullable|string|max:120',
+            'department_name' => 'nullable|string|max:255',
+            'remarks' => 'nullable|string|max:1000',
+            'sheet1_items_json' => 'nullable|string',
+            'sheet2_items_json' => 'nullable|string',
+            'action_mode' => 'nullable|string|in:update,update_new',
+        ]);
+
+        $sheet1Items = json_decode($request->input('sheet1_items_json', '[]'), true) ?: [];
+        $sheet2Items = json_decode($request->input('sheet2_items_json', '[]'), true) ?: [];
+
+        if (empty($sheet1Items) && empty($sheet2Items)) {
+            return back()->withInput()->withErrors(['sheet1_items_json' => 'At least one row must exist in Sheet-1 or Sheet-2.']);
+        }
+
+        $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
+        $costCenter = trim((string) ($validated['cost_center'] ?? ($dept?->cost_center_description ?: $dept?->code ?: '')));
+        $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
+
+        DB::transaction(function () use ($batch, $validated, $dept, $costCenter, $deptName, $sheet1Items, $sheet2Items) {
+            $batch->update([
+                'department_id' => $dept?->id,
+                'cost_center' => $costCenter !== '' ? $costCenter : ($dept?->code ?: '-'),
+                'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'General'),
+                'entry_date' => $validated['entry_date'],
+                'remarks' => $validated['remarks'] ?? null,
+                'updated_by' => Auth::id(),
+            ]);
+
+            Cheque::where('batch_id', $batch->id)->delete();
+            $this->persistSheetItems($batch, 'department_copy', $sheet1Items);
+            $this->persistSheetItems($batch, 'office_record', $sheet2Items);
+        });
+
+        ActivityLog::record(
+            action: 'updated',
+            module: 'Cheques',
+            description: "Updated Cheque Batch {$batch->batch_no} (" . count($sheet1Items) . " Sheet-1, " . count($sheet2Items) . " Sheet-2 rows).",
+            subject: $batch
+        );
+
+        if (($validated['action_mode'] ?? 'update') === 'update_new') {
+            return redirect()->route('cheques.create')->with('success', "Batch {$batch->batch_no} updated! Ready to create a new batch.");
+        }
+
+        return redirect()->route('cheques.batch.edit', $batch)->with('success', "Batch {$batch->batch_no} updated successfully.");
+    }
+
+    /**
+     * AJAX JSON: Parse uploaded Excel/CSV into live table rows before saving.
+     */
+    public function parseImportSheet(Request $request)
+    {
+        $request->validate([
+            'excel_file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+            'target_sheet' => 'nullable|string|in:department_copy,office_record',
+        ]);
+
+        $targetSheet = $request->input('target_sheet', 'department_copy');
+        $rows = ChequeSpreadsheetService::parseUploadedSheet($request->file('excel_file'), $targetSheet);
+
+        return response()->json([
+            'ok' => true,
+            'target_sheet' => $targetSheet,
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
+    }
+
+    /**
+     * Download combined 2-sheet Excel template (.xlsx).
+     */
+    public function downloadTemplate()
+    {
+        $path = ChequeSpreadsheetService::generateCombinedTemplate();
+        return response()->download($path, 'cheque-two-sheet-template.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * AJAX JSON: Fetch dynamic Advance Payment summary for selected Department or Cost Centre.
+     */
+    public function advanceByDeptJson(Request $request)
+    {
+        $deptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
+        $costCenter = $request->query('cost_center');
+        return response()->json($this->getAdvanceSummary($deptId, $costCenter));
+    }
+
+    /**
+     * Screen 4: Cheque Entry - Cheque Records (List) (/cheques/list)
+     */
+    public function recordsList(Request $request)
+    {
+        $query = ChequeBatch::with(['department', 'departmentCopyItems', 'officeRecordItems']);
+
+        if ($request->filled('batch_no')) {
+            $query->where('batch_no', 'like', '%' . trim($request->batch_no) . '%');
+        }
+        if ($request->filled('cost_center')) {
+            $query->where('cost_center', $request->cost_center);
+        }
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->department_id);
+        }
+        if ($request->filled('from_date')) {
+            $query->whereDate('entry_date', '>=', $request->from_date);
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('entry_date', '<=', $request->to_date);
+        }
+
+        $allMatched = (clone $query)->orderByDesc('entry_date')->orderByDesc('id')->get();
+        $grandCheques = 0;
+        $grandBill = 0.0;
+        $grandDeduction = 0.0;
+        $grandNetPayable = 0.0;
+
+        foreach ($allMatched as $b) {
+            $s = $b->sheetSummary('department_copy');
+            $grandCheques += $s['count'];
+            $grandBill += $s['billAmt'];
+            $grandDeduction += $s['deduction'];
+            $grandNetPayable += $s['netPayable'];
+        }
+
+        $batches = $query->orderByDesc('entry_date')->orderByDesc('id')->paginate(15)->withQueryString();
+        $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
+        $departments = Department::orderBy('name')->get();
+        $batchOptions = ChequeBatch::orderByDesc('id')->pluck('batch_no');
+
+        $kpis = [
+            'total_batches' => $allMatched->count(),
+            'total_cheques' => $grandCheques,
+            'total_bill' => round($grandBill, 2),
+            'total_deduction' => round($grandDeduction, 2),
+            'total_net_payable' => round($grandNetPayable, 2),
+        ];
+
+        return view('cheques.list', compact('batches', 'kpis', 'costCenters', 'departments', 'batchOptions'));
+    }
+
+    /**
+     * Export Screen 4 Cheque Records List to Excel (.xlsx)
+     */
+    public function exportList(Request $request)
+    {
+        $query = ChequeBatch::with(['department', 'departmentCopyItems']);
+        if ($request->filled('batch_no')) $query->where('batch_no', 'like', '%' . trim($request->batch_no) . '%');
+        if ($request->filled('cost_center')) $query->where('cost_center', $request->cost_center);
+        if ($request->filled('department_id')) $query->where('department_id', $request->department_id);
+        if ($request->filled('from_date')) $query->whereDate('entry_date', '>=', $request->from_date);
+        if ($request->filled('to_date')) $query->whereDate('entry_date', '<=', $request->to_date);
+
+        $batches = $query->orderByDesc('entry_date')->orderByDesc('id')->get();
+        $headers = ['Batch No.', 'Entry Date', 'Cost Centre', 'Department Name', 'Total Cheques', 'Bill Amount', 'Total Deduction', 'Online Payment', 'Amount to be Paid Department', 'Status'];
+        $rows = [];
+        foreach ($batches as $b) {
+            $s = $b->sheetSummary('department_copy');
+            $rows[] = [
+                $b->batch_no,
+                $b->entry_date?->format('d-m-Y') ?? '',
+                $b->cost_center ?: '-',
+                $b->department_name ?: ($b->department?->name ?? '-'),
+                $s['count'],
+                $s['billAmt'],
+                $s['deduction'],
+                $s['onlineFee'],
+                $s['netPayable'],
+                ucfirst($b->status),
+            ];
+        }
+
+        $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Cheque Batches List', $headers, $rows);
+        return response()->download($path, 'cheque-records-list-' . Carbon::now()->format('Y-m-d') . '.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Download JSON Data Backup of all Cheque Batches and Cheque Sheets
+     */
+    public function backupData()
+    {
+        $payload = [
+            'exported_at' => Carbon::now()->toIso8601String(),
+            'batches' => ChequeBatch::with(['departmentCopyItems', 'officeRecordItems'])->get()->toArray(),
+        ];
+
+        return response()->streamDownload(function () use ($payload) {
+            echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        }, 'cheque-management-backup-' . Carbon::now()->format('Ymd-His') . '.json', [
+            'Content-Type' => 'application/json',
+        ]);
+    }
+
+    /**
+     * Screen 5: Cheque Details Report (/cheques/reports/details)
+     */
+    public function detailsReport(Request $request)
+    {
+        $reportType = $request->query('report_type', 'department_copy');
+        if (!in_array($reportType, ['department_copy', 'office_record'], true)) {
+            $reportType = 'department_copy';
+        }
+
+        $allBatches = ChequeBatch::with('department')->orderByDesc('entry_date')->orderByDesc('id')->get();
+        $departments = Department::orderBy('name')->get();
+        $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
+
+        $selectedBatch = null;
+        if ($request->filled('batch_id')) {
+            $selectedBatch = ChequeBatch::with(['department', 'creator'])->find($request->query('batch_id'));
+        }
+
+        $itemsQuery = Cheque::with(['batch', 'department'])->where('sheet_type', $reportType);
+        if ($selectedBatch) {
+            $itemsQuery->where('batch_id', $selectedBatch->id);
+        } else {
+            if ($request->filled('cost_center')) {
+                $cc = $request->query('cost_center');
+                $itemsQuery->where(function ($q) use ($cc) {
+                    $q->where('cost_center', $cc)->orWhereHas('batch', fn ($bq) => $bq->where('cost_center', $cc));
+                });
+            }
+            if ($request->filled('department_id')) {
+                $deptId = (int) $request->query('department_id');
+                $itemsQuery->where('department_id', $deptId);
+            }
+        }
+
+        $items = $itemsQuery->orderBy('row_order')->orderBy('id')->get();
+
+        $summary = [
+            'count' => $items->count(),
+            'cheque_amount' => round((float) $items->sum('cheque_amount'), 2),
+            'bill_amount' => round((float) $items->sum('bill_amount'), 2),
+            'gst_amount' => round((float) $items->sum('gst_amount'), 2),
+            'itax_5_5_amount' => round((float) $items->sum('itax_5_5_amount'), 2),
+            'itax_15_amount' => round((float) $items->sum('itax_15_amount'), 2),
+            'sst_amount' => round((float) $items->sum('sst_amount'), 2),
+            'xyz_commission' => round((float) $items->sum('xyz_commission'), 2),
+            'total_deduction' => round((float) $items->sum('total_deduction'), 2),
+            'amount_to_paid_department' => round((float) $items->sum('amount_to_paid_department'), 2),
+            'online_fee' => round($items->count() * 100.0, 2),
+        ];
+
+        $filterDeptId = $selectedBatch?->department_id ?? ($request->filled('department_id') ? (int) $request->query('department_id') : null);
+        $filterCc = $selectedBatch?->cost_center ?? $request->query('cost_center');
+        $advanceData = $this->getAdvanceSummary($filterDeptId, $filterCc);
+        $balanceAmount = round($summary['amount_to_paid_department'] - $advanceData['net_advance'], 2);
+
+        $minD = $items->min('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
+        $maxD = $items->max('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
+        $reportPeriod = Carbon::parse($minD)->format('d M Y') . ' — ' . Carbon::parse($maxD)->format('d M Y');
+
+        return view('cheques.details_report', compact(
+            'reportType',
+            'allBatches',
+            'selectedBatch',
+            'departments',
+            'costCenters',
+            'items',
+            'summary',
+            'advanceData',
+            'balanceAmount',
+            'reportPeriod'
+        ));
+    }
+
+    /**
+     * Export Screen 5 Details Report to Excel (.xlsx)
+     */
+    public function exportDetailsReport(Request $request)
+    {
+        $reportType = $request->query('report_type', 'department_copy');
+        $itemsQuery = Cheque::with(['batch'])->where('sheet_type', $reportType);
+        if ($request->filled('batch_id')) $itemsQuery->where('batch_id', (int) $request->query('batch_id'));
+        if ($request->filled('cost_center')) $itemsQuery->where('cost_center', $request->query('cost_center'));
+        if ($request->filled('department_id')) $itemsQuery->where('department_id', (int) $request->query('department_id'));
+
+        $items = $itemsQuery->orderBy('row_order')->orderBy('id')->get();
+        $rows = [];
+        foreach ($items as $idx => $c) {
+            $rows[] = [
+                $idx + 1,
+                $c->company_name,
+                $c->token_number,
+                $c->document_number,
+                $c->cheque_date?->format('Y-m-d') ?? '',
+                (float) $c->cheque_amount,
+                (float) $c->bill_amount,
+                (float) $c->gst_amount,
+                (float) $c->itax_5_5_amount,
+                (float) $c->itax_15_amount,
+                (float) $c->sst_amount,
+                (float) $c->xyz_commission,
+                (float) $c->total_deduction,
+                (float) $c->amount_to_paid_department,
+            ];
+        }
+
+        $title = $reportType === 'office_record' ? 'Office Record Sheet-2' : 'Department Copy Sheet-1';
+        $path = ChequeSpreadsheetService::generateSingleSheetXlsx($title, ChequeSpreadsheetService::HEADERS, $rows);
+
+        return response()->download($path, "cheque-details-{$reportType}-" . Carbon::now()->format('Y-m-d') . '.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Screen 6: Cheque Summary Report - Cost Centre & Department Wise (Page 5) (/cheques/reports/summary)
+     */
+    public function summaryReport(Request $request)
+    {
+        $groupBy = $request->query('group_by', 'cost_center_department');
+        if (!in_array($groupBy, ['cost_center_department', 'cost_center', 'department'], true)) {
+            $groupBy = 'cost_center_department';
+        }
+
+        $query = ChequeBatch::with(['department', 'departmentCopyItems']);
+        if ($request->filled('from_date')) $query->whereDate('entry_date', '>=', $request->query('from_date'));
+        if ($request->filled('to_date')) $query->whereDate('entry_date', '<=', $request->query('to_date'));
+        if ($request->filled('cost_center')) $query->where('cost_center', $request->query('cost_center'));
+        if ($request->filled('department_id')) $query->where('department_id', (int) $request->query('department_id'));
+
+        $batches = $query->get();
+
+        $grouped = $batches->groupBy(function ($b) use ($groupBy) {
+            $cc = $b->cost_center ?: ($b->department?->cost_center_description ?: $b->department?->code ?: 'N/A');
+            $dn = $b->department_name ?: ($b->department?->name ?: 'Unassigned');
+            if ($groupBy === 'cost_center') return $cc;
+            if ($groupBy === 'department') return $dn;
+            return $cc . '||' . $dn;
+        });
+
+        $rows = [];
+        $grand = [
+            'total_batches' => 0,
+            'total_cheques' => 0,
+            'total_bill_amount' => 0.0,
+            'total_deduction' => 0.0,
+            'online_payment' => 0.0,
+            'net_payable' => 0.0,
+            'advance_payment' => 0.0,
+            'balance_amount' => 0.0,
+        ];
+
+        foreach ($grouped as $groupBatches) {
+            $first = $groupBatches->first();
+            $cc = $first->cost_center ?: ($first->department?->cost_center_description ?: $first->department?->code ?: '-');
+            $dn = $first->department_name ?: ($first->department?->name ?: 'Unassigned');
+
+            if ($groupBy === 'cost_center') {
+                $deptLabel = $groupBatches->pluck('department_name')->filter()->unique()->implode(', ') ?: 'All Departments';
+                $adv = $this->getAdvanceSummary(null, $cc)['net_advance'];
+            } elseif ($groupBy === 'department') {
+                $cc = $groupBatches->pluck('cost_center')->filter()->unique()->implode(', ') ?: '-';
+                $deptLabel = $dn;
+                $adv = $first->department_id ? $this->getAdvanceSummary((int) $first->department_id)['net_advance'] : 0.0;
+            } else {
+                $deptLabel = $dn;
+                $adv = $first->department_id
+                    ? $this->getAdvanceSummary((int) $first->department_id)['net_advance']
+                    : $this->getAdvanceSummary(null, $cc)['net_advance'];
+            }
+
+            $s1Items = $groupBatches->flatMap(fn ($b) => $b->departmentCopyItems);
+            $cnt = $s1Items->count();
+            $bill = round((float) $s1Items->sum('bill_amount'), 2);
+            $ded = round((float) $s1Items->sum('total_deduction'), 2);
+            $online = round($cnt * 100.0, 2);
+            $net = round((float) $s1Items->sum('amount_to_paid_department'), 2);
+            $bal = round($net - $adv, 2);
+
+            $rows[] = [
+                'cost_center' => $cc,
+                'department_name' => $deptLabel,
+                'batch_count' => $groupBatches->count(),
+                'cheques_count' => $cnt,
+                'bill_amount' => $bill,
+                'total_deduction' => $ded,
+                'online_payment' => $online,
+                'net_payable' => $net,
+                'advance_payment' => $adv,
+                'balance_amount' => $bal,
+            ];
+
+            $grand['total_batches'] += $groupBatches->count();
+            $grand['total_cheques'] += $cnt;
+            $grand['total_bill_amount'] += $bill;
+            $grand['total_deduction'] += $ded;
+            $grand['online_payment'] += $online;
+            $grand['net_payable'] += $net;
+            $grand['advance_payment'] += $adv;
+            $grand['balance_amount'] += $bal;
+        }
+
+        $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
+        $departments = Department::orderBy('name')->get();
+
+        return view('cheques.summary_report', compact('rows', 'grand', 'groupBy', 'costCenters', 'departments'));
+    }
+
+    /**
+     * Export Screen 6 Summary Report to Excel (.xlsx)
+     */
+    public function exportSummaryReport(Request $request)
+    {
+        // Reuse query logic by calling summaryReport helper data
+        $view = $this->summaryReport($request);
+        $data = $view->getData();
+
+        $headers = ['S.#', 'Cost Centre', 'Department Name', 'Total Batches', 'Total Cheques', 'Total Bill Amount', 'Total Deduction', 'Online Payment', 'Net Payable (Department)', 'Advance Payment', 'Balance Amount'];
+        $excelRows = [];
+        foreach ($data['rows'] as $i => $r) {
+            $excelRows[] = [
+                $i + 1,
+                $r['cost_center'],
+                $r['department_name'],
+                $r['batch_count'],
+                $r['cheques_count'],
+                $r['bill_amount'],
+                $r['total_deduction'],
+                $r['online_payment'],
+                $r['net_payable'],
+                $r['advance_payment'],
+                $r['balance_amount'],
+            ];
+        }
+
+        $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Cheque Summary Report', $headers, $excelRows);
+        return response()->download($path, 'cheque-summary-report-' . Carbon::now()->format('Y-m-d') . '.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Delete an entire Cheque Batch (and its Sheet-1 + Sheet-2 rows).
+     */
+    public function destroyBatch(ChequeBatch $batch)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('cheques.delete')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $batchNo = $batch->batch_no;
+        DB::transaction(function () use ($batch) {
+            Cheque::where('batch_id', $batch->id)->delete();
+            $batch->delete();
+        });
+
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Cheques',
+            description: "Deleted Cheque Batch {$batchNo} and its associated sheets.",
+            properties: ['batch_no' => $batchNo]
+        );
+
+        return redirect()->route('cheques.list')->with('success', "Batch {$batchNo} deleted successfully.");
+    }
+
+    /**
+     * Delete a single legacy cheque row.
      */
     public function destroy(Cheque $cheque)
     {
@@ -272,13 +780,138 @@ class ChequeController extends Controller
 
         $cheque->delete();
 
-        \App\Models\ActivityLog::record(
+        ActivityLog::record(
             action: 'deleted',
             module: 'Cheques',
             description: "Deleted Cheque record #{$doc} (Token: {$tok}) for {$comp} (PKR " . number_format($amt) . ").",
             properties: ['document_number' => $doc, 'token_number' => $tok, 'company_name' => $comp, 'amount' => $amt]
         );
 
-        return redirect()->route('cheques.index')->with('success', 'Cheque record removed successfully.');
+        return redirect()->route('cheques.list')->with('success', 'Cheque record removed successfully.');
+    }
+
+    private function persistSheetItems(ChequeBatch $batch, string $sheetType, array $items): void
+    {
+        foreach (array_values($items) as $idx => $item) {
+            $chequeAmt = round((float) ($item['cheque_amount'] ?? 0), 2);
+            $billAmt = round((float) ($item['bill_amount'] ?? 0), 2);
+            $gst = round((float) ($item['gst_amount'] ?? 0), 2);
+            $itax55 = round((float) ($item['itax_5_5_amount'] ?? 0), 2);
+            $itax15 = round((float) ($item['itax_15_amount'] ?? 0), 2);
+            $sst = round((float) ($item['sst_amount'] ?? 0), 2);
+            $comm = round((float) ($item['xyz_commission'] ?? 0), 2);
+
+            $calcDed = round($gst + $itax55 + $itax15 + $sst + $comm, 2);
+            $totalDed = isset($item['total_deduction']) && $item['total_deduction'] !== ''
+                ? round((float) $item['total_deduction'], 2)
+                : $calcDed;
+
+            $netPay = isset($item['amount_to_paid_department']) && $item['amount_to_paid_department'] !== ''
+                ? round((float) $item['amount_to_paid_department'], 2)
+                : round(max(0, $billAmt - $totalDed), 2);
+
+            $docNo = trim((string) ($item['document_number'] ?? ''));
+            $company = trim((string) ($item['company_name'] ?? 'Al-Madina Enterprises'));
+            if ($docNo === '' && $chequeAmt == 0.0 && $billAmt == 0.0) {
+                continue;
+            }
+
+            Cheque::create([
+                'batch_id' => $batch->id,
+                'sheet_type' => $sheetType,
+                'online_fee' => 100.00,
+                'row_order' => $idx + 1,
+                'token_number' => trim((string) ($item['token_number'] ?? '-')),
+                'document_number' => $docNo !== '' ? $docNo : ('DOC-' . ($idx + 1)),
+                'cheque_date' => !empty($item['cheque_date']) ? $item['cheque_date'] : $batch->entry_date?->toDateString(),
+                'company_name' => $company !== '' ? $company : 'Al-Madina Enterprises',
+                'department_id' => $batch->department_id,
+                'department_name' => $batch->department_name,
+                'cost_center' => $batch->cost_center,
+                'cheque_amount' => $chequeAmt,
+                'bill_amount' => $billAmt,
+                'gst_amount' => $gst,
+                'itax_5_5_amount' => $itax55,
+                'itax_15_amount' => $itax15,
+                'itax_amount' => round($itax55 + $itax15, 2),
+                'sst_amount' => $sst,
+                'xyz_commission' => $comm,
+                'our_commission' => $comm,
+                'other_commission' => 0,
+                'total_deduction' => $totalDed,
+                'amount_to_paid_department' => $netPay,
+                'vendor_profit' => $comm,
+                'created_by' => Auth::id(),
+            ]);
+        }
+    }
+
+    private function mapChequeToRow(Cheque $c): array
+    {
+        return [
+            'id' => $c->id,
+            'company_name' => $c->company_name,
+            'token_number' => $c->token_number,
+            'document_number' => $c->document_number,
+            'cheque_date' => $c->cheque_date?->format('Y-m-d') ?? '',
+            'cheque_amount' => (float) $c->cheque_amount,
+            'bill_amount' => (float) $c->bill_amount,
+            'gst_amount' => (float) $c->gst_amount,
+            'itax_5_5_amount' => (float) $c->itax_5_5_amount,
+            'itax_15_amount' => (float) $c->itax_15_amount,
+            'sst_amount' => (float) $c->sst_amount,
+            'xyz_commission' => (float) $c->xyz_commission,
+            'total_deduction' => (float) $c->total_deduction,
+            'amount_to_paid_department' => (float) $c->amount_to_paid_department,
+        ];
+    }
+
+    private function storeLegacySingle(Request $request)
+    {
+        $validated = $request->validate([
+            'token_number' => 'required|string|max:50',
+            'document_number' => 'required|string|max:100',
+            'cheque_date' => 'required|date',
+            'company_name' => 'required|string|max:255',
+            'cheque_amount' => 'required|numeric|min:0',
+            'bill_amount' => 'required|numeric|min:0',
+            'cost_center' => 'nullable|string|max:100',
+            'department_id' => 'nullable|exists:departments,id',
+            'department_name' => 'nullable|string|max:255',
+            'bill_id' => 'nullable|exists:bills,id',
+            'gst_amount' => 'nullable|numeric|min:0',
+            'itax_5_5_amount' => 'nullable|numeric|min:0',
+            'itax_15_amount' => 'nullable|numeric|min:0',
+            'sst_amount' => 'nullable|numeric|min:0',
+            'xyz_commission' => 'nullable|numeric|min:0',
+        ]);
+
+        $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
+        $batch = ChequeBatch::create([
+            'batch_no' => ChequeBatch::nextBatchNo(),
+            'department_id' => $dept?->id,
+            'cost_center' => $validated['cost_center'] ?? ($dept?->cost_center_description ?: $dept?->code),
+            'department_name' => $validated['department_name'] ?? $dept?->name,
+            'entry_date' => $validated['cheque_date'],
+            'status' => 'saved',
+            'created_by' => Auth::id(),
+            'updated_by' => Auth::id(),
+        ]);
+
+        $this->persistSheetItems($batch, 'department_copy', [$validated]);
+
+        if (!empty($validated['bill_id']) && ($bill = Bill::find($validated['bill_id']))) {
+            $bill->update([
+                'status' => 'paid',
+                'payment_reference' => 'Cheque #' . $validated['document_number'] . ' (Token: ' . $validated['token_number'] . ')',
+                'paid_at' => $validated['cheque_date'],
+            ]);
+        }
+
+        if ($firstCheque = $batch->departmentCopyItems()->first()) {
+            NotificationService::chequeCreated($firstCheque);
+        }
+
+        return redirect()->route('cheques.list')->with('success', 'Cheque #' . $validated['document_number'] . ' recorded successfully.');
     }
 }

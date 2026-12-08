@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ChequeBatch extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'batch_no',
+        'department_id',
+        'cost_center',
+        'department_name',
+        'entry_date',
+        'remarks',
+        'status',
+        'created_by',
+        'updated_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'entry_date' => 'date',
+        ];
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function cheques(): HasMany
+    {
+        return $this->hasMany(Cheque::class, 'batch_id')->orderBy('row_order')->orderBy('id');
+    }
+
+    public function departmentCopyItems(): HasMany
+    {
+        return $this->hasMany(Cheque::class, 'batch_id')
+            ->where('sheet_type', 'department_copy')
+            ->orderBy('row_order')
+            ->orderBy('id');
+    }
+
+    public function officeRecordItems(): HasMany
+    {
+        return $this->hasMany(Cheque::class, 'batch_id')
+            ->where('sheet_type', 'office_record')
+            ->orderBy('row_order')
+            ->orderBy('id');
+    }
+
+    public static function nextBatchNo(): string
+    {
+        $year = Carbon::now()->format('Y');
+        $prefix = "CHQ-{$year}-";
+        $existing = self::where('batch_no', 'like', $prefix . '%')->pluck('batch_no');
+        $max = 0;
+        foreach ($existing as $code) {
+            if (preg_match('/^CHQ-\d{4}-(\d+)$/', (string) $code, $m)) {
+                $n = (int) $m[1];
+                if ($n > $max) $max = $n;
+            }
+        }
+        return $prefix . str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Compute financial totals for Sheet-1 (Department Copy) or Sheet-2 (Office Record).
+     */
+    public function sheetSummary(string $sheetType = 'department_copy'): array
+    {
+        $items = $sheetType === 'office_record' ? $this->officeRecordItems : $this->departmentCopyItems;
+        $count = $items->count();
+        $chequeAmt = round((float) $items->sum('cheque_amount'), 2);
+        $billAmt = round((float) $items->sum('bill_amount'), 2);
+        $deduction = round((float) $items->sum('total_deduction'), 2);
+        $netPayable = round((float) $items->sum('amount_to_paid_department'), 2);
+        $onlineFee = round($count * 100.0, 2); // Online Payment (Cheque Fee) Rs. 100 per cheque
+
+        return compact('count', 'chequeAmt', 'billAmt', 'deduction', 'netPayable', 'onlineFee');
+    }
+}

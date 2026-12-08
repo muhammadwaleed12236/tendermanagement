@@ -19,13 +19,22 @@ class AdvanceTransaction extends Model
     public const SOURCE_LEDGER = 'ledger';
 
     protected $fillable = [
+        'advance_no',
         'department_id',
         'company_id',
+        'contact_person',
+        'contact_no',
+        'cost_centre',
         'transaction_type',
         'entry_source',
         'amount',
+        'debit_amount',
+        'credit_amount',
+        'payment_mode',
+        'reference_no',
         'transaction_date',
         'description',
+        'remarks',
         'idempotency_token',
         'created_by',
         'updated_by',
@@ -35,21 +44,17 @@ class AdvanceTransaction extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'debit_amount' => 'decimal:2',
+            'credit_amount' => 'decimal:2',
             'transaction_date' => 'date',
         ];
     }
 
-    /**
-     * Linked customer/department master record (reuses existing Department records).
-     */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class, 'department_id');
     }
 
-    /**
-     * Optional linked bidding/operating company for branding & official stamp.
-     */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'company_id');
@@ -67,17 +72,79 @@ class AdvanceTransaction extends Model
 
     public function isDebit(): bool
     {
-        return $this->transaction_type === self::TYPE_DEBIT;
+        return $this->transaction_type === self::TYPE_DEBIT || $this->debit_value > $this->credit_value;
     }
 
     public function isCredit(): bool
     {
-        return $this->transaction_type === self::TYPE_CREDIT;
+        return !$this->isDebit();
+    }
+
+    public function getDebitValueAttribute(): float
+    {
+        if ($this->debit_amount !== null && ((float) $this->debit_amount > 0 || (float) $this->credit_amount > 0)) {
+            return round((float) $this->debit_amount, 2);
+        }
+        return $this->transaction_type === self::TYPE_DEBIT ? round((float) $this->amount, 2) : 0.00;
+    }
+
+    public function getCreditValueAttribute(): float
+    {
+        if ($this->credit_amount !== null && ((float) $this->debit_amount > 0 || (float) $this->credit_amount > 0)) {
+            return round((float) $this->credit_amount, 2);
+        }
+        return $this->transaction_type === self::TYPE_CREDIT ? round((float) $this->amount, 2) : 0.00;
+    }
+
+    public function getOutstandingValueAttribute(): float
+    {
+        return round($this->debit_value - $this->credit_value, 2);
+    }
+
+    public function getDisplayContactPersonAttribute(): string
+    {
+        return $this->contact_person ?: ($this->department?->head_of_department ?: ($this->department?->name ?: '-'));
+    }
+
+    public function getDisplayContactNoAttribute(): string
+    {
+        return $this->contact_no ?: ($this->department?->contact_no ?: '-');
+    }
+
+    public function getDisplayCostCentreAttribute(): string
+    {
+        return $this->cost_centre ?: ($this->department?->code ?: '-');
     }
 
     public function typeLabel(): string
     {
-        return $this->isDebit() ? 'Advance Given (Debit)' : 'Advance Returned (Credit)';
+        return $this->entry_source === self::SOURCE_RECEIVE_PAYMENT || $this->isCredit()
+            ? 'Payment (Credit)'
+            : 'Advance (Debit)';
+    }
+
+    /**
+     * Generate unique sequential voucher numbers (ADV-000001 or RCP-000001),
+     * scanning soft-deleted rows so numbers are never reused.
+     */
+    public static function nextVoucherNo(string $prefix = 'ADV'): string
+    {
+        $prefix = strtoupper(trim($prefix)) === 'RCP' ? 'RCP' : 'ADV';
+        $existing = self::withTrashed()
+            ->where('advance_no', 'like', $prefix . '-%')
+            ->pluck('advance_no');
+
+        $max = 0;
+        foreach ($existing as $code) {
+            if (preg_match('/^' . preg_quote($prefix, '/') . '-(\d+)$/', (string) $code, $m)) {
+                $num = (int) $m[1];
+                if ($num > $max) {
+                    $max = $num;
+                }
+            }
+        }
+
+        return $prefix . '-' . str_pad((string) ($max + 1), 6, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -99,18 +166,15 @@ class AdvanceTransaction extends Model
         }
 
         $deptLabel = $dept->cost_center_description ?: $dept->name;
-        if (!empty($dept->code)) {
-            $deptLabel .= ' (' . $dept->code . ')';
-        }
 
         return [
             'id' => $dept->id,
             'name' => $dept->name,
-            'contact_person' => $dept->head_of_department ?: '-',
+            'contact_person' => $dept->head_of_department ?: $dept->name,
             'department' => $deptLabel,
             'code' => $dept->code ?: '-',
             'mobile' => $dept->contact_no ?: '-',
-            'address' => $dept->city ?: '-',
+            'address' => $dept->city ?: 'Karachi, Pakistan',
             'status' => $dept->status ?: 'active',
         ];
     }
@@ -118,44 +182,60 @@ class AdvanceTransaction extends Model
     /**
      * Compute chronological ledger rows with running balance from DB records for a customer/department.
      */
-    public static function buildCustomerLedger(int $departmentId): array
+    public static function buildCustomerLedger(int $departmentId, ?string $contactPersonFilter = null, ?string $costCentreFilter = null): array
     {
-        $rows = self::where('department_id', $departmentId)
-            ->orderBy('transaction_date', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
+        $query = self::with(['department', 'creator'])
+            ->where('department_id', $departmentId)
+            ->orderBy('transaction_date')
+            ->orderBy('id');
 
-        $running = 0.0;
+        if ($contactPersonFilter) {
+            $query->where(function ($q) use ($contactPersonFilter) {
+                $q->where('contact_person', 'like', '%' . $contactPersonFilter . '%')
+                    ->orWhereHas('department', fn ($dq) => $dq->where('head_of_department', 'like', '%' . $contactPersonFilter . '%')->orWhere('name', 'like', '%' . $contactPersonFilter . '%'));
+            });
+        }
+        if ($costCentreFilter) {
+            $query->where('cost_centre', $costCentreFilter);
+        }
+
+        $transactions = $query->get();
+
+        $runningBalance = 0.0;
         $totalDebit = 0.0;
         $totalCredit = 0.0;
-        $ledgerRows = [];
+        $rows = [];
 
-        foreach ($rows as $tx) {
-            $amount = (float) $tx->amount;
-            $debit = $tx->isDebit() ? $amount : 0.0;
-            $credit = $tx->isCredit() ? $amount : 0.0;
+        foreach ($transactions as $tx) {
+            $debit = $tx->debit_value;
+            $credit = $tx->credit_value;
+            $totalDebit += $debit;
+            $totalCredit += $credit;
+            $runningBalance = round($runningBalance + $debit - $credit, 2);
 
-            $running = round($running + $debit - $credit, 2);
-            $totalDebit = round($totalDebit + $debit, 2);
-            $totalCredit = round($totalCredit + $credit, 2);
-
-            $ledgerRows[] = [
+            $rows[] = [
                 'model' => $tx,
+                'advance_no' => $tx->advance_no ?: ('ADV-' . str_pad((string) $tx->id, 6, '0', STR_PAD_LEFT)),
                 'date' => $tx->transaction_date,
+                'date_formatted' => $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-',
                 'description' => $tx->description,
+                'entry_source' => $tx->entry_source,
+                'payment_mode' => $tx->payment_mode ?: '-',
+                'reference_no' => $tx->reference_no ?: '-',
                 'debit' => $debit,
                 'credit' => $credit,
-                'running_balance' => $running,
-                'entry_source' => $tx->entry_source,
+                'running_balance' => $runningBalance,
+                'created_by' => $tx->creator?->name ?? 'System',
             ];
         }
 
         return [
-            'opening_balance' => 0.0,
-            'rows' => $ledgerRows,
-            'total_debit' => $totalDebit,
-            'total_credit' => $totalCredit,
+            'rows' => $rows,
+            'opening_balance' => 0.00,
+            'total_debit' => round($totalDebit, 2),
+            'total_credit' => round($totalCredit, 2),
             'net_outstanding' => round($totalDebit - $totalCredit, 2),
+            'count' => count($rows),
         ];
     }
 }

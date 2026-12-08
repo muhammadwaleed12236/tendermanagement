@@ -176,15 +176,18 @@
                 </p>
             </div>
             <div class="voucher-title">
-                <h2>Expense Payment Voucher</h2>
+                <h2 style="color: {{ $meta['color'] ?? '#1f62d6' }};">Expense Payment Voucher</h2>
                 <div class="voucher-no">{{ $expense->voucher_no }}</div>
                 <div style="font-size:12px;color:#64748b;margin-top:2px;">{{ $meta['label'] }}</div>
+                @if($expense->is_frozen)
+                    <div style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">PAID &bull; FROZEN</div>
+                @endif
             </div>
         </div>
 
         <div class="meta-grid">
             <div class="meta-row"><strong>Expense Date</strong>{{ $expense->expense_date ? $expense->expense_date->format('M d, Y') : '-' }}</div>
-            <div class="meta-row"><strong>Payment Status</strong>{{ strtoupper($expense->status) }}</div>
+            <div class="meta-row"><strong>Payment Status</strong>{{ strtoupper($expense->status) }}{{ $expense->is_frozen ? ' (FROZEN)' : '' }}{{ $expense->is_overpayment_flagged ? ' (OVERPAYMENT FLAGGED)' : '' }}</div>
             <div class="meta-row"><strong>Payee / Account</strong>{{ $expense->payee_name ?: ($m['paid_to_store'] ?? $m['card_name'] ?? $m['utility_type'] ?? $expense->title) }}</div>
             <div class="meta-row"><strong>Payment Source</strong>{{ $expense->payment_source ?: '-' }}</div>
             @if($expense->cost_centre || $expense->department)

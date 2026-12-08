@@ -394,19 +394,8 @@
                         </div>
                     </div>
 
-                    <!-- Al-Mehran Gasoline POL Mode Banner & Dynamic Period -->
-                    <div id="pol-mode-banner" class="hidden p-3.5 bg-cyan-50/90 border border-cyan-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <div>
-                            <div class="font-extrabold text-cyan-950 flex items-center gap-2">
-                                <span>Al-Mehran Gasoline POL Billing Active (0% Tax / Simple Bill Only)</span>
-                                <span id="pol_period_label" class="px-2 py-0.5 rounded-full bg-white text-cyan-800 border border-cyan-300 font-bold text-[11px]">Bill for the Month of ...</span>
-                            </div>
-                            <p class="text-[11px] text-cyan-800 mt-0.5">Select fuel date to auto-fetch Premier/Diesel rate from DB. Weekends &amp; holidays are frozen.</p>
-                        </div>
-                        <a href="{{ route('fuel-rates.index') }}" target="_blank" class="px-3 py-1.5 bg-cyan-700 hover:bg-cyan-800 text-white font-bold rounded-lg text-[11px] shrink-0">
-                            Manage / Import Fuel Rates &rarr;
-                        </a>
-                    </div>
+                    <!-- Dedicated POL Billing System Invoice Sheet (Active when Al-Mehran Gasoline is selected) -->
+                    @include('bills.partials.pol_invoice_sheet')
 
                     <!-- Quick Excel / Multi-Line Text Paste Panel -->
                     <div id="quick-paste-panel" class="p-4 bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border-2 border-dashed border-emerald-300 rounded-2xl space-y-3 transition-all duration-200">
@@ -487,7 +476,8 @@
                         <option value="LumpSum">
                     </datalist>
 
-                    <!-- Scrollable Table Container (Both Horizontal & Vertical Scroll) -->
+                    <!-- Scrollable Table Container (Non-POL Standard Items) -->
+                    <div id="non-pol-items-wrap" class="space-y-2">
                     <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm" style="overflow-x: auto; max-height: 400px; overflow-y: auto;">
                         <table class="w-full text-left border-collapse text-xs" id="items-table" style="min-width: 780px;">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-bold sticky top-0 z-10 shadow-sm text-[11px]">
@@ -578,6 +568,7 @@
                             </a>
                         </div>
                         <button type="button" onclick="addProductRow()" class="text-indigo-600 font-bold hover:underline">+ Add Another Line Item</button>
+                    </div>
                     </div>
                 </div>
 

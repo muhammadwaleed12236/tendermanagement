@@ -25,6 +25,7 @@ class Expense extends Model
         'description',
         'status',
         'user_id',
+        'updated_by',
         'approved_by',
         // Expenses Module extensions
         'module_category',
@@ -33,6 +34,11 @@ class Expense extends Model
         'payment_source',
         'cost_centre',
         'meta',
+        'is_frozen',
+        'frozen_at',
+        'frozen_by',
+        'cancellation_reason',
+        'is_overpayment_flagged',
     ];
 
     protected $casts = [
@@ -41,6 +47,9 @@ class Expense extends Model
         'expense_date' => 'date',
         'due_date' => 'date',
         'meta' => 'array',
+        'is_frozen' => 'boolean',
+        'frozen_at' => 'datetime',
+        'is_overpayment_flagged' => 'boolean',
     ];
 
     public function category()
@@ -71,6 +80,26 @@ class Expense extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function frozenByUser()
+    {
+        return $this->belongsTo(User::class, 'frozen_by');
+    }
+
+    public function reminder()
+    {
+        return $this->hasOne(ExpenseReminder::class, 'expense_id');
+    }
+
+    public function cashFlows()
+    {
+        return $this->hasMany(ExpenseCashFlow::class, 'expense_id');
     }
 
     public function transactions()
@@ -105,6 +134,22 @@ class Expense extends Model
         }
 
         return max(0.0, (float) $this->amount - $this->getPaidAmountValueAttribute());
+    }
+
+    public function getSettledPercentageAttribute(): float
+    {
+        $bill = (float) $this->amount;
+        if ($bill <= 0) {
+            return 0.0;
+        }
+
+        return min(100.0, round(($this->getPaidAmountValueAttribute() / $bill) * 100, 1));
+    }
+
+    public function getOverpaymentAmountAttribute(): float
+    {
+        $excess = $this->getPaidAmountValueAttribute() - (float) $this->amount;
+        return $excess > 0.009 ? round($excess, 2) : 0.0;
     }
 
     /**

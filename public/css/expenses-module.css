@@ -664,14 +664,11 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .exp-select {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
-    background-position: right 0.65rem center;
-    background-repeat: no-repeat;
-    background-size: 1.1em 1.1em;
-    padding-right: 2.1rem;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    appearance: auto;
+    background-image: none !important;
+    padding-right: 0.75rem !important;
 }
 .exp-textarea {
     height: auto;
@@ -982,108 +979,479 @@
 .exp-pagination { padding: 14px 4px 0; }
 
 /* =========================================================================
- * Category-Wise Color Identities (Dashboard Cards & Create/Edit Popups)
- * Balanced executive palette complementing the Navy/Blue/White theme
+ * Exact Category Color Identities (Matching PDF 1 & PDF 2 Specifications)
  * ========================================================================= */
 .exp-theme-home_expenses {
-    --cat-accent: #1f62d6;
-    --cat-accent-hover: #1851b5;
-    --cat-dark: #103573;
-    --cat-tint: #dbeafe;
-    --cat-tint-soft: #f2f7ff;
-    --cat-border: #bfdbfe;
-    --cat-text: #1e40af;
-    --cat-focus: rgba(31, 98, 214, 0.16);
-    --cat-shadow: rgba(31, 98, 214, 0.25);
+    --cat-accent: #52008F;
+    --cat-accent-hover: #3f006f;
+    --cat-dark: #3b0068;
+    --cat-tint: #f3e8ff;
+    --cat-tint-soft: #faf5ff;
+    --cat-border: #d8b4fe;
+    --cat-text: #52008F;
+    --cat-focus: rgba(82, 0, 143, 0.18);
+    --cat-shadow: rgba(82, 0, 143, 0.25);
 }
 .exp-theme-office_expenses {
-    --cat-accent: #4f46e5;
-    --cat-accent-hover: #4338ca;
-    --cat-dark: #282366;
-    --cat-tint: #e0e7ff;
-    --cat-tint-soft: #f4f5ff;
-    --cat-border: #c7d2fe;
-    --cat-text: #3730a3;
-    --cat-focus: rgba(79, 70, 229, 0.16);
-    --cat-shadow: rgba(79, 70, 229, 0.25);
+    --cat-accent: #087A20;
+    --cat-accent-hover: #066119;
+    --cat-dark: #054d14;
+    --cat-tint: #dcfce7;
+    --cat-tint-soft: #f0fdf4;
+    --cat-border: #bbf7d0;
+    --cat-text: #065f46;
+    --cat-focus: rgba(8, 122, 32, 0.18);
+    --cat-shadow: rgba(8, 122, 32, 0.25);
 }
 .exp-theme-department_daily_expenses {
-    --cat-accent: #0d9488;
-    --cat-accent-hover: #0f766e;
-    --cat-dark: #114b46;
-    --cat-tint: #ccfbf1;
-    --cat-tint-soft: #f0fdfb;
-    --cat-border: #99f6e4;
-    --cat-text: #115e59;
-    --cat-focus: rgba(13, 148, 136, 0.16);
-    --cat-shadow: rgba(13, 148, 136, 0.25);
+    --cat-accent: #0755B8;
+    --cat-accent-hover: #054292;
+    --cat-dark: #043370;
+    --cat-tint: #dbeafe;
+    --cat-tint-soft: #eff6ff;
+    --cat-border: #bfdbfe;
+    --cat-text: #0755B8;
+    --cat-focus: rgba(7, 85, 184, 0.18);
+    --cat-shadow: rgba(7, 85, 184, 0.25);
 }
 .exp-theme-credit_card_payments {
-    --cat-accent: #9f1239;
-    --cat-accent-hover: #881337;
-    --cat-dark: #540b21;
-    --cat-tint: #ffe4e6;
-    --cat-tint-soft: #fff5f6;
-    --cat-border: #fecdd3;
-    --cat-text: #881337;
-    --cat-focus: rgba(159, 18, 57, 0.15);
-    --cat-shadow: rgba(159, 18, 57, 0.24);
+    --cat-accent: #E85B00;
+    --cat-accent-hover: #c54c00;
+    --cat-dark: #b34200;
+    --cat-tint: #ffedd5;
+    --cat-tint-soft: #fff7ed;
+    --cat-border: #fed7aa;
+    --cat-text: #c2410c;
+    --cat-focus: rgba(232, 91, 0, 0.18);
+    --cat-shadow: rgba(232, 91, 0, 0.25);
 }
 .exp-theme-utilities {
-    --cat-accent: #b45309;
-    --cat-accent-hover: #92400e;
-    --cat-dark: #5c2a07;
-    --cat-tint: #fef3c7;
-    --cat-tint-soft: #fffaf0;
-    --cat-border: #fde68a;
-    --cat-text: #92400e;
-    --cat-focus: rgba(180, 83, 9, 0.16);
-    --cat-shadow: rgba(180, 83, 9, 0.24);
+    --cat-accent: #8E002D;
+    --cat-accent-hover: #700023;
+    --cat-dark: #58001b;
+    --cat-tint: #ffe4e6;
+    --cat-tint-soft: #fff1f2;
+    --cat-border: #fecdd3;
+    --cat-text: #8E002D;
+    --cat-focus: rgba(142, 0, 45, 0.18);
+    --cat-shadow: rgba(142, 0, 45, 0.25);
 }
 
-/* Dashboard Category Card Color Application */
-.exp-module-card[class*="exp-theme-"] {
-    background: linear-gradient(180deg, #ffffff 0%, var(--cat-tint-soft) 100%);
-    border: 1px solid var(--cat-border);
-    border-bottom: 3.5px solid var(--cat-accent);
+/* Dashboard Category Card Centered Design (Matching Approved Reference Mockup + Existing Theme Colors) */
+.exp-carousel-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
 }
-.exp-module-card[class*="exp-theme-"]:hover {
-    box-shadow: 0 10px 22px -6px var(--cat-shadow);
+.exp-carousel-track {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(210px, 1fr));
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 8px 4px 12px;
+    scrollbar-width: none;
+    flex: 1;
 }
-.exp-module-card[class*="exp-theme-"] .exp-module-card-icon {
-    background: var(--cat-tint);
-    border-color: var(--cat-border);
-    color: var(--cat-accent);
-}
-.exp-module-card[class*="exp-theme-"] .exp-module-card-count {
-    background: var(--cat-tint);
-    border-color: var(--cat-border);
-    color: var(--cat-text);
-}
-.exp-module-card[class*="exp-theme-"] .exp-module-card-meta {
+.exp-carousel-track::-webkit-scrollbar { display: none; }
+.exp-carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
     background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    z-index: 6;
+}
+.exp-carousel-arrow.is-left { left: -10px; }
+.exp-carousel-arrow.is-right { right: -10px; }
+.exp-carousel-arrow:hover {
+    background: #0e2443;
+    color: #ffffff;
+    border-color: #0e2443;
+}
+@media (max-width: 640px) {
+    .exp-carousel-track {
+        display: flex;
+        scroll-snap-type: x mandatory;
+    }
+    .exp-module-card.exp-launcher-card {
+        flex: 0 0 100%;
+        scroll-snap-align: center;
+    }
+    .exp-carousel-arrow.is-left { left: 2px; }
+    .exp-carousel-arrow.is-right { right: 2px; }
+}
+
+.exp-module-card.exp-launcher-card {
+    background: #ffffff;
+    border: 1px solid #e6edf5;
+    border-bottom: 3px solid var(--cat-accent);
+    border-radius: 14px;
+    padding: 24px 16px 20px;
+    box-shadow: 0 4px 16px rgba(14, 36, 67, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0;
+    min-width: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.exp-module-card.exp-launcher-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px var(--cat-shadow);
     border-color: var(--cat-border);
-    border-left: 3px solid var(--cat-accent);
+    border-bottom-color: var(--cat-accent);
 }
-.exp-module-card[class*="exp-theme-"] .exp-module-card-meta-lbl {
-    color: var(--cat-text);
+.exp-launcher-icon-circle {
+    width: 84px;
+    height: 84px;
+    border-radius: 9999px;
+    background: var(--cat-tint);
+    color: var(--cat-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    flex-shrink: 0;
 }
-.exp-module-card[class*="exp-theme-"] .exp-btn-view {
+.exp-launcher-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #0e2443;
+    line-height: 1.3;
+}
+.exp-launcher-desc {
+    margin: 6px 0 18px;
+    font-size: 0.78rem;
+    color: #64748b;
+    line-height: 1.45;
+    max-width: 220px;
+}
+.exp-launcher-actions {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.exp-module-card.exp-launcher-card .exp-btn-view {
+    background: var(--cat-accent);
+    border-color: var(--cat-accent-hover);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 8px 24px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    height: 36px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+.exp-module-card.exp-launcher-card .exp-btn-view:hover {
+    background: var(--cat-accent-hover);
+}
+.exp-module-card.exp-launcher-card .exp-btn-add {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--cat-tint);
+    border: 1px solid var(--cat-border);
+    color: var(--cat-accent);
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.exp-module-card.exp-launcher-card .exp-btn-add:hover {
+    background: var(--cat-accent);
+    border-color: var(--cat-accent);
+    color: #ffffff;
+}
+
+/* Expenses Hub Top Bar + Slide Drawer */
+.exp-hub-topbar {
+    background: #ffffff;
+    border: 1px solid #d5e0ec;
+    border-radius: 12px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 14px;
+    box-shadow: 0 3px 10px rgba(14, 36, 67, 0.04);
+    position: relative;
+}
+.exp-hub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+@media (max-width: 640px) {
+    .exp-hub-topbar { padding: 12px 14px; }
+    .exp-hub-actions { width: 100%; justify-content: flex-start; }
+    .exp-hub-drawer { width: calc(100vw - 36px); max-width: 300px; }
+}
+.exp-hub-hamburger {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafd;
+    color: #0e2443;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.exp-hub-hamburger:hover { background: #e8f1ff; border-color: #93c5fd; }
+.exp-hub-drawer {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 300px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(14, 36, 67, 0.18);
+    padding: 10px;
+    z-index: 60;
+}
+.exp-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #1e293b;
+    text-decoration: none;
+    transition: background 0.14s;
+}
+.exp-drawer-link:hover, .exp-drawer-link.is-active {
+    background: #eff6ff;
+    color: #0755B8;
+}
+.exp-bell-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid #d5e0ec;
+    background: #f8fafd;
+    color: #0e2443;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.exp-bell-btn:hover { background: #f3e8ff; color: #52008F; border-color: #d8b4fe; }
+.exp-bell-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid #ffffff;
+}
+
+/* Module Top Colored Ledger Banner (PDF 2 p.11-24) */
+.exp-ledger-banner {
+    background: linear-gradient(135deg, var(--cat-dark, #0e2443) 0%, var(--cat-accent, #1f62d6) 100%);
+    border-radius: 12px;
+    padding: 16px 22px;
+    color: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 8px 20px -6px var(--cat-shadow, rgba(14, 36, 67, 0.25));
+}
+.exp-ledger-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.exp-ledger-banner-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+.exp-ledger-banner-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.exp-verified-pill {
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.04em;
+}
+.exp-ledger-banner-sub {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.88);
+    margin-top: 3px;
+}
+.exp-banner-btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    color: #0e2443;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+.exp-banner-btn-white:hover { background: #f8fafc; }
+.exp-banner-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.exp-banner-btn-ghost:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* Category Theme Application for Ledgers, Buttons, Pills, Tables & Details */
+.exp-cat-scope[class*="exp-theme-"] .exp-btn-primary,
+.exp-cat-scope[class*="exp-theme-"] .exp-pill-tab.is-active {
     background: var(--cat-accent);
     border-color: var(--cat-accent-hover);
     color: #ffffff;
 }
-.exp-module-card[class*="exp-theme-"] .exp-btn-view:hover {
+.exp-cat-scope[class*="exp-theme-"] .exp-btn-primary:hover {
     background: var(--cat-accent-hover);
 }
-.exp-module-card[class*="exp-theme-"] .exp-btn-add {
-    background: var(--cat-dark);
-    border-color: var(--cat-dark);
+.exp-cat-scope[class*="exp-theme-"] .dcc-card-head-themed {
+    background: linear-gradient(135deg, var(--cat-dark) 0%, var(--cat-accent) 100%);
     color: #ffffff;
 }
-.exp-module-card[class*="exp-theme-"] .exp-btn-add:hover {
-    background: var(--cat-accent-hover);
-    border-color: var(--cat-accent-hover);
+.exp-cat-scope[class*="exp-theme-"] .dcc-card-head-themed .dcc-card-title { color: #ffffff; }
+.exp-cat-scope[class*="exp-theme-"] .dcc-card-head-themed .dcc-card-sub { color: rgba(255, 255, 255, 0.82); }
+.exp-cat-scope[class*="exp-theme-"] .dcc-card-head-themed .dcc-card-icon {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+.exp-cat-scope[class*="exp-theme-"] .exp-form-id-link {
+    color: var(--cat-text);
+    font-weight: 800;
+    text-decoration: none;
+}
+.exp-cat-scope[class*="exp-theme-"] .exp-view-btn-sm {
+    background: var(--cat-accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+.exp-cat-scope[class*="exp-theme-"] .exp-view-btn-sm:hover { background: var(--cat-accent-hover); }
+.exp-cat-scope[class*="exp-theme-"] .dcc-stat-card.themed-accent {
+    border-bottom-color: var(--cat-accent);
+}
+.exp-cat-scope[class*="exp-theme-"] .exp-theme-badge {
+    background: var(--cat-tint);
+    color: var(--cat-text);
+    border: 1px solid var(--cat-border);
+}
+
+/* Horizontal Label-Left / Input-Right Row Layout for Add Entry Modal (PDF 2 p.10,15,17,20,23) */
+.exp-form-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+.exp-form-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+@media (max-width: 540px) {
+    .exp-form-row { grid-template-columns: 1fr; gap: 4px; }
+}
+.exp-form-row .exp-label {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: none;
+}
+
+/* Universal Dynamic Purple Reminder Modal (PDF 1 p.3) */
+.exp-rem-modal .exp-modal-head {
+    background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%) !important;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.exp-rem-shaded-box {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 12px;
+    padding: 14px 16px;
 }
 
 /* Category-Matched Create / Edit Expense Popup Color Application */
@@ -1099,13 +1467,12 @@
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.28);
 }
-.exp-modal[class*="exp-theme-"] .exp-label {
-    color: var(--cat-dark);
-}
+.exp-modal[class*="exp-theme-"] .exp-label { color: #0f172a; }
 .exp-modal[class*="exp-theme-"] .exp-input[readonly] {
     background: var(--cat-tint-soft);
     border-color: var(--cat-border);
     color: var(--cat-text);
+    font-weight: 800;
 }
 .exp-modal[class*="exp-theme-"] .exp-input:focus,
 .exp-modal[class*="exp-theme-"] .exp-select:focus,
@@ -1124,12 +1491,13 @@
     border-color: var(--cat-border);
 }
 .exp-modal[class*="exp-theme-"] .exp-modal-foot {
-    background: var(--cat-tint-soft);
+    background: #f8fafc;
     border-top: 1px solid var(--cat-border);
 }
 .exp-modal[class*="exp-theme-"] .exp-btn-primary {
     background: var(--cat-accent);
     border-color: var(--cat-accent-hover);
+    color: #ffffff;
     box-shadow: 0 2px 8px var(--cat-shadow);
 }
 .exp-modal[class*="exp-theme-"] .exp-btn-primary:hover {

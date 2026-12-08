@@ -11,6 +11,8 @@ class Cheque extends Model
     use HasFactory;
 
     protected $fillable = [
+        'batch_id',
+        'sheet_type',
         'department_id',
         'bill_id',
         'cost_center',
@@ -38,6 +40,8 @@ class Cheque extends Model
         'commission_breakdown',
         'total_deduction',
         'amount_to_paid_department',
+        'online_fee',
+        'row_order',
         'vendor_profit',
         'remarks',
         'created_by',
@@ -66,8 +70,14 @@ class Cheque extends Model
             'commission_breakdown' => 'array',
             'total_deduction' => 'decimal:2',
             'amount_to_paid_department' => 'decimal:2',
+            'online_fee' => 'decimal:2',
             'vendor_profit' => 'decimal:2',
         ];
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ChequeBatch::class, 'batch_id');
     }
 
     public function department(): BelongsTo
