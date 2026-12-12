@@ -1,9 +1,14 @@
-@component('cheques._layout', ['title' => 'Edit Cheque Entry – Data From Excel (Two Sheets)'])
+@component('cheques._layout', [
+    'title' => 'Edit Cheque Entry – Data From Excel (Two Sheets)',
+    'subtitle' => 'Two-Sheet Excel Registry — Department Copy (Sheet-1) & Office Record (Sheet-2)',
+    'backUrl' => route('cheques.list'),
+    'backLabel' => 'Back to Report',
+])
     @if(!$batch)
-        <div class="chq-card p-10 text-center space-y-3">
-            <h2 class="text-lg font-extrabold text-slate-900">No Saved Cheque Batches Yet</h2>
-            <p class="text-sm text-slate-500">Create your first cheque batch using two-sheet Excel import or manual grid entry.</p>
-            <a href="{{ route('cheques.create') }}" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">+ New Cheque Entry</a>
+        <div class="chq-section-card" style="padding:40px 24px;text-align:center;">
+            <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 6px;">No Saved Cheque Batches Yet</h2>
+            <p style="font-size:13px;color:#64748b;margin:0 0 16px;">Create your first cheque batch using two-sheet Excel import or manual grid entry.</p>
+            <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green">+ New Cheque Entry</a>
         </div>
     @else
         @include('cheques._sheet_editor_body', [

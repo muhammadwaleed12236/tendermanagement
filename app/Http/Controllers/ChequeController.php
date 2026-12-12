@@ -56,11 +56,23 @@ class ChequeController extends Controller
             ->sortByDesc('net_advance')
             ->values();
 
+        $rows = $txs->map(function ($t) {
+            return [
+                'date' => $t->transaction_date ? $t->transaction_date->format('d-m-Y') : '-',
+                'description' => $t->description ?: ($t->remarks ?: ($t->department?->name ? 'Advance - ' . $t->department->name : 'Advance Payment')),
+                'type' => $t->transaction_type ?? 'debit',
+                'debit' => round((float) $t->debit_value, 2),
+                'credit' => round((float) $t->credit_value, 2),
+                'amount' => round((float) $t->debit_value - (float) $t->credit_value, 2),
+            ];
+        })->values()->all();
+
         return [
             'total_debit' => $totalDebit,
             'total_credit' => $totalCredit,
             'net_advance' => $netAdvance,
             'by_department' => $byDepartment,
+            'rows' => $rows,
         ];
     }
 
@@ -106,15 +118,18 @@ class ChequeController extends Controller
         $trendLabels = [];
         $trendChequeAmounts = [];
         $trendDeductions = [];
+        $trendNetPayables = [];
         foreach ($trendGroups->take(-6) as $label => $rows) {
             $trendLabels[] = $label;
-            $trendChequeAmounts[] = round((float) $rows->sum('cheque_amount'), 2);
+            $trendChequeAmounts[] = round((float) $rows->sum('bill_amount'), 2);
             $trendDeductions[] = round((float) $rows->sum('total_deduction'), 2);
+            $trendNetPayables[] = round((float) $rows->sum('amount_to_paid_department'), 2);
         }
         if (empty($trendLabels)) {
             $trendLabels = [Carbon::now()->format('M Y')];
             $trendChequeAmounts = [0];
             $trendDeductions = [0];
+            $trendNetPayables = [0];
         }
 
         // Recent Cheque Entries (latest 6 batches)
@@ -166,6 +181,7 @@ class ChequeController extends Controller
             'trendLabels',
             'trendChequeAmounts',
             'trendDeductions',
+            'trendNetPayables',
             'periodLabel'
         ));
     }
@@ -700,6 +716,8 @@ class ChequeController extends Controller
             $grand['balance_amount'] += $bal;
         }
 
+        $grand['total_payable'] = round($grand['net_payable'], 2);
+
         $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
         $departments = Department::orderBy('name')->get();
 
@@ -715,21 +733,17 @@ class ChequeController extends Controller
         $view = $this->summaryReport($request);
         $data = $view->getData();
 
-        $headers = ['S.#', 'Cost Centre', 'Department Name', 'Total Batches', 'Total Cheques', 'Total Bill Amount', 'Total Deduction', 'Online Payment', 'Net Payable (Department)', 'Advance Payment', 'Balance Amount'];
+        $headers = ['S.#', 'Cost Centre', 'Department Name', 'Total Cheques', 'Bill Amount', 'Deduction', 'Amount to be Paid'];
         $excelRows = [];
         foreach ($data['rows'] as $i => $r) {
             $excelRows[] = [
                 $i + 1,
                 $r['cost_center'],
                 $r['department_name'],
-                $r['batch_count'],
                 $r['cheques_count'],
                 $r['bill_amount'],
                 $r['total_deduction'],
-                $r['online_payment'],
                 $r['net_payable'],
-                $r['advance_payment'],
-                $r['balance_amount'],
             ];
         }
 

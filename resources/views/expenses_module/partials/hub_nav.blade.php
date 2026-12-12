@@ -10,18 +10,18 @@
                 class="exp-hub-hamburger"
                 style="flex-shrink:0;"
                 @click="drawerOpen = !drawerOpen"
-                title="Open Expense Navigation Menu"
-                aria-label="Open Expense Navigation Menu">
+                title="Open Operational Expenses Navigation Menu"
+                aria-label="Open Operational Expenses Navigation Menu">
             <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
         </button>
         <div style="min-width:0;">
             <h1 style="margin:0;font-size:1.3rem;font-weight:800;color:#0e2443;line-height:1.15;">
-                {{ $hubTitle ?? 'Expenses' }}
+                {{ $hubTitle ?? 'Operational Expenses' }}
             </h1>
             <p style="margin:2px 0 0 0;font-size:0.78rem;color:#64748b;">
-                {{ $hubSubtitle ?? 'Manage and track all types of expenses' }}
+                {{ $hubSubtitle ?? 'Manage and track all types of operational expenses' }}
             </p>
         </div>
     </div>
@@ -73,10 +73,10 @@
          @click.outside="drawerOpen = false"
          class="exp-hub-drawer">
         <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:#64748b;padding:4px 10px 6px;">
-            Expense Management Hub
+            Operational Expenses Hub
         </div>
         <a href="{{ route('expenses.module.dashboard') }}" class="exp-drawer-link {{ request()->routeIs('expenses.module.dashboard') ? 'is-active' : '' }}">
-            <span>Expenses Overview Dashboard</span>
+            <span>Operational Expenses Overview</span>
         </a>
         <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-drawer-link {{ request()->routeIs('expenses.module.cost-center-summary*') ? 'is-active' : '' }}">
             <span>Dynamic Cost Center Summary</span>

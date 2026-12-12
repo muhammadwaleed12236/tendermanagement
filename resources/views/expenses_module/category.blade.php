@@ -46,28 +46,17 @@
                 </div>
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                     @if(!empty($canExport))
-                        <a href="{{ $exportUrl }}" class="exp-banner-btn-white">
+                        <a href="{{ $exportUrl }}" class="exp-banner-btn-ghost">
                             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                             <span>Export</span>
                         </a>
                     @endif
-                    <a href="{{ $printListUrl }}" target="_blank" class="exp-banner-btn-ghost">Print View</a>
                     @if(!empty($canCreate))
-                        @php
-                            $addBtnLabel = match ($category) {
-                                'credit_card_payments' => '+ Add Credit Card',
-                                'department_daily_expenses' => '+ Add Daily Expense',
-                                'home_expenses' => '+ Add Home Expense',
-                                'utilities' => '+ Add Utility Bill',
-                                'office_expenses' => '+ Add Office Expense',
-                                default => '+ Add Entry',
-                            };
-                        @endphp
                         <button type="button"
                                 class="exp-banner-btn-white"
                                 x-data
                                 @click="$dispatch('open-expense-create', { category: '{{ $category }}' })">
-                            {{ $addBtnLabel }}
+                            + Add Entry
                         </button>
                     @endif
                     <a href="{{ route('expenses.module.dashboard') }}" class="exp-banner-btn-ghost">&larr; Back to Dashboard</a>
@@ -182,27 +171,20 @@
                     </form>
 
                     {{-- Folder-style Tabs Bar: Add Entry / View (Matching Reference Ledger Screenshots) --}}
-                    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid var(--cat-accent);padding-top:4px;">
-                        <div style="display:flex;align-items:flex-end;gap:6px;">
-                            @if(!empty($canCreate))
-                                <button type="button"
-                                        x-data
-                                        @click="$dispatch('open-expense-create', { category: '{{ $category }}' })"
-                                        style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px 8px 0 0;background:#ffffff;border:1px solid #cbd5e1;border-bottom:none;color:#334155;font-size:0.82rem;font-weight:700;cursor:pointer;">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    <span>Add Entry</span>
-                                </button>
-                            @endif
-                            <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:8px 8px 0 0;background:var(--cat-accent);color:#ffffff;font-size:0.82rem;font-weight:800;cursor:default;">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                <span>View</span>
-                            </span>
-                        </div>
-                        @if(!empty($canEdit))
-                            <button type="button" @click="settingsOpen = true" class="exp-btn-outline exp-btn-sm" style="margin-bottom:6px;">
-                                Budget &amp; Lists Settings
+                    <div style="display:flex;align-items:flex-end;gap:6px;border-bottom:2px solid var(--cat-accent);padding-top:4px;">
+                        @if(!empty($canCreate))
+                            <button type="button"
+                                    x-data
+                                    @click="$dispatch('open-expense-create', { category: '{{ $category }}' })"
+                                    style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px 8px 0 0;background:#ffffff;border:1px solid #cbd5e1;border-bottom:none;color:#334155;font-size:0.82rem;font-weight:700;cursor:pointer;">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Add Entry</span>
                             </button>
                         @endif
+                        <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:8px 8px 0 0;background:var(--cat-accent);color:#ffffff;font-size:0.82rem;font-weight:800;cursor:default;">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <span>View</span>
+                        </span>
                     </div>
 
                     <form method="GET" action="{{ route('expenses.module.category', $category) }}" class="exp-filters">

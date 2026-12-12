@@ -47,8 +47,8 @@
 
             {{-- Top Header matching PDF 1 Page 2 --}}
             @include('expenses_module.partials.hub_nav', [
-                'hubTitle' => 'Expenses',
-                'hubSubtitle' => 'Manage and track all types of expenses',
+                'hubTitle' => 'Operational Expenses',
+                'hubSubtitle' => 'Manage and track all types of operational expenses',
                 'activeReminderCount' => $activeReminderCount,
                 'triggerQueue' => $triggerQueue,
             ])
@@ -180,7 +180,7 @@
                 <div class="dcc-card">
                     <div class="dcc-card-head">
                         <div>
-                            <h2 class="dcc-card-title">Expenses Summary</h2>
+                            <h2 class="dcc-card-title">Operational Expenses Summary</h2>
                             <div class="dcc-card-sub">Monthly distribution across all 5 categories</div>
                         </div>
                         <form method="GET" action="{{ route('expenses.module.dashboard') }}" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -241,10 +241,10 @@
                 </div>
             </div>
 
-            {{-- Bottom 4 KPI Cards (PDF 1 Page 2 Exact Strip) --}}
+            {{-- Bottom 4 KPI Cards (PDF 1 Page 2 / 1st Dashboard.jfif Exact Strip) --}}
             <div class="exp-stat-grid">
-                <div class="dcc-stat-card dcc-border-blue">
-                    <div class="dcc-stat-icon" style="margin-right:12px;">
+                <div class="dcc-stat-card" style="border-bottom: 3px solid #6d28d9;">
+                    <div class="dcc-stat-icon" style="margin-right:12px;background:#6d28d9;color:#ffffff;border-color:#5b21b6;">
                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                     </div>
                     <div class="dcc-stat-main">
@@ -254,8 +254,8 @@
                     </div>
                 </div>
 
-                <div class="dcc-stat-card dcc-border-navy" style="border-bottom-color:#0d9488;">
-                    <div class="dcc-stat-icon is-paid" style="margin-right:12px;">
+                <div class="dcc-stat-card" style="border-bottom: 3px solid #10b981;">
+                    <div class="dcc-stat-icon" style="margin-right:12px;background:#10b981;color:#ffffff;border-color:#059669;">
                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                     </div>
                     <div class="dcc-stat-main">
@@ -265,8 +265,8 @@
                     </div>
                 </div>
 
-                <div class="dcc-stat-card dcc-border-sky" style="border-bottom-color:#d97706;">
-                    <div class="dcc-stat-icon is-pending" style="margin-right:12px;">
+                <div class="dcc-stat-card" style="border-bottom: 3px solid #f59e0b;">
+                    <div class="dcc-stat-icon" style="margin-right:12px;background:#f59e0b;color:#ffffff;border-color:#d97706;">
                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <div class="dcc-stat-main">
@@ -276,8 +276,8 @@
                     </div>
                 </div>
 
-                <div class="dcc-stat-card dcc-border-slate" style="border-bottom-color:#4f46e5;">
-                    <div class="dcc-stat-icon is-count" style="margin-right:12px;">
+                <div class="dcc-stat-card" style="border-bottom: 3px solid #3b82f6;">
+                    <div class="dcc-stat-icon" style="margin-right:12px;background:#3b82f6;color:#ffffff;border-color:#2563eb;">
                         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <div class="dcc-stat-main">

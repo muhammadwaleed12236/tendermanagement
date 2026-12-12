@@ -727,8 +727,8 @@
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">+ Create New Bill</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Official invoice with letterhead</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">+ Create New Bill POL</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">POL Billing System & official invoice</div>
                                             </div>
                                         </a>
 
@@ -786,10 +786,10 @@
                                             </div>
                                             <div class="flex-1 min-w-0">
                                                 <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#cd3805] flex items-center gap-1.5 truncate">
-                                                    <span>Cheque Details</span>
+                                                    <span>Cheque Details &amp; Deductions Registry</span>
                                                     <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-orange-100 text-[#cd3805] border border-orange-200">GST/SST</span>
                                                 </div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Cheque payments, deductions & profit</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Two-sheet Excel batches, deductions &amp; reports</div>
                                             </div>
                                         </a>
 
@@ -881,17 +881,6 @@
                                             </div>
                                         </a>
 
-                                        <a href="{{ route('expenses.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('expenses.*') && !request()->routeIs('expenses.module.*') ? 'bg-rose-50 text-[#881337] font-black' : 'text-slate-700 hover:text-[#881337]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-rose-100 text-[#881337] border-b-2 border-rose-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z" /></svg>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#881337] truncate">Operational Expenses</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Petty cash, vendor vouchers</div>
-                                            </div>
-                                        </a>
-
                                         @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
                                         <a href="{{ route('expenses.module.dashboard') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -899,7 +888,7 @@
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m-6 4h6m-6 4h4m-8 8V5a2 2 0 012-2h8l4 4v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" /></svg>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Expenses</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Operational Expenses</div>
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Home, office, department, cards &amp; utilities</div>
                                             </div>
                                         </a>
@@ -1008,7 +997,7 @@
                                             </div>
                                             <div class="flex-1 min-w-0">
                                                 <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#854d0e] flex items-center gap-1.5 truncate">
-                                                    <span>Cheques Register</span>
+                                                    <span>Cheque Details &amp; Deductions Registry</span>
                                                     <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-100 text-[#854d0e] border border-amber-200">GST/SST</span>
                                                 </div>
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Deductions, status & AGPR delivery</div>
@@ -1290,14 +1279,14 @@
                         <span>Billing & Invoice Management</span>
                     </a>
                     <a href="{{ route('bills.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>+ Create New Bill</span>
+                        <span>+ Create New Bill POL</span>
                     </a>
                     <a href="{{ route('fuel-rates.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-800' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Al-Mahran Fuel Rates</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800">POL</span>
                     </a>
                     <a href="{{ route('cheques.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Cheque Details Register</span>
+                        <span>Cheque Details &amp; Deductions Registry</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">GST / SST</span>
                     </a>
                     <a href="{{ route('cheques.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
@@ -1318,12 +1307,9 @@
                     <a href="{{ route('banks.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Bank Accounts & Vaults</span>
                     </a>
-                    <a href="{{ route('expenses.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Operational Expenses</span>
-                    </a>
                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
                     <a href="{{ route('expenses.module.dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
-                        <span>Expenses</span>
+                        <span>Operational Expenses</span>
                     </a>
                     @endif
                 </div>

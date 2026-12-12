@@ -1036,6 +1036,13 @@
     --cat-focus: rgba(142, 0, 45, 0.18);
     --cat-shadow: rgba(142, 0, 45, 0.25);
 }
+/* Dashboard Launcher Card Accents Matching 1st Dashboard.jfif */
+.exp-launcher-card.exp-theme-utilities {
+    --cat-accent: #e11d48;
+    --cat-accent-hover: #be123c;
+    --cat-tint: #fee2e2;
+    --cat-border: #fecaca;
+}
 
 /* Dashboard Category Card Centered Design (Matching Approved Reference Mockup + Existing Theme Colors) */
 .exp-carousel-shell {

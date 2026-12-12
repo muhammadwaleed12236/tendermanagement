@@ -4,9 +4,9 @@
             <a href="{{ route('bills.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Back to Bills Registry</a>
         </div>
         <h2 class="font-extrabold text-2xl text-slate-900 leading-tight">
-            {{ __('Generate Departmental Product Invoice / Bill') }}
+            {{ __('+ Create New Bill POL') }}
         </h2>
-        <p class="text-xs text-slate-500 mt-1">Record and verify invoice products against the department's authorized quarterly budget ceiling.</p>
+        <p class="text-xs text-slate-500 mt-1">Create POL fuel bills with auto-fetched DB rates and date-freeze calendar, or standard departmental bills.</p>
     </x-slot>
 
     <div class="py-6">
@@ -363,7 +363,7 @@
 
                 <!-- CARD 2: Products & Line Items (Scrollable Systematic Table) -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div id="non-pol-card2-head" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">2</span>
                             <div>
@@ -658,7 +658,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
                     
                     <!-- Left Column: TAXES & DEDUCTIONS + MILESTONE DESCRIPTION (50% Column) -->
-                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                    <div id="taxes-deductions-card" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
                         <div class="space-y-4">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                                 <div class="flex items-center gap-2">

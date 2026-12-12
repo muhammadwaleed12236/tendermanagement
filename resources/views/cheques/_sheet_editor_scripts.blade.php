@@ -10,12 +10,13 @@
             remarks: config.remarks || '',
             sheet1: Array.isArray(config.sheet1) ? config.sheet1 : [],
             sheet2: Array.isArray(config.sheet2) ? config.sheet2 : [],
-            advanceSummary: config.advanceData || { total_debit: 0, total_credit: 0, net_advance: 0, by_department: [] },
+            advanceSummary: config.advanceData || { total_debit: 0, total_credit: 0, net_advance: 0, by_department: [], rows: [] },
             importingSheet1: false,
             importingSheet2: false,
             importNotice: '',
             importError: '',
             departmentsMap: config.departmentsMap || {},
+            costCenterToDeptId: config.costCenterToDeptId || {},
             defaultCompany: config.defaultCompany || 'Al-Madina Enterprises',
 
             init() {
@@ -32,6 +33,18 @@
                 if (info) {
                     this.costCenter = info.cost_center || this.costCenter;
                     this.departmentName = info.name || this.departmentName;
+                }
+                this.refreshAdvanceSummary();
+            },
+
+            onCostCenterChange() {
+                const mappedId = this.costCenterToDeptId[this.costCenter];
+                if (mappedId && String(mappedId) !== String(this.departmentId)) {
+                    this.departmentId = String(mappedId);
+                    const info = this.departmentsMap[this.departmentId];
+                    if (info) {
+                        this.departmentName = info.name || this.departmentName;
+                    }
                 }
                 this.refreshAdvanceSummary();
             },
@@ -80,6 +93,14 @@
                     this.sheet2.push(this.newEmptyRow());
                 } else {
                     this.sheet1.push(this.newEmptyRow());
+                }
+            },
+
+            focusRowInput(index) {
+                const el = document.getElementById(`chq-row-company-${this.activeSheet}-${index}`);
+                if (el) {
+                    el.focus();
+                    el.select();
                 }
             },
 
@@ -186,7 +207,7 @@
                     }
 
                     this.activeSheet = targetSheet;
-                    this.importNotice = `Imported ${importedRows.length} rows into ${targetSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)'}. Review values below and click Save.`;
+                    this.importNotice = `Imported ${importedRows.length} rows into ${targetSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)'}. Review values below and click ${this.isEdit ? 'Update Entry' : 'Save Entry'}.`;
                 } catch (err) {
                     this.importError = err.message || 'Could not parse uploaded spreadsheet.';
                 } finally {

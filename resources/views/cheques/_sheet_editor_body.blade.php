@@ -5,8 +5,82 @@
             'cost_center' => $d->cost_center_description ?: $d->code ?: '',
         ]
     ])->toArray();
+
+    $costCenterOptions = $departments
+        ->map(fn($d) => $d->cost_center_description ?: $d->code)
+        ->filter()
+        ->unique()
+        ->values();
+
+    $costCenterToDeptId = [];
+    foreach ($departments as $d) {
+        $cc = $d->cost_center_description ?: $d->code;
+        if ($cc && !isset($costCenterToDeptId[$cc])) {
+            $costCenterToDeptId[$cc] = (string) $d->id;
+        }
+    }
+
     $defaultComp = $companies->first()?->company_name ?? 'Al-Madina Enterprises';
+    $activeBatchNo = $isEdit ? ($batch->batch_no ?? '') : ($nextBatchNo ?? '');
 @endphp
+
+<style>
+    .chq-top3-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .chq-top2-edit-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .chq-edit-bottom-split {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .chq-proc-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    @media (min-width: 1024px) {
+        .chq-top3-grid {
+            grid-template-columns: 1.55fr 1fr 0.85fr;
+        }
+        .chq-top2-edit-grid {
+            grid-template-columns: 1.55fr 1fr;
+        }
+        .chq-edit-bottom-split {
+            grid-template-columns: 1.35fr 1fr;
+        }
+        .chq-proc-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+    }
+    .chq-proc-step {
+        border-radius: 9px;
+        padding: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        position: relative;
+        border: 1px solid #cbd5e1;
+    }
+    .chq-proc-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+</style>
 
 <div x-data="chequeBatchEditor({
         isEdit: {{ $isEdit ? 'true' : 'false' }},
@@ -19,44 +93,25 @@
         sheet2: @js($sheet2Items ?? []),
         advanceData: @js($advanceData),
         departmentsMap: @js($departmentsMap),
+        costCenterToDeptId: @js($costCenterToDeptId),
         defaultCompany: @js($defaultComp)
-    })" class="space-y-5">
+    })" style="display:flex;flex-direction:column;gap:14px;">
 
-    @if($isEdit && isset($allBatches))
-        <!-- Edit Screen Batch Switcher -->
-        <div class="chq-card p-4 bg-blue-50/70 border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Select Cheque Batch to Edit</h3>
-                <p class="text-xs text-slate-600">Pick an existing saved batch to modify Sheet-1 (Department Copy) or Sheet-2 (Office Record).</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <select onchange="if(this.value) window.location.href=this.value" class="rounded-lg border-slate-300 text-sm font-bold text-slate-800 focus:border-blue-500 focus:ring-blue-500">
-                    @foreach($allBatches as $bOpt)
-                        <option value="{{ route('cheques.batch.edit', $bOpt) }}" {{ isset($batch) && $batch->id === $bOpt->id ? 'selected' : '' }}>
-                            {{ $bOpt->batch_no }} &mdash; {{ $bOpt->department_name ?: ($bOpt->department?->name ?? 'General') }} ({{ $bOpt->entry_date?->format('d M Y') }})
-                        </option>
-                    @endforeach
-                </select>
-                <a href="{{ route('cheques.create') }}" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">+ New Batch</a>
-            </div>
-        </div>
-    @endif
-
-    <!-- Flash feedback for Excel import -->
+    <!-- Excel Import Feedback Banner -->
     <template x-if="importNotice">
-        <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center justify-between">
+        <div style="padding:10px 14px;border-radius:9px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;">
             <span x-text="importNotice"></span>
-            <button type="button" @click="importNotice=''" class="text-emerald-700 hover:text-emerald-950 font-black">&times;</button>
+            <button type="button" @click="importNotice=''" style="background:none;border:none;color:#065f46;font-size:16px;font-weight:900;cursor:pointer;">&times;</button>
         </div>
     </template>
     <template x-if="importError">
-        <div class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs font-bold flex items-center justify-between">
+        <div style="padding:10px 14px;border-radius:9px;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;">
             <span x-text="importError"></span>
-            <button type="button" @click="importError=''" class="text-rose-700 hover:text-rose-950 font-black">&times;</button>
+            <button type="button" @click="importError=''" style="background:none;border:none;color:#9f1239;font-size:16px;font-weight:900;cursor:pointer;">&times;</button>
         </div>
     </template>
 
-    <form x-ref="batchForm" method="POST" action="{{ $isEdit ? route('cheques.batch.update', $batch) : route('cheques.store') }}">
+    <form x-ref="batchForm" method="POST" action="{{ $isEdit ? route('cheques.batch.update', $batch) : route('cheques.store') }}" style="display:flex;flex-direction:column;gap:14px;">
         @csrf
         @if($isEdit)
             @method('PUT')
@@ -64,198 +119,256 @@
         <input type="hidden" name="action_mode" x-ref="actionModeInput" value="{{ $isEdit ? 'update' : 'save' }}">
         <input type="hidden" name="sheet1_items_json" x-ref="sheet1Input">
         <input type="hidden" name="sheet2_items_json" x-ref="sheet2Input">
+        <input type="hidden" name="department_name" x-model="departmentName">
 
-        <!-- Section 1: Basic Details -->
-        <div class="chq-card p-5 mb-5">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-                <div>
-                    <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Section 1 &mdash; Basic Batch Details</h2>
-                    <p class="text-xs text-slate-500">Cost Centre and Department Name are maintained as separate fields.</p>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $isEdit ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800' }}">
-                    {{ $isEdit ? 'Editing Batch' : 'Auto-Generated Batch' }}
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Batch No. <span class="text-slate-400">(Read-Only)</span></label>
-                    <input type="text" name="batch_no" value="{{ $isEdit ? $batch->batch_no : $nextBatchNo }}" readonly class="w-full rounded-lg border-slate-300 bg-slate-100 text-slate-900 font-extrabold text-sm cursor-not-allowed">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Department Select</label>
-                    <select name="department_id" x-model="departmentId" @change="onDepartmentChange()" class="w-full rounded-lg border-slate-300 text-sm font-semibold focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Select Department</option>
-                        @foreach($departments as $dept)
-                            <option value="{{ $dept->id }}">{{ $dept->name }} ({{ $dept->cost_center_description ?: $dept->code }})</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Cost Centre</label>
-                    <input type="text" name="cost_center" x-model="costCenter" @input.debounce.500ms="refreshAdvanceSummary()" placeholder="e.g. KQ-0123 / HQ" class="w-full rounded-lg border-slate-300 text-sm font-semibold focus:border-blue-500 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Department Name</label>
-                    <input type="text" name="department_name" x-model="departmentName" placeholder="Department Name" class="w-full rounded-lg border-slate-300 text-sm font-semibold focus:border-blue-500 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Entry Date *</label>
-                    <input type="date" name="entry_date" x-model="entryDate" required class="w-full rounded-lg border-slate-300 text-sm font-semibold focus:border-blue-500 focus:ring-blue-500">
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 2 & 3: Independent Two-Sheet Excel Upload + Template Download -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
-            <div class="lg:col-span-8 chq-card p-5">
-                <div class="border-b border-slate-200 pb-3 mb-4">
-                    <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Section 2 &mdash; Excel Data Import (Two Independent Sheets)</h2>
-                    <p class="text-xs text-slate-500">Upload Department Copy (Sheet-1) and Office Record (Sheet-2) separately; rows load live into the tables below before saving.</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Import Sheet 1 -->
-                    <div class="p-4 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/50">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-extrabold text-blue-900 uppercase">Import Department Copy (Sheet-1)</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800" x-text="sheet1.length + ' rows'"></span>
-                        </div>
-                        <label class="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                            <span x-text="importingSheet1 ? 'Reading Excel...' : 'Choose Excel (.xlsx / .csv) for Sheet-1'"></span>
-                            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="uploadSheetExcel($event, 'department_copy')">
-                        </label>
+        <!-- TOP ROW: Basic Details + Excel Import (+ Excel Template on New Entry) -->
+        <div class="{{ $isEdit ? 'chq-top2-edit-grid' : 'chq-top3-grid' }}">
+            <!-- Panel 1: Basic Details -->
+            <div class="chq-section-card">
+                <div class="chq-section-bar">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="chq-step-num">1</span>
+                        <span>Basic Details</span>
                     </div>
+                    <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.2);padding:2px 9px;border-radius:9999px;">
+                        {{ $isEdit ? 'Loaded Batch: ' . $activeBatchNo : 'Auto-Generated Batch' }}
+                    </span>
+                </div>
 
-                    <!-- Import Sheet 2 -->
-                    <div class="p-4 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/50">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-extrabold text-emerald-900 uppercase">Import Office Record (Sheet-2)</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" x-text="sheet2.length + ' rows'"></span>
+                <div class="chq-card-body">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
+                        <!-- Batch No. -->
+                        <div>
+                            <label class="chq-label">{{ $isEdit ? 'Batch No. *' : 'Batch No. (Auto)' }}</label>
+                            @if($isEdit && isset($allBatches))
+                                <select onchange="if(this.value) window.location.href=this.value" class="chq-input" style="font-weight:800;color:#0a3678;">
+                                    @foreach($allBatches as $bOpt)
+                                        <option value="{{ route('cheques.batch.edit', $bOpt) }}" {{ isset($batch) && $batch->id === $bOpt->id ? 'selected' : '' }}>
+                                            {{ $bOpt->batch_no }} &mdash; {{ $bOpt->department_name ?: ($bOpt->department?->name ?? 'General') }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <div style="position:relative;">
+                                    <input type="text" name="batch_no" value="{{ $activeBatchNo }}" readonly class="chq-input" style="background:#f1f5f9;font-weight:800;color:#0a3678;padding-right:28px;cursor:not-allowed;">
+                                    <span style="position:absolute;right:8px;top:8px;color:#64748b;" title="Auto-generated locked batch number">
+                                        <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    </span>
+                                </div>
+                            @endif
                         </div>
-                        <label class="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                            <span x-text="importingSheet2 ? 'Reading Excel...' : 'Choose Excel (.xlsx / .csv) for Sheet-2'"></span>
-                            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="uploadSheetExcel($event, 'office_record')">
-                        </label>
+
+                        <!-- Cost Centre * -->
+                        <div>
+                            <label class="chq-label">Cost Centre *</label>
+                            <select name="cost_center" x-model="costCenter" @change="onCostCenterChange()" required class="chq-input">
+                                <option value="">Select Cost Centre</option>
+                                @foreach($costCenterOptions as $ccOpt)
+                                    <option value="{{ $ccOpt }}">{{ $ccOpt }}</option>
+                                @endforeach
+                                @if($isEdit && !empty($batch->cost_center) && !$costCenterOptions->contains($batch->cost_center))
+                                    <option value="{{ $batch->cost_center }}">{{ $batch->cost_center }}</option>
+                                @endif
+                            </select>
+                        </div>
+
+                        <!-- Department * -->
+                        <div>
+                            <label class="chq-label">{{ $isEdit ? 'Department Name *' : 'Department *' }}</label>
+                            <select name="department_id" x-model="departmentId" @change="onDepartmentChange()" required class="chq-input">
+                                <option value="">Select Department</option>
+                                @foreach($departments as $dept)
+                                    <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Entry Date * -->
+                        <div>
+                            <label class="chq-label">Entry Date *</label>
+                            <input type="date" name="entry_date" x-model="entryDate" required class="chq-input">
+                        </div>
+
+                        <!-- Remarks -->
+                        <div style="grid-column:1 / -1;">
+                            <label class="chq-label">Remarks</label>
+                            <input type="text" name="remarks" x-model="remarks" placeholder="Enter any optional batch remarks or reconciliation notes..." class="chq-input">
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Section 3: Download Template -->
-            <div class="lg:col-span-4 chq-card p-5 bg-gradient-to-br from-indigo-50/70 to-white border-indigo-200 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide mb-1">Section 3 &mdash; Excel Template</h2>
-                    <p class="text-xs text-slate-600">Download the combined 2-sheet .xlsx template containing pre-formatted Sheet-1 (Department Copy) &amp; Sheet-2 (Office Record) headers.</p>
+            <!-- Panel 2: Excel Import / Excel Update (Optional) -->
+            <div class="chq-section-card" style="display:flex;flex-direction:column;">
+                <div class="chq-section-bar">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="chq-step-num">2</span>
+                        <span>{{ $isEdit ? 'Excel Update (Optional)' : 'Excel Import' }}</span>
+                    </div>
+                    <span style="font-size:11px;font-weight:700;" x-text="'S1: ' + sheet1.length + ' | S2: ' + sheet2.length"></span>
                 </div>
-                <a href="{{ route('cheques.template') }}" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    Download Excel Template (.xlsx)
-                </a>
-            </div>
-        </div>
-
-        <!-- Active Two-Sheet Tabs & Spreadsheet Grid -->
-        <div class="chq-card overflow-hidden mb-5">
-            <div class="px-5 pt-4 pb-3 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" @click="activeSheet='department_copy'"
-                        :class="activeSheet==='department_copy' ? 'bg-[#133158] text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'"
-                        class="px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-2">
-                        <span>Department Copy (Sheet-1)</span>
-                        <span class="px-1.5 py-0.5 rounded bg-white/20 text-[11px]" x-text="sheet1.length"></span>
-                    </button>
-                    <button type="button" @click="activeSheet='office_record'"
-                        :class="activeSheet==='office_record' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'"
-                        class="px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-2">
-                        <span>Office Record (Sheet-2)</span>
-                        <span class="px-1.5 py-0.5 rounded bg-white/20 text-[11px]" x-text="sheet2.length"></span>
-                    </button>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" @click="addRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">+ Add Row</button>
-                    <label class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
-                        Import More Rows
-                        <input type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="uploadSheetExcel($event, activeSheet)">
+                <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:center;gap:10px;flex:1;">
+                    <label class="chq-btn chq-btn-green" style="width:100%;padding:10px 14px;justify-content:center;">
+                        <svg style="width:17px;height:17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span x-text="importingSheet1 ? 'Reading Excel Sheet-1...' : 'Import Department Copy'"></span>
+                        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'department_copy')">
                     </label>
-                    <button type="button" @click="clearActiveSheet()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">Clear All</button>
+
+                    <label class="chq-btn chq-btn-blue" style="width:100%;padding:10px 14px;justify-content:center;">
+                        <svg style="width:17px;height:17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span x-text="importingSheet2 ? 'Reading Excel Sheet-2...' : 'Import Office Record'"></span>
+                        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'office_record')">
+                    </label>
+
+                    @if($isEdit)
+                        <a href="{{ route('cheques.template') }}" class="chq-btn chq-btn-light" style="width:100%;padding:8px 14px;justify-content:center;">
+                            <svg style="width:16px;height:16px;color:#16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Download Excel Template</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full chq-table-navy">
+            @if(!$isEdit)
+                <!-- Panel 3 (New Entry Only): Excel Template -->
+                <div class="chq-section-card" style="display:flex;flex-direction:column;">
+                    <div class="chq-section-bar">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="chq-step-num">3</span>
+                            <span>Excel Template</span>
+                        </div>
+                    </div>
+                    <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;flex:1;">
+                        <p style="font-size:12px;color:#475569;margin:0;line-height:1.4;">
+                            Download the formatted 2-sheet workbook containing Sheet-1 (Department Copy) &amp; Sheet-2 (Office Record).
+                        </p>
+                        <a href="{{ route('cheques.template') }}" class="chq-btn chq-btn-light" style="width:100%;padding:10px 14px;justify-content:center;border-color:#94a3b8 !important;">
+                            <svg style="width:17px;height:17px;color:#16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Download Excel Template</span>
+                        </a>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <!-- TWO-SHEET INTERACTIVE TABLE CARD -->
+        <div class="chq-section-card">
+            <div style="background:#f8fbff;border-bottom:1px solid #cbd5e1;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                    <button type="button" @click="activeSheet='department_copy'"
+                        :style="activeSheet==='department_copy' ? 'background:#16a34a;color:#ffffff;border-color:#16a34a;' : 'background:#ffffff;color:#334155;border-color:#cbd5e1;'"
+                        style="padding:7px 14px;border-radius:7px;border:1px solid;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                        <span>Department Copy (Sheet-1)</span>
+                        <span style="padding:1px 7px;border-radius:9999px;font-size:11px;background:rgba(0,0,0,0.14);" x-text="sheet1.length"></span>
+                    </button>
+
+                    <button type="button" @click="activeSheet='office_record'"
+                        :style="activeSheet==='office_record' ? 'background:#0d62d9;color:#ffffff;border-color:#0d62d9;' : 'background:#ffffff;color:#334155;border-color:#cbd5e1;'"
+                        style="padding:7px 14px;border-radius:7px;border:1px solid;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                        <span>Office Record (Sheet-2)</span>
+                        <span style="padding:1px 7px;border-radius:9999px;font-size:11px;background:rgba(0,0,0,0.14);" x-text="sheet2.length"></span>
+                    </button>
+                </div>
+
+                @if($isEdit)
+                    <span style="padding:5px 12px;border-radius:9999px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;font-size:12px;font-weight:800;">
+                        Batch No.: {{ $activeBatchNo }}
+                    </span>
+                @endif
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table class="chq-table-navy">
                     <thead>
                         <tr>
-                            <th class="text-center w-10">S.#</th>
-                            <th class="text-left min-w-[155px]">Company Name *</th>
-                            <th class="text-left min-w-[95px]">Token #</th>
-                            <th class="text-left min-w-[125px]">Cheque # / Doc #</th>
-                            <th class="text-left min-w-[125px]">Cheque Date</th>
-                            <th class="text-right min-w-[105px]">Cheque Amount</th>
-                            <th class="text-right min-w-[105px]">Bill Amount</th>
-                            <th class="text-right min-w-[90px]">18% GST</th>
-                            <th class="text-right min-w-[90px]">5.5% I.Tax</th>
-                            <th class="text-right min-w-[90px]">15% I.Tax</th>
-                            <th class="text-right min-w-[85px]">15% SST</th>
-                            <th class="text-right min-w-[105px]">Contractor Comm.</th>
-                            <th class="text-right min-w-[105px]">Total Deduction</th>
-                            <th class="text-right min-w-[125px]">Amount to be Paid Dept.</th>
-                            <th class="text-center w-16">Action</th>
+                            <th style="text-align:center;width:40px;">S.#</th>
+                            <th style="text-align:left;min-width:155px;">Company Name *</th>
+                            <th style="text-align:left;min-width:92px;">Token #</th>
+                            <th style="text-align:left;min-width:120px;">Cheque / Doc #</th>
+                            <th style="text-align:left;min-width:122px;">Cheque Date</th>
+                            <th style="text-align:right;min-width:102px;">Cheque Amount</th>
+                            <th style="text-align:right;min-width:102px;">Bill Amount</th>
+                            <th style="text-align:right;min-width:85px;">18% GST</th>
+                            <th style="text-align:right;min-width:85px;">5.5% I.Tax</th>
+                            <th style="text-align:right;min-width:85px;">15% I.Tax</th>
+                            <th style="text-align:right;min-width:80px;">15% SST</th>
+                            <th style="text-align:right;min-width:102px;">Contractor Comm.</th>
+                            <th style="text-align:right;min-width:105px;">Total Deduction</th>
+                            <th style="text-align:right;min-width:130px;">Amount to be Paid Department</th>
+                            <th style="text-align:center;width:72px;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <template x-for="(row, idx) in currentRows" :key="activeSheet + '-' + idx">
-                            <tr class="hover:bg-slate-50">
-                                <td class="text-center font-bold text-slate-600" x-text="idx + 1"></td>
+                            <tr>
+                                <td style="text-align:center;font-weight:700;color:#475569;" x-text="idx + 1"></td>
                                 <td>
-                                    <input type="text" x-model="row.company_name" list="chq-companies-datalist" class="w-full rounded border-slate-300 text-xs py-1 px-2">
+                                    <input :id="'chq-row-company-' + activeSheet + '-' + idx" type="text" x-model="row.company_name" list="chq-companies-datalist" class="chq-grid-input">
                                 </td>
-                                <td>
-                                    <input type="text" x-model="row.token_number" class="w-full rounded border-slate-300 text-xs py-1 px-2">
+                                <td><input type="text" x-model="row.token_number" class="chq-grid-input"></td>
+                                <td><input type="text" x-model="row.document_number" class="chq-grid-input" style="font-weight:700;"></td>
+                                <td><input type="date" x-model="row.cheque_date" class="chq-grid-input"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.cheque_amount" class="chq-grid-input" style="text-align:right;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.bill_amount" @input="recalcRow(row)" class="chq-grid-input" style="text-align:right;font-weight:700;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.gst_amount" @input="recalcRow(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.itax_5_5_amount" @input="recalcRow(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.itax_15_amount" @input="recalcRow(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.sst_amount" @input="recalcRow(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.xyz_commission" @input="recalcRow(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                <td><input type="number" step="0.01" min="0" x-model.number="row.total_deduction" class="chq-grid-input" style="text-align:right;font-weight:700;color:#be123c;background:#fff1f2;"></td>
+                                <td class="chq-net-cell">
+                                    <input type="number" step="0.01" min="0" x-model.number="row.amount_to_paid_department" class="chq-grid-input" style="text-align:right;font-weight:900;color:#713f12;background:transparent;border-color:#f59e0b;">
                                 </td>
-                                <td>
-                                    <input type="text" x-model="row.document_number" class="w-full rounded border-slate-300 text-xs py-1 px-2 font-semibold">
-                                </td>
-                                <td>
-                                    <input type="date" x-model="row.cheque_date" class="w-full rounded border-slate-300 text-xs py-1 px-1.5">
-                                </td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.cheque_amount" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.bill_amount" @input="recalcRow(row)" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5 font-semibold"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.gst_amount" @input="recalcRow(row)" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.itax_5_5_amount" @input="recalcRow(row)" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.itax_15_amount" @input="recalcRow(row)" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.sst_amount" @input="recalcRow(row)" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.xyz_commission" @input="recalcRow(row)" class="w-full rounded border-slate-300 text-xs text-right py-1 px-1.5"></td>
-                                <td><input type="number" step="0.01" min="0" x-model.number="row.total_deduction" class="w-full rounded border-rose-200 bg-rose-50/40 text-xs text-right font-bold text-rose-700 py-1 px-1.5"></td>
-                                <td class="chq-net-cell"><input type="number" step="0.01" min="0" x-model.number="row.amount_to_paid_department" class="w-full rounded border-amber-300 bg-transparent text-xs text-right font-black text-amber-950 py-1 px-1.5"></td>
-                                <td class="text-center">
-                                    <button type="button" @click="removeRow(idx)" class="text-xs font-bold text-rose-600 hover:text-rose-800">Delete</button>
+                                <td style="text-align:center;white-space:nowrap;">
+                                    <button type="button" @click="focusRowInput(idx)" title="Edit Row" style="width:26px;height:26px;border-radius:5px;border:none;background:#dbeafe;color:#1d4ed8;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-right:3px;">
+                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    </button>
+                                    <button type="button" @click="removeRow(idx)" title="Delete Row" style="width:26px;height:26px;border-radius:5px;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
                                 </td>
                             </tr>
                         </template>
                         <template x-if="currentRows.length === 0">
                             <tr>
-                                <td colspan="15" class="py-6 text-center text-slate-400 font-semibold">No entries in this sheet. Click "+ Add Row" or upload an Excel sheet above.</td>
+                                <td colspan="15" style="padding:26px;text-align:center;color:#94a3b8;font-weight:600;">No entries in this sheet. Click "+ Add Row" or import an Excel sheet above.</td>
                             </tr>
                         </template>
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="5" class="text-left">TOTAL (Current Entries &mdash; <span x-text="activeTotals.count"></span> rows)</td>
-                            <td class="text-right" x-text="fmt(activeTotals.cheque_amount)"></td>
-                            <td class="text-right" x-text="fmt(activeTotals.bill_amount)"></td>
-                            <td class="text-right" x-text="fmt(activeTotals.gst_amount)"></td>
-                            <td class="text-right" x-text="fmt(activeTotals.itax_5_5_amount)"></td>
-                            <td class="text-right" x-text="fmt(activeTotals.itax_15_amount)"></td>
-                            <td class="text-right" x-text="fmt(activeTotals.sst_amount)"></td>
-                            <td class="text-right" x-text="fmt(activeTotals.xyz_commission)"></td>
-                            <td class="text-right text-rose-700" x-text="fmt(activeTotals.total_deduction)"></td>
-                            <td class="text-right chq-net-cell" x-text="fmt(activeTotals.amount_to_paid_department)"></td>
+                            <td colspan="5" style="text-align:left;">TOTAL (<span x-text="activeTotals.count"></span> Entries)</td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.cheque_amount)"></td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.bill_amount)"></td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.gst_amount)"></td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.itax_5_5_amount)"></td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.itax_15_amount)"></td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.sst_amount)"></td>
+                            <td style="text-align:right;" x-text="fmt(activeTotals.xyz_commission)"></td>
+                            <td style="text-align:right;color:#be123c;" x-text="fmt(activeTotals.total_deduction)"></td>
+                            <td class="chq-net-cell" style="text-align:right;" x-text="fmt(activeTotals.amount_to_paid_department)"></td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            <!-- Grid Toolbar Below Table -->
+            <div style="background:#f8fbff;border-top:1px solid #cbd5e1;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                    <button type="button" @click="addRow()" class="chq-btn chq-btn-blue">+ Add Row</button>
+                    <label class="chq-btn chq-btn-purple" style="margin:0;">
+                        <span>Import More Rows</span>
+                        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, activeSheet)">
+                    </label>
+                    <button type="button" @click="clearActiveSheet()" class="chq-btn chq-btn-gray">Clear All</button>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:6px 14px;font-size:12.5px;font-weight:800;color:#713f12;">
+                    <span>TOTAL (Current Entries &ndash; <span x-text="activeTotals.count"></span>):</span>
+                    <span style="color:#be123c;">Ded: Rs. <span x-text="fmt(activeTotals.total_deduction)"></span></span>
+                    <span style="color:#0a3678;">Payable: Rs. <span x-text="fmt(activeTotals.amount_to_paid_department)"></span></span>
+                </div>
             </div>
         </div>
 
@@ -265,87 +378,156 @@
             @endforeach
         </datalist>
 
-        <!-- Section 4: Live Payment Summary (Department Copy) + Auto Advance Payment -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
-            <div class="lg:col-span-7 chq-card p-5">
-                <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide border-b border-slate-200 pb-2.5 mb-3">
-                    Section 4 &mdash; Payment Summary (Department Copy Sheet-1)
-                </h2>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
-                        <div class="text-[11px] font-bold text-indigo-700 uppercase">Total Cheques</div>
-                        <div class="text-xl font-black text-slate-900 mt-0.5" x-text="deptSummary.count"></div>
+        @if($isEdit)
+            <!-- EDIT ENTRY BOTTOM SECTION: 6-Card Payment Summary (Single Horizontal Row) + Purple Advance Payment Table -->
+            <div class="chq-edit-bottom-split">
+                <!-- ④ Payment Summary (Department Copy) -->
+                <div class="chq-section-card">
+                    <div class="chq-section-bar">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="chq-step-num">4</span>
+                            <span>Payment Summary (Department Copy)</span>
+                        </div>
                     </div>
-                    <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-                        <div class="text-[11px] font-bold text-emerald-700 uppercase">Total Bill Amount</div>
-                        <div class="text-base font-black text-slate-900 mt-0.5">Rs. <span x-text="fmt(deptSummary.bill)"></span></div>
+                    <div class="chq-card-body">
+                        <div class="chq-kpi-grid-6">
+                            <div style="padding:10px 8px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;text-align:center;">
+                                <div style="font-size:10.5px;font-weight:700;color:#1d4ed8;">Total Cheques</div>
+                                <div style="font-size:18px;font-weight:900;color:#0f172a;margin-top:4px;" x-text="deptSummary.count"></div>
+                            </div>
+                            <div style="padding:10px 8px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;text-align:center;">
+                                <div style="font-size:10.5px;font-weight:700;color:#047857;">Total Bill</div>
+                                <div style="font-size:13px;font-weight:900;color:#0f172a;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.bill)"></span></div>
+                            </div>
+                            <div style="padding:10px 8px;border-radius:8px;background:#fff1f2;border:1px solid #fecdd3;text-align:center;">
+                                <div style="font-size:10.5px;font-weight:700;color:#be123c;">Deduction</div>
+                                <div style="font-size:13px;font-weight:900;color:#be123c;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.ded)"></span></div>
+                            </div>
+                            <div style="padding:10px 8px;border-radius:8px;background:#f0fdfa;border:1px solid #99f6e4;text-align:center;">
+                                <div style="font-size:10.5px;font-weight:700;color:#0f766e;">Online Pay</div>
+                                <div style="font-size:13px;font-weight:900;color:#0f172a;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.online)"></span></div>
+                            </div>
+                            <div style="padding:10px 8px;border-radius:8px;background:#fefce8;border:1px solid #fde047;text-align:center;">
+                                <div style="font-size:10.5px;font-weight:700;color:#854d0e;">Net Payable</div>
+                                <div style="font-size:13px;font-weight:900;color:#713f12;margin-top:6px;">Rs. <span x-text="fmt(deptSummary.netPayable)"></span></div>
+                            </div>
+                            <div style="padding:10px 8px;border-radius:8px;background:#f5f3ff;border:1px solid #ddd6fe;text-align:center;">
+                                <div style="font-size:10.5px;font-weight:700;color:#6d28d9;">Balance</div>
+                                <div style="font-size:13px;font-weight:900;margin-top:6px;" :style="deptSummary.balance < 0 ? 'color:#dc2626;' : 'color:#15803d;'">Rs. <span x-text="fmt(deptSummary.balance)"></span></div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="p-3 rounded-lg bg-rose-50 border border-rose-200">
-                        <div class="text-[11px] font-bold text-rose-700 uppercase">Total Deduction</div>
-                        <div class="text-base font-black text-rose-700 mt-0.5">Rs. <span x-text="fmt(deptSummary.ded)"></span></div>
+                </div>
+
+                <!-- Advance Payment (Auto from Module) — Purple Header -->
+                <div class="chq-section-card">
+                    <div class="chq-section-bar-purple">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Advance Payment (Auto from Module)</span>
+                        </div>
                     </div>
-                    <div class="p-3 rounded-lg bg-amber-50 border border-amber-200">
-                        <div class="text-[11px] font-bold text-amber-800 uppercase">Online Payment (Rs. 100/chq)</div>
-                        <div class="text-base font-black text-slate-900 mt-0.5">Rs. <span x-text="fmt(deptSummary.online)"></span></div>
+                    <div style="overflow-x:auto;">
+                        <table class="chq-table-navy" style="font-size:12px;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;background:#5b21b6;">Date</th>
+                                    <th style="text-align:left;background:#5b21b6;">Advance Description (Department)</th>
+                                    <th style="text-align:right;background:#5b21b6;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="(advRow, aIdx) in (advanceSummary.rows || [])" :key="aIdx">
+                                    <tr>
+                                        <td style="white-space:nowrap;color:#475569;" x-text="advRow.date"></td>
+                                        <td style="font-weight:600;color:#0f172a;" x-text="advRow.description"></td>
+                                        <td style="text-align:right;font-weight:800;color:#1e293b;">Rs. <span x-text="fmt(advRow.amount)"></span></td>
+                                    </tr>
+                                </template>
+                                <template x-if="!advanceSummary.rows || advanceSummary.rows.length === 0">
+                                    <tr>
+                                        <td colspan="3" style="text-align:center;color:#94a3b8;padding:12px;">No advance entries found for selected department.</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" style="background:#fef9c3;color:#854d0e;font-weight:800;">Total Advance Payment</td>
+                                    <td style="background:#fef9c3;color:#713f12;font-weight:900;text-align:right;">Rs. <span x-text="fmt(advanceSummary.net_advance)"></span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
-                    <div class="p-3 rounded-lg bg-yellow-100 border border-yellow-300">
-                        <div class="text-[11px] font-bold text-amber-900 uppercase">Net Payable (Dept)</div>
-                        <div class="text-base font-black text-amber-950 mt-0.5">Rs. <span x-text="fmt(deptSummary.netPayable)"></span></div>
+                </div>
+            </div>
+        @endif
+
+        <!-- Centered Action Buttons Row -->
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:4px 0;">
+            <button type="button" @click="submitForm('{{ $isEdit ? 'update' : 'save' }}')" class="chq-btn chq-btn-green" style="padding:10px 26px;font-size:13.5px;">
+                {{ $isEdit ? 'Update Entry' : 'Save Entry' }}
+            </button>
+            <button type="button" @click="submitForm('{{ $isEdit ? 'update_new' : 'save_new' }}')" class="chq-btn chq-btn-blue" style="padding:10px 22px;font-size:13.5px;">
+                {{ $isEdit ? '+ Update & New Batch' : '+ Save & New Batch' }}
+            </button>
+            <a href="{{ route('cheques.list') }}" class="chq-btn chq-btn-red" style="padding:10px 26px;font-size:13.5px;">
+                Cancel
+            </a>
+        </div>
+
+        @if(!$isEdit)
+            <!-- NEW ENTRY BOTTOM SECTION: 5 Connected Step Cards Procedure -->
+            <div class="chq-section-card">
+                <div class="chq-section-bar-navy">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="chq-step-num" style="color:#0a3678;">i</span>
+                        <span>Procedure &ndash; Data Entry From Excel (Step by Step)</span>
                     </div>
-                    <div class="p-3 rounded-lg bg-purple-50 border border-purple-200">
-                        <div class="text-[11px] font-bold text-purple-800 uppercase">Balance After Advance</div>
-                        <div class="text-base font-black" :class="deptSummary.balance < 0 ? 'text-rose-700' : 'text-emerald-800'">
-                            Rs. <span x-text="fmt(deptSummary.balance)"></span>
+                </div>
+                <div class="chq-card-body">
+                    <div class="chq-proc-grid">
+                        <div class="chq-proc-step" style="background:#eff6ff;border-color:#bfdbfe;">
+                            <span class="chq-proc-badge" style="background:#0d62d9;">1</span>
+                            <div>
+                                <div style="font-size:12px;font-weight:800;color:#1e3a8a;">Download Template</div>
+                                <div style="font-size:11px;color:#475569;margin-top:2px;">Click Download Excel Template to get the 2-sheet file.</div>
+                            </div>
+                        </div>
+
+                        <div class="chq-proc-step" style="background:#ecfdf5;border-color:#a7f3d0;">
+                            <span class="chq-proc-badge" style="background:#059669;">2</span>
+                            <div>
+                                <div style="font-size:12px;font-weight:800;color:#065f46;">Excel Data Prepare</div>
+                                <div style="font-size:11px;color:#475569;margin-top:2px;">Fill Sheet-1 (Department Copy) &amp; Sheet-2 (Office Record).</div>
+                            </div>
+                        </div>
+
+                        <div class="chq-proc-step" style="background:#f5f3ff;border-color:#ddd6fe;">
+                            <span class="chq-proc-badge" style="background:#7c3aed;">3</span>
+                            <div>
+                                <div style="font-size:12px;font-weight:800;color:#5b21b6;">Import in ERP</div>
+                                <div style="font-size:11px;color:#475569;margin-top:2px;">Upload both sheets independently using Excel Import.</div>
+                            </div>
+                        </div>
+
+                        <div class="chq-proc-step" style="background:#fff7ed;border-color:#fed7aa;">
+                            <span class="chq-proc-badge" style="background:#ea580c;">4</span>
+                            <div>
+                                <div style="font-size:12px;font-weight:800;color:#9a3412;">Verify &amp; Edit</div>
+                                <div style="font-size:11px;color:#475569;margin-top:2px;">Review auto-calculated GST, I.Tax, SST &amp; Net Payable.</div>
+                            </div>
+                        </div>
+
+                        <div class="chq-proc-step" style="background:#f0fdf4;border-color:#bbf7d0;">
+                            <span class="chq-proc-badge" style="background:#15803d;">5</span>
+                            <div>
+                                <div style="font-size:12px;font-weight:800;color:#14532d;">Save &amp; Report</div>
+                                <div style="font-size:11px;color:#475569;margin-top:2px;">Click Save Entry to generate reports &amp; advance ledger.</div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="lg:col-span-5 chq-card p-5">
-                <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide border-b border-slate-200 pb-2.5 mb-3">
-                    Advance Payment (Auto from Module)
-                </h2>
-                <div class="space-y-2 text-xs">
-                    <div class="flex justify-between py-1.5 border-b border-slate-100">
-                        <span class="font-semibold text-slate-600">Total Advance Debit (Udhar):</span>
-                        <span class="font-extrabold text-rose-700">Rs. <span x-text="fmt(advanceSummary.total_debit)"></span></span>
-                    </div>
-                    <div class="flex justify-between py-1.5 border-b border-slate-100">
-                        <span class="font-semibold text-slate-600">Total Advance Recovered (Credit):</span>
-                        <span class="font-extrabold text-emerald-700">Rs. <span x-text="fmt(advanceSummary.total_credit)"></span></span>
-                    </div>
-                    <div class="flex justify-between py-2 px-3 rounded-lg bg-cyan-50 border border-cyan-200">
-                        <span class="font-extrabold text-cyan-900">Net Advance Balance (Debit &minus; Credit):</span>
-                        <span class="font-black text-cyan-950">Rs. <span x-text="fmt(advanceSummary.net_advance)"></span></span>
-                    </div>
-                    <div class="pt-1">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Batch Remarks / Notes</label>
-                        <input type="text" name="remarks" x-model="remarks" placeholder="Optional reconciliation remarks..." class="w-full rounded-lg border-slate-300 text-xs">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Action Bar + 5-Step Procedure Box -->
-        <div class="chq-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
-                <strong class="text-slate-900">Procedure:</strong>
-                1) Select Department / Cost Centre &rarr;
-                2) Download Excel Template (or upload Sheet-1 &amp; Sheet-2) &rarr;
-                3) Review/edit rows inline &rarr;
-                4) Verify Department Summary &amp; Advance &rarr;
-                5) Click <strong>{{ $isEdit ? 'Update Entry' : 'Save Entry' }}</strong>.
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a href="{{ route('cheques.list') }}" class="px-4 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">Cancel</a>
-                <button type="button" @click="submitForm('{{ $isEdit ? 'update_new' : 'save_new' }}')" class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
-                    {{ $isEdit ? '+ Update & New Batch' : '+ Save & New Batch' }}
-                </button>
-                <button type="button" @click="submitForm('{{ $isEdit ? 'update' : 'save' }}')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-                    {{ $isEdit ? 'Update Entry' : 'Save Entry' }}
-                </button>
-            </div>
-        </div>
+        @endif
     </form>
 </div>

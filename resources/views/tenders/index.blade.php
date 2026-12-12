@@ -1,304 +1,916 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-orange-100/80 text-orange-800 border border-orange-200">
-                        Public & Private Procurement
-                    </span>
-                    <span class="text-stone-300">•</span>
-                    <span class="text-xs font-semibold text-stone-500">Tenders Register & Directory</span>
-                </div>
-                <h2 class="font-black text-xl sm:text-2xl text-stone-900 leading-tight flex items-center flex-wrap gap-2">
-                    <span>{{ __('Tender Register Management') }}</span>
-                    <span class="text-xs font-mono font-bold bg-stone-200 text-stone-700 px-2.5 py-0.5 rounded-full border border-stone-300 shrink-0">
-                        {{ $totalCount }} {{ Str::plural('Tender', $totalCount) }}
-                    </span>
-                </h2>
-                <p class="text-xs text-stone-600 mt-0.5">
-                    Official directory of all standard Single Stage 1E and 2E tenders, categories, opening dates, and master records.
-                </p>
-            </div>
+    @php
+        $kpiTotalTenders   = $totalCount ?? ($totalTenderCreated ?? 0);
+        $kpiWon            = $wonCount ?? 0;
+        $kpiInProcess      = $inProgressCount ?? ($totalActiveTender ?? 0);
+        $kpiNotAwarded     = $lostCount ?? 0;
+        $kpiContracts      = $contractsCount ?? $kpiWon;
 
-            <!-- Header Quick Actions -->
-            <div class="flex items-center flex-wrap gap-2">
-                <a href="{{ route('tenders.reports') }}" class="px-3.5 sm:px-4 py-2 text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white rounded-full shadow-xs transition flex items-center gap-2 whitespace-nowrap">
-                    <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
-                    <span>Tender & Contract Management</span>
-                </a>
-
-                @if(Auth::check() && Auth::user()->isAdmin())
-                    <a href="{{ route('tenders.create') }}" class="px-3.5 sm:px-4 py-2 text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white rounded-full shadow-xs transition flex items-center gap-1.5 whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        <span>Create New Tender</span>
-                    </a>
-                @endif
-            </div>
-        </div>
-    </x-slot>
+        // Build calendar & deadline events from the current tenders collection
+        $calendarEvents = collect($tenders->items())->flatMap(function ($tender) {
+            $items = [];
+            $subDate = $tender->isEpad() ? ($tender->closing_date ?: $tender->submission_deadline) : $tender->submission_deadline;
+            if ($subDate) {
+                $items[] = [
+                    'id'         => $tender->id,
+                    'tender_no'  => $tender->effective_tender_no,
+                    'title'      => $tender->title,
+                    'dept'       => $tender->department ? $tender->department->name : 'General Procurement',
+                    'type'       => 'Submission',
+                    'channel'    => $tender->isEpad() ? 'Online – EPADS' : 'Paper Tender',
+                    'date_iso'   => $subDate->format('Y-m-d'),
+                    'date_human' => $subDate->format('d M Y'),
+                    'url'        => route('tenders.show', $tender),
+                    'prep_url'   => route('tenders.bidding-prep', $tender),
+                    'is_done'    => $tender->isWon() || $tender->isLost() || $tender->isNotInterested(),
+                ];
+            }
+            $openDate = $tender->isTwoEnvelope()
+                ? ($tender->technical_opening_date ?: $tender->opening_date)
+                : $tender->opening_date;
+            if ($openDate) {
+                $items[] = [
+                    'id'         => $tender->id,
+                    'tender_no'  => $tender->effective_tender_no,
+                    'title'      => $tender->title,
+                    'dept'       => $tender->department ? $tender->department->name : 'General Procurement',
+                    'type'       => 'Bid Opening',
+                    'channel'    => $tender->isEpad() ? 'Online – EPADS' : 'Paper Tender',
+                    'date_iso'   => $openDate->format('Y-m-d'),
+                    'date_human' => $openDate->format('d M Y'),
+                    'url'        => route('tenders.show', $tender),
+                    'prep_url'   => route('tenders.bidding-prep', $tender),
+                    'is_done'    => $tender->isWon() || $tender->isLost() || $tender->isNotInterested(),
+                ];
+            }
+            return $items;
+        })->sortBy('date_iso')->values();
+    @endphp
 
     <style>
-        .tenders-index-page {
+        /* =========================================================
+           GLOBAL ENTERPRISE TENDER DESIGN SYSTEM (EXPLICIT CSS)
+           ========================================================= */
+        .tr-page {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
+            min-height: calc(100vh - 64px);
+            padding: 22px 16px 36px;
+            color: #0b2863;
             overflow-x: clip;
-            max-width: 100%;
+            box-sizing: border-box;
         }
-        .tenders-index-page input,
-        .tenders-index-page select {
+        .tr-page *,
+        .tr-page *::before,
+        .tr-page *::after {
+            box-sizing: border-box;
+        }
+        .tr-shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .tr-main-card {
+            background: #ffffff;
+            border: 1px solid #cbddf4;
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: 0 8px 28px rgba(11, 40, 99, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Flash Alerts */
+        .tr-alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .tr-alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .tr-alert-info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
+        /* Header Row */
+        .tr-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .tr-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
             min-width: 0;
-            max-width: 100%;
         }
-        .tenders-kpi-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0.85rem;
-            width: 100%;
-        }
-        @media (min-width: 640px) {
-            .tenders-kpi-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 1rem;
-            }
-        }
-        @media (min-width: 1280px) {
-            .tenders-kpi-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-        }
-        .tenders-kpi-grid .stat-card-3d-wrap,
-        .tenders-kpi-grid .stat-card-3d {
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
-        }
-        .tenders-kpi-grid .stat-card-3d {
-            padding: 0.9rem 1rem;
-            gap: 0.65rem;
-        }
-        .tenders-kpi-grid .stat-card-label {
-            font-size: clamp(0.68rem, 0.85vw, 0.9rem) !important;
-            line-height: 1.2;
-        }
-        .tenders-kpi-donut {
-            width: 54px;
-            height: 54px;
-            position: relative;
-            flex-shrink: 0;
+        .tr-header-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #1b6ff0 0%, #0a4ec7 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            align-self: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(10, 78, 199, 0.28);
         }
-        @media (min-width: 640px) {
-            .tenders-kpi-donut { width: 62px; height: 62px; }
+        .tr-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0b2863;
+            margin: 0;
+            line-height: 1.18;
+            letter-spacing: -0.01em;
         }
-        @media (min-width: 1280px) {
-            .tenders-kpi-donut { width: 54px; height: 54px; }
+        .tr-subtitle {
+            font-size: 13px;
+            font-weight: 400;
+            color: #264579;
+            margin: 3px 0 0;
+            line-height: 1.35;
         }
-        @media (min-width: 1536px) {
-            .tenders-kpi-donut { width: 64px; height: 64px; }
+        .tr-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .tr-btn-secondary {
+            background: #ffffff;
+            border: 1px solid #cbddf4;
+            color: #0b2863;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(11, 40, 99, 0.06);
+            transition: all 0.15s ease;
+        }
+        .tr-btn-secondary:hover {
+            background: #f4f8fe;
+            border-color: #93b8ea;
+        }
+        .tr-btn-primary {
+            background: linear-gradient(180deg, #1a6ef2 0%, #0b51cc 100%);
+            border: 1px solid #0945b0;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(11, 81, 204, 0.28);
+            transition: all 0.15s ease;
+        }
+        .tr-btn-primary:hover {
+            background: linear-gradient(180deg, #2578f8 0%, #0f58d6 100%);
         }
 
-        /* Responsive Table vs Cards (Zero Horizontal Scroll) */
-        .tenders-desktop-table-wrap {
-            display: none;
-        }
-        .tenders-mobile-cards {
+        /* 5 KPI Summary Cards */
+        .tr-kpi-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1rem;
-            padding: 1rem;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (min-width: 640px) {
+            .tr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .tr-kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+        .tr-kpi-card {
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 1px solid transparent;
+            box-shadow: 0 2px 8px rgba(11, 40, 99, 0.04);
+        }
+        .tr-kpi-blue   { background: linear-gradient(135deg, #e7f0fe 0%, #dceafc 100%); border-color: #c8defa; }
+        .tr-kpi-green  { background: linear-gradient(135deg, #e3f7eb 0%, #d6f3e2 100%); border-color: #bce8ce; }
+        .tr-kpi-orange { background: linear-gradient(135deg, #fff1e0 0%, #ffe6cb 100%); border-color: #fad3ad; }
+        .tr-kpi-red    { background: linear-gradient(135deg, #fde8ec 0%, #fbdce2 100%); border-color: #f7c3cd; }
+        .tr-kpi-purple { background: linear-gradient(135deg, #ebe8fd 0%, #e1dcfb 100%); border-color: #cdc5f7; }
+
+        .tr-kpi-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .tr-kpi-blue   .tr-kpi-icon-box { background: #cfe1fc; color: #0b51cc; }
+        .tr-kpi-green  .tr-kpi-icon-box { background: #bdecd0; color: #15803d; }
+        .tr-kpi-orange .tr-kpi-icon-box { background: #fcd8b4; color: #ea580c; }
+        .tr-kpi-red    .tr-kpi-icon-box { background: #f8c6cf; color: #dc2626; }
+        .tr-kpi-purple .tr-kpi-icon-box { background: #d6cff8; color: #1d4ed8; }
+
+        .tr-kpi-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        .tr-kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+        .tr-kpi-blue   .tr-kpi-label, .tr-kpi-blue   .tr-kpi-val { color: #0b49b8; }
+        .tr-kpi-green  .tr-kpi-label, .tr-kpi-green  .tr-kpi-val { color: #15803d; }
+        .tr-kpi-orange .tr-kpi-label, .tr-kpi-orange .tr-kpi-val { color: #ea580c; }
+        .tr-kpi-red    .tr-kpi-label, .tr-kpi-red    .tr-kpi-val { color: #dc2626; }
+        .tr-kpi-purple .tr-kpi-label, .tr-kpi-purple .tr-kpi-val { color: #1d4ed8; }
+
+        /* Search & Multi-Criteria Filter Bar */
+        .tr-filter-bar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            align-items: center;
         }
         @media (min-width: 768px) {
-            .tenders-mobile-cards {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                padding: 1.25rem;
+            .tr-filter-bar {
+                grid-template-columns: 1.8fr 1fr 0.9fr;
             }
         }
-        @media (min-width: 1280px) {
-            .tenders-desktop-table-wrap {
-                display: block;
-                width: 100%;
-                overflow: hidden;
-            }
-            .tenders-mobile-cards {
-                display: none;
+        @media (min-width: 1100px) {
+            .tr-filter-bar {
+                grid-template-columns: 2.1fr 1.15fr 0.95fr 1.35fr auto auto;
             }
         }
-        .tenders-desktop-table {
+        .tr-filter-field {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .tr-filter-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #0b2863;
+            pointer-events: none;
+            display: inline-flex;
+        }
+        .tr-filter-input,
+        .tr-filter-select {
             width: 100%;
-            table-layout: auto;
+            height: 40px;
+            background: #ffffff;
+            border: 1px solid #c7d9f2;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0b2863;
+            padding: 0 12px;
+            box-shadow: 0 1px 4px rgba(11, 40, 99, 0.04);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .tenders-desktop-table th,
-        .tenders-desktop-table td {
-            word-break: break-word;
-            overflow-wrap: anywhere;
-            padding: 0.65rem 0.5rem;
+        .tr-filter-input-pl {
+            padding-left: 36px;
+        }
+        .tr-filter-input::placeholder {
+            color: #4f6b95;
+            font-weight: 500;
+        }
+        .tr-filter-input:focus,
+        .tr-filter-select:focus {
+            outline: none;
+            border-color: #1256cc;
+            box-shadow: 0 0 0 3px rgba(18, 86, 204, 0.14);
+        }
+        .tr-date-range-wrap {
+            display: flex;
+            align-items: center;
+            height: 40px;
+            background: #ffffff;
+            border: 1px solid #c7d9f2;
+            border-radius: 10px;
+            padding: 0 10px;
+            gap: 6px;
+            box-shadow: 0 1px 4px rgba(11, 40, 99, 0.04);
+        }
+        .tr-date-mini {
+            border: none;
+            background: transparent;
             font-size: 11.5px;
+            font-weight: 600;
+            color: #0b2863;
+            padding: 0;
+            width: 100%;
+            min-width: 0;
         }
-        @media (min-width: 1536px) {
-            .tenders-desktop-table th,
-            .tenders-desktop-table td {
-                padding: 0.75rem 0.75rem;
-                font-size: 12px;
+        .tr-date-mini:focus { outline: none; }
+
+        .tr-btn-search {
+            height: 40px;
+            padding: 0 18px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #1a6ef2 0%, #0b51cc 100%);
+            border: 1px solid #0945b0;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(11, 81, 204, 0.25);
+        }
+        .tr-btn-search:hover { background: linear-gradient(180deg, #2578f8 0%, #0f58d6 100%); }
+        .tr-btn-reset {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 10px;
+            background: #eff5fd;
+            border: 1px solid #c7d9f2;
+            color: #0b2863;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+        }
+        .tr-btn-reset:hover { background: #e3eefb; }
+
+        /* 9-Column Data Table */
+        .tr-table-wrap {
+            display: none;
+            border: 1px solid #cbddf4;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .tr-mobile-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 1120px) {
+            .tr-table-wrap { display: block; }
+            .tr-mobile-cards { display: none; }
+        }
+        .tr-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .tr-table thead tr {
+            background: linear-gradient(180deg, #165ed4 0%, #0b49b8 100%);
+            color: #ffffff;
+        }
+        .tr-table th {
+            padding: 12px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+            line-height: 1.25;
+        }
+        .tr-table th:last-child { border-right: none; }
+        .tr-table tbody tr {
+            border-bottom: 1px solid #e2ecf8;
+            transition: background-color 0.12s ease;
+        }
+        .tr-table tbody tr:last-child { border-bottom: none; }
+        .tr-table tbody tr:hover { background: #f6faff; }
+        .tr-table td {
+            padding: 13px 10px;
+            font-size: 12.5px;
+            color: #0b2863;
+            border-right: 1px solid #e7effa;
+            vertical-align: middle;
+        }
+        .tr-table td:last-child { border-right: none; }
+
+        .tr-tender-link {
+            color: #0b49b8;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .tr-tender-link:hover { text-decoration: underline; }
+
+        /* Status Pills */
+        .tr-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+        .tr-status-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(11, 40, 99, 0.12);
+        }
+        .tr-pill-interested {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #15803d;
+        }
+        .tr-pill-not-interested {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+        .tr-pill-pending {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        /* Action Icon Buttons (Eye / Pencil / Trash) */
+        .tr-action-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tr-act-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.12s ease;
+        }
+        .tr-act-view   { background: #e8f1fe; border-color: #c5dbfb; color: #165ed4; }
+        .tr-act-view:hover { background: #d6e6fd; }
+        .tr-act-edit   { background: #e8f1fe; border-color: #c5dbfb; color: #165ed4; }
+        .tr-act-edit:hover { background: #d6e6fd; }
+        .tr-act-delete { background: #feecef; border-color: #fac6d0; color: #dc2626; }
+        .tr-act-delete:hover { background: #fcd6dd; }
+
+        /* Pagination Footer */
+        .tr-table-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 4px;
+        }
+        .tr-entries-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0b2863;
+        }
+        .tr-pagination-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tr-page-btn {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 6px;
+            border: 1px solid #d0e0f5;
+            background: #ffffff;
+            color: #0b2863;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .tr-page-btn:hover { background: #eef5fe; }
+        .tr-page-btn.is-active {
+            background: #0b51cc;
+            border-color: #0b51cc;
+            color: #ffffff;
+        }
+        .tr-page-btn.is-disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           MODULE 4: TENDER CALENDAR & DEADLINE TRACKER
+           ========================================================= */
+        .tr-cal-card {
+            background: #ffffff;
+            border: 1px solid #cbddf4;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(11, 40, 99, 0.07);
+        }
+        .tr-cal-topbar {
+            background: linear-gradient(90deg, #1055c9 0%, #0b44a8 100%);
+            padding: 11px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: #ffffff;
+        }
+        .tr-cal-topbar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .tr-cal-viewall {
+            background: #ffffff;
+            color: #0b2863;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tr-cal-body {
+            padding: 16px 18px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            background: #f8fbff;
+        }
+        @media (min-width: 960px) {
+            .tr-cal-body {
+                grid-template-columns: 1fr 1.65fr;
             }
+        }
+        .tr-cal-left {
+            background: #ffffff;
+            border: 1px solid #d5e4f7;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .tr-cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .tr-cal-nav-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid #d5e4f7;
+            background: #f4f8fe;
+            color: #0b2863;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tr-cal-weekdays,
+        .tr-cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+        .tr-cal-weekdays span {
+            font-size: 11px;
+            font-weight: 700;
+            color: #0b2863;
+            padding: 4px 0;
+        }
+        .tr-cal-weekdays span.is-wknd { color: #dc2626; }
+        .tr-cal-day {
+            height: 30px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0b2863;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tr-cal-day.is-overdue  { background: #fee2e2; color: #b91c1c; }
+        .tr-cal-day.is-urgent   { background: #ffedd5; color: #c2410c; }
+        .tr-cal-day.is-upcoming { background: #0d5bd9; color: #ffffff; }
+        .tr-cal-day.is-done     { background: #dcfce7; color: #15803d; }
+
+        .tr-cal-right {
+            background: #ffffff;
+            border: 1px solid #d5e4f7;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .tr-deadline-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e7effa;
+        }
+        .tr-deadline-row:last-child { border-bottom: none; }
+        .tr-date-badge {
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 118px;
+        }
+        .tr-badge-overdue  { background: #fee2e2; color: #b91c1c; }
+        .tr-badge-urgent   { background: #ffedd5; color: #c2410c; }
+        .tr-badge-upcoming { background: #e0ecfe; color: #0b49b8; }
+        .tr-badge-done     { background: #dcfce7; color: #15803d; }
+
+        .tr-cal-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding-top: 8px;
+            border-top: 1px solid #e7effa;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #0b2863;
+        }
+        .tr-legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        /* =========================================================
+           MODALS (INTEREST SELECTION, REMINDER POPUP, DELETE)
+           ========================================================= */
+        .tr-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(11, 30, 68, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .tr-modal-backdrop.is-hidden {
+            display: none !important;
+        }
+        .tr-interest-modal {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 470px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(11, 30, 68, 0.35);
+        }
+        .tr-interest-head {
+            background: linear-gradient(90deg, #135cd4 0%, #0b48b3 100%);
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+        }
+        .tr-interest-body {
+            padding: 22px 24px 18px;
+            text-align: center;
+        }
+        .tr-interest-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .tr-choice-green {
+            background: #dcfce7;
+            border: 1.5px solid #22c55e;
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .tr-choice-green:hover { transform: translateY(-2px); background: #d1fae5; }
+        .tr-choice-red {
+            background: #fee2e2;
+            border: 1.5px solid #f87171;
+            border-radius: 12px;
+            padding: 16px 12px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .tr-choice-red:hover { transform: translateY(-2px); background: #fecaca; }
+
+        /* Reminder Modal (Crimson Theme) */
+        .tr-reminder-modal {
+            background: #ffffff;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 560px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+        }
+        .tr-reminder-head {
+            background: #9f1239;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+        }
+        .tr-reminder-summary {
+            background: #eaf3fe;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-top: 16px;
         }
     </style>
 
-    <div class="tenders-index-page py-4 sm:py-6 font-sans">
-        <div class="max-w-full px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+    <div class="tr-page">
+        <div class="tr-shell">
 
-            <!-- Flash Alerts -->
+            <!-- Flash Messages -->
             @if(session('success'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-bold flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                <div class="tr-alert tr-alert-success">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                         <span>{{ session('success') }}</span>
                     </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 font-bold">&times;</button>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:#065f46;">&times;</button>
                 </div>
             @endif
 
             @if(session('info'))
-                <div class="p-4 bg-blue-50 border border-blue-200 rounded-2xl text-blue-800 text-xs font-bold flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                <div class="tr-alert tr-alert-info">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
                         <span>{{ session('info') }}</span>
                     </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-blue-500 hover:text-blue-700 font-bold">&times;</button>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:#1e40af;">&times;</button>
                 </div>
             @endif
 
-            @php
-                $inProgressPct = $totalCount > 0 ? min(100, round(($inProgressCount / $totalCount) * 100)) : 0;
-                $wonPct = $totalCount > 0 ? min(100, round(($wonCount / $totalCount) * 100)) : 0;
-                $lostPct = $totalCount > 0 ? min(100, round(($lostCount / $totalCount) * 100)) : 0;
-                $cancelledPct = $totalCount > 0 ? min(100, round((($cancelledCount ?? 0) / $totalCount) * 100)) : 0;
-                $twoEnvPct = $totalCount > 0 ? min(100, round(($twoEnvelopeCount / $totalCount) * 100)) : 0;
-            @endphp
+            <!-- ======================================================== -->
+            <!-- MODULE 1: TENDER REGISTER DASHBOARD CARD                 -->
+            <!-- ======================================================== -->
+            <div class="tr-main-card">
 
-            <!-- Circular Ring 3D KPI Metric Cards (4 Relocated Cards from Create Tender) -->
-            <div class="tenders-kpi-grid">
-                <!-- 1. Total Tender Created (Electric Blue 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-blue">
-                        <div class="stat-candy-icon candy-icon-blue">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center items-center text-center">
-                            <span class="stat-card-label text-center text-sm sm:text-[15.5px] font-black tracking-wider block w-full">Total Tender Created</span>
-                            <div class="w-full flex justify-center my-0.5">
-                                <span class="text-2xl sm:text-[26px] font-black stat-card-value">{{ str_pad($totalTenderCreated ?? 0, 2, '0', STR_PAD_LEFT) }}</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-center w-full">All tenders logged</div>
-                        </div>
-                        <div class="tenders-kpi-donut" title="100% Created">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40">
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#dbeafe" stroke-width="3.5" />
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#0056d2" stroke-width="3.5" stroke-dasharray="100.5" stroke-dashoffset="0" stroke-linecap="round" />
+                <!-- 1. Header & Quick Actions -->
+                <div class="tr-header">
+                    <div class="tr-header-left">
+                        <div class="tr-header-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5" y="3" width="14" height="18" rx="2"/>
+                                <line x1="9" y1="8" x2="15" y2="8"/>
+                                <line x1="9" y1="12" x2="15" y2="12"/>
+                                <line x1="9" y1="16" x2="13" y2="16"/>
                             </svg>
-                            <span class="absolute text-sm font-black font-mono text-[#0056d2]">100%</span>
+                        </div>
+                        <div>
+                            <h1 class="tr-title">{{ __('Tender Register') }}</h1>
+                            <p class="tr-subtitle">View and manage all tenders</p>
+                        </div>
+                    </div>
+
+                    <div class="tr-header-actions">
+                        <a href="{{ route('tenders.reports') }}" class="tr-btn-secondary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="3" y="13" width="4" height="7" rx="1" fill="#f59e0b"/>
+                                <rect x="10" y="9" width="4" height="11" rx="1" fill="#f59e0b"/>
+                                <rect x="17" y="4" width="4" height="16" rx="1" fill="#f59e0b"/>
+                            </svg>
+                            <span>Tender Management</span>
+                        </a>
+
+                        @if(Auth::check() && Auth::user()->isAdmin())
+                            <a href="{{ route('tenders.create') }}" class="tr-btn-primary">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                <span>Create New Tender</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- 2. Five KPI Summary Cards -->
+                <div class="tr-kpi-grid">
+                    <!-- Total Tenders -->
+                    <div class="tr-kpi-card tr-kpi-blue">
+                        <div class="tr-kpi-icon-box">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <div>
+                            <div class="tr-kpi-label">Total Tenders</div>
+                            <div class="tr-kpi-val">{{ $kpiTotalTenders }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Awarded / Won -->
+                    <div class="tr-kpi-card tr-kpi-green">
+                        <div class="tr-kpi-icon-box">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21h8m-4-4v4m-4.5-9.5A4.5 4.5 0 017 7V5h10v2a4.5 4.5 0 01-.5 4.5M7 5H5a2 2 0 00-2 2v1a3 3 0 003 3h1m10-6h2a2 2 0 012 2v1a3 3 0 01-3 3h-1"/></svg>
+                        </div>
+                        <div>
+                            <div class="tr-kpi-label">Awarded / Won</div>
+                            <div class="tr-kpi-val">{{ $kpiWon }}</div>
+                        </div>
+                    </div>
+
+                    <!-- In Process -->
+                    <div class="tr-kpi-card tr-kpi-orange">
+                        <div class="tr-kpi-icon-box">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 3h12M6 21h12M8 3v3a4 4 0 004 4 4 4 0 004-4V3M8 21v-3a4 4 0 014-4 4 4 0 014 4v3"/></svg>
+                        </div>
+                        <div>
+                            <div class="tr-kpi-label">In Process</div>
+                            <div class="tr-kpi-val">{{ $kpiInProcess }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Not Awarded -->
+                    <div class="tr-kpi-card tr-kpi-red">
+                        <div class="tr-kpi-icon-box">
+                            <svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                        </div>
+                        <div>
+                            <div class="tr-kpi-label">Not Awarded</div>
+                            <div class="tr-kpi-val">{{ $kpiNotAwarded }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Contracts -->
+                    <div class="tr-kpi-card tr-kpi-purple">
+                        <div class="tr-kpi-icon-box">
+                            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c1.657 0 3-1.343 3-3S13.657 5 12 5s-3 1.343-3 3 1.343 3 3 3zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        </div>
+                        <div>
+                            <div class="tr-kpi-label">Contracts</div>
+                            <div class="tr-kpi-val">{{ $kpiContracts }}</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Total Active Tender (Cyan / Sky 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-cyan">
-                        <div class="stat-candy-icon candy-icon-blue" style="background: #0284c7 !important;">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center items-center text-center">
-                            <span class="stat-card-label text-center text-sm sm:text-[15.5px] font-black tracking-wider block w-full" style="color: #0284c7 !important;">Total Active Tender</span>
-                            <div class="w-full flex justify-center my-0.5">
-                                <span class="text-2xl sm:text-[26px] font-black stat-card-value" style="color: #0284c7 !important;">{{ str_pad($totalActiveTender ?? 0, 2, '0', STR_PAD_LEFT) }}</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-center w-full">Bidding open</div>
-                        </div>
-                        <div class="tenders-kpi-donut" title="{{ $activePct }}% Active">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40">
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#e0f2fe" stroke-width="3.5" />
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#0284c7" stroke-width="3.5" 
-                                        stroke-dasharray="100.5" stroke-dashoffset="{{ 100.5 - (100.5 * $activePct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-sm font-black font-mono text-[#0284c7]">{{ $activePct }}%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Total Tender Interested (Emerald Green 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-green">
-                        <div class="stat-candy-icon candy-icon-green">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center items-center text-center">
-                            <span class="stat-card-label text-center text-sm sm:text-[15.5px] font-black tracking-wider block w-full">Total Tender Interested</span>
-                            <div class="w-full flex justify-center my-0.5">
-                                <span class="text-2xl sm:text-[26px] font-black stat-card-value">{{ str_pad($totalInterested ?? 0, 2, '0', STR_PAD_LEFT) }}</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-center w-full">Ready to bid</div>
-                        </div>
-                        <div class="tenders-kpi-donut" title="{{ $interestedPct }}% Interested">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40">
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#d1fae5" stroke-width="3.5" />
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#0d9467" stroke-width="3.5" 
-                                        stroke-dasharray="100.5" stroke-dashoffset="{{ 100.5 - (100.5 * $interestedPct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-sm font-black font-mono text-[#0d9467]">{{ $interestedPct }}%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Total Not Interested (Maroon 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-maroon">
-                        <div class="stat-candy-icon candy-icon-maroon">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
-                        </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center items-center text-center">
-                            <span class="stat-card-label text-center text-sm sm:text-[15.5px] font-black tracking-wider block w-full">Total Not Interested</span>
-                            <div class="w-full flex justify-center my-0.5">
-                                <span class="text-2xl sm:text-[26px] font-black stat-card-value">{{ str_pad($totalNotInterested ?? 0, 2, '0', STR_PAD_LEFT) }}</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-center w-full">Skipped / Archived</div>
-                        </div>
-                        <div class="tenders-kpi-donut" title="{{ $notInterestedPct }}% Not Interested">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40">
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#ffe4e6" stroke-width="3.5" />
-                                <circle cx="20" cy="20" r="16" fill="none" stroke="#881337" stroke-width="3.5" 
-                                        stroke-dasharray="100.5" stroke-dashoffset="{{ 100.5 - (100.5 * $notInterestedPct / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute text-sm font-black font-mono text-[#881337]">{{ $notInterestedPct }}%</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Filters Bar Card -->
-            <div class="bg-white rounded-3xl border border-[#e5ded4] p-5 shadow-xs">
-                <form method="GET" action="{{ route('tenders.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                    <!-- Search -->
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Search Keywords</label>
-                        <input type="text" name="search" value="{{ request('search') }}" 
-                               placeholder="Tender No, Description, Ref..." 
-                               class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
+                <!-- 3. Search & Multi-Criteria Filtering Bar -->
+                <form method="GET" action="{{ route('tenders.index') }}" class="tr-filter-bar">
+                    <!-- Keyword Search -->
+                    <div class="tr-filter-field">
+                        <span class="tr-filter-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                        </span>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               placeholder="Search by Tender No., Reference, Title or Department..."
+                               class="tr-filter-input tr-filter-input-pl">
                     </div>
 
-                    <!-- 2. Bidding Procedure Filter (Moved to Position 2) -->
+                    <!-- Department Dropdown -->
                     <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Bidding Procedure</label>
-                        <select name="bidding_procedure" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
-                            <option value="">All Procedures</option>
-                            <option value="single_stage_one_envelope" {{ request('bidding_procedure') === 'single_stage_one_envelope' ? 'selected' : '' }}>Single Stage One Envelope</option>
-                            <option value="single_stage_two_envelope" {{ request('bidding_procedure') === 'single_stage_two_envelope' ? 'selected' : '' }}>Single Stage Two Envelope</option>
-                        </select>
-                    </div>
-
-                    <!-- 3. Department Filter (Moved to Position 3) -->
-                    <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Department</label>
-                        <select name="department_id" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
+                        <select name="department_id" class="tr-filter-select" aria-label="Filter by Department">
                             <option value="">All Departments</option>
                             @foreach($departments as $dept)
                                 <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
@@ -308,244 +920,153 @@
                         </select>
                     </div>
 
-                    <!-- 4. Tender / Bid Opening Date Filter (New Field in Position 4) -->
+                    <!-- Status / Procedure Dropdown -->
                     <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Tender / Bid Opening Date</label>
-                        <input type="date" name="opening_date" value="{{ request('opening_date') }}" 
-                               class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
+                        <select name="bidding_procedure" class="tr-filter-select" aria-label="Filter by Status">
+                            <option value="">All Status</option>
+                            <option value="single_stage_one_envelope" {{ request('bidding_procedure') === 'single_stage_one_envelope' ? 'selected' : '' }}>Single Stage 1E</option>
+                            <option value="single_stage_two_envelope" {{ request('bidding_procedure') === 'single_stage_two_envelope' ? 'selected' : '' }}>Single Stage 2E</option>
+                        </select>
                     </div>
 
-                    <!-- 5. Action Buttons -->
-                    <div class="flex items-end gap-2">
-                        <button type="submit" class="flex-1 py-2 px-4 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-full transition flex items-center justify-center gap-2 shadow-xs">
-                            <span>Filter</span>
-                        </button>
-                        <a href="{{ route('tenders.index') }}" class="py-2 px-4 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-full transition flex items-center justify-center shadow-xs">
-                            Reset
-                        </a>
+                    <!-- Date Range Picker -->
+                    <div class="tr-date-range-wrap" title="Filter by Submission / Opening Date Range">
+                        <svg width="16" height="16" style="color:#0b2863; flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <input type="date" name="opening_date" value="{{ request('opening_date') }}" class="tr-date-mini" aria-label="From Date">
+                        <span style="color:#64748b; font-size:11px;">-</span>
+                        <input type="date" name="to_date" value="{{ request('to_date') }}" class="tr-date-mini" aria-label="To Date">
                     </div>
+
+                    <!-- Search Button -->
+                    <button type="submit" class="tr-btn-search">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                        <span>Search</span>
+                    </button>
+
+                    <!-- Reset Button -->
+                    <a href="{{ route('tenders.index') }}" class="tr-btn-reset">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Reset</span>
+                    </a>
                 </form>
-            </div>
 
-            <!-- Tenders Table & Responsive Mobile/Tablet Cards (Zero Horizontal Scroll) -->
-            <div class="bg-white rounded-3xl border border-[#e5ded4] shadow-xs overflow-hidden">
-                <div class="tenders-desktop-table-wrap">
-                    <table class="tenders-desktop-table w-full text-left border-collapse text-xs">
+                <!-- 4. Desktop 9-Column Register Table -->
+                <div class="tr-table-wrap">
+                    <table class="tr-table">
                         <thead>
-                            <tr class="bg-stone-100/80 text-stone-800 border-b border-[#e5ded4] text-[10.5px] font-black uppercase tracking-wider text-center">
-                                <th class="py-3 px-2 text-center w-10 border-r border-[#e5ded4]">S. No.</th>
-                                <th class="py-3 px-2.5 border-r border-[#e5ded4] text-center">Vendor Name</th>
-                                <th class="py-3 px-2.5 border-r border-[#e5ded4] text-center">Department Name</th>
-                                <th class="py-3 px-3 w-[22%] border-r border-[#e5ded4] text-center">Tender Description</th>
-                                <th class="py-3 px-2 border-r border-[#e5ded4] text-center">Tender No.</th>
-                                <th class="py-3 px-2 border-r border-[#e5ded4] text-center">Bidding Procedure</th>
-                                <th class="py-3 px-2 border-r border-[#e5ded4] text-center">Tender Submission<br><span class="text-[9.5px] font-semibold text-stone-500">Date/Time</span></th>
-                                <th class="py-3 px-2 border-r border-[#e5ded4] text-center">Tender / Bid Opening Date<br><span class="text-[9.5px] font-semibold text-stone-500">(Technical & Financial)</span></th>
-                                <th class="py-3 px-2 border-r border-[#e5ded4] text-center">Interest Decision</th>
-                                <th class="py-3 px-2 text-center w-24">Action</th>
+                            <tr>
+                                <th style="width: 54px;">S. No.</th>
+                                <th style="width: 115px;">Tender No.</th>
+                                <th style="width: 165px;">Reference Code</th>
+                                <th>Tender Title / Description</th>
+                                <th style="width: 165px;">Department / Agency</th>
+                                <th style="width: 120px;">Estimated Budget<br>(PKR)</th>
+                                <th style="width: 120px;">Submission Date</th>
+                                <th style="width: 128px;">Interest Status</th>
+                                <th style="width: 118px;">Action</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#e5ded4] text-stone-800">
+                        <tbody>
                             @forelse($tenders as $index => $tender)
-                                <tr class="transition-colors {{ $tender->isNotInterested() ? 'bg-rose-50/40 hover:bg-rose-50/60 border-l-4 border-l-rose-500' : ($tender->isWon() ? 'bg-emerald-50/10 hover:bg-amber-50/20' : ($tender->isLost() ? 'bg-rose-50/10 hover:bg-amber-50/20' : 'hover:bg-amber-50/20')) }}">
-                                    <!-- 1. S. No -->
-                                    <td class="py-3 px-3 text-center font-bold text-stone-600 border-r border-[#e5ded4]">
-                                        {{ str_pad($tenders->firstItem() + $index, 2, '0', STR_PAD_LEFT) }}
+                                @php
+                                    $subDate = $tender->isEpad() ? ($tender->closing_date ?: $tender->submission_deadline) : $tender->submission_deadline;
+                                    $prepUrl = route('tenders.bidding-prep', $tender);
+                                    $notIntUrl = route('tenders.interest-status', $tender);
+                                @endphp
+                                <tr>
+                                    <!-- 1. S. No. -->
+                                    <td style="text-align: center; font-weight: 700;">
+                                        {{ $tenders->firstItem() + $index }}
                                     </td>
 
-                                    <!-- 2. Vendor Name (Dedicated Column before Department Name) -->
-                                    <td class="py-3 px-3.5 border-r border-[#e5ded4] text-left">
-                                        @if($tender->company)
-                                            <div class="font-bold text-stone-900 leading-snug">
-                                                {{ $tender->company->company_name ?: $tender->company->name }}
+                                    <!-- 2. Tender No. -->
+                                    <td style="text-align: center;">
+                                        <a href="{{ route('tenders.show', $tender) }}" class="tr-tender-link">
+                                            {{ $tender->effective_tender_no }}
+                                        </a>
+                                        @if($tender->isEpad())
+                                            <div style="margin-top:3px;">
+                                                <span style="padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:800; background:#ffe4e6; color:#9f1239;">EPADS</span>
                                             </div>
-                                            @if($tender->company->city || $tender->company->strn_number)
-                                                <span class="text-[10px] text-stone-400 font-medium">
-                                                    {{ $tender->company->city ?: 'Verified Vendor' }}
-                                                </span>
-                                            @endif
-                                        @else
-                                            <span class="text-stone-400 text-xs font-semibold">-</span>
                                         @endif
                                     </td>
 
-                                    <!-- 3. Department Name (Left-Aligned) -->
-                                    <td class="py-3 px-3.5 border-r border-[#e5ded4] text-left">
-                                        <div class="font-bold text-stone-900 leading-snug">
-                                            {{ $tender->department ? $tender->department->name : '-' }}
-                                        </div>
+                                    <!-- 3. Reference Code -->
+                                    <td style="text-align: center; font-weight: 600;">
+                                        {{ $tender->tender_no ?: $tender->effective_tender_no }}
                                     </td>
 
-                                    <!-- 4. Tender Description (Left-Aligned) -->
-                                    <td class="py-3 px-4 border-r border-[#e5ded4] text-left">
-                                        <a href="{{ route('tenders.show', $tender) }}" class="font-bold text-stone-900 hover:text-orange-700 transition leading-snug block">
+                                    <!-- 4. Tender Title / Description -->
+                                    <td style="text-align: left; font-weight: 600; line-height: 1.35;">
+                                        <a href="{{ route('tenders.show', $tender) }}" style="color:#0b2863; text-decoration:none; display:block;">
                                             {{ $tender->title }}
                                         </a>
-                                        @if(!empty($tender->description) && $tender->description !== $tender->title)
-                                            <div class="text-[11px] text-stone-500 line-clamp-1 mt-0.5">{{ $tender->description }}</div>
-                                        @endif
-                                    </td>
-
-                                    <!-- 5. Tender No. (Center-Aligned) -->
-                                    <td class="py-3 px-3 font-mono font-bold text-stone-900 border-r border-[#e5ded4] text-center">
-                                        <div>{{ $tender->effective_tender_no }}</div>
-                                        @if($tender->isEpad())
-                                            <div class="mt-0.5 flex justify-center">
-                                                <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-rose-100 text-rose-900 border border-rose-200">
-                                                    EPAD 2.0
-                                                </span>
+                                        @if($tender->company)
+                                            <div style="font-size:11px; color:#526c94; font-weight:500; margin-top:2px;">
+                                                Firm: {{ $tender->company->company_name ?: $tender->company->name }}
                                             </div>
                                         @endif
                                     </td>
 
-                                    <!-- 6. Bidding Procedure (Center-Aligned) -->
-                                    <td class="py-3 px-3 border-r border-[#e5ded4] text-center">
-                                        @if($tender->isTwoEnvelope())
-                                            <div class="flex justify-center">
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900 border border-orange-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-orange-600"></span>
-                                                    Single Stage 2E
-                                                </span>
-                                            </div>
-                                            <div class="text-[10px] font-bold mt-1 text-stone-500 text-center">
-                                                @if($tender->current_stage === 'stage_1')
-                                                    Current: <span class="text-orange-700">Stage 1 (Technical)</span>
-                                                @elseif($tender->current_stage === 'stage_2')
-                                                    Current: <span class="text-blue-700">Stage 2 (Financial)</span>
-                                                @else
-                                                    Stage: <span class="text-stone-700">Completed</span>
-                                                @endif
-                                            </div>
+                                    <!-- 5. Department / Agency -->
+                                    <td style="text-align: center; font-weight: 600; line-height: 1.35;">
+                                        {{ $tender->department ? $tender->department->name : '-' }}
+                                    </td>
+
+                                    <!-- 6. Estimated Budget (PKR) -->
+                                    <td style="text-align: center; font-weight: 700;">
+                                        {{ $tender->budget ? number_format((float) $tender->budget, 0) : '-' }}
+                                    </td>
+
+                                    <!-- 7. Submission Date -->
+                                    <td style="text-align: center; font-weight: 600; line-height: 1.35;">
+                                        @if($subDate)
+                                            <div>{{ $subDate->format('d-M-Y') }}</div>
+                                            <div style="font-size:11.5px; color:#264579;">{{ $subDate->format('h:i A') }}</div>
                                         @else
-                                            <div class="flex justify-center">
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-stone-100 text-stone-800 border border-stone-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-stone-600"></span>
-                                                    Single Stage 1E
-                                                </span>
-                                            </div>
+                                            <span>-</span>
                                         @endif
                                     </td>
 
-                                    <!-- 7. Tender Submission Date/Time (Center-Aligned) -->
-                                    <td class="py-3 px-3 border-r border-[#e5ded4] text-center">
-                                        @if($tender->isEpad())
-                                            <div class="font-black text-rose-950">{{ ($tender->closing_date ?: $tender->submission_deadline)?->format('d/m/Y') }}</div>
-                                            <div class="text-[10px] font-bold text-rose-700">
-                                                Closing: {{ ($tender->closing_date ?: $tender->submission_deadline)?->format('h:i A') }}
-                                            </div>
-                                        @else
-                                            <div class="font-bold text-stone-900">{{ $tender->submission_deadline ? $tender->submission_deadline->format('d/m/Y') : '-' }}</div>
-                                            <div class="text-[10px] font-semibold text-stone-500">
-                                                up to {{ $tender->submission_deadline ? $tender->submission_deadline->format('h:i A') : '-' }}
-                                            </div>
-                                        @endif
-                                    </td>
-
-                                    <!-- 8. Tender / Bid Opening Date (Center-Aligned) -->
-                                    <td class="py-3 px-3 border-r border-[#e5ded4] text-center">
-                                        @if($tender->isEpad())
-                                            <div class="font-bold text-stone-900">{{ ($tender->closing_date ?: $tender->submission_deadline)?->format('d/m/Y') }}</div>
-                                            <div class="text-[10px] font-semibold text-rose-700">Digital Auto-Open</div>
-                                        @elseif($tender->isTwoEnvelope())
-                                            <!-- Technical Opening Date -->
-                                            <div class="text-[11px] text-center">
-                                                <span class="text-stone-500 font-bold">Tech:</span>
-                                                @if($tender->technical_opening_date || $tender->opening_date)
-                                                    <span class="font-bold text-stone-900">
-                                                        {{ ($tender->technical_opening_date ?: $tender->opening_date)->format('d/m/Y \a\t h:i A') }}
-                                                    </span>
-                                                @else
-                                                    <span class="text-stone-400">-</span>
-                                                @endif
-                                            </div>
-
-                                            <!-- Financial Opening Date -->
-                                            <div class="text-[11px] mt-0.5 text-center">
-                                                <span class="text-stone-500 font-bold">Fin:</span>
-                                                @if($tender->financial_opening_date)
-                                                    <span class="font-bold text-emerald-800 bg-emerald-50 px-1 py-0.5 rounded">
-                                                        {{ $tender->financial_opening_date->format('d/m/Y \a\t h:i A') }}
-                                                    </span>
-                                                @elseif($tender->stage_1_status === 'disqualified')
-                                                    <span class="text-rose-600 font-semibold italic text-[10px]">Cancelled (Stage 1 Lost)</span>
-                                                @else
-                                                    <span class="text-orange-700 italic text-[10px]">Pending Stage 1 Win</span>
-                                                @endif
-                                            </div>
-                                        @else
-                                            @if($tender->opening_date)
-                                                <div class="font-bold text-stone-900">{{ $tender->opening_date->format('d/m/Y') }}</div>
-                                                <div class="text-[10px] font-semibold text-stone-500">
-                                                    At {{ $tender->opening_date->format('h:i A') }}
-                                                </div>
-                                            @else
-                                                <span class="text-stone-400 font-mono">-</span>
-                                            @endif
-                                        @endif
-                                    </td>
-
-                                    <!-- 9. Interest Decision (Interested / Not Interested Controls) -->
-                                    <td class="py-3 px-3 border-r border-[#e5ded4] text-center">
+                                    <!-- 8. Interest Status (Triggers Interest Selection Modal) -->
+                                    <td style="text-align: center;">
                                         @if($tender->isNotInterested())
-                                            <div class="flex flex-col items-center justify-center gap-1">
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-900 border border-rose-300 shadow-2xs">
-                                                    <svg class="w-3.5 h-3.5 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                                                    Not Interested
-                                                </span>
-                                                <a href="{{ route('tenders.bidding-prep', $tender) }}" class="text-[10px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline inline-flex items-center gap-0.5">
-                                                    <span>Switch to Interested</span>
-                                                    <span>&rarr;</span>
-                                                </a>
-                                            </div>
-                                        @elseif($tender->isInterested() && $tender->is_fully_processed)
-                                            <div class="flex flex-col items-center justify-center gap-1">
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs">
-                                                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                                    Interested (Ready)
-                                                </span>
-                                                <form method="POST" action="{{ route('tenders.interest-status', $tender) }}" class="inline">
-                                                    @csrf
-                                                    <input type="hidden" name="status" value="not_interested">
-                                                    <button type="submit" class="text-[10px] font-semibold text-stone-400 hover:text-rose-700 hover:underline transition">
-                                                        Mark Not Interested
-                                                    </button>
-                                                </form>
-                                            </div>
+                                            <button type="button"
+                                                    onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                                    class="tr-status-pill tr-pill-not-interested">
+                                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                                <span>Not Interested</span>
+                                            </button>
+                                        @elseif($tender->isInterested())
+                                            <button type="button"
+                                                    onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                                    class="tr-status-pill tr-pill-interested">
+                                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                <span>Interested</span>
+                                            </button>
                                         @else
-                                            <!-- Initial Entry / Pending Decision -->
-                                            <div class="flex items-center justify-center gap-1.5">
-                                                <a href="{{ route('tenders.bidding-prep', $tender) }}" 
-                                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs transition"
-                                                   title="Proceed to Bidding Prep (Document Fee & Bid Security)">
-                                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                                    <span>Interested</span>
-                                                </a>
-
-                                                <form method="POST" action="{{ route('tenders.interest-status', $tender) }}" class="inline">
-                                                    @csrf
-                                                    <input type="hidden" name="status" value="not_interested">
-                                                    <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-stone-600 hover:text-rose-700 border border-stone-200 hover:border-rose-300 shadow-2xs transition"
-                                                            title="Mark as Not Interested (Do Not Bid)">
-                                                        <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                                                        <span>Not Interested</span>
-                                                    </button>
-                                                </form>
-                                            </div>
+                                            <button type="button"
+                                                    onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                                    class="tr-status-pill tr-pill-pending">
+                                                <span>Select Interest</span>
+                                            </button>
                                         @endif
                                     </td>
 
-                                    <!-- 10. Action (Edit & Delete only) -->
-                                    <td class="py-3 px-3 text-center">
-                                        <div class="flex items-center justify-center gap-1.5">
+                                    <!-- 9. Action (View Eye, Edit Pencil, Delete Trash) -->
+                                    <td style="text-align: center;">
+                                        <div class="tr-action-group">
+                                            <a href="{{ route('tenders.show', $tender) }}" class="tr-act-btn tr-act-view" title="View Tender Details">
+                                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            </a>
                                             @if(Auth::check() && Auth::user()->isAdmin())
-                                                <a href="{{ route('tenders.edit', $tender) }}" 
-                                                   class="p-1.5 text-stone-600 hover:text-blue-700 hover:bg-stone-100 rounded-lg transition" title="Edit Tender Details">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit" title="Edit Tender">
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 </a>
                                                 <button type="button"
                                                         onclick="openDeleteTenderModal('{{ route('tenders.destroy', $tender) }}', '{{ addslashes($tender->effective_tender_no) }}')"
-                                                        class="p-1.5 text-stone-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition" title="Delete Tender">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        class="tr-act-btn tr-act-delete" title="Delete Tender">
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                                 </button>
                                             @endif
                                         </div>
@@ -553,14 +1074,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="py-12 text-center text-stone-500">
-                                        <div class="flex flex-col items-center justify-center">
-                                            <div class="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center text-stone-400 mb-2">
-                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                            </div>
-                                            <div class="font-bold text-stone-700 text-sm">No tenders found</div>
-                                            <div class="text-xs text-stone-500 mt-0.5">Click "Create New Tender" to publish your first tender.</div>
-                                        </div>
+                                    <td colspan="9" style="padding: 40px 16px; text-align: center; color: #4f6b95;">
+                                        <div style="font-size: 14px; font-weight: 700; color: #0b2863;">No tenders found</div>
+                                        <div style="font-size: 12px; margin-top: 4px;">Click "Create New Tender" to publish your first tender.</div>
                                     </td>
                                 </tr>
                             @endforelse
@@ -568,162 +1084,288 @@
                     </table>
                 </div>
 
-                <!-- Mobile & Tablet Responsive Cards (< 1280px) -->
-                <div class="tenders-mobile-cards">
+                <!-- Mobile & Tablet Responsive Cards (< 1120px) -->
+                <div class="tr-mobile-cards">
                     @forelse($tenders as $index => $tender)
-                        <div class="rounded-2xl border border-[#e5ded4] p-4 flex flex-col justify-between gap-3 shadow-2xs {{ $tender->isNotInterested() ? 'bg-rose-50/40 border-l-4 border-l-rose-500' : ($tender->isWon() ? 'bg-emerald-50/15' : 'bg-[#FCFAF7]') }}">
-                            <!-- Top Meta: S.No, Tender No, Procedure -->
-                            <div class="flex items-start justify-between gap-2 flex-wrap">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="px-2 py-0.5 rounded-lg bg-stone-200 text-stone-700 font-mono font-black text-[11px] shrink-0">
-                                        #{{ str_pad($tenders->firstItem() + $index, 2, '0', STR_PAD_LEFT) }}
-                                    </span>
-                                    <span class="font-mono font-black text-xs text-stone-900 break-all">{{ $tender->effective_tender_no }}</span>
-                                    @if($tender->isEpad())
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-rose-100 text-rose-900 border border-rose-200 shrink-0">EPAD 2.0</span>
-                                    @endif
+                        @php
+                            $subDate = $tender->isEpad() ? ($tender->closing_date ?: $tender->submission_deadline) : $tender->submission_deadline;
+                            $prepUrl = route('tenders.bidding-prep', $tender);
+                            $notIntUrl = route('tenders.interest-status', $tender);
+                        @endphp
+                        <div style="border: 1px solid #cbddf4; border-radius: 14px; padding: 14px; background: #f8fbff; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="padding:2px 8px; border-radius:6px; background:#dbeafe; color:#0b49b8; font-size:11px; font-weight:800;">#{{ $tenders->firstItem() + $index }}</span>
+                                    <a href="{{ route('tenders.show', $tender) }}" class="tr-tender-link" style="font-size:13px;">{{ $tender->effective_tender_no }}</a>
                                 </div>
-                                @if($tender->isTwoEnvelope())
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-900 border border-orange-200 shrink-0">
-                                        Single Stage 2E
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-stone-100 text-stone-800 border border-stone-200 shrink-0">
-                                        Single Stage 1E
-                                    </span>
-                                @endif
+                                <span style="font-size:12px; font-weight:700; color:#0b2863;">PKR {{ $tender->budget ? number_format((float)$tender->budget, 0) : '-' }}</span>
                             </div>
 
-                            <!-- Title & Description -->
-                            <div>
-                                <a href="{{ route('tenders.show', $tender) }}" class="font-black text-sm text-stone-900 hover:text-orange-700 transition leading-snug block">
-                                    {{ $tender->title }}
-                                </a>
-                                @if(!empty($tender->description) && $tender->description !== $tender->title)
-                                    <div class="text-[11px] text-stone-500 line-clamp-2 mt-0.5">{{ $tender->description }}</div>
-                                @endif
-                            </div>
+                            <div style="font-size:13.5px; font-weight:700; color:#0b2863;">{{ $tender->title }}</div>
 
-                            <!-- Vendor & Department -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white rounded-xl p-2.5 border border-[#e5ded4]">
-                                <div class="min-w-0">
-                                    <span class="text-[10px] font-bold uppercase text-stone-400 block">Vendor</span>
-                                    <span class="font-bold text-stone-900 block truncate">
-                                        {{ $tender->company ? ($tender->company->company_name ?: $tender->company->name) : '-' }}
-                                    </span>
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="text-[10px] font-bold uppercase text-stone-400 block">Department</span>
-                                    <span class="font-bold text-stone-900 block truncate">
-                                        {{ $tender->department ? $tender->department->name : '-' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            <!-- Dates Grid -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white rounded-xl p-2.5 border border-[#e5ded4]">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#ffffff; border:1px solid #d5e4f7; border-radius:10px; padding:10px; font-size:12px;">
                                 <div>
-                                    <span class="text-[10px] font-bold uppercase text-stone-400 block">Submission Deadline</span>
-                                    @if($tender->isEpad())
-                                        <span class="font-black text-rose-950">{{ ($tender->closing_date ?: $tender->submission_deadline)?->format('d/m/Y h:i A') }}</span>
-                                    @else
-                                        <span class="font-bold text-stone-900">{{ $tender->submission_deadline ? $tender->submission_deadline->format('d/m/Y h:i A') : '-' }}</span>
-                                    @endif
+                                    <div style="font-size:10px; font-weight:700; color:#526c94; text-transform:uppercase;">Department</div>
+                                    <div style="font-weight:600;">{{ $tender->department ? $tender->department->name : '-' }}</div>
                                 </div>
                                 <div>
-                                    <span class="text-[10px] font-bold uppercase text-stone-400 block">Bid Opening Date</span>
-                                    @if($tender->isEpad())
-                                        <span class="font-bold text-stone-900">{{ ($tender->closing_date ?: $tender->submission_deadline)?->format('d/m/Y') }} (Auto)</span>
-                                    @elseif($tender->isTwoEnvelope())
-                                        <div class="text-[11px]">
-                                            <span class="text-stone-500 font-bold">Tech:</span>
-                                            <span class="font-bold text-stone-900">{{ ($tender->technical_opening_date ?: $tender->opening_date)?->format('d/m/Y h:i A') ?: '-' }}</span>
-                                        </div>
-                                        <div class="text-[11px]">
-                                            <span class="text-stone-500 font-bold">Fin:</span>
-                                            <span class="font-bold text-emerald-800">{{ $tender->financial_opening_date ? $tender->financial_opening_date->format('d/m/Y h:i A') : 'Pending' }}</span>
-                                        </div>
-                                    @else
-                                        <span class="font-bold text-stone-900">{{ $tender->opening_date ? $tender->opening_date->format('d/m/Y h:i A') : '-' }}</span>
-                                    @endif
+                                    <div style="font-size:10px; font-weight:700; color:#526c94; text-transform:uppercase;">Submission</div>
+                                    <div style="font-weight:600;">{{ $subDate ? $subDate->format('d-M-Y h:i A') : '-' }}</div>
                                 </div>
                             </div>
 
-                            <!-- Interest Decision & Actions Footer -->
-                            <div class="pt-2 border-t border-[#e5ded4] flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    @if($tender->isNotInterested())
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-900 border border-rose-300">Not Interested</span>
-                                        <a href="{{ route('tenders.bidding-prep', $tender) }}" class="text-[10px] font-bold text-emerald-700 hover:underline">Switch &rarr;</a>
-                                    @elseif($tender->isInterested() && $tender->is_fully_processed)
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">Interested (Ready)</span>
-                                        <form method="POST" action="{{ route('tenders.interest-status', $tender) }}" class="inline">
-                                            @csrf
-                                            <input type="hidden" name="status" value="not_interested">
-                                            <button type="submit" class="text-[10px] font-semibold text-stone-500 hover:text-rose-700 underline">Not Interested</button>
-                                        </form>
-                                    @else
-                                        <a href="{{ route('tenders.bidding-prep', $tender) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs">Interested</a>
-                                        <form method="POST" action="{{ route('tenders.interest-status', $tender) }}" class="inline">
-                                            @csrf
-                                            <input type="hidden" name="status" value="not_interested">
-                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white text-stone-600 hover:text-rose-700 border border-stone-200">Not Interested</button>
-                                        </form>
-                                    @endif
-                                </div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                                <button type="button"
+                                        onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                        class="tr-status-pill {{ $tender->isNotInterested() ? 'tr-pill-not-interested' : ($tender->isInterested() ? 'tr-pill-interested' : 'tr-pill-pending') }}">
+                                    <span>{{ $tender->isNotInterested() ? 'Not Interested' : ($tender->isInterested() ? 'Interested' : 'Select Interest') }}</span>
+                                </button>
 
-                                <div class="flex items-center gap-1 ml-auto">
+                                <div class="tr-action-group">
+                                    <a href="{{ route('tenders.show', $tender) }}" class="tr-act-btn tr-act-view" title="View"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></a>
                                     @if(Auth::check() && Auth::user()->isAdmin())
-                                        <a href="{{ route('tenders.edit', $tender) }}" class="p-1.5 text-stone-600 hover:text-blue-700 bg-white border border-stone-200 rounded-lg" title="Edit">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                        </a>
-                                        <button type="button" onclick="openDeleteTenderModal('{{ route('tenders.destroy', $tender) }}', '{{ addslashes($tender->effective_tender_no) }}')" class="p-1.5 text-stone-600 hover:text-rose-700 bg-white border border-stone-200 rounded-lg" title="Delete">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                        </button>
+                                        <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit" title="Edit"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></a>
+                                        <button type="button" onclick="openDeleteTenderModal('{{ route('tenders.destroy', $tender) }}', '{{ addslashes($tender->effective_tender_no) }}')" class="tr-act-btn tr-act-delete" title="Delete"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
                                     @endif
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <div class="col-span-full py-10 text-center text-stone-500">
-                            <div class="font-bold text-stone-700 text-sm">No tenders found</div>
-                            <div class="text-xs text-stone-500 mt-0.5">Click "Create New Tender" to publish your first tender.</div>
-                        </div>
+                        <div style="text-align:center; padding: 28px; color: #4f6b95; font-size: 13px; font-weight: 600;">No tenders found.</div>
                     @endforelse
                 </div>
 
-                @if($tenders->hasPages())
-                    <div class="p-4 border-t border-[#e5ded4] bg-stone-50/50">
-                        {{ $tenders->links() }}
+                <!-- 5. Table Footer Counter & Pagination -->
+                <div class="tr-table-footer">
+                    <div class="tr-entries-text">
+                        @if($tenders->total() > 0)
+                            Showing {{ $tenders->firstItem() }} to {{ $tenders->lastItem() }} of {{ $tenders->total() }} entries
+                        @else
+                            Showing 0 entries
+                        @endif
                     </div>
-                @endif
+
+                    @if($tenders->hasPages())
+                        <div class="tr-pagination-bar">
+                            <a href="{{ $tenders->url(1) }}" class="tr-page-btn {{ $tenders->onFirstPage() ? 'is-disabled' : '' }}" aria-label="First page">&laquo;</a>
+                            <a href="{{ $tenders->previousPageUrl() ?: '#' }}" class="tr-page-btn {{ $tenders->onFirstPage() ? 'is-disabled' : '' }}" aria-label="Previous page">&lsaquo;</a>
+                            @for($p = max(1, $tenders->currentPage() - 2); $p <= min($tenders->lastPage(), $tenders->currentPage() + 2); $p++)
+                                <a href="{{ $tenders->url($p) }}" class="tr-page-btn {{ $p === $tenders->currentPage() ? 'is-active' : '' }}">{{ $p }}</a>
+                            @endfor
+                            <a href="{{ $tenders->nextPageUrl() ?: '#' }}" class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}" aria-label="Next page">&rsaquo;</a>
+                            <a href="{{ $tenders->url($tenders->lastPage()) }}" class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}" aria-label="Last page">&raquo;</a>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- MODULE 4: TENDER CALENDAR & DEADLINE TRACKER             -->
+            <!-- ======================================================== -->
+            <div class="tr-cal-card">
+                <div class="tr-cal-topbar">
+                    <div class="tr-cal-topbar-title">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Tender Calendar &amp; Deadline Tracker</span>
+                    </div>
+                    <a href="{{ route('tenders.index') }}" class="tr-cal-viewall">
+                        <span>View All Tenders</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="tr-cal-body">
+                    <!-- Left Panel: Monthly Calendar Grid -->
+                    <div class="tr-cal-left">
+                        <div class="tr-cal-nav">
+                            <button type="button" id="calPrevBtn" class="tr-cal-nav-btn" aria-label="Previous Month">&lsaquo;</button>
+                            <span id="calMonthTitle" style="font-size:15px; font-weight:800; color:#0b2863;"></span>
+                            <button type="button" id="calNextBtn" class="tr-cal-nav-btn" aria-label="Next Month">&rsaquo;</button>
+                        </div>
+                        <div class="tr-cal-weekdays">
+                            <span class="is-wknd">Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="is-wknd">Sat</span>
+                        </div>
+                        <div id="calDaysGrid" class="tr-cal-days"></div>
+                    </div>
+
+                    <!-- Right Panel: Upcoming Tender Deadlines Feed -->
+                    <div class="tr-cal-right">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:#0b2863; padding-bottom:8px; border-bottom:1px solid #e7effa;">
+                                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Upcoming Tender Deadlines</span>
+                            </div>
+                            <div id="calDeadlinesFeed"></div>
+                        </div>
+
+                        <div class="tr-cal-legend">
+                            <span><i class="tr-legend-dot" style="background:#dc2626;"></i>Overdue</span>
+                            <span><i class="tr-legend-dot" style="background:#f59e0b;"></i>Due in 1–3 Days</span>
+                            <span><i class="tr-legend-dot" style="background:#0d5bd9;"></i>Upcoming</span>
+                            <span><i class="tr-legend-dot" style="background:#16a34a;"></i>Completed</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
         </div>
     </div>
 
-    <!-- Delete Confirmation Modal -->
-    <div id="deleteTenderModal" class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-[#e5ded4] shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    <!-- ======================================================== -->
+    <!-- MODULE 3: TENDER INTEREST SELECTION MODAL                -->
+    <!-- ======================================================== -->
+    <div id="interestSelectionModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="interestModalTitle">
+        <div class="tr-interest-modal">
+            <div class="tr-interest-head">
+                <div style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span id="interestModalTitle">Tender Interest Selection</span>
+                </div>
+                <button type="button" onclick="closeInterestModal()" style="background:none;border:none;color:#ffffff;font-size:20px;line-height:1;cursor:pointer;" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="tr-interest-body">
+                <div style="width:44px; height:44px; border-radius:9999px; background:#0b5ed7; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; margin-bottom:10px;">i</div>
+                <div style="font-size:17px; font-weight:800; color:#0b2863;">Are You Interested in This Tender?</div>
+                <div style="font-size:13px; color:#264579; margin-top:4px;">Please select your option to proceed: <span id="interestTenderRef" style="font-weight:700;"></span></div>
+
+                <div class="tr-interest-grid">
+                    <!-- Interested -->
+                    <a id="interestProceedLink" href="#" class="tr-choice-green">
+                        <span style="width:32px; height:32px; border-radius:9999px; background:#16a34a; color:#ffffff; display:inline-flex; align-items:center; justify-content:center;">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                        </span>
+                        <span style="font-size:15px; font-weight:800; color:#15803d;">Interested</span>
+                        <span style="font-size:12px; font-weight:600; color:#166534;">Continue to details</span>
+                    </a>
+
+                    <!-- Not Interested -->
+                    <form id="interestNotForm" method="POST" action="" style="margin:0;">
+                        @csrf
+                        <input type="hidden" name="status" value="not_interested">
+                        <button type="submit" class="tr-choice-red">
+                            <span style="width:32px; height:32px; border-radius:9999px; background:#dc2626; color:#ffffff; display:inline-flex; align-items:center; justify-content:center;">
+                                <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                            </span>
+                            <span style="font-size:15px; font-weight:800; color:#dc2626;">Not Interested</span>
+                            <span style="font-size:12px; font-weight:600; color:#b91c1c;">Delete tender</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                    <button type="button" onclick="closeInterestModal()" style="padding:7px 14px; border-radius:8px; background:#eef4fc; border:1px solid #cbddf4; color:#0b2863; font-size:12.5px; font-weight:700; cursor:pointer;">
+                        &times; Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- MODULE 5: AUTOMATED TENDER DEADLINE REMINDER POPUP       -->
+    <!-- ======================================================== -->
+    <div id="deadlineReminderModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+        <div class="tr-reminder-modal">
+            <div class="tr-reminder-head">
+                <div style="display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800;">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span id="reminderModalTitle">Tender Deadline Reminder</span>
+                </div>
+                <button type="button" onclick="dismissReminderModal()" style="background:none;border:none;color:#ffffff;font-size:22px;line-height:1;cursor:pointer;" aria-label="Close reminder">&times;</button>
+            </div>
+
+            <div style="padding: 20px 24px 22px;">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div style="width:68px; height:68px; border-radius:9999px; background:#fce7f3; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative;">
+                        <svg width="36" height="36" fill="none" viewBox="0 0 24 24">
+                            <rect x="4" y="5" width="16" height="15" rx="2.5" fill="#ffffff" stroke="#9f1239" stroke-width="1.8"/>
+                            <path d="M4 9.5h16" stroke="#9f1239" stroke-width="4"/>
+                            <circle cx="17.5" cy="17.5" r="4.5" fill="#9f1239"/>
+                            <path d="M15.8 17.5l1.1 1.1 2.2-2.2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div style="font-size:20px; font-weight:800; color:#0f172a; line-height:1.2;">Your Tender Submission Deadline is Approaching!</div>
+                        <div style="font-size:13px; color:#334155; margin-top:4px;">Prepare and submit your tender before the closing date.</div>
+                    </div>
+                </div>
+
+                <div class="tr-reminder-summary">
+                    <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:12px;">
+                        <div>
+                            <div style="font-size:11.5px; color:#334155; font-weight:600;">Tender Title</div>
+                            <div id="remTitle" style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">-</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11.5px; color:#334155; font-weight:600;">Submission Date</div>
+                            <div id="remDate" style="font-size:14px; font-weight:800; color:#9f1239; margin-top:2px;">-</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11.5px; color:#334155; font-weight:600;">Department</div>
+                            <div id="remDept" style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">-</div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:12px; margin-top:12px;">
+                        <div>
+                            <div style="font-size:11.5px; color:#334155; font-weight:600;">Tender No.</div>
+                            <div id="remNo" style="font-size:14px; font-weight:800; color:#0f172a; margin-top:2px;">-</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11.5px; color:#334155; font-weight:600;">Submission Type</div>
+                            <div id="remType" style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">-</div>
+                        </div>
+                    </div>
+
+                    <label style="display:inline-flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:600; color:#0f172a; cursor:pointer;">
+                        <input type="checkbox" id="remCheckbox" checked style="accent-color:#9f1239; width:16px; height:16px;">
+                        <span>Remind me 1 day before</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:18px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <a id="remViewBtn" href="#" style="padding:9px 18px; border-radius:9px; border:1.5px solid #9f1239; background:#ffffff; color:#9f1239; font-size:13.5px; font-weight:800; text-decoration:none;">View Details</a>
+                        <a id="remOpenBtn" href="#" style="padding:9px 20px; border-radius:9px; border:1.5px solid #9f1239; background:#9f1239; color:#ffffff; font-size:13.5px; font-weight:800; text-decoration:none;">Open Tender</a>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; font-size:13px; font-weight:700; color:#9f1239;">
+                        <button type="button" onclick="dismissReminderModal()" style="background:none;border:none;color:#9f1239;font-weight:700;cursor:pointer;">Dismiss</button>
+                        <span style="color:#cbd5e1;">|</span>
+                        <button type="button" onclick="snoozeReminderModal()" style="background:none;border:none;color:#9f1239;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Snooze</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- DELETE CONFIRMATION MODAL (EXISTING PRESERVED)           -->
+    <!-- ======================================================== -->
+    <div id="deleteTenderModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true">
+        <div style="background:#ffffff; border-radius:16px; border:1px solid #cbddf4; box-shadow:0 20px 50px rgba(11,30,68,0.3); max-width:420px; width:100%; padding:22px;">
+            <div style="display:flex; align-items:flex-start; gap:12px;">
+                <div style="width:40px; height:40px; border-radius:10px; background:#fee2e2; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </div>
                 <div>
-                    <h3 class="text-base font-black text-stone-900">Delete Tender</h3>
-                    <p class="text-xs text-stone-600 mt-1">
-                        Are you sure you want to delete tender <strong id="deleteTenderLabel" class="text-stone-900"></strong>? This action cannot be undone.
+                    <h3 style="font-size:16px; font-weight:800; color:#0b2863; margin:0;">Delete Tender</h3>
+                    <p style="font-size:12.5px; color:#475569; margin:6px 0 0;">
+                        Are you sure you want to delete tender <strong id="deleteTenderLabel" style="color:#0b2863;"></strong>? This action cannot be undone.
                     </p>
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
-                <button type="button" onclick="closeDeleteTenderModal()" class="px-4 py-2 text-xs font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition">
+            <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:14px; margin-top:14px; border-top:1px solid #e2ecf8;">
+                <button type="button" onclick="closeDeleteTenderModal()" style="padding:8px 16px; font-size:12.5px; font-weight:700; color:#0b2863; background:#f1f5f9; border:none; border-radius:8px; cursor:pointer;">
                     Cancel
                 </button>
-                <form id="deleteTenderForm" method="POST" action="">
+                <form id="deleteTenderForm" method="POST" action="" style="margin:0;">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition">
+                    <button type="submit" style="padding:8px 16px; font-size:12.5px; font-weight:700; color:#ffffff; background:#dc2626; border:none; border-radius:8px; cursor:pointer;">
                         Yes, Delete Tender
                     </button>
                 </form>
@@ -732,18 +1374,141 @@
     </div>
 
     <script>
+        // Delete Modal
         function openDeleteTenderModal(actionUrl, tenderLabel) {
             document.getElementById('deleteTenderForm').action = actionUrl;
             document.getElementById('deleteTenderLabel').textContent = tenderLabel || 'this tender';
-            const modal = document.getElementById('deleteTenderModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('deleteTenderModal').classList.remove('is-hidden');
+        }
+        function closeDeleteTenderModal() {
+            document.getElementById('deleteTenderModal').classList.add('is-hidden');
         }
 
-        function closeDeleteTenderModal() {
-            const modal = document.getElementById('deleteTenderModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        // Interest Selection Modal
+        function openInterestModal(prepUrl, notInterestedUrl, tenderNo) {
+            document.getElementById('interestProceedLink').href = prepUrl;
+            document.getElementById('interestNotForm').action = notInterestedUrl;
+            document.getElementById('interestTenderRef').textContent = tenderNo ? '(' + tenderNo + ')' : '';
+            document.getElementById('interestSelectionModal').classList.remove('is-hidden');
         }
+        function closeInterestModal() {
+            document.getElementById('interestSelectionModal').classList.add('is-hidden');
+        }
+
+        // Calendar & Deadline Tracker + Reminder Popup
+        const calendarEvents = @json($calendarEvents);
+        let calCursor = new Date();
+        calCursor.setDate(1);
+
+        function classifyEventStatus(ev) {
+            if (ev.is_done) return 'done';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const evDate = new Date(ev.date_iso + 'T00:00:00');
+            const diffDays = Math.round((evDate - today) / 86400000);
+            if (diffDays < 0) return 'overdue';
+            if (diffDays <= 3) return 'urgent';
+            return 'upcoming';
+        }
+
+        function renderCalendarTracker() {
+            const titleEl = document.getElementById('calMonthTitle');
+            const gridEl = document.getElementById('calDaysGrid');
+            const feedEl = document.getElementById('calDeadlinesFeed');
+            if (!titleEl || !gridEl || !feedEl) return;
+
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const year = calCursor.getFullYear();
+            const month = calCursor.getMonth();
+            titleEl.textContent = monthNames[month] + ' ' + year;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const dayStatusMap = {};
+            calendarEvents.forEach(ev => {
+                dayStatusMap[ev.date_iso] = classifyEventStatus(ev);
+            });
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div></div>';
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                const st = dayStatusMap[iso];
+                const cls = st ? ('is-' + st) : '';
+                html += `<div class="tr-cal-day ${cls}">${d}</div>`;
+            }
+            gridEl.innerHTML = html;
+
+            const upcomingList = calendarEvents.slice(0, 3);
+            if (!upcomingList.length) {
+                feedEl.innerHTML = '<div style="padding:20px 0; text-align:center; font-size:12.5px; color:#526c94;">No scheduled submission or bid-opening deadlines found.</div>';
+            } else {
+                feedEl.innerHTML = upcomingList.map(ev => {
+                    const st = classifyEventStatus(ev);
+                    const badgeCls = 'tr-badge-' + st;
+                    return `
+                        <div class="tr-deadline-row">
+                            <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                                <span class="tr-date-badge ${badgeCls}">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span>${ev.date_human}</span>
+                                </span>
+                                <div style="min-width:0;">
+                                    <div style="font-size:13px; font-weight:700; color:#0b2863; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ev.type} – ${ev.title}</div>
+                                    <div style="font-size:11.5px; color:#526c94;">${ev.dept}</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; shrink:0;">
+                                <span class="tr-date-badge ${badgeCls}" style="min-width:auto; justify-content:center; padding:4px 10px;">${ev.type}</span>
+                                <a href="${ev.url}" style="color:#0b2863; display:inline-flex;" title="Open Tender">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function dismissReminderModal() {
+            document.getElementById('deadlineReminderModal').classList.add('is-hidden');
+            try { sessionStorage.setItem('tenderReminderDismissed', '1'); } catch (e) {}
+        }
+        function snoozeReminderModal() {
+            document.getElementById('deadlineReminderModal').classList.add('is-hidden');
+        }
+
+        function maybeShowDeadlineReminder() {
+            try {
+                if (sessionStorage.getItem('tenderReminderDismissed') === '1') return;
+            } catch (e) {}
+            const urgent = calendarEvents.find(ev => ev.type === 'Submission' && !ev.is_done && classifyEventStatus(ev) === 'urgent');
+            if (!urgent) return;
+            document.getElementById('remTitle').textContent = urgent.title;
+            document.getElementById('remDate').textContent = urgent.date_human;
+            document.getElementById('remDept').textContent = urgent.dept;
+            document.getElementById('remNo').textContent = urgent.tender_no;
+            document.getElementById('remType').textContent = urgent.channel;
+            document.getElementById('remViewBtn').href = urgent.url;
+            document.getElementById('remOpenBtn').href = urgent.prep_url;
+            document.getElementById('deadlineReminderModal').classList.remove('is-hidden');
+        }
+
+        document.getElementById('calPrevBtn')?.addEventListener('click', () => {
+            calCursor.setMonth(calCursor.getMonth() - 1);
+            renderCalendarTracker();
+        });
+        document.getElementById('calNextBtn')?.addEventListener('click', () => {
+            calCursor.setMonth(calCursor.getMonth() + 1);
+            renderCalendarTracker();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCalendarTracker();
+            maybeShowDeadlineReminder();
+        });
     </script>
 </x-app-layout>

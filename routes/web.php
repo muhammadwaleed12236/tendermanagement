@@ -13,6 +13,7 @@ use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TenderController;
 use App\Http\Controllers\TodoController;
+use App\Http\Controllers\TenderSalesPurchaseController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -70,6 +71,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/tenders/{tender}/performance-security', [TenderController::class, 'updatePerformanceSecurity'])->name('tenders.performance-security');
     Route::post('/tenders/{tender}/descriptions', [TenderController::class, 'updateDescriptions'])->name('tenders.descriptions.update');
     Route::delete('/tenders/{tender}', [TenderController::class, 'destroy'])->name('tenders.destroy');
+    Route::prefix('tender-sales-purchase')->name('tsp.')->middleware(['auth'])->group(function () {
+        Route::get('/dashboard', [TenderSalesPurchaseController::class, 'dashboard'])->name('dashboard');
+        // Screen 2–9 routes will be added here as we generate each screen
+    });
 
     // ePads 2.0 Module (Dedicated & Completely Separate)
     Route::get('/epads', [EpadController::class, 'index'])->name('epads.index');

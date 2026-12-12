@@ -1,7 +1,9 @@
 <style>
     body.pol-mode-active #non-pol-items-wrap,
+    body.pol-mode-active #non-pol-card2-head,
     body.pol-mode-active #quick-paste-panel,
-    body.pol-mode-active #toggle-paste-btn {
+    body.pol-mode-active #toggle-paste-btn,
+    body.pol-mode-active #taxes-deductions-card {
         display: none !important;
     }
     body.pol-mode-active #pol-sheet-wrap {
@@ -9,6 +11,47 @@
     }
     .pol-col { display: none; }
 
+    /* Remove browser spinner arrows inside POL table so numbers never clip */
+    #pol-sheet-wrap input[type=number]::-webkit-outer-spin-button,
+    #pol-sheet-wrap input[type=number]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    #pol-sheet-wrap input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+    .pol-head-input {
+        width: 100%;
+        height: 32px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #111827;
+        background: #ffffff;
+        outline: none;
+    }
+    .pol-head-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .pol-cell-input {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 5px 7px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #111827;
+        text-align: center;
+        background: #ffffff;
+        outline: none;
+    }
+    .pol-cell-input:focus {
+        border-color: #2563eb;
+    }
     .pol-inline-header-grid {
         display: grid;
         grid-template-columns: 1fr;
@@ -17,7 +60,7 @@
     }
     @media (min-width: 768px) {
         .pol-inline-header-grid {
-            grid-template-columns: 200px 230px minmax(260px, 1fr);
+            grid-template-columns: 190px 215px minmax(280px, 1fr);
         }
     }
     .pol-cal-popover-box {
@@ -50,29 +93,16 @@
     }
     .pol-date-btn {
         white-space: nowrap !important;
-        min-width: 84px !important;
+        min-width: 86px !important;
     }
-    .pol-fuel-select,
-    #pol-sheet-wrap select,
-    #company_select,
-    #company_vendor_type {
-        appearance: auto !important;
-        -webkit-appearance: auto !important;
-        background-image: none !important;
-        padding-right: 20px !important;
-    }
-    .pol-rate-input {
-        min-width: 84px !important;
-    }
-    .pol-premier-input,
-    .pol-diesel-input {
-        min-width: 78px !important;
-        padding: 5px 6px !important;
+    .pol-vtype-opt:hover {
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
     }
     .pol-rate-input-cyan {
         border: 1.5px solid #22d3ee !important;
-        box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16) !important;
-        background: #f0fdff !important;
+        box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2) !important;
+        background: #ecfeff !important;
         color: #0e7490 !important;
     }
     .pol-cal-day {
@@ -121,7 +151,7 @@
     const polMonthCache = {};
     let activeCalDateInput = null;
     let activeCalYear = new Date().getFullYear();
-    let activeCalMonth = new Date().getMonth(); // 0-indexed
+    let activeCalMonth = new Date().getMonth();
 
     function isAlMehranCompanySelected() {
         const select = document.getElementById('company_select');
@@ -177,12 +207,9 @@
         const gstAmtEl = document.getElementById('gst_amount');
         const dedRateEl = document.getElementById('deduction_rate');
         const dedAmtEl = document.getElementById('tax_deduction');
-        const taxLockBanner = document.getElementById('pol-tax-lock-badge');
 
         if (!gstRateEl || !gstAmtEl) return;
 
-        const taxCard = gstRateEl.closest('.rounded-xl');
-        const dedCard = dedAmtEl ? dedAmtEl.closest('.rounded-xl') : null;
         if (polActive) {
             if (!prevNonPolTaxState) {
                 prevNonPolTaxState = {
@@ -197,13 +224,7 @@
             gstAmtEl.value = '0.00';
             if (dedRateEl) dedRateEl.value = '0';
             if (dedAmtEl) dedAmtEl.value = '0';
-            if (taxLockBanner) taxLockBanner.classList.remove('hidden');
-            if (taxCard) taxCard.classList.add('opacity-60', 'pointer-events-none');
-            if (dedCard) dedCard.classList.add('opacity-60', 'pointer-events-none');
         } else {
-            if (taxLockBanner) taxLockBanner.classList.add('hidden');
-            if (taxCard) taxCard.classList.remove('opacity-60', 'pointer-events-none');
-            if (dedCard) dedCard.classList.remove('opacity-60', 'pointer-events-none');
             if (prevNonPolTaxState) {
                 if (taxTypeEl) taxTypeEl.value = prevNonPolTaxState.taxType;
                 gstRateEl.value = prevNonPolTaxState.gstRate;
@@ -241,18 +262,45 @@
         if (Array.isArray(seed) && seed.length > 0) {
             seed.forEach(item => addPolRow(item));
             const firstVt = seed[0].vehicle_type;
-            const globalSel = document.getElementById('pol_global_vehicle_type');
-            if (globalSel && firstVt) globalSel.value = firstVt;
+            if (firstVt) selectGlobalPolVehicleType(firstVt, true);
         } else {
             addPolRow({ item_date: '', amount: '', auto_fetched: false });
         }
         recalcPolTableTotals();
     }
 
+    function togglePolVehicleMenu(e) {
+        e.stopPropagation();
+        const menu = document.getElementById('pol_vtype_menu');
+        if (menu) menu.classList.toggle('hidden');
+    }
+
+    function selectGlobalPolVehicleType(val, silentMenu = false) {
+        const hiddenGlobal = document.getElementById('pol_global_vehicle_type');
+        const label = document.getElementById('pol_vtype_header_label');
+        const menu = document.getElementById('pol_vtype_menu');
+        if (hiddenGlobal) hiddenGlobal.value = val;
+        if (label) label.textContent = val === 'Vehicle #.' ? 'Vehicle #' : val;
+        if (menu && !silentMenu) menu.classList.add('hidden');
+
+        document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
+            const hidden = tr.querySelector('.pol-vtype-hidden');
+            if (hidden) hidden.value = val;
+            syncPolRowDescription(tr);
+        });
+    }
+
     function formatIsoToDmyShort(iso) {
         if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Select Date';
         const [y, m, d] = iso.split('-');
         return `${d}-${m}-${y.slice(2)}`;
+    }
+
+    function formatTwoDigitQty(qtyVal) {
+        const q = parseFloat(qtyVal) || 0;
+        const fixed = q.toFixed(3);
+        const [intPart, decPart] = fixed.split('.');
+        return `${intPart.padStart(2, '0')}.${decPart}`;
     }
 
     function addPolRow(data = {}) {
@@ -278,56 +326,53 @@
         const tr = document.createElement('tr');
         tr.className = 'pol-item-row hover:bg-slate-50/70 transition';
         tr.innerHTML = `
-            <td class="p-2 border-r border-slate-200 text-center relative">
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;text-align:center;">
                 <input type="hidden" name="items[${idx}][item_date]" value="${escapeHtml(isoDate)}" class="pol-date-iso">
                 <input type="hidden" name="items[${idx}][item_name]" value="${escapeHtml(data.item_name || '')}" class="pol-desc-hidden">
                 <input type="hidden" name="items[${idx}][unit]" value="Ltrs">
                 <input type="hidden" name="items[${idx}][vehicle_type]" value="${escapeHtml(vt)}" class="pol-vtype-hidden">
-                <button type="button" onclick="openPolCalendar(this)" class="w-full px-2.5 py-1.5 rounded-md border ${isoDate ? 'border-blue-500 bg-blue-50/50 text-slate-900' : 'border-slate-300 bg-white text-slate-500'} font-mono text-xs font-bold hover:border-blue-600 transition text-center pol-date-btn">
+                <button type="button" onclick="openPolCalendar(this)" class="pol-date-btn" style="padding:5px 10px;border-radius:6px;border:1.5px solid ${isoDate ? '#2563eb' : '#cbd5e1'};background:#ffffff;color:#111827;font-size:12px;font-weight:700;cursor:pointer;">
                     ${formatIsoToDmyShort(isoDate)}
                 </button>
                 <div class="pol-date-warn text-[10px] text-rose-600 font-bold mt-0.5 hidden"></div>
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="text" name="items[${idx}][vehicle_no]" value="${escapeHtml(vNo)}" oninput="syncPolRowDescription(this.closest('tr'))" placeholder="${escapeHtml(vt)}" class="w-full rounded-md border-slate-300 text-xs font-mono py-1.5 px-2 text-center pol-vno-input">
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;">
+                <input type="text" name="items[${idx}][vehicle_no]" value="${escapeHtml(vNo)}" oninput="syncPolRowDescription(this.closest('tr'))" class="pol-cell-input pol-vno-input" placeholder="">
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="number" step="0.01" min="0" value="${amount}" oninput="onPolAmountOrRateChange(this.closest('tr'), 'amount')" placeholder="-" class="w-full rounded-md border-slate-300 text-xs font-mono font-bold py-1.5 px-2 text-center pol-fuel-amt-input">
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;">
+                <input type="number" step="0.01" min="0" value="${amount}" oninput="onPolAmountOrRateChange(this.closest('tr'))" class="pol-cell-input pol-fuel-amt-input" placeholder="-">
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <div class="flex items-center justify-center gap-1">
-                    <input type="number" step="0.001" min="0" name="items[${idx}][quantity]" value="${qty}" oninput="onPolQtyDirectChange(this.closest('tr'))" placeholder="0.000" class="w-20 rounded-md border-slate-300 text-xs font-mono font-bold py-1.5 px-1.5 text-center pol-qty-input">
-                    <span class="text-[11px] font-semibold text-slate-600">Ltrs.</span>
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;text-align:center;">
+                <div style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+                    <input type="number" step="0.001" min="0" name="items[${idx}][quantity]" value="${qty}" oninput="onPolQtyDirectChange(this.closest('tr'))" class="pol-cell-input pol-qty-input" style="width:74px;" placeholder="00.000">
+                    <span style="font-size:11.5px;font-weight:700;color:#1e293b;">Ltrs.</span>
                 </div>
             </td>
-            <td class="p-2 border-r border-slate-200 text-center">
-                <div class="relative inline-flex flex-col items-center gap-1 w-full">
-                    <div class="flex items-center gap-1 w-full justify-center">
-                        <input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" value="${rate}" oninput="onPolAmountOrRateChange(this.closest('tr'), 'rate')" placeholder="-" class="w-24 rounded-md border-slate-300 text-xs font-mono font-extrabold py-1.5 px-2 text-center pol-rate-input ${activeRateCls}">
-                        <span class="pol-auto-badge ${autoFetched ? '' : 'hidden'} px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase">Auto</span>
-                    </div>
-                    <select name="items[${idx}][fuel_type]" onchange="onPolFuelSwitch(this.closest('tr'))" class="rounded border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-700 py-0.5 px-1.5 pol-fuel-select">
-                        <option value="Premier" ${fuelType === 'Premier' ? 'selected' : ''}>Premier</option>
-                        <option value="Diesel" ${fuelType === 'Diesel' ? 'selected' : ''}>Diesel</option>
-                    </select>
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;text-align:center;">
+                <div style="display:inline-flex;align-items:center;gap:4px;">
+                    <input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" value="${rate}" oninput="onPolAmountOrRateChange(this.closest('tr'))" class="pol-cell-input pol-rate-input ${activeRateCls}" style="width:78px;" placeholder="-">
+                    <button type="button" onclick="toggleRowFuelMode(this.closest('tr'))" title="Toggle Premier / Diesel rate" class="pol-fuel-toggle-pill" style="padding:2px 5px;border-radius:4px;border:1px solid #cbd5e1;background:#f8fafc;font-size:9.5px;font-weight:800;color:#0e7490;cursor:pointer;">
+                        <input type="hidden" name="items[${idx}][fuel_type]" value="${fuelType}" class="pol-fuel-hidden">
+                        <span class="pol-fuel-badge-txt">${fuelType === 'Diesel' ? 'D' : 'P'}</span>
+                    </button>
                 </div>
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="number" step="0.01" min="0" name="items[${idx}][premier_rate]" value="${pRate}" oninput="syncDailyRatesFromInput(this.closest('tr'))" placeholder="-" class="w-full rounded-md border-slate-200 text-xs font-mono py-1.5 px-2 text-center pol-premier-input">
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;">
+                <input type="number" step="0.01" min="0" name="items[${idx}][premier_rate]" value="${pRate}" oninput="syncDailyRatesFromInput(this.closest('tr'))" class="pol-cell-input pol-premier-input" style="border-color:transparent;" placeholder="-">
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="number" step="0.01" min="0" name="items[${idx}][diesel_rate]" value="${dRate}" oninput="syncDailyRatesFromInput(this.closest('tr'))" placeholder="-" class="w-full rounded-md border-slate-200 text-xs font-mono py-1.5 px-2 text-center pol-diesel-input">
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;">
+                <input type="number" step="0.01" min="0" name="items[${idx}][diesel_rate]" value="${dRate}" oninput="syncDailyRatesFromInput(this.closest('tr'))" class="pol-cell-input pol-diesel-input" style="border-color:transparent;" placeholder="-">
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="number" step="0.01" min="0" name="items[${idx}][oil_amount]" value="${oil}" oninput="recalcPolTableTotals()" placeholder="-" class="w-full rounded-md border-slate-200 text-xs font-mono py-1.5 px-1.5 text-center pol-oil-input">
+            <td style="padding:7px 6px;border-right:1px solid #cbd5e1;">
+                <input type="number" step="0.01" min="0" name="items[${idx}][oil_amount]" value="${oil}" oninput="recalcPolTableTotals()" class="pol-cell-input pol-oil-input" style="border-color:transparent;" placeholder="-">
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="number" step="0.01" min="0" name="items[${idx}][brake_oil_amount]" value="${brake}" oninput="recalcPolTableTotals()" placeholder="-" class="w-full rounded-md border-slate-200 text-xs font-mono py-1.5 px-1.5 text-center pol-brake-input">
+            <td style="padding:7px 6px;border-right:1px solid #cbd5e1;">
+                <input type="number" step="0.01" min="0" name="items[${idx}][brake_oil_amount]" value="${brake}" oninput="recalcPolTableTotals()" class="pol-cell-input pol-brake-input" style="border-color:transparent;" placeholder="-">
             </td>
-            <td class="p-2 border-r border-slate-200">
-                <input type="number" step="0.01" min="0" name="items[${idx}][accessories_amount]" value="${acc}" oninput="recalcPolTableTotals()" placeholder="-" class="w-full rounded-md border-slate-200 text-xs font-mono py-1.5 px-2 text-center pol-acc-input">
+            <td style="padding:7px 8px;border-right:1px solid #cbd5e1;">
+                <input type="number" step="0.01" min="0" name="items[${idx}][accessories_amount]" value="${acc}" oninput="recalcPolTableTotals()" class="pol-cell-input pol-acc-input" style="border-color:transparent;" placeholder="-">
             </td>
-            <td class="p-2 text-center">
+            <td style="padding:6px;text-align:center;">
                 <button type="button" onclick="removePolRow(this)" class="text-slate-400 hover:text-rose-600 font-black text-base leading-none">&times;</button>
             </td>
         `;
@@ -340,27 +385,25 @@
     function removePolRow(btn) {
         const tbody = document.getElementById('pol-items-body');
         if (!tbody) return;
-        const rows = tbody.querySelectorAll('tr.pol-item-row');
-        if (rows.length <= 1) return;
+        if (tbody.querySelectorAll('tr.pol-item-row').length <= 1) return;
         btn.closest('tr').remove();
         updatePolPeriodBanner();
         recalcPolTableTotals();
     }
 
-    function applyGlobalPolVehicleType(val) {
-        document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
-            const hidden = tr.querySelector('.pol-vtype-hidden');
-            const vNoInput = tr.querySelector('.pol-vno-input');
-            if (hidden) hidden.value = val;
-            if (vNoInput) vNoInput.placeholder = val;
-            syncPolRowDescription(tr);
-        });
+    function toggleRowFuelMode(tr) {
+        const h = tr.querySelector('.pol-fuel-hidden');
+        const txt = tr.querySelector('.pol-fuel-badge-txt');
+        if (!h) return;
+        h.value = h.value === 'Diesel' ? 'Premier' : 'Diesel';
+        if (txt) txt.textContent = h.value === 'Diesel' ? 'D' : 'P';
+        onPolFuelSwitch(tr);
     }
 
     function syncPolRowDescription(tr) {
         const vt = tr.querySelector('.pol-vtype-hidden')?.value || 'Vehicle #.';
         const vNo = (tr.querySelector('.pol-vno-input')?.value || '').trim();
-        const fuel = tr.querySelector('.pol-fuel-select')?.value || 'Premier';
+        const fuel = tr.querySelector('.pol-fuel-hidden')?.value || 'Premier';
         const dt = tr.querySelector('.pol-date-iso')?.value || '';
         const desc = [vt, vNo, `(${fuel}${dt ? ' - ' + dt : ''})`].filter(Boolean).join(' ');
         const descEl = tr.querySelector('.pol-desc-hidden');
@@ -388,7 +431,7 @@
     }
 
     function onPolFuelSwitch(tr) {
-        const fuel = tr.querySelector('.pol-fuel-select')?.value || 'Premier';
+        const fuel = tr.querySelector('.pol-fuel-hidden')?.value || 'Premier';
         const pRate = parseFloat(tr.querySelector('.pol-premier-input')?.value);
         const dRate = parseFloat(tr.querySelector('.pol-diesel-input')?.value);
         const rateEl = tr.querySelector('.pol-rate-input');
@@ -413,8 +456,7 @@
             const oil = parseFloat(tr.querySelector('.pol-oil-input')?.value) || 0;
             const brake = parseFloat(tr.querySelector('.pol-brake-input')?.value) || 0;
             const acc = parseFloat(tr.querySelector('.pol-acc-input')?.value) || 0;
-            const effAmt = amt > 0 ? amt : (qty * rate);
-            sumAmt += effAmt;
+            sumAmt += (amt > 0 ? amt : (qty * rate));
             sumQty += qty;
             sumOil += oil;
             sumBrake += brake;
@@ -429,7 +471,7 @@
         const cAcc = document.getElementById('pol_total_acc_cell');
 
         if (cAmt) cAmt.textContent = fmtDash(sumAmt, '/-');
-        if (cQty) cQty.textContent = sumQty.toFixed(3) + ' Ltrs.';
+        if (cQty) cQty.textContent = formatTwoDigitQty(sumQty) + ' Ltrs.';
         if (cOil) cOil.textContent = fmtDash(sumOil);
         if (cBrake) cBrake.textContent = fmtDash(sumBrake);
         if (cAcc) cAcc.textContent = fmtDash(sumAcc);
@@ -439,7 +481,6 @@
         }
     }
 
-    // Override calcTotals safely to read POL table when POL mode active, else #items-body
     window.calcTotals = function() {
         let gross = 0;
         if (isAlMehranCompanySelected()) {
@@ -638,8 +679,8 @@
         const btn = tr.querySelector('.pol-date-btn');
         if (btn) {
             btn.textContent = formatIsoToDmyShort(iso);
-            btn.classList.remove('text-slate-500', 'border-slate-300');
-            btn.classList.add('border-blue-500', 'bg-blue-50/50', 'text-slate-900');
+            btn.style.borderColor = '#2563eb';
+            btn.style.background = '#eff6ff';
         }
         syncPolRowDescription(tr);
         updatePolPeriodBanner();
@@ -651,7 +692,8 @@
         const rateEl = tr.querySelector('.pol-rate-input');
         const pEl = tr.querySelector('.pol-premier-input');
         const dEl = tr.querySelector('.pol-diesel-input');
-        const autoBadge = tr.querySelector('.pol-auto-badge');
+        const callout = document.getElementById('pol_rate_callout');
+        const calloutSub = document.getElementById('pol_rate_callout_sub');
         if (warnEl) warnEl.classList.add('hidden');
 
         try {
@@ -663,14 +705,17 @@
                     warnEl.classList.remove('hidden');
                 }
                 if (rateEl) rateEl.classList.remove('pol-rate-input-cyan');
-                if (autoBadge) autoBadge.classList.add('hidden');
                 return;
             }
             if (pEl) pEl.value = data.premier_rate !== null ? Number(data.premier_rate).toFixed(2) : '';
             if (dEl) dEl.value = data.diesel_rate !== null ? Number(data.diesel_rate).toFixed(2) : '';
             onPolFuelSwitch(tr);
             if (rateEl) rateEl.classList.add('pol-rate-input-cyan');
-            if (autoBadge) autoBadge.classList.remove('hidden');
+            if (callout && calloutSub) {
+                callout.classList.remove('hidden');
+                const used = tr.querySelector('.pol-rate-input')?.value || data.premier_rate || '0';
+                calloutSub.textContent = `Fetching database rate for ${formatIsoToDmyShort(iso)}: ${used}`;
+            }
         } catch (e) { console.error('Fuel rate lookup failed', e); }
     }
 
@@ -710,6 +755,12 @@
         if (pop && !pop.classList.contains('hidden')) {
             if (!pop.contains(e.target) && !e.target.closest('.pol-date-btn')) {
                 pop.classList.add('hidden');
+            }
+        }
+        const vMenu = document.getElementById('pol_vtype_menu');
+        if (vMenu && !vMenu.classList.contains('hidden')) {
+            if (!vMenu.contains(e.target) && !e.target.closest('#pol_vtype_header_btn')) {
+                vMenu.classList.add('hidden');
             }
         }
     });

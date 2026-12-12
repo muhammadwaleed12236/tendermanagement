@@ -658,16 +658,21 @@ class TenderController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $isDraftPre = $request->boolean('is_draft') || $request->input('is_draft') == '1' || $request->input('action') === 'draft';
+        $tenderTypePre = $request->input('tender_type', 'tender') ?: 'tender';
+        $isPaperCreate = !$isDraftPre && $tenderTypePre !== 'epad';
+        $reqPrefix = $isPaperCreate ? 'required' : 'nullable';
+
         $validated = $request->validate([
             'tender_type' => 'nullable|in:tender,epad',
             'closing_date' => 'nullable|date',
-            'title' => 'required|string|max:500',
-            'tender_no' => 'nullable|string|max:255',
+            'title' => 'required|string|max:1000',
+            'tender_no' => [$isPaperCreate ? 'required' : 'nullable', 'string', 'max:255', 'unique:tenders,tender_no'],
             'bidding_procedure' => 'required|in:single_stage_one_envelope,single_stage_two_envelope',
             'department_id' => 'required|exists:departments,id',
             'company_id' => 'nullable|exists:companies,id',
-            'category' => 'nullable|string|max:100',
-            'budget' => 'nullable|numeric|min:0',
+            'category' => $reqPrefix . '|string|max:100',
+            'budget' => $reqPrefix . '|numeric|min:0.01',
             'interest_status' => 'nullable|string|in:interested,not_interested',
             'contact_person' => 'nullable|string|max:255',
             'initial_entry_only' => 'nullable|boolean',
@@ -702,8 +707,16 @@ class TenderController extends Controller
             'is_draft' => 'nullable|boolean',
             'action' => 'nullable|string',
             'description' => 'nullable|string',
-            'requirements' => 'nullable|string',
-            'document' => 'nullable|file|mimes:pdf,doc,docx,zip|max:51200',
+            'requirements' => $reqPrefix . '|string|max:500',
+            'document' => ['nullable', 'file', 'mimes:pdf,docx,zip', 'max:10240'],
+        ], [
+            'document.mimes' => 'Yeh file type supported nahi hai.',
+            'document.max' => 'File ka size 10 MB se zyada hai.',
+            'document.required' => 'Tender Document zaroori hai.',
+            'requirements.required' => 'Vendor Eligibility Criteria & Compliance Requirements zaroori hain.',
+            'requirements.max' => 'Requirements ki had 500 characters hai.',
+            'tender_no.unique' => 'Yeh Tender Reference Code pehle se maujood hai.',
+            'submission_deadline.required' => 'Tender Submission ka waqt zaroori hai.',
         ]);
 
         $tenderType = $validated['tender_type'] ?? 'tender';
@@ -762,6 +775,28 @@ class TenderController extends Controller
             $collectionEndDate = $uploadDate ?: ($validated['collection_end_date'] ?? null);
             $collectionEndNotes = !empty($validated['collection_end_notes']) ? $validated['collection_end_notes'] : 'During working hours';
             $category = $validated['category'] ?? 'General Procurement';
+        }
+
+        // Schedule validations (SRS Section 4) — Paper tender, non-draft
+        if (!$isDraft && $tenderType !== 'epad') {
+            if (empty($submissionDeadline)) {
+                return back()->withErrors(['submission_deadline' => 'Tender Submission ka waqt zaroori hai.'])->withInput();
+            }
+            $submissionCarbon = \Carbon\Carbon::parse($submissionDeadline);
+            if ($submissionCarbon->isPast()) {
+                return back()->withErrors(['submission_deadline' => 'Submission ka waqt mustaqbil me hona chahiye.'])->withInput();
+            }
+            if (empty($generalOpening)) {
+                return back()->withErrors(['opening_date' => 'Bid Opening ka waqt zaroori hai.'])->withInput();
+            }
+            if (\Carbon\Carbon::parse($generalOpening)->lt($submissionCarbon)) {
+                return back()->withErrors(['opening_date' => 'Bid Opening ka waqt Submission ke waqt se pehle nahi ho sakta.'])->withInput();
+            }
+        }
+
+        // Document requirement (SRS Section 5) — Paper tender, non-draft
+        if ($isPaperCreate && !$request->hasFile('document')) {
+            return back()->withErrors(['document' => 'Tender Document zaroori hai.'])->withInput();
         }
 
         $referenceNo = 'TND-' . date('Y') . '-' . strtoupper(Str::random(5));
