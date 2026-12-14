@@ -2,184 +2,290 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Bill;
-use App\Models\Company;
-use App\Models\Tender;
+use App\Models\ActivityLog;
 use App\Models\Todo;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class TodoController extends Controller
 {
-    /**
-     * Display a listing of todos with filtering and counts.
-     */
+    public const TASK_TYPES = [
+        'tender' => 'Tender',
+        'billing' => 'Billing',
+        'follow_up' => 'Follow-up',
+        'tax' => 'Tax',
+        'admin' => 'Admin',
+        'general' => 'General',
+    ];
+
+    private function syncOverdueTasks(): void
+    {
+        Todo::where('is_completed', false)
+            ->where('status', '!=', 'completed')
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<', Carbon::today())
+            ->where('status', '!=', 'overdue')
+            ->update(['status' => 'overdue']);
+    }
+
+    private function authorizeAccess(Todo $todo): void
+    {
+        $user = Auth::user();
+        if (!$user->isAdmin() && (int) $todo->created_by !== (int) $user->id && (int) $todo->assigned_to !== (int) $user->id) {
+            abort(403, 'Unauthorized access to this task.');
+        }
+    }
+
     public function index(Request $request)
     {
-        $filter = $request->query('filter', 'pending'); // 'pending', 'all', 'completed', 'overdue', 'due_today'
-        $category = $request->query('category');
-        $priority = $request->query('priority');
+        $this->syncOverdueTasks();
+
+        $status = $request->query('status', 'all');
+        $priority = $request->query('priority', 'all');
+        $type = $request->query('type', $request->query('category', 'all'));
         $search = $request->query('search');
 
-        $query = Todo::with(['tender', 'bill', 'company', 'creator']);
+        // Base filtered query (Type, Priority, Search + Role Visibility) so summary counts reflect active filters (PDF Section 4)
+        $baseQuery = Todo::with(['creator', 'assignee', 'completer'])
+            ->visibleTo(Auth::user());
 
-        // Tab filters
-        if ($filter === 'pending') {
-            $query->pending();
-        } elseif ($filter === 'completed') {
-            $query->completed();
-        } elseif ($filter === 'overdue') {
-            $query->overdue();
-        } elseif ($filter === 'due_today') {
-            $query->dueToday();
-        }
-
-        // Additional filters
-        if ($category && $category !== 'all') {
-            $query->where('category', $category);
+        if ($type && $type !== 'all') {
+            $typeMap = match ($type) {
+                'billing' => ['billing', 'bill_invoice'],
+                'follow_up' => ['follow_up', 'quotation'],
+                'admin' => ['admin', 'cheque_agpr'],
+                default => [$type],
+            };
+            $baseQuery->whereIn('category', $typeMap);
         }
 
         if ($priority && $priority !== 'all') {
-            $query->where('priority', $priority);
+            $baseQuery->where('priority', $priority);
         }
 
         if ($search) {
-            $query->where(function ($q) use ($search) {
+            $baseQuery->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('remarks', 'like', "%{$search}%");
             });
         }
 
-        // Sorting: pending first, then by priority (urgent > high > medium > low), then due date
-        $todos = $query->orderBy('is_completed', 'asc')
-            ->orderByRaw("CASE 
-                WHEN priority = 'urgent' THEN 1 
-                WHEN priority = 'high' THEN 2 
-                WHEN priority = 'medium' THEN 3 
-                ELSE 4 END")
-            ->orderBy('due_date', 'asc')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15)
-            ->withQueryString();
-
-        // Summary counts
         $counts = [
-            'all' => Todo::count(),
-            'pending' => Todo::pending()->count(),
-            'completed' => Todo::completed()->count(),
-            'overdue' => Todo::overdue()->count(),
-            'due_today' => Todo::dueToday()->count(),
+            'all' => (clone $baseQuery)->count(),
+            'completed' => (clone $baseQuery)->completed()->count(),
+            'in_progress' => (clone $baseQuery)->where('status', 'in_progress')->where('is_completed', false)->count(),
+            'pending' => (clone $baseQuery)->where('status', 'pending')->where('is_completed', false)->count(),
+            'overdue' => (clone $baseQuery)->overdue()->count(),
         ];
 
-        // Dropdown references for quick linking
-        $tenders = Tender::latest()->take(30)->get(['id', 'title', 'reference_no']);
-        $bills = Bill::latest()->take(30)->get(['id', 'bill_number', 'milestone_description']);
-        $companies = Company::orderBy('company_name')->get(['id', 'company_name']);
+        $tableQuery = clone $baseQuery;
+        if ($status && $status !== 'all') {
+            if ($status === 'completed') {
+                $tableQuery->completed();
+            } elseif ($status === 'overdue') {
+                $tableQuery->overdue();
+            } elseif ($status === 'in_progress') {
+                $tableQuery->where('status', 'in_progress')
+                    ->where('is_completed', false)
+                    ->where(function ($q) {
+                        $q->whereNull('due_date')->orWhereDate('due_date', '>=', Carbon::today());
+                    });
+            } elseif ($status === 'pending') {
+                $tableQuery->where('status', 'pending')
+                    ->where('is_completed', false)
+                    ->where(function ($q) {
+                        $q->whereNull('due_date')->orWhereDate('due_date', '>=', Carbon::today());
+                    });
+            }
+        }
 
-        return view('todos.index', compact('todos', 'counts', 'filter', 'category', 'priority', 'search', 'tenders', 'bills', 'companies'));
+        $todos = $tableQuery
+            ->orderByRaw("CASE
+                WHEN status = 'overdue' THEN 1
+                WHEN status = 'in_progress' THEN 2
+                WHEN status = 'pending' THEN 3
+                ELSE 4 END")
+            ->orderByRaw("CASE
+                WHEN priority = 'urgent' THEN 1
+                WHEN priority = 'high' THEN 2
+                WHEN priority = 'medium' THEN 3
+                ELSE 4 END")
+            ->orderBy('due_date', 'asc')
+            ->orderByDesc('id')
+            ->paginate(5)
+            ->withQueryString();
+
+        $taskTypes = self::TASK_TYPES;
+
+        return view('todos.index', compact(
+            'todos',
+            'counts',
+            'status',
+            'priority',
+            'type',
+            'search',
+            'taskTypes'
+        ));
     }
 
-    /**
-     * Store a new todo.
-     */
+    public function create()
+    {
+        $todo = null;
+        $taskTypes = self::TASK_TYPES;
+        $users = User::orderBy('name')->get(['id', 'name', 'role']);
+
+        return view('todos.form', compact('todo', 'taskTypes', 'users'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'priority' => 'required|in:low,medium,high,urgent',
-            'category' => 'required|in:tender,quotation,bill_invoice,cheque_agpr,general',
-            'due_date' => 'nullable|date',
-            'tender_id' => 'nullable|exists:tenders,id',
-            'bill_id' => 'nullable|exists:bills,id',
-            'company_id' => 'nullable|exists:companies,id',
+            'title' => 'required|string|max:150',
+            'category' => 'required|in:tender,billing,follow_up,tax,admin,general,quotation,bill_invoice,cheque_agpr',
+            'priority' => 'required|in:high,medium,low,urgent',
+            'status' => 'required|in:pending,in_progress,completed',
+            'due_date' => 'required|date',
+            'assigned_to' => 'nullable|exists:users,id',
+            'description' => 'nullable|string|max:2000',
+            'remarks' => 'nullable|string|max:2000',
         ]);
 
-        $validated['created_by'] = Auth::id();
-        $validated['is_completed'] = false;
+        $dupWarning = Todo::where('title', $validated['title'])
+            ->whereDate('due_date', $validated['due_date'])
+            ->exists();
 
-        $todo = Todo::create($validated);
+        $isCompleted = $validated['status'] === 'completed';
+        $dueDate = Carbon::parse($validated['due_date']);
+        $effectiveStatus = $isCompleted
+            ? 'completed'
+            : ($dueDate->lt(Carbon::today()) ? 'overdue' : $validated['status']);
+
+        $todo = Todo::create([
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'priority' => $validated['priority'],
+            'status' => $effectiveStatus,
+            'due_date' => $validated['due_date'],
+            'assigned_to' => $validated['assigned_to'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'remarks' => $validated['remarks'] ?? null,
+            'is_completed' => $isCompleted,
+            'completed_at' => $isCompleted ? Carbon::now() : null,
+            'completed_by' => $isCompleted ? Auth::id() : null,
+            'created_by' => Auth::id(),
+        ]);
+
+        ActivityLog::record('create', 'Todo', "Created task '{$todo->title}'", $todo);
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Task created successfully!',
-                'todo' => $todo->load(['tender', 'bill', 'company']),
-            ]);
+            return response()->json(['success' => true, 'message' => 'Task created successfully!', 'todo' => $todo]);
         }
 
-        return redirect()->back()->with('success', 'Task "' . $todo->title . '" added to your To-Do list.');
+        $redirect = $request->input('action') === 'save_and_add'
+            ? redirect()->route('todos.create')
+            : redirect()->route('todos.index');
+
+        if ($dupWarning) {
+            $redirect->with('warning', 'Note: Another task with the same title and due date already exists.');
+        }
+
+        return $redirect->with('success', "Task \"{$todo->title}\" saved successfully.");
     }
 
-    /**
-     * Update an existing todo.
-     */
+    public function edit(Todo $todo)
+    {
+        $this->authorizeAccess($todo);
+        $taskTypes = self::TASK_TYPES;
+        $users = User::orderBy('name')->get(['id', 'name', 'role']);
+
+        return view('todos.form', compact('todo', 'taskTypes', 'users'));
+    }
+
     public function update(Request $request, Todo $todo)
     {
+        $this->authorizeAccess($todo);
+
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'priority' => 'required|in:low,medium,high,urgent',
-            'category' => 'required|in:tender,quotation,bill_invoice,cheque_agpr,general',
-            'due_date' => 'nullable|date',
-            'tender_id' => 'nullable|exists:tenders,id',
-            'bill_id' => 'nullable|exists:bills,id',
-            'company_id' => 'nullable|exists:companies,id',
+            'title' => 'required|string|max:150',
+            'category' => 'required|in:tender,billing,follow_up,tax,admin,general,quotation,bill_invoice,cheque_agpr',
+            'priority' => 'required|in:high,medium,low,urgent',
+            'status' => 'required|in:pending,in_progress,completed,overdue',
+            'due_date' => 'required|date',
+            'assigned_to' => 'nullable|exists:users,id',
+            'description' => 'nullable|string|max:2000',
+            'remarks' => 'nullable|string|max:2000',
         ]);
 
-        $todo->update($validated);
+        $isCompleted = $validated['status'] === 'completed';
+        $dueDate = Carbon::parse($validated['due_date']);
+        $effectiveStatus = $isCompleted
+            ? 'completed'
+            : ($dueDate->lt(Carbon::today()) ? 'overdue' : ($validated['status'] === 'overdue' ? 'pending' : $validated['status']));
+
+        $todo->update([
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'priority' => $validated['priority'],
+            'status' => $effectiveStatus,
+            'due_date' => $validated['due_date'],
+            'assigned_to' => $validated['assigned_to'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'remarks' => $validated['remarks'] ?? null,
+            'is_completed' => $isCompleted,
+            'completed_at' => $isCompleted ? ($todo->completed_at ?: Carbon::now()) : null,
+            'completed_by' => $isCompleted ? ($todo->completed_by ?: Auth::id()) : null,
+        ]);
+
+        ActivityLog::record('update', 'Todo', "Updated task '{$todo->title}'", $todo);
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Task updated successfully!',
-                'todo' => $todo->load(['tender', 'bill', 'company']),
-            ]);
+            return response()->json(['success' => true, 'message' => 'Task updated successfully!', 'todo' => $todo]);
         }
 
-        return redirect()->back()->with('success', 'Task updated successfully.');
+        return redirect()->route('todos.index')->with('success', "Task \"{$todo->title}\" updated successfully.");
     }
 
-    /**
-     * Toggle completion status (AJAX friendly).
-     */
     public function toggleComplete(Request $request, Todo $todo)
     {
+        $this->authorizeAccess($todo);
+
         $todo->is_completed = !$todo->is_completed;
+        $todo->status = $todo->is_completed
+            ? 'completed'
+            : ($todo->due_date && $todo->due_date->lt(Carbon::today()) ? 'overdue' : 'pending');
         $todo->completed_at = $todo->is_completed ? Carbon::now() : null;
+        $todo->completed_by = $todo->is_completed ? Auth::id() : null;
         $todo->save();
+
+        ActivityLog::record('update', 'Todo', ($todo->is_completed ? 'Completed' : 'Reopened') . " task '{$todo->title}'", $todo);
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'is_completed' => $todo->is_completed,
-                'completed_at' => $todo->completed_at ? $todo->completed_at->format('M d, Y h:i A') : null,
-                'pending_count' => Todo::pending()->count(),
-                'completed_count' => Todo::completed()->count(),
+                'status' => $todo->status,
             ]);
         }
 
-        $statusText = $todo->is_completed ? 'marked as completed' : 're-opened';
-        return redirect()->back()->with('success', "Task {$statusText}.");
+        return redirect()->back()->with('success', 'Task status updated.');
     }
 
-    /**
-     * Remove the specified todo.
-     */
     public function destroy(Request $request, Todo $todo)
     {
+        $this->authorizeAccess($todo);
+
         $title = $todo->title;
         $todo->delete();
 
+        ActivityLog::record('delete', 'Todo', "Deleted task '{$title}'", null);
+
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Task deleted successfully.',
-                'pending_count' => Todo::pending()->count(),
-            ]);
+            return response()->json(['success' => true, 'message' => 'Task deleted successfully.']);
         }
 
-        return redirect()->back()->with('success', "Task \"{$title}\" deleted.");
+        return redirect()->route('todos.index')->with('success', "Task \"{$title}\" removed.");
     }
 }

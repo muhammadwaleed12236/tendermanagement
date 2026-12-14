@@ -607,19 +607,19 @@
                                         </div>
                                     </a>
 
-                                    <!-- 2. Tender Details -->
+                                    <!-- 2. Tender Register -->
                                     <a href="{{ route('tenders.index') }}" @click="open = false" 
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('tenders.index') && request('tender_type') !== 'epad' ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
                                         <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#0056d2] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                                         </div>
                                         <div class="flex-1 min-w-0">
-                                            <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Tender Details</div>
-                                            <div class="text-[11px] font-medium text-slate-500 truncate">Directory of all standard tenders</div>
+                                            <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Tender Register</div>
+                                            <div class="text-[11px] font-medium text-slate-500 truncate">View and manage all tenders</div>
                                         </div>
                                     </a>
 
-                                    <!-- 3. Tenders Management -->
+                                    <!-- 3. Tender & Contract Management -->
                                     <a href="{{ route('tenders.reports') }}" @click="open = false" 
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('tenders.reports') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
                                         <div class="item-icon-box w-8 h-8 rounded-lg bg-emerald-100 text-[#0d9467] border-b-2 border-emerald-300 flex items-center justify-center shrink-0 shadow-2xs">
@@ -628,6 +628,18 @@
                                         <div class="flex-1 min-w-0">
                                             <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">Tender & Contract Management</div>
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Won contracts, CDR security & fees</div>
+                                        </div>
+                                    </a>
+
+                                    <!-- 4. Tender Sales & Purchase -->
+                                    <a href="{{ route('tsp.dashboard') }}" @click="open = false" 
+                                       class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('tsp.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
+                                        <div class="item-icon-box w-8 h-8 rounded-lg bg-indigo-100 text-[#1d4ed8] border-b-2 border-indigo-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Tender Sales & Purchase</div>
+                                            <div class="text-[11px] font-medium text-slate-500 truncate">Vendor purchases, supply & profit</div>
                                         </div>
                                     </a>
                                 </div>
@@ -677,14 +689,14 @@
                                         </div>
                                     </a>
 
-                                    <!-- 2. EPADS Petty Cash / RFQ / Awards & Reports -->
+                                    <!-- 2. EPADS Records & Reports -->
                                     <a href="{{ route('epads.index') }}" @click="open = false" 
-                                       class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('epads.index') || request()->routeIs('epads.reports') ? 'bg-rose-50 text-[#881337] font-black' : 'text-slate-700 hover:text-[#881337]' }}">
+                                       class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('epads.index') || request()->routeIs('epads.reports') || request()->routeIs('epads.show') || request()->routeIs('epads.edit') ? 'bg-rose-50 text-[#881337] font-black' : 'text-slate-700 hover:text-[#881337]' }}">
                                         <div class="item-icon-box w-8 h-8 rounded-lg bg-rose-100 text-[#881337] border-b-2 border-rose-300 flex items-center justify-center shrink-0 shadow-2xs">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                                         </div>
                                         <div class="flex-1 min-w-0">
-                                            <div class="text-[13px] font-bold text-slate-800 group-hover:text-[#881337] truncate">EPADS Petty Cash / RFQ / Awards & Reports</div>
+                                            <div class="text-[13px] font-bold text-slate-800 group-hover:text-[#881337] truncate">EPADS Records &amp; Reports</div>
                                             <div class="text-[11px] font-medium text-slate-500 truncate">EPADS records, directory & reports</div>
                                         </div>
                                     </a>
@@ -1251,12 +1263,16 @@
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800">Wizard</span>
                     </a>
                     <a href="{{ route('tenders.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Tender Details</span>
-                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">Directory</span>
+                        <span>Tender Register</span>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">Register</span>
                     </a>
                     <a href="{{ route('tenders.reports') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Tender & Contract Management</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Contracts</span>
+                    </a>
+                    <a href="{{ route('tsp.dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                        <span>Tender Sales & Purchase</span>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">S&amp;P</span>
                     </a>
                 </div>
 
@@ -1267,7 +1283,7 @@
                         <span>Create EPADS</span>
                     </a>
                     <a href="{{ route('epads.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-rose-50">
-                        <span>EPADS Petty Cash / RFQ / Awards & Reports</span>
+                        <span>EPADS Records &amp; Reports</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 border border-rose-200">EPAD</span>
                     </a>
                 </div>

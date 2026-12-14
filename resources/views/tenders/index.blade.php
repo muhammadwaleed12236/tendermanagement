@@ -6,8 +6,8 @@
         $kpiNotAwarded     = $lostCount ?? 0;
         $kpiContracts      = $contractsCount ?? $kpiWon;
 
-        // Build calendar & deadline events from the current tenders collection
-        $calendarEvents = collect($tenders->items())->flatMap(function ($tender) {
+        $eventSource = isset($calendarTenders) ? $calendarTenders : collect($tenders->items());
+        $calendarEvents = $eventSource->flatMap(function ($tender) {
             $items = [];
             $subDate = $tender->isEpad() ? ($tender->closing_date ?: $tender->submission_deadline) : $tender->submission_deadline;
             if ($subDate) {
@@ -48,14 +48,16 @@
     @endphp
 
     <style>
-        /* =========================================================
-           GLOBAL ENTERPRISE TENDER DESIGN SYSTEM (EXPLICIT CSS)
-           ========================================================= */
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + TENDER REGISTER (SRS-TMS-001)
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
         .tr-page {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
             background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 22px 16px 36px;
+            padding: 20px 16px 36px;
             color: #0b2863;
             overflow-x: clip;
             box-sizing: border-box;
@@ -64,17 +66,18 @@
         .tr-page *::before,
         .tr-page *::after {
             box-sizing: border-box;
+            font-style: normal !important;
         }
         .tr-shell {
-            max-width: 1240px;
+            max-width: 1260px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
         }
         .tr-main-card {
             background: #ffffff;
-            border: 1px solid #cbddf4;
+            border: 1.5px solid #cbddf4;
             border-radius: 18px;
             padding: 20px 22px;
             box-shadow: 0 8px 28px rgba(11, 40, 99, 0.08);
@@ -112,15 +115,15 @@
             min-width: 0;
         }
         .tr-header-icon {
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             border-radius: 12px;
             background: linear-gradient(145deg, #1b6ff0 0%, #0a4ec7 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(10, 78, 199, 0.28);
+            box-shadow: 0 4px 12px rgba(10, 78, 199, 0.25);
         }
         .tr-title {
             font-size: 24px;
@@ -134,7 +137,7 @@
             font-size: 13px;
             font-weight: 400;
             color: #264579;
-            margin: 3px 0 0;
+            margin: 2px 0 0;
             line-height: 1.35;
         }
         .tr-header-actions {
@@ -145,7 +148,7 @@
         }
         .tr-btn-secondary {
             background: #ffffff;
-            border: 1px solid #cbddf4;
+            border: 1.5px solid #cbddf4;
             color: #0b2863;
             border-radius: 10px;
             padding: 9px 16px;
@@ -163,8 +166,8 @@
             border-color: #93b8ea;
         }
         .tr-btn-primary {
-            background: linear-gradient(180deg, #1a6ef2 0%, #0b51cc 100%);
-            border: 1px solid #0945b0;
+            background: linear-gradient(180deg, #1a6ef2 0%, #0866D9 100%);
+            border: 1px solid #0052B4;
             color: #ffffff;
             border-radius: 10px;
             padding: 9px 18px;
@@ -178,7 +181,7 @@
             transition: all 0.15s ease;
         }
         .tr-btn-primary:hover {
-            background: linear-gradient(180deg, #2578f8 0%, #0f58d6 100%);
+            filter: brightness(1.06);
         }
 
         /* 5 KPI Summary Cards */
@@ -248,14 +251,10 @@
             align-items: center;
         }
         @media (min-width: 768px) {
-            .tr-filter-bar {
-                grid-template-columns: 1.8fr 1fr 0.9fr;
-            }
+            .tr-filter-bar { grid-template-columns: 1.8fr 1fr 1fr; }
         }
-        @media (min-width: 1100px) {
-            .tr-filter-bar {
-                grid-template-columns: 2.1fr 1.15fr 0.95fr 1.35fr auto auto;
-            }
+        @media (min-width: 1120px) {
+            .tr-filter-bar { grid-template-columns: 2.15fr 1.1fr 0.95fr 1.3fr auto auto; }
         }
         .tr-filter-field {
             position: relative;
@@ -264,19 +263,30 @@
         }
         .tr-filter-icon {
             position: absolute;
-            left: 12px;
+            left: 11px;
             top: 50%;
             transform: translateY(-50%);
             color: #0b2863;
             pointer-events: none;
             display: inline-flex;
+            z-index: 2;
+        }
+        .tr-select-chevron {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #0b2863;
+            pointer-events: none;
+            display: inline-flex;
+            z-index: 2;
         }
         .tr-filter-input,
         .tr-filter-select {
             width: 100%;
             height: 40px;
             background: #ffffff;
-            border: 1px solid #c7d9f2;
+            border: 1.5px solid #c7d9f2;
             border-radius: 10px;
             font-size: 12.5px;
             font-weight: 600;
@@ -285,8 +295,16 @@
             box-shadow: 0 1px 4px rgba(11, 40, 99, 0.04);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
+        .tr-filter-select {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            background-image: none !important;
+            padding-left: 34px;
+            padding-right: 32px;
+            cursor: pointer;
+        }
         .tr-filter-input-pl {
-            padding-left: 36px;
+            padding-left: 34px;
         }
         .tr-filter-input::placeholder {
             color: #4f6b95;
@@ -295,24 +313,24 @@
         .tr-filter-input:focus,
         .tr-filter-select:focus {
             outline: none;
-            border-color: #1256cc;
-            box-shadow: 0 0 0 3px rgba(18, 86, 204, 0.14);
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
         }
         .tr-date-range-wrap {
             display: flex;
             align-items: center;
             height: 40px;
             background: #ffffff;
-            border: 1px solid #c7d9f2;
+            border: 1.5px solid #c7d9f2;
             border-radius: 10px;
             padding: 0 10px;
-            gap: 6px;
+            gap: 5px;
             box-shadow: 0 1px 4px rgba(11, 40, 99, 0.04);
         }
         .tr-date-mini {
             border: none;
             background: transparent;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 600;
             color: #0b2863;
             padding: 0;
@@ -325,8 +343,8 @@
             height: 40px;
             padding: 0 18px;
             border-radius: 10px;
-            background: linear-gradient(180deg, #1a6ef2 0%, #0b51cc 100%);
-            border: 1px solid #0945b0;
+            background: linear-gradient(180deg, #1a6ef2 0%, #0866D9 100%);
+            border: 1px solid #0052B4;
             color: #ffffff;
             font-size: 13px;
             font-weight: 700;
@@ -337,13 +355,13 @@
             cursor: pointer;
             box-shadow: 0 3px 10px rgba(11, 81, 204, 0.25);
         }
-        .tr-btn-search:hover { background: linear-gradient(180deg, #2578f8 0%, #0f58d6 100%); }
+        .tr-btn-search:hover { filter: brightness(1.06); }
         .tr-btn-reset {
             height: 40px;
             padding: 0 16px;
             border-radius: 10px;
             background: #eff5fd;
-            border: 1px solid #c7d9f2;
+            border: 1.5px solid #c7d9f2;
             color: #0b2863;
             font-size: 13px;
             font-weight: 700;
@@ -355,13 +373,18 @@
         }
         .tr-btn-reset:hover { background: #e3eefb; }
 
-        /* 9-Column Data Table */
+        /* =========================================================================
+           LOCKED GLOBAL MASTER TABLE DESIGN (Master PDF Pages 4-5)
+           #E3F2FD Header, #111827 SemiBold 600 Heading Text, #FFFFFF Rows,
+           #111111 Medium 400 Data Text, Complete #E3F2FD Grid Borders
+           ========================================================================= */
         .tr-table-wrap {
             display: none;
-            border: 1px solid #cbddf4;
+            border: 1.5px solid #E3F2FD;
             border-radius: 12px;
             overflow: hidden;
-            background: #ffffff;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.04);
         }
         .tr-mobile-cards {
             display: grid;
@@ -376,38 +399,43 @@
             width: 100%;
             border-collapse: collapse;
             text-align: left;
+            background: #FFFFFF;
         }
         .tr-table thead tr {
-            background: linear-gradient(180deg, #165ed4 0%, #0b49b8 100%);
-            color: #ffffff;
+            background: #E3F2FD;
+            color: #111827;
         }
         .tr-table th {
-            padding: 12px 10px;
+            padding: 11px 10px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
+            color: #111827;
             text-align: center;
-            border-right: 1px solid rgba(255, 255, 255, 0.18);
-            line-height: 1.25;
+            border-right: 1px solid #cde4fa;
+            border-bottom: 1.5px solid #cde4fa;
+            line-height: 1.3;
         }
         .tr-table th:last-child { border-right: none; }
         .tr-table tbody tr {
-            border-bottom: 1px solid #e2ecf8;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E3F2FD;
             transition: background-color 0.12s ease;
         }
         .tr-table tbody tr:last-child { border-bottom: none; }
-        .tr-table tbody tr:hover { background: #f6faff; }
+        .tr-table tbody tr:hover { background: #F5F9FF; }
         .tr-table td {
-            padding: 13px 10px;
+            padding: 12px 10px;
             font-size: 12.5px;
-            color: #0b2863;
-            border-right: 1px solid #e7effa;
+            font-weight: 400;
+            color: #111111;
+            border-right: 1px solid #E3F2FD;
             vertical-align: middle;
         }
         .tr-table td:last-child { border-right: none; }
 
         .tr-tender-link {
-            color: #0b49b8;
-            font-weight: 700;
+            color: #0866D9;
+            font-weight: 600;
             text-decoration: none;
         }
         .tr-tender-link:hover { text-decoration: underline; }
@@ -420,7 +448,7 @@
             padding: 5px 12px;
             border-radius: 9999px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             border: 1px solid transparent;
             cursor: pointer;
             transition: transform 0.1s ease, box-shadow 0.15s ease;
@@ -431,7 +459,7 @@
             box-shadow: 0 2px 6px rgba(11, 40, 99, 0.12);
         }
         .tr-pill-interested {
-            background: #dcfce7;
+            background: #DCFCE7;
             border-color: #86efac;
             color: #15803d;
         }
@@ -441,50 +469,57 @@
             color: #dc2626;
         }
         .tr-pill-pending {
-            background: #eff6ff;
+            background: #E3F2FD;
             border-color: #93c5fd;
-            color: #1d4ed8;
+            color: #0866D9;
         }
 
-        /* Action Icon Buttons (Eye / Pencil / Trash) */
+        /* =========================================================================
+           LOCKED CIRCULAR ACTION BUTTONS (Master PDF Page 12)
+           View: Dark Green on Light Green Circle | Edit: Dark Yellow on Light Yellow Circle
+           Delete: Dark Red on Light Red Circle
+           ========================================================================= */
         .tr-action-group {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 7px;
         }
         .tr-act-btn {
             width: 30px;
             height: 30px;
-            border-radius: 7px;
+            border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid transparent;
+            border: none;
             cursor: pointer;
             text-decoration: none;
-            transition: all 0.12s ease;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
-        .tr-act-view   { background: #e8f1fe; border-color: #c5dbfb; color: #165ed4; }
-        .tr-act-view:hover { background: #d6e6fd; }
-        .tr-act-edit   { background: #e8f1fe; border-color: #c5dbfb; color: #165ed4; }
-        .tr-act-edit:hover { background: #d6e6fd; }
-        .tr-act-delete { background: #feecef; border-color: #fac6d0; color: #dc2626; }
-        .tr-act-delete:hover { background: #fcd6dd; }
+        .tr-act-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .tr-act-view   { background: #DCFCE7; color: #15803D; }
+        .tr-act-edit   { background: #FEF9C3; color: #B45309; }
+        .tr-act-delete { background: #FEE2E2; color: #DC2626; }
 
-        /* Pagination Footer */
+        /* =========================================================================
+           LOCKED PAGINATION DESIGN (Master PDF Page 12)
+           ========================================================================= */
         .tr-table-footer {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding-top: 4px;
+            padding: 10px 14px;
+            background: #F8FBFF;
+            border: 1.5px solid #E3F2FD;
+            border-radius: 10px;
         }
         .tr-entries-text {
             font-size: 13px;
             font-weight: 700;
-            color: #0b2863;
+            color: #111827;
         }
         .tr-pagination-bar {
             display: inline-flex;
@@ -495,7 +530,7 @@
             min-width: 30px;
             height: 30px;
             padding: 0 8px;
-            border-radius: 6px;
+            border-radius: 7px;
             border: 1px solid #d0e0f5;
             background: #ffffff;
             color: #0b2863;
@@ -508,8 +543,8 @@
         }
         .tr-page-btn:hover { background: #eef5fe; }
         .tr-page-btn.is-active {
-            background: #0b51cc;
-            border-color: #0b51cc;
+            background: #0866D9;
+            border-color: #0866D9;
             color: #ffffff;
         }
         .tr-page-btn.is-disabled {
@@ -517,18 +552,18 @@
             pointer-events: none;
         }
 
-        /* =========================================================
+        /* =========================================================================
            MODULE 4: TENDER CALENDAR & DEADLINE TRACKER
-           ========================================================= */
+           ========================================================================= */
         .tr-cal-card {
             background: #ffffff;
-            border: 1px solid #cbddf4;
+            border: 1.5px solid #cbddf4;
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 6px 20px rgba(11, 40, 99, 0.07);
         }
         .tr-cal-topbar {
-            background: linear-gradient(90deg, #1055c9 0%, #0b44a8 100%);
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             padding: 11px 18px;
             display: flex;
             align-items: center;
@@ -560,12 +595,10 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: 18px;
-            background: #f8fbff;
+            background: #F5F8FE;
         }
         @media (min-width: 960px) {
-            .tr-cal-body {
-                grid-template-columns: 1fr 1.65fr;
-            }
+            .tr-cal-body { grid-template-columns: 1fr 1.65fr; }
         }
         .tr-cal-left {
             background: #ffffff;
@@ -615,11 +648,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease;
         }
+        .tr-cal-day:hover { background: #eff6ff; }
         .tr-cal-day.is-overdue  { background: #fee2e2; color: #b91c1c; }
         .tr-cal-day.is-urgent   { background: #ffedd5; color: #c2410c; }
-        .tr-cal-day.is-upcoming { background: #0d5bd9; color: #ffffff; }
+        .tr-cal-day.is-upcoming { background: #0866D9; color: #ffffff; }
         .tr-cal-day.is-done     { background: #dcfce7; color: #15803d; }
+        .tr-cal-day.is-selected { outline: 2px solid #0b2863; outline-offset: 1px; }
 
         .tr-cal-right {
             background: #ffffff;
@@ -653,7 +690,7 @@
         }
         .tr-badge-overdue  { background: #fee2e2; color: #b91c1c; }
         .tr-badge-urgent   { background: #ffedd5; color: #c2410c; }
-        .tr-badge-upcoming { background: #e0ecfe; color: #0b49b8; }
+        .tr-badge-upcoming { background: #e0ecfe; color: #0866D9; }
         .tr-badge-done     { background: #dcfce7; color: #15803d; }
 
         .tr-cal-legend {
@@ -676,9 +713,9 @@
             margin-right: 5px;
         }
 
-        /* =========================================================
+        /* =========================================================================
            MODALS (INTEREST SELECTION, REMINDER POPUP, DELETE)
-           ========================================================= */
+           ========================================================================= */
         .tr-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -702,7 +739,7 @@
             box-shadow: 0 20px 50px rgba(11, 30, 68, 0.35);
         }
         .tr-interest-head {
-            background: linear-gradient(90deg, #135cd4 0%, #0b48b3 100%);
+            background: linear-gradient(90deg, #0866D9 0%, #0052B4 100%);
             padding: 13px 18px;
             display: flex;
             align-items: center;
@@ -724,6 +761,7 @@
             border: 1.5px solid #22c55e;
             border-radius: 12px;
             padding: 16px 12px;
+            width: 100%;
             text-decoration: none;
             display: flex;
             flex-direction: column;
@@ -748,7 +786,6 @@
         }
         .tr-choice-red:hover { transform: translateY(-2px); background: #fecaca; }
 
-        /* Reminder Modal (Crimson Theme) */
         .tr-reminder-modal {
             background: #ffffff;
             border-radius: 18px;
@@ -776,7 +813,6 @@
     <div class="tr-page">
         <div class="tr-shell">
 
-            <!-- Flash Messages -->
             @if(session('success'))
                 <div class="tr-alert tr-alert-success">
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -797,12 +833,12 @@
                 </div>
             @endif
 
-            <!-- ======================================================== -->
-            <!-- MODULE 1: TENDER REGISTER DASHBOARD CARD                 -->
-            <!-- ======================================================== -->
+            <!-- ================================================================
+                 MODULE 1: TENDER REGISTER DASHBOARD CARD
+                 ================================================================ -->
             <div class="tr-main-card">
 
-                <!-- 1. Header & Quick Actions -->
+                <!-- 1. Header & Navigation Controls -->
                 <div class="tr-header">
                     <div class="tr-header-left">
                         <div class="tr-header-icon">
@@ -814,7 +850,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="tr-title">{{ __('Tender Register') }}</h1>
+                            <h1 class="tr-title">Tender Register</h1>
                             <p class="tr-subtitle">View and manage all tenders</p>
                         </div>
                     </div>
@@ -884,10 +920,12 @@
                         </div>
                     </div>
 
-                    <!-- Contracts -->
+                    <!-- Contracts (Handshake Icon) -->
                     <div class="tr-kpi-card tr-kpi-purple">
                         <div class="tr-kpi-icon-box">
-                            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c1.657 0 3-1.343 3-3S13.657 5 12 5s-3 1.343-3 3 1.343 3 3 3zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M7.5 11.5L10.5 8.5C11.3 7.7 12.7 7.7 13.5 8.5L16.5 11.5M3 10.5L6.5 7L10 10.5M21 10.5L17.5 7L14 10.5M8.5 14.5L11.5 17.5C12.3 18.3 13.5 18.3 14.3 17.5L18.5 13.3M3 10.5V16.5H6.5M21 10.5V16.5H17.5"/>
+                            </svg>
                         </div>
                         <div>
                             <div class="tr-kpi-label">Contracts</div>
@@ -909,7 +947,10 @@
                     </div>
 
                     <!-- Department Dropdown -->
-                    <div>
+                    <div class="tr-filter-field">
+                        <span class="tr-filter-icon">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+                        </span>
                         <select name="department_id" class="tr-filter-select" aria-label="Filter by Department">
                             <option value="">All Departments</option>
                             @foreach($departments as $dept)
@@ -918,23 +959,43 @@
                                 </option>
                             @endforeach
                         </select>
+                        <span class="tr-select-chevron" aria-hidden="true">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
                     </div>
 
-                    <!-- Status / Procedure Dropdown -->
-                    <div>
-                        <select name="bidding_procedure" class="tr-filter-select" aria-label="Filter by Status">
+                    <!-- Status Dropdown -->
+                    <div class="tr-filter-field">
+                        <span class="tr-filter-icon">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <select name="status" class="tr-filter-select" aria-label="Filter by Status">
                             <option value="">All Status</option>
-                            <option value="single_stage_one_envelope" {{ request('bidding_procedure') === 'single_stage_one_envelope' ? 'selected' : '' }}>Single Stage 1E</option>
-                            <option value="single_stage_two_envelope" {{ request('bidding_procedure') === 'single_stage_two_envelope' ? 'selected' : '' }}>Single Stage 2E</option>
+                            <option value="interested" {{ request('status') === 'interested' ? 'selected' : '' }}>Interested</option>
+                            <option value="not_interested" {{ request('status') === 'not_interested' ? 'selected' : '' }}>Not Interested</option>
+                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Select Interest (Pending)</option>
+                            <option value="in_process" {{ request('status') === 'in_process' ? 'selected' : '' }}>In Process</option>
+                            <option value="won" {{ request('status') === 'won' ? 'selected' : '' }}>Awarded / Won</option>
+                            <option value="lost" {{ request('status') === 'lost' ? 'selected' : '' }}>Not Awarded</option>
+                            <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
+                            <option value="single_stage_one_envelope" {{ request('status') === 'single_stage_one_envelope' ? 'selected' : '' }}>Single Stage 1E</option>
+                            <option value="single_stage_two_envelope" {{ request('status') === 'single_stage_two_envelope' ? 'selected' : '' }}>Single Stage 2E</option>
                         </select>
+                        <span class="tr-select-chevron" aria-hidden="true">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
                     </div>
 
-                    <!-- Date Range Picker -->
-                    <div class="tr-date-range-wrap" title="Filter by Submission / Opening Date Range">
+                    <!-- Date Range Picker (From Date - To Date) -->
+                    <div class="tr-date-range-wrap" title="Filter Submission Date Range (From Date - To Date)">
                         <svg width="16" height="16" style="color:#0b2863; flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <input type="date" name="opening_date" value="{{ request('opening_date') }}" class="tr-date-mini" aria-label="From Date">
+                        <input type="text" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'"
+                               name="from_date" value="{{ request('from_date') }}" placeholder="From Date"
+                               class="tr-date-mini" aria-label="From Date">
                         <span style="color:#64748b; font-size:11px;">-</span>
-                        <input type="date" name="to_date" value="{{ request('to_date') }}" class="tr-date-mini" aria-label="To Date">
+                        <input type="text" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'"
+                               name="to_date" value="{{ request('to_date') }}" placeholder="To Date"
+                               class="tr-date-mini" aria-label="To Date">
                     </div>
 
                     <!-- Search Button -->
@@ -950,33 +1011,36 @@
                     </a>
                 </form>
 
-                <!-- 4. Desktop 9-Column Register Table -->
+                <!-- 4. Desktop 9-Column Register Table (Locked Master PDF Styling) -->
                 <div class="tr-table-wrap">
                     <table class="tr-table">
                         <thead>
                             <tr>
-                                <th style="width: 54px;">S. No.</th>
-                                <th style="width: 115px;">Tender No.</th>
+                                <th style="width: 58px;">S. No.</th>
+                                <th style="width: 118px;">Tender No.</th>
                                 <th style="width: 165px;">Reference Code</th>
                                 <th>Tender Title / Description</th>
                                 <th style="width: 165px;">Department / Agency</th>
                                 <th style="width: 120px;">Estimated Budget<br>(PKR)</th>
-                                <th style="width: 120px;">Submission Date</th>
-                                <th style="width: 128px;">Interest Status</th>
-                                <th style="width: 118px;">Action</th>
+                                <th style="width: 118px;">Submission Date</th>
+                                <th style="width: 126px;">Interest Status</th>
+                                <th style="width: 122px;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($tenders as $index => $tender)
                                 @php
                                     $subDate = $tender->isEpad() ? ($tender->closing_date ?: $tender->submission_deadline) : $tender->submission_deadline;
-                                    $prepUrl = route('tenders.bidding-prep', $tender);
-                                    $notIntUrl = route('tenders.interest-status', $tender);
+                                    $statusUrl = route('tenders.interest-status', $tender);
+                                    $rowNum = str_pad((string) ($tenders->firstItem() + $index), 2, '0', STR_PAD_LEFT);
+                                    $refDisplay = ($tender->reference_no && $tender->reference_no !== $tender->tender_no)
+                                        ? $tender->reference_no
+                                        : ($tender->tender_no ?: '-');
                                 @endphp
                                 <tr>
-                                    <!-- 1. S. No. -->
-                                    <td style="text-align: center; font-weight: 700;">
-                                        {{ $tenders->firstItem() + $index }}
+                                    <!-- 1. S. No. (01, 02, 03) -->
+                                    <td style="text-align: center; font-weight: 500;">
+                                        {{ $rowNum }}
                                     </td>
 
                                     <!-- 2. Tender No. -->
@@ -986,87 +1050,86 @@
                                         </a>
                                         @if($tender->isEpad())
                                             <div style="margin-top:3px;">
-                                                <span style="padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:800; background:#ffe4e6; color:#9f1239;">EPADS</span>
+                                                <span style="padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:700; background:#ffe4e6; color:#9f1239;">EPADS</span>
+                                            </div>
+                                        @elseif($tender->status === 'draft')
+                                            <div style="margin-top:3px;">
+                                                <span style="padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:700; background:#fef3c7; color:#b45309;">DRAFT</span>
                                             </div>
                                         @endif
                                     </td>
 
                                     <!-- 3. Reference Code -->
-                                    <td style="text-align: center; font-weight: 600;">
-                                        {{ $tender->tender_no ?: $tender->effective_tender_no }}
+                                    <td style="text-align: center;">
+                                        {{ $refDisplay }}
                                     </td>
 
                                     <!-- 4. Tender Title / Description -->
-                                    <td style="text-align: left; font-weight: 600; line-height: 1.35;">
-                                        <a href="{{ route('tenders.show', $tender) }}" style="color:#0b2863; text-decoration:none; display:block;">
+                                    <td style="text-align: left; line-height: 1.38;">
+                                        <a href="{{ route('tenders.show', $tender) }}" style="color:#111111; text-decoration:none; display:block; font-weight:500;">
                                             {{ $tender->title }}
                                         </a>
-                                        @if($tender->company)
-                                            <div style="font-size:11px; color:#526c94; font-weight:500; margin-top:2px;">
-                                                Firm: {{ $tender->company->company_name ?: $tender->company->name }}
-                                            </div>
-                                        @endif
                                     </td>
 
                                     <!-- 5. Department / Agency -->
-                                    <td style="text-align: center; font-weight: 600; line-height: 1.35;">
+                                    <td style="text-align: center; line-height: 1.35;">
                                         {{ $tender->department ? $tender->department->name : '-' }}
                                     </td>
 
                                     <!-- 6. Estimated Budget (PKR) -->
-                                    <td style="text-align: center; font-weight: 700;">
+                                    <td style="text-align: right; font-weight: 500;">
                                         {{ $tender->budget ? number_format((float) $tender->budget, 0) : '-' }}
                                     </td>
 
                                     <!-- 7. Submission Date -->
-                                    <td style="text-align: center; font-weight: 600; line-height: 1.35;">
+                                    <td style="text-align: center; line-height: 1.35;">
                                         @if($subDate)
                                             <div>{{ $subDate->format('d-M-Y') }}</div>
-                                            <div style="font-size:11.5px; color:#264579;">{{ $subDate->format('h:i A') }}</div>
+                                            <div style="font-size:11.5px; color:#374151;">{{ $subDate->format('h:i A') }}</div>
                                         @else
                                             <span>-</span>
                                         @endif
                                     </td>
 
-                                    <!-- 8. Interest Status (Triggers Interest Selection Modal) -->
+                                    <!-- 8. Interest Status -->
                                     <td style="text-align: center;">
                                         @if($tender->isNotInterested())
                                             <button type="button"
-                                                    onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                                    onclick="openInterestModal('{{ $statusUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
                                                     class="tr-status-pill tr-pill-not-interested">
                                                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
                                                 <span>Not Interested</span>
                                             </button>
                                         @elseif($tender->isInterested())
                                             <button type="button"
-                                                    onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                                    onclick="openInterestModal('{{ $statusUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
                                                     class="tr-status-pill tr-pill-interested">
                                                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                                 <span>Interested</span>
                                             </button>
                                         @else
                                             <button type="button"
-                                                    onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                                    onclick="openInterestModal('{{ $statusUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
                                                     class="tr-status-pill tr-pill-pending">
                                                 <span>Select Interest</span>
                                             </button>
                                         @endif
                                     </td>
 
-                                    <!-- 9. Action (View Eye, Edit Pencil, Delete Trash) -->
+                                    <!-- 9. Action (Locked Circular Action Buttons: Green Eye, Yellow Edit, Red Delete) -->
                                     <td style="text-align: center;">
                                         <div class="tr-action-group">
-                                            <a href="{{ route('tenders.show', $tender) }}" class="tr-act-btn tr-act-view" title="View Tender Details">
-                                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            <a href="{{ route('tenders.show', $tender) }}" class="tr-act-btn tr-act-view" title="View Tender Specification">
+                                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                             </a>
                                             @if(Auth::check() && Auth::user()->isAdmin())
                                                 <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit" title="Edit Tender">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 </a>
                                                 <button type="button"
                                                         onclick="openDeleteTenderModal('{{ route('tenders.destroy', $tender) }}', '{{ addslashes($tender->effective_tender_no) }}')"
                                                         class="tr-act-btn tr-act-delete" title="Delete Tender">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                                 </button>
                                             @endif
                                         </div>
@@ -1076,7 +1139,7 @@
                                 <tr>
                                     <td colspan="9" style="padding: 40px 16px; text-align: center; color: #4f6b95;">
                                         <div style="font-size: 14px; font-weight: 700; color: #0b2863;">No tenders found</div>
-                                        <div style="font-size: 12px; margin-top: 4px;">Click "Create New Tender" to publish your first tender.</div>
+                                        <div style="font-size: 12px; margin-top: 4px;">Click "Create New Tender" to register your first tender.</div>
                                     </td>
                                 </tr>
                             @endforelse
@@ -1089,21 +1152,21 @@
                     @forelse($tenders as $index => $tender)
                         @php
                             $subDate = $tender->isEpad() ? ($tender->closing_date ?: $tender->submission_deadline) : $tender->submission_deadline;
-                            $prepUrl = route('tenders.bidding-prep', $tender);
-                            $notIntUrl = route('tenders.interest-status', $tender);
+                            $statusUrl = route('tenders.interest-status', $tender);
+                            $rowNum = str_pad((string) ($tenders->firstItem() + $index), 2, '0', STR_PAD_LEFT);
                         @endphp
-                        <div style="border: 1px solid #cbddf4; border-radius: 14px; padding: 14px; background: #f8fbff; display: flex; flex-direction: column; gap: 10px;">
+                        <div style="border: 1.5px solid #E3F2FD; border-radius: 14px; padding: 14px; background: #ffffff; display: flex; flex-direction: column; gap: 10px;">
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="padding:2px 8px; border-radius:6px; background:#dbeafe; color:#0b49b8; font-size:11px; font-weight:800;">#{{ $tenders->firstItem() + $index }}</span>
+                                    <span style="padding:2px 8px; border-radius:6px; background:#E3F2FD; color:#0866D9; font-size:11px; font-weight:700;">{{ $rowNum }}</span>
                                     <a href="{{ route('tenders.show', $tender) }}" class="tr-tender-link" style="font-size:13px;">{{ $tender->effective_tender_no }}</a>
                                 </div>
-                                <span style="font-size:12px; font-weight:700; color:#0b2863;">PKR {{ $tender->budget ? number_format((float)$tender->budget, 0) : '-' }}</span>
+                                <span style="font-size:12px; font-weight:700; color:#111111;">PKR {{ $tender->budget ? number_format((float)$tender->budget, 0) : '-' }}</span>
                             </div>
 
-                            <div style="font-size:13.5px; font-weight:700; color:#0b2863;">{{ $tender->title }}</div>
+                            <div style="font-size:13.5px; font-weight:600; color:#111111;">{{ $tender->title }}</div>
 
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#ffffff; border:1px solid #d5e4f7; border-radius:10px; padding:10px; font-size:12px;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#F8FBFF; border:1px solid #E3F2FD; border-radius:10px; padding:10px; font-size:12px;">
                                 <div>
                                     <div style="font-size:10px; font-weight:700; color:#526c94; text-transform:uppercase;">Department</div>
                                     <div style="font-weight:600;">{{ $tender->department ? $tender->department->name : '-' }}</div>
@@ -1116,7 +1179,7 @@
 
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                                 <button type="button"
-                                        onclick="openInterestModal('{{ $prepUrl }}', '{{ $notIntUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
+                                        onclick="openInterestModal('{{ $statusUrl }}', '{{ addslashes($tender->effective_tender_no) }}')"
                                         class="tr-status-pill {{ $tender->isNotInterested() ? 'tr-pill-not-interested' : ($tender->isInterested() ? 'tr-pill-interested' : 'tr-pill-pending') }}">
                                     <span>{{ $tender->isNotInterested() ? 'Not Interested' : ($tender->isInterested() ? 'Interested' : 'Select Interest') }}</span>
                                 </button>
@@ -1135,7 +1198,7 @@
                     @endforelse
                 </div>
 
-                <!-- 5. Table Footer Counter & Pagination -->
+                <!-- 5. Table Footer Counter & Locked Pagination Bar -->
                 <div class="tr-table-footer">
                     <div class="tr-entries-text">
                         @if($tenders->total() > 0)
@@ -1145,23 +1208,23 @@
                         @endif
                     </div>
 
-                    @if($tenders->hasPages())
+                    @if($tenders->total() > 0)
                         <div class="tr-pagination-bar">
                             <a href="{{ $tenders->url(1) }}" class="tr-page-btn {{ $tenders->onFirstPage() ? 'is-disabled' : '' }}" aria-label="First page">&laquo;</a>
                             <a href="{{ $tenders->previousPageUrl() ?: '#' }}" class="tr-page-btn {{ $tenders->onFirstPage() ? 'is-disabled' : '' }}" aria-label="Previous page">&lsaquo;</a>
-                            @for($p = max(1, $tenders->currentPage() - 2); $p <= min($tenders->lastPage(), $tenders->currentPage() + 2); $p++)
+                            @for($p = max(1, $tenders->currentPage() - 2); $p <= min(max(1, $tenders->lastPage()), $tenders->currentPage() + 2); $p++)
                                 <a href="{{ $tenders->url($p) }}" class="tr-page-btn {{ $p === $tenders->currentPage() ? 'is-active' : '' }}">{{ $p }}</a>
                             @endfor
                             <a href="{{ $tenders->nextPageUrl() ?: '#' }}" class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}" aria-label="Next page">&rsaquo;</a>
-                            <a href="{{ $tenders->url($tenders->lastPage()) }}" class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}" aria-label="Last page">&raquo;</a>
+                            <a href="{{ $tenders->url(max(1, $tenders->lastPage())) }}" class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}" aria-label="Last page">&raquo;</a>
                         </div>
                     @endif
                 </div>
             </div>
 
-            <!-- ======================================================== -->
-            <!-- MODULE 4: TENDER CALENDAR & DEADLINE TRACKER             -->
-            <!-- ======================================================== -->
+            <!-- ================================================================
+                 MODULE 4: TENDER CALENDAR & DEADLINE TRACKER
+                 ================================================================ -->
             <div class="tr-cal-card">
                 <div class="tr-cal-topbar">
                     <div class="tr-cal-topbar-title">
@@ -1191,9 +1254,12 @@
                     <!-- Right Panel: Upcoming Tender Deadlines Feed -->
                     <div class="tr-cal-right">
                         <div>
-                            <div style="display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:#0b2863; padding-bottom:8px; border-bottom:1px solid #e7effa;">
-                                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <span>Upcoming Tender Deadlines</span>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid #e7effa;">
+                                <div style="display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:#0b2863;">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>Upcoming Tender Deadlines</span>
+                                </div>
+                                <button type="button" id="calClearDateBtn" onclick="clearCalendarDateFilter()" style="display:none;background:#e0ecfe;border:none;color:#0866D9;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;cursor:pointer;">Show All</button>
                             </div>
                             <div id="calDeadlinesFeed"></div>
                         </div>
@@ -1201,7 +1267,7 @@
                         <div class="tr-cal-legend">
                             <span><i class="tr-legend-dot" style="background:#dc2626;"></i>Overdue</span>
                             <span><i class="tr-legend-dot" style="background:#f59e0b;"></i>Due in 1–3 Days</span>
-                            <span><i class="tr-legend-dot" style="background:#0d5bd9;"></i>Upcoming</span>
+                            <span><i class="tr-legend-dot" style="background:#0866D9;"></i>Upcoming</span>
                             <span><i class="tr-legend-dot" style="background:#16a34a;"></i>Completed</span>
                         </div>
                     </div>
@@ -1211,9 +1277,9 @@
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- MODULE 3: TENDER INTEREST SELECTION MODAL                -->
-    <!-- ======================================================== -->
+    <!-- =========================================================================
+         MODULE 3: TENDER INTEREST SELECTION MODAL (Posts Interested / Not Interested)
+         ========================================================================= -->
     <div id="interestSelectionModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="interestModalTitle">
         <div class="tr-interest-modal">
             <div class="tr-interest-head">
@@ -1225,22 +1291,26 @@
             </div>
 
             <div class="tr-interest-body">
-                <div style="width:44px; height:44px; border-radius:9999px; background:#0b5ed7; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; margin-bottom:10px;">i</div>
+                <div style="width:44px; height:44px; border-radius:9999px; background:#0866D9; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; margin-bottom:10px;">i</div>
                 <div style="font-size:17px; font-weight:800; color:#0b2863;">Are You Interested in This Tender?</div>
                 <div style="font-size:13px; color:#264579; margin-top:4px;">Please select your option to proceed: <span id="interestTenderRef" style="font-weight:700;"></span></div>
 
                 <div class="tr-interest-grid">
                     <!-- Interested -->
-                    <a id="interestProceedLink" href="#" class="tr-choice-green">
-                        <span style="width:32px; height:32px; border-radius:9999px; background:#16a34a; color:#ffffff; display:inline-flex; align-items:center; justify-content:center;">
-                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </span>
-                        <span style="font-size:15px; font-weight:800; color:#15803d;">Interested</span>
-                        <span style="font-size:12px; font-weight:600; color:#166534;">Continue to details</span>
-                    </a>
+                    <form id="interestYesForm" method="POST" action="" style="margin:0;">
+                        @csrf
+                        <input type="hidden" name="status" value="interested">
+                        <button type="submit" class="tr-choice-green">
+                            <span style="width:32px; height:32px; border-radius:9999px; background:#16a34a; color:#ffffff; display:inline-flex; align-items:center; justify-content:center;">
+                                <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                            </span>
+                            <span style="font-size:15px; font-weight:800; color:#15803d;">Interested</span>
+                            <span style="font-size:12px; font-weight:600; color:#166534;">Continue to details</span>
+                        </button>
+                    </form>
 
                     <!-- Not Interested -->
-                    <form id="interestNotForm" method="POST" action="" style="margin:0;">
+                    <form id="interestNotForm" method="POST" action="" onsubmit="return confirm('Mark this tender as Not Interested?')" style="margin:0;">
                         @csrf
                         <input type="hidden" name="status" value="not_interested">
                         <button type="submit" class="tr-choice-red">
@@ -1262,15 +1332,16 @@
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- MODULE 5: AUTOMATED TENDER DEADLINE REMINDER POPUP       -->
-    <!-- ======================================================== -->
+    <!-- =========================================================================
+         MODULE 5: AUTOMATED TENDER DEADLINE REMINDER POPUP (Crimson Theme)
+         ========================================================================= -->
     <div id="deadlineReminderModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
         <div class="tr-reminder-modal">
             <div class="tr-reminder-head">
                 <div style="display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800;">
                     <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                     <span id="reminderModalTitle">Tender Deadline Reminder</span>
+                    <span id="remCounterBadge" style="display:none;font-size:11px;font-weight:700;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:9999px;"></span>
                 </div>
                 <button type="button" onclick="dismissReminderModal()" style="background:none;border:none;color:#ffffff;font-size:22px;line-height:1;cursor:pointer;" aria-label="Close reminder">&times;</button>
             </div>
@@ -1314,12 +1385,15 @@
                         </div>
                         <div>
                             <div style="font-size:11.5px; color:#334155; font-weight:600;">Submission Type</div>
-                            <div id="remType" style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">-</div>
+                            <div style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#0f172a;margin-top:2px;">
+                                <svg width="16" height="16" fill="none" stroke="#475569" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                <span id="remType">-</span>
+                            </div>
                         </div>
                     </div>
 
                     <label style="display:inline-flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:600; color:#0f172a; cursor:pointer;">
-                        <input type="checkbox" id="remCheckbox" checked style="accent-color:#9f1239; width:16px; height:16px;">
+                        <input type="checkbox" id="remCheckbox" checked onchange="saveReminderPref()" style="accent-color:#9f1239; width:16px; height:16px;">
                         <span>Remind me 1 day before</span>
                     </label>
                 </div>
@@ -1342,9 +1416,9 @@
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- DELETE CONFIRMATION MODAL (EXISTING PRESERVED)           -->
-    <!-- ======================================================== -->
+    <!-- =========================================================================
+         DELETE CONFIRMATION MODAL
+         ========================================================================= -->
     <div id="deleteTenderModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true">
         <div style="background:#ffffff; border-radius:16px; border:1px solid #cbddf4; box-shadow:0 20px 50px rgba(11,30,68,0.3); max-width:420px; width:100%; padding:22px;">
             <div style="display:flex; align-items:flex-start; gap:12px;">
@@ -1374,7 +1448,6 @@
     </div>
 
     <script>
-        // Delete Modal
         function openDeleteTenderModal(actionUrl, tenderLabel) {
             document.getElementById('deleteTenderForm').action = actionUrl;
             document.getElementById('deleteTenderLabel').textContent = tenderLabel || 'this tender';
@@ -1384,10 +1457,9 @@
             document.getElementById('deleteTenderModal').classList.add('is-hidden');
         }
 
-        // Interest Selection Modal
-        function openInterestModal(prepUrl, notInterestedUrl, tenderNo) {
-            document.getElementById('interestProceedLink').href = prepUrl;
-            document.getElementById('interestNotForm').action = notInterestedUrl;
+        function openInterestModal(statusPostUrl, tenderNo) {
+            document.getElementById('interestYesForm').action = statusPostUrl;
+            document.getElementById('interestNotForm').action = statusPostUrl;
             document.getElementById('interestTenderRef').textContent = tenderNo ? '(' + tenderNo + ')' : '';
             document.getElementById('interestSelectionModal').classList.remove('is-hidden');
         }
@@ -1395,10 +1467,10 @@
             document.getElementById('interestSelectionModal').classList.add('is-hidden');
         }
 
-        // Calendar & Deadline Tracker + Reminder Popup
         const calendarEvents = @json($calendarEvents);
         let calCursor = new Date();
         calCursor.setDate(1);
+        let selectedCalDate = null;
 
         function classifyEventStatus(ev) {
             if (ev.is_done) return 'done';
@@ -1411,10 +1483,20 @@
             return 'upcoming';
         }
 
+        function toggleCalendarDateFilter(iso) {
+            selectedCalDate = (selectedCalDate === iso) ? null : iso;
+            renderCalendarTracker();
+        }
+        function clearCalendarDateFilter() {
+            selectedCalDate = null;
+            renderCalendarTracker();
+        }
+
         function renderCalendarTracker() {
             const titleEl = document.getElementById('calMonthTitle');
             const gridEl = document.getElementById('calDaysGrid');
             const feedEl = document.getElementById('calDeadlinesFeed');
+            const clearBtn = document.getElementById('calClearDateBtn');
             if (!titleEl || !gridEl || !feedEl) return;
 
             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1437,16 +1519,21 @@
             for (let d = 1; d <= daysInMonth; d++) {
                 const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
                 const st = dayStatusMap[iso];
-                const cls = st ? ('is-' + st) : '';
-                html += `<div class="tr-cal-day ${cls}">${d}</div>`;
+                const cls = (st ? ('is-' + st) : '') + (selectedCalDate === iso ? ' is-selected' : '');
+                html += `<div class="tr-cal-day ${cls}" onclick="toggleCalendarDateFilter('${iso}')">${d}</div>`;
             }
             gridEl.innerHTML = html;
 
-            const upcomingList = calendarEvents.slice(0, 3);
-            if (!upcomingList.length) {
+            const filteredList = selectedCalDate
+                ? calendarEvents.filter(ev => ev.date_iso === selectedCalDate)
+                : calendarEvents.slice(0, 4);
+
+            if (clearBtn) clearBtn.style.display = selectedCalDate ? 'inline-block' : 'none';
+
+            if (!filteredList.length) {
                 feedEl.innerHTML = '<div style="padding:20px 0; text-align:center; font-size:12.5px; color:#526c94;">No scheduled submission or bid-opening deadlines found.</div>';
             } else {
-                feedEl.innerHTML = upcomingList.map(ev => {
+                feedEl.innerHTML = filteredList.map(ev => {
                     const st = classifyEventStatus(ev);
                     const badgeCls = 'tr-badge-' + st;
                     return `
@@ -1461,7 +1548,7 @@
                                     <div style="font-size:11.5px; color:#526c94;">${ev.dept}</div>
                                 </div>
                             </div>
-                            <div style="display:flex; align-items:center; gap:10px; shrink:0;">
+                            <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
                                 <span class="tr-date-badge ${badgeCls}" style="min-width:auto; justify-content:center; padding:4px 10px;">${ev.type}</span>
                                 <a href="${ev.url}" style="color:#0b2863; display:inline-flex;" title="Open Tender">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -1473,27 +1560,68 @@
             }
         }
 
+        let urgentQueue = [];
+        let urgentCursor = 0;
+
+        function renderReminderItem(idx) {
+            const ev = urgentQueue[idx];
+            if (!ev) return;
+            document.getElementById('remTitle').textContent = ev.title;
+            document.getElementById('remDate').textContent = ev.date_human;
+            document.getElementById('remDept').textContent = ev.dept;
+            document.getElementById('remNo').textContent = ev.tender_no;
+            document.getElementById('remType').textContent = ev.channel;
+            document.getElementById('remViewBtn').href = ev.url;
+            document.getElementById('remOpenBtn').href = ev.prep_url;
+            const badge = document.getElementById('remCounterBadge');
+            if (badge) {
+                if (urgentQueue.length > 1) {
+                    badge.textContent = `${idx + 1} of ${urgentQueue.length}`;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        function saveReminderPref() {
+            const cb = document.getElementById('remCheckbox');
+            try { localStorage.setItem('tenderRemind1DayBefore', cb && cb.checked ? '1' : '0'); } catch (e) {}
+        }
+
         function dismissReminderModal() {
+            if (urgentCursor + 1 < urgentQueue.length) {
+                urgentCursor++;
+                renderReminderItem(urgentCursor);
+                return;
+            }
             document.getElementById('deadlineReminderModal').classList.add('is-hidden');
             try { sessionStorage.setItem('tenderReminderDismissed', '1'); } catch (e) {}
         }
+
         function snoozeReminderModal() {
             document.getElementById('deadlineReminderModal').classList.add('is-hidden');
+            try { localStorage.setItem('tenderReminderSnoozeUntil', String(Date.now() + 4 * 3600 * 1000)); } catch (e) {}
         }
 
         function maybeShowDeadlineReminder() {
             try {
                 if (sessionStorage.getItem('tenderReminderDismissed') === '1') return;
+                const snoozeUntil = parseInt(localStorage.getItem('tenderReminderSnoozeUntil') || '0', 10);
+                if (snoozeUntil && Date.now() < snoozeUntil) return;
+                const pref = localStorage.getItem('tenderRemind1DayBefore');
+                const cb = document.getElementById('remCheckbox');
+                if (cb && pref !== null) cb.checked = (pref === '1');
             } catch (e) {}
-            const urgent = calendarEvents.find(ev => ev.type === 'Submission' && !ev.is_done && classifyEventStatus(ev) === 'urgent');
-            if (!urgent) return;
-            document.getElementById('remTitle').textContent = urgent.title;
-            document.getElementById('remDate').textContent = urgent.date_human;
-            document.getElementById('remDept').textContent = urgent.dept;
-            document.getElementById('remNo').textContent = urgent.tender_no;
-            document.getElementById('remType').textContent = urgent.channel;
-            document.getElementById('remViewBtn').href = urgent.url;
-            document.getElementById('remOpenBtn').href = urgent.prep_url;
+
+            urgentQueue = calendarEvents.filter(ev => {
+                if (ev.type !== 'Submission' || ev.is_done) return false;
+                const st = classifyEventStatus(ev);
+                return st === 'urgent' || st === 'overdue';
+            });
+            if (!urgentQueue.length) return;
+            urgentCursor = 0;
+            renderReminderItem(0);
             document.getElementById('deadlineReminderModal').classList.remove('is-hidden');
         }
 

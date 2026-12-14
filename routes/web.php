@@ -61,6 +61,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/tenders', [TenderController::class, 'store'])->name('tenders.store');
     Route::get('/tenders/{tender}/bidding-prep', [TenderController::class, 'biddingPrep'])->name('tenders.bidding-prep');
     Route::post('/tenders/{tender}/bidding-prep', [TenderController::class, 'saveBiddingPrep'])->name('tenders.bidding-prep.store');
+    Route::get('/tenders/{tender}/award-documents', [TenderController::class, 'awardDocuments'])->name('tenders.award-documents');
+    Route::post('/tenders/{tender}/award-documents/loi', [TenderController::class, 'saveLoi'])->name('tenders.award-documents.loi');
+    Route::post('/tenders/{tender}/award-documents/performance-security', [TenderController::class, 'saveAwardPerformanceSecurity'])->name('tenders.award-documents.ps');
+    Route::post('/tenders/{tender}/award-documents/award-letter', [TenderController::class, 'saveAwardLetter'])->name('tenders.award-documents.award');
+    Route::post('/tenders/{tender}/award-documents/contract', [TenderController::class, 'saveContractDetails'])->name('tenders.award-documents.contract');
+    Route::get('/tenders/{tender}/award-documents/print/{tab}', [TenderController::class, 'printAwardDocument'])->name('tenders.award-documents.print');
+    Route::patch('/tenders/{tender}/invoice-status', [TenderController::class, 'updateInvoiceStatus'])->name('tenders.invoice-status');
     Route::post('/tenders/{tender}/interest-status', [TenderController::class, 'updateInterestStatus'])->name('tenders.interest-status');
     Route::get('/tenders/{tender}/edit', [TenderController::class, 'edit'])->name('tenders.edit');
     Route::put('/tenders/{tender}', [TenderController::class, 'update'])->name('tenders.update');
@@ -73,7 +80,37 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/tenders/{tender}', [TenderController::class, 'destroy'])->name('tenders.destroy');
     Route::prefix('tender-sales-purchase')->name('tsp.')->middleware(['auth'])->group(function () {
         Route::get('/dashboard', [TenderSalesPurchaseController::class, 'dashboard'])->name('dashboard');
-        // Screen 2–9 routes will be added here as we generate each screen
+
+        // Vendors Quick Create
+        Route::post('/vendors', [TenderSalesPurchaseController::class, 'storeVendor'])->name('vendors.store');
+
+        // Screen 5.2 & 5.3: Purchases
+        Route::get('/purchases', [TenderSalesPurchaseController::class, 'purchaseRegister'])->name('purchases.index');
+        Route::get('/purchases/export', [TenderSalesPurchaseController::class, 'exportPurchases'])->name('purchases.export');
+        Route::get('/purchases/create', [TenderSalesPurchaseController::class, 'createPurchase'])->name('purchases.create');
+        Route::post('/purchases', [TenderSalesPurchaseController::class, 'storePurchase'])->name('purchases.store');
+        Route::get('/purchases/{purchase}/edit', [TenderSalesPurchaseController::class, 'editPurchase'])->name('purchases.edit');
+        Route::put('/purchases/{purchase}', [TenderSalesPurchaseController::class, 'updatePurchase'])->name('purchases.update');
+        Route::delete('/purchases/{purchase}', [TenderSalesPurchaseController::class, 'destroyPurchase'])->name('purchases.destroy');
+
+        // Screen 5.4, 5.5, 5.6: Sales & Invoices
+        Route::get('/sales', [TenderSalesPurchaseController::class, 'salesRegister'])->name('sales.index');
+        Route::get('/sales/export', [TenderSalesPurchaseController::class, 'exportSales'])->name('sales.export');
+        Route::get('/sales/create', [TenderSalesPurchaseController::class, 'createSale'])->name('sales.create');
+        Route::post('/sales', [TenderSalesPurchaseController::class, 'storeSale'])->name('sales.store');
+        Route::get('/sales/{sale}', [TenderSalesPurchaseController::class, 'showSale'])->name('sales.show');
+        Route::get('/sales/{sale}/export', [TenderSalesPurchaseController::class, 'exportSaleInvoice'])->name('sales.export-single');
+        Route::get('/sales/{sale}/edit', [TenderSalesPurchaseController::class, 'editSale'])->name('sales.edit');
+        Route::put('/sales/{sale}', [TenderSalesPurchaseController::class, 'updateSale'])->name('sales.update');
+        Route::delete('/sales/{sale}', [TenderSalesPurchaseController::class, 'destroySale'])->name('sales.destroy');
+
+        // Screen 5.7, 5.8, 5.9: Profitability, Analysis & Complete Report
+        Route::get('/profitability', [TenderSalesPurchaseController::class, 'profitability'])->name('profitability');
+        Route::get('/profitability/export', [TenderSalesPurchaseController::class, 'exportProfitability'])->name('profitability.export');
+        Route::get('/analysis', [TenderSalesPurchaseController::class, 'analysis'])->name('analysis');
+        Route::get('/analysis/export', [TenderSalesPurchaseController::class, 'exportAnalysis'])->name('analysis.export');
+        Route::get('/complete-report', [TenderSalesPurchaseController::class, 'completeReport'])->name('complete-report');
+        Route::get('/complete-report/export', [TenderSalesPurchaseController::class, 'exportCompleteReport'])->name('complete-report.export');
     });
 
     // ePads 2.0 Module (Dedicated & Completely Separate)
@@ -83,11 +120,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/epads/reports', [EpadController::class, 'reports'])->name('epads.reports');
     Route::get('/epads/reports/export', [EpadController::class, 'exportReports'])->name('epads.reports.export');
     Route::get('/epads/export', [EpadController::class, 'exportReports'])->name('epads.export');
+    Route::get('/epads/{epad}', [EpadController::class, 'show'])->name('epads.show');
     Route::get('/epads/{epad}/edit', [EpadController::class, 'edit'])->name('epads.edit');
     Route::put('/epads/{epad}', [EpadController::class, 'update'])->name('epads.update');
     Route::patch('/epads/{epad}/ref', [EpadController::class, 'updateRef'])->name('epads.update-ref');
     Route::patch('/epads/{epad}/status', [EpadController::class, 'updateStatus'])->name('epads.update-status');
     Route::get('/epads/{epad}/download-loi', [EpadController::class, 'downloadLoi'])->name('epads.download-loi');
+    Route::get('/epads/{epad}/attachments/{attachment}/view', [EpadController::class, 'viewAttachment'])->name('epads.attachments.view');
+    Route::get('/epads/{epad}/attachments/{attachment}/download', [EpadController::class, 'downloadAttachment'])->name('epads.attachments.download');
+    Route::delete('/epads/{epad}/attachments/{attachment}', [EpadController::class, 'destroyAttachment'])->name('epads.attachments.destroy');
     Route::delete('/epads/{epad}', [EpadController::class, 'destroy'])->name('epads.destroy');
 
     // Bids
@@ -300,7 +341,9 @@ Route::middleware(['auth'])->group(function () {
 
     // To-Do List & Task Management
     Route::get('/todos', [TodoController::class, 'index'])->name('todos.index');
+    Route::get('/todos/create', [TodoController::class, 'create'])->name('todos.create');
     Route::post('/todos', [TodoController::class, 'store'])->name('todos.store');
+    Route::get('/todos/{todo}/edit', [TodoController::class, 'edit'])->name('todos.edit');
     Route::put('/todos/{todo}', [TodoController::class, 'update'])->name('todos.update');
     Route::patch('/todos/{todo}/toggle', [TodoController::class, 'toggleComplete'])->name('todos.toggle');
     Route::delete('/todos/{todo}', [TodoController::class, 'destroy'])->name('todos.destroy');

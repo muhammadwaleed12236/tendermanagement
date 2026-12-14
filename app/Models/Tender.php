@@ -84,6 +84,31 @@ class Tender extends Model
         'contact_person',
         'is_fully_processed',
         'initial_entry_only',
+        'invoice_billing_status',
+        'loi_company_id',
+        'loi_subject',
+        'loi_body',
+        'loi_response_due',
+        'performance_security_type',
+        'performance_security_expiry_date',
+        'performance_security_bank',
+        'performance_security_branch',
+        'performance_security_beneficiary',
+        'performance_security_remarks',
+        'award_company_id',
+        'award_subject',
+        'award_body',
+        'award_start_date',
+        'award_completion_days',
+        'contract_no',
+        'contract_date',
+        'contract_value',
+        'contract_type',
+        'contract_commencement_date',
+        'contract_completion_date',
+        'contract_title',
+        'contract_terms',
+        'contract_file',
         'created_by',
     ];
 
@@ -119,9 +144,27 @@ class Tender extends Model
             'bid_security_refund_amount' => 'decimal:2',
             'performance_security_amount' => 'decimal:2',
             'performance_security_date' => 'date',
+            'performance_security_expiry_date' => 'date',
+            'loi_response_due' => 'date',
+            'award_start_date' => 'date',
+            'award_completion_days' => 'integer',
+            'contract_date' => 'date',
+            'contract_value' => 'decimal:2',
+            'contract_commencement_date' => 'date',
+            'contract_completion_date' => 'date',
             'awarded_amount' => 'decimal:2',
             'work_order_date' => 'date',
         ];
+    }
+
+    public function loiCompany(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'loi_company_id');
+    }
+
+    public function awardCompany(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'award_company_id');
     }
 
     public function department(): BelongsTo
@@ -257,6 +300,11 @@ class Tender extends Model
     public function hasAwardLetterDocument(): bool
     {
         return !empty($this->award_letter_file) && (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->award_letter_file) || file_exists(public_path('storage/' . $this->award_letter_file)));
+    }
+
+    public function hasContractDocument(): bool
+    {
+        return !empty($this->contract_file) && (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->contract_file) || file_exists(public_path('storage/' . $this->contract_file)));
     }
 
     public function isAllDocumentsCompleted(): bool

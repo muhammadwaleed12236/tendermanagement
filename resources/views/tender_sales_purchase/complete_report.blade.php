@@ -1,0 +1,238 @@
+<x-app-layout>
+    <div class="tsp-page">
+        <div class="tsp-container" style="max-width:1180px;">
+
+            @include('tender_sales_purchase._subnav', [
+                'pageTitle' => 'Tender Wise Complete Report (Print / PDF)',
+                'pageSubtitle' => 'Comprehensive Purchase, Sales, Payment & Profitability audit statement',
+                'searchAction' => route('tsp.complete-report'),
+                'searchPlaceholder' => 'Search Tender No., Title...'
+            ])
+
+            {{-- TOP SELECTOR + ACTIONS --}}
+            <div class="tsp-filter-bar tsp-no-print" style="justify-content:space-between;">
+                <form method="GET" action="{{ route('tsp.complete-report') }}" style="display:flex; align-items:center; gap:9px; flex:1 1 360px;">
+                    <label class="tsp-f-label" style="white-space:nowrap;">Select Tender:</label>
+                    <select name="tender_id" onchange="this.form.submit()" class="tsp-select" style="flex:1;">
+                        @foreach($awardedTenders as $t)
+                            <option value="{{ $t->id }}" {{ optional($selectedTender)->id === $t->id ? 'selected' : '' }}>
+                                {{ $t->effective_tender_no }} &ndash; {{ Str::limit($t->title, 50) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+
+                <div style="display:flex; gap:8px;">
+                    <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-green">Print</button>
+                    <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-red">PDF</button>
+                    <a href="{{ route('tsp.complete-report.export', ['tender_id' => optional($selectedTender)->id]) }}" class="tsp-btn tsp-btn-blue">Excel</a>
+                    <a href="{{ route('tsp.dashboard', ['tender_id' => optional($selectedTender)->id]) }}" class="tsp-btn tsp-btn-white">&larr; Back</a>
+                </div>
+            </div>
+
+            {{-- OFFICIAL COMPREHENSIVE REPORT SHEET --}}
+            <div class="tsp-card" style="padding:26px 30px; display:flex; flex-direction:column; gap:18px;">
+
+                {{-- HEADER --}}
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; padding-bottom:16px; border-bottom:2px solid #0052B4;">
+                    <div>
+                        <div style="font-size:24px; font-weight:800; color:#0B2863;">Al-Madina Enterprises</div>
+                        <div style="font-size:13px; font-weight:600; color:#334155;">General Order Supplier &amp; Service Provider</div>
+                    </div>
+                    <div style="background:#EFF5FF; border:1.5px solid #BFDBFE; border-radius:10px; padding:10px 18px; text-align:right;">
+                        <div style="font-size:16px; font-weight:800; color:#0B2863;">Tender-wise Comprehensive Report</div>
+                        <div style="font-size:12px; font-weight:600; color:#334155;">Purchase | Sales | Payment | Profitability</div>
+                    </div>
+                </div>
+
+                {{-- 3-COLUMN SUMMARY METADATA --}}
+                <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:14px; background:#F8FBFF; border:1px solid #DBEAFE; border-radius:10px; padding:14px 18px; font-size:12.5px;">
+                    <div style="display:grid; gap:6px;">
+                        <div><strong style="display:inline-block; width:95px; color:#0B2863;">Tender No.</strong>: {{ $selectedTender->effective_tender_no ?? '—' }}</div>
+                        <div><strong style="display:inline-block; width:95px; color:#0B2863;">Tender Title</strong>: {{ $selectedTender->title ?? '—' }}</div>
+                        <div><strong style="display:inline-block; width:95px; color:#0B2863;">Department</strong>: {{ $selectedTender->department->name ?? '—' }}</div>
+                        <div><strong style="display:inline-block; width:95px; color:#0B2863;">Award Date</strong>: {{ $awardDate ? $awardDate->format('d M Y') : '—' }}</div>
+                    </div>
+                    <div style="display:grid; gap:6px;">
+                        <div><strong style="display:inline-block; width:115px; color:#0B2863;">Award Value</strong>: Rs. {{ number_format($awardValue, 0) }}</div>
+                        <div><strong style="display:inline-block; width:115px; color:#0B2863;">Purchase Cost</strong>: Rs. {{ number_format($totalPurchase, 0) }}</div>
+                        <div><strong style="display:inline-block; width:115px; color:#0B2863;">Sales Amount</strong>: Rs. {{ number_format($totalSales, 0) }}</div>
+                        <div><strong style="display:inline-block; width:115px; color:#0B2863;">Gross Profit</strong>: Rs. {{ number_format($grossProfit, 0) }}</div>
+                    </div>
+                    <div style="display:grid; gap:6px;">
+                        <div><strong style="display:inline-block; width:145px; color:#0B2863;">Profit Margin</strong>: {{ $profitMargin !== null ? number_format($profitMargin, 2) . '%' : '-' }}</div>
+                        <div><strong style="display:inline-block; width:145px; color:#0B2863;">Vendor Payments</strong>: Rs. {{ number_format($totalVendorPaid, 0) }}</div>
+                        <div><strong style="display:inline-block; width:145px; color:#0B2863;">Vendor Payable</strong>: Rs. {{ number_format($vendorRemainingPayable, 0) }}</div>
+                        <div><strong style="display:inline-block; width:145px; color:#0B2863;">Dept Receivable</strong>: Rs. {{ number_format($deptRemainingReceivable, 0) }}</div>
+                    </div>
+                </div>
+
+                {{-- PURCHASE & SALES TABLES --}}
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div class="tsp-card">
+                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Purchase Details (Vendor Wise)</span></div></div>
+                        <table class="tsp-table">
+                            <thead>
+                                <tr>
+                                    <th>Sr.</th>
+                                    <th class="left">Vendor / Shop Name</th>
+                                    <th>Invoice No.</th>
+                                    <th>Invoice Date</th>
+                                    <th class="right">Amount (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($purchases as $idx => $p)
+                                    <tr>
+                                        <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td class="left">{{ $p->vendor?->name ?? '—' }}</td>
+                                        <td>{{ $p->vendor_invoice_no ?: $p->purchase_no }}</td>
+                                        <td>{{ ($p->invoice_date ?: $p->purchase_date)?->format('d M Y') }}</td>
+                                        <td class="right">{{ number_format($p->total_amount, 0) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5">No purchases recorded.</td></tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="right">Total Purchase Cost (Rs.)</td>
+                                    <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($totalPurchase, 0) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="tsp-card">
+                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Sales Details (Supply to Department)</span></div></div>
+                        <table class="tsp-table">
+                            <thead>
+                                <tr>
+                                    <th>Sr.</th>
+                                    <th>Sales Invoice No.</th>
+                                    <th>Sales Date</th>
+                                    <th class="left">Description</th>
+                                    <th class="right">Amount (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($sales as $idx => $s)
+                                    <tr>
+                                        <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td style="font-weight:700;">{{ $s->sales_no }}</td>
+                                        <td>{{ optional($s->sales_date)->format('d M Y') }}</td>
+                                        <td class="left">{{ Str::limit($s->items->pluck('description')->implode(', ') ?: 'Supply', 38) }}</td>
+                                        <td class="right">{{ number_format($s->total_amount, 0) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5">No sales recorded.</td></tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="right">Total Sales Amount (Rs.)</td>
+                                    <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($totalSales, 0) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- PAYMENT DETAILS, FINANCIAL SUMMARY & CHART --}}
+                @php $maxC = max($awardValue, $totalSales, $totalPurchase, 1); @endphp
+                <div style="display:grid; grid-template-columns:1.1fr 0.9fr 0.9fr; gap:14px;">
+                    <div class="tsp-card">
+                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Vendor Payment Details</span></div></div>
+                        <table class="tsp-table">
+                            <thead>
+                                <tr>
+                                    <th>Sr.</th>
+                                    <th>Date</th>
+                                    <th>Mode</th>
+                                    <th>Cheque / Ref.</th>
+                                    <th class="right">Amount (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($payments as $idx => $pay)
+                                    <tr>
+                                        <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td>{{ optional($pay->payment_date)->format('d M Y') }}</td>
+                                        <td>{{ $pay->mode }}</td>
+                                        <td>{{ $pay->ref_no ?: '—' }}</td>
+                                        <td class="right">{{ number_format((float) $pay->amount, 0) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5">No payments recorded.</td></tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="right">Total Payments (Rs.)</td>
+                                    <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($totalVendorPaid, 0) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="tsp-card">
+                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Financial Summary</span></div></div>
+                        <table class="tsp-table">
+                            <tbody>
+                                <tr><td class="left">Award Value (Rs.)</td><td class="right">{{ number_format($awardValue, 0) }}</td></tr>
+                                <tr><td class="left">Purchase Cost (Rs.)</td><td class="right">{{ number_format($totalPurchase, 0) }}</td></tr>
+                                <tr><td class="left">Vendor Remaining Payable</td><td class="right" style="color:{{ $vendorRemainingPayable > 0 ? '#B91C1C' : '#15803D' }}; font-weight:700;">{{ number_format($vendorRemainingPayable, 0) }}</td></tr>
+                                <tr><td class="left">Sales Amount (Rs.)</td><td class="right">{{ number_format($totalSales, 0) }}</td></tr>
+                                <tr><td class="left">Dept Remaining Receivable</td><td class="right" style="color:{{ $deptRemainingReceivable > 0 ? '#B91C1C' : '#15803D' }}; font-weight:700;">{{ number_format($deptRemainingReceivable, 0) }}</td></tr>
+                                <tr><td class="left" style="background:#DCFCE7; font-weight:800;">Gross Profit (Rs.)</td><td class="right" style="background:#DCFCE7; font-weight:800;">{{ number_format($grossProfit, 0) }}</td></tr>
+                                <tr><td class="left" style="font-weight:800;">Profit Margin</td><td class="right" style="font-weight:800;">{{ $profitMargin !== null ? number_format($profitMargin, 2) . '%' : '-' }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="tsp-card">
+                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Amount Comparison</span></div></div>
+                        <div style="height:165px; padding:26px 14px 8px; display:flex; align-items:flex-end; justify-content:center; gap:20px; border-bottom:1.5px solid #CBD5E1;">
+                            <div style="width:52px; border-radius:6px 6px 0 0; background:#1D75F0; height:{{ max(14, round(($awardValue/$maxC)*110)) }}px; position:relative;">
+                                <span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;">{{ number_format($awardValue,0) }}</span>
+                            </div>
+                            <div style="width:52px; border-radius:6px 6px 0 0; background:#16A34A; height:{{ max(14, round(($totalSales/$maxC)*110)) }}px; position:relative;">
+                                <span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;">{{ number_format($totalSales,0) }}</span>
+                            </div>
+                            <div style="width:52px; border-radius:6px 6px 0 0; background:#F59E0B; height:{{ max(14, round(($totalPurchase/$maxC)*110)) }}px; position:relative;">
+                                <span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;">{{ number_format($totalPurchase,0) }}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:center; gap:20px; padding:8px; font-size:10.5px; font-weight:700; color:#0B2863;">
+                            <span>Award Value</span><span>Sales Amount</span><span>Purchase Cost</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- REMARKS (SECTION 5.9 STATUS RULE) & SIGNATURES --}}
+                <div style="display:grid; grid-template-columns:1.1fr 1.2fr; gap:24px; align-items:end; padding-top:8px;">
+                    <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:9px; padding:12px 15px; font-size:12.5px;">
+                        <div style="font-weight:700; color:#0B2863; margin-bottom:4px;">Remarks</div>
+                        @if($isAccountClosed)
+                            <div style="color:#14532D; font-weight:700;">Supply completed as per Tender / Work Order. All vendor payments and department receipts settled; account closed.</div>
+                        @else
+                            <div style="color:#334155;">
+                                Account active —
+                                Vendor Remaining Payable: <strong>Rs. {{ number_format($vendorRemainingPayable, 0) }}</strong> |
+                                Department Remaining Receivable: <strong>Rs. {{ number_format($deptRemainingReceivable, 0) }}</strong>.
+                            </div>
+                        @endif
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; padding-top:34px; text-align:center; font-size:12px; font-weight:700; color:#0B2863;">
+                        <div style="border-top:1.5px solid #475569; padding-top:6px;">Prepared By</div>
+                        <div style="border-top:1.5px solid #475569; padding-top:6px;">Checked By</div>
+                        <div style="border-top:1.5px solid #475569; padding-top:6px;">Authorized Signatory</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</x-app-layout>

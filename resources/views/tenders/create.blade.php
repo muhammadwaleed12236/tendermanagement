@@ -2,7 +2,8 @@
     @php
         $isFromReports = request('from') === 'reports' || (str_contains(url()->previous(), 'reports') && !str_contains(url()->previous(), 'create'));
         $cancelUrl = $isFromReports ? route('tenders.reports') : route('tenders.index');
-        $cancelLabel = $isFromReports ? 'Cancel & Return to Tender Management' : 'Cancel & Return to Directory';
+        $cancelLabel = 'Cancel & Return to Directory';
+
         $categoryOptions = [
             'Audio-Video & IT Systems',
             'Civil Works & Construction',
@@ -16,14 +17,16 @@
     @endphp
 
     <style>
-        /* =========================================================
-           GLOBAL ENTERPRISE TENDER DESIGN SYSTEM (EXPLICIT CSS)
-           ========================================================= */
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + CREATE NEW TENDER SPECIFICATION
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
         .tender-enterprise-page {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(180deg, #e9f2fc 0%, #f2f7fd 100%);
+            font-style: normal;
+            background: #eef4fc;
             min-height: calc(100vh - 64px);
-            padding: 18px 14px 32px;
+            padding: 18px 16px 34px;
             color: #0b2863;
             overflow-x: clip;
             box-sizing: border-box;
@@ -32,22 +35,27 @@
         .tender-enterprise-page *::before,
         .tender-enterprise-page *::after {
             box-sizing: border-box;
+            font-style: normal !important;
         }
         .tender-container {
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
-        /* Top Banner Header */
-        .tender-banner-card {
-            background: linear-gradient(125deg, #ffffff 0%, #f4f8fe 52%, #dcebfa 100%);
-            border: 1px solid #cbddf4;
-            border-radius: 16px;
-            padding: 14px 22px;
-            box-shadow: 0 3px 14px rgba(11, 40, 99, 0.05);
+        /* -------------------------------------------------------------------------
+           MASTER HEADER BANNER (Locked PDF Pages 6-9)
+           ------------------------------------------------------------------------- */
+        .tender-master-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0px 4px 12px rgba(0, 65, 130, 0.15);
             position: relative;
             overflow: hidden;
             display: flex;
@@ -55,108 +63,103 @@
             justify-content: space-between;
             gap: 16px;
         }
-        .tender-banner-rays {
+        .tender-banner-waves {
             position: absolute;
-            inset: 0;
+            right: 0;
+            bottom: 0;
+            top: 0;
+            width: 520px;
+            max-width: 65%;
             pointer-events: none;
-            overflow: hidden;
-        }
-        .tender-banner-ray-1 {
-            position: absolute;
-            top: -20px;
-            right: 170px;
-            width: 130px;
-            height: 150px;
-            background: rgba(255, 255, 255, 0.45);
-            transform: skewX(-28deg);
-        }
-        .tender-banner-ray-2 {
-            position: absolute;
-            top: -20px;
-            right: 70px;
-            width: 75px;
-            height: 150px;
-            background: rgba(255, 255, 255, 0.32);
-            transform: skewX(-28deg);
+            z-index: 1;
         }
         .tender-banner-left {
             display: flex;
             align-items: center;
-            gap: 16px;
             position: relative;
-            z-index: 2;
+            z-index: 3;
             min-width: 0;
         }
-        .tender-banner-icon {
-            width: 54px;
-            height: 54px;
-            border-radius: 12px;
-            background: linear-gradient(145deg, #ffad33 0%, #f57c00 100%);
+        .tender-banner-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #FF9800;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 3px 8px rgba(245, 124, 0, 0.28);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .tender-banner-divider {
+            width: 1px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.35);
+            margin: 0 16px;
+            flex-shrink: 0;
         }
         .tender-banner-title {
-            font-size: 22px;
+            font-family: 'Inter', sans-serif;
             font-weight: 700;
-            color: #0b2863;
-            margin: 0;
-            line-height: 1.2;
+            font-size: 22px;
+            line-height: 28px;
             letter-spacing: -0.01em;
+            color: #FFFFFF;
+            margin: 0;
         }
         .tender-banner-subtitle {
-            font-size: 13px;
+            font-family: 'Inter', sans-serif;
             font-weight: 400;
-            color: #264579;
-            margin: 3px 0 0;
-            line-height: 1.35;
+            font-size: 13px;
+            line-height: 18px;
+            color: #E3F2FD;
+            margin: 2px 0 0;
         }
-        .tender-banner-building {
+        .tender-banner-secretariat {
             display: none;
-            position: relative;
+            position: absolute;
+            right: 24px;
+            bottom: 0;
             z-index: 2;
-            flex-shrink: 0;
-            margin-right: -12px;
-            margin-bottom: -14px;
             pointer-events: none;
+            line-height: 0;
         }
         @media (min-width: 768px) {
-            .tender-banner-building {
+            .tender-banner-secretariat {
                 display: block;
             }
         }
 
-        /* Server Error Box */
+        /* Server Alert */
         .tender-error-alert {
-            padding: 14px 16px;
+            padding: 13px 16px;
             background: #fff1f2;
-            border: 1px solid #fecdd3;
+            border: 1.5px solid #fda4af;
             border-radius: 12px;
             color: #9f1239;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
         }
 
-        /* Form Wrapper */
         .tender-form {
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
-        /* Mode & Procedure Toolbar */
+        /* -------------------------------------------------------------------------
+           MODE & PROCEDURE TOOLBAR
+           ------------------------------------------------------------------------- */
         .tender-toolbar-card {
-            background: linear-gradient(180deg, #fafcff 0%, #f1f6fd 100%);
-            border: 1px solid #cbddf4;
+            background: #f5f8fe;
+            border: 1.5px solid #cbddf4;
             border-radius: 12px;
-            padding: 10px 22px;
-            box-shadow: 0 2px 8px rgba(11, 40, 99, 0.03);
+            padding: 9px 20px;
+            box-shadow: 0 2px 6px rgba(11, 40, 99, 0.03);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 14px 24px;
+            gap: 12px 24px;
         }
         .tender-toolbar-group {
             display: flex;
@@ -180,8 +183,6 @@
                 display: block;
             }
         }
-
-        /* Radio Pills */
         .tender-pill {
             display: inline-flex;
             align-items: center;
@@ -240,52 +241,63 @@
             background-color: transparent;
         }
 
-        /* Section Cards & Flush Royal-Blue Header Tabs */
+        /* -------------------------------------------------------------------------
+           CURVED TAB SECTION HEADER CARDS (Locked PDF Pages 1-3 + Screenshot)
+           ------------------------------------------------------------------------- */
         .tender-section-card {
             background: #ffffff;
-            border: 1px solid #cbddf4;
-            border-radius: 16px;
-            box-shadow: 0 3px 12px rgba(11, 40, 99, 0.045);
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(15, 41, 74, 0.04);
+            overflow: visible;
+        }
+        .tender-section-bar {
+            background: #F5F8FE;
+            border-bottom: 1.5px solid #1565C0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            align-items: stretch;
+            min-height: 46px;
             overflow: hidden;
         }
-        .tender-section-header {
-            background: linear-gradient(90deg, #dcebfa 0%, #ebf3fd 45%, #f7faff 100%);
-            border-bottom: 1px solid #d5e4f7;
-            display: flex;
-            align-items: center;
-        }
-        .tender-section-tab {
+        .tender-curved-tab {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 24px 8px 16px;
-            background: linear-gradient(180deg, #1b68de 0%, #0d4bb3 100%);
-            color: #ffffff;
-            font-size: 14px;
+            padding: 6px 14px 6px 14px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 16px;
             font-weight: 700;
-            letter-spacing: -0.01em;
-            border-top-left-radius: 15px;
-            border-bottom-left-radius: 0;
-            border-top-right-radius: 9999px;
-            border-bottom-right-radius: 9999px;
-            box-shadow: 0 2px 6px rgba(13, 75, 179, 0.24);
+            line-height: 22px;
+            letter-spacing: normal;
+            white-space: nowrap;
+            position: relative;
         }
-        .tender-info-badge {
-            width: 20px;
-            height: 20px;
-            border-radius: 9999px;
-            background: #ffffff;
-            color: #1254c4;
+        .tender-curved-tab-cap {
+            width: 34px;
+            height: 46px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        .tender-tab-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            font-weight: 800;
-            line-height: 1;
             flex-shrink: 0;
         }
         .tender-section-body {
             padding: 16px 20px 18px;
+            background: #FFFFFF;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
         }
 
         /* Responsive Grids */
@@ -312,7 +324,8 @@
         .tender-col-stack {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 13px;
+            justify-content: space-evenly;
             min-width: 0;
         }
         .tender-inline-row {
@@ -328,7 +341,7 @@
             }
         }
 
-        /* Form Labels & Inputs */
+        /* Form Labels & Controls */
         .tender-label {
             display: block;
             color: #0b2863;
@@ -351,10 +364,11 @@
         .tender-input {
             width: 100%;
             min-width: 0;
-            border: 1px solid #bfd3ec;
+            border: 1.5px solid #bfd3ec;
             background-color: #ffffff;
             color: #0b2863;
             border-radius: 8px;
+            font-family: 'Inter', sans-serif;
             font-size: 13px;
             line-height: 1.4;
             font-weight: 500;
@@ -362,16 +376,38 @@
             height: 38px;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
+        .tender-select-wrap {
+            position: relative;
+            width: 100%;
+        }
+        .tender-select-wrap select.tender-input {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            background-image: none !important;
+            padding-right: 34px;
+            cursor: pointer;
+        }
+        .tender-select-chevron {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #1e3a6e;
+            display: inline-flex;
+        }
         .tender-input-sm {
             height: 36px;
         }
         .tender-textarea {
             width: 100%;
             min-width: 0;
-            border: 1px solid #bfd3ec;
+            border: 1.5px solid #bfd3ec;
             background-color: #ffffff;
             color: #0b2863;
             border-radius: 8px;
+            font-family: 'Inter', sans-serif;
             font-size: 13px;
             line-height: 1.45;
             font-weight: 400;
@@ -387,8 +423,8 @@
         .tender-input:focus,
         .tender-textarea:focus {
             outline: none;
-            border-color: #1660d3;
-            box-shadow: 0 0 0 3px rgba(22, 96, 211, 0.14);
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
         }
 
         /* Textarea Counter */
@@ -404,12 +440,12 @@
             color: #4b6794;
             pointer-events: none;
             user-select: none;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
             padding: 0 3px;
             border-radius: 3px;
         }
 
-        /* Input With Icons */
+        /* Input With Left/Right Icons & Custom Picker Popover */
         .tender-icon-field {
             position: relative;
             display: flex;
@@ -427,6 +463,7 @@
             background: transparent;
             border: none;
             padding: 0;
+            z-index: 2;
         }
         .tender-icon-right {
             position: absolute;
@@ -441,6 +478,7 @@
             border: none;
             padding: 0;
             cursor: pointer;
+            z-index: 2;
         }
         .tender-input-pl {
             padding-left: 36px;
@@ -448,16 +486,26 @@
         .tender-input-pr {
             padding-right: 36px;
         }
-        .tender-datetime-input::-webkit-calendar-picker-indicator {
-            opacity: 0;
+        .tender-dt-popover {
             position: absolute;
-            right: 0;
-            width: 36px;
-            height: 100%;
-            cursor: pointer;
+            top: calc(100% + 6px);
+            left: 0;
+            z-index: 50;
+            background: #ffffff;
+            border: 1.5px solid #1565C0;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(11, 40, 99, 0.16);
+            padding: 12px;
+            width: 300px;
+        }
+        .tender-dt-pop-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
         }
 
-        /* Drop Zone & Selected File */
+        /* Drop Zone & Progress & Selected File */
         .tender-dropzone {
             border: 2px dashed #8eb1e0;
             background: #f7faff;
@@ -474,13 +522,34 @@
         }
         .tender-dropzone:hover,
         .tender-dropzone.is-dragover {
-            border-color: #1660d3;
+            border-color: #0866D9;
             background: #edf4ff;
+        }
+        .tender-upload-progress {
+            margin-top: 6px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+        .tender-upload-bar-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: #dbeafe;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .tender-upload-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0052B4, #0866D9);
+            transition: width 0.25s ease;
         }
         .tender-file-selected {
             padding: 14px;
             background: #ecfdf5;
-            border: 1px solid #6ee7b7;
+            border: 1.5px solid #6ee7b7;
             border-radius: 12px;
             min-height: 106px;
             display: flex;
@@ -509,7 +578,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 6px 0 12px;
+            padding: 4px 0 8px;
         }
         .tender-footer-actions {
             display: flex;
@@ -519,7 +588,7 @@
         }
         .tender-btn-secondary {
             background: #ffffff;
-            border: 1px solid #9dbbe3;
+            border: 1.5px solid #9dbbe3;
             color: #1252b8;
             border-radius: 8px;
             padding: 9px 18px;
@@ -536,11 +605,11 @@
         }
         .tender-btn-secondary:hover {
             background: #f3f8ff;
-            border-color: #1252b8;
+            border-color: #1565C0;
         }
         .tender-btn-primary {
-            background: linear-gradient(180deg, #ffab2e 0%, #f57c00 100%);
-            border: 1px solid #e67300;
+            background: linear-gradient(180deg, #FFAB2E 0%, #FF9800 50%, #F57C00 100%);
+            border: 1.5px solid #e67300;
             color: #ffffff;
             border-radius: 8px;
             padding: 9px 22px;
@@ -555,7 +624,7 @@
             transition: all 0.15s ease;
         }
         .tender-btn-primary:hover {
-            background: linear-gradient(180deg, #ffb647 0%, #fb8c00 100%);
+            filter: brightness(1.04);
             box-shadow: 0 4px 14px rgba(245, 124, 0, 0.36);
         }
     </style>
@@ -563,90 +632,88 @@
     <div class="tender-enterprise-page">
         <div class="tender-container">
 
-            <!-- TOP PAGE BANNER HEADER -->
-            <div class="tender-banner-card">
-                <div class="tender-banner-rays" aria-hidden="true">
-                    <div class="tender-banner-ray-1"></div>
-                    <div class="tender-banner-ray-2"></div>
-                </div>
+            <!-- =================================================================
+                 1. MASTER HEADER BANNER (Locked PDF Standard: Layered Blue Waves)
+                 ================================================================= -->
+            <div class="tender-master-banner">
+                <!-- Right-Side Layered SVG Bezier Waves -->
+                <svg class="tender-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <!-- Wave Layer 1: #1E88E5 (60% Opacity) -->
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60"/>
+                    <!-- Wave Layer 2: #64B5F6 (45% Opacity) -->
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45"/>
+                </svg>
 
                 <div class="tender-banner-left">
-                    <div class="tender-banner-icon">
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                            <path d="M8 5.5C8 4.67157 8.67157 4 9.5 4H18.5L24 9.5V25.5C24 26.3284 23.3284 27 22.5 27H9.5C8.67157 27 8 26.3284 8 25.5V5.5Z" fill="#ffffff"/>
-                            <path d="M18.5 4L24 9.5H19.5C18.9477 9.5 18.5 9.05228 18.5 8.5V4Z" fill="#ffd9a0"/>
-                            <rect x="11" y="12" width="8" height="2" rx="1" fill="#f57c00"/>
-                            <rect x="11" y="16" width="6" height="2" rx="1" fill="#f57c00"/>
-                            <rect x="11" y="20" width="4.5" height="2" rx="1" fill="#f57c00"/>
-                            <circle cx="22.5" cy="22.5" r="5.5" fill="#ffffff" stroke="#f57c00" stroke-width="1.5"/>
-                            <path d="M22.5 19.8V25.2M19.8 22.5H25.2" stroke="#f57c00" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Left Orange Icon Box (#FF9800, 48x48, Radius 10px, White Doc + Checkmark) -->
+                    <div class="tender-banner-icon-box" aria-hidden="true">
+                        <svg width="38" height="38" viewBox="0 0 28 28" fill="none">
+                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF"/>
+                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2"/>
+                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800"/>
+                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800"/>
+                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800"/>
+                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5"/>
+                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
+
+                    <!-- Vertical Divider (1px x 44px, White 35% Opacity, Margin 16px) -->
+                    <div class="tender-banner-divider" aria-hidden="true"></div>
+
                     <div style="min-width: 0;">
-                        <h1 class="tender-banner-title">{{ __('Create New Tender') }}</h1>
+                        <h1 class="tender-banner-title">Create New Tender</h1>
                         <p class="tender-banner-subtitle">
                             Enter official procurement details, schedule, requirements, and document information.
                         </p>
                     </div>
                 </div>
 
-                <!-- Classical Capitol / Government Building Illustration -->
-                <div class="tender-banner-building" aria-hidden="true">
-                    <svg width="248" height="80" viewBox="0 0 260 88" fill="none">
+                <!-- Right-Side White Flat Vector Secretariat / Capitol Illustration -->
+                <div class="tender-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="78" viewBox="0 0 240 86" fill="none">
+                        <!-- Flagpole & Flag -->
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF"/>
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF"/>
                         <!-- Spire & Dome -->
-                        <rect x="129" y="4" width="2" height="9" fill="#3a74cf"/>
-                        <circle cx="130" cy="4" r="1.8" fill="#3a74cf"/>
-                        <rect x="124" y="12" width="12" height="4" rx="1" fill="#6ca0e6"/>
-                        <path d="M108 33C108 21.5 117.8 14 130 14C142.2 14 152 21.5 152 33H108Z" fill="#77a7e8"/>
-                        <path d="M116 33C116 23.5 122 16 130 16C138 16 144 23.5 144 33" stroke="#d9e9fc" stroke-width="1.2"/>
-                        <path d="M123 33C123 24 126 16 130 16C134 16 137 24 137 33" stroke="#d9e9fc" stroke-width="1.2"/>
-                        <!-- Drum & Pediment -->
-                        <rect x="103" y="33" width="54" height="6" rx="1" fill="#4b83d6"/>
-                        <rect x="95" y="39" width="70" height="4" fill="#2c67c4"/>
-                        <polygon points="130,36 162,48 98,48" fill="#5a90de"/>
-                        <polygon points="130,39 154,46.5 106,46.5" fill="#d9e9fc"/>
-                        <!-- Central Portico Columns -->
-                        <rect x="96" y="48" width="68" height="3" fill="#245cb8"/>
-                        <rect x="101" y="51" width="5" height="22" fill="#4f87d9"/>
-                        <rect x="111" y="51" width="5" height="22" fill="#4f87d9"/>
-                        <rect x="121" y="51" width="5" height="22" fill="#4f87d9"/>
-                        <rect x="134" y="51" width="5" height="22" fill="#4f87d9"/>
-                        <rect x="144" y="51" width="5" height="22" fill="#4f87d9"/>
-                        <rect x="154" y="51" width="5" height="22" fill="#4f87d9"/>
-                        <!-- Central Arch Door -->
-                        <rect x="92" y="73" width="76" height="15" fill="#245cb8"/>
-                        <path d="M124 88V79C124 75.7 126.7 73 130 73C133.3 73 136 75.7 136 79V88H124Z" fill="#dceafd"/>
-                        <!-- Left Wing -->
-                        <rect x="44" y="54" width="48" height="34" fill="#89b5ec"/>
-                        <rect x="42" y="51" width="52" height="3.5" fill="#4b83d6"/>
-                        <rect x="50" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="60" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="70" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="80" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="50" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <rect x="60" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <rect x="70" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <rect x="80" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <!-- Right Wing -->
-                        <rect x="168" y="54" width="48" height="34" fill="#89b5ec"/>
-                        <rect x="166" y="51" width="52" height="3.5" fill="#4b83d6"/>
-                        <rect x="175" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="185" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="195" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="205" y="59" width="5" height="8" rx="1" fill="#1e53ab"/>
-                        <rect x="175" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <rect x="185" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <rect x="195" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <rect x="205" y="72" width="5" height="9" rx="1" fill="#1e53ab"/>
-                        <!-- Pixel Fade Edges -->
-                        <rect x="24" y="68" width="4" height="4" fill="#89b5ec" opacity="0.6"/>
-                        <rect x="30" y="74" width="4" height="4" fill="#5a90de" opacity="0.7"/>
-                        <rect x="36" y="68" width="4" height="4" fill="#5a90de" opacity="0.75"/>
-                        <rect x="36" y="80" width="4" height="4" fill="#2c67c4" opacity="0.8"/>
-                        <rect x="220" y="68" width="4" height="4" fill="#5a90de" opacity="0.75"/>
-                        <rect x="226" y="74" width="4" height="4" fill="#5a90de" opacity="0.7"/>
-                        <rect x="232" y="68" width="4" height="4" fill="#89b5ec" opacity="0.6"/>
-                        <rect x="220" y="80" width="4" height="4" fill="#2c67c4" opacity="0.8"/>
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF"/>
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF"/>
+                        <!-- Drum & Portico Pediment -->
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95"/>
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF"/>
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF"/>
+                        <!-- Central Columns -->
+                        <rect x="91" y="51" width="5" height="21" fill="#FFFFFF"/>
+                        <rect x="101" y="51" width="5" height="21" fill="#FFFFFF"/>
+                        <rect x="111" y="51" width="5" height="21" fill="#FFFFFF"/>
+                        <rect x="124" y="51" width="5" height="21" fill="#FFFFFF"/>
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF"/>
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF"/>
+                        <!-- Central Base & Arch Door -->
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF"/>
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC"/>
+                        <!-- Left & Right Wings -->
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92"/>
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF"/>
+                        <rect x="44" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="54" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="64" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="74" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="44" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+                        <rect x="54" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+                        <rect x="64" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+                        <rect x="74" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92"/>
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF"/>
+                        <rect x="161" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="171" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="181" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="191" y="60" width="5" height="7" rx="1" fill="#0066CC"/>
+                        <rect x="161" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+                        <rect x="171" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+                        <rect x="181" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
+                        <rect x="191" y="72" width="5" height="8" rx="1" fill="#0066CC"/>
                     </svg>
                 </div>
             </div>
@@ -666,8 +733,10 @@
                 </div>
             @endif
 
-            <!-- MAIN FORM -->
-            <form method="POST" action="{{ route('tenders.store') }}" enctype="multipart/form-data" id="tenderCreateForm" class="tender-form">
+            <!-- =================================================================
+                 MAIN FORM
+                 ================================================================= -->
+            <form method="POST" action="{{ route('tenders.store') }}" enctype="multipart/form-data" id="tenderCreateForm" class="tender-form" novalidate>
                 @csrf
 
                 <!-- MODE & PROCEDURE BAR -->
@@ -685,7 +754,7 @@
 
                     <div class="tender-toolbar-divider"></div>
 
-                    <div class="tender-toolbar-group">
+                    <div class="tender-toolbar-group" role="radiogroup" aria-label="Bidding Procedure">
                         <span class="tender-toolbar-label">Procedure:</span>
                         <label id="proc_1e_label" onclick="selectProcedure('single_stage_one_envelope')" class="tender-pill tender-pill-active">
                             <input type="radio" name="bidding_procedure" id="proc_1e_radio" value="single_stage_one_envelope"
@@ -707,15 +776,23 @@
                     </div>
                 </div>
 
-                <!-- ======================================================== -->
-                <!-- SECTION 1: GENERAL INFORMATION                            -->
-                <!-- ======================================================== -->
+                <!-- =============================================================
+                     SECTION 1: GENERAL INFORMATION
+                     ============================================================= -->
                 <div class="tender-section-card">
-                    <div class="tender-section-header">
-                        <div class="tender-section-tab">
-                            <span class="tender-info-badge">i</span>
+                    <div class="tender-section-bar">
+                        <div class="tender-curved-tab">
+                            <span class="tender-tab-circle" aria-hidden="true">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="7.5" r="1.5" fill="#0866D9"/>
+                                    <path d="M12 11V17.5" stroke="#0866D9" stroke-width="2.4" stroke-linecap="round"/>
+                                </svg>
+                            </span>
                             <span>General Information</span>
                         </div>
+                        <svg class="tender-curved-tab-cap" viewBox="0 0 34 46" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,46 C15,46 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
 
                     <div class="tender-section-body">
@@ -726,14 +803,20 @@
                                     <label for="input_department_id" class="tender-label">
                                         Procuring Department / Agency <span class="tender-req">*</span>
                                     </label>
-                                    <select name="department_id" id="input_department_id" required aria-required="true" class="tender-input">
-                                        <option value="">-- Choose Department / Client --</option>
-                                        @foreach($departments as $dept)
-                                            <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
-                                                {{ $dept->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <div class="tender-select-wrap">
+                                        <select name="department_id" id="input_department_id" required aria-required="true" class="tender-input">
+                                            <option value="">-- Select Department / Agency --</option>
+                                            @foreach($departments as $dept)
+                                                <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
+                                                    {{ $dept->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <span class="tender-select-chevron" aria-hidden="true">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+                                        </span>
+                                    </div>
+                                    <span id="department_error" class="tender-field-error is-hidden" role="alert"></span>
                                     @error('department_id')<span class="tender-field-error">{{ $message }}</span>@enderror
                                 </div>
 
@@ -744,10 +827,11 @@
                                     <div class="tender-textarea-wrap">
                                         <textarea name="title" id="input_title" rows="3" required aria-required="true" maxlength="1000"
                                                   placeholder="Enter tender description, scope of work and other details..."
-                                                  oninput="document.getElementById('title_count').textContent = this.value.length + ' / 1000';"
+                                                  oninput="document.getElementById('title_count').textContent = this.value.length + ' / 1000'; showInlineError('title_error', '');"
                                                   class="tender-textarea" style="min-height: 82px;">{{ old('title') }}</textarea>
                                         <span id="title_count" class="tender-char-count">{{ strlen(old('title', '')) }} / 1000</span>
                                     </div>
+                                    <span id="title_error" class="tender-field-error is-hidden" role="alert"></span>
                                     @error('title')<span class="tender-field-error">{{ $message }}</span>@enderror
                                 </div>
                             </div>
@@ -762,9 +846,11 @@
                                         <input type="text" name="tender_no" id="input_tender_no" value="{{ old('tender_no') }}"
                                                placeholder="TND-2026-001"
                                                maxlength="255" autocomplete="off" required aria-required="true"
+                                               oninput="showInlineError('tender_no_error', '');"
                                                onblur="this.value = this.value.trim();"
                                                class="tender-input tender-input-sm">
                                     </div>
+                                    <span id="tender_no_error" class="tender-field-error is-hidden" role="alert"></span>
                                     @error('tender_no')<span class="tender-field-error">{{ $message }}</span>@enderror
                                 </div>
 
@@ -805,53 +891,98 @@
                     </div>
                 </div>
 
-                <!-- ======================================================== -->
-                <!-- SECTION 2: SCHEDULE & TIMELINE                            -->
-                <!-- ======================================================== -->
+                <!-- =============================================================
+                     SECTION 2: SCHEDULE & TIMELINE (PKT, DD-Mon-YYYY hh:mm AM/PM)
+                     ============================================================= -->
                 <div class="tender-section-card">
-                    <div class="tender-section-header">
-                        <div class="tender-section-tab">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div class="tender-section-bar">
+                        <div class="tender-curved-tab">
+                            <span class="tender-tab-circle" aria-hidden="true">
+                                <svg width="24" height="24" fill="none" stroke="#0866D9" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </span>
                             <span>Schedule &amp; Timeline</span>
                         </div>
+                        <svg class="tender-curved-tab-cap" viewBox="0 0 34 46" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,46 C15,46 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
 
                     <div class="tender-section-body">
                         <!-- 1E Single Opening Date View -->
                         <div id="schedule_1e_container" class="tender-grid-2">
-                            <div>
-                                <label for="input_submission_deadline" class="tender-label">
+                            <div class="tender-dt-wrapper" data-target="input_submission_deadline">
+                                <label for="display_submission_deadline" class="tender-label">
                                     Tender Submission Date &amp; Time <span class="tender-req">*</span>
                                 </label>
                                 <div class="tender-icon-field">
-                                    <button type="button" onclick="openDateTimePicker('input_submission_deadline')" class="tender-icon-left" style="cursor:pointer;" aria-label="Select submission date">
+                                    <button type="button" onclick="toggleDtPopover('sub_1e', 'date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Choose submission date">
                                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                     </button>
-                                    <input type="datetime-local" name="submission_deadline" id="input_submission_deadline" required aria-required="true"
-                                           value="{{ old('submission_deadline') }}"
-                                           class="tender-input tender-input-pl tender-input-pr tender-datetime-input">
-                                    <button type="button" onclick="openDateTimePicker('input_submission_deadline')" class="tender-icon-right" aria-label="Select submission time">
+                                    <input type="hidden" name="submission_deadline" id="input_submission_deadline" value="{{ old('submission_deadline') }}">
+                                    <input type="text" id="display_submission_deadline" readonly onclick="toggleDtPopover('sub_1e', 'date')"
+                                           placeholder="27-Aug-2026  11:30 AM"
+                                           aria-required="true"
+                                           class="tender-input tender-input-pl tender-input-pr" style="cursor:pointer;">
+                                    <button type="button" onclick="toggleDtPopover('sub_1e', 'time')" class="tender-icon-right" aria-label="Choose submission time">
                                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </button>
+
+                                    <div id="popover_sub_1e" class="tender-dt-popover is-hidden">
+                                        <div class="tender-dt-pop-row">
+                                            <div>
+                                                <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Date</label>
+                                                <input type="date" id="date_sub_1e" class="tender-input tender-input-sm" onchange="syncDtFromParts('sub_1e', 'input_submission_deadline', 'display_submission_deadline', 'submission_error')">
+                                            </div>
+                                            <div>
+                                                <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Time (PKT)</label>
+                                                <input type="time" id="time_sub_1e" class="tender-input tender-input-sm" onchange="syncDtFromParts('sub_1e', 'input_submission_deadline', 'display_submission_deadline', 'submission_error')">
+                                            </div>
+                                        </div>
+                                        <div style="display:flex;justify-content:flex-end;gap:6px;">
+                                            <button type="button" onclick="clearDtField('sub_1e', 'input_submission_deadline', 'display_submission_deadline')" class="tender-btn-secondary" style="padding:4px 10px;font-size:11.5px;">Clear</button>
+                                            <button type="button" onclick="closeAllDtPopovers()" class="tender-btn-primary" style="padding:4px 12px;font-size:11.5px;">Done</button>
+                                        </div>
+                                    </div>
                                 </div>
                                 <span id="submission_error" class="tender-field-error is-hidden" role="alert"></span>
                                 @error('submission_deadline')<span class="tender-field-error">{{ $message }}</span>@enderror
                             </div>
 
-                            <div>
-                                <label for="input_opening_date" class="tender-label">
+                            <div class="tender-dt-wrapper" data-target="input_opening_date">
+                                <label for="display_opening_date" class="tender-label">
                                     Tender / Bid Opening Date (Technical &amp; Financial) <span class="tender-req">*</span>
                                 </label>
                                 <div class="tender-icon-field">
-                                    <button type="button" onclick="openDateTimePicker('input_opening_date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Select opening date">
+                                    <button type="button" onclick="toggleDtPopover('open_1e', 'date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Choose opening date">
                                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                     </button>
-                                    <input type="datetime-local" name="opening_date" id="input_opening_date" required aria-required="true"
-                                           value="{{ old('opening_date') }}"
-                                           class="tender-input tender-input-pl tender-input-pr tender-datetime-input">
-                                    <button type="button" onclick="openDateTimePicker('input_opening_date')" class="tender-icon-right" aria-label="Select opening time">
+                                    <input type="hidden" name="opening_date" id="input_opening_date" value="{{ old('opening_date') }}">
+                                    <input type="text" id="display_opening_date" readonly onclick="toggleDtPopover('open_1e', 'date')"
+                                           placeholder="27-Aug-2026  12:00 PM"
+                                           aria-required="true"
+                                           class="tender-input tender-input-pl tender-input-pr" style="cursor:pointer;">
+                                    <button type="button" onclick="toggleDtPopover('open_1e', 'time')" class="tender-icon-right" aria-label="Choose opening time">
                                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </button>
+
+                                    <div id="popover_open_1e" class="tender-dt-popover is-hidden">
+                                        <div class="tender-dt-pop-row">
+                                            <div>
+                                                <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Date</label>
+                                                <input type="date" id="date_open_1e" class="tender-input tender-input-sm" onchange="syncDtFromParts('open_1e', 'input_opening_date', 'display_opening_date', 'opening_error')">
+                                            </div>
+                                            <div>
+                                                <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Time (PKT)</label>
+                                                <input type="time" id="time_open_1e" class="tender-input tender-input-sm" onchange="syncDtFromParts('open_1e', 'input_opening_date', 'display_opening_date', 'opening_error')">
+                                            </div>
+                                        </div>
+                                        <div style="display:flex;justify-content:flex-end;gap:6px;">
+                                            <button type="button" onclick="clearDtField('open_1e', 'input_opening_date', 'display_opening_date')" class="tender-btn-secondary" style="padding:4px 10px;font-size:11.5px;">Clear</button>
+                                            <button type="button" onclick="closeAllDtPopovers()" class="tender-btn-primary" style="padding:4px 12px;font-size:11.5px;">Done</button>
+                                        </div>
+                                    </div>
                                 </div>
                                 <span id="opening_error" class="tender-field-error is-hidden" role="alert"></span>
                                 @error('opening_date')<span class="tender-field-error">{{ $message }}</span>@enderror
@@ -861,56 +992,110 @@
                         <!-- 2E Two Envelopes Opening Dates View -->
                         <div id="schedule_2e_container" class="is-hidden">
                             <div class="tender-grid-3">
-                                <div>
-                                    <label for="input_submission_deadline_2e" class="tender-label">
+                                <div class="tender-dt-wrapper">
+                                    <label for="display_submission_deadline_2e" class="tender-label">
                                         Tender Submission Date &amp; Time <span class="tender-req">*</span>
                                     </label>
                                     <div class="tender-icon-field">
-                                        <button type="button" onclick="openDateTimePicker('input_submission_deadline_2e')" class="tender-icon-left" style="cursor:pointer;" aria-label="Select 2E submission date">
+                                        <button type="button" onclick="toggleDtPopover('sub_2e', 'date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Choose 2E submission date">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                         </button>
-                                        <input type="datetime-local" name="submission_deadline_2e" id="input_submission_deadline_2e"
-                                               value="{{ old('submission_deadline') }}"
-                                               class="tender-input tender-input-pl tender-input-pr tender-datetime-input">
-                                        <button type="button" onclick="openDateTimePicker('input_submission_deadline_2e')" class="tender-icon-right" aria-label="Select 2E submission time">
+                                        <input type="hidden" name="submission_deadline_2e" id="input_submission_deadline_2e" value="{{ old('submission_deadline') }}">
+                                        <input type="text" id="display_submission_deadline_2e" readonly onclick="toggleDtPopover('sub_2e', 'date')"
+                                               placeholder="27-Aug-2026  11:30 AM"
+                                               class="tender-input tender-input-pl tender-input-pr" style="cursor:pointer;">
+                                        <button type="button" onclick="toggleDtPopover('sub_2e', 'time')" class="tender-icon-right" aria-label="Choose 2E submission time">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         </button>
+
+                                        <div id="popover_sub_2e" class="tender-dt-popover is-hidden">
+                                            <div class="tender-dt-pop-row">
+                                                <div>
+                                                    <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Date</label>
+                                                    <input type="date" id="date_sub_2e" class="tender-input tender-input-sm" onchange="syncDtFromParts('sub_2e', 'input_submission_deadline_2e', 'display_submission_deadline_2e', 'submission_2e_error')">
+                                                </div>
+                                                <div>
+                                                    <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Time (PKT)</label>
+                                                    <input type="time" id="time_sub_2e" class="tender-input tender-input-sm" onchange="syncDtFromParts('sub_2e', 'input_submission_deadline_2e', 'display_submission_deadline_2e', 'submission_2e_error')">
+                                                </div>
+                                            </div>
+                                            <div style="display:flex;justify-content:flex-end;gap:6px;">
+                                                <button type="button" onclick="clearDtField('sub_2e', 'input_submission_deadline_2e', 'display_submission_deadline_2e')" class="tender-btn-secondary" style="padding:4px 10px;font-size:11.5px;">Clear</button>
+                                                <button type="button" onclick="closeAllDtPopovers()" class="tender-btn-primary" style="padding:4px 12px;font-size:11.5px;">Done</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <span id="submission_2e_error" class="tender-field-error is-hidden" role="alert"></span>
                                 </div>
 
-                                <div>
-                                    <label for="input_technical_opening_date" class="tender-label">
+                                <div class="tender-dt-wrapper">
+                                    <label for="display_technical_opening_date" class="tender-label">
                                         Technical Opening Date &amp; Time <span style="color:#d97706;">(Stage 1)</span>
                                     </label>
                                     <div class="tender-icon-field">
-                                        <button type="button" onclick="openDateTimePicker('input_technical_opening_date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Select technical opening date">
+                                        <button type="button" onclick="toggleDtPopover('tech_2e', 'date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Choose technical opening date">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                         </button>
-                                        <input type="datetime-local" name="technical_opening_date" id="input_technical_opening_date"
-                                               value="{{ old('technical_opening_date') }}"
-                                               class="tender-input tender-input-pl tender-input-pr tender-datetime-input">
-                                        <button type="button" onclick="openDateTimePicker('input_technical_opening_date')" class="tender-icon-right" aria-label="Select technical opening time">
+                                        <input type="hidden" name="technical_opening_date" id="input_technical_opening_date" value="{{ old('technical_opening_date') }}">
+                                        <input type="text" id="display_technical_opening_date" readonly onclick="toggleDtPopover('tech_2e', 'date')"
+                                               placeholder="27-Aug-2026  12:00 PM"
+                                               class="tender-input tender-input-pl tender-input-pr" style="cursor:pointer;">
+                                        <button type="button" onclick="toggleDtPopover('tech_2e', 'time')" class="tender-icon-right" aria-label="Choose technical opening time">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         </button>
+
+                                        <div id="popover_tech_2e" class="tender-dt-popover is-hidden">
+                                            <div class="tender-dt-pop-row">
+                                                <div>
+                                                    <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Date</label>
+                                                    <input type="date" id="date_tech_2e" class="tender-input tender-input-sm" onchange="syncDtFromParts('tech_2e', 'input_technical_opening_date', 'display_technical_opening_date')">
+                                                </div>
+                                                <div>
+                                                    <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Time (PKT)</label>
+                                                    <input type="time" id="time_tech_2e" class="tender-input tender-input-sm" onchange="syncDtFromParts('tech_2e', 'input_technical_opening_date', 'display_technical_opening_date')">
+                                                </div>
+                                            </div>
+                                            <div style="display:flex;justify-content:flex-end;gap:6px;">
+                                                <button type="button" onclick="clearDtField('tech_2e', 'input_technical_opening_date', 'display_technical_opening_date')" class="tender-btn-secondary" style="padding:4px 10px;font-size:11.5px;">Clear</button>
+                                                <button type="button" onclick="closeAllDtPopovers()" class="tender-btn-primary" style="padding:4px 12px;font-size:11.5px;">Done</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     @error('technical_opening_date')<span class="tender-field-error">{{ $message }}</span>@enderror
                                 </div>
 
-                                <div>
-                                    <label for="input_financial_opening_date" class="tender-label">
+                                <div class="tender-dt-wrapper">
+                                    <label for="display_financial_opening_date" class="tender-label">
                                         Financial Opening Date &amp; Time <span style="color:#047857;">(Stage 2)</span>
                                     </label>
                                     <div class="tender-icon-field">
-                                        <button type="button" onclick="openDateTimePicker('input_financial_opening_date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Select financial opening date">
+                                        <button type="button" onclick="toggleDtPopover('fin_2e', 'date')" class="tender-icon-left" style="cursor:pointer;" aria-label="Choose financial opening date">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                         </button>
-                                        <input type="datetime-local" name="financial_opening_date" id="input_financial_opening_date"
-                                               value="{{ old('financial_opening_date') }}"
-                                               class="tender-input tender-input-pl tender-input-pr tender-datetime-input">
-                                        <button type="button" onclick="openDateTimePicker('input_financial_opening_date')" class="tender-icon-right" aria-label="Select financial opening time">
+                                        <input type="hidden" name="financial_opening_date" id="input_financial_opening_date" value="{{ old('financial_opening_date') }}">
+                                        <input type="text" id="display_financial_opening_date" readonly onclick="toggleDtPopover('fin_2e', 'date')"
+                                               placeholder="28-Aug-2026  12:00 PM"
+                                               class="tender-input tender-input-pl tender-input-pr" style="cursor:pointer;">
+                                        <button type="button" onclick="toggleDtPopover('fin_2e', 'time')" class="tender-icon-right" aria-label="Choose financial opening time">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         </button>
+
+                                        <div id="popover_fin_2e" class="tender-dt-popover is-hidden">
+                                            <div class="tender-dt-pop-row">
+                                                <div>
+                                                    <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Date</label>
+                                                    <input type="date" id="date_fin_2e" class="tender-input tender-input-sm" onchange="syncDtFromParts('fin_2e', 'input_financial_opening_date', 'display_financial_opening_date')">
+                                                </div>
+                                                <div>
+                                                    <label class="tender-label" style="font-size:11px;margin-bottom:3px;">Time (PKT)</label>
+                                                    <input type="time" id="time_fin_2e" class="tender-input tender-input-sm" onchange="syncDtFromParts('fin_2e', 'input_financial_opening_date', 'display_financial_opening_date')">
+                                                </div>
+                                            </div>
+                                            <div style="display:flex;justify-content:flex-end;gap:6px;">
+                                                <button type="button" onclick="clearDtField('fin_2e', 'input_financial_opening_date', 'display_financial_opening_date')" class="tender-btn-secondary" style="padding:4px 10px;font-size:11.5px;">Clear</button>
+                                                <button type="button" onclick="closeAllDtPopovers()" class="tender-btn-primary" style="padding:4px 12px;font-size:11.5px;">Done</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     @error('financial_opening_date')<span class="tender-field-error">{{ $message }}</span>@enderror
                                 </div>
@@ -919,15 +1104,22 @@
                     </div>
                 </div>
 
-                <!-- ======================================================== -->
-                <!-- SECTION 3: ELIGIBILITY & DOCUMENTATION                    -->
-                <!-- ======================================================== -->
+                <!-- =============================================================
+                     SECTION 3: ELIGIBILITY & DOCUMENTATION
+                     ============================================================= -->
                 <div class="tender-section-card">
-                    <div class="tender-section-header">
-                        <div class="tender-section-tab">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <div class="tender-section-bar">
+                        <div class="tender-curved-tab">
+                            <span class="tender-tab-circle" aria-hidden="true">
+                                <svg width="24" height="24" fill="none" stroke="#0866D9" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </span>
                             <span>Eligibility &amp; Documentation</span>
                         </div>
+                        <svg class="tender-curved-tab-cap" viewBox="0 0 34 46" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,46 C15,46 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
 
                     <div class="tender-section-body">
@@ -940,10 +1132,11 @@
                                 <div class="tender-textarea-wrap">
                                     <textarea name="requirements" id="input_requirements" rows="4" required aria-required="true" maxlength="500"
                                               placeholder="Enter eligibility criteria, compliance requirements and other terms..."
-                                              oninput="document.getElementById('requirements_count').textContent = this.value.length + ' / 500';"
+                                              oninput="document.getElementById('requirements_count').textContent = this.value.length + ' / 500'; showInlineError('requirements_error', '');"
                                               class="tender-textarea" style="min-height: 106px;">{{ old('requirements') }}</textarea>
                                     <span id="requirements_count" class="tender-char-count">{{ strlen(old('requirements', '')) }} / 500</span>
                                 </div>
+                                <span id="requirements_error" class="tender-field-error is-hidden" role="alert"></span>
                                 @error('requirements')<span class="tender-field-error">{{ $message }}</span>@enderror
                             </div>
 
@@ -954,7 +1147,7 @@
                                 </label>
 
                                 <div style="position: relative;">
-                                    <input type="file" name="document" id="tender_document_file" accept=".pdf,.docx,.zip" class="sr-only" onclick="this.value=null" onchange="handleFileSelect(this)" required aria-required="true">
+                                    <input type="file" name="document" id="tender_document_file" accept=".pdf,.docx,.zip" class="sr-only" onclick="this.value=null" onchange="handleFileSelect(this)" aria-required="true">
 
                                     <!-- Empty Drop Zone -->
                                     <label for="tender_document_file" id="tender_file_empty_box"
@@ -962,19 +1155,27 @@
                                            ondragleave="this.classList.remove('is-dragover');"
                                            ondrop="event.preventDefault(); this.classList.remove('is-dragover'); handleFileDrop(event);"
                                            class="tender-dropzone">
-                                        <svg width="32" height="32" style="color:#1660d3; margin-bottom:4px; pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M12 13v6m0-6l-2.5 2.5M12 13l2.5 2.5"/>
+                                        <svg width="32" height="32" style="color:#0866D9; margin-bottom:4px; pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M12 13v6m0-6l-2.5 2.5M12 13l2.5 2.5"/>
                                         </svg>
                                         <div style="font-size:13px; font-weight:600; color:#0b2863; pointer-events:none;">
-                                            Drag &amp; drop files here or <span style="color:#1660d3; font-weight:700; text-decoration:underline;">click to upload</span>
+                                            Drag &amp; drop files here or <span style="color:#0866D9; font-weight:700;">click to upload</span>
                                         </div>
                                         <p style="font-size:11px; color:#4b6794; margin:3px 0 0; pointer-events:none;">
                                             Supports PDF, DOCX, ZIP &bull; Max size 10 MB
                                         </p>
                                     </label>
 
-                                    <span id="tender_document_error" class="tender-field-error is-hidden" role="alert"></span>
-                                    @error('document')<span class="tender-field-error">{{ $message }}</span>@enderror
+                                    <!-- Upload Progress Bar -->
+                                    <div id="tender_upload_progress_box" class="tender-upload-progress is-hidden">
+                                        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:#0b2863;">
+                                            <span>Preparing document...</span>
+                                            <span id="tender_upload_pct">0%</span>
+                                        </div>
+                                        <div class="tender-upload-bar-track">
+                                            <div id="tender_upload_bar" class="tender-upload-bar-fill"></div>
+                                        </div>
+                                    </div>
 
                                     <!-- Selected File Preview -->
                                     <div id="tender_file_selected_box" class="tender-file-selected is-hidden">
@@ -1000,21 +1201,32 @@
                                             </button>
                                         </div>
                                     </div>
+
+                                    <span id="tender_document_error" class="tender-field-error is-hidden" role="alert"></span>
+                                    @error('document')<span class="tender-field-error">{{ $message }}</span>@enderror
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ======================================================== -->
-                <!-- SECTION 4: BIDDING DETAILS                                -->
-                <!-- ======================================================== -->
+                <!-- =============================================================
+                     SECTION 4: BIDDING DETAILS
+                     ============================================================= -->
                 <div class="tender-section-card">
-                    <div class="tender-section-header">
-                        <div class="tender-section-tab">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+                    <div class="tender-section-bar">
+                        <div class="tender-curved-tab">
+                            <span class="tender-tab-circle" aria-hidden="true">
+                                <!-- Gavel / Bid Hammer Icon -->
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M14.5 5.5L18.5 9.5M9.5 10.5L13.5 14.5M14.5 5.5L9.5 10.5M18.5 9.5L13.5 14.5M11.5 12.5L4.5 19.5M15.5 20H20.5" stroke="#0866D9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
                             <span>Bidding Details</span>
                         </div>
+                        <svg class="tender-curved-tab-cap" viewBox="0 0 34 46" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,46 C15,46 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
 
                     <div class="tender-section-body">
@@ -1023,14 +1235,19 @@
                                 <label for="input_company_id" class="tender-label">
                                     Our Bidding Firm <span class="tender-req">*</span>
                                 </label>
-                                <select name="company_id" id="input_company_id" class="tender-input">
-                                    <option value="">-- Select Company (Optional) --</option>
-                                    @foreach($companies as $comp)
-                                        <option value="{{ $comp->id }}" {{ old('company_id') == $comp->id ? 'selected' : '' }}>
-                                            {{ $comp->company_name ?: $comp->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <div class="tender-select-wrap">
+                                    <select name="company_id" id="input_company_id" class="tender-input">
+                                        <option value="">-- Select Company (Optional) --</option>
+                                        @foreach($companies as $comp)
+                                            <option value="{{ $comp->id }}" {{ old('company_id') == $comp->id ? 'selected' : '' }}>
+                                                {{ $comp->company_name ?: $comp->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="tender-select-chevron" aria-hidden="true">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+                                    </span>
+                                </div>
                                 @error('company_id')<span class="tender-field-error">{{ $message }}</span>@enderror
                             </div>
 
@@ -1038,22 +1255,27 @@
                                 <label for="input_category" class="tender-label">
                                     Category <span class="tender-req">*</span>
                                 </label>
-                                <select name="category" id="input_category" required aria-required="true" class="tender-input">
-                                    @foreach($categoryOptions as $catOption)
-                                        <option value="{{ $catOption }}" {{ $selectedCategory === $catOption ? 'selected' : '' }}>
-                                            {{ $catOption }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <div class="tender-select-wrap">
+                                    <select name="category" id="input_category" required aria-required="true" class="tender-input">
+                                        @foreach($categoryOptions as $catOption)
+                                            <option value="{{ $catOption }}" {{ $selectedCategory === $catOption ? 'selected' : '' }}>
+                                                {{ $catOption }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="tender-select-chevron" aria-hidden="true">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+                                    </span>
+                                </div>
                                 @error('category')<span class="tender-field-error">{{ $message }}</span>@enderror
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ======================================================== -->
-                <!-- FOOTER ACTIONS: CANCEL, SAVE DRAFT, CREATE TENDER         -->
-                <!-- ======================================================== -->
+                <!-- =============================================================
+                     FOOTER ACTIONS: CANCEL, SAVE AS DRAFT, + CREATE TENDER
+                     ============================================================= -->
                 <div class="tender-footer">
                     <a href="{{ $cancelUrl }}" id="cancelReturnLink" class="tender-btn-secondary">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -1082,9 +1304,100 @@
 
     <script>
         let selectedFileBlob = null;
-        let selectedFileType = '';
         let isDraftSubmit = false;
         let formDirty = false;
+        const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        function formatIsoToDisplay(isoStr) {
+            if (!isoStr || !isoStr.includes('T')) return '';
+            const [dPart, tPart] = isoStr.split('T');
+            const [y, m, d] = dPart.split('-').map(Number);
+            const [hhStr, mmStr] = tPart.split(':');
+            if (!y || !m || !d) return '';
+            let hh = parseInt(hhStr || '0', 10);
+            const ampm = hh >= 12 ? 'PM' : 'AM';
+            hh = hh % 12 || 12;
+            const dayPad = String(d).padStart(2, '0');
+            const hhPad = String(hh).padStart(2, '0');
+            const mmPad = String(parseInt(mmStr || '0', 10)).padStart(2, '0');
+            return `${dayPad}-${MONTH_NAMES[m - 1]}-${y}  ${hhPad}:${mmPad} ${ampm}`;
+        }
+
+        function initDtField(key, hiddenId, displayId) {
+            const hiddenEl = document.getElementById(hiddenId);
+            const displayEl = document.getElementById(displayId);
+            const dateEl = document.getElementById('date_' + key);
+            const timeEl = document.getElementById('time_' + key);
+            if (!hiddenEl || !displayEl) return;
+            if (hiddenEl.value) {
+                const norm = hiddenEl.value.replace(' ', 'T').slice(0, 16);
+                hiddenEl.value = norm;
+                if (norm.includes('T')) {
+                    const [dp, tp] = norm.split('T');
+                    if (dateEl) dateEl.value = dp;
+                    if (timeEl) timeEl.value = tp;
+                    displayEl.value = formatIsoToDisplay(norm);
+                }
+            }
+        }
+
+        function closeAllDtPopovers() {
+            document.querySelectorAll('.tender-dt-popover').forEach(p => p.classList.add('is-hidden'));
+        }
+
+        function toggleDtPopover(key, focusMode) {
+            const pop = document.getElementById('popover_' + key);
+            if (!pop) return;
+            const wasOpen = !pop.classList.contains('is-hidden');
+            closeAllDtPopovers();
+            if (!wasOpen) {
+                pop.classList.remove('is-hidden');
+                const targetInput = document.getElementById((focusMode === 'time' ? 'time_' : 'date_') + key);
+                if (targetInput) {
+                    targetInput.focus();
+                    if (typeof targetInput.showPicker === 'function') {
+                        try { targetInput.showPicker(); } catch (e) {}
+                    }
+                }
+            }
+        }
+
+        function syncDtFromParts(key, hiddenId, displayId, errId) {
+            const dateEl = document.getElementById('date_' + key);
+            const timeEl = document.getElementById('time_' + key);
+            const hiddenEl = document.getElementById(hiddenId);
+            const displayEl = document.getElementById(displayId);
+            if (!dateEl || !timeEl || !hiddenEl || !displayEl) return;
+
+            if (dateEl.value && !timeEl.value) {
+                timeEl.value = '11:30';
+            }
+            if (dateEl.value && timeEl.value) {
+                const iso = `${dateEl.value}T${timeEl.value.slice(0, 5)}`;
+                hiddenEl.value = iso;
+                displayEl.value = formatIsoToDisplay(iso);
+                formDirty = true;
+                if (errId) showInlineError(errId, '');
+            }
+        }
+
+        function clearDtField(key, hiddenId, displayId) {
+            const dateEl = document.getElementById('date_' + key);
+            const timeEl = document.getElementById('time_' + key);
+            const hiddenEl = document.getElementById(hiddenId);
+            const displayEl = document.getElementById(displayId);
+            if (dateEl) dateEl.value = '';
+            if (timeEl) timeEl.value = '';
+            if (hiddenEl) hiddenEl.value = '';
+            if (displayEl) displayEl.value = '';
+            closeAllDtPopovers();
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.tender-dt-wrapper')) {
+                closeAllDtPopovers();
+            }
+        });
 
         function selectProcedure(proc) {
             const rad1 = document.getElementById('proc_1e_radio');
@@ -1094,7 +1407,6 @@
             const box1 = document.getElementById('schedule_1e_container');
             const box2 = document.getElementById('schedule_2e_container');
             const subInput1 = document.getElementById('input_submission_deadline');
-            const openInput1 = document.getElementById('input_opening_date');
             const subInput2 = document.getElementById('input_submission_deadline_2e');
 
             if (proc === 'single_stage_one_envelope') {
@@ -1103,37 +1415,23 @@
                 if (lbl2) { lbl2.classList.add('tender-pill-inactive'); lbl2.classList.remove('tender-pill-active'); }
                 if (box1) box1.classList.remove('is-hidden');
                 if (box2) box2.classList.add('is-hidden');
-                if (subInput1) subInput1.required = true;
-                if (openInput1) openInput1.required = true;
-                if (subInput2) subInput2.required = false;
-                if (subInput2 && subInput1 && subInput2.value && !subInput1.value) subInput1.value = subInput2.value;
+                if (subInput2 && subInput1 && subInput2.value && !subInput1.value) {
+                    subInput1.value = subInput2.value;
+                    initDtField('sub_1e', 'input_submission_deadline', 'display_submission_deadline');
+                }
             } else {
                 if (rad2) rad2.checked = true;
                 if (lbl2) { lbl2.classList.add('tender-pill-active'); lbl2.classList.remove('tender-pill-inactive'); }
                 if (lbl1) { lbl1.classList.add('tender-pill-inactive'); lbl1.classList.remove('tender-pill-active'); }
                 if (box1) box1.classList.add('is-hidden');
                 if (box2) box2.classList.remove('is-hidden');
-                if (subInput1) subInput1.required = false;
-                if (openInput1) openInput1.required = false;
-                if (subInput2) subInput2.required = true;
-                if (subInput1 && subInput2 && subInput1.value && !subInput2.value) subInput2.value = subInput1.value;
-            }
-        }
-
-        function openDateTimePicker(inputId) {
-            const el = document.getElementById(inputId);
-            if (!el) return;
-            el.focus();
-            if (typeof el.showPicker === 'function') {
-                try {
-                    el.showPicker();
-                } catch (e) {
-                    // Fallback to native focus
+                if (subInput1 && subInput2 && subInput1.value && !subInput2.value) {
+                    subInput2.value = subInput1.value;
+                    initDtField('sub_2e', 'input_submission_deadline_2e', 'display_submission_deadline_2e');
                 }
             }
         }
 
-        // Budget comma-formatting synced to hidden numeric `budget` field
         function formatBudgetValue(raw) {
             const cleaned = String(raw || '').replace(/[^\d.]/g, '');
             if (!cleaned) return { display: '', raw: '' };
@@ -1173,7 +1471,6 @@
             if (budgetDisplayInput.value) syncBudget();
         }
 
-        // Track dirty state for Cancel confirmation
         const tenderForm = document.getElementById('tenderCreateForm');
         if (tenderForm) {
             tenderForm.addEventListener('input', () => { formDirty = true; });
@@ -1191,13 +1488,16 @@
             });
         }
 
-        // Synchronize 1E/2E deadlines and run client-side validations on Create Tender
         document.getElementById('tenderCreateForm').addEventListener('submit', function(e) {
+            const deptInput = document.getElementById('input_department_id');
+            const titleInput = document.getElementById('input_title');
+            const tenderNoInput = document.getElementById('input_tender_no');
+            const reqInput = document.getElementById('input_requirements');
+            const fileInput = document.getElementById('tender_document_file');
             const rad2 = document.getElementById('proc_2e_radio');
             const subInput1 = document.getElementById('input_submission_deadline');
             const subInput2 = document.getElementById('input_submission_deadline_2e');
             const openInput1 = document.getElementById('input_opening_date');
-            const tenderNoInput = document.getElementById('input_tender_no');
 
             if (tenderNoInput) {
                 tenderNoInput.value = tenderNoInput.value.trim();
@@ -1207,48 +1507,82 @@
                 subInput1.value = subInput2.value;
             }
 
-            showInlineError('budget_error', '');
-            showInlineError('submission_error', '');
-            showInlineError('opening_error', '');
-            showInlineError('submission_2e_error', '');
+            ['department_error', 'title_error', 'tender_no_error', 'budget_error', 'submission_error', 'opening_error', 'submission_2e_error', 'requirements_error', 'tender_document_error']
+                .forEach(id => showInlineError(id, ''));
 
             if (isDraftSubmit) {
+                if ((!tenderNoInput || !tenderNoInput.value.trim()) && (!titleInput || !titleInput.value.trim())) {
+                    e.preventDefault();
+                    showInlineError('tender_no_error', 'Draft ke liye kam az kam Reference Code ya Description zaroori hai.');
+                    if (tenderNoInput) tenderNoInput.focus();
+                }
                 return;
             }
 
+            let firstInvalidEl = null;
+            const markInvalid = (el, errId, msg) => {
+                showInlineError(errId, msg);
+                if (!firstInvalidEl && el) firstInvalidEl = el;
+            };
+
+            if (!deptInput || !deptInput.value) {
+                markInvalid(deptInput, 'department_error', 'Procuring Department / Agency muntakhab karein.');
+            }
+            if (!tenderNoInput || !tenderNoInput.value.trim()) {
+                markInvalid(tenderNoInput, 'tender_no_error', 'Tender # / Official Reference Code zaroori hai.');
+            }
+            if (!titleInput || !titleInput.value.trim()) {
+                markInvalid(titleInput, 'title_error', 'Tender Description / Scope of Work zaroori hai.');
+            }
             const budgetNum = parseFloat(budgetHiddenInput ? budgetHiddenInput.value : '0');
             if (!budgetHiddenInput || !budgetHiddenInput.value || isNaN(budgetNum) || budgetNum <= 0) {
-                e.preventDefault();
-                showInlineError('budget_error', 'Estimated Budget 0 se zyada hona chahiye.');
-                if (budgetDisplayInput) budgetDisplayInput.focus();
-                return;
+                markInvalid(budgetDisplayInput, 'budget_error', 'Estimated Budget 0 se zyada hona chahiye.');
             }
 
             const now = new Date();
             const is2E = rad2 && rad2.checked;
-            const activeSubInput = is2E ? subInput2 : subInput1;
+            const activeSubHidden = is2E ? subInput2 : subInput1;
+            const activeSubDisplay = document.getElementById(is2E ? 'display_submission_deadline_2e' : 'display_submission_deadline');
+            const subErrId = is2E ? 'submission_2e_error' : 'submission_error';
 
-            if (activeSubInput && activeSubInput.value) {
-                const subDate = new Date(activeSubInput.value);
+            if (!activeSubHidden || !activeSubHidden.value) {
+                markInvalid(activeSubDisplay, subErrId, 'Submission ka waqt zaroori hai.');
+            } else {
+                const subDate = new Date(activeSubHidden.value);
                 if (subDate <= now) {
-                    e.preventDefault();
-                    showInlineError(is2E ? 'submission_2e_error' : 'submission_error', 'Submission ka waqt mustaqbil me hona chahiye.');
-                    activeSubInput.focus();
-                    return;
+                    markInvalid(activeSubDisplay, subErrId, 'Submission ka waqt mustaqbil me hona chahiye.');
                 }
-                if (!is2E && openInput1 && openInput1.value) {
-                    const openDate = new Date(openInput1.value);
-                    if (openDate < subDate) {
-                        e.preventDefault();
-                        showInlineError('opening_error', 'Bid Opening ka waqt Submission ke waqt se pehle nahi ho sakta.');
-                        openInput1.focus();
-                        return;
+                if (!is2E) {
+                    const openDisplay = document.getElementById('display_opening_date');
+                    if (!openInput1 || !openInput1.value) {
+                        markInvalid(openDisplay, 'opening_error', 'Bid Opening ka waqt zaroori hai.');
+                    } else if (new Date(openInput1.value) < subDate) {
+                        markInvalid(openDisplay, 'opening_error', 'Bid Opening ka waqt Submission ke waqt se pehle nahi ho sakta.');
                     }
                 }
+            }
+
+            if (!reqInput || !reqInput.value.trim()) {
+                markInvalid(reqInput, 'requirements_error', 'Vendor Eligibility Criteria & Compliance Requirements zaroori hain.');
+            }
+            if (!fileInput || !fileInput.files || !fileInput.files.length) {
+                markInvalid(document.getElementById('tender_file_empty_box'), 'tender_document_error', 'Tender Document upload karna zaroori hai.');
+            }
+
+            if (firstInvalidEl) {
+                e.preventDefault();
+                if (typeof firstInvalidEl.focus === 'function') firstInvalidEl.focus();
+                firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            initDtField('sub_1e', 'input_submission_deadline', 'display_submission_deadline');
+            initDtField('open_1e', 'input_opening_date', 'display_opening_date');
+            initDtField('sub_2e', 'input_submission_deadline_2e', 'display_submission_deadline_2e');
+            initDtField('tech_2e', 'input_technical_opening_date', 'display_technical_opening_date');
+            initDtField('fin_2e', 'input_financial_opening_date', 'display_financial_opening_date');
+
             const rad2 = document.getElementById('proc_2e_radio');
             if (rad2 && rad2.checked) {
                 selectProcedure('single_stage_two_envelope');
@@ -1257,22 +1591,22 @@
             }
         });
 
-        // File Selection & Preview Handling (PDF / DOCX / ZIP, max 10 MB)
+        // File Selection, Upload Progress & Validation (PDF, DOCX, ZIP <= 10 MB)
         const TENDER_DOC_ALLOWED_EXT = ['pdf', 'docx', 'zip'];
         const TENDER_DOC_MAX_BYTES = 10 * 1024 * 1024;
 
-        function tenderDocError(msg) {
-            showInlineError('tender_document_error', msg || '');
-        }
-
-        function resetTenderFileBoxes(emptyBox, selectedBox) {
+        function resetTenderFileBoxes(emptyBox, selectedBox, progressBox) {
             if (emptyBox) emptyBox.classList.remove('is-hidden');
             if (selectedBox) selectedBox.classList.add('is-hidden');
+            if (progressBox) progressBox.classList.add('is-hidden');
         }
 
         function handleFileSelect(input) {
             const emptyBox = document.getElementById('tender_file_empty_box');
             const selectedBox = document.getElementById('tender_file_selected_box');
+            const progressBox = document.getElementById('tender_upload_progress_box');
+            const progressBar = document.getElementById('tender_upload_bar');
+            const progressPct = document.getElementById('tender_upload_pct');
             const nameEl = document.getElementById('preview_filename');
             const sizeEl = document.getElementById('preview_filesize');
 
@@ -1282,22 +1616,21 @@
 
                 if (!TENDER_DOC_ALLOWED_EXT.includes(ext)) {
                     input.value = '';
-                    resetTenderFileBoxes(emptyBox, selectedBox);
-                    tenderDocError('Yeh file type supported nahi hai.');
+                    resetTenderFileBoxes(emptyBox, selectedBox, progressBox);
+                    showInlineError('tender_document_error', 'Yeh file type supported nahi hai.');
                     selectedFileBlob = null;
                     return;
                 }
                 if (file.size > TENDER_DOC_MAX_BYTES) {
                     input.value = '';
-                    resetTenderFileBoxes(emptyBox, selectedBox);
-                    tenderDocError('File ka size 10 MB se zyada hai.');
+                    resetTenderFileBoxes(emptyBox, selectedBox, progressBox);
+                    showInlineError('tender_document_error', 'File ka size 10 MB se zyada hai.');
                     selectedFileBlob = null;
                     return;
                 }
 
-                tenderDocError('');
+                showInlineError('tender_document_error', '');
                 selectedFileBlob = file;
-                selectedFileType = file.type || ext;
                 formDirty = true;
 
                 nameEl.textContent = file.name;
@@ -1306,9 +1639,23 @@
                 sizeEl.textContent = file.size > 1048576 ? `${sizeMb} MB` : `${sizeKb} KB`;
 
                 if (emptyBox) emptyBox.classList.add('is-hidden');
-                if (selectedBox) selectedBox.classList.remove('is-hidden');
+                if (progressBox && progressBar && progressPct) {
+                    progressBox.classList.remove('is-hidden');
+                    progressBar.style.width = '40%';
+                    progressPct.textContent = '40%';
+                    setTimeout(() => {
+                        progressBar.style.width = '100%';
+                        progressPct.textContent = '100%';
+                    }, 120);
+                    setTimeout(() => {
+                        progressBox.classList.add('is-hidden');
+                        if (selectedBox) selectedBox.classList.remove('is-hidden');
+                    }, 340);
+                } else if (selectedBox) {
+                    selectedBox.classList.remove('is-hidden');
+                }
             } else {
-                resetTenderFileBoxes(emptyBox, selectedBox);
+                resetTenderFileBoxes(emptyBox, selectedBox, progressBox);
                 selectedFileBlob = null;
             }
         }
@@ -1317,17 +1664,19 @@
             const input = document.getElementById('tender_document_file');
             const dt = event.dataTransfer;
             if (!input || !dt || !dt.files || !dt.files.length) return;
-            try { input.files = dt.files; } catch (err) { /* ignore */ }
+            try { input.files = dt.files; } catch (err) {}
             handleFileSelect(input);
         }
 
         function removeSelectedFile() {
             const input = document.getElementById('tender_document_file');
             input.value = '';
-            const emptyBox = document.getElementById('tender_file_empty_box');
-            const selectedBox = document.getElementById('tender_file_selected_box');
-            resetTenderFileBoxes(emptyBox, selectedBox);
-            tenderDocError('');
+            resetTenderFileBoxes(
+                document.getElementById('tender_file_empty_box'),
+                document.getElementById('tender_file_selected_box'),
+                document.getElementById('tender_upload_progress_box')
+            );
+            showInlineError('tender_document_error', '');
             selectedFileBlob = null;
         }
 

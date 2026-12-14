@@ -1,371 +1,862 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <a href="{{ route('epads.index') }}" class="text-stone-400 hover:text-stone-700 transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                    </a>
-                    <h2 class="font-black text-2xl text-stone-900 tracking-tight">
-                        {{ __('Edit e-Pads Procurement Record') }}
-                    </h2>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-100 text-[#881337] border border-rose-200">EPAD 2.0</span>
-                </div>
-                <p class="text-xs text-stone-500 mt-1 ml-7">Update e-procurement details, status, quotation bid, or LOI attachment</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('epads.index') }}" class="px-4 py-2 text-xs font-bold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-xl transition shadow-xs">
-                    ← Cancel & Return to Directory
-                </a>
-            </div>
-        </div>
-    </x-slot>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @php
-        $rawStatus = old('status', $epad->status);
-        if (str_contains($rawStatus, 'Accept') || str_contains($rawStatus, 'Award')) {
-            $initialStatus = 'Accepted / Awarded';
-        } elseif (str_contains($rawStatus, 'Reject') || str_contains($rawStatus, 'Disqualif')) {
-            $initialStatus = 'Rejected / Disqualified';
-        } else {
-            $initialStatus = 'Under Evaluation / Pending';
-        }
-
-        $formattedClosingDate = '';
-        if (old('closing_date')) {
-            $formattedClosingDate = old('closing_date');
-        } elseif ($epad->closing_date) {
-            try {
-                $formattedClosingDate = \Carbon\Carbon::parse($epad->closing_date)->format('Y-m-d\TH:i');
-            } catch (\Exception $e) {
-                $formattedClosingDate = '';
-            }
-        }
+        $initialStatus = old('status', $epad->canonicalStatusLabel() === 'Draft' ? 'Under Evaluation / Pending' : $epad->canonicalStatusLabel());
+        $closingVal = old('closing_date', $epad->displayClosingDate()?->format('Y-m-d\TH:i') ?? now('Asia/Karachi')->format('Y-m-d\TH:i'));
+        $awardDateVal = old('award_date', $epad->displayAwardDate()?->format('Y-m-d') ?? '');
+        $loiDateVal = old('loi_issue_date', $epad->letter_of_intent_date ? \Carbon\Carbon::parse($epad->letter_of_intent_date)->format('Y-m-d') : '');
+        $selectedCategory = old('procurement_type', in_array($epad->category, $procurementCategories, true) ? $epad->category : 'Goods');
+        $selectedMethod = old('procurement_method', $epad->procurement_method ?: (in_array($epad->category, $procurementMethods, true) ? $epad->category : 'Petty Purchase'));
     @endphp
 
-    <div class="py-8" x-data="{
-        bidAmount: '{{ old('bid_amount', $epad->budget ?: '') }}',
-        get formattedAmount() {
-            if (!this.bidAmount || isNaN(this.bidAmount)) return '0.00';
-            return Number(this.bidAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    <style>
+        .epe-page,
+        .epe-page * {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            box-sizing: border-box;
+        }
+        .epe-page {
+            background: #F4F7FB;
+            min-height: calc(100vh - 64px);
+            padding: 18px 20px 36px;
+        }
+        .epe-shell {
+            max-width: 1220px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Master Layered Blue-Wave Banner */
+        .epe-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(105deg, #003A9B 0%, #0052B4 58%, #0284C7 100%);
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .epe-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 360px;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .epe-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 2;
+        }
+        .epe-banner-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .epe-banner-title {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.2;
+        }
+        .epe-banner-sub {
+            margin: 2px 0 0;
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.88);
+        }
+        .epe-ref-pill {
+            position: relative;
+            z-index: 2;
+            padding: 7px 14px;
+            border-radius: 8px;
+            background: rgba(2, 27, 74, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.38);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .epe-body {
+            padding: 16px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Curved Tab Sections */
+        .epe-section {
+            border: 1.5px solid #BFDBFE;
+            border-radius: 11px;
+            background: #FFFFFF;
+            overflow: hidden;
+        }
+        .epe-section-green {
+            border-color: #86EFAC;
+            background: #F4FBF6;
+        }
+        .epe-section-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #EFF5FF;
+            border-bottom: 1.5px solid #BFDBFE;
+            min-height: 36px;
+            padding-right: 12px;
+        }
+        .epe-section-bar-green {
+            background: #ECFDF5;
+            border-bottom-color: #86EFAC;
+        }
+        .epe-section-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .epe-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 7px 26px 7px 14px;
+            border-bottom-right-radius: 24px;
+        }
+        .epe-section-tab-green {
+            background: linear-gradient(90deg, #15803D 0%, #16A34A 100%);
+        }
+
+        .epe-sec-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+        .epe-top-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .epe-two-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .epe-award-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .epe-field-with-icon {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+        .epe-field-ico {
+            width: 34px;
+            height: 34px;
+            margin-top: 20px;
+            border-radius: 8px;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #0052B4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .epe-field-ico-green {
+            background: #ECFDF5;
+            border-color: #86EFAC;
+            color: #15803D;
+        }
+        .epe-field-inner { flex: 1; min-width: 0; }
+        .epe-field-inner label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+        .epe-req { color: #DC2626; }
+        .epe-input,
+        .epe-select,
+        .epe-textarea {
+            width: 100%;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            padding: 0 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background-color: #FFFFFF;
+            outline: none;
+        }
+        .epe-input,
+        .epe-select { height: 36px; }
+        .epe-select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding-right: 28px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 9px center;
+            cursor: pointer;
+        }
+        .epe-textarea {
+            padding: 9px 11px;
+            min-height: 60px;
+            resize: vertical;
+            line-height: 1.4;
+        }
+        .epe-input:focus,
+        .epe-select:focus,
+        .epe-textarea:focus {
+            border-color: #0052B4;
+            box-shadow: 0 0 0 3px rgba(0, 82, 180, 0.12);
+        }
+
+        .epe-amount-box {
+            display: flex;
+            align-items: center;
+            height: 36px;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+        .epe-pkr-tag {
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+            padding: 0 10px;
+            background: #EFF6FF;
+            border-right: 1px solid #CBD5E1;
+            font-size: 12px;
+            font-weight: 800;
+            color: #1E3A8A;
+        }
+        .epe-amount-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0F172A;
+            min-width: 0;
+        }
+
+        /* Status Radio Cards */
+        .epe-status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .epe-status-card {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 13px;
+            border-radius: 8px;
+            border: 1.5px solid #CBD5E1;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .epe-status-card input[type="radio"] { width: 16px; height: 16px; accent-color: #0052B4; }
+        .epe-st-amber { background: #FFFBEB; border-color: #FDE68A; color: #78350F; }
+        .epe-st-amber.is-selected { border-color: #D97706; box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2); }
+        .epe-st-green { background: #ECFDF5; border-color: #86EFAC; color: #14532D; }
+        .epe-st-green.is-selected { border-color: #16A34A; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.22); }
+        .epe-st-red { background: #FEF2F2; border-color: #FECACA; color: #7F1D1D; }
+        .epe-st-red.is-selected { border-color: #DC2626; box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2); }
+
+        /* Attached Documents Table */
+        .epe-doc-table-wrap { padding: 12px 14px; overflow-x: auto; }
+        .epe-doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #CBD5E1;
+            min-width: 820px;
+        }
+        .epe-doc-table th {
+            background: #E3F2FD;
+            color: #111827;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 10px;
+            border: 1px solid #CBD5E1;
+            text-align: left;
+        }
+        .epe-doc-table td {
+            background: #FFFFFF;
+            padding: 7px 10px;
+            border: 1px solid #CBD5E1;
+            font-size: 12.5px;
+            vertical-align: middle;
+        }
+        .epe-doc-badge {
+            display: inline-flex;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-right: 6px;
+        }
+        .epe-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            height: 31px;
+            padding: 0 10px;
+            border-radius: 6px;
+            border: 1.5px dashed #93C5FD;
+            background: #EFF6FF;
+            color: #0052B4;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .epe-upload-btn:hover { background: #DBEAFE; }
+
+        .epe-act-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .epe-pill-view { background: #F8FAFC; border: 1px solid #CBD5E1; color: #0B5ED7; }
+        .epe-pill-remove { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
+
+        .epe-btn-add-doc {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 6px;
+            border: 1px solid #0052B4;
+            background: #FFFFFF;
+            color: #0052B4;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .epe-btn-add-doc:hover { background: #EFF6FF; }
+
+        /* Footer */
+        .epe-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 4px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .epe-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 37px;
+            padding: 0 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .epe-btn-cancel { background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #0F172A; }
+        .epe-btn-print { background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #0F172A; }
+        .epe-btn-update {
+            background: linear-gradient(180deg, #1E6BE3 0%, #0052B4 100%);
+            border: none;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 82, 180, 0.25);
+        }
+
+        .epe-alert { padding: 10px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; }
+        .epe-alert-ok { background: #ECFDF5; border: 1px solid #86EFAC; color: #166534; }
+        .epe-alert-err { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
+
+        @media (max-width: 1100px) {
+            .epe-top-grid,
+            .epe-award-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 680px) {
+            .epe-top-grid,
+            .epe-two-grid,
+            .epe-award-grid,
+            .epe-status-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <div class="epe-page" x-data="{
+        selectedStatus: @js($initialStatus),
+        isDirty: false,
+        newDocRows: [],
+        replaceNames: {},
+        get isAccepted() {
+            return (this.selectedStatus || '').toLowerCase().includes('accept') || (this.selectedStatus || '').toLowerCase().includes('award');
         },
-        selectedStatus: '{{ $initialStatus }}',
-        fileName: '',
-        fileSize: '',
-        removeExistingLoi: false,
-        handleFileSelect(e) {
-            const file = e.target.files[0];
-            if (file) {
-                this.fileName = file.name;
-                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-                this.fileSize = `${sizeMb} MB`;
+        addNewDocRow() {
+            this.newDocRows.push({
+                key: Date.now() + Math.random(),
+                title: 'Supporting Document',
+                pickedName: ''
+            });
+            this.isDirty = true;
+        },
+        removeNewDocRow(idx) {
+            this.newDocRows.splice(idx, 1);
+        },
+        deleteAttachment(actionUrl, title) {
+            if (!confirm('Are you sure you want to remove document \"' + title + '\"?')) return;
+            const form = document.getElementById('ep-del-att-form');
+            form.action = actionUrl;
+            form.submit();
+        },
+        confirmCancel(url) {
+            if (!this.isDirty || confirm('You have unsaved changes. Leave without saving?')) {
+                window.location.href = url;
             }
-        },
-        clearFile() {
-            this.fileName = '';
-            this.fileSize = '';
-            this.$refs.loiFileInput.value = '';
         }
     }">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Hidden Single Attachment Delete Form (avoids nested forms inside edit form) -->
+        <form id="ep-del-att-form" method="POST" action="" style="display:none;">
+            @csrf
+            @method('DELETE')
+        </form>
 
-            <!-- Validation Errors -->
-            @if($errors->any())
-                <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-sm space-y-1.5 shadow-xs">
-                    <div class="flex items-center gap-2 font-bold text-rose-900">
-                        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Please correct the following errors:</span>
+        <div class="epe-shell">
+
+            <!-- Master Layered Blue-Wave Banner -->
+            <div class="epe-banner">
+                <svg class="epe-banner-wave" viewBox="0 0 400 110" preserveAspectRatio="none">
+                    <path d="M90,110 C170,40 250,95 400,15 L400,110 Z" fill="#38BDF8" opacity="0.45"/>
+                    <path d="M160,110 C240,55 310,85 400,35 L400,110 Z" fill="#FFFFFF" opacity="0.22"/>
+                </svg>
+                <div class="epe-banner-left">
+                    <div class="epe-banner-icon">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
                     </div>
-                    <ul class="list-disc list-inside text-xs space-y-1 pl-1">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <!-- Main Form Card Matching Client Reference Screenshot 02 -->
-            <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
-                <!-- Card Header (Dark matching Screenshot 02) -->
-                <div class="px-6 py-4 bg-[#0f172a] text-white flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500 shadow-xs"></span>
-                        <div>
-                            <h3 class="text-sm font-extrabold tracking-tight">Edit e-Pads Procurement Entry #{{ $epad->id }}</h3>
-                            <p class="text-[11px] text-slate-400 font-normal">Reference: <span class="text-white font-mono font-bold">{{ $epad->reference_no ?: $epad->tender_no }}</span></p>
-                        </div>
-                    </div>
-                    <span class="text-[11px] font-semibold text-slate-400">All fields marked * are required</span>
-                </div>
-
-                <form method="POST" action="{{ route('epads.update', $epad) }}" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
-                    @csrf
-                    @method('PUT')
-
-                    <!-- Row 1: Four Fields (Vendor Name, Department Name, Procurement Type, Ref. Number / Bid ID) -->
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <!-- 1. VENDOR NAME * -->
-                        <div>
-                            <label for="company_id" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                                VENDOR NAME <span class="text-rose-600">*</span>
-                            </label>
-                            <select id="company_id" 
-                                    name="company_id" 
-                                    required 
-                                    class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 bg-white text-stone-800 @error('company_id') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <option value="">-- Select Vendor --</option>
-                                @foreach($companies as $company)
-                                    <option value="{{ $company->id }}" {{ old('company_id', $epad->company_id) == $company->id ? 'selected' : '' }}>
-                                        {{ $company->company_name ?: $company->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="text-[10px] text-stone-400 mt-1">Select registered vendor / bidder from list</p>
-                        </div>
-
-                        <!-- 2. DEPARTMENT NAME * -->
-                        <div>
-                            <label for="department_id" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                                DEPARTMENT NAME <span class="text-rose-600">*</span>
-                            </label>
-                            <select id="department_id" 
-                                    name="department_id" 
-                                    required 
-                                    class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 bg-white text-stone-800 @error('department_id') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <option value="">-- Select Procuring ...</option>
-                                @foreach($departments as $dept)
-                                    <option value="{{ $dept->id }}" {{ old('department_id', $epad->department_id) == $dept->id ? 'selected' : '' }}>
-                                        {{ $dept->name }} {{ $dept->code ? '(' . $dept->code . ')' : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="text-[10px] text-stone-400 mt-1">Select the procuring government agency or department</p>
-                        </div>
-
-                        <!-- 3. PROCUREMENT TYPE * -->
-                        <div>
-                            <label for="procurement_type" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                                PROCUREMENT TYPE <span class="text-rose-600">*</span>
-                            </label>
-                            @php
-                                $selectedProcType = old('procurement_type', $epad->category ?: 'Petty Purchase');
-                            @endphp
-                            <select id="procurement_type" 
-                                    name="procurement_type" 
-                                    required 
-                                    class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 bg-white text-stone-800 @error('procurement_type') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <option value="Open Competitive Bid." {{ $selectedProcType === 'Open Competitive Bid.' ? 'selected' : '' }}>Open Competitive Bid.</option>
-                                <option value="Petty Purchase" {{ $selectedProcType === 'Petty Purchase' ? 'selected' : '' }}>Petty Purchase</option>
-                                <option value="Request for Quotation" {{ $selectedProcType === 'Request for Quotation' ? 'selected' : '' }}>Request for Quotation</option>
-                            </select>
-                            <p class="text-[10px] text-stone-400 mt-1">Select procurement / bidding procedure method</p>
-                        </div>
-
-                        <!-- 4. REF. NUMBER / BID ID * -->
-                        <div>
-                            <label for="ref_no" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                                REF. NUMBER / BID ID <span class="text-rose-600">*</span>
-                            </label>
-                            <div class="relative">
-                                <input type="text" 
-                                       id="ref_no" 
-                                       name="ref_no" 
-                                       value="{{ old('ref_no', $epad->reference_no ?: $epad->tender_no) }}" 
-                                       required 
-                                       placeholder="e.g. EP-2026-9842" 
-                                       class="w-full text-xs font-mono font-bold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 pl-3 pr-10 @error('ref_no') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-stone-400 flex items-center">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                </div>
-                            </div>
-                            <p class="text-[10px] text-stone-400 mt-1">Enter the e-PADS reference number or bid ID</p>
-                        </div>
-                    </div>
-
-                    <!-- Row 2: Items / Work Description (Full Width Textarea) -->
                     <div>
-                        <label for="items_description" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                            ITEMS / WORK DESCRIPTION <span class="text-rose-600">*</span>
-                        </label>
-                        <textarea id="items_description" 
-                                  name="items_description" 
-                                  rows="3" 
-                                  required 
-                                  placeholder="e.g. Split Unit 2 Tone, T3 Compressor, with Stabilizer, Stand and Installation Charges including Transportation..." 
-                                  class="w-full text-xs rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 p-3 leading-relaxed @error('items_description') border-rose-300 ring-1 ring-rose-300 @enderror">{{ old('items_description', $epad->title ?: $epad->description) }}</textarea>
-                        <p class="text-[10px] text-stone-400 mt-1">Provide a detailed description of the items, materials, or scope of work as advertised in the tender notice.</p>
+                        <h1 class="epe-banner-title">Edit e-PADS Procurement Record</h1>
+                        <p class="epe-banner-sub">Update existing e-PADS bid submission and award details</p>
+                    </div>
+                </div>
+                <div class="epe-ref-pill">
+                    e-PADS Ref. / Bid ID: {{ $epad->displayRefNo() }}
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('epads.update', $epad) }}" enctype="multipart/form-data" class="epe-body" @input="isDirty = true" @change="isDirty = true">
+                @csrf
+                @method('PUT')
+
+                @if(session('success'))
+                    <div class="epe-alert epe-alert-ok">{{ session('success') }}</div>
+                @endif
+                @if($errors->any())
+                    <div class="epe-alert epe-alert-err">
+                        <strong>Please correct the following errors:</strong>
+                        <ul style="margin:4px 0 0 18px; padding:0;">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- Section 1: Procurement Information -->
+                <div class="epe-section">
+                    <div class="epe-section-bar">
+                        <div class="epe-section-bar-left">
+                            <div class="epe-section-tab">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+                                <span>Procurement Information</span>
+                            </div>
+                        </div>
+                        @if($epad->isDraft())
+                            <span style="padding:3px 10px; border-radius:999px; background:#EEF2FF; color:#3730A3; border:1px solid #C7D2FE; font-size:11.5px; font-weight:700;">Currently Saved as Draft</span>
+                        @endif
                     </div>
 
-                    <!-- Row 3: Two Fields (Closing Date & Time, Bid Amount) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Left: CLOSING DATE & TIME * -->
-                        <div>
-                            <label for="closing_date" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                                CLOSING DATE & TIME <span class="text-rose-600">*</span>
-                            </label>
-                            <div class="relative">
-                                <input type="datetime-local" 
-                                       id="closing_date" 
-                                       name="closing_date" 
-                                       value="{{ $formattedClosingDate }}" 
-                                       required 
-                                       class="w-full text-xs font-semibold rounded-xl border-stone-200 focus:border-orange-500 focus:ring-orange-500 py-2.5 pr-9 @error('closing_date') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-stone-400">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div class="epe-sec-body">
+                        <div class="epe-top-grid">
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Vendor Name <span class="epe-req">*</span></label>
+                                    <select name="company_id" class="epe-select">
+                                        <option value="">-- Select Vendor --</option>
+                                        @foreach($companies as $company)
+                                            <option value="{{ $company->id }}" {{ (string) old('company_id', $epad->company_id) === (string) $company->id ? 'selected' : '' }}>
+                                                {{ $company->company_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </div>
-                            <p class="text-[10px] text-stone-400 mt-1">Official submission closing deadline on e-PADS</p>
-                        </div>
 
-                        <!-- Right: BID AMOUNT (PKR) * with formatted live preview -->
-                        <div>
-                            <label for="bid_amount" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                                BID AMOUNT (PKR) <span class="text-rose-600">*</span>
-                            </label>
-                            <div class="flex rounded-xl border border-stone-200 bg-white overflow-hidden shadow-2xs focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-200 transition @error('bid_amount') border-rose-300 ring-1 ring-rose-300 @enderror">
-                                <span class="inline-flex items-center px-3.5 bg-stone-100/90 text-stone-600 font-bold text-xs border-r border-stone-200 select-none shrink-0">PKR</span>
-                                <input type="number" 
-                                       step="0.01" 
-                                       min="0" 
-                                       id="bid_amount" 
-                                       name="bid_amount" 
-                                       x-model="bidAmount"
-                                       required 
-                                       placeholder="e.g. 250,000" 
-                                       class="w-full text-xs font-bold text-stone-900 border-0 bg-transparent px-3.5 py-2.5 focus:ring-0 focus:outline-none">
-                                <div class="pr-3 flex items-center pointer-events-none shrink-0">
-                                    <span class="font-mono text-xs font-black text-stone-800" x-text="formattedAmount"></span>
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Department Name <span class="epe-req">*</span></label>
+                                    <select name="department_id" class="epe-select">
+                                        <option value="">-- Select Department --</option>
+                                        @foreach($departments as $dept)
+                                            <option value="{{ $dept->id }}" {{ (string) old('department_id', $epad->department_id) === (string) $dept->id ? 'selected' : '' }}>
+                                                {{ $dept->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </div>
-                            <p class="text-[10px] text-stone-400 mt-1">Enter total submitted quotation / tender bid amount in PKR</p>
-                        </div>
-                    </div>
 
-                    <!-- Row 4: BID STATUS Box (Matching Screenshot 02) -->
-                    <div class="p-4 rounded-xl bg-stone-50/70 border border-stone-200/80 space-y-2.5">
-                        <div>
-                            <label class="block text-xs font-bold text-stone-900 uppercase tracking-wider">
-                                BID STATUS <span class="text-rose-600">*</span>
-                            </label>
-                            <p class="text-[11px] text-stone-500">Is this bid accepted or rejected? (Evaluation Status)</p>
-                        </div>
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Procurement Type <span class="epe-req">*</span></label>
+                                    <select name="procurement_type" class="epe-select">
+                                        @foreach($procurementCategories as $cat)
+                                            <option value="{{ $cat }}" {{ $selectedCategory === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                            <!-- Option 1: Under Evaluation / Pending -->
-                            <label class="cursor-pointer border rounded-xl p-2.5 flex items-center gap-2.5 transition text-xs font-bold"
-                                   :class="selectedStatus === 'Under Evaluation / Pending' ? 'border-amber-400 bg-amber-50 text-amber-900 ring-1 ring-amber-400' : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'">
-                                <input type="radio" name="status" value="Under Evaluation / Pending" x-model="selectedStatus" class="w-4 h-4 text-amber-600 focus:ring-amber-500">
-                                <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <span>Under Evaluation / Pending</span>
-                            </label>
+                            <div class="epe-field-inner">
+                                <label style="display:block; font-size:12px; font-weight:700; color:#0F172A; margin-bottom:4px;">Procurement Method <span class="epe-req">*</span></label>
+                                <select name="procurement_method" class="epe-select">
+                                    @foreach($procurementMethods as $method)
+                                        <option value="{{ $method }}" {{ $selectedMethod === $method ? 'selected' : '' }}>{{ $method }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                            <!-- Option 2: Accepted / Awarded -->
-                            <label class="cursor-pointer border rounded-xl p-2.5 flex items-center gap-2.5 transition text-xs font-bold"
-                                   :class="selectedStatus === 'Accepted / Awarded' ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500' : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'">
-                                <input type="radio" name="status" value="Accepted / Awarded" x-model="selectedStatus" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
-                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Accepted / Awarded</span>
-                            </label>
-
-                            <!-- Option 3: Rejected / Disqualified -->
-                            <label class="cursor-pointer border rounded-xl p-2.5 flex items-center gap-2.5 transition text-xs font-bold"
-                                   :class="selectedStatus === 'Rejected / Disqualified' ? 'border-rose-400 bg-rose-50 text-rose-900 ring-1 ring-rose-400' : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'">
-                                <input type="radio" name="status" value="Rejected / Disqualified" x-model="selectedStatus" class="w-4 h-4 text-rose-600 focus:ring-rose-500">
-                                <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
-                                <span>Rejected / Disqualified</span>
-                            </label>
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>e-PADS Reference / Bid ID <span class="epe-req">*</span></label>
+                                    <input type="text" name="ref_no" value="{{ old('ref_no', $epad->displayRefNo()) }}" class="epe-input" style="font-weight:700;">
+                                </div>
+                            </div>
                         </div>
 
-                        <p class="text-[10px] text-stone-400 pt-0.5 flex items-center gap-1">
-                            <span>▸</span>
-                            <span>Technical & Financial Evaluation Status (Accepted / Technically Qualified / Rejected)</span>
-                        </p>
-                    </div>
-
-                    <!-- Row 5: ATTACHMENT: LETTER OF INTENT (LOI) Box (Matching Screenshot 02) -->
-                    <div class="p-4 rounded-xl bg-stone-50/70 border border-stone-200/80 space-y-2.5">
-                        <div>
-                            <label class="block text-xs font-bold text-stone-900 uppercase tracking-wider">
-                                ATTACHMENT: LETTER OF INTENT (LOI)
-                            </label>
-                            <p class="text-[11px] text-stone-500">Upload Letter of intent (LOI) document once bid is accepted/awarded.</p>
+                        <div class="epe-field-with-icon">
+                            <div class="epe-field-ico" style="margin-top:18px;">
+                                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            </div>
+                            <div class="epe-field-inner">
+                                <label>Items / Work Description <span class="epe-req">*</span></label>
+                                <textarea name="items_description" class="epe-textarea">{{ old('items_description', $epad->items_description) }}</textarea>
+                            </div>
                         </div>
 
-                        <!-- Existing Attachment Preview if present -->
-                        @if($epad->hasLoiAttachment())
-                            <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                                <div class="flex items-center gap-2.5 text-xs text-emerald-950 font-bold min-w-0">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">📄</span>
-                                    <div class="truncate">
-                                        <p class="truncate font-black">Current Letter of Intent (LOI) File</p>
-                                        <p class="text-[10px] text-emerald-700 font-normal truncate">Ref: {{ $epad->letter_of_intent_ref ?: $epad->reference_no }} (Uploaded: {{ $epad->letter_of_intent_date ?: $epad->updated_at?->format('d M Y') }})</p>
+                        <div class="epe-two-grid">
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Closing Date &amp; Time <span class="epe-req">*</span></label>
+                                    <input type="datetime-local" name="closing_date" value="{{ $closingVal }}" class="epe-input">
+                                </div>
+                            </div>
+
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.657 3.134 3 7 3s7-1.343 7-3V6M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Bid Amount (PKR) <span class="epe-req">*</span></label>
+                                    <div class="epe-amount-box">
+                                        <span class="epe-pkr-tag">PKR</span>
+                                        <input type="number" step="0.01" min="0" name="bid_amount"
+                                               value="{{ old('bid_amount', number_format((float)($epad->budget ?? 0), 2, '.', '')) }}"
+                                               class="epe-amount-input">
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <a href="{{ route('epads.download-loi', $epad) }}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs">
-                                        <span>Download LOI</span>
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                    </a>
-                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
-                                        <input type="checkbox" name="remove_loi" value="1" x-model="removeExistingLoi" class="w-3.5 h-3.5 text-rose-600 rounded">
-                                        <span>Remove File</span>
-                                    </label>
-                                </div>
                             </div>
-                        @endif
-
-                        <!-- Upload Dropzone (to add or replace file) -->
-                        <div class="relative border-2 border-dashed border-stone-300 hover:border-orange-400 rounded-xl p-4 bg-white transition text-center cursor-pointer"
-                             @click="$refs.loiFileInput.click()">
-                            <input type="file" 
-                                   name="letter_of_intent_file" 
-                                   x-ref="loiFileInput"
-                                   @change="handleFileSelect"
-                                   accept=".pdf,.doc,.docx" 
-                                   class="hidden">
-                            <div class="flex items-center justify-center gap-2 text-stone-600">
-                                <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-                                <span class="text-xs font-bold text-stone-800">
-                                    {{ $epad->hasLoiAttachment() ? 'Upload new file to replace LOI (PDF / Docs)' : 'Upload Letter of intent (PDF / Docs)' }}
-                                </span>
-                            </div>
-                            <p class="text-[11px] text-stone-400 mt-1">Drag and drop file here or Browse (Max 5MB)</p>
                         </div>
 
-                        <!-- Selected File Display -->
-                        <template x-if="fileName">
-                            <div class="p-2.5 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-between text-xs font-bold text-orange-950">
-                                <div class="flex items-center gap-2 truncate">
-                                    <svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    <span class="truncate" x-text="fileName"></span>
-                                    <span class="text-[10px] text-stone-500 font-normal" x-text="`(${fileSize})`"></span>
-                                </div>
-                                <button type="button" @click.stop="clearFile()" class="text-stone-400 hover:text-rose-600 p-1 font-bold text-sm" title="Remove attachment">
-                                    ✕
-                                </button>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:700; color:#0F172A; margin-bottom:6px;">Bid Status <span class="epe-req">*</span></label>
+                            <div class="epe-status-grid">
+                                <label class="epe-status-card epe-st-amber" :class="{ 'is-selected': selectedStatus === 'Under Evaluation / Pending' }">
+                                    <input type="radio" name="status" value="Under Evaluation / Pending" x-model="selectedStatus">
+                                    <svg width="17" height="17" fill="none" stroke="#D97706" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                                    <span>Under Evaluation / Pending</span>
+                                </label>
+
+                                <label class="epe-status-card epe-st-green" :class="{ 'is-selected': selectedStatus === 'Accepted / Awarded' }">
+                                    <input type="radio" name="status" value="Accepted / Awarded" x-model="selectedStatus">
+                                    <svg width="17" height="17" fill="none" stroke="#16A34A" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Accepted / Awarded</span>
+                                </label>
+
+                                <label class="epe-status-card epe-st-red" :class="{ 'is-selected': selectedStatus === 'Rejected / Disqualified' }">
+                                    <input type="radio" name="status" value="Rejected / Disqualified" x-model="selectedStatus">
+                                    <svg width="17" height="17" fill="none" stroke="#DC2626" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9l-6 6M9 9l6 6"/></svg>
+                                    <span>Rejected / Disqualified</span>
+                                </label>
                             </div>
-                        </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Conditional Award Details -->
+                <div class="epe-section epe-section-green" x-show="isAccepted" x-cloak style="display:none;">
+                    <div class="epe-section-bar epe-section-bar-green">
+                        <div class="epe-section-bar-left">
+                            <div class="epe-section-tab epe-section-tab-green">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm-3-5h3v4a3 3 0 01-3-3V7zm16 0h-3v4a3 3 0 003-3V7z"/></svg>
+                                <span>Award Details</span>
+                            </div>
+                            <span style="font-size:12px; color:#334155;">Applicable when Bid Status is &ldquo;Accepted / Awarded&rdquo;</span>
+                        </div>
                     </div>
 
-                    <!-- Bottom Action Buttons: Cancel & Return (Left) vs Save Draft & Update Record (Right) -->
-                    <div class="pt-4 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <a href="{{ route('epads.index') }}" class="w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 rounded-xl transition text-center shadow-xs">
-                            ← Cancel & Return to Directory
+                    <div class="epe-sec-body">
+                        <div class="epe-award-grid">
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico epe-field-ico-green">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Award Date <span class="epe-req">*</span></label>
+                                    <input type="date" name="award_date" value="{{ $awardDateVal }}" class="epe-input">
+                                </div>
+                            </div>
+
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico epe-field-ico-green">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.657 3.134 3 7 3s7-1.343 7-3V6M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Award Value (PKR) <span class="epe-req">*</span></label>
+                                    <input type="number" step="0.01" min="0" name="awarded_amount"
+                                           value="{{ old('awarded_amount', $epad->awarded_amount !== null ? number_format((float)$epad->awarded_amount, 2, '.', '') : '') }}"
+                                           class="epe-input" placeholder="e.g. 480000.00">
+                                </div>
+                            </div>
+
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico epe-field-ico-green">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>LOI Reference No. <span class="epe-req">*</span></label>
+                                    <input type="text" name="loi_ref_no" value="{{ old('loi_ref_no', $epad->letter_of_intent_ref) }}"
+                                           class="epe-input" placeholder="e.g., LOI-PEC-2026-017">
+                                </div>
+                            </div>
+
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico epe-field-ico-green">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>LOI Issue Date <span class="epe-req">*</span></label>
+                                    <input type="date" name="loi_issue_date" value="{{ $loiDateVal }}" class="epe-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="max-width:540px;">
+                            <div class="epe-field-with-icon">
+                                <div class="epe-field-ico epe-field-ico-green">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                </div>
+                                <div class="epe-field-inner">
+                                    <label>Contract / Work Order No.</label>
+                                    <input type="text" name="work_order_no" value="{{ old('work_order_no', $epad->displayContractOrWorkOrder()) }}"
+                                           class="epe-input" placeholder="e.g., WO-PEC-2026-045">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Attached Documents -->
+                <div class="epe-section">
+                    <div class="epe-section-bar">
+                        <div class="epe-section-bar-left">
+                            <div class="epe-section-tab">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                <span>Attached Documents</span>
+                            </div>
+                        </div>
+                        <button type="button" class="epe-btn-add-doc" @click="addNewDocRow()">
+                            <span>+ Add Document</span>
+                        </button>
+                    </div>
+
+                    <div class="epe-doc-table-wrap">
+                        <table class="epe-doc-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:42px; text-align:center;">#</th>
+                                    <th style="width:260px;">Document Title <span class="epe-req">*</span></th>
+                                    <th style="width:230px;">Current File</th>
+                                    <th>Upload / Replace File (PDF, DOC, DOCX, ZIP)</th>
+                                    <th style="width:170px; text-align:center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($epad->attachments as $idx => $att)
+                                    @php
+                                        $ext = strtoupper($att->file_type ?: 'PDF');
+                                        $bg = $ext === 'ZIP' ? '#D97706' : (in_array($ext, ['DOC', 'DOCX']) ? '#2563EB' : '#DC2626');
+                                    @endphp
+                                    <tr>
+                                        <td style="text-align:center; font-weight:700;">{{ $idx + 1 }}</td>
+                                        <td>
+                                            <input type="text" name="existing_titles[{{ $att->id }}]"
+                                                   value="{{ old('existing_titles.' . $att->id, $att->title) }}"
+                                                   class="epe-input" style="height:31px;">
+                                        </td>
+                                        <td>
+                                            <span class="epe-doc-badge" style="background:{{ $bg }};">{{ $ext }}</span>
+                                            <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank"
+                                               style="color:#0B5ED7; font-weight:600; text-decoration:underline;">{{ $att->file_name }}</a>
+                                            <span style="font-size:11px; color:#64748B;">({{ $att->formatted_size }})</span>
+                                        </td>
+                                        <td>
+                                            <label class="epe-upload-btn">
+                                                <input type="file" name="replace_files[{{ $att->id }}]" accept=".pdf,.doc,.docx,.zip" style="display:none;"
+                                                       @change="replaceNames[{{ $att->id }}] = $event.target.files[0]?.name || ''">
+                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                                <span x-text="replaceNames[{{ $att->id }}] ? replaceNames[{{ $att->id }}] : 'Choose File / Replace'"></span>
+                                            </label>
+                                        </td>
+                                        <td style="text-align:center;">
+                                            <div style="display:inline-flex; gap:6px;">
+                                                <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank" class="epe-act-pill epe-pill-view">
+                                                    <span>View</span>
+                                                </a>
+                                                <button type="button" class="epe-act-pill epe-pill-remove"
+                                                        @click="deleteAttachment('{{ route('epads.attachments.destroy', [$epad, $att]) }}', @js($att->title))">
+                                                    <span>Remove</span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr x-show="newDocRows.length === 0">
+                                        <td colspan="5" style="text-align:center; padding:16px; color:#64748B; font-weight:600;">
+                                            No documents uploaded yet. Click &ldquo;+ Add Document&rdquo; to attach files.
+                                        </td>
+                                    </tr>
+                                @endforelse
+
+                                <!-- Newly Added Document Rows -->
+                                <template x-for="(row, rIdx) in newDocRows" :key="row.key">
+                                    <tr>
+                                        <td style="text-align:center; font-weight:700;" x-text="{{ $epad->attachments->count() }} + rIdx + 1"></td>
+                                        <td>
+                                            <input type="text" :name="`new_documents[${rIdx}][title]`" x-model="row.title" class="epe-input" style="height:31px;">
+                                        </td>
+                                        <td style="color:#64748B; font-size:12px;">
+                                            <span x-text="row.pickedName ? row.pickedName : 'New Attachment'"></span>
+                                        </td>
+                                        <td>
+                                            <label class="epe-upload-btn">
+                                                <input type="file" :name="`new_documents[${rIdx}][file]`" accept=".pdf,.doc,.docx,.zip" style="display:none;"
+                                                       @change="row.pickedName = $event.target.files[0]?.name || ''">
+                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                                <span x-text="row.pickedName ? 'Change File' : 'Choose File (Max 5 MB)'"></span>
+                                            </label>
+                                        </td>
+                                        <td style="text-align:center;">
+                                            <button type="button" class="epe-act-pill epe-pill-remove" @click="removeNewDocRow(rIdx)">Remove</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 4: Remarks -->
+                <div class="epe-section">
+                    <div class="epe-section-bar">
+                        <div class="epe-section-bar-left">
+                            <div class="epe-section-tab">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                                <span>Remarks</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding:12px 14px;">
+                        <textarea name="remarks" class="epe-textarea" style="min-height:58px;"
+                                  placeholder="Enter remarks, award notes, or evaluation instructions...">{{ old('remarks', $epad->remarks) }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="epe-footer">
+                    <button type="button" class="epe-btn epe-btn-cancel" @click="confirmCancel('{{ route('epads.index') }}')">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9l-6 6M9 9l6 6"/></svg>
+                        <span>Cancel</span>
+                    </button>
+
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <a href="{{ route('epads.show', $epad) }}?print=1" target="_blank" class="epe-btn epe-btn-print">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
+                            <span>Print</span>
                         </a>
-
-                        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                            <button type="submit" name="action" value="draft" class="px-5 py-2.5 text-xs font-bold text-stone-700 bg-white border border-stone-300 hover:bg-stone-50 rounded-xl transition shadow-xs">
-                                Save Draft
-                            </button>
-
-                            <button type="submit" name="action" value="record" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black rounded-xl shadow-md transition">
-                                <span>Update Record</span>
-                            </button>
-                        </div>
+                        <button type="submit" name="action" value="save" class="epe-btn epe-btn-update">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                            <span>Update Record</span>
+                        </button>
                     </div>
-
-                </form>
-            </div>
+                </div>
+            </form>
 
         </div>
     </div>

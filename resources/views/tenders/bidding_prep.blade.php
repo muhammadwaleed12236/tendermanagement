@@ -1,437 +1,688 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <a href="{{ route('tenders.index') }}" class="text-xs font-bold text-orange-700 hover:text-orange-800 transition flex items-center gap-1">
-                        &larr; Back to Tenders Directory
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .td-page,
+        .td-page * {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            box-sizing: border-box;
+        }
+        .td-page {
+            background: #F4F7FB;
+            min-height: calc(100vh - 64px);
+            padding: 18px 20px 36px;
+        }
+        .td-container {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Master Banner */
+        .td-banner {
+            background: linear-gradient(90deg, #0052B4 0%, #0A69DB 65%, #1976D2 100%);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 6px 18px rgba(0, 82, 180, 0.22);
+        }
+        .td-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .td-banner-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .td-banner-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.2;
+        }
+        .td-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 36px;
+            padding: 0 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s ease;
+        }
+        .td-back-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+        /* Curved Tab Card */
+        .td-card {
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        .td-card-strip {
+            background: #EFF5FF;
+            border-bottom: 1.5px solid #DBEAFE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-right: 16px;
+        }
+        .td-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 28px 8px 16px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 700;
+            border-bottom-right-radius: 26px;
+        }
+        .td-tab-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .td-card-body {
+            padding: 16px 18px;
+        }
+
+        /* Section 1 Key-Value Grid */
+        .td-info-cols {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 28px;
+        }
+        @media (max-width: 860px) {
+            .td-info-cols { grid-template-columns: 1fr; }
+        }
+        .td-kv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .td-kv-row {
+            display: grid;
+            grid-template-columns: 185px minmax(0, 1fr);
+            gap: 10px;
+            align-items: center;
+        }
+        @media (max-width: 540px) {
+            .td-kv-row { grid-template-columns: 1fr; gap: 4px; }
+        }
+        .td-kv-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
+        }
+        .td-kv-val {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            line-height: 1.35;
+        }
+        .td-input,
+        .td-select {
+            width: 100%;
+            height: 36px;
+            background: #FFFFFF;
+            border: 1px solid #C5DAF4;
+            border-radius: 8px;
+            padding: 0 11px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            outline: none;
+        }
+        .td-input:focus,
+        .td-select:focus {
+            border-color: #1565C0;
+            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.14);
+        }
+        .td-select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+            cursor: pointer;
+        }
+        .td-file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1px solid #C5DAF4;
+            border-radius: 8px;
+            padding: 5px 10px;
+            min-height: 36px;
+        }
+        .td-file-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #EFF6FF;
+            border: 1px solid #93C5FD;
+            color: #1D4ED8;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .td-file-name {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #1565C0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Bid Security Layout */
+        .td-bs-grid {
+            display: grid;
+            grid-template-columns: 220px 245px minmax(0, 1fr) 210px;
+            gap: 16px;
+            align-items: stretch;
+        }
+        @media (max-width: 1060px) {
+            .td-bs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 620px) {
+            .td-bs-grid { grid-template-columns: 1fr; }
+        }
+        .td-rate-box {
+            display: flex;
+            align-items: center;
+            border: 1px solid #C5DAF4;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 36px;
+            background: #FFFFFF;
+        }
+        .td-rate-box input {
+            width: 100%;
+            border: none !important;
+            outline: none !important;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0F172A;
+        }
+        .td-rate-unit {
+            padding: 0 10px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            background: #F1F5F9;
+            border-left: 1px solid #CBD5E1;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+        }
+        .td-info-note {
+            margin-top: 8px;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1E40AF;
+            line-height: 1.35;
+        }
+        .td-calc-green-box {
+            background: #ECFDF5;
+            border: 1.5px solid #86EFAC;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .td-calc-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #166534;
+        }
+        .td-calc-amount {
+            font-size: 23px;
+            font-weight: 800;
+            color: #15803D;
+            margin: 4px 0 2px;
+        }
+        .td-calc-sub {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #166534;
+        }
+        .td-field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0B2863;
+            margin-bottom: 4px;
+        }
+        .td-req { color: #DC2626; }
+        .td-saved-panel {
+            background: #ECFDF5;
+            border: 1.5px solid #86EFAC;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .td-saved-panel.pending {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+        }
+        .td-saved-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #15803D;
+            line-height: 1.3;
+        }
+        .td-saved-panel.pending .td-saved-badge { color: #B45309; }
+        .td-edit-btn {
+            width: 100%;
+            height: 34px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .td-edit-btn:hover { background: #F1F6FF; border-color: #93C5FD; }
+
+        /* Tender Fee Layout */
+        .td-fee-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) 210px;
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (max-width: 1020px) {
+            .td-fee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 620px) {
+            .td-fee-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Footer */
+        .td-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 4px;
+        }
+        .td-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 18px;
+            border-radius: 9px;
+            background: #FFFFFF;
+            border: 1px solid #C5DAF4;
+            color: #0B2863;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .td-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 22px;
+            border-radius: 9px;
+            background: linear-gradient(180deg, #1D75F0 0%, #0C52C9 100%);
+            border: 1px solid #0B4AB8;
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(13, 82, 201, 0.25);
+        }
+    </style>
+
+    @php
+        $budgetVal = (float) old('budget', $tender->budget ?? 0);
+        $rateVal = (float) old('bid_security_percentage', $tender->bid_security_percentage ?? ($budgetVal > 0 && $tender->bid_security_amount ? round(((float) $tender->bid_security_amount / $budgetVal) * 100, 2) : 2));
+        $bidSecAmount = (float) old('bid_security_amount', $tender->bid_security_amount ?? round(($budgetVal * $rateVal) / 100, 2));
+        $deadlineDate = $tender->submission_deadline ?: $tender->closing_date;
+        $hasBidSecSaved = !empty($tender->bid_security_instrument_no) || !empty($tender->bid_security_file) || (float) ($tender->bid_security_amount ?? 0) > 0;
+        $hasFeeSaved = (bool) $tender->is_tender_fee_paid || !empty($tender->tender_fee_ref_no) || !empty($tender->tender_fee_receipt_file);
+    @endphp
+
+    <div class="td-page">
+        <div class="td-container">
+
+            {{-- TOP BLUE BANNER --}}
+            <div class="td-banner">
+                <div class="td-banner-left">
+                    <div class="td-banner-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.8H8V12zm0 4h8v1.8H8V16z"/></svg>
+                    </div>
+                    <h1 class="td-banner-title">Tender Details</h1>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <a href="{{ route('tenders.award-documents', $tender) }}" class="td-back-btn">
+                        <span>Award Documents</span>
                     </a>
-                    <span class="text-stone-300">•</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
-                        Bidding Preparation Stage
-                    </span>
-                </div>
-                <h2 class="font-black text-2xl text-stone-900 leading-tight flex items-center gap-2">
-                    <span>{{ __('Document Fee & Bid Security (CDR / Pay Order)') }}</span>
-                    <span class="text-xs font-bold bg-stone-200 text-stone-700 px-2.5 py-0.5 rounded-full border border-stone-300">
-                        {{ $tender->effective_tender_no }}
-                    </span>
-                </h2>
-                <p class="text-xs text-stone-600 mt-0.5">
-                    Complete tender document fee and call deposit receipt (CDR) / pay order details to officially enter the Tender Management workflow.
-                </p>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <a href="{{ route('tenders.reports') }}" class="px-3.5 py-2 text-xs font-bold bg-white hover:bg-stone-50 text-stone-700 border border-[#e5ded4] rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span>Tender & Contract Management</span>
-                </a>
-            </div>
-        </div>
-    </x-slot>
-
-    <div class="py-6 font-sans">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
-            <!-- TENDER OVERVIEW BANNER WITH HIGH-CONTRAST EYE-CATCHING DEADLINE (Phase 9.1 & 9.2) -->
-            <div class="bg-white rounded-3xl border border-[#e5ded4] p-5 shadow-xs">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
-                                🟢 Interested in Bidding
-                            </span>
-                            <span class="text-xs font-mono font-bold text-stone-500">
-                                {{ $tender->effective_tender_no }}
-                            </span>
-                        </div>
-                        <h3 class="text-lg font-extrabold text-stone-900 leading-snug">
-                            {{ $tender->title }}
-                        </h3>
-                        <p class="text-xs text-stone-600">
-                            <strong>Department:</strong> {{ $tender->department ? $tender->department->name : '-' }}
-                            @if($tender->category) • <strong>Category:</strong> {{ $tender->category }} @endif
-                        </p>
-                    </div>
-
-                    <!-- Highlighted Submission Deadline Badge / Card (Eye-catching, High-contrast, Theme-colored) -->
-                    <div class="shrink-0">
-                        @php 
-                            $deadlineDate = $tender->submission_deadline ?: $tender->closing_date; 
-                        @endphp
-                        <div class="submission-deadline-badge p-4 rounded-2xl flex items-center gap-3.5"
-                             style="background: linear-gradient(135deg, #ea580c 0%, #d97706 55%, #c2410c 100%) !important; border: 2.5px solid #fdba74 !important; box-shadow: 0 6px 18px -2px rgba(234, 88, 12, 0.45) !important; color: #ffffff !important;">
-                            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-inner"
-                                 style="background: rgba(255, 255, 255, 0.25) !important; border: 1.5px solid rgba(255, 255, 255, 0.4) !important;">
-                                <svg class="w-6 h-6" style="color: #ffffff !important;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                            </div>
-                            <div>
-                                <span class="text-[10px] font-black uppercase tracking-wider block" style="color: #ffedd5 !important; letter-spacing: 0.05em;">Submission Deadline</span>
-                                <div class="text-sm sm:text-base font-black tracking-tight" style="color: #ffffff !important;">
-                                    {{ $deadlineDate ? $deadlineDate->format('d/m/Y \a\t h:i A') : 'No deadline set' }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <a href="{{ route('tenders.reports') }}" class="td-back-btn">
+                        <span>&larr; Back to Register</span>
+                    </a>
                 </div>
             </div>
 
-            @if (isset($errors) && $errors->any())
-                <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs font-semibold space-y-1 shadow-xs">
-                    <div class="font-bold flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
-                        <span>Please correct the following errors:</span>
-                    </div>
-                    <ul class="list-disc list-inside mt-1 space-y-0.5">
-                        @foreach ($errors->all() as $error)
+            @if(session('success'))
+                <div style="background:#ECFDF5; border:1px solid #86EFAC; color:#14532D; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:600;">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(isset($errors) && $errors->any())
+                <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:10px; font-size:12.5px; font-weight:600;">
+                    <ul style="margin:0; padding-left:18px;">
+                        @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
             @endif
 
-            <!-- MAIN STEP 2 FORM CARD -->
-            <div class="bg-white rounded-3xl border border-[#e5ded4] p-6 sm:p-8 shadow-xs">
-                <form method="POST" action="{{ route('tenders.bidding-prep.store', $tender) }}" enctype="multipart/form-data" class="space-y-6">
-                    @csrf
+            <form method="POST" action="{{ route('tenders.bidding-prep.store', $tender) }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:16px;">
+                @csrf
+                <input type="hidden" name="is_tender_fee_paid" id="tdIsFeePaid" value="1">
+                <input type="hidden" name="bid_security_type" value="{{ $tender->bid_security_type ?: 'pay_order' }}">
+                <input type="hidden" name="bid_security_status" value="{{ $tender->bid_security_status ?: 'submitted' }}">
 
-                    <!-- SECTION A: TENDER DOCUMENT FEE -->
-                    <div class="p-5 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
-                                <h4 class="font-black text-xs uppercase tracking-wider text-stone-900">A. Tender Document Fee</h4>
-                            </div>
-                            <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-stone-200 shadow-2xs">
-                                <input type="checkbox" name="is_tender_fee_paid" id="checkbox_tender_fee_paid" value="1" 
-                                       {{ old('is_tender_fee_paid', $tender->is_tender_fee_paid) ? 'checked' : '' }} onchange="toggleTenderFeeFields()"
-                                       class="w-4 h-4 text-orange-600 rounded border-stone-300 focus:ring-orange-500">
-                                <span class="text-xs font-bold text-stone-800">Fee Paid to Department?</span>
-                            </label>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Fee Amount (PKR)</label>
-                                <input type="number" step="0.01" name="tender_fee_amount" id="tender_fee_amount" value="{{ old('tender_fee_amount', $tender->tender_fee_amount) }}" 
-                                       placeholder="e.g. 3000"
-                                       class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-white focus:border-orange-500 focus:ring-orange-500">
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1 gap-1">
-                                    <label class="block text-[11px] font-bold text-stone-700 whitespace-nowrap">Issuing Bank Name</label>
-                                    <a href="{{ route('banks.index') }}" target="_blank" class="text-[10px] text-blue-600 hover:underline font-bold whitespace-nowrap">+ Add / Manage</a>
-                                </div>
-                                <select name="tender_fee_bank_account_id" id="tender_fee_bank_account_id" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-white focus:border-orange-500 focus:ring-orange-500">
-                                    <option value="">-- Select Bank Account / Cash Vault --</option>
-                                    @foreach($bankAccounts as $acc)
-                                        <option value="{{ $acc->id }}" {{ old('tender_fee_bank_account_id', $tender->tender_fee_bank_account_id) == $acc->id ? 'selected' : '' }}>
-                                            {{ $acc->bank_name }} - {{ $acc->account_title }} (Bal: PKR {{ number_format($acc->current_balance) }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Payment Mode</label>
-                                <select name="tender_fee_payment_mode" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-white focus:border-orange-500 focus:ring-orange-500">
-                                    <option value="cash" {{ old('tender_fee_payment_mode', $tender->tender_fee_payment_mode) === 'cash' ? 'selected' : '' }}>Cash / Petty Cash</option>
-                                    <option value="pay_order" {{ old('tender_fee_payment_mode', $tender->tender_fee_payment_mode) === 'pay_order' ? 'selected' : '' }}>Pay Order (P.O)</option>
-                                    <option value="cheque" {{ old('tender_fee_payment_mode', $tender->tender_fee_payment_mode) === 'cheque' ? 'selected' : '' }}>Cheque</option>
-                                    <option value="online_transfer" {{ old('tender_fee_payment_mode', $tender->tender_fee_payment_mode) === 'online_transfer' ? 'selected' : '' }}>Online Bank Transfer</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Pay Order / Receipt / Slip #</label>
-                                <input type="text" name="tender_fee_ref_no" value="{{ old('tender_fee_ref_no', $tender->tender_fee_ref_no) }}" 
-                                       placeholder="e.g. PO-890214 or Receipt # 410"
-                                       class="w-full text-xs rounded-xl border-[#e5ded4] bg-white focus:border-orange-500 focus:ring-orange-500">
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Fee Payment Date</label>
-                                <input type="date" name="tender_fee_date" value="{{ old('tender_fee_date', $tender->tender_fee_date?->format('Y-m-d')) }}" 
-                                       class="w-full text-xs rounded-xl border-[#e5ded4] bg-white focus:border-orange-500 focus:ring-orange-500">
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Upload Tender Fee Receipt</label>
-                                <div class="relative">
-                                    <input type="file" name="tender_fee_receipt" id="tender_fee_receipt_input" accept=".pdf,.doc,.docx,.zip,.jpg,.jpeg,.png" 
-                                           onclick="this.value=null" onchange="handleFeeReceiptChange(this)" class="sr-only">
-                                    
-                                    <!-- Empty State Container -->
-                                    <label for="tender_fee_receipt_input" id="feeReceiptEmptyBox" class="{{ $tender->tender_fee_receipt_file ? 'hidden' : 'flex' }} items-center justify-between border border-[#e5ded4] bg-white rounded-xl px-3 py-2 cursor-pointer hover:border-orange-400 transition">
-                                        <span class="text-xs text-stone-400 truncate">Choose receipt (PDF, DOCX, ZIP)...</span>
-                                        <span class="text-[10px] font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200 shrink-0">Browse</span>
-                                    </label>
-
-                                    <!-- Selected / Attached State Container (Filename inside field with Download icon) -->
-                                    <div id="feeReceiptFileBox" class="{{ $tender->tender_fee_receipt_file ? 'flex' : 'hidden' }} items-center justify-between border border-orange-300 bg-orange-50/70 rounded-xl px-3 py-1.5 text-xs">
-                                        <div class="flex items-center gap-1.5 min-w-0 pr-1">
-                                            <svg class="w-4 h-4 text-orange-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
-                                            <span id="feeReceiptFileName" class="font-bold text-stone-900 truncate text-[11px]" title="{{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : '' }}">
-                                                {{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : 'Receipt Document' }}
-                                            </span>
-                                        </div>
-                                        <div class="flex items-center gap-1 shrink-0">
-                                            <!-- Download icon button -->
-                                            <button type="button" onclick="downloadFeeReceipt()" class="p-1 text-orange-700 hover:text-orange-950 hover:bg-orange-100 rounded-md transition" title="Download Document">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                            </button>
-                                            <!-- Change button -->
-                                            <label for="tender_fee_receipt_input" class="cursor-pointer text-[10px] font-bold text-stone-600 hover:text-stone-900 bg-white hover:bg-stone-50 px-1.5 py-0.5 rounded border border-stone-200 transition inline-flex items-center">
-                                                Change
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- SECTION B: BID SECURITY / EARNEST MONEY (CDR / PAY ORDER) -->
-                    <div class="p-5 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
-                                <h4 class="font-black text-xs uppercase tracking-wider text-amber-950">B. Bid Security / Earnest Money Deposit (CDR / Pay Order)</h4>
-                            </div>
-                            <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300">
-                                Must be submitted with Tender Bid
+                {{-- SECTION 1: TENDER INFORMATION --}}
+                <div class="td-card">
+                    <div class="td-card-strip">
+                        <div class="td-tab">
+                            <span class="td-tab-icon">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6z"/></svg>
                             </span>
+                            <span>Tender Information</span>
                         </div>
+                    </div>
 
-                        <p class="text-xs text-stone-600">
-                            As per SPPRA/PPRA rules, Bid Security (typically 1% - 5% of bid amount) must be deposited via Call Deposit Receipt (CDR) or Pay Order in favor of the Procuring Agency.
-                            @if($tender->budget)
-                                <span class="block mt-0.5 text-stone-500 font-semibold">Tender Estimated Budget: <strong class="text-stone-900">PKR {{ number_format($tender->budget) }}</strong></span>
-                            @endif
-                        </p>
-
-                        <!-- Preserved Hidden Budget Input for Bid Security Calculation -->
-                        <input type="hidden" name="budget" id="tender_budget" value="{{ $tender->budget ?? 0 }}">
-
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Rate %</label>
-                                <input type="number" step="0.1" name="bid_security_percentage" id="bid_security_percentage" 
-                                       value="{{ old('bid_security_percentage', $tender->bid_security_percentage ?? '2.0') }}" 
-                                       placeholder="e.g. 2.0%" oninput="calculateBidSecurityFromBudget()"
-                                       class="w-full text-xs font-semibold rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Security Amount (PKR)</label>
-                                <input type="number" step="0.01" name="bid_security_amount" id="bid_security_amount" 
-                                       value="{{ old('bid_security_amount', $tender->bid_security_amount) }}" 
-                                       placeholder="e.g. 250000"
-                                       class="w-full text-xs font-black text-emerald-800 rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Instrument Type</label>
-                                <select name="bid_security_type" class="w-full text-xs font-semibold rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
-                                    <option value="cdr" {{ old('bid_security_type', $tender->bid_security_type) === 'cdr' ? 'selected' : '' }}>Call Deposit Receipt (CDR)</option>
-                                    <option value="pay_order" {{ old('bid_security_type', $tender->bid_security_type) === 'pay_order' ? 'selected' : '' }}>Pay Order (P.O)</option>
-                                    <option value="bank_guarantee" {{ old('bid_security_type', $tender->bid_security_type) === 'bank_guarantee' ? 'selected' : '' }}>Bank Guarantee</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1 gap-1">
-                                    <label class="block text-[11px] font-bold text-stone-700 whitespace-nowrap">Issuing Bank Name</label>
-                                    <a href="{{ route('banks.index') }}" target="_blank" class="text-[10px] text-blue-600 hover:underline font-bold whitespace-nowrap">+ Add / Manage</a>
+                    <div class="td-card-body">
+                        <div class="td-info-cols">
+                            <div class="td-kv-list">
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Tender No.</div>
+                                    <div class="td-kv-val">{{ $tender->effective_tender_no }}</div>
                                 </div>
-                                <select name="bid_security_bank_account_id" class="w-full text-xs font-semibold rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
-                                    <option value="">-- Select Bank Account --</option>
-                                    @foreach($bankAccounts as $acc)
-                                        <option value="{{ $acc->id }}" {{ old('bid_security_bank_account_id', $tender->bid_security_bank_account_id) == $acc->id ? 'selected' : '' }}>
-                                            {{ $acc->bank_name }} - {{ $acc->account_title }} (Bal: PKR {{ number_format($acc->current_balance) }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">CDR / Pay Order #</label>
-                                <input type="text" name="bid_security_instrument_no" value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}" 
-                                       placeholder="e.g. CDR-998810"
-                                       class="w-full text-xs rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Issuance Date</label>
-                                <input type="date" name="bid_security_date" value="{{ old('bid_security_date', $tender->bid_security_date?->format('Y-m-d')) }}" 
-                                       class="w-full text-xs rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Reference Code</div>
+                                    <div class="td-kv-val">{{ $tender->reference_no ?: $tender->effective_tender_no }}</div>
+                                </div>
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Tender Title / Description</div>
+                                    <div class="td-kv-val">{{ $tender->title }}</div>
+                                </div>
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Department / Agency</div>
+                                    <div class="td-kv-val">{{ $tender->department ? $tender->department->name : '—' }}</div>
+                                </div>
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Procurement Procedure</div>
+                                    <div class="td-kv-val">{{ $tender->isTwoEnvelope() ? 'Single Stage 2E' : 'Single Stage 1E' }}</div>
+                                </div>
                             </div>
 
-                            <div>
-                                <label class="block text-[11px] font-bold text-stone-700 mb-1">Validity Expiry Date</label>
-                                <input type="date" name="bid_security_expiry_date" value="{{ old('bid_security_expiry_date', $tender->bid_security_expiry_date?->format('Y-m-d')) }}" 
-                                       class="w-full text-xs rounded-xl border-amber-200 bg-white focus:border-amber-500 focus:ring-amber-500">
-                            </div>
-
-                            <div>
-                                <label class="block text-[10.5px] font-bold text-stone-700 mb-1 whitespace-nowrap overflow-visible">Upload CDR / Bank Guarantee Copy</label>
-                                <div class="relative">
-                                    <input type="file" name="bid_security_scan" id="bid_security_scan_input" accept=".pdf,.doc,.docx,.zip,.jpg,.jpeg,.png" 
-                                           onclick="this.value=null" onchange="handleBidSecurityChange(this)" class="sr-only">
-                                    
-                                    <!-- Empty State Container -->
-                                    <label for="bid_security_scan_input" id="bidSecurityEmptyBox" class="{{ $tender->bid_security_file ? 'hidden' : 'flex' }} items-center justify-between border border-amber-200 bg-white rounded-xl px-3 py-2 cursor-pointer hover:border-amber-400 transition">
-                                        <span class="text-xs text-stone-400 truncate">Choose file (PDF, DOCX, ZIP)...</span>
-                                        <span class="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 shrink-0">Browse</span>
-                                    </label>
-
-                                    <!-- Selected / Attached State Container (Filename inside field with Download icon) -->
-                                    <div id="bidSecurityFileBox" class="{{ $tender->bid_security_file ? 'flex' : 'hidden' }} items-center justify-between border border-amber-300 bg-amber-50/70 rounded-xl px-3 py-1.5 text-xs">
-                                        <div class="flex items-center gap-1.5 min-w-0 pr-1">
-                                            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
-                                            <span id="bidSecurityFileName" class="font-bold text-stone-900 truncate text-[11px]" title="{{ $tender->bid_security_file ? basename($tender->bid_security_file) : '' }}">
-                                                {{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'Bid Security Document' }}
-                                            </span>
-                                        </div>
-                                        <div class="flex items-center gap-1 shrink-0">
-                                            <!-- Download icon button -->
-                                            <button type="button" onclick="downloadBidSecurity()" class="p-1 text-amber-800 hover:text-amber-950 hover:bg-amber-100 rounded-md transition" title="Download Document">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                            </button>
-                                            <!-- Change button -->
-                                            <label for="bid_security_scan_input" class="cursor-pointer text-[10px] font-bold text-stone-600 hover:text-stone-900 bg-white hover:bg-stone-50 px-1.5 py-0.5 rounded border border-stone-200 transition inline-flex items-center">
-                                                Change
-                                            </label>
-                                        </div>
+                            <div class="td-kv-list">
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Estimated Budget (PKR)</div>
+                                    <div>
+                                        <input type="number" step="0.01" name="budget" id="tdBudgetInput" value="{{ old('budget', $tender->budget) }}" class="td-input" oninput="tdRecalcBidSecurity()">
+                                    </div>
+                                </div>
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Submission Date &amp; Time</div>
+                                    <div class="td-kv-val">{{ $deadlineDate ? $deadlineDate->format('d-M-Y h:i A') : 'Not set' }}</div>
+                                </div>
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Tender Document (Optional)</div>
+                                    <div class="td-file-row">
+                                        <label class="td-file-btn">
+                                            <input type="file" name="document" style="display:none;" onchange="document.getElementById('tdMainDocName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <span>Attach File</span>
+                                        </label>
+                                        <span id="tdMainDocName" class="td-file-name">
+                                            {{ $tender->document_path ? basename($tender->document_path) : 'No file uploaded' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="td-kv-row">
+                                    <div class="td-kv-label">Remarks (Optional)</div>
+                                    <div>
+                                        <input type="text" name="description" value="{{ old('description', $tender->requirements ?: $tender->description) }}" placeholder="Any additional remarks..." class="td-input">
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- SUBMIT ACTIONS -->
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#e5ded4]">
-                        <a href="{{ route('tenders.index') }}" class="px-5 py-2.5 text-xs font-bold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
-                            &larr; Return to Tenders Directory
-                        </a>
-
-                        <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-xs transition flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            <span>Save & Enter Tender Management</span>
-                        </button>
+                {{-- SECTION 2: BID SECURITY / EARNEST MONEY DEPOSIT --}}
+                <div class="td-card">
+                    <div class="td-card-strip">
+                        <div class="td-tab">
+                            <span class="td-tab-icon">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                            </span>
+                            <span>B. Bid Security / Earnest Money Deposit (CDR / Pay Order)</span>
+                        </div>
                     </div>
 
-                </form>
-            </div>
+                    <div class="td-card-body">
+                        <div class="td-bs-grid">
+                            <div>
+                                <label class="td-field-label">Security Rate (%) <span class="td-req">*</span></label>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div class="td-rate-box" style="flex:1;">
+                                        <input type="number" step="0.01" min="0" max="100" name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}" oninput="tdRecalcBidSecurity()">
+                                        <span class="td-rate-unit">%</span>
+                                    </div>
+                                </div>
+                                <div class="td-info-note">
+                                    Bid Security Amount will be calculated automatically based on entered rate.
+                                </div>
+                            </div>
+
+                            <div class="td-calc-green-box">
+                                <div class="td-calc-title">Calculated Bid Security Amount</div>
+                                <div class="td-calc-amount" id="tdCalcAmountLabel">PKR {{ number_format($bidSecAmount, 0) }}</div>
+                                <div class="td-calc-sub" id="tdCalcSubLabel">({{ rtrim(rtrim(number_format($rateVal, 2), '0'), '.') }}% of {{ number_format($budgetVal, 0) }})</div>
+                                <input type="hidden" name="bid_security_amount" id="tdBidSecAmountInput" value="{{ $bidSecAmount }}">
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:9px;">
+                                <div>
+                                    <label class="td-field-label">CDR / Pay Order No. <span class="td-req">*</span></label>
+                                    <input type="text" name="bid_security_instrument_no" id="tdCdrNo" value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}" placeholder="e.g. CDR-998810" class="td-input">
+                                </div>
+                                <div>
+                                    <label class="td-field-label">Deposit Date <span class="td-req">*</span></label>
+                                    <input type="date" name="bid_security_date" id="tdDepositDate" value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}" class="td-input">
+                                </div>
+                                <div>
+                                    <label class="td-field-label">Upload CDR / Pay Order <span class="td-req">*</span></label>
+                                    <div class="td-file-row">
+                                        <label class="td-file-btn">
+                                            <input type="file" name="bid_security_scan" style="display:none;" onchange="document.getElementById('tdCdrFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <span>Upload File</span>
+                                        </label>
+                                        <span id="tdCdrFileName" class="td-file-name">{{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'No file selected' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="td-saved-panel {{ $hasBidSecSaved ? '' : 'pending' }}">
+                                <div class="td-saved-badge">
+                                    <span>{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
+                                </div>
+                                <button type="button" onclick="document.getElementById('tdSecRateInput').focus();" class="td-edit-btn">
+                                    <span>Edit Details</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- SECTION 3: TENDER FEE DETAILS --}}
+                <div class="td-card">
+                    <div class="td-card-strip">
+                        <div class="td-tab">
+                            <span class="td-tab-icon">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm2 10h8v2H8v-2z"/></svg>
+                            </span>
+                            <span>C. Tender Fee Details</span>
+                        </div>
+                    </div>
+
+                    <div class="td-card-body">
+                        <div class="td-fee-grid">
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <div>
+                                    <label class="td-field-label">Tender Fee (PKR) <span class="td-req">*</span></label>
+                                    <input type="number" step="0.01" name="tender_fee_amount" id="tdFeeAmount" value="{{ old('tender_fee_amount', $tender->tender_fee_amount) }}" placeholder="e.g. 5000" class="td-input">
+                                </div>
+                                <div>
+                                    <label class="td-field-label">Challan / Receipt No. <span class="td-req">*</span></label>
+                                    <input type="text" name="tender_fee_ref_no" value="{{ old('tender_fee_ref_no', $tender->tender_fee_ref_no) }}" placeholder="e.g. BR-10256" class="td-input">
+                                </div>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <div>
+                                    <label class="td-field-label">Fee Payment Mode <span class="td-req">*</span></label>
+                                    <select name="tender_fee_payment_mode" class="td-select">
+                                        @foreach(['bank_challan' => 'Bank Challan', 'pay_order' => 'Pay Order', 'cheque' => 'Cheque', 'online_transfer' => 'Online Transfer', 'cash' => 'Cash'] as $modeKey => $modeLabel)
+                                            <option value="{{ $modeKey }}" {{ old('tender_fee_payment_mode', $tender->tender_fee_payment_mode ?: 'bank_challan') === $modeKey ? 'selected' : '' }}>{{ $modeLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="td-field-label">Bank Name <span class="td-req">*</span></label>
+                                    <select name="tender_fee_bank_account_id" class="td-select">
+                                        <option value="">Select Bank Account</option>
+                                        @foreach($bankAccounts as $bank)
+                                            <option value="{{ $bank->id }}" {{ (string) old('tender_fee_bank_account_id', $tender->tender_fee_bank_account_id) === (string) $bank->id ? 'selected' : '' }}>
+                                                {{ $bank->bank_name }} ({{ $bank->account_number }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <div>
+                                    <label class="td-field-label">Payment Date <span class="td-req">*</span></label>
+                                    <input type="date" name="tender_fee_date" value="{{ old('tender_fee_date', optional($tender->tender_fee_date)->format('Y-m-d')) }}" class="td-input">
+                                </div>
+                                <div>
+                                    <label class="td-field-label">Upload Receipt <span class="td-req">*</span></label>
+                                    <div class="td-file-row">
+                                        <label class="td-file-btn">
+                                            <input type="file" name="tender_fee_receipt" style="display:none;" onchange="document.getElementById('tdFeeFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <span>Upload Receipt</span>
+                                        </label>
+                                        <span id="tdFeeFileName" class="td-file-name">{{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : 'No file selected' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="td-saved-panel {{ $hasFeeSaved ? '' : 'pending' }}">
+                                <div class="td-saved-badge">
+                                    <span>{{ $hasFeeSaved ? 'Tender Fee Details Saved Successfully!' : 'Complete Fee Details' }}</span>
+                                </div>
+                                <button type="button" onclick="document.getElementById('tdFeeAmount').focus();" class="td-edit-btn">
+                                    <span>Edit Details</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- FOOTER ACTIONS --}}
+                <div class="td-footer">
+                    <a href="{{ route('tenders.reports') }}" class="td-btn-secondary">&larr; Back to Register</a>
+                    <button type="submit" class="td-btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>
+                        <span>Update Tender</span>
+                    </button>
+                </div>
+
+            </form>
         </div>
     </div>
 
     <script>
-        // Track file states
-        let feeReceiptFileUrl = "{{ $tender->tender_fee_receipt_file ? route('tenders.download-document', ['tender' => $tender, 'type' => 'fee_receipt']) : '' }}";
-        let feeReceiptFileName = "{{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : '' }}";
-        let isFeeReceiptLocal = false;
-
-        let bidSecurityFileUrl = "{{ $tender->bid_security_file ? route('tenders.download-document', ['tender' => $tender, 'type' => 'bid_security']) : '' }}";
-        let bidSecurityFileName = "{{ $tender->bid_security_file ? basename($tender->bid_security_file) : '' }}";
-        let isBidSecurityLocal = false;
-
-        function calculateBidSecurityFromBudget() {
-            const budgetInput = document.getElementById('tender_budget');
-            const pctInput = document.getElementById('bid_security_percentage');
-            const amtInput = document.getElementById('bid_security_amount');
-
-            if (!budgetInput || !amtInput) return;
-
-            const budget = parseFloat(budgetInput.value) || 0;
-            const pct = parseFloat(pctInput ? pctInput.value : 2.0) || 2.0;
-
-            if (budget > 0) {
-                const computed = Math.round((budget * pct) / 100);
-                amtInput.value = computed;
-            }
+        function tdRecalcBidSecurity() {
+            var budget = parseFloat(document.getElementById('tdBudgetInput').value) || 0;
+            var rate = parseFloat(document.getElementById('tdSecRateInput').value) || 0;
+            var amount = Math.round((budget * rate) / 100);
+            document.getElementById('tdBidSecAmountInput').value = amount;
+            document.getElementById('tdCalcAmountLabel').textContent = 'PKR ' + amount.toLocaleString('en-US');
+            document.getElementById('tdCalcSubLabel').textContent = '(' + rate + '% of ' + budget.toLocaleString('en-US') + ')';
         }
-
-        function toggleTenderFeeFields() {
-            const chk = document.getElementById('checkbox_tender_fee_paid');
-            const amountInput = document.getElementById('tender_fee_amount');
-            if (chk && amountInput) {
-                if (chk.checked && (!amountInput.value || parseFloat(amountInput.value) <= 0)) {
-                    amountInput.value = 3000;
-                }
-            }
-        }
-
-        function handleFeeReceiptChange(input) {
-            const emptyBox = document.getElementById('feeReceiptEmptyBox');
-            const fileBox = document.getElementById('feeReceiptFileBox');
-            const nameEl = document.getElementById('feeReceiptFileName');
-
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                feeReceiptFileName = file.name;
-                feeReceiptFileUrl = URL.createObjectURL(file);
-                isFeeReceiptLocal = true;
-
-                nameEl.textContent = file.name;
-                if (emptyBox) { emptyBox.classList.add('hidden'); emptyBox.classList.remove('flex'); }
-                if (fileBox) { fileBox.classList.remove('hidden'); fileBox.classList.add('flex'); }
-            }
-        }
-
-        function handleBidSecurityChange(input) {
-            const emptyBox = document.getElementById('bidSecurityEmptyBox');
-            const fileBox = document.getElementById('bidSecurityFileBox');
-            const nameEl = document.getElementById('bidSecurityFileName');
-
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                bidSecurityFileName = file.name;
-                bidSecurityFileUrl = URL.createObjectURL(file);
-                isBidSecurityLocal = true;
-
-                nameEl.textContent = file.name;
-                if (emptyBox) { emptyBox.classList.add('hidden'); emptyBox.classList.remove('flex'); }
-                if (fileBox) { fileBox.classList.remove('hidden'); fileBox.classList.add('flex'); }
-            }
-        }
-
-        function triggerDirectDownload(url, filename) {
-            if (!url) return;
-            const a = document.createElement('a');
-            a.href = url;
-            if (filename) {
-                a.download = filename;
-            }
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-
-        function downloadFeeReceipt() {
-            if (!feeReceiptFileUrl) return;
-            triggerDirectDownload(feeReceiptFileUrl, isFeeReceiptLocal ? feeReceiptFileName : '');
-        }
-
-        function downloadBidSecurity() {
-            if (!bidSecurityFileUrl) return;
-            triggerDirectDownload(bidSecurityFileUrl, isBidSecurityLocal ? bidSecurityFileName : '');
-        }
-
-        // Initialize calculation on page load if amount is empty and budget exists
-        window.addEventListener('DOMContentLoaded', () => {
-            const amtInput = document.getElementById('bid_security_amount');
-            if (amtInput && (!amtInput.value || parseFloat(amtInput.value) <= 0)) {
-                calculateBidSecurityFromBudget();
-            }
-        });
     </script>
 </x-app-layout>

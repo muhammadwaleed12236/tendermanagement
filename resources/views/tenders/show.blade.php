@@ -2,7 +2,7 @@
     @php
         $isFromReports = request('from') === 'reports' || (str_contains(url()->previous(), 'reports') && !str_contains(url()->previous(), 'bidding-prep'));
         $backUrl = $isFromReports ? route('tenders.reports') : route('tenders.index');
-        $backText = $isFromReports ? 'Back to Tender Management' : 'Back to Directory';
+        $backText = $isFromReports ? 'Back to Tender & Contract Management' : 'Back to Directory';
         $backBottomText = $isFromReports ? 'Back to Tender & Contract Management' : 'Back to Tenders Register';
     @endphp
     <x-slot name="header">

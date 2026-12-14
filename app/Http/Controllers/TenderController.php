@@ -25,7 +25,20 @@ class TenderController extends Controller
         });
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $statusParam = $request->status;
+            if (in_array($statusParam, ['interested', 'not_interested', 'pending'], true)) {
+                $query->where('interest_status', $statusParam);
+            } elseif (in_array($statusParam, ['single_stage_one_envelope', 'single_stage_two_envelope'], true)) {
+                $query->where('bidding_procedure', $statusParam);
+            } elseif ($statusParam === 'won') {
+                $query->where(fn ($q) => $q->where('tender_outcome', 'won')->orWhere('status', 'awarded'));
+            } elseif ($statusParam === 'lost') {
+                $query->where(fn ($q) => $q->where('tender_outcome', 'lost')->orWhere('stage_1_status', 'disqualified'));
+            } elseif ($statusParam === 'in_process') {
+                $query->where('tender_outcome', 'in_progress');
+            } else {
+                $query->where('status', $statusParam);
+            }
         }
 
         if ($request->filled('bidding_procedure')) {
@@ -46,6 +59,14 @@ class TenderController extends Controller
 
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->department_id);
+        }
+
+        if ($request->filled('from_date')) {
+            $query->whereDate('submission_deadline', '>=', $request->from_date);
+        }
+
+        if ($request->filled('to_date')) {
+            $query->whereDate('submission_deadline', '<=', $request->to_date);
         }
 
         if ($request->filled('opening_date')) {
@@ -72,7 +93,8 @@ class TenderController extends Controller
                   ->orWhere('tender_no', 'like', "%{$search}%")
                   ->orWhere('reference_no', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('bid_security_instrument_no', 'like', "%{$search}%");
+                  ->orWhere('bid_security_instrument_no', 'like', "%{$search}%")
+                  ->orWhereHas('department', fn ($dq) => $dq->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -84,12 +106,13 @@ class TenderController extends Controller
             $q->where('status', 'active')->orWhereNull('status');
         })->orderBy('company_name')->get();
 
-        // Metric Counters (Relocated from Create Tender to Tender Details)
+        // Metric Counters
         $paperTenders = Tender::where(function ($q) {
             $q->where('tender_type', 'tender')->orWhereNull('tender_type');
         })->where(function ($q) {
             $q->where('is_fully_processed', false)->orWhereNull('is_fully_processed');
         });
+        $calendarTenders = (clone $paperTenders)->with('department')->latest('submission_deadline')->limit(60)->get();
         $totalTenderCreated = (clone $paperTenders)->count();
         $totalActiveTender = (clone $paperTenders)->where('status', '!=', 'cancelled')->where(function ($q) {
             $q->whereNull('submission_deadline')->orWhere('submission_deadline', '>=', now());
@@ -118,6 +141,7 @@ class TenderController extends Controller
 
         return view('tenders.index', compact(
             'tenders',
+            'calendarTenders',
             'categories',
             'departments',
             'companies',
@@ -266,7 +290,7 @@ class TenderController extends Controller
      */
     private function buildReportsQuery(Request $request)
     {
-        $query = Tender::with(['creator', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount']);
+        $query = Tender::with(['creator', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount', 'bills']);
 
         // Only show tenders that have moved into Tender Management
         $query->where(function ($q) {
@@ -381,12 +405,14 @@ class TenderController extends Controller
             $query->where('bid_security_status', $request->bid_security_status);
         }
 
-        if ($request->filled('date_from')) {
-            $query->whereDate('submission_deadline', '>=', $request->date_from);
+        $fromDate = $request->input('from_date') ?: $request->input('date_from');
+        if (!empty($fromDate)) {
+            $query->whereDate('submission_deadline', '>=', $fromDate);
         }
 
-        if ($request->filled('date_to')) {
-            $query->whereDate('submission_deadline', '<=', $request->date_to);
+        $toDate = $request->input('to_date') ?: $request->input('date_to');
+        if (!empty($toDate)) {
+            $query->whereDate('submission_deadline', '<=', $toDate);
         }
 
         // Only interested/completed tenders enter the Tender Management workflow
@@ -431,6 +457,7 @@ class TenderController extends Controller
                   ->where('tender_outcome', '!=', 'won')
                   ->where('tender_outcome', '!=', 'lost');
                 break;
+            case 'won':
             case 'awarded':
             case 'awarded_tenders':
             case 'awarded_value':
@@ -440,6 +467,7 @@ class TenderController extends Controller
                       ->orWhere('stage_2_status', 'won');
                 });
                 break;
+            case 'lost':
             case 'not_awarded':
             case 'not_awarded_tenders':
                 $query->where(function ($q) {
@@ -510,20 +538,15 @@ class TenderController extends Controller
         $lostCount = $allTenders->filter(fn($t) => $t->isLost())->count();
         $pendingDocsCount = $wonTenders->filter(fn($t) => !$t->isDocumentsCompleted())->count();
 
-        // Row 2: Bidding & Security Financials (6 Cards)
+        // Row 2: Bidding & Security Financials (6 Cards — reconciled directly with table records)
         $totalWonValue = $wonTenders->sum(function ($t) {
-            return $t->awarded_amount ?: ($t->budget ?: 0);
+            return (float) ($t->contract_value ?: ($t->awarded_amount ?: ($t->budget ?: 0)));
         });
         $totalTenderFeesPaid = $allTenders->where('is_tender_fee_paid', true)->sum('tender_fee_amount');
-        $totalBidSecuritySubmitted = $allTenders->where('bid_security_status', 'submitted')->sum('bid_security_amount');
-        $totalBidSecurityReleased = $allTenders->where('bid_security_status', 'released_returned')->sum('bid_security_amount');
+        $totalBidSecuritySubmitted = $allTenders->whereIn('bid_security_status', ['submitted', 'active'])->sum('bid_security_amount');
+        $totalBidSecurityReleased = $allTenders->whereIn('bid_security_status', ['released_returned', 'refunded', 'released'])->sum('bid_security_amount');
         $totalPerfSecurityPaid = $allTenders->filter(fn($t) => $t->isPerformanceSecurityPaid())->sum('performance_security_amount');
-        $totalPerfSecurityReleased = $allTenders->where('performance_security_status', 'released_returned')->sum('performance_security_amount');
-        if ($totalPerfSecurityReleased <= 0) {
-            $totalPerfSecurityReleased = $wonTenders->filter(fn($t) => $t->isDocumentsCompleted())->sum(function ($t) {
-                return $t->performance_security_amount ?: 0;
-            });
-        }
+        $totalPerfSecurityReleased = $allTenders->whereIn('performance_security_status', ['released_returned', 'released'])->sum('performance_security_amount');
 
         // Apply Card-click Filters to Paginated Table
         $cardFilter = $request->input('card_filter');
@@ -663,18 +686,22 @@ class TenderController extends Controller
         $isPaperCreate = !$isDraftPre && $tenderTypePre !== 'epad';
         $reqPrefix = $isPaperCreate ? 'required' : 'nullable';
 
+        if ($request->filled('tender_no')) {
+            $request->merge(['tender_no' => trim((string) $request->input('tender_no'))]);
+        }
+
         $validated = $request->validate([
             'tender_type' => 'nullable|in:tender,epad',
             'closing_date' => 'nullable|date',
-            'title' => 'required|string|max:1000',
+            'title' => ($isDraftPre ? 'nullable' : 'required') . '|string|max:1000',
             'tender_no' => [$isPaperCreate ? 'required' : 'nullable', 'string', 'max:255', 'unique:tenders,tender_no'],
             'bidding_procedure' => 'required|in:single_stage_one_envelope,single_stage_two_envelope',
-            'department_id' => 'required|exists:departments,id',
+            'department_id' => ($isDraftPre ? 'nullable' : 'required') . '|exists:departments,id',
             'company_id' => 'nullable|exists:companies,id',
             'category' => $reqPrefix . '|string|max:100',
             'budget' => $reqPrefix . '|numeric|min:0.01',
             'interest_status' => 'nullable|string|in:interested,not_interested',
-            'contact_person' => 'nullable|string|max:255',
+            'contact_person' => 'nullable|string|max:150',
             'initial_entry_only' => 'nullable|boolean',
             // Tender Fee
             'tender_fee_amount' => 'nullable|numeric|min:0',
@@ -857,14 +884,22 @@ class TenderController extends Controller
 
         $isDraft = $request->boolean('is_draft') || $request->input('action') === 'draft';
 
+        if ($isDraft && empty(trim((string) ($validated['tender_no'] ?? ''))) && empty(trim((string) ($validated['title'] ?? '')))) {
+            return back()->withErrors(['tender_no' => 'Kam az kam Reference Code ya Description zaroori hai.'])->withInput();
+        }
+
+        $safeTitle = !empty(trim((string) ($validated['title'] ?? '')))
+            ? trim((string) $validated['title'])
+            : ('Draft - ' . $tenderNo);
+
         $tender = Tender::create([
-            'title' => $validated['title'],
+            'title' => $safeTitle,
             'reference_no' => $referenceNo,
             'tender_no' => $tenderNo,
             'tender_type' => $tenderType,
             'closing_date' => $closingDate,
             'bidding_procedure' => $validated['bidding_procedure'],
-            'department_id' => $validated['department_id'],
+            'department_id' => $validated['department_id'] ?? null,
             'company_id' => $validated['company_id'] ?? null,
             'category' => $category,
             'budget' => $validated['budget'] ?? null,
@@ -899,7 +934,7 @@ class TenderController extends Controller
             'current_stage' => 'stage_1',
             'stage_1_status' => 'pending',
             'tender_outcome' => 'in_progress',
-            'description' => $validated['description'] ?? $validated['title'],
+            'description' => $validated['description'] ?? $safeTitle,
             'requirements' => $validated['requirements'] ?? null,
             'document_path' => $docPath,
             'status' => $isDraft ? 'draft' : 'published',
@@ -986,6 +1021,8 @@ class TenderController extends Controller
             'bid_security_expiry_date' => 'nullable|date',
             'bid_security_status' => 'nullable|string|max:50',
             'bid_security_scan' => 'nullable|file|mimes:pdf,doc,docx,zip,jpg,jpeg,png|max:10240',
+            'document' => 'nullable|file|mimes:pdf,doc,docx,zip,jpg,jpeg,png|max:51200',
+            'description' => 'nullable|string',
         ]);
 
         $tenderFeeReceipt = $tender->tender_fee_receipt_file;
@@ -998,10 +1035,18 @@ class TenderController extends Controller
             $bidSecurityFile = $request->file('bid_security_scan')->store('tender_documents', 'public');
         }
 
-        $isTenderFeePaid = $request->boolean('is_tender_fee_paid');
+        $documentPath = $tender->document_path;
+        if ($request->hasFile('document')) {
+            $documentPath = $request->file('document')->store('tender_documents', 'public');
+        }
+
+        $isTenderFeePaid = $request->has('is_tender_fee_paid')
+            ? $request->boolean('is_tender_fee_paid')
+            : ((float) ($validated['tender_fee_amount'] ?? 0) > 0);
 
         $tenderData = [
             'budget' => $validated['budget'] ?? $tender->budget,
+            'document_path' => $documentPath,
             'tender_fee_amount' => $validated['tender_fee_amount'] ?? null,
             'is_tender_fee_paid' => $isTenderFeePaid,
             'tender_fee_bank_account_id' => $validated['tender_fee_bank_account_id'] ?? null,
@@ -1019,12 +1064,16 @@ class TenderController extends Controller
             'bid_security_expiry_date' => $validated['bid_security_expiry_date'] ?? null,
             'bid_security_status' => $validated['bid_security_status'] ?? 'submitted',
             'bid_security_file' => $bidSecurityFile,
-            // Move into Tender Management
+            // Move into Tender & Contract Management without overwriting finalized won/lost outcome
             'interest_status' => 'interested',
             'is_fully_processed' => true,
             'initial_entry_only' => false,
-            'tender_outcome' => 'in_progress',
+            'tender_outcome' => in_array($tender->tender_outcome, ['won', 'lost', 'cancelled'], true) ? $tender->tender_outcome : 'in_progress',
         ];
+
+        if ($request->filled('description')) {
+            $tenderData['requirements'] = $validated['description'];
+        }
 
         if ($request->has('budget')) {
             $tenderData['budget'] = $validated['budget'] ?? null;
@@ -1072,11 +1121,13 @@ class TenderController extends Controller
                 'interest_status' => 'not_interested',
                 'is_fully_processed' => false,
             ]);
+            ActivityLog::record('update', 'Tender', "Marked tender '{$tender->effective_tender_no}' as Not Interested", $tender, ['interest_status' => 'not_interested']);
             return redirect()->route('tenders.index')->with('success', "Tender '{$tender->effective_tender_no}' marked as Not Interested.");
         } else {
             $tender->update([
                 'interest_status' => 'interested',
             ]);
+            ActivityLog::record('update', 'Tender', "Marked tender '{$tender->effective_tender_no}' as Interested", $tender, ['interest_status' => 'interested']);
             return redirect()->route('tenders.bidding-prep', $tender)->with('info', "Interest recorded! Please complete Document Fee & Bid Security to enter Tender Management.");
         }
     }
@@ -1124,7 +1175,7 @@ class TenderController extends Controller
             return Storage::disk('public')->download($tender->letter_of_intent_file, $fileName);
         }
 
-        if ($type === 'award' && $tender->award_letter_file && Storage::disk('public')->exists($tender->award_letter_file)) {
+        if (in_array($type, ['award', 'award_letter'], true) && $tender->award_letter_file && Storage::disk('public')->exists($tender->award_letter_file)) {
             $extension = pathinfo($tender->award_letter_file, PATHINFO_EXTENSION) ?: 'pdf';
             $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-award-letter.' . $extension;
             return Storage::disk('public')->download($tender->award_letter_file, $fileName);
@@ -1134,6 +1185,12 @@ class TenderController extends Controller
             $extension = pathinfo($tender->performance_security_file, PATHINFO_EXTENSION) ?: 'pdf';
             $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-performance-security.' . $extension;
             return Storage::disk('public')->download($tender->performance_security_file, $fileName);
+        }
+
+        if ($type === 'contract' && $tender->contract_file && Storage::disk('public')->exists($tender->contract_file)) {
+            $extension = pathinfo($tender->contract_file, PATHINFO_EXTENSION) ?: 'pdf';
+            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-contract.' . $extension;
+            return Storage::disk('public')->download($tender->contract_file, $fileName);
         }
 
         if ($tender->document_path && Storage::disk('public')->exists($tender->document_path)) {
@@ -1889,6 +1946,276 @@ class TenderController extends Controller
         );
 
         return back()->with('success', 'Scope of Work & Work Order descriptions saved successfully! ✅');
+    }
+
+    /**
+     * Screens 3–6: 4-Tab Award Documents Workspace (LOI, Performance Security, Award Letter, Contract Details)
+     */
+    public function awardDocuments(Request $request, Tender $tender)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $tender->load(['department', 'company', 'loiCompany', 'awardCompany']);
+        $companies = Company::where(function ($q) {
+            $q->where('status', 'active')->orWhereNull('status');
+        })->orderBy('company_name')->get();
+
+        if (BankAccount::count() === 0) {
+            (new \Database\Seeders\FinanceSeeder())->run();
+        }
+        $bankAccounts = BankAccount::where(function ($q) {
+            $q->where('status', 'active')->orWhereNull('status');
+        })->orderBy('bank_name')->get();
+
+        $allowedTabs = ['loi', 'performance-security', 'award-letter', 'contract-details'];
+        $activeTab = in_array($request->query('tab'), $allowedTabs, true) ? $request->query('tab') : 'loi';
+
+        return view('tenders.award_documents', compact('tender', 'companies', 'bankAccounts', 'activeTab'));
+    }
+
+    public function saveLoi(Request $request, Tender $tender)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'loi_company_id' => 'nullable|exists:companies,id',
+            'letter_of_intent_ref' => 'required|string|max:255',
+            'letter_of_intent_date' => 'required|date',
+            'loi_subject' => 'required|string|max:500',
+            'loi_body' => 'nullable|string',
+            'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        $issueDate = \Carbon\Carbon::parse($validated['letter_of_intent_date']);
+        $responseDue = $issueDate->copy()->addDays(7)->toDateString();
+
+        $updateData = [
+            'has_letter_of_intent' => true,
+            'loi_company_id' => $validated['loi_company_id'] ?? $tender->company_id,
+            'letter_of_intent_ref' => $validated['letter_of_intent_ref'],
+            'letter_of_intent_date' => $validated['letter_of_intent_date'],
+            'loi_subject' => $validated['loi_subject'],
+            'loi_body' => $validated['loi_body'] ?? null,
+            'loi_response_due' => $responseDue,
+        ];
+
+        if ($request->hasFile('letter_of_intent_file')) {
+            $updateData['letter_of_intent_file'] = $request->file('letter_of_intent_file')->store('tender_documents', 'public');
+        }
+
+        $isDocsComplete = (bool) ($tender->has_award_letter);
+        $updateData['documents_status'] = $isDocsComplete ? 'completed' : 'pending';
+        if ($isDocsComplete && !$tender->documents_completed_at) {
+            $updateData['documents_completed_at'] = now();
+        }
+
+        $tender->update($updateData);
+
+        ActivityLog::record('update_documents', 'Tender', "Saved Letter of Intent (LOI) for tender '{$tender->effective_tender_no}'", $tender);
+
+        return redirect()->route('tenders.award-documents', ['tender' => $tender, 'tab' => 'loi'])
+            ->with('success', 'Letter of Intent (LOI) saved successfully.');
+    }
+
+    public function saveAwardPerformanceSecurity(Request $request, Tender $tender)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'performance_security_type' => 'required|in:pay_order,bank_guarantee',
+            'performance_certificate_no' => 'required|string|max:255',
+            'performance_security_date' => 'required|date',
+            'performance_security_expiry_date' => 'nullable|date',
+            'performance_security_bank' => 'required|string|max:255',
+            'performance_security_branch' => 'nullable|string|max:255',
+            'performance_security_amount' => 'required|numeric|min:0',
+            'performance_security_beneficiary' => 'required|string|max:255',
+            'performance_security_remarks' => 'nullable|string',
+            'performance_security_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        $perfFile = $tender->performance_security_file;
+        if ($request->hasFile('performance_security_file')) {
+            $perfFile = $request->file('performance_security_file')->store('tender_documents', 'public');
+        }
+
+        $amount = (float) $validated['performance_security_amount'];
+        $updateData = [
+            'performance_security_type' => $validated['performance_security_type'],
+            'performance_certificate_no' => $validated['performance_certificate_no'],
+            'performance_security_date' => $validated['performance_security_date'],
+            'performance_security_expiry_date' => $validated['performance_security_type'] === 'bank_guarantee' ? ($validated['performance_security_expiry_date'] ?? null) : null,
+            'performance_security_bank' => $validated['performance_security_bank'],
+            'performance_security_branch' => $validated['performance_security_branch'] ?? null,
+            'performance_security_amount' => $amount,
+            'performance_security_beneficiary' => $validated['performance_security_beneficiary'],
+            'performance_security_remarks' => $validated['performance_security_remarks'] ?? null,
+            'performance_security_file' => $perfFile,
+            'performance_security_status' => $amount > 0 ? 'paid' : ($tender->performance_security_status ?: 'no_fees'),
+        ];
+
+        $tender->update($updateData);
+
+        if ($amount > 0) {
+            $this->recordFinancialHistory(
+                $tender,
+                'performance_security_collection',
+                $amount,
+                'Paid',
+                $perfFile,
+                strtoupper(str_replace('_', ' ', $validated['performance_security_type'])) . ': ' . $validated['performance_certificate_no']
+            );
+        }
+
+        ActivityLog::record('update_performance_security', 'Tender', "Saved Performance Security details for tender '{$tender->effective_tender_no}'", $tender);
+
+        return redirect()->route('tenders.award-documents', ['tender' => $tender, 'tab' => 'performance-security'])
+            ->with('success', 'Performance Security details saved successfully.');
+    }
+
+    public function saveAwardLetter(Request $request, Tender $tender)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'award_company_id' => 'nullable|exists:companies,id',
+            'award_letter_ref' => 'required|string|max:255',
+            'award_letter_date' => 'required|date',
+            'award_subject' => 'required|string|max:500',
+            'award_body' => 'nullable|string',
+            'award_start_date' => 'nullable|date',
+            'award_completion_days' => 'nullable|integer|min:1',
+            'award_letter_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        $isDraft = $request->boolean('is_draft') || $request->input('action') === 'draft';
+
+        $updateData = [
+            'has_award_letter' => !$isDraft ? true : (bool) $tender->has_award_letter,
+            'award_company_id' => $validated['award_company_id'] ?? $tender->company_id,
+            'award_letter_ref' => $validated['award_letter_ref'],
+            'award_letter_date' => $validated['award_letter_date'],
+            'award_subject' => $validated['award_subject'],
+            'award_body' => $validated['award_body'] ?? null,
+            'award_start_date' => $validated['award_start_date'] ?? null,
+            'award_completion_days' => $validated['award_completion_days'] ?? 90,
+            'work_order_no' => $tender->work_order_no ?: $validated['award_letter_ref'],
+            'work_order_date' => $tender->work_order_date ?: $validated['award_letter_date'],
+        ];
+
+        if (!$isDraft) {
+            $updateData['tender_outcome'] = 'won';
+            $updateData['status'] = 'awarded';
+            $updateData['is_fully_processed'] = true;
+            $updateData['documents_status'] = $tender->has_letter_of_intent ? 'completed' : 'pending';
+            if ($tender->has_letter_of_intent && !$tender->documents_completed_at) {
+                $updateData['documents_completed_at'] = now();
+            }
+        }
+
+        if ($request->hasFile('award_letter_file')) {
+            $updateData['award_letter_file'] = $request->file('award_letter_file')->store('tender_documents', 'public');
+        }
+
+        $tender->update($updateData);
+
+        ActivityLog::record('update_documents', 'Tender', ($isDraft ? 'Saved Award Letter draft' : 'Issued Award Letter') . " for tender '{$tender->effective_tender_no}'", $tender);
+
+        return redirect()->route('tenders.award-documents', ['tender' => $tender, 'tab' => 'award-letter'])
+            ->with('success', $isDraft ? 'Award Letter draft saved.' : 'Award Letter saved successfully.');
+    }
+
+    public function saveContractDetails(Request $request, Tender $tender)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'contract_no' => 'required|string|max:255',
+            'contract_date' => 'required|date',
+            'contract_value' => 'required|numeric|min:0',
+            'contract_type' => 'required|string|max:150',
+            'contract_commencement_date' => 'required|date',
+            'contract_completion_date' => 'required|date|after_or_equal:contract_commencement_date',
+            'contract_title' => 'required|string|max:1000',
+            'contract_terms' => 'nullable|string',
+            'contract_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        $contractFile = $tender->contract_file;
+        if ($request->hasFile('contract_file')) {
+            $contractFile = $request->file('contract_file')->store('tender_documents', 'public');
+        }
+
+        $tender->update([
+            'contract_no' => $validated['contract_no'],
+            'contract_date' => $validated['contract_date'],
+            'contract_value' => $validated['contract_value'],
+            'contract_type' => $validated['contract_type'],
+            'contract_commencement_date' => $validated['contract_commencement_date'],
+            'contract_completion_date' => $validated['contract_completion_date'],
+            'contract_title' => $validated['contract_title'],
+            'contract_terms' => $validated['contract_terms'] ?? null,
+            'contract_file' => $contractFile,
+            'awarded_amount' => $validated['contract_value'],
+            'work_order_no' => $tender->work_order_no ?: $validated['contract_no'],
+            'work_order_date' => $tender->work_order_date ?: $validated['contract_date'],
+            'tender_outcome' => 'won',
+            'status' => 'awarded',
+            'is_fully_processed' => true,
+        ]);
+
+        ActivityLog::record('update', 'Tender', "Saved Contract Details ({$validated['contract_no']}) for tender '{$tender->effective_tender_no}'", $tender);
+
+        return redirect()->route('tenders.award-documents', ['tender' => $tender, 'tab' => 'contract-details'])
+            ->with('success', 'Contract details saved successfully.');
+    }
+
+    public function printAwardDocument(Tender $tender, string $tab)
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $tender->load(['department', 'company', 'loiCompany', 'awardCompany']);
+        return view('tenders.award_document_print', compact('tender', 'tab'));
+    }
+
+    public function updateInvoiceStatus(Request $request, Tender $tender)
+    {
+        if (!Auth::user()->isAdmin()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $validated = $request->validate([
+            'status' => 'required|in:generated,completed',
+        ]);
+
+        $tender->update([
+            'invoice_billing_status' => $validated['status'],
+        ]);
+
+        ActivityLog::record(
+            'update_invoice_status',
+            'Tender',
+            "Updated Invoice / Billing status for '{$tender->effective_tender_no}' to " . ucfirst($validated['status']),
+            $tender
+        );
+
+        return response()->json([
+            'success' => true,
+            'status' => $validated['status'],
+            'label' => ucfirst($validated['status']),
+        ]);
     }
 
     public function destroy(Tender $tender)
