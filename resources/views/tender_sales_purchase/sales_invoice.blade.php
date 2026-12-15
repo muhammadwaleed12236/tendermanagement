@@ -1,6 +1,6 @@
 <x-app-layout>
-    <div class="tsp-page">
-        <div class="tsp-container" style="max-width:1050px;">
+    <div class="tsp-page" style="--tsp-tab-w: 280px;">
+        <div class="tsp-container" style="max-width:1080px;">
 
             @include('tender_sales_purchase._subnav', [
                 'pageTitle' => 'Sales Invoice — Supply to Department (Tender Wise)',
@@ -10,11 +10,24 @@
             ])
 
             {{-- ACTION TOOLBAR (HIDDEN ON PRINT) --}}
-            <div class="tsp-no-print" style="display:flex; justify-content:flex-end; gap:9px;">
-                <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-green">Print</button>
-                <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-red">PDF</button>
-                <a href="{{ route('tsp.sales.export-single', $sale) }}" class="tsp-btn tsp-btn-blue">Excel</a>
-                <a href="{{ route('tsp.sales.index') }}" class="tsp-btn tsp-btn-white">&larr; Back to List</a>
+            <div class="tsp-no-print" style="display:flex; justify-content:flex-end; align-items:center; gap:9px; flex-wrap:wrap;">
+                <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-green">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <span>Print</span>
+                </button>
+                <button type="button" onclick="window.print()" class="tsp-btn-pdf-doc" title="Download / Print PDF">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 2h8l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#FFFFFF"/><path d="M14 2v5h5" fill="#FECACA"/><path d="M9.5 13.5c1-2.5 2.5-4 2.5-5.5s-.8-1-1 0c-.3 1.3.5 3.3 2.5 4.5 1.3.8 2.8.8 2.8 0s-1.5-.8-3.3 0c-2 .8-4.5 2-3.5 1z" stroke="#B91C1C" stroke-width="1.2" stroke-linecap="round"/><rect x="6.5" y="15.5" width="11" height="5" rx="1" fill="#B91C1C"/><text x="12" y="19.3" text-anchor="middle" font-size="4.4" font-weight="800" fill="#FFFFFF" font-family="Arial,sans-serif">PDF</text></svg>
+                    <span class="tsp-btn-sep" aria-hidden="true"></span>
+                    <span>PDF</span>
+                </button>
+                <a href="{{ route('tsp.sales.export-single', $sale) }}" class="tsp-btn tsp-btn-blue">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l4 4m0-4-4 4"/></svg>
+                    <span>Excel</span>
+                </a>
+                <a href="{{ route('tsp.sales.index') }}" class="tsp-btn tsp-btn-white">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <span>Back to List</span>
+                </a>
             </div>
 
             {{-- OFFICIAL INVOICE SHEET --}}
@@ -89,54 +102,78 @@
                 {{-- PAYMENT DETAILS & BALANCE SUMMARY --}}
                 <div style="display:grid; grid-template-columns:1.25fr 0.85fr; gap:16px; margin-bottom:22px;">
                     <div class="tsp-card">
-                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Payment Details</span></div></div>
-                        <table class="tsp-table">
-                            <thead>
-                                <tr>
-                                    <th>Sr. No.</th>
-                                    <th>Payment Date</th>
-                                    <th>Mode of Payment</th>
-                                    <th>Cheque No.</th>
-                                    <th class="right">Amount (Rs.)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($sale->receipts as $idx => $rec)
-                                    <tr>
-                                        <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                        <td>{{ optional($rec->receipt_date)->format('d M Y') }}</td>
-                                        <td>{{ $rec->mode }}</td>
-                                        <td>{{ $rec->ref_no ?: '—' }}</td>
-                                        <td class="right">{{ number_format((float) $rec->amount, 0) }}</td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="5">No receipts recorded yet.</td></tr>
-                                @endforelse
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="4" class="right">Total Received (Rs.)</td>
-                                    <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($sale->total_received + (float) $sale->advance_amount, 0) }}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                        <div class="tsp-card-strip">
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M7 15h4"/></svg></span>
+                                    <span>Payment Details</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                        </div>
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr. No.</th>
+                                            <th>Payment Date</th>
+                                            <th>Mode of Payment</th>
+                                            <th>Cheque No.</th>
+                                            <th class="right">Amount (Rs.)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($sale->receipts as $idx => $rec)
+                                            <tr>
+                                                <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td>{{ optional($rec->receipt_date)->format('d M Y') }}</td>
+                                                <td>{{ $rec->mode }}</td>
+                                                <td>{{ $rec->ref_no ?: '—' }}</td>
+                                                <td class="right">{{ number_format((float) $rec->amount, 0) }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr><td colspan="5">No receipts recorded yet.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="4" class="right">Total Received (Rs.)</td>
+                                            <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($sale->total_received + (float) $sale->advance_amount, 0) }}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="tsp-card">
-                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Balance Summary</span></div></div>
-                        <table class="tsp-table">
-                            <tbody>
-                                <tr><td class="left">Sales Amount (Rs.)</td><td class="right" style="font-weight:700;">{{ number_format($sale->total_amount, 0) }}</td></tr>
-                                @if((float) $sale->advance_amount > 0)
-                                    <tr><td class="left">Less: Advance (Rs.)</td><td class="right">{{ number_format((float) $sale->advance_amount, 0) }}</td></tr>
-                                @endif
-                                <tr><td class="left">Received Amount (Rs.)</td><td class="right">{{ number_format($sale->total_received + (float) $sale->advance_amount, 0) }}</td></tr>
-                                <tr>
-                                    <td class="left" style="background:{{ $sale->remaining_receivable <= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:800;">Remaining Receivable (Rs.)</td>
-                                    <td class="right" style="background:{{ $sale->remaining_receivable <= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:800;">{{ number_format($sale->remaining_receivable, 0) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="tsp-card-strip">
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                    <span>Balance Summary</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                        </div>
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table">
+                                    <tbody>
+                                        <tr><td class="left">Sales Amount (Rs.)</td><td class="right" style="font-weight:500;">{{ number_format($sale->total_amount, 0) }}</td></tr>
+                                        @if((float) $sale->advance_amount > 0)
+                                            <tr><td class="left">Less: Advance (Rs.)</td><td class="right">{{ number_format((float) $sale->advance_amount, 0) }}</td></tr>
+                                        @endif
+                                        <tr><td class="left">Received Amount (Rs.)</td><td class="right">{{ number_format($sale->total_received + (float) $sale->advance_amount, 0) }}</td></tr>
+                                        <tr>
+                                            <td class="left" style="background:{{ $sale->remaining_receivable <= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:600;">Remaining Receivable (Rs.)</td>
+                                            <td class="right" style="background:{{ $sale->remaining_receivable <= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:600;">{{ number_format($sale->remaining_receivable, 0) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

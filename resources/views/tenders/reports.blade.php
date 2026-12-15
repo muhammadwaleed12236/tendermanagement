@@ -10,11 +10,13 @@
             font-style: normal !important;
             box-sizing: border-box;
         }
+
         .tcm-page {
             background: #F4F7FB;
             min-height: calc(100vh - 64px);
             padding: 18px 20px 36px;
         }
+
         .tcm-container {
             max-width: 1460px;
             margin: 0 auto;
@@ -23,62 +25,107 @@
             gap: 16px;
         }
 
-        /* Master Banner Header */
+        /* 1. MASTER HEADER BANNER (Locked PDF Standard matching Create New Tender) */
         .tcm-header-card {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0px 4px 12px rgba(0, 65, 130, 0.15);
             position: relative;
             overflow: hidden;
-            background: linear-gradient(120deg, #FFFFFF 0%, #EFF5FF 62%, #DBEAFE 100%);
-            border: 1.5px solid #BFDBFE;
-            border-radius: 14px;
-            padding: 15px 22px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            gap: 16px;
         }
+
+        .tcm-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tcm-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.22;
+            pointer-events: none;
+            line-height: 0;
+        }
+
+        @media (min-width: 768px) {
+            .tcm-banner-secretariat {
+                display: block;
+            }
+        }
+
         .tcm-header-left {
             display: flex;
             align-items: center;
-            gap: 14px;
             position: relative;
-            z-index: 2;
+            z-index: 3;
+            min-width: 0;
         }
+
         .tcm-header-icon {
             width: 48px;
             height: 48px;
-            border-radius: 12px;
-            background: linear-gradient(145deg, #1E78F0 0%, #0D52C9 100%);
+            border-radius: 10px;
+            background: #FF9800;
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 14px rgba(13, 82, 201, 0.25);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
             flex-shrink: 0;
         }
+
+        .tcm-banner-divider {
+            width: 1px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.35);
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+
         .tcm-header-title {
             margin: 0;
-            font-size: 21px;
-            font-weight: 800;
-            color: #0B2863;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 28px;
+            letter-spacing: -0.01em;
         }
+
         .tcm-header-sub {
-            margin: 3px 0 0;
+            margin: 2px 0 0;
             font-size: 13px;
-            font-weight: 500;
-            color: #334155;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
         }
+
         .tcm-header-actions {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
             position: relative;
-            z-index: 2;
+            z-index: 3;
         }
+
         .tcm-btn-outline {
             display: inline-flex;
             align-items: center;
@@ -93,13 +140,15 @@
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
             transition: all 0.15s ease;
         }
+
         .tcm-btn-outline:hover {
             background: #F1F6FF;
             border-color: #93C5FD;
         }
+
         .tcm-btn-primary {
             display: inline-flex;
             align-items: center;
@@ -108,7 +157,7 @@
             padding: 0 18px;
             border-radius: 9px;
             background: linear-gradient(180deg, #1D75F0 0%, #0C52C9 100%);
-            border: 1px solid #0B4AB8;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
             color: #FFFFFF;
             font-size: 13px;
             font-weight: 700;
@@ -117,230 +166,263 @@
             box-shadow: 0 4px 10px rgba(13, 82, 201, 0.28);
             transition: all 0.15s ease;
         }
+
         .tcm-btn-primary:hover {
             filter: brightness(1.06);
         }
 
-        /* Locked Global Master Curved Tab Section Container */
+        /* 2. LOCKED CURVED TAB SECTION HEADER (Master PDF Pages 1-3) */
         .tcm-section-card {
             background: #FFFFFF;
-            border: 1.5px solid #BFDBFE;
+            border: 2px solid #1565C0;
             border-radius: 14px;
-            overflow: visible;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
         }
+
         .tcm-section-strip {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
             gap: 10px;
-            background: #EFF5FF;
-            border-bottom: 1.5px solid #DBEAFE;
+            min-height: 48px;
+            background: #F5F8FE;
+            border-bottom: 1.5px solid #C5DAF7;
             padding-right: 16px;
-            border-top-left-radius: 12px;
-            border-top-right-radius: 12px;
         }
+
+        .tcm-tab-group {
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+        }
+
         .tcm-section-tab {
-            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            padding: 9px 30px 9px 16px;
+            gap: 10px;
+            padding: 7px 14px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 14px;
+            font-size: 15.5px;
             font-weight: 700;
-            border-top-left-radius: 12px;
-            border-bottom-right-radius: 26px;
-            box-shadow: 2px 2px 8px rgba(0, 82, 180, 0.18);
+            line-height: 22px;
+            white-space: nowrap;
+            width: 290px;
         }
+
         .tcm-section-tab-icon {
-            width: 24px;
-            height: 24px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.22);
-            color: #FFFFFF;
+            background: #FFFFFF;
+            color: #0866D9;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
-        .tcm-section-body {
-            padding: 14px 16px;
+
+        .tcm-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
         }
 
-        /* 6-Column KPI Grid */
+        .tcm-section-body {
+            padding: 14px 16px;
+            background: #FFFFFF;
+        }
+
+        /* 3. LOCKED CURVED WAVE SUMMARY CARDS (Pages 9-11) */
         .tcm-kpi-grid {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 12px;
         }
+
         @media (max-width: 1280px) {
-            .tcm-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        @media (max-width: 680px) {
-            .tcm-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tcm-kpi-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
 
-        /* KPI Cards (Row 1) with Curved Wave Accent */
-        .tcm-kpi-card {
+        @media (max-width: 680px) {
+            .tcm-kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 320px) and (max-width: 480px) {
+            .tcm-section-tab {
+                width: auto;
+            }
+        }
+
+        .tcm-kpi-card,
+        .tcm-fin-card {
             position: relative;
             overflow: hidden;
-            border-radius: 12px;
-            padding: 13px 13px;
+            border-radius: 22px;
+            padding: 13px 11px 17px;
             display: flex;
             align-items: center;
-            gap: 11px;
-            border: 1.5px solid transparent;
+            gap: 10px;
+            border: 2px solid #5900B8;
+            background: #FFFFFF;
             text-decoration: none;
+            min-height: 98px;
             transition: transform 0.15s ease, box-shadow 0.15s ease;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
-        .tcm-kpi-card:hover {
+
+        .tcm-kpi-card:hover,
+        .tcm-fin-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 7px 16px rgba(15, 23, 42, 0.10);
         }
+
         .tcm-kpi-wave {
             position: absolute;
-            right: -12px;
-            bottom: -14px;
-            width: 78px;
-            height: 54px;
-            opacity: 0.28;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 25px;
             pointer-events: none;
-        }
-        .tcm-kpi-blue   { background: #F0F6FF; border-color: #BFDBFE; }
-        .tcm-kpi-green  { background: #EFFCF3; border-color: #BBF7D0; }
-        .tcm-kpi-pink   { background: #FFF1F5; border-color: #FBCFE8; }
-        .tcm-kpi-red    { background: #FEF2F2; border-color: #FECACA; }
-        .tcm-kpi-indigo { background: #F3F2FF; border-color: #C7D2FE; }
-        .tcm-kpi-rose   { background: #FFF5F5; border-color: #FED7D7; }
-
-        .tcm-kpi-active {
-            background: linear-gradient(135deg, #EC4899 0%, #D9266A 58%, #BE185D 100%) !important;
-            border-color: #9D174D !important;
-            box-shadow: 0 8px 18px rgba(217, 38, 106, 0.28) !important;
-        }
-        .tcm-kpi-active .tcm-kpi-title,
-        .tcm-kpi-active .tcm-kpi-value,
-        .tcm-kpi-active .tcm-kpi-sub {
-            color: #FFFFFF !important;
-        }
-        .tcm-kpi-active .tcm-kpi-icon-circle {
-            background: rgba(255, 255, 255, 0.22) !important;
-            color: #FFFFFF !important;
-            border-color: rgba(255, 255, 255, 0.35) !important;
+            z-index: 1;
         }
 
-        .tcm-kpi-icon-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
+        /* Lock PDF Exact Palettes (Pages 9-10) */
+        .tcm-pal-navy {
+            background: #EAF0FA;
+            border-color: #173870;
+        }
+        .tcm-pal-navy .tcm-card-ico { background: #173870; }
+        .tcm-pal-navy .tcm-card-title { color: #173870; }
+
+        .tcm-pal-green {
+            background: #EDF5E9;
+            border-color: #315D32;
+        }
+        .tcm-pal-green .tcm-card-ico { background: #315D32; }
+        .tcm-pal-green .tcm-card-title { color: #315D32; }
+
+        .tcm-pal-purple {
+            background: #F3E8FF;
+            border-color: #5900B8;
+        }
+        .tcm-pal-purple .tcm-card-ico { background: #5900B8; }
+        .tcm-pal-purple .tcm-card-title { color: #5900B8; }
+
+        .tcm-pal-burgundy {
+            background: #FCEBF0;
+            border-color: #881E3F;
+        }
+        .tcm-pal-burgundy .tcm-card-ico { background: #881E3F; }
+        .tcm-pal-burgundy .tcm-card-title { color: #881E3F; }
+
+        .tcm-pal-cyan {
+            background: #E4F4F8;
+            border-color: #08718A;
+        }
+        .tcm-pal-cyan .tcm-card-ico { background: #08718A; }
+        .tcm-pal-cyan .tcm-card-title { color: #08718A; }
+
+        .tcm-pal-orange {
+            background: #FFF0DF;
+            border-color: #B94E00;
+        }
+        .tcm-pal-orange .tcm-card-ico { background: #B94E00; }
+        .tcm-pal-orange .tcm-card-title { color: #B94E00; }
+
+        .tcm-pal-charcoal {
+            background: #EEF1F4;
+            border-color: #46515F;
+        }
+        .tcm-pal-charcoal .tcm-card-ico { background: #46515F; }
+        .tcm-pal-charcoal .tcm-card-title { color: #46515F; }
+
+        .tcm-pal-plum {
+            background: #F7EAF4;
+            border-color: #702D67;
+        }
+        .tcm-pal-plum .tcm-card-ico { background: #702D67; }
+        .tcm-pal-plum .tcm-card-title { color: #702D67; }
+
+        .tcm-pal-mocha {
+            background: #F3ECE6;
+            border-color: #634331;
+        }
+        .tcm-pal-mocha .tcm-card-ico { background: #634331; }
+        .tcm-pal-mocha .tcm-card-title { color: #634331; }
+
+        .tcm-kpi-active,
+        .tcm-fin-active {
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.34), 0 8px 18px rgba(15, 23, 42, 0.14) !important;
+            transform: translateY(-2px);
+        }
+
+        .tcm-card-ico {
+            position: relative;
+            z-index: 2;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             color: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
         }
-        .tcm-kpi-blue .tcm-kpi-icon-circle   { background: linear-gradient(145deg, #3B82F6, #1D4ED8); }
-        .tcm-kpi-green .tcm-kpi-icon-circle  { background: linear-gradient(145deg, #22C55E, #15803D); }
-        .tcm-kpi-pink .tcm-kpi-icon-circle   { background: linear-gradient(145deg, #EC4899, #BE185D); }
-        .tcm-kpi-red .tcm-kpi-icon-circle    { background: linear-gradient(145deg, #EF4444, #B91C1C); }
-        .tcm-kpi-indigo .tcm-kpi-icon-circle { background: linear-gradient(145deg, #6366F1, #4338CA); }
-        .tcm-kpi-rose .tcm-kpi-icon-circle   { background: linear-gradient(145deg, #F43F5E, #BE123C); }
+        .tcm-card-ico svg {
+            width: 25px;
+            height: 25px;
+            display: block;
+        }
 
-        .tcm-kpi-title {
-            font-size: 12px;
+        .tcm-card-content {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .tcm-card-title {
+            font-size: 11.5px;
             font-weight: 700;
-            color: #1E293B;
             line-height: 1.2;
+            margin-bottom: 2px;
         }
-        .tcm-kpi-blue .tcm-kpi-title   { color: #1E40AF; }
-        .tcm-kpi-green .tcm-kpi-title  { color: #166534; }
-        .tcm-kpi-pink .tcm-kpi-title   { color: #9D174D; }
-        .tcm-kpi-red .tcm-kpi-title    { color: #991B1B; }
-        .tcm-kpi-indigo .tcm-kpi-title { color: #3730A3; }
-        .tcm-kpi-rose .tcm-kpi-title   { color: #9F1239; }
 
-        .tcm-kpi-value {
-            font-size: 24px;
+        .tcm-card-val {
+            font-size: 23px;
             font-weight: 800;
-            color: #0F172A;
+            color: #111111;
             line-height: 1.1;
             margin: 2px 0;
         }
-        .tcm-kpi-blue .tcm-kpi-value   { color: #0B2863; }
-        .tcm-kpi-green .tcm-kpi-value  { color: #14532D; }
-        .tcm-kpi-pink .tcm-kpi-value   { color: #831843; }
-        .tcm-kpi-red .tcm-kpi-value    { color: #7F1D1D; }
-        .tcm-kpi-indigo .tcm-kpi-value { color: #312E81; }
-        .tcm-kpi-rose .tcm-kpi-value   { color: #881337; }
 
-        .tcm-kpi-sub {
-            font-size: 10.5px;
-            font-weight: 600;
-            color: #475569;
-        }
-
-        /* Row 2 Financial Cards */
-        .tcm-fin-card {
-            position: relative;
-            overflow: hidden;
-            border-radius: 12px;
-            padding: 13px 13px;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            border: 1.5px solid transparent;
-            text-decoration: none;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-        .tcm-fin-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
-        }
-        .tcm-fin-blue  { background: #F0F6FF; border-color: #BFDBFE; }
-        .tcm-fin-green { background: #EFFCF3; border-color: #BBF7D0; }
-        .tcm-fin-purple { background: #F8F4FF; border-color: #DDD6FE; }
-        .tcm-fin-active {
-            border-color: #1565C0 !important;
-            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.24);
-        }
-        .tcm-fin-icon-wrap {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .tcm-fin-blue .tcm-fin-icon-wrap  { background: #DBEAFE; color: #1D4ED8; }
-        .tcm-fin-green .tcm-fin-icon-wrap { background: #DCFCE7; color: #15803D; }
-        .tcm-fin-purple .tcm-fin-icon-wrap { background: #EDE9FE; color: #6D28D9; }
-        .tcm-fin-label {
-            font-size: 11.5px;
-            font-weight: 700;
-            line-height: 1.25;
-        }
-        .tcm-fin-blue .tcm-fin-label  { color: #1D4ED8; }
-        .tcm-fin-green .tcm-fin-label { color: #15803D; }
-        .tcm-fin-purple .tcm-fin-label { color: #6D28D9; }
-        .tcm-fin-amount {
-            font-size: 16px;
+        .tcm-card-val-sm {
+            font-size: 15.5px;
             font-weight: 800;
-            color: #0B2863;
+            color: #111111;
             line-height: 1.2;
-            margin-top: 2px;
+            margin: 3px 0;
             white-space: nowrap;
         }
-        .tcm-fin-sub {
-            font-size: 10.5px;
+
+        .tcm-card-sub {
+            font-size: 10px;
             font-weight: 600;
-            color: #475569;
-            margin-top: 2px;
+            color: #0B2863;
+            line-height: 1.2;
         }
 
         /* 6-Control Filter Bar */
@@ -350,12 +432,19 @@
             gap: 10px;
             align-items: center;
         }
+
         @media (max-width: 1180px) {
-            .tcm-filter-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .tcm-filter-bar {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
+
         @media (max-width: 640px) {
-            .tcm-filter-bar { grid-template-columns: 1fr; }
+            .tcm-filter-bar {
+                grid-template-columns: 1fr;
+            }
         }
+
         .tcm-input-wrap {
             position: relative;
             display: flex;
@@ -367,11 +456,13 @@
             padding: 0 12px;
             box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
         }
+
         .tcm-input-wrap svg.tcm-field-icon {
             color: #16489E;
             flex-shrink: 0;
             margin-right: 8px;
         }
+
         .tcm-input,
         .tcm-select {
             width: 100%;
@@ -384,6 +475,7 @@
             color: #0B2863;
             padding: 0;
         }
+
         .tcm-select {
             appearance: none;
             -webkit-appearance: none;
@@ -394,16 +486,19 @@
             padding-right: 22px;
             cursor: pointer;
         }
+
         .tcm-input::placeholder {
             color: #64748B;
             font-weight: 500;
         }
+
         .tcm-date-pair {
             display: flex;
             align-items: center;
             gap: 4px;
             width: 100%;
         }
+
         .tcm-date-pair input[type="date"] {
             width: 100%;
             min-width: 0;
@@ -415,6 +510,7 @@
             color: #0B2863;
             padding: 0;
         }
+
         .tcm-btn-search {
             height: 41px;
             padding: 0 18px;
@@ -431,6 +527,7 @@
             cursor: pointer;
             box-shadow: 0 4px 10px rgba(13, 82, 201, 0.25);
         }
+
         .tcm-btn-reset {
             height: 41px;
             padding: 0 16px;
@@ -454,6 +551,7 @@
             gap: 8px;
             padding: 6px 0;
         }
+
         .tcm-tab-btn {
             display: inline-flex;
             align-items: center;
@@ -470,6 +568,7 @@
             text-decoration: none;
             transition: all 0.15s ease;
         }
+
         .tcm-tab-btn.active {
             background: linear-gradient(180deg, #1D75F0 0%, #0C52C9 100%);
             border-color: #0B4AB8;
@@ -477,47 +576,89 @@
             box-shadow: 0 3px 8px rgba(13, 82, 201, 0.25);
         }
 
-        /* LOCKED GLOBAL MASTER TABLE DESIGN */
+        /* LOCKED GLOBAL MASTER TABLE DESIGN (Matching Tender Register + Theme Scrollbar) */
+        .tcm-table-outer {
+            padding: 12px 14px 14px;
+            background: #FFFFFF;
+        }
+
         .tcm-table-wrap {
             width: 100%;
             overflow-x: auto;
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #EAF2FD;
         }
+
+        .tcm-table-wrap::-webkit-scrollbar {
+            height: 9px;
+            width: 9px;
+        }
+
+        .tcm-table-wrap::-webkit-scrollbar-track {
+            background: #EAF2FD;
+            border-radius: 999px;
+            border: 1px solid #CFE3FA;
+        }
+
+        .tcm-table-wrap::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #1E6BE3 0%, #0866D9 100%);
+            border-radius: 999px;
+            border: 2px solid #EAF2FD;
+        }
+
+        .tcm-table-wrap::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(90deg, #0052B4 0%, #003A9B 100%);
+        }
+
         .tcm-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
             min-width: 1380px;
             background: #FFFFFF;
         }
+
         .tcm-table thead th {
             background: #E3F2FD;
             color: #111827;
             font-size: 12px;
             font-weight: 600;
             text-align: center;
-            padding: 11px 8px;
-            border: 1px solid #CBD5E1;
+            padding: 10px 8px;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
             white-space: nowrap;
             vertical-align: middle;
         }
+
         .tcm-table tbody td {
             background: #FFFFFF;
-            padding: 11px 8px;
+            padding: 10px 8px;
             font-size: 12px;
-            font-weight: 500;
-            color: #1F2937;
+            font-weight: 400;
+            color: #111111;
             text-align: center;
             vertical-align: middle;
             border: 1px solid #E3F2FD;
+            border-radius: 6px;
         }
+
         .tcm-table tbody tr:hover td {
-            background: #F8FBFF;
+            background: #F5F9FF;
         }
+
         .tcm-td-left {
             text-align: left !important;
         }
+
         .tcm-cell-title {
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 500;
             color: #0F172A;
             line-height: 1.35;
         }
@@ -529,10 +670,20 @@
             padding: 2px 9px;
             border-radius: 999px;
             font-size: 10.5px;
-            font-weight: 700;
+            font-weight: 500;
         }
-        .tcm-proc-1e { background: #DBEAFE; border: 1px solid #93C5FD; color: #1E40AF; }
-        .tcm-proc-2e { background: #FEF3C7; border: 1px solid #FCD34D; color: #92400E; }
+
+        .tcm-proc-1e {
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #1E40AF;
+        }
+
+        .tcm-proc-2e {
+            background: #FEF3C7;
+            border: 1px solid #FCD34D;
+            color: #92400E;
+        }
 
         /* Status Pills */
         .tcm-pill {
@@ -543,47 +694,155 @@
             padding: 3px 9px;
             border-radius: 999px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 500;
             margin-top: 4px;
             white-space: nowrap;
         }
-        .tcm-pill-green { background: #DCFCE7; border: 1px solid #86EFAC; color: #15803D; }
-        .tcm-pill-blue  { background: #DBEAFE; border: 1px solid #93C5FD; color: #1D4ED8; }
-        .tcm-pill-amber { background: #FEF3C7; border: 1px solid #FCD34D; color: #B45309; }
-        .tcm-pill-red   { background: #FEE2E2; border: 1px solid #FCA5A5; color: #B91C1C; }
-        .tcm-pill-gray  { background: #F1F5F9; border: 1px solid #CBD5E1; color: #475569; }
+
+        .tcm-pill-green {
+            background: #DCFCE7;
+            border: 1px solid #86EFAC;
+            color: #15803D;
+        }
+
+        /* Exact Specification PDF Awarded Status Button (Sized to match Pending pill) */
+        .awarded-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 3px 9px;
+            margin-top: 4px;
+            background: #DCFCE7;
+            border: 1px solid #86EFAC;
+            border-radius: 50px;
+            color: #14532D;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: normal;
+            box-shadow: 0 1px 3px rgba(22, 101, 52, 0.08);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .awarded-btn:hover {
+            background: #BBF7D0;
+            border-color: #4ADE80;
+        }
+        .awarded-btn svg {
+            width: 13px;
+            height: 13px;
+            color: #15803D;
+            flex-shrink: 0;
+        }
+
+        .tcm-pill-blue {
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #1D4ED8;
+        }
+
+        .tcm-pill-amber {
+            background: #FEF3C7;
+            border: 1px solid #FCD34D;
+            color: #B45309;
+        }
+
+        .tcm-pill-red {
+            background: #FEE2E2;
+            border: 1px solid #FCA5A5;
+            color: #B91C1C;
+        }
+
+        .tcm-pill-gray {
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #475569;
+        }
 
         /* Documents Grid */
         .tcm-docs-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(96px, 1fr));
-            gap: 4px;
+            grid-template-columns: repeat(2, minmax(112px, 1fr));
+            gap: 5px;
         }
+
         .tcm-doc-btn {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 3px 6px;
-            border-radius: 6px;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 7px;
             font-size: 10.5px;
-            font-weight: 700;
+            font-weight: 500;
             text-decoration: none;
             cursor: pointer;
             border: 1px solid transparent;
             white-space: nowrap;
             transition: filter 0.15s ease;
         }
-        .tcm-doc-btn:hover { filter: brightness(0.95); }
-        .tcm-doc-bid   { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
-        .tcm-doc-loi   { background: #ECFDF5; border-color: #6EE7B7; color: #047857; }
-        .tcm-doc-perf  { background: #FFF1F2; border-color: #FDA4AF; color: #9F1239; }
-        .tcm-doc-award { background: #FDF2F8; border-color: #F9A8D4; color: #BE185D; }
-        .tcm-doc-contract { background: #FAF5FF; border-color: #D8B4FE; color: #6B21A8; }
+
+        .tcm-doc-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .tcm-doc-bid {
+            background: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1E3A8A;
+        }
+
+        .tcm-doc-loi {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #78350F;
+        }
+
+        .tcm-doc-perf {
+            background: #ECFDF5;
+            border-color: #BBF7D0;
+            color: #14532D;
+        }
+
+        .tcm-doc-award {
+            background: #FDF2F8;
+            border-color: #FBCFE8;
+            color: #831843;
+        }
+
+        .tcm-doc-contract {
+            background: #FAF5FF;
+            border-color: #D8B4FE;
+            color: #6B21A8;
+        }
+
         .tcm-doc-disabled {
             background: #F8FAFC;
             border-color: #E2E8F0;
             color: #94A3B8;
         }
+
+        .tcm-inv-cell {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .tcm-inv-icon-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #EFF6FF;
+            color: #0B5ED7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
         .tcm-doc-pending-box {
             display: inline-flex;
             align-items: center;
@@ -605,6 +864,7 @@
             position: relative;
             display: inline-block;
         }
+
         .tcm-inv-btn {
             display: inline-flex;
             align-items: center;
@@ -617,16 +877,19 @@
             margin-top: 4px;
             border: 1px solid transparent;
         }
+
         .tcm-inv-generated {
             background: #16A34A;
             color: #FFFFFF;
             border-color: #15803D;
         }
+
         .tcm-inv-completed {
             background: #1565C0;
             color: #FFFFFF;
             border-color: #0D47A1;
         }
+
         .tcm-inv-menu {
             position: absolute;
             top: 100%;
@@ -642,7 +905,11 @@
             padding: 4px;
             display: none;
         }
-        .tcm-inv-menu.open { display: block; }
+
+        .tcm-inv-menu.open {
+            display: block;
+        }
+
         .tcm-inv-opt {
             width: 100%;
             display: flex;
@@ -658,34 +925,56 @@
             cursor: pointer;
             text-align: left;
         }
-        .tcm-inv-opt:hover { background: #EFF6FF; }
 
-        /* LOCKED GLOBAL MASTER CIRCULAR ACTION BUTTONS */
+        .tcm-inv-opt:hover {
+            background: #EFF6FF;
+        }
+
+        /* LOCKED GLOBAL MASTER CIRCULAR ACTION BUTTONS (Matching Tender Register) */
         .tcm-action-group {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
         }
+
         .tcm-circle-btn {
             width: 30px;
             height: 30px;
             border-radius: 50%;
+            border: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             text-decoration: none;
-            transition: transform 0.14s ease, filter 0.14s ease;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
+
         .tcm-circle-btn:hover {
-            transform: translateY(-1px);
+            transform: scale(1.07);
             filter: brightness(0.95);
         }
-        .tcm-circle-view { background: #E8F5E9; border: 1px solid #A5D6A7; color: #2E7D32; }
-        .tcm-circle-edit { background: #FFF8E1; border: 1px solid #FFE082; color: #F57F17; }
-        .tcm-circle-doc  { background: #F3E5F5; border: 1px solid #CE93D8; color: #7B1FA2; }
-        .tcm-circle-del  { background: #FFEBEE; border: 1px solid #EF9A9A; color: #C62828; }
+
+        .tcm-circle-view {
+            background: #DCFCE7;
+            color: #15803D;
+        }
+
+        .tcm-circle-edit {
+            background: #FEF9C3;
+            color: #B45309;
+        }
+
+        .tcm-circle-doc {
+            background: #F3E8FF;
+            color: #6B21A8;
+        }
+
+        .tcm-circle-del {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
 
         /* LOCKED PAGE 12 PAGINATION */
         .tcm-table-footer {
@@ -703,11 +992,13 @@
             font-weight: 600;
             color: #334155;
         }
+
         .tcm-pagination {
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
+
         .tcm-pg-btn {
             min-width: 32px;
             height: 32px;
@@ -723,15 +1014,18 @@
             justify-content: center;
             text-decoration: none;
         }
+
         .tcm-pg-btn:hover:not(.disabled):not(.active) {
             background: #EFF6FF;
             border-color: #93C5FD;
         }
+
         .tcm-pg-btn.active {
             background: #1565C0;
             border-color: #1565C0;
             color: #FFFFFF;
         }
+
         .tcm-pg-btn.disabled {
             color: #9CA3AF;
             background: #F9FAFB;
@@ -746,6 +1040,7 @@
             justify-content: space-between;
             gap: 12px;
         }
+
         .tcm-flow-card {
             display: inline-flex;
             flex-wrap: wrap;
@@ -757,6 +1052,7 @@
             padding: 9px 16px;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
+
         .tcm-flow-label {
             display: inline-flex;
             align-items: center;
@@ -765,6 +1061,7 @@
             font-weight: 700;
             color: #0B2863;
         }
+
         .tcm-flow-pill {
             display: inline-flex;
             align-items: center;
@@ -775,6 +1072,7 @@
             font-weight: 700;
             margin-top: 0;
         }
+
         .tcm-bottom-actions {
             display: flex;
             align-items: center;
@@ -793,7 +1091,11 @@
             z-index: 100;
             padding: 16px;
         }
-        .tcm-modal-backdrop.open { display: flex; }
+
+        .tcm-modal-backdrop.open {
+            display: flex;
+        }
+
         .tcm-modal-box {
             width: 100%;
             max-width: 520px;
@@ -803,6 +1105,7 @@
             box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
             overflow: hidden;
         }
+
         .tcm-modal-head {
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
@@ -813,6 +1116,7 @@
             font-weight: 700;
             font-size: 15px;
         }
+
         .tcm-modal-body {
             padding: 18px;
             display: flex;
@@ -821,8 +1125,14 @@
         }
 
         @media print {
-            .tcm-no-print { display: none !important; }
-            .tcm-page { background: #FFFFFF !important; padding: 0 !important; }
+            .tcm-no-print {
+                display: none !important;
+            }
+
+            .tcm-page {
+                background: #FFFFFF !important;
+                padding: 0 !important;
+            }
         }
     </style>
 
@@ -835,208 +1145,390 @@
         <div class="tcm-container">
 
             @if(session('success'))
-                <div style="background:#ECFDF5; border:1px solid #86EFAC; color:#14532D; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:space-between;">
+                <div
+                    style="background:#ECFDF5; border:1px solid #86EFAC; color:#14532D; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:space-between;">
                     <span>{{ session('success') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
+                    <button type="button" onclick="this.parentElement.remove()"
+                        style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
                 </div>
             @endif
 
-            {{-- 1. TOP HEADER BANNER --}}
+            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard) --}}
             <div class="tcm-header-card">
+                <svg class="tcm-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5"
+                        fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6"
+                        fill-opacity="0.45" />
+                </svg>
+
+                <div class="tcm-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="78" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="91" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="101" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="111" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="124" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z"
+                            fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
                 <div class="tcm-header-left">
-                    <div class="tcm-header-icon">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7.1a6.5 6.5 0 0 1-.87-2H7a1 1 0 1 1 0-2h5.08a6.5 6.5 0 0 1 .4-1.5H7a1 1 0 1 1 0-2h6.52A6.5 6.5 0 0 1 18 11.5V8l-5-6H6zm7 1.5L16.5 7H13V3.5z"/>
-                            <path d="M18 13a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm2.03 3.47-2.25 2.5a.75.75 0 0 1-1.1.02l-1.15-1.15a.75.75 0 1 1 1.06-1.06l.6.6 1.72-1.91a.75.75 0 1 1 1.12 1z"/>
+                    <div class="tcm-header-icon" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+                            <path
+                                d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z"
+                                fill="#FFFFFF" />
+                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
+                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
+                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
+                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
+                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
+                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
-                    <div>
+                    <div class="tcm-banner-divider" aria-hidden="true"></div>
+                    <div style="min-width: 0;">
                         <h1 class="tcm-header-title">Tender &amp; Contract Management</h1>
-                        <p class="tcm-header-sub">Manage interested tenders, awards, securities, contracts, invoices and payment status</p>
+                        <p class="tcm-header-sub">Manage interested tenders, awards, securities, contracts, invoices and
+                            payment status</p>
                     </div>
                 </div>
 
                 <div class="tcm-header-actions tcm-no-print">
                     <a href="{{ route('tenders.index') }}" class="tcm-btn-outline">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M10.7 19.3a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 1 1 1.4 1.4L6.42 11.5H20a1 1 0 1 1 0 2H6.42l4.28 4.2a1 1 0 0 1 0 1.6z"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M10.7 19.3a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 1 1 1.4 1.4L6.42 11.5H20a1 1 0 1 1 0 2H6.42l4.28 4.2a1 1 0 0 1 0 1.6z" />
+                        </svg>
                         <span>Tender Register</span>
                     </a>
                     <a href="{{ route('tenders.reports.export', request()->query()) }}" class="tcm-btn-outline">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
+                        </svg>
                         <span>Export Report</span>
                     </a>
                     @if(Auth::check() && Auth::user()->isAdmin())
-                        <button type="button" onclick="document.getElementById('tcmAddContractModal').classList.add('open')" class="tcm-btn-primary">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1z"/></svg>
+                        <button type="button" onclick="document.getElementById('tcmAddContractModal').classList.add('open')"
+                            class="tcm-btn-primary">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1z" />
+                            </svg>
                             <span>Add Contract</span>
                         </button>
                     @endif
                 </div>
             </div>
 
-            {{-- 2. TENDER & WORKFLOW STATUS (6 KPI CARDS) --}}
+            {{-- 2. TENDER & WORKFLOW STATUS (6 LOCKED CURVED WAVE KPI CARDS) --}}
             <div class="tcm-section-card">
                 <div class="tcm-section-strip">
-                    <div class="tcm-section-tab">
-                        <span class="tcm-section-tab-icon">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 21h18v-2h-2V5a1 1 0 0 0-1-1h-5V2a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v17H3v2zm4-16h4v2H7V5zm0 4h4v2H7V9zm0 4h4v2H7v-2zm6-6h4v2h-4V7zm0 4h4v2h-4v-2zm0 4h4v2h-4v-2z"/></svg>
-                        </span>
-                        <span>Tender &amp; Workflow Status</span>
+                    <div class="tcm-tab-group">
+                        <div class="tcm-section-tab">
+                            <span class="tcm-section-tab-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M3 21h18v-2h-2V5a1 1 0 0 0-1-1h-5V2a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v17H3v2zm4-16h4v2H7V5zm0 4h4v2H7V9zm0 4h4v2H7v-2zm6-6h4v2h-4V7zm0 4h4v2h-4v-2zm0 4h4v2h-4v-2z" />
+                                </svg>
+                            </span>
+                            <span>Tender &amp; Workflow Status</span>
+                        </div>
+                        <svg class="tcm-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
                 </div>
                 <div class="tcm-section-body">
                     <div class="tcm-kpi-grid">
-                        <a href="{{ route('tenders.reports') }}" class="tcm-kpi-card tcm-kpi-blue {{ $activeCardFilter === '' ? '' : '' }}">
-                            <div class="tcm-kpi-icon-circle">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.8H8V12zm0 4h8v1.8H8V16z"/></svg>
+                        <!-- 1. Total Tenders (07. Midnight Navy) -->
+                        <a href="{{ route('tenders.reports') }}"
+                            class="tcm-kpi-card tcm-pal-navy {{ $activeCardFilter === '' ? 'tcm-kpi-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="8" y1="13" x2="16" y2="13"/>
+                                    <line x1="8" y1="17" x2="13" y2="17"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-kpi-title">Total Tenders</div>
-                                <div class="tcm-kpi-value">{{ str_pad((string) ($totalCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-kpi-sub">All Listed Tenders</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Total Tenders</div>
+                                <div class="tcm-card-val">{{ str_pad((string) ($totalCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="tcm-card-sub">All Listed Tenders</div>
                             </div>
-                            <svg class="tcm-kpi-wave" viewBox="0 0 100 60" fill="none"><path d="M0 45 C30 15, 65 55, 100 20 L100 60 L0 60 Z" fill="#93C5FD"/></svg>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'pending']) }}" class="tcm-kpi-card tcm-kpi-green {{ $activeCardFilter === 'pending' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-kpi-icon-circle">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12v3a6 6 0 0 1-2.4 4.8L13.5 12l2.1 2.2A6 6 0 0 1 18 19v3H6v-3a6 6 0 0 1 2.4-4.8L10.5 12 8.4 9.8A6 6 0 0 1 6 5V2z"/></svg>
+                        <!-- 2. Pending Tender (Premium Orange) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'pending']) }}"
+                            class="tcm-kpi-card tcm-pal-orange {{ $activeCardFilter === 'pending' ? 'tcm-kpi-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <polyline points="12 7 12 12 15.5 14"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-kpi-title">Pending Tender</div>
-                                <div class="tcm-kpi-value">{{ str_pad((string) ($pendingCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-kpi-sub">Action Pending</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Pending Tender</div>
+                                <div class="tcm-card-val">{{ str_pad((string) ($pendingCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="tcm-card-sub">Action Pending</div>
                             </div>
-                            <svg class="tcm-kpi-wave" viewBox="0 0 100 60" fill="none"><path d="M0 45 C30 15, 65 55, 100 20 L100 60 L0 60 Z" fill="#86EFAC"/></svg>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'won']) }}" class="tcm-kpi-card tcm-kpi-pink {{ in_array($activeCardFilter, ['won', 'awarded', ''], true) && $activeCardFilter === 'won' ? 'tcm-kpi-active' : ($activeCardFilter === '' ? 'tcm-kpi-active' : '') }}">
-                            <div class="tcm-kpi-icon-circle">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-2V3a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1H5a1 1 0 0 0-1 1v2a5 5 0 0 0 4 4.9A5.01 5.01 0 0 0 11 14.9V18H8a1 1 0 0 0-1 1v2h10v-2a1 1 0 0 0-1-1h-3v-3.1a5.01 5.01 0 0 0 3-3A5 5 0 0 0 20 7V5a1 1 0 0 0-1-1z"/></svg>
+                        <!-- 3. Awarded Tender (10. Forest Green - Crisp Trophy Icon) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'won']) }}"
+                            class="tcm-kpi-card tcm-pal-green {{ $activeCardFilter === 'won' || $activeCardFilter === 'awarded' ? 'tcm-kpi-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 21h8"/>
+                                    <path d="M12 17v4"/>
+                                    <path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+                                    <path d="M7 5H4v2a3 3 0 0 0 3 3"/>
+                                    <path d="M17 5h3v2a3 3 0 0 1-3 3"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-kpi-title">Awarded Tender</div>
-                                <div class="tcm-kpi-value">{{ str_pad((string) ($wonCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-kpi-sub">Won Contract</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Awarded Tender</div>
+                                <div class="tcm-card-val">{{ str_pad((string) ($wonCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="tcm-card-sub">Won Contract</div>
                             </div>
-                            <svg class="tcm-kpi-wave" viewBox="0 0 100 60" fill="none"><path d="M0 45 C30 15, 65 55, 100 20 L100 60 L0 60 Z" fill="#FFFFFF"/></svg>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'lost']) }}" class="tcm-kpi-card tcm-kpi-red {{ $activeCardFilter === 'lost' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-kpi-icon-circle">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.24 12.83-1.41 1.41L12 13.41l-2.83 2.83-1.41-1.41L10.59 12 7.76 9.17a1 1 0 1 1 1.41-1.41L12 10.59l2.83-2.83a1 1 0 1 1 1.41 1.41L13.41 12l2.83 2.83z"/></svg>
+                        <!-- 4. Not Awarded (05. Burgundy) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'lost']) }}"
+                            class="tcm-kpi-card tcm-pal-burgundy {{ $activeCardFilter === 'lost' ? 'tcm-kpi-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <line x1="15" y1="9" x2="9" y2="15"/>
+                                    <line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-kpi-title">Not Awarded</div>
-                                <div class="tcm-kpi-value">{{ str_pad((string) ($lostCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-kpi-sub">Unsuccessful Bid</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Not Awarded</div>
+                                <div class="tcm-card-val">{{ str_pad((string) ($lostCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="tcm-card-sub">Unsuccessful Bid</div>
                             </div>
-                            <svg class="tcm-kpi-wave" viewBox="0 0 100 60" fill="none"><path d="M0 45 C30 15, 65 55, 100 20 L100 60 L0 60 Z" fill="#FCA5A5"/></svg>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F3C5D2" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F3C5D2" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'pending_docs']) }}" class="tcm-kpi-card tcm-kpi-indigo {{ $activeCardFilter === 'pending_docs' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-kpi-icon-circle">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.2 13.2-3.3-3.3 1.4-1.4 1.9 1.9 4.3-4.3 1.4 1.4-5.7 5.7z"/></svg>
+                        <!-- 5. Pending Award Docs (01. Royal Purple) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'pending_docs']) }}"
+                            class="tcm-kpi-card tcm-pal-purple {{ $activeCardFilter === 'pending_docs' ? 'tcm-kpi-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                    <path d="M9 14l2 2 4-4"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-kpi-title">Pending Award Docs</div>
-                                <div class="tcm-kpi-value">{{ str_pad((string) ($pendingDocsCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-kpi-sub">LOI / LOA Processing</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Pending Award Docs</div>
+                                <div class="tcm-card-val">{{ str_pad((string) ($pendingDocsCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="tcm-card-sub">LOI / LOA Processing</div>
                             </div>
-                            <svg class="tcm-kpi-wave" viewBox="0 0 100 60" fill="none"><path d="M0 45 C30 15, 65 55, 100 20 L100 60 L0 60 Z" fill="#A5B4FC"/></svg>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'cancelled']) }}" class="tcm-kpi-card tcm-kpi-rose {{ $activeCardFilter === 'cancelled' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-kpi-icon-circle">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-6 10a6 6 0 0 1 9.35-4.97L7.03 15.35A5.97 5.97 0 0 1 6 12zm6 6a5.97 5.97 0 0 1-3.35-1.03l8.32-8.32A6 6 0 0 1 12 18z"/></svg>
+                        <!-- 6. Cancelled Tender (08. Charcoal Grey) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'cancelled']) }}"
+                            class="tcm-kpi-card tcm-pal-charcoal {{ $activeCardFilter === 'cancelled' ? 'tcm-kpi-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-kpi-title">Cancelled Tender</div>
-                                <div class="tcm-kpi-value">{{ str_pad((string) ($cancelledCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-kpi-sub">Closed / Dropped</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Cancelled Tender</div>
+                                <div class="tcm-card-val">{{ str_pad((string) ($cancelledCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                                <div class="tcm-card-sub">Closed / Dropped</div>
                             </div>
-                            <svg class="tcm-kpi-wave" viewBox="0 0 100 60" fill="none"><path d="M0 45 C30 15, 65 55, 100 20 L100 60 L0 60 Z" fill="#FDA4AF"/></svg>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#D5DDE4" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#D5DDE4" fill-opacity="1" />
+                            </svg>
                         </a>
                     </div>
                 </div>
             </div>
 
-            {{-- 3. BIDDING & SECURITY FINANCIALS (6 FINANCIAL KPI CARDS) --}}
+            {{-- 3. BIDDING & SECURITY FINANCIALS (6 LOCKED CURVED WAVE FINANCIAL KPI CARDS) --}}
             <div class="tcm-section-card">
                 <div class="tcm-section-strip">
-                    <div class="tcm-section-tab">
-                        <span class="tcm-section-tab-icon">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7.58 3 4 4.57 4 6.5S7.58 10 12 10s8-1.57 8-3.5S16.42 3 12 3z"/><path d="M4 9.5v3C4 14.43 7.58 16 12 16s8-1.57 8-3.5v-3c-1.72 1.24-4.66 2-8 2s-6.28-.76-8-2z"/></svg>
-                        </span>
-                        <span>Bidding &amp; Security Financials</span>
+                    <div class="tcm-tab-group">
+                        <div class="tcm-section-tab">
+                            <span class="tcm-section-tab-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 3C7.58 3 4 4.57 4 6.5S7.58 10 12 10s8-1.57 8-3.5S16.42 3 12 3z" />
+                                    <path d="M4 9.5v3C4 14.43 7.58 16 12 16s8-1.57 8-3.5v-3c-1.72 1.24-4.66 2-8 2s-6.28-.76-8-2z" />
+                                </svg>
+                            </span>
+                            <span>Bidding &amp; Security Financials</span>
+                        </div>
+                        <svg class="tcm-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
                 </div>
                 <div class="tcm-section-body">
                     <div class="tcm-kpi-grid">
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'awarded_value']) }}" class="tcm-fin-card tcm-fin-blue {{ $activeCardFilter === 'awarded_value' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-fin-icon-wrap">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="9" cy="6" rx="5.5" ry="2.5"/><path d="M3.5 9v3c0 1.38 2.46 2.5 5.5 2.5s5.5-1.12 5.5-2.5V9c-1.18.88-3.22 1.4-5.5 1.4S4.68 9.88 3.5 9z"/><path d="M3.5 14.5v3c0 1.38 2.46 2.5 5.5 2.5s5.5-1.12 5.5-2.5v-3c-1.18.88-3.22 1.4-5.5 1.4s-4.32-.52-5.5-1.4z"/></svg>
+                        <!-- 1. Awarded Value (01. Royal Purple - Crisp Award Medal/Ribbon) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'awarded_value']) }}"
+                            class="tcm-fin-card tcm-pal-purple {{ $activeCardFilter === 'awarded_value' ? 'tcm-fin-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="9" r="6"/>
+                                    <path d="M9.5 14.5L8 22l4-2 4 2-1.5-7.5"/>
+                                    <path d="M10.5 9l1 1 2.2-2.2"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-fin-label">Awarded Value</div>
-                                <div class="tcm-fin-amount">PKR {{ number_format((float) ($totalWonValue ?? 0), 0) }}</div>
-                                <div class="tcm-fin-sub">Total Work Order</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Awarded Value</div>
+                                <div class="tcm-card-val-sm">PKR {{ number_format((float) ($totalWonValue ?? 0), 0) }}</div>
+                                <div class="tcm-card-sub">Total Work Order</div>
                             </div>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'tender_fees']) }}" class="tcm-fin-card tcm-fin-green {{ $activeCardFilter === 'tender_fees' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-fin-icon-wrap">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-4-4H6zm2 5h8v2H8V7zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/></svg>
+                        <!-- 2. Tender Fees (43. Deep Cyan) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'tender_fees']) }}"
+                            class="tcm-fin-card tcm-pal-cyan {{ $activeCardFilter === 'tender_fees' ? 'tcm-fin-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                    <line x1="7" y1="15" x2="11" y2="15"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-fin-label">Tender Fees</div>
-                                <div class="tcm-fin-amount">PKR {{ number_format((float) ($totalTenderFeesPaid ?? 0), 0) }}</div>
-                                <div class="tcm-fin-sub">Paid Amount</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Tender Fees</div>
+                                <div class="tcm-card-val-sm">PKR {{ number_format((float) ($totalTenderFeesPaid ?? 0), 0) }}</div>
+                                <div class="tcm-card-sub">Paid Amount</div>
                             </div>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#BFE3EB" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#BFE3EB" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'bid_security_paid']) }}" class="tcm-fin-card tcm-fin-blue {{ $activeCardFilter === 'bid_security_paid' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-fin-icon-wrap">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.2 13.2-3.3-3.3 1.4-1.4 1.9 1.9 4.3-4.3 1.4 1.4-5.7 5.7z"/></svg>
+                        <!-- 3. Bid Security Paid (07. Midnight Navy) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'bid_security_paid']) }}"
+                            class="tcm-fin-card tcm-pal-navy {{ $activeCardFilter === 'bid_security_paid' ? 'tcm-fin-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    <path d="M9 12l2 2 4-4"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-fin-label">Bid Security Paid</div>
-                                <div class="tcm-fin-amount">PKR {{ number_format((float) ($totalBidSecuritySubmitted ?? 0), 0) }}</div>
-                                <div class="tcm-fin-sub">Locked in CDRs / Bank Guarantees</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Bid Security Paid</div>
+                                <div class="tcm-card-val-sm">PKR {{ number_format((float) ($totalBidSecuritySubmitted ?? 0), 0) }}</div>
+                                <div class="tcm-card-sub">Locked in CDRs / BG</div>
                             </div>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'bid_security_refunded']) }}" class="tcm-fin-card tcm-fin-green {{ $activeCardFilter === 'bid_security_refunded' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-fin-icon-wrap">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L8 5l4 4V6a6 6 0 1 1-5.65 8H4.26A8 8 0 1 0 12 4z"/></svg>
+                        <!-- 4. Bid Security Refunded (10. Forest Green) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'bid_security_refunded']) }}"
+                            class="tcm-fin-card tcm-pal-green {{ $activeCardFilter === 'bid_security_refunded' ? 'tcm-fin-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="1 4 1 10 7 10"/>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-fin-label">Bid Security Refunded</div>
-                                <div class="tcm-fin-amount">PKR {{ number_format((float) ($totalBidSecurityReleased ?? 0), 0) }}</div>
-                                <div class="tcm-fin-sub">Returned</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Bid Security Refunded</div>
+                                <div class="tcm-card-val-sm">PKR {{ number_format((float) ($totalBidSecurityReleased ?? 0), 0) }}</div>
+                                <div class="tcm-card-sub">Returned</div>
                             </div>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'perf_security_paid']) }}" class="tcm-fin-card tcm-fin-blue {{ $activeCardFilter === 'perf_security_paid' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-fin-icon-wrap">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 5.2 1.25 2.53 2.8.41-2.02 1.97.48 2.79L12 13.58 9.49 14.9l.48-2.79-2.02-1.97 2.8-.41L12 7.2z"/></svg>
+                        <!-- 5. Performance Security Paid (06. Velvet Plum) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'perf_security_paid']) }}"
+                            class="tcm-fin-card tcm-pal-plum {{ $activeCardFilter === 'perf_security_paid' ? 'tcm-fin-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    <rect x="9.5" y="10.5" width="5" height="4.5" rx="1"/>
+                                    <path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-fin-label">Performance Security Paid</div>
-                                <div class="tcm-fin-amount">PKR {{ number_format((float) ($totalPerfSecurityPaid ?? 0), 0) }}</div>
-                                <div class="tcm-fin-sub">Retention &amp; Guarantees</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Performance Security Paid</div>
+                                <div class="tcm-card-val-sm">PKR {{ number_format((float) ($totalPerfSecurityPaid ?? 0), 0) }}</div>
+                                <div class="tcm-card-sub">Retention &amp; Guarantees</div>
                             </div>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E8CFE1" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#E8CFE1" fill-opacity="1" />
+                            </svg>
                         </a>
 
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'perf_security_released']) }}" class="tcm-fin-card tcm-fin-green {{ $activeCardFilter === 'perf_security_released' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-fin-icon-wrap">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 8.3-5.4 5.4a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 1 1 1.4-1.4l1.9 1.9 4.7-4.7a1 1 0 1 1 1.4 1.4z"/></svg>
+                        <!-- 6. Performance Security Released (34. Mocha Elite) -->
+                        <a href="{{ route('tenders.reports', ['card_filter' => 'perf_security_released']) }}"
+                            class="tcm-fin-card tcm-pal-mocha {{ $activeCardFilter === 'perf_security_released' ? 'tcm-fin-active' : '' }}">
+                            <div class="tcm-card-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
                             </div>
-                            <div>
-                                <div class="tcm-fin-label">Performance Security Released</div>
-                                <div class="tcm-fin-amount">PKR {{ number_format((float) ($totalPerfSecurityReleased ?? 0), 0) }}</div>
-                                <div class="tcm-fin-sub">Released Guarantee</div>
+                            <div class="tcm-card-content">
+                                <div class="tcm-card-title">Performance Security Released</div>
+                                <div class="tcm-card-val-sm">PKR {{ number_format((float) ($totalPerfSecurityReleased ?? 0), 0) }}</div>
+                                <div class="tcm-card-sub">Released Guarantee</div>
                             </div>
+                            <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E3D1C2" fill-opacity="0.7" />
+                                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#E3D1C2" fill-opacity="1" />
+                            </svg>
                         </a>
                     </div>
                 </div>
@@ -1052,8 +1544,12 @@
                 @endif
 
                 <div class="tcm-input-wrap">
-                    <svg class="tcm-field-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a7 7 0 1 0 4.39 12.45l4.58 4.58a1 1 0 0 0 1.41-1.41l-4.58-4.58A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
-                    <input type="text" name="search" value="{{ request('search') }}" class="tcm-input" placeholder="Search by Tender No., Reference, Title or Department...">
+                    <svg class="tcm-field-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M10 3a7 7 0 1 0 4.39 12.45l4.58 4.58a1 1 0 0 0 1.41-1.41l-4.58-4.58A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z" />
+                    </svg>
+                    <input type="text" name="search" value="{{ request('search') }}" class="tcm-input"
+                        placeholder="Search by Tender No., Reference, Title or Department...">
                 </div>
 
                 <div class="tcm-input-wrap">
@@ -1073,26 +1569,37 @@
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="won" {{ request('status') === 'won' ? 'selected' : '' }}>Awarded</option>
                         <option value="lost" {{ request('status') === 'lost' ? 'selected' : '' }}>Not Awarded</option>
-                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled
+                        </option>
                     </select>
                 </div>
 
                 <div class="tcm-input-wrap">
-                    <svg class="tcm-field-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1zm12 7H5v10h14V9z"/></svg>
+                    <svg class="tcm-field-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1zm12 7H5v10h14V9z" />
+                    </svg>
                     <div class="tcm-date-pair">
-                        <input type="date" name="from_date" value="{{ request('from_date', request('date_from')) }}" title="From Date">
+                        <input type="date" name="from_date" value="{{ request('from_date', request('date_from')) }}"
+                            title="From Date">
                         <span style="color:#64748B;">-</span>
-                        <input type="date" name="to_date" value="{{ request('to_date', request('date_to')) }}" title="To Date">
+                        <input type="date" name="to_date" value="{{ request('to_date', request('date_to')) }}"
+                            title="To Date">
                     </div>
                 </div>
 
                 <button type="submit" class="tcm-btn-search">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a7 7 0 1 0 4.39 12.45l4.58 4.58a1 1 0 0 0 1.41-1.41l-4.58-4.58A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M10 3a7 7 0 1 0 4.39 12.45l4.58 4.58a1 1 0 0 0 1.41-1.41l-4.58-4.58A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z" />
+                    </svg>
                     <span>Search</span>
                 </button>
 
                 <a href="{{ route('tenders.reports') }}" class="tcm-btn-reset">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L8 5l4 4V6a6 6 0 1 1-5.65 8H4.26A8 8 0 1 0 12 4z"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 4V1L8 5l4 4V6a6 6 0 1 1-5.65 8H4.26A8 8 0 1 0 12 4z" />
+                    </svg>
                     <span>Reset</span>
                 </a>
             </form>
@@ -1100,259 +1607,383 @@
             {{-- 5. CONTRACT & TENDER REGISTER (14-COLUMN TABLE) --}}
             <div class="tcm-section-card">
                 <div class="tcm-section-strip">
-                    <div class="tcm-section-tab">
-                        <span class="tcm-section-tab-icon">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.8H8V12zm0 4h8v1.8H8V16z"/></svg>
-                        </span>
-                        <span>Contract &amp; Tender Register</span>
+                    <div class="tcm-tab-group">
+                        <div class="tcm-section-tab">
+                            <span class="tcm-section-tab-icon" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.8H8V12zm0 4h8v1.8H8V16z" />
+                                </svg>
+                            </span>
+                            <span>Contract &amp; Tender Register</span>
+                        </div>
+                        <svg class="tcm-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                        </svg>
                     </div>
 
                     <div class="tcm-register-tabs tcm-no-print">
-                        <button type="button" onclick="tcmFilterTab('all', this)" class="tcm-tab-btn {{ $activeTab === 'all' ? 'active' : '' }}">
+                        <button type="button" onclick="tcmFilterTab('all', this)"
+                            class="tcm-tab-btn {{ $activeTab === 'all' ? 'active' : '' }}">
                             <span>All Records</span>
                         </button>
-                        <button type="button" onclick="tcmFilterTab('tenders', this)" class="tcm-tab-btn {{ $activeTab === 'tenders' ? 'active' : '' }}">
+                        <button type="button" onclick="tcmFilterTab('tenders', this)"
+                            class="tcm-tab-btn {{ $activeTab === 'tenders' ? 'active' : '' }}">
                             <span>Tenders</span>
                         </button>
-                        <button type="button" onclick="tcmFilterTab('contracts', this)" class="tcm-tab-btn {{ $activeTab === 'contracts' ? 'active' : '' }}">
+                        <button type="button" onclick="tcmFilterTab('contracts', this)"
+                            class="tcm-tab-btn {{ $activeTab === 'contracts' ? 'active' : '' }}">
                             <span>Contracts</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="tcm-table-wrap">
-                    <table class="tcm-table" id="tcmRegisterTable">
-                        <thead>
-                            <tr>
-                                <th>S. No.</th>
-                                <th>Vendor Name</th>
-                                <th>Department Name</th>
-                                <th>Tender Description</th>
-                                <th>Tender No.</th>
-                                <th>Work Order /<br>Award Value</th>
-                                <th>Tender Fee</th>
-                                <th>Budget<br>(PKR)</th>
-                                <th>Bid Security<br>(CDR / PO)</th>
-                                <th>Performance<br>Security</th>
-                                <th>Documents</th>
-                                <th>Invoice / Billing</th>
-                                <th>Status<br>(Tender Status)</th>
-                                <th class="tcm-no-print">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($tenders as $index => $tender)
-                                @php
-                                    $serialNo = method_exists($tenders, 'firstItem') && $tenders->firstItem()
-                                        ? $tenders->firstItem() + $index
-                                        : $index + 1;
-
-                                    $vendorName = $tender->company
-                                        ? ($tender->company->company_name ?: $tender->company->name)
-                                        : 'Al Madina Enterprises';
-                                    $deptName = $tender->department ? $tender->department->name : 'Civil Works & Infrastructure Development';
-                                    $is2E = $tender->isTwoEnvelope();
-
-                                    $isWon = $tender->isWon();
-                                    $isLost = $tender->isLost();
-                                    $isCancelled = ($tender->status === 'cancelled' || $tender->tender_outcome === 'cancelled');
-
-                                    $awardVal = $tender->contract_value ?: $tender->awarded_amount;
-                                    if ($isWon && !$awardVal) {
-                                        $awardVal = $tender->budget;
-                                    }
-
-                                    $tenderFee = (float) ($tender->tender_fee_amount ?? 0);
-                                    $bidSecVal = (float) ($tender->bid_security_amount ?? 0);
-                                    $bidSecStatus = strtolower((string) ($tender->bid_security_status ?? 'submitted'));
-                                    $perfSecVal = (float) ($tender->performance_security_amount ?? 0);
-                                    $perfSecStatus = strtolower((string) ($tender->performance_security_status ?? 'no_fees'));
-
-                                    $hasBidDoc = $tender->hasBidSecurityDocument() || $bidSecVal > 0;
-                                    $hasLoiDoc = $tender->hasLoiDocument() || (bool) $tender->has_letter_of_intent || !empty($tender->letter_of_intent_ref);
-                                    $hasPerfDoc = $tender->hasPerformanceSecurityDocument() || $perfSecVal > 0 || !empty($tender->performance_certificate_no);
-                                    $hasAwardDoc = $tender->hasAwardLetterDocument() || (bool) $tender->has_award_letter || !empty($tender->award_letter_ref);
-                                    $hasAnyDoc = $hasBidDoc || $hasLoiDoc || $hasPerfDoc || $hasAwardDoc || $isWon;
-
-                                    $latestBill = $tender->bills->sortByDesc('id')->first();
-                                    $invNumber = $latestBill ? $latestBill->bill_number : ($isWon ? ('INV-' . str_pad((string) $tender->id, 6, '0', STR_PAD_LEFT)) : null);
-                                    $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : (float) ($awardVal ?? 0);
-                                    $invStatus = $tender->invoice_billing_status ?: ($latestBill && $latestBill->status === 'paid' ? 'completed' : 'generated');
-                                @endphp
-                                <tr data-record-kind="{{ $isWon ? 'contract' : 'tender' }}">
-                                    <td style="font-weight:700; color:#0B2863;">{{ str_pad((string) $serialNo, 2, '0', STR_PAD_LEFT) }}</td>
-
-                                    <td style="font-weight:600;">{{ $vendorName }}</td>
-
-                                    <td>{{ $deptName }}</td>
-
-                                    <td class="tcm-td-left" style="max-width: 220px;">
-                                        <div class="tcm-cell-title">{{ Str::limit($tender->title ?: ($tender->description ?: '—'), 72) }}</div>
-                                        <span class="tcm-proc-pill {{ $is2E ? 'tcm-proc-2e' : 'tcm-proc-1e' }}">
-                                            Single Stage - {{ $is2E ? '2E' : '1E' }}
-                                        </span>
-                                    </td>
-
-                                    <td style="font-weight:700; color:#0B2863;">{{ $tender->effective_tender_no }}</td>
-
-                                    <td style="font-weight:700;">
-                                        @if($awardVal && (float) $awardVal > 0)
-                                            PKR<br>{{ number_format((float) $awardVal, 2) }}
-                                        @else
-                                            —
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if($tenderFee > 0)
-                                            <div style="font-weight:600;">PKR {{ number_format($tenderFee, 2) }}</div>
-                                            <span class="tcm-pill {{ $tender->is_tender_fee_paid ? 'tcm-pill-green' : 'tcm-pill-amber' }}">
-                                                {{ $tender->is_tender_fee_paid ? 'Paid' : 'Unpaid' }}
-                                            </span>
-                                        @else
-                                            <span style="color:#64748B;">No Fee</span>
-                                        @endif
-                                    </td>
-
-                                    <td style="font-weight:600;">
-                                        @if(!empty($tender->budget) && (float) $tender->budget > 0)
-                                            PKR<br>{{ number_format((float) $tender->budget, 2) }}
-                                        @else
-                                            —
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if($bidSecVal > 0)
-                                            <div style="font-weight:600;">PKR {{ number_format($bidSecVal, 2) }}</div>
-                                            @if(in_array($bidSecStatus, ['released_returned', 'refunded', 'released'], true))
-                                                <span class="tcm-pill tcm-pill-green">Refunded</span>
-                                            @else
-                                                <span class="tcm-pill tcm-pill-blue">Active</span>
-                                            @endif
-                                        @else
-                                            <span style="color:#64748B;">No Fee</span>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if($perfSecVal > 0)
-                                            <div style="font-weight:600;">PKR {{ number_format($perfSecVal, 2) }}</div>
-                                            @if(in_array($perfSecStatus, ['released_returned', 'released'], true))
-                                                <span class="tcm-pill tcm-pill-green">Released</span>
-                                            @else
-                                                <span class="tcm-pill tcm-pill-blue">Active</span>
-                                            @endif
-                                        @else
-                                            <span style="color:#64748B;">No Fees</span>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if($hasAnyDoc)
-                                            <div class="tcm-docs-grid">
-                                                @if($tender->hasBidSecurityDocument())
-                                                    <a href="{{ route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) }}" target="_blank" class="tcm-doc-btn tcm-doc-bid">
-                                                        <span>Bid Security</span>
-                                                    </a>
-                                                @else
-                                                    <a href="{{ route('tenders.bidding-prep', $tender) }}" class="tcm-doc-btn {{ $bidSecVal > 0 ? 'tcm-doc-bid' : 'tcm-doc-disabled' }}">
-                                                        <span>Bid Security</span>
-                                                    </a>
-                                                @endif
-
-                                                <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']) }}" class="tcm-doc-btn {{ $hasLoiDoc ? 'tcm-doc-loi' : 'tcm-doc-disabled' }}">
-                                                    <span>Letter of Intent</span>
-                                                </a>
-
-                                                <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']) }}" class="tcm-doc-btn {{ $hasPerfDoc ? 'tcm-doc-perf' : 'tcm-doc-disabled' }}">
-                                                    <span>Perf. Security</span>
-                                                </a>
-
-                                                <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']) }}" class="tcm-doc-btn {{ $hasAwardDoc ? 'tcm-doc-award' : 'tcm-doc-disabled' }}">
-                                                    <span>Award Letter</span>
-                                                </a>
-                                            </div>
-                                        @else
-                                            <div class="tcm-doc-pending-box">
-                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="#1B68DE" style="flex-shrink:0;"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5z"/></svg>
-                                                <span>Documents will appear after all are completed</span>
-                                            </div>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if($invNumber)
-                                            <div style="font-weight:700; color:#0B2863;">{{ $invNumber }}</div>
-                                            <div style="font-size:11px; font-weight:600; color:#334155;">PKR {{ number_format($invAmount, 2) }}</div>
-                                            <div class="tcm-inv-wrap tcm-no-print">
-                                                <button type="button"
-                                                        onclick="tcmToggleInvMenu(this)"
-                                                        class="tcm-inv-btn {{ $invStatus === 'completed' ? 'tcm-inv-completed' : 'tcm-inv-generated' }}">
-                                                    <span class="tcm-inv-label">{{ ucfirst($invStatus) }}</span>
-                                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-                                                </button>
-                                                <div class="tcm-inv-menu">
-                                                    <button type="button" onclick="tcmSetInvoiceStatus({{ $tender->id }}, 'generated', this)" class="tcm-inv-opt">Generated</button>
-                                                    <button type="button" onclick="tcmSetInvoiceStatus({{ $tender->id }}, 'completed', this)" class="tcm-inv-opt">Completed</button>
-                                                </div>
-                                            </div>
-                                        @else
-                                            <span style="color:#64748B;">—</span>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if($isWon)
-                                            <span class="tcm-pill tcm-pill-green">Awarded</span>
-                                        @elseif($isLost)
-                                            <span class="tcm-pill tcm-pill-red">Not Awarded</span>
-                                        @elseif($isCancelled)
-                                            <span class="tcm-pill tcm-pill-gray">Cancelled</span>
-                                        @else
-                                            <span class="tcm-pill tcm-pill-amber">Pending</span>
-                                        @endif
-                                    </td>
-
-                                    <td class="tcm-no-print">
-                                        <div class="tcm-action-group">
-                                            <a href="{{ route('tenders.show', ['tender' => $tender->id, 'from' => 'reports']) }}" class="tcm-circle-btn tcm-circle-view" title="View Tender">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C6.5 5 2.1 8.4 1 12c1.1 3.6 5.5 7 11 7s9.9-3.4 11-7c-1.1-3.6-5.5-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
-                                            </a>
-                                            <a href="{{ route('tenders.bidding-prep', $tender) }}" class="tcm-circle-btn tcm-circle-edit" title="Edit Tender Details & Securities">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-                                            </a>
-                                            <a href="{{ route('tenders.award-documents', $tender) }}" class="tcm-circle-btn tcm-circle-doc" title="Award Documents & Contract">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5z"/></svg>
-                                            </a>
-                                            @if(Auth::check() && Auth::user()->isAdmin())
-                                                <form method="POST" action="{{ route('tenders.destroy', $tender) }}" onsubmit="return confirm('Delete this tender record?');" style="display:inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="tcm-circle-btn tcm-circle-del" title="Delete Record" style="border:1px solid #EF9A9A;">
-                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v1H4v2h16V4h-5V3H9zM6 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8H6zm3 3h2v8H9v-8zm4 0h2v8h-2v-8z"/></svg>
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
+                <div class="tcm-table-outer">
+                    <div class="tcm-table-wrap">
+                        <table class="tcm-table" id="tcmRegisterTable">
+                            <thead>
                                 <tr>
-                                    <td colspan="14" style="padding: 36px 16px; color: #0B2863; font-weight: 700;">
-                                        No tender or contract records matched your current filters.
-                                    </td>
+                                    <th>S. No.</th>
+                                    <th>Vendor Name</th>
+                                    <th>Department Name</th>
+                                    <th>Tender Description</th>
+                                    <th>Tender No.</th>
+                                    <th>Work Order /<br>Award Value</th>
+                                    <th>Tender Fee</th>
+                                    <th>Budget<br>(PKR)</th>
+                                    <th>Bid Security<br>(CDR / PO)</th>
+                                    <th>Performance<br>Security</th>
+                                    <th>Documents</th>
+                                    <th>Invoice / Billing</th>
+                                    <th>Status<br>(Tender Status)</th>
+                                    <th class="tcm-no-print">Action</th>
                                 </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @forelse($tenders as $index => $tender)
+                                    @php
+                                        $serialNo = method_exists($tenders, 'firstItem') && $tenders->firstItem()
+                                            ? $tenders->firstItem() + $index
+                                            : $index + 1;
+
+                                        $vendorName = $tender->company
+                                            ? ($tender->company->company_name ?: $tender->company->name)
+                                            : 'Al Madina Enterprises';
+                                        $deptName = $tender->department ? $tender->department->name : 'Civil Works & Infrastructure Development';
+                                        $is2E = $tender->isTwoEnvelope();
+
+                                        $isWon = $tender->isWon();
+                                        $isLost = $tender->isLost();
+                                        $isCancelled = ($tender->status === 'cancelled' || $tender->tender_outcome === 'cancelled');
+
+                                        $awardVal = $tender->contract_value ?: $tender->awarded_amount;
+                                        if ($isWon && !$awardVal) {
+                                            $awardVal = $tender->budget;
+                                        }
+
+                                        $tenderFee = (float) ($tender->tender_fee_amount ?? 0);
+                                        $bidSecVal = (float) ($tender->bid_security_amount ?? 0);
+                                        $bidSecStatus = strtolower((string) ($tender->bid_security_status ?? 'submitted'));
+                                        $perfSecVal = (float) ($tender->performance_security_amount ?? 0);
+                                        $perfSecStatus = strtolower((string) ($tender->performance_security_status ?? 'no_fees'));
+
+                                        $hasBidDoc = $tender->hasBidSecurityDocument() || $bidSecVal > 0;
+                                        $hasLoiDoc = $tender->hasLoiDocument() || (bool) $tender->has_letter_of_intent || !empty($tender->letter_of_intent_ref);
+                                        $hasPerfDoc = $tender->hasPerformanceSecurityDocument() || $perfSecVal > 0 || !empty($tender->performance_certificate_no);
+                                        $hasAwardDoc = $tender->hasAwardLetterDocument() || (bool) $tender->has_award_letter || !empty($tender->award_letter_ref);
+                                        $hasAnyDoc = $hasBidDoc || $hasLoiDoc || $hasPerfDoc || $hasAwardDoc || $isWon;
+
+                                        $latestBill = $tender->bills->sortByDesc('id')->first();
+                                        $invNumber = $latestBill ? $latestBill->bill_number : ($isWon ? ('INV-' . str_pad((string) $tender->id, 6, '0', STR_PAD_LEFT)) : null);
+                                        $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : (float) ($awardVal ?? 0);
+                                        $invStatus = $tender->invoice_billing_status ?: ($latestBill && $latestBill->status === 'paid' ? 'completed' : 'generated');
+                                    @endphp
+                                    <tr data-record-kind="{{ $isWon ? 'contract' : 'tender' }}">
+                                        <td style="font-weight:500; color:#0B2863;">
+                                            {{ str_pad((string) $serialNo, 2, '0', STR_PAD_LEFT) }}</td>
+
+                                        <td style="font-weight:500;">{{ $vendorName }}</td>
+
+                                        <td style="font-weight:400;">{{ $deptName }}</td>
+
+                                        <td class="tcm-td-left" style="max-width: 220px;">
+                                            <div class="tcm-cell-title">
+                                                {{ Str::limit($tender->title ?: ($tender->description ?: '—'), 72) }}</div>
+                                            <span class="tcm-proc-pill {{ $is2E ? 'tcm-proc-2e' : 'tcm-proc-1e' }}">
+                                                Single Stage - {{ $is2E ? '2E' : '1E' }}
+                                            </span>
+                                        </td>
+
+                                        <td style="font-weight:500; color:#0B2863;">{{ $tender->effective_tender_no }}</td>
+
+                                        <td style="font-weight:500;">
+                                            @if($awardVal && (float) $awardVal > 0)
+                                                PKR<br>{{ number_format((float) $awardVal, 2) }}
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($tenderFee > 0)
+                                                <div style="font-weight:500;">PKR {{ number_format($tenderFee, 2) }}</div>
+                                                <span
+                                                    class="tcm-pill {{ $tender->is_tender_fee_paid ? 'tcm-pill-green' : 'tcm-pill-amber' }}">
+                                                    {{ $tender->is_tender_fee_paid ? 'Paid' : 'Unpaid' }}
+                                                </span>
+                                            @else
+                                                <span style="color:#64748B;">No Fee</span>
+                                            @endif
+                                        </td>
+
+                                        <td style="font-weight:500;">
+                                            @if(!empty($tender->budget) && (float) $tender->budget > 0)
+                                                PKR<br>{{ number_format((float) $tender->budget, 2) }}
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($bidSecVal > 0)
+                                                <div style="font-weight:500;">PKR {{ number_format($bidSecVal, 2) }}</div>
+                                                @if(in_array($bidSecStatus, ['released_returned', 'refunded', 'released'], true))
+                                                    <span class="tcm-pill tcm-pill-green">Refunded</span>
+                                                @else
+                                                    <span class="tcm-pill tcm-pill-blue">Active</span>
+                                                @endif
+                                            @else
+                                                <span style="color:#64748B;">No Fee</span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($perfSecVal > 0)
+                                                <div style="font-weight:500;">PKR {{ number_format($perfSecVal, 2) }}</div>
+                                                @if(in_array($perfSecStatus, ['released_returned', 'released'], true))
+                                                    <span class="tcm-pill tcm-pill-green">Released</span>
+                                                @else
+                                                    <span class="tcm-pill tcm-pill-blue">Active</span>
+                                                @endif
+                                            @else
+                                                <span style="color:#64748B;">No Fees</span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($hasAnyDoc)
+                                                <div class="tcm-docs-grid">
+                                                    @if($tender->hasBidSecurityDocument())
+                                                        <a href="{{ route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) }}"
+                                                            target="_blank" class="tcm-doc-btn tcm-doc-bid">
+                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="#0B5ED7"
+                                                                style="flex-shrink:0;">
+                                                                <path
+                                                                    d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.5H8V12zm0 4h6v1.5H8V16z" />
+                                                            </svg>
+                                                            <span>Bid Security</span>
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ route('tenders.bidding-prep', $tender) }}"
+                                                            class="tcm-doc-btn {{ $bidSecVal > 0 ? 'tcm-doc-bid' : 'tcm-doc-disabled' }}">
+                                                            <svg width="14" height="14" viewBox="0 0 24 24"
+                                                                fill="{{ $bidSecVal > 0 ? '#0B5ED7' : '#94A3B8' }}"
+                                                                style="flex-shrink:0;">
+                                                                <path
+                                                                    d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.5H8V12zm0 4h6v1.5H8V16z" />
+                                                            </svg>
+                                                            <span>Bid Security</span>
+                                                        </a>
+                                                    @endif
+
+                                                    <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']) }}"
+                                                        class="tcm-doc-btn {{ $hasLoiDoc ? 'tcm-doc-loi' : 'tcm-doc-disabled' }}">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                            style="flex-shrink:0;">
+                                                            <circle cx="12" cy="12" r="10"
+                                                                fill="{{ $hasLoiDoc ? '#F97316' : '#CBD5E1' }}" />
+                                                            <path d="M8 12.2l2.6 2.6L16 9.4" stroke="#FFFFFF" stroke-width="2.3"
+                                                                stroke-linecap="round" stroke-linejoin="round" />
+                                                        </svg>
+                                                        <span>Letter of Intent</span>
+                                                    </a>
+
+                                                    <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']) }}"
+                                                        class="tcm-doc-btn {{ $hasPerfDoc ? 'tcm-doc-perf' : 'tcm-doc-disabled' }}">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                            style="flex-shrink:0;">
+                                                            <circle cx="12" cy="12" r="10"
+                                                                fill="{{ $hasPerfDoc ? '#16A34A' : '#CBD5E1' }}" />
+                                                            <path d="M8 12.2l2.6 2.6L16 9.4" stroke="#FFFFFF" stroke-width="2.3"
+                                                                stroke-linecap="round" stroke-linejoin="round" />
+                                                        </svg>
+                                                        <span>Perf. Security</span>
+                                                    </a>
+
+                                                    <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']) }}"
+                                                        class="tcm-doc-btn {{ $hasAwardDoc ? 'tcm-doc-award' : 'tcm-doc-disabled' }}">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24"
+                                                            fill="{{ $hasAwardDoc ? '#E11D48' : '#94A3B8' }}"
+                                                            style="flex-shrink:0;">
+                                                            <path
+                                                                d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.5H8V12zm0 4h6v1.5H8V16z" />
+                                                        </svg>
+                                                        <span>Award Letter</span>
+                                                    </a>
+                                                </div>
+                                            @else
+                                                <div class="tcm-doc-pending-box">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#1B68DE"
+                                                        style="flex-shrink:0;">
+                                                        <path
+                                                            d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5z" />
+                                                    </svg>
+                                                    <span>Documents will appear after all are completed</span>
+                                                </div>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($invNumber)
+                                                <div class="tcm-inv-cell">
+                                                    <span class="tcm-inv-icon-circle" aria-hidden="true">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path
+                                                                d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.6H8V12zm0 3.5h8v1.6H8v-1.6z" />
+                                                        </svg>
+                                                    </span>
+                                                    <div>
+                                                        <div style="font-weight:500; color:#0B2863;">{{ $invNumber }}</div>
+                                                        <div style="font-size:11px; font-weight:500; color:#334155;">PKR
+                                                            {{ number_format($invAmount, 2) }}</div>
+                                                        <div class="tcm-inv-wrap tcm-no-print">
+                                                            <button type="button" onclick="tcmToggleInvMenu(this)"
+                                                                class="tcm-inv-btn {{ $invStatus === 'completed' ? 'tcm-inv-completed' : 'tcm-inv-generated' }}">
+                                                                <span class="tcm-inv-label">{{ ucfirst($invStatus) }}</span>
+                                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2.5">
+                                                                    <path d="M6 9l6 6 6-6" />
+                                                                </svg>
+                                                            </button>
+                                                            <div class="tcm-inv-menu">
+                                                                <button type="button"
+                                                                    onclick="tcmSetInvoiceStatus({{ $tender->id }}, 'generated', this)"
+                                                                    class="tcm-inv-opt">
+                                                                    <svg width="13" height="13" fill="none" stroke="#16A34A"
+                                                                        stroke-width="2.5" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                                            d="M5 13l4 4L19 7" />
+                                                                    </svg>
+                                                                    <span>Generated</span>
+                                                                </button>
+                                                                <button type="button"
+                                                                    onclick="tcmSetInvoiceStatus({{ $tender->id }}, 'completed', this)"
+                                                                    class="tcm-inv-opt">
+                                                                    <svg width="13" height="13" fill="none" stroke="#1565C0"
+                                                                        stroke-width="2.3" viewBox="0 0 24 24">
+                                                                        <circle cx="12" cy="12" r="9" />
+                                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                                            d="M8.5 12.5l2.3 2.3 4.7-4.8" />
+                                                                    </svg>
+                                                                    <span>Completed</span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @else
+                                                <span style="color:#64748B;">—</span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($isWon)
+                                                <button type="button" class="awarded-btn">
+                                                    <svg viewBox="0 0 24 24" fill="#15803D" aria-hidden="true">
+                                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M5 3a1 1 0 0 0-1 1v2a5 5 0 0 0 4 4.9 6.02 6.02 0 0 0 3 3.9V18H8.5a1.5 1.5 0 0 0-1.5 1.5V21h10v-1.5A1.5 1.5 0 0 0 15.5 18H13v-3.2a6.02 6.02 0 0 0 3-3.9A5 5 0 0 0 20 6V4a1 1 0 0 0-1-1H5zm0 2h2v3.9A3.001 3.001 0 0 1 5 6V5zm14 0v1a3.001 3.001 0 0 1-2 2.9V5h2zm-7 .4 1.02 2.07 2.28.33-1.65 1.61.39 2.27L12 10.6l-2.04 1.08.39-2.27L8.7 7.8l2.28-.33L12 5.4z"/>
+                                                    </svg>
+                                                    <span>Awarded</span>
+                                                </button>
+                                            @elseif($isLost)
+                                                <span class="tcm-pill tcm-pill-red">Not Awarded</span>
+                                            @elseif($isCancelled)
+                                                <span class="tcm-pill tcm-pill-gray">Cancelled</span>
+                                            @else
+                                                <span class="tcm-pill tcm-pill-amber">Pending</span>
+                                            @endif
+                                        </td>
+
+                                        <td class="tcm-no-print">
+                                            <div class="tcm-action-group">
+                                                <a href="{{ route('tenders.show', ['tender' => $tender->id, 'from' => 'reports']) }}"
+                                                    class="tcm-circle-btn tcm-circle-view" title="View Tender">
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                    </svg>
+                                                </a>
+                                                <a href="{{ route('tenders.bidding-prep', $tender) }}"
+                                                    class="tcm-circle-btn tcm-circle-edit"
+                                                    title="Edit Tender Details & Securities">
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                    </svg>
+                                                </a>
+                                                <a href="{{ route('tenders.award-documents', $tender) }}"
+                                                    class="tcm-circle-btn tcm-circle-doc"
+                                                    title="Award Documents & Contract">
+                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                    </svg>
+                                                </a>
+                                                @if(Auth::check() && Auth::user()->isAdmin())
+                                                    <form method="POST" action="{{ route('tenders.destroy', $tender) }}"
+                                                        onsubmit="return confirm('Delete this tender record?');"
+                                                        style="display:inline;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="tcm-circle-btn tcm-circle-del"
+                                                            title="Delete Record">
+                                                            <svg width="15" height="15" fill="none" stroke="currentColor"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                            </svg>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="14" style="padding: 36px 16px; color: #0B2863; font-weight: 700;">
+                                            No tender or contract records matched your current filters.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 {{-- LOCKED PAGE 12 PAGINATION FOOTER --}}
                 <div class="tcm-table-footer">
                     <div>
                         @if(method_exists($tenders, 'firstItem') && $tenders->total() > 0)
-                            Showing {{ $tenders->firstItem() }} to {{ $tenders->lastItem() }} of {{ $tenders->total() }} entries
+                            Showing {{ $tenders->firstItem() }} to {{ $tenders->lastItem() }} of {{ $tenders->total() }}
+                            entries
                         @else
                             Showing {{ count($tenders) }} entries
                         @endif
@@ -1360,13 +1991,18 @@
 
                     @if(method_exists($tenders, 'lastPage') && $tenders->lastPage() >= 1)
                         <div class="tcm-pagination tcm-no-print">
-                            <a href="{{ $tenders->onFirstPage() ? '#' : $tenders->url(1) }}" class="tcm-pg-btn {{ $tenders->onFirstPage() ? 'disabled' : '' }}">&laquo;</a>
-                            <a href="{{ $tenders->previousPageUrl() ?: '#' }}" class="tcm-pg-btn {{ $tenders->onFirstPage() ? 'disabled' : '' }}">&lsaquo;</a>
+                            <a href="{{ $tenders->onFirstPage() ? '#' : $tenders->url(1) }}"
+                                class="tcm-pg-btn {{ $tenders->onFirstPage() ? 'disabled' : '' }}">&laquo;</a>
+                            <a href="{{ $tenders->previousPageUrl() ?: '#' }}"
+                                class="tcm-pg-btn {{ $tenders->onFirstPage() ? 'disabled' : '' }}">&lsaquo;</a>
                             @for($p = max(1, $tenders->currentPage() - 2); $p <= min($tenders->lastPage(), $tenders->currentPage() + 2); $p++)
-                                <a href="{{ $tenders->url($p) }}" class="tcm-pg-btn {{ $p === $tenders->currentPage() ? 'active' : '' }}">{{ $p }}</a>
+                                <a href="{{ $tenders->url($p) }}"
+                                    class="tcm-pg-btn {{ $p === $tenders->currentPage() ? 'active' : '' }}">{{ $p }}</a>
                             @endfor
-                            <a href="{{ $tenders->nextPageUrl() ?: '#' }}" class="tcm-pg-btn {{ !$tenders->hasMorePages() ? 'disabled' : '' }}">&rsaquo;</a>
-                            <a href="{{ !$tenders->hasMorePages() ? '#' : $tenders->url($tenders->lastPage()) }}" class="tcm-pg-btn {{ !$tenders->hasMorePages() ? 'disabled' : '' }}">&raquo;</a>
+                            <a href="{{ $tenders->nextPageUrl() ?: '#' }}"
+                                class="tcm-pg-btn {{ !$tenders->hasMorePages() ? 'disabled' : '' }}">&rsaquo;</a>
+                            <a href="{{ !$tenders->hasMorePages() ? '#' : $tenders->url($tenders->lastPage()) }}"
+                                class="tcm-pg-btn {{ !$tenders->hasMorePages() ? 'disabled' : '' }}">&raquo;</a>
                         </div>
                     @endif
                 </div>
@@ -1376,33 +2012,66 @@
             <div class="tcm-bottom-bar tcm-no-print">
                 <div class="tcm-flow-card">
                     <span class="tcm-flow-label">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1565C0"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1565C0">
+                            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                        </svg>
                         <span>Status Flow:</span>
                     </span>
-                    <span class="tcm-flow-pill tcm-pill-green">Awarded</span>
+                    <span class="tcm-flow-pill tcm-pill-green">
+                        <svg width="14" height="14" fill="none" stroke="#15803D" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 21h8m-4-4v4m-4.5-9.5A4.5 4.5 0 017 7V5h10v2a4.5 4.5 0 01-.5 4.5M7 5H5a2 2 0 00-2 2v1a3 3 0 003 3h1m10-6h2a2 2 0 012 2v1a3 3 0 01-3 3h-1" />
+                        </svg>
+                        <span>Awarded</span>
+                    </span>
                     <span style="color:#0B2863; font-weight:700;">&rarr;</span>
-                    <span class="tcm-flow-pill tcm-pill-blue">Invoice Generated</span>
+                    <span class="tcm-flow-pill tcm-pill-blue">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#0866D9">
+                            <path
+                                d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.6H8V12zm0 3.5h8v1.6H8v-1.6z" />
+                        </svg>
+                        <span>Invoice Generated</span>
+                    </span>
                     <span style="color:#0B2863; font-weight:700;">&rarr;</span>
-                    <span class="tcm-flow-pill tcm-pill-green">Completed</span>
+                    <span class="tcm-flow-pill tcm-pill-green">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" fill="#16A34A" />
+                            <path d="M8 12.2l2.6 2.6L16 9.4" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <span>Completed</span>
+                    </span>
                 </div>
 
                 <div class="tcm-bottom-actions">
                     <button type="button" onclick="window.print()" class="tcm-btn-outline">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1565C0"><path d="M6 3h12v4H6V3zm13 6H5a3 3 0 0 0-3 3v5h4v4h12v-4h4v-5a3 3 0 0 0-3-3zm-3 10H8v-5h8v5z"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1565C0">
+                            <path
+                                d="M6 3h12v4H6V3zm13 6H5a3 3 0 0 0-3 3v5h4v4h12v-4h4v-5a3 3 0 0 0-3-3zm-3 10H8v-5h8v5z" />
+                        </svg>
                         <span>Print</span>
                     </button>
                     <a href="{{ route('tenders.reports.export', request()->query()) }}" class="tcm-btn-outline">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1565C0"><path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1565C0">
+                            <path
+                                d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
+                        </svg>
                         <span>Download Report</span>
                     </a>
                     @if($wonTenders->isNotEmpty())
                         <a href="{{ route('tenders.award-documents', $wonTenders->first()) }}" class="tcm-btn-primary">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" />
+                            </svg>
                             <span>View All Documents</span>
                         </a>
                     @else
                         <a href="{{ route('tenders.reports', ['card_filter' => 'won']) }}" class="tcm-btn-primary">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" />
+                            </svg>
                             <span>View All Documents</span>
                         </a>
                     @endif
@@ -1414,30 +2083,41 @@
 
     {{-- QUICK ADD CONTRACT MODAL --}}
     @if(Auth::check() && Auth::user()->isAdmin())
-        <div id="tcmAddContractModal" class="tcm-modal-backdrop tcm-no-print" onclick="if(event.target===this)this.classList.remove('open')">
+        <div id="tcmAddContractModal" class="tcm-modal-backdrop tcm-no-print"
+            onclick="if(event.target===this)this.classList.remove('open')">
             <div class="tcm-modal-box">
                 <div class="tcm-modal-head">
                     <span>Add Contract / Award Workflow</span>
-                    <button type="button" onclick="document.getElementById('tcmAddContractModal').classList.remove('open')" style="border:none;background:none;color:#FFFFFF;font-size:20px;cursor:pointer;">&times;</button>
+                    <button type="button" onclick="document.getElementById('tcmAddContractModal').classList.remove('open')"
+                        style="border:none;background:none;color:#FFFFFF;font-size:20px;cursor:pointer;">&times;</button>
                 </div>
                 <div class="tcm-modal-body">
-                    <p style="margin:0; font-size:13px; color:#334155;">Choose an existing tender to open its <strong>Award Documents &amp; Contract Details</strong>, or create a new tender record.</p>
+                    <p style="margin:0; font-size:13px; color:#334155;">Choose an existing tender to open its <strong>Award
+                            Documents &amp; Contract Details</strong>, or create a new tender record.</p>
                     @if($allTenders->isNotEmpty())
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:700; color:#0B2863; margin-bottom:6px;">Select Tender for Contract / Award Docs</label>
-                            <select id="tcmSelectTenderForContract" style="width:100%; height:40px; border:1px solid #C5DAF4; border-radius:9px; padding:0 12px; font-size:13px; font-weight:600; color:#0B2863;">
+                            <label
+                                style="display:block; font-size:12px; font-weight:700; color:#0B2863; margin-bottom:6px;">Select
+                                Tender for Contract / Award Docs</label>
+                            <select id="tcmSelectTenderForContract"
+                                style="width:100%; height:40px; border:1px solid #C5DAF4; border-radius:9px; padding:0 12px; font-size:13px; font-weight:600; color:#0B2863;">
                                 @foreach($allTenders as $optTender)
-                                    <option value="{{ route('tenders.award-documents', ['tender' => $optTender->id, 'tab' => 'contract-details']) }}">
+                                    <option
+                                        value="{{ route('tenders.award-documents', ['tender' => $optTender->id, 'tab' => 'contract-details']) }}">
                                         {{ $optTender->effective_tender_no }} — {{ Str::limit($optTender->title, 55) }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
                     @endif
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:6px;">
-                        <a href="{{ route('tenders.create', ['from' => 'reports']) }}" class="tcm-btn-outline">+ Create New Tender</a>
+                    <div
+                        style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:6px;">
+                        <a href="{{ route('tenders.create', ['from' => 'reports']) }}" class="tcm-btn-outline">+ Create New
+                            Tender</a>
                         @if($allTenders->isNotEmpty())
-                            <button type="button" onclick="window.location.href=document.getElementById('tcmSelectTenderForContract').value;" class="tcm-btn-primary">
+                            <button type="button"
+                                onclick="window.location.href=document.getElementById('tcmSelectTenderForContract').value;"
+                                class="tcm-btn-primary">
                                 Open Contract Details &rarr;
                             </button>
                         @endif

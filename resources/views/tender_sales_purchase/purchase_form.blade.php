@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="tsp-page">
+    <div class="tsp-page" style="--tsp-tab-w: 410px;">
         <div class="tsp-container">
 
             @include('tender_sales_purchase._subnav', [
@@ -45,11 +45,17 @@
                 <input type="hidden" name="after_save" id="purAfterSave" value="list">
 
                 {{-- TOP BAR: TENDER AUTO-DETAILS + PURCHASE NO / DATE --}}
-                <div style="display:grid; grid-template-columns: 1.75fr 0.75fr; gap:14px; align-items:stretch;">
+                <div style="display:grid; grid-template-columns: 1.65fr 0.85fr; gap:14px; align-items:stretch;">
                     <div class="tsp-card">
                         <div class="tsp-card-strip">
-                            <div class="tsp-curved-tab"><span>Tender Details (Auto From Tender Management)</span></div>
-                            <div style="padding:4px 0; min-width:250px;">
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+                                    <span>Tender Details (Auto From Tender Management)</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="tsp-strip-actions" style="min-width:250px;">
                                 <select name="tender_id" id="purTenderSelect" class="tsp-select" onchange="purSyncTender(this.value)" required>
                                     @foreach($awardedTenders as $t)
                                         <option value="{{ $t->id }}" {{ (int) old('tender_id', optional($selectedTender)->id) === (int) $t->id ? 'selected' : '' }}>
@@ -59,31 +65,33 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="tsp-table-wrap">
-                            <table class="tsp-table">
-                                <thead>
-                                    <tr>
-                                        <th>Tender No.</th>
-                                        <th class="left">Tender Title</th>
-                                        <th>Department Name</th>
-                                        <th>Award Date</th>
-                                        <th>Award Value</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td id="purTenderNo" style="font-weight:700; color:#0B2863;">{{ $selectedTender->effective_tender_no ?? '—' }}</td>
-                                        <td id="purTenderTitle" class="left">{{ $selectedTender->title ?? '—' }}</td>
-                                        <td id="purTenderDept">{{ $selectedTender->department->name ?? '—' }}</td>
-                                        <td id="purAwardDate">{{ ($selectedTender?->contract_date ?: $selectedTender?->work_order_date ?: $selectedTender?->updated_at)?->format('d M Y') ?? '—' }}</td>
-                                        <td><span class="tsp-pill-green" id="purAwardValue">Rs. {{ number_format((float) ($selectedTender?->contract_value ?: ($selectedTender?->awarded_amount ?: ($selectedTender?->budget ?: 0))), 0) }}</span></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tender No.</th>
+                                            <th class="left">Tender Title</th>
+                                            <th>Department Name</th>
+                                            <th>Award Date</th>
+                                            <th>Award Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td id="purTenderNo" style="font-weight:500; color:#0B2863;">{{ $selectedTender->effective_tender_no ?? '—' }}</td>
+                                            <td id="purTenderTitle" class="left">{{ $selectedTender->title ?? '—' }}</td>
+                                            <td id="purTenderDept">{{ $selectedTender->department->name ?? '—' }}</td>
+                                            <td id="purAwardDate">{{ ($selectedTender?->contract_date ?: $selectedTender?->work_order_date ?: $selectedTender?->updated_at)?->format('d M Y') ?? '—' }}</td>
+                                            <td><span class="tsp-pill-green" id="purAwardValue">Rs. {{ number_format((float) ($selectedTender?->contract_value ?: ($selectedTender?->awarded_amount ?: ($selectedTender?->budget ?: 0))), 0) }}</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="tsp-card" style="padding:12px 15px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center;">
+                    <div class="tsp-card" style="padding:14px 16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center;">
                         <div>
                             <label class="tsp-f-label">Purchase No.</label>
                             <input type="text" value="{{ $nextPurchaseNo }}" readonly class="tsp-input" style="background:#F8FAFC; font-weight:700; color:#0B2863;">
@@ -98,8 +106,19 @@
                 {{-- VENDOR / SHOP DETAILS --}}
                 <div class="tsp-card">
                     <div class="tsp-card-strip">
-                        <div class="tsp-curved-tab"><span>Vendor / Shop Details</span></div>
-                        <button type="button" onclick="document.getElementById('addVendorModal').style.display='flex'" class="tsp-btn tsp-btn-blue" style="height:30px; font-size:11.5px; margin:4px 0;">+ Add Vendor / Shop</button>
+                        <div class="tsp-tab-group">
+                            <div class="tsp-curved-tab">
+                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg></span>
+                                <span>Vendor / Shop Details</span>
+                            </div>
+                            <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                        <div class="tsp-strip-actions">
+                            <button type="button" onclick="document.getElementById('addVendorModal').style.display='flex'" class="tsp-btn tsp-btn-blue tsp-btn-sm">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                <span>Add Vendor / Shop</span>
+                            </button>
+                        </div>
                     </div>
                     <div style="padding:13px 16px; display:grid; grid-template-columns: 1.35fr 1fr 1fr 0.9fr 0.9fr 0.7fr 1.1fr; gap:10px;">
                         <div>
@@ -143,134 +162,203 @@
                 </div>
 
                 {{-- PURCHASE ITEMS + AMOUNT SUMMARY --}}
-                <div style="display:grid; grid-template-columns: 1.75fr 0.75fr; gap:14px; align-items:start;">
+                <div style="display:grid; grid-template-columns: 1.65fr 0.85fr; gap:14px; align-items:start;">
                     <div class="tsp-card">
                         <div class="tsp-card-strip">
-                            <div class="tsp-curved-tab"><span>Purchase Items</span></div>
-                            <button type="button" onclick="purAddItemRow()" class="tsp-btn tsp-btn-green" style="height:30px; font-size:11.5px; margin:4px 0;">+ Add Item</button>
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+                                    <span>Purchase Items</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="tsp-strip-actions">
+                                <button type="button" onclick="purAddItemRow()" class="tsp-btn tsp-btn-green tsp-btn-sm">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <span>Add Item</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="tsp-table-wrap">
-                            <table class="tsp-table" id="purItemsTable">
-                                <thead>
-                                    <tr>
-                                        <th style="width:55px;">Sr. No.</th>
-                                        <th class="left">Item Description <span style="color:#DC2626;">*</span></th>
-                                        <th style="width:95px;">Unit</th>
-                                        <th style="width:95px;">Qty <span style="color:#DC2626;">*</span></th>
-                                        <th style="width:130px;" class="right">Rate (Rs.) <span style="color:#DC2626;">*</span></th>
-                                        <th style="width:135px;" class="right">Amount (Rs.)</th>
-                                        <th style="width:65px;">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="purItemsBody">
-                                    @foreach($initialItems as $iIdx => $it)
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table" id="purItemsTable">
+                                    <thead>
                                         <tr>
-                                            <td class="pur-sr">{{ str_pad((string) ($iIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td class="left"><input type="text" name="items[{{ $iIdx }}][description]" value="{{ $it['description'] ?? '' }}" class="tsp-input" required></td>
-                                            <td>
-                                                <select name="items[{{ $iIdx }}][unit]" class="tsp-select">
-                                                    @foreach(['Nos', 'Pcs', 'Set', 'Box', 'Kg', 'Ltr', 'Meter', 'Job'] as $u)
-                                                        <option value="{{ $u }}" {{ ($it['unit'] ?? 'Nos') === $u ? 'selected' : '' }}>{{ $u }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                            <td><input type="number" step="0.01" min="0.01" name="items[{{ $iIdx }}][qty]" value="{{ $it['qty'] ?? 1 }}" class="tsp-input pur-qty" oninput="purRecalc()" required></td>
-                                            <td><input type="number" step="0.01" min="0.01" name="items[{{ $iIdx }}][rate]" value="{{ $it['rate'] ?? 0 }}" class="tsp-input pur-rate" oninput="purRecalc()" required style="text-align:right;"></td>
-                                            <td class="right pur-line-amt" style="font-weight:700;">0</td>
-                                            <td><button type="button" onclick="purRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" style="border:1px solid #EF9A9A;">🗑</button></td>
+                                            <th style="width:55px;">Sr. No.</th>
+                                            <th class="left">Item Description <span style="color:#DC2626;">*</span></th>
+                                            <th style="width:95px;">Unit</th>
+                                            <th style="width:95px;">Qty <span style="color:#DC2626;">*</span></th>
+                                            <th style="width:130px;" class="right">Rate (Rs.) <span style="color:#DC2626;">*</span></th>
+                                            <th style="width:135px;" class="right">Amount (Rs.)</th>
+                                            <th style="width:65px;">Action</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="5" class="right">Total Purchase Amount</td>
-                                        <td colspan="2" class="right"><span class="tsp-pill-green" id="purTotalFoot">Rs. 0</span></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </thead>
+                                    <tbody id="purItemsBody">
+                                        @foreach($initialItems as $iIdx => $it)
+                                            <tr>
+                                                <td class="pur-sr">{{ str_pad((string) ($iIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td class="left"><input type="text" name="items[{{ $iIdx }}][description]" value="{{ $it['description'] ?? '' }}" class="tsp-input" required></td>
+                                                <td>
+                                                    <select name="items[{{ $iIdx }}][unit]" class="tsp-select">
+                                                        @foreach(['Nos', 'Pcs', 'Set', 'Box', 'Kg', 'Ltr', 'Meter', 'Job'] as $u)
+                                                            <option value="{{ $u }}" {{ ($it['unit'] ?? 'Nos') === $u ? 'selected' : '' }}>{{ $u }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </td>
+                                                <td><input type="number" step="0.01" min="0.01" name="items[{{ $iIdx }}][qty]" value="{{ $it['qty'] ?? 1 }}" class="tsp-input pur-qty" oninput="purRecalc()" required></td>
+                                                <td><input type="number" step="0.01" min="0.01" name="items[{{ $iIdx }}][rate]" value="{{ $it['rate'] ?? 0 }}" class="tsp-input pur-rate" oninput="purRecalc()" required style="text-align:right;"></td>
+                                                <td class="right pur-line-amt" style="font-weight:500;">0</td>
+                                                <td>
+                                                    <button type="button" onclick="purRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="5" class="right">Total Purchase Amount</td>
+                                            <td colspan="2" class="right"><span class="tsp-pill-green" id="purTotalFoot">Rs. 0</span></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
                     <div class="tsp-card">
-                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Amount Summary</span></div></div>
-                        <table class="tsp-table">
-                            <tbody>
-                                <tr><td class="left">Total Items</td><td class="right" id="purSumItems" style="font-weight:700;">0</td></tr>
-                                <tr><td class="left">Total Amount (Rs.)</td><td class="right" id="purSumTotal" style="font-weight:700;">0</td></tr>
-                                <tr><td class="left" style="background:#DCFCE7; font-weight:700;">Total Paid (Rs.)</td><td class="right" id="purSumPaid" style="background:#DCFCE7; font-weight:700; color:#14532D;">0</td></tr>
-                                <tr><td class="left" style="background:#FEE2E2; font-weight:700;">Remaining Payable (Rs.)</td><td class="right" id="purSumRem" style="background:#FEE2E2; font-weight:700; color:#991B1B;">0</td></tr>
-                            </tbody>
-                        </table>
+                        <div class="tsp-card-strip">
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                    <span>Amount Summary</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                        </div>
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table">
+                                    <tbody>
+                                        <tr><td class="left">Total Items</td><td class="right" id="purSumItems" style="font-weight:500;">0</td></tr>
+                                        <tr><td class="left">Total Amount (Rs.)</td><td class="right" id="purSumTotal" style="font-weight:500;">0</td></tr>
+                                        <tr><td class="left" style="background:#DCFCE7; font-weight:600; color:#14532D;">Total Paid (Rs.)</td><td class="right" id="purSumPaid" style="background:#DCFCE7; font-weight:600; color:#14532D;">0</td></tr>
+                                        <tr><td class="left" style="background:#FEE2E2; font-weight:600; color:#991B1B;">Remaining Payable (Rs.)</td><td class="right" id="purSumRem" style="background:#FEE2E2; font-weight:600; color:#991B1B;">0</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {{-- PAYMENT DETAILS + REMAINING CARD --}}
-                <div style="display:grid; grid-template-columns: 1.75fr 0.75fr; gap:14px; align-items:start;">
+                <div style="display:grid; grid-template-columns: 1.65fr 0.85fr; gap:14px; align-items:start;">
                     <div class="tsp-card">
                         <div class="tsp-card-strip">
-                            <div class="tsp-curved-tab"><span>Payment Details (Against Purchase)</span></div>
-                            <button type="button" onclick="purAddPaymentRow()" class="tsp-btn tsp-btn-blue" style="height:30px; font-size:11.5px; margin:4px 0;">+ Add Payment</button>
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M7 15h4"/></svg></span>
+                                    <span>Payment Details (Against Purchase)</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="tsp-strip-actions">
+                                <button type="button" onclick="purAddPaymentRow()" class="tsp-btn tsp-btn-blue tsp-btn-sm">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <span>Add Payment</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="tsp-table-wrap">
-                            <table class="tsp-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width:55px;">Sr. No.</th>
-                                        <th style="width:140px;">Payment Date</th>
-                                        <th style="width:145px;">Mode of Payment</th>
-                                        <th style="width:145px;">Cheque No. / Ref. No.</th>
-                                        <th style="width:135px;" class="right">Amount (Rs.)</th>
-                                        <th class="left">Remarks</th>
-                                        <th style="width:65px;">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="purPaymentsBody">
-                                    @foreach($initialPayments as $pIdx => $pay)
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table">
+                                    <thead>
                                         <tr>
-                                            <td class="pay-sr">{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td><input type="date" name="payments[{{ $pIdx }}][payment_date]" value="{{ $pay['payment_date'] ?? now()->format('Y-m-d') }}" class="tsp-input"></td>
-                                            <td>
-                                                <select name="payments[{{ $pIdx }}][mode]" class="tsp-select">
-                                                    @foreach(['Cash', 'Cheque', 'Bank Transfer'] as $m)
-                                                        <option value="{{ $m }}" {{ ($pay['mode'] ?? 'Cheque') === $m ? 'selected' : '' }}>{{ $m }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                            <td><input type="text" name="payments[{{ $pIdx }}][ref_no]" value="{{ $pay['ref_no'] ?? '' }}" placeholder="Ref / Cheque #" class="tsp-input"></td>
-                                            <td><input type="number" step="0.01" min="0.01" name="payments[{{ $pIdx }}][amount]" value="{{ $pay['amount'] ?? 0 }}" class="tsp-input pur-pay-amt" oninput="purRecalc()" style="text-align:right;"></td>
-                                            <td class="left"><input type="text" name="payments[{{ $pIdx }}][remarks]" value="{{ $pay['remarks'] ?? '' }}" placeholder="Advance / Part Payment" class="tsp-input"></td>
-                                            <td><button type="button" onclick="purRemoveRow(this, 'payments')" class="tsp-circle-btn tsp-circle-del" style="border:1px solid #EF9A9A;">🗑</button></td>
+                                            <th style="width:55px;">Sr. No.</th>
+                                            <th style="width:140px;">Payment Date</th>
+                                            <th style="width:145px;">Mode of Payment</th>
+                                            <th style="width:145px;">Cheque No. / Ref. No.</th>
+                                            <th style="width:135px;" class="right">Amount (Rs.)</th>
+                                            <th class="left">Remarks</th>
+                                            <th style="width:65px;">Action</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody id="purPaymentsBody">
+                                        @foreach($initialPayments as $pIdx => $pay)
+                                            <tr>
+                                                <td class="pay-sr">{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td><input type="date" name="payments[{{ $pIdx }}][payment_date]" value="{{ $pay['payment_date'] ?? now()->format('Y-m-d') }}" class="tsp-input"></td>
+                                                <td>
+                                                    <select name="payments[{{ $pIdx }}][mode]" class="tsp-select">
+                                                        @foreach(['Cash', 'Cheque', 'Bank Transfer'] as $m)
+                                                            <option value="{{ $m }}" {{ ($pay['mode'] ?? 'Cheque') === $m ? 'selected' : '' }}>{{ $m }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </td>
+                                                <td><input type="text" name="payments[{{ $pIdx }}][ref_no]" value="{{ $pay['ref_no'] ?? '' }}" placeholder="Ref / Cheque #" class="tsp-input"></td>
+                                                <td><input type="number" step="0.01" min="0.01" name="payments[{{ $pIdx }}][amount]" value="{{ $pay['amount'] ?? 0 }}" class="tsp-input pur-pay-amt" oninput="purRecalc()" style="text-align:right;"></td>
+                                                <td class="left"><input type="text" name="payments[{{ $pIdx }}][remarks]" value="{{ $pay['remarks'] ?? '' }}" placeholder="Advance / Part Payment" class="tsp-input"></td>
+                                                <td>
+                                                    <button type="button" onclick="purRemoveRow(this, 'payments')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
                     <div class="tsp-card">
-                        <div class="tsp-card-strip"><div class="tsp-curved-tab"><span>Remaining</span></div></div>
-                        <table class="tsp-table">
-                            <tbody>
-                                <tr><td class="left">Purchase Amount (Rs.)</td><td class="right" id="purRemPurchase">0</td></tr>
-                                <tr><td class="left">Total Paid (Rs.)</td><td class="right" id="purRemPaid">0</td></tr>
-                                <tr><td class="left" style="background:#FEE2E2; font-weight:700;">Remaining Amount (Rs.)</td><td class="right" id="purRemLeft" style="background:#FEE2E2; font-weight:700; color:#991B1B;">0</td></tr>
-                            </tbody>
-                        </table>
+                        <div class="tsp-card-strip">
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span>Remaining</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                        </div>
+                        <div class="tsp-table-outer">
+                            <div class="tsp-table-wrap">
+                                <table class="tsp-table">
+                                    <tbody>
+                                        <tr><td class="left">Purchase Amount (Rs.)</td><td class="right" id="purRemPurchase">0</td></tr>
+                                        <tr><td class="left">Total Paid (Rs.)</td><td class="right" id="purRemPaid">0</td></tr>
+                                        <tr><td class="left" style="background:#FEE2E2; font-weight:600; color:#991B1B;">Remaining Amount (Rs.)</td><td class="right" id="purRemLeft" style="background:#FEE2E2; font-weight:600; color:#991B1B;">0</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {{-- FOOTER BUTTONS --}}
                 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
                     <label class="tsp-btn tsp-btn-white" style="cursor:pointer;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                         <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="document.getElementById('purAttName').textContent = this.files[0] ? this.files[0].name : ''">
                         <span>Attach Documents (Vendor Bill / Challan)</span>
                         <span id="purAttName" style="font-size:11px; color:#1565C0;">{{ $purchase?->attachment_path ? basename($purchase->attachment_path) : '' }}</span>
                     </label>
 
-                    <div style="display:flex; gap:9px;">
-                        <button type="submit" onclick="document.getElementById('purAfterSave').value='list'" class="tsp-btn tsp-btn-green">Save</button>
-                        <button type="submit" onclick="document.getElementById('purAfterSave').value='print'" class="tsp-btn tsp-btn-blue">Save &amp; Print</button>
-                        <a href="{{ route('tsp.purchases.index') }}" class="tsp-btn tsp-btn-white">Cancel</a>
+                    <div style="display:flex; gap:9px; align-items:center; flex-wrap:wrap;">
+                        <button type="submit" onclick="document.getElementById('purAfterSave').value='list'" class="tsp-btn-save-doc" title="Save Record">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm3-10H6V5h9v4z"/></svg>
+                            <span class="tsp-btn-sep" aria-hidden="true"></span>
+                            <span>Save</span>
+                        </button>
+                        <button type="submit" onclick="document.getElementById('purAfterSave').value='print'" class="tsp-btn tsp-btn-blue" style="height:40px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            <span>Save &amp; Print</span>
+                        </button>
+                        <a href="{{ route('tsp.purchases.index') }}" class="tsp-btn tsp-btn-white" style="height:40px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                            <span>Cancel</span>
+                        </a>
                     </div>
                 </div>
             </form>
@@ -290,8 +378,15 @@
                 <div><label class="tsp-f-label">Contact Person</label><input type="text" id="newVContact" class="tsp-input"></div>
                 <div><label class="tsp-f-label">Contact Number</label><input type="text" id="newVPhone" class="tsp-input"></div>
                 <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px;">
-                    <button type="button" onclick="document.getElementById('addVendorModal').style.display='none'" class="tsp-btn tsp-btn-white">Cancel</button>
-                    <button type="button" onclick="purCreateVendor()" class="tsp-btn tsp-btn-blue">Save Vendor</button>
+                    <button type="button" onclick="document.getElementById('addVendorModal').style.display='none'" class="tsp-btn tsp-btn-white">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                        <span>Cancel</span>
+                    </button>
+                    <button type="button" onclick="purCreateVendor()" class="tsp-btn-save-doc">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm3-10H6V5h9v4z"/></svg>
+                        <span class="tsp-btn-sep" aria-hidden="true"></span>
+                        <span>Save</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -319,6 +414,8 @@
             document.getElementById('purVendorPhone').value = v.phone;
         }
 
+        var purTrashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
         function purAddItemRow() {
             var tbody = document.getElementById('purItemsBody');
             var tr = document.createElement('tr');
@@ -327,8 +424,8 @@
                 '<td><select name="items[' + purItemIdx + '][unit]" class="tsp-select"><option value="Nos">Nos</option><option value="Pcs">Pcs</option><option value="Set">Set</option><option value="Box">Box</option><option value="Kg">Kg</option><option value="Ltr">Ltr</option><option value="Meter">Meter</option><option value="Job">Job</option></select></td>' +
                 '<td><input type="number" step="0.01" min="0.01" name="items[' + purItemIdx + '][qty]" value="1" class="tsp-input pur-qty" oninput="purRecalc()" required></td>' +
                 '<td><input type="number" step="0.01" min="0.01" name="items[' + purItemIdx + '][rate]" value="0" class="tsp-input pur-rate" oninput="purRecalc()" required style="text-align:right;"></td>' +
-                '<td class="right pur-line-amt" style="font-weight:700;">0</td>' +
-                '<td><button type="button" onclick="purRemoveRow(this, \'items\')" class="tsp-circle-btn tsp-circle-del" style="border:1px solid #EF9A9A;">🗑</button></td>';
+                '<td class="right pur-line-amt" style="font-weight:500;">0</td>' +
+                '<td><button type="button" onclick="purRemoveRow(this, \'items\')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">' + purTrashSvg + '</button></td>';
             tbody.appendChild(tr);
             purItemIdx++;
             purRecalc();
@@ -343,7 +440,7 @@
                 '<td><input type="text" name="payments[' + purPayIdx + '][ref_no]" placeholder="Ref / Cheque #" class="tsp-input"></td>' +
                 '<td><input type="number" step="0.01" min="0.01" name="payments[' + purPayIdx + '][amount]" value="0" class="tsp-input pur-pay-amt" oninput="purRecalc()" style="text-align:right;"></td>' +
                 '<td class="left"><input type="text" name="payments[' + purPayIdx + '][remarks]" placeholder="Advance / Part Payment" class="tsp-input"></td>' +
-                '<td><button type="button" onclick="purRemoveRow(this, \'payments\')" class="tsp-circle-btn tsp-circle-del" style="border:1px solid #EF9A9A;">🗑</button></td>';
+                '<td><button type="button" onclick="purRemoveRow(this, \'payments\')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">' + purTrashSvg + '</button></td>';
             tbody.appendChild(tr);
             purPayIdx++;
             purRecalc();

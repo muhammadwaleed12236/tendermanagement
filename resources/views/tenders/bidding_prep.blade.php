@@ -10,11 +10,13 @@
             font-style: normal !important;
             box-sizing: border-box;
         }
+
         .td-page {
             background: #F4F7FB;
             min-height: calc(100vh - 64px);
             padding: 18px 20px 36px;
         }
+
         .td-container {
             max-width: 1220px;
             margin: 0 auto;
@@ -23,41 +25,107 @@
             gap: 16px;
         }
 
-        /* Master Banner */
+        /* Master Header Banner (Locked PDF Standard matching Create New Tender) */
         .td-banner {
-            background: linear-gradient(90deg, #0052B4 0%, #0A69DB 65%, #1976D2 100%);
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
             border-radius: 14px;
-            padding: 14px 20px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0px 4px 12px rgba(0, 65, 130, 0.15);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 6px 18px rgba(0, 82, 180, 0.22);
+            gap: 16px;
         }
+
+        .td-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .td-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.22;
+            pointer-events: none;
+            line-height: 0;
+        }
+
+        @media (min-width: 768px) {
+            .td-banner-secretariat {
+                display: block;
+            }
+        }
+
         .td-banner-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
         }
+
         .td-banner-icon {
-            width: 40px;
-            height: 40px;
+            width: 48px;
+            height: 48px;
             border-radius: 10px;
-            background: #FFFFFF;
-            color: #0866D9;
+            background: #FF9800;
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
+
+        .td-banner-divider {
+            width: 1px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.35);
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+
         .td-banner-title {
             margin: 0;
-            font-size: 20px;
-            font-weight: 800;
+            font-size: 22px;
+            font-weight: 700;
             color: #FFFFFF;
-            line-height: 1.2;
+            line-height: 28px;
+            letter-spacing: -0.01em;
         }
+
+        .td-banner-subtitle {
+            margin: 2px 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
+        }
+
+        .td-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 3;
+        }
+
         .td-back-btn {
             display: inline-flex;
             align-items: center;
@@ -66,51 +134,84 @@
             padding: 0 15px;
             border-radius: 8px;
             background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.45);
             color: #FFFFFF;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
             transition: background 0.15s ease;
         }
-        .td-back-btn:hover { background: rgba(255, 255, 255, 0.25); }
 
-        /* Curved Tab Card */
+        .td-back-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* Locked Curved Tab Card (Master PDF Pages 1-3) */
         .td-card {
             background: #FFFFFF;
-            border: 1.5px solid #BFDBFE;
+            border: 2px solid #1565C0;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
         }
+
         .td-card-strip {
-            background: #EFF5FF;
-            border-bottom: 1.5px solid #DBEAFE;
+            background: #F5F8FE;
+            border-bottom: 1.5px solid #C5DAF7;
+            min-height: 48px;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
             padding-right: 16px;
         }
+
+        .td-tab-group {
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+        }
+
         .td-tab {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 28px 8px 16px;
+            gap: 10px;
+            padding: 7px 14px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 13.5px;
+            font-size: 15.5px;
             font-weight: 700;
-            border-bottom-right-radius: 26px;
+            line-height: 22px;
+            white-space: nowrap;
+            width: 505px;
         }
+
+        @media (min-width: 320px) and (max-width: 480px) {
+            .td-tab {
+                width: 505px;
+            }
+        }
+
         .td-tab-icon {
-            width: 22px;
-            height: 22px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
+            background: #FFFFFF;
+            color: #0866D9;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
+
+        .td-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+
         .td-card-body {
             padding: 16px 18px;
         }
@@ -121,28 +222,39 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px 28px;
         }
+
         @media (max-width: 860px) {
-            .td-info-cols { grid-template-columns: 1fr; }
+            .td-info-cols {
+                grid-template-columns: 1fr;
+            }
         }
+
         .td-kv-list {
             display: flex;
             flex-direction: column;
             gap: 9px;
         }
+
         .td-kv-row {
             display: grid;
             grid-template-columns: 185px minmax(0, 1fr);
             gap: 10px;
             align-items: center;
         }
+
         @media (max-width: 540px) {
-            .td-kv-row { grid-template-columns: 1fr; gap: 4px; }
+            .td-kv-row {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
         }
+
         .td-kv-label {
             font-size: 12.5px;
             font-weight: 700;
             color: #0B2863;
         }
+
         .td-kv-val {
             background: #F8FAFC;
             border: 1px solid #CBD5E1;
@@ -153,6 +265,7 @@
             color: #0F172A;
             line-height: 1.35;
         }
+
         .td-input,
         .td-select {
             width: 100%;
@@ -166,11 +279,13 @@
             color: #0F172A;
             outline: none;
         }
+
         .td-input:focus,
         .td-select:focus {
             border-color: #1565C0;
             box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.14);
         }
+
         .td-select {
             appearance: none;
             -webkit-appearance: none;
@@ -181,6 +296,7 @@
             padding-right: 30px;
             cursor: pointer;
         }
+
         .td-file-row {
             display: flex;
             align-items: center;
@@ -192,6 +308,7 @@
             padding: 5px 10px;
             min-height: 36px;
         }
+
         .td-file-btn {
             display: inline-flex;
             align-items: center;
@@ -206,6 +323,7 @@
             cursor: pointer;
             white-space: nowrap;
         }
+
         .td-file-name {
             font-size: 11.5px;
             font-weight: 600;
@@ -222,12 +340,19 @@
             gap: 16px;
             align-items: stretch;
         }
+
         @media (max-width: 1060px) {
-            .td-bs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .td-bs-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
+
         @media (max-width: 620px) {
-            .td-bs-grid { grid-template-columns: 1fr; }
+            .td-bs-grid {
+                grid-template-columns: 1fr;
+            }
         }
+
         .td-rate-box {
             display: flex;
             align-items: center;
@@ -237,6 +362,7 @@
             height: 36px;
             background: #FFFFFF;
         }
+
         .td-rate-box input {
             width: 100%;
             border: none !important;
@@ -246,6 +372,7 @@
             font-weight: 700;
             color: #0F172A;
         }
+
         .td-rate-unit {
             padding: 0 10px;
             height: 100%;
@@ -257,6 +384,7 @@
             font-weight: 700;
             color: #334155;
         }
+
         .td-info-note {
             margin-top: 8px;
             background: #EFF6FF;
@@ -268,6 +396,7 @@
             color: #1E40AF;
             line-height: 1.35;
         }
+
         .td-calc-green-box {
             background: #ECFDF5;
             border: 1.5px solid #86EFAC;
@@ -279,22 +408,26 @@
             justify-content: center;
             text-align: center;
         }
+
         .td-calc-title {
             font-size: 12px;
             font-weight: 700;
             color: #166534;
         }
+
         .td-calc-amount {
             font-size: 23px;
             font-weight: 800;
             color: #15803D;
             margin: 4px 0 2px;
         }
+
         .td-calc-sub {
             font-size: 11.5px;
             font-weight: 600;
             color: #166534;
         }
+
         .td-field-label {
             display: block;
             font-size: 12px;
@@ -302,7 +435,11 @@
             color: #0B2863;
             margin-bottom: 4px;
         }
-        .td-req { color: #DC2626; }
+
+        .td-req {
+            color: #DC2626;
+        }
+
         .td-saved-panel {
             background: #ECFDF5;
             border: 1.5px solid #86EFAC;
@@ -313,10 +450,12 @@
             justify-content: space-between;
             gap: 10px;
         }
+
         .td-saved-panel.pending {
             background: #FFFBEB;
             border-color: #FDE68A;
         }
+
         .td-saved-badge {
             display: flex;
             align-items: center;
@@ -326,7 +465,11 @@
             color: #15803D;
             line-height: 1.3;
         }
-        .td-saved-panel.pending .td-saved-badge { color: #B45309; }
+
+        .td-saved-panel.pending .td-saved-badge {
+            color: #B45309;
+        }
+
         .td-edit-btn {
             width: 100%;
             height: 34px;
@@ -342,7 +485,11 @@
             gap: 6px;
             cursor: pointer;
         }
-        .td-edit-btn:hover { background: #F1F6FF; border-color: #93C5FD; }
+
+        .td-edit-btn:hover {
+            background: #F1F6FF;
+            border-color: #93C5FD;
+        }
 
         /* Tender Fee Layout */
         .td-fee-grid {
@@ -351,11 +498,17 @@
             gap: 14px;
             align-items: stretch;
         }
+
         @media (max-width: 1020px) {
-            .td-fee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .td-fee-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
+
         @media (max-width: 620px) {
-            .td-fee-grid { grid-template-columns: 1fr; }
+            .td-fee-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* Footer */
@@ -367,6 +520,7 @@
             gap: 12px;
             padding-top: 4px;
         }
+
         .td-btn-secondary {
             display: inline-flex;
             align-items: center;
@@ -381,6 +535,7 @@
             font-weight: 700;
             text-decoration: none;
         }
+
         .td-btn-primary {
             display: inline-flex;
             align-items: center;
@@ -410,16 +565,64 @@
     <div class="td-page">
         <div class="td-container">
 
-            {{-- TOP BLUE BANNER --}}
+            {{-- TOP MASTER HEADER BANNER (Locked PDF Standard) --}}
             <div class="td-banner">
-                <div class="td-banner-left">
-                    <div class="td-banner-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.8H8V12zm0 4h8v1.8H8V16z"/></svg>
-                    </div>
-                    <h1 class="td-banner-title">Tender Details</h1>
+                <svg class="td-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5"
+                        fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6"
+                        fill-opacity="0.45" />
+                </svg>
+
+                <div class="td-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="78" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="91" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="101" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="111" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="124" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z"
+                            fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
                 </div>
 
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="td-banner-left">
+                    <div class="td-banner-icon" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+                            <path
+                                d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z"
+                                fill="#FFFFFF" />
+                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
+                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
+                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
+                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
+                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
+                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <div class="td-banner-divider" aria-hidden="true"></div>
+                    <div style="min-width: 0;">
+                        <h1 class="td-banner-title">Tender Details</h1>
+                        <p class="td-banner-subtitle">Manage tender information, bid security (CDR / Pay Order) and fee
+                            details.</p>
+                    </div>
+                </div>
+
+                <div class="td-banner-actions">
                     <a href="{{ route('tenders.award-documents', $tender) }}" class="td-back-btn">
                         <span>Award Documents</span>
                     </a>
@@ -430,13 +633,15 @@
             </div>
 
             @if(session('success'))
-                <div style="background:#ECFDF5; border:1px solid #86EFAC; color:#14532D; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:600;">
+                <div
+                    style="background:#ECFDF5; border:1px solid #86EFAC; color:#14532D; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:600;">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if(isset($errors) && $errors->any())
-                <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:10px; font-size:12.5px; font-weight:600;">
+                <div
+                    style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:10px; font-size:12.5px; font-weight:600;">
                     <ul style="margin:0; padding-left:18px;">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -445,20 +650,30 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('tenders.bidding-prep.store', $tender) }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:16px;">
+            <form method="POST" action="{{ route('tenders.bidding-prep.store', $tender) }}"
+                enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:16px;">
                 @csrf
                 <input type="hidden" name="is_tender_fee_paid" id="tdIsFeePaid" value="1">
                 <input type="hidden" name="bid_security_type" value="{{ $tender->bid_security_type ?: 'pay_order' }}">
-                <input type="hidden" name="bid_security_status" value="{{ $tender->bid_security_status ?: 'submitted' }}">
+                <input type="hidden" name="bid_security_status"
+                    value="{{ $tender->bid_security_status ?: 'submitted' }}">
 
                 {{-- SECTION 1: TENDER INFORMATION --}}
                 <div class="td-card">
                     <div class="td-card-strip">
-                        <div class="td-tab">
-                            <span class="td-tab-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6z"/></svg>
-                            </span>
-                            <span>Tender Information</span>
+                        <div class="td-tab-group">
+                            <div class="td-tab">
+                                <span class="td-tab-icon" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6z" />
+                                    </svg>
+                                </span>
+                                <span>Tender Information</span>
+                            </div>
+                            <svg class="td-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none"
+                                aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                            </svg>
                         </div>
                     </div>
 
@@ -471,7 +686,8 @@
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Reference Code</div>
-                                    <div class="td-kv-val">{{ $tender->reference_no ?: $tender->effective_tender_no }}</div>
+                                    <div class="td-kv-val">{{ $tender->reference_no ?: $tender->effective_tender_no }}
+                                    </div>
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Tender Title / Description</div>
@@ -479,11 +695,13 @@
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Department / Agency</div>
-                                    <div class="td-kv-val">{{ $tender->department ? $tender->department->name : '—' }}</div>
+                                    <div class="td-kv-val">{{ $tender->department ? $tender->department->name : '—' }}
+                                    </div>
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Procurement Procedure</div>
-                                    <div class="td-kv-val">{{ $tender->isTwoEnvelope() ? 'Single Stage 2E' : 'Single Stage 1E' }}</div>
+                                    <div class="td-kv-val">
+                                        {{ $tender->isTwoEnvelope() ? 'Single Stage 2E' : 'Single Stage 1E' }}</div>
                                 </div>
                             </div>
 
@@ -491,18 +709,22 @@
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Estimated Budget (PKR)</div>
                                     <div>
-                                        <input type="number" step="0.01" name="budget" id="tdBudgetInput" value="{{ old('budget', $tender->budget) }}" class="td-input" oninput="tdRecalcBidSecurity()">
+                                        <input type="number" step="0.01" name="budget" id="tdBudgetInput"
+                                            value="{{ old('budget', $tender->budget) }}" class="td-input"
+                                            oninput="tdRecalcBidSecurity()">
                                     </div>
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Submission Date &amp; Time</div>
-                                    <div class="td-kv-val">{{ $deadlineDate ? $deadlineDate->format('d-M-Y h:i A') : 'Not set' }}</div>
+                                    <div class="td-kv-val">
+                                        {{ $deadlineDate ? $deadlineDate->format('d-M-Y h:i A') : 'Not set' }}</div>
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Tender Document (Optional)</div>
                                     <div class="td-file-row">
                                         <label class="td-file-btn">
-                                            <input type="file" name="document" style="display:none;" onchange="document.getElementById('tdMainDocName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <input type="file" name="document" style="display:none;"
+                                                onchange="document.getElementById('tdMainDocName').textContent = this.files[0] ? this.files[0].name : ''">
                                             <span>Attach File</span>
                                         </label>
                                         <span id="tdMainDocName" class="td-file-name">
@@ -513,7 +735,9 @@
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Remarks (Optional)</div>
                                     <div>
-                                        <input type="text" name="description" value="{{ old('description', $tender->requirements ?: $tender->description) }}" placeholder="Any additional remarks..." class="td-input">
+                                        <input type="text" name="description"
+                                            value="{{ old('description', $tender->requirements ?: $tender->description) }}"
+                                            placeholder="Any additional remarks..." class="td-input">
                                     </div>
                                 </div>
                             </div>
@@ -524,11 +748,20 @@
                 {{-- SECTION 2: BID SECURITY / EARNEST MONEY DEPOSIT --}}
                 <div class="td-card">
                     <div class="td-card-strip">
-                        <div class="td-tab">
-                            <span class="td-tab-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
-                            </span>
-                            <span>B. Bid Security / Earnest Money Deposit (CDR / Pay Order)</span>
+                        <div class="td-tab-group">
+                            <div class="td-tab">
+                                <span class="td-tab-icon" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                        <path
+                                            d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" />
+                                    </svg>
+                                </span>
+                                <span>B. Bid Security / Earnest Money Deposit (CDR / Pay Order)</span>
+                            </div>
+                            <svg class="td-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none"
+                                aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                            </svg>
                         </div>
                     </div>
 
@@ -538,7 +771,9 @@
                                 <label class="td-field-label">Security Rate (%) <span class="td-req">*</span></label>
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <div class="td-rate-box" style="flex:1;">
-                                        <input type="number" step="0.01" min="0" max="100" name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}" oninput="tdRecalcBidSecurity()">
+                                        <input type="number" step="0.01" min="0" max="100"
+                                            name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}"
+                                            oninput="tdRecalcBidSecurity()">
                                         <span class="td-rate-unit">%</span>
                                     </div>
                                 </div>
@@ -549,28 +784,40 @@
 
                             <div class="td-calc-green-box">
                                 <div class="td-calc-title">Calculated Bid Security Amount</div>
-                                <div class="td-calc-amount" id="tdCalcAmountLabel">PKR {{ number_format($bidSecAmount, 0) }}</div>
-                                <div class="td-calc-sub" id="tdCalcSubLabel">({{ rtrim(rtrim(number_format($rateVal, 2), '0'), '.') }}% of {{ number_format($budgetVal, 0) }})</div>
-                                <input type="hidden" name="bid_security_amount" id="tdBidSecAmountInput" value="{{ $bidSecAmount }}">
+                                <div class="td-calc-amount" id="tdCalcAmountLabel">PKR
+                                    {{ number_format($bidSecAmount, 0) }}</div>
+                                <div class="td-calc-sub" id="tdCalcSubLabel">
+                                    ({{ rtrim(rtrim(number_format($rateVal, 2), '0'), '.') }}% of
+                                    {{ number_format($budgetVal, 0) }})</div>
+                                <input type="hidden" name="bid_security_amount" id="tdBidSecAmountInput"
+                                    value="{{ $bidSecAmount }}">
                             </div>
 
                             <div style="display:flex; flex-direction:column; gap:9px;">
                                 <div>
-                                    <label class="td-field-label">CDR / Pay Order No. <span class="td-req">*</span></label>
-                                    <input type="text" name="bid_security_instrument_no" id="tdCdrNo" value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}" placeholder="e.g. CDR-998810" class="td-input">
+                                    <label class="td-field-label">CDR / Pay Order No. <span
+                                            class="td-req">*</span></label>
+                                    <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
+                                        value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
+                                        placeholder="e.g. CDR-998810" class="td-input">
                                 </div>
                                 <div>
                                     <label class="td-field-label">Deposit Date <span class="td-req">*</span></label>
-                                    <input type="date" name="bid_security_date" id="tdDepositDate" value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}" class="td-input">
+                                    <input type="date" name="bid_security_date" id="tdDepositDate"
+                                        value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}"
+                                        class="td-input">
                                 </div>
                                 <div>
-                                    <label class="td-field-label">Upload CDR / Pay Order <span class="td-req">*</span></label>
+                                    <label class="td-field-label">Upload CDR / Pay Order <span
+                                            class="td-req">*</span></label>
                                     <div class="td-file-row">
                                         <label class="td-file-btn">
-                                            <input type="file" name="bid_security_scan" style="display:none;" onchange="document.getElementById('tdCdrFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <input type="file" name="bid_security_scan" style="display:none;"
+                                                onchange="document.getElementById('tdCdrFileName').textContent = this.files[0] ? this.files[0].name : ''">
                                             <span>Upload File</span>
                                         </label>
-                                        <span id="tdCdrFileName" class="td-file-name">{{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'No file selected' }}</span>
+                                        <span id="tdCdrFileName"
+                                            class="td-file-name">{{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'No file selected' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -579,7 +826,8 @@
                                 <div class="td-saved-badge">
                                     <span>{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
                                 </div>
-                                <button type="button" onclick="document.getElementById('tdSecRateInput').focus();" class="td-edit-btn">
+                                <button type="button" onclick="document.getElementById('tdSecRateInput').focus();"
+                                    class="td-edit-btn">
                                     <span>Edit Details</span>
                                 </button>
                             </div>
@@ -590,11 +838,20 @@
                 {{-- SECTION 3: TENDER FEE DETAILS --}}
                 <div class="td-card">
                     <div class="td-card-strip">
-                        <div class="td-tab">
-                            <span class="td-tab-icon">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm2 10h8v2H8v-2z"/></svg>
-                            </span>
-                            <span>C. Tender Fee Details</span>
+                        <div class="td-tab-group">
+                            <div class="td-tab">
+                                <span class="td-tab-icon" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                        <path
+                                            d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm2 10h8v2H8v-2z" />
+                                    </svg>
+                                </span>
+                                <span>C. Tender Fee Details</span>
+                            </div>
+                            <svg class="td-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none"
+                                aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                            </svg>
                         </div>
                     </div>
 
@@ -603,11 +860,16 @@
                             <div style="display:flex; flex-direction:column; gap:10px;">
                                 <div>
                                     <label class="td-field-label">Tender Fee (PKR) <span class="td-req">*</span></label>
-                                    <input type="number" step="0.01" name="tender_fee_amount" id="tdFeeAmount" value="{{ old('tender_fee_amount', $tender->tender_fee_amount) }}" placeholder="e.g. 5000" class="td-input">
+                                    <input type="number" step="0.01" name="tender_fee_amount" id="tdFeeAmount"
+                                        value="{{ old('tender_fee_amount', $tender->tender_fee_amount) }}"
+                                        placeholder="e.g. 5000" class="td-input">
                                 </div>
                                 <div>
-                                    <label class="td-field-label">Challan / Receipt No. <span class="td-req">*</span></label>
-                                    <input type="text" name="tender_fee_ref_no" value="{{ old('tender_fee_ref_no', $tender->tender_fee_ref_no) }}" placeholder="e.g. BR-10256" class="td-input">
+                                    <label class="td-field-label">Challan / Receipt No. <span
+                                            class="td-req">*</span></label>
+                                    <input type="text" name="tender_fee_ref_no"
+                                        value="{{ old('tender_fee_ref_no', $tender->tender_fee_ref_no) }}"
+                                        placeholder="e.g. BR-10256" class="td-input">
                                 </div>
                             </div>
 
@@ -636,16 +898,20 @@
                             <div style="display:flex; flex-direction:column; gap:10px;">
                                 <div>
                                     <label class="td-field-label">Payment Date <span class="td-req">*</span></label>
-                                    <input type="date" name="tender_fee_date" value="{{ old('tender_fee_date', optional($tender->tender_fee_date)->format('Y-m-d')) }}" class="td-input">
+                                    <input type="date" name="tender_fee_date"
+                                        value="{{ old('tender_fee_date', optional($tender->tender_fee_date)->format('Y-m-d')) }}"
+                                        class="td-input">
                                 </div>
                                 <div>
                                     <label class="td-field-label">Upload Receipt <span class="td-req">*</span></label>
                                     <div class="td-file-row">
                                         <label class="td-file-btn">
-                                            <input type="file" name="tender_fee_receipt" style="display:none;" onchange="document.getElementById('tdFeeFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <input type="file" name="tender_fee_receipt" style="display:none;"
+                                                onchange="document.getElementById('tdFeeFileName').textContent = this.files[0] ? this.files[0].name : ''">
                                             <span>Upload Receipt</span>
                                         </label>
-                                        <span id="tdFeeFileName" class="td-file-name">{{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : 'No file selected' }}</span>
+                                        <span id="tdFeeFileName"
+                                            class="td-file-name">{{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : 'No file selected' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -654,7 +920,8 @@
                                 <div class="td-saved-badge">
                                     <span>{{ $hasFeeSaved ? 'Tender Fee Details Saved Successfully!' : 'Complete Fee Details' }}</span>
                                 </div>
-                                <button type="button" onclick="document.getElementById('tdFeeAmount').focus();" class="td-edit-btn">
+                                <button type="button" onclick="document.getElementById('tdFeeAmount').focus();"
+                                    class="td-edit-btn">
                                     <span>Edit Details</span>
                                 </button>
                             </div>
@@ -666,7 +933,10 @@
                 <div class="td-footer">
                     <a href="{{ route('tenders.reports') }}" class="td-btn-secondary">&larr; Back to Register</a>
                     <button type="submit" class="td-btn-primary">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z" />
+                        </svg>
                         <span>Update Tender</span>
                     </button>
                 </div>
