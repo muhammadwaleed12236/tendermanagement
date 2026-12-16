@@ -1,4 +1,20 @@
 <x-app-layout>
+    <style>
+        .tsp-an-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            align-items: stretch;
+        }
+        .tsp-an-grid > .tsp-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (max-width: 980px) {
+            .tsp-an-grid { grid-template-columns: 1fr; }
+        }
+    </style>
     <div class="tsp-page" style="--tsp-tab-w: 430px;">
         <div class="tsp-container">
 
@@ -64,33 +80,33 @@
             {{-- 6 LOCK PDF WAVE KPI CARDS --}}
             <div class="tsp-kpi-row-6">
                 <div class="tsp-kpi-box tsp-kpi-1">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M2 3h3l2.2 11a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Purchase</div><div class="tsp-kpi-val">Rs. {{ number_format($totalPurchase, 0) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-2">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Sales</div><div class="tsp-kpi-val">Rs. {{ number_format($totalSales, 0) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-4">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Gross Profit</div><div class="tsp-kpi-val">Rs. {{ number_format($grossProfit, 0) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-3">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-percent"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Profit Margin</div><div class="tsp-kpi-val">{{ $profitMargin !== null ? number_format($profitMargin, 2) . '%' : '-' }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-5">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/></svg></div>
-                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">No. of Tenders</div><div class="tsp-kpi-val">{{ $tenderCount }}</div></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">No. of Tenders</div><div class="tsp-kpi-val">{{ str_pad((string) ($tenderCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-6">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
-                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Items</div><div class="tsp-kpi-val">{{ $totalItems }}</div></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Items</div><div class="tsp-kpi-val">{{ str_pad((string) ($totalItems ?? 0), 2, '0', STR_PAD_LEFT) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
             </div>
@@ -101,12 +117,12 @@
                 $anCostPct = $totalSales > 0 ? round(min(100, max(0, ($totalPurchase / $totalSales) * 100)), 2) : 0;
                 $anProfPct = $totalSales > 0 ? round(max(0, 100 - $anCostPct), 2) : 0;
             @endphp
-            <div style="display:grid; grid-template-columns: 1.25fr 0.9fr; gap:14px;">
+            <div class="tsp-an-grid">
                 <div class="tsp-card">
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
-                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20h-19"/></svg></span>
+                                <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
                                 <span>Monthly Sales vs Purchase Trend (6 Months)</span>
                             </div>
                             <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -137,7 +153,7 @@
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
-                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
+                                <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-chart-pie"></i></span>
                                 <span>Amount Breakdown (Sales Split)</span>
                             </div>
                             <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -166,12 +182,12 @@
 
             {{-- BOTTOM CHARTS ROW: PROFIT TREND + TENDER WISE COMPARISON --}}
             @php $pMax = max($monthlySeries->max('profit'), 1); @endphp
-            <div style="display:grid; grid-template-columns: 1fr 1.15fr; gap:14px;">
+            <div class="tsp-an-grid">
                 <div class="tsp-card">
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
-                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg></span>
+                                <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
                                 <span>Profit Trend (Last 6 Months)</span>
                             </div>
                             <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -207,7 +223,7 @@
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
-                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+                                <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
                                 <span>Tender Wise Comparison</span>
                             </div>
                             <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>

@@ -2,135 +2,319 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <style>
         .tdl-page,
-        .tdl-page * {
+        .tdl-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-            font-style: normal !important;
             box-sizing: border-box;
+        }
+        .tdl-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
         }
         .tdl-page {
             background: #F4F7FB;
             min-height: calc(100vh - 64px);
             padding: 18px 20px 36px;
+            --tdl-tab-w: 280px;
         }
         .tdl-shell {
-            max-width: 1220px;
+            max-width: 1380px;
             margin: 0 auto;
-            background: #FFFFFF;
-            border: 1.5px solid #BFDBFE;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-        }
-
-        /* Master Layered Blue-Wave Banner */
-        .tdl-banner {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(105deg, #003A9B 0%, #0052B4 58%, #0284C7 100%);
-            padding: 15px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-        }
-        .tdl-banner-wave {
-            position: absolute;
-            right: 0;
-            top: 0;
-            height: 100%;
-            width: 340px;
-            opacity: 0.35;
-            pointer-events: none;
-        }
-        .tdl-banner-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            position: relative;
-            z-index: 2;
-        }
-        .tdl-banner-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1.5px solid rgba(255, 255, 255, 0.4);
-            color: #FFFFFF;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .tdl-banner-title {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-            color: #FFFFFF;
-            line-height: 1.2;
-        }
-
-        .tdl-body {
-            padding: 18px 20px 20px;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
-        /* 4 Summary Cards */
+        /* 1. MASTER HEADER BANNER (Locked PDF Standard) */
+        .tdl-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0px 4px 12px rgba(0, 65, 130, 0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .tdl-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tdl-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) {
+            .tdl-banner-secretariat { display: block; }
+        }
+        .tdl-banner-left {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+        }
+        .tdl-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .tdl-banner-divider {
+            width: 1px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.35);
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+        .tdl-banner-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 28px;
+            letter-spacing: -0.01em;
+        }
+        .tdl-banner-sub {
+            margin: 2px 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
+        }
+        .tdl-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 3;
+        }
+        .tdl-btn-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            color: #0052B4;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+        .tdl-btn-banner:hover {
+            background: #EFF6FF;
+            transform: translateY(-1px);
+        }
+        .tdl-btn-banner i {
+            font-size: 15px;
+            color: #0052B4;
+        }
+
+        /* 2. 4 SUMMARY CARDS (Large Font Awesome Icons + Lock PDF Wave Cards) */
         .tdl-cards-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
-        @media (max-width: 920px) {
+        @media (max-width: 960px) {
             .tdl-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-        @media (max-width: 520px) {
+        @media (max-width: 540px) {
             .tdl-cards-grid { grid-template-columns: 1fr; }
         }
         .tdl-stat-card {
-            border-radius: 13px;
-            padding: 14px 18px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            padding: 16px 18px 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            border: 1.5px solid transparent;
+            gap: 16px;
+            border: 2px solid #93C5FD;
             text-decoration: none;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-            transition: transform 0.14s ease;
+            min-height: 106px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .tdl-stat-card:hover { transform: translateY(-2px); }
-        .tdl-card-blue  { background: #EAF3FF; border-color: #93C5FD; }
-        .tdl-card-green { background: #E9FBF0; border-color: #86EFAC; }
-        .tdl-card-amber { background: #FFF8E1; border-color: #FCD34D; }
-        .tdl-card-red   { background: #FFEBEE; border-color: #FCA5A5; }
+        .tdl-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
+        }
+        .tdl-stat-card.is-active {
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.30), 0 8px 18px rgba(15, 23, 42, 0.12);
+            transform: translateY(-2px);
+        }
+        .tdl-stat-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 26px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tdl-card-blue  { background: #EAF3FF; border-color: #60A5FA; }
+        .tdl-card-green { background: #E9FBF0; border-color: #4ADE80; }
+        .tdl-card-amber { background: #FFF8E1; border-color: #FBBF24; }
+        .tdl-card-red   { background: #FFEBEE; border-color: #F87171; }
+
+        .tdl-card-blue  .tdl-stat-wave { color: #1D4ED8; }
+        .tdl-card-green .tdl-stat-wave { color: #16A34A; }
+        .tdl-card-amber .tdl-stat-wave { color: #D97706; }
+        .tdl-card-red   .tdl-stat-wave { color: #DC2626; }
 
         .tdl-stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 11px;
+            position: relative;
+            z-index: 2;
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 30px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
         }
         .tdl-card-blue  .tdl-stat-icon { background: #CFE2FF; color: #1D4ED8; }
         .tdl-card-green .tdl-stat-icon { background: #22C55E; color: #FFFFFF; }
         .tdl-card-amber .tdl-stat-icon { background: #F59E0B; color: #FFFFFF; }
         .tdl-card-red   .tdl-stat-icon { background: #EF4444; color: #FFFFFF; }
 
-        .tdl-stat-label { font-size: 13px; font-weight: 700; color: #0B2863; line-height: 1.2; }
+        .tdl-stat-body {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        .tdl-stat-label { font-size: 14px; font-weight: 700; color: #0B2863; line-height: 1.2; }
         .tdl-card-green .tdl-stat-label { color: #14532D; }
         .tdl-card-amber .tdl-stat-label { color: #78350F; }
         .tdl-card-red   .tdl-stat-label { color: #991B1B; }
 
-        .tdl-stat-val { font-size: 27px; font-weight: 800; color: #0B2863; line-height: 1.1; margin-top: 2px; text-align: center; }
+        .tdl-stat-val { font-size: 29px; font-weight: 800; color: #0B2863; line-height: 1.08; margin-top: 3px; text-align: center; }
         .tdl-card-green .tdl-stat-val { color: #064E3B; }
         .tdl-card-amber .tdl-stat-val { color: #78350F; }
         .tdl-card-red   .tdl-stat-val { color: #7F1D1D; }
+
+        /* 3. LOCKED CURVED-TAB SECTION CONTAINER */
+        .tdl-section {
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            background: #FFFFFF;
+            overflow: visible;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+        }
+        .tdl-section-bar {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            background: #F5F8FE;
+            border-bottom: 1.5px solid #C5DAF7;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            min-height: 48px;
+            padding-right: 16px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tdl-tab-group {
+            display: flex;
+            align-items: stretch;
+            flex: 0 0 auto;
+            max-width: 100%;
+        }
+        .tdl-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 20px;
+            padding: 7px 14px;
+            border-top-left-radius: 11px;
+            width: var(--tdl-tab-w, 280px);
+            white-space: nowrap;
+        }
+        .tdl-tab-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 17px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .tdl-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        @media (max-width: 640px) {
+            .tdl-tab-group { width: 100%; }
+            .tdl-section-tab { width: auto; flex: 1; }
+        }
+        .tdl-section-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            padding: 6px 0;
+        }
+        .tdl-section-meta i { color: #0866D9; font-size: 14px; }
+
+        .tdl-body {
+            padding: 16px 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
         /* Toolbar */
         .tdl-toolbar {
@@ -149,7 +333,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 7px;
+            gap: 8px;
             height: 40px;
             padding: 0 18px;
             border-radius: 10px;
@@ -161,20 +345,32 @@
             text-decoration: none;
             box-shadow: 0 4px 10px rgba(13, 82, 201, 0.25);
             white-space: nowrap;
+            transition: filter 0.12s ease;
         }
         .tdl-btn-add:hover { filter: brightness(1.06); }
+        .tdl-btn-add i { font-size: 14px; }
 
         .tdl-ctrl-wrap {
             position: relative;
             display: flex;
             align-items: center;
             background: #FFFFFF;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #CBD5E1;
             border-radius: 10px;
             height: 40px;
             padding: 0 12px;
+            transition: border-color 0.14s ease, box-shadow 0.14s ease;
         }
-        .tdl-ctrl-icon { color: #0B2863; flex-shrink: 0; margin-right: 8px; }
+        .tdl-ctrl-wrap:focus-within {
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.12);
+        }
+        .tdl-ctrl-icon {
+            color: #0B2863;
+            flex-shrink: 0;
+            margin-right: 9px;
+            font-size: 14px;
+        }
         .tdl-select,
         .tdl-search {
             width: 100%;
@@ -196,19 +392,41 @@
             background-position: right 2px center;
             padding-right: 22px;
             cursor: pointer;
+            font-weight: 600 !important;
         }
+        .tdl-select option { font-weight: 600; }
 
-        /* LOCKED GLOBAL MASTER TABLE DESIGN */
-        .tdl-table-wrap {
+        /* LOCKED GLOBAL MASTER TABLE DESIGN (Rounded Outer Border + Separated Cells + Theme Scrollbar) */
+        .tdl-table-scroll {
             width: 100%;
             overflow-x: auto;
-            border: 1px solid #CBD5E1;
-            border-radius: 10px;
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #EAF2FD;
+        }
+        .tdl-table-scroll::-webkit-scrollbar { height: 9px; width: 9px; }
+        .tdl-table-scroll::-webkit-scrollbar-track {
+            background: #EAF2FD;
+            border-radius: 999px;
+            border: 1px solid #CFE3FA;
+        }
+        .tdl-table-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #1E6BE3 0%, #0866D9 100%);
+            border-radius: 999px;
+            border: 2px solid #EAF2FD;
+        }
+        .tdl-table-scroll::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(90deg, #0052B4 0%, #003A9B 100%);
         }
         .tdl-table {
             width: 100%;
-            border-collapse: collapse;
-            min-width: 820px;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            min-width: 860px;
             background: #FFFFFF;
         }
         .tdl-table thead th {
@@ -216,26 +434,34 @@
             color: #111827;
             font-size: 12.5px;
             font-weight: 600;
-            padding: 12px 12px;
+            padding: 11px 10px;
             text-align: center;
-            border: 1px solid #CBD5E1;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
             white-space: nowrap;
+            vertical-align: middle;
+        }
+        .tdl-table thead th i {
+            margin-right: 5px;
+            color: #0866D9;
+            font-size: 12.5px;
         }
         .tdl-table thead th.left,
-        .tdl-table tbody td.left { text-align: left; }
+        .tdl-table tbody td.left { text-align: center; }
         .tdl-table tbody td {
             background: #FFFFFF;
-            padding: 12px 12px;
+            padding: 10px 10px;
             font-size: 13px;
-            font-weight: 500;
-            color: #1F2937;
+            font-weight: 400;
+            color: #111111;
             text-align: center;
             vertical-align: middle;
             border: 1px solid #E3F2FD;
+            border-radius: 6px;
         }
-        .tdl-table tbody tr:hover td { background: #F8FBFF; }
+        .tdl-table tbody tr:hover td { background: #F5F9FF; }
 
-        /* Priority & Status Badges (PDF Section 6) */
+        /* Priority & Status Badges */
         .tdl-badge {
             display: inline-flex;
             align-items: center;
@@ -244,9 +470,10 @@
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             white-space: nowrap;
         }
+        .tdl-badge i { font-size: 12px; }
         .tdl-prio-high   { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
         .tdl-prio-medium { background: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
         .tdl-prio-low    { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
@@ -256,20 +483,24 @@
         .tdl-st-completed { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
         .tdl-st-overdue   { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
 
-        /* Circular Master Action Buttons */
+        /* Borderless Circular Master Action Buttons (Lock PDF) */
         .tdl-act-group { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
         .tdl-circle-btn {
-            width: 31px;
-            height: 31px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
+            border: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             text-decoration: none;
+            font-size: 13.5px;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
-        .tdl-circle-edit { background: #FFF8E1; border: 1px solid #FFE082; color: #F57F17; }
-        .tdl-circle-del  { background: #FFEBEE; border: 1px solid #EF9A9A; color: #C62828; }
+        .tdl-circle-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .tdl-circle-edit { background: #FEF9C3; color: #B45309; }
+        .tdl-circle-del  { background: #FEE2E2; color: #DC2626; }
 
         /* Page 12 Locked Pagination */
         .tdl-footer {
@@ -299,261 +530,337 @@
             justify-content: center;
             text-decoration: none;
         }
+        .tdl-pg-btn:hover { background: #EFF6FF; border-color: #93C5FD; color: #0866D9; }
         .tdl-pg-btn.active { background: #1565C0; border-color: #1565C0; color: #FFFFFF; }
         .tdl-pg-btn.disabled { color: #9CA3AF; background: #F9FAFB; pointer-events: none; }
+
+        .tdl-alert {
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .tdl-alert-ok { background: #ECFDF5; border: 1px solid #86EFAC; color: #14532D; }
+        .tdl-alert-warn { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
     </style>
 
     <div class="tdl-page">
         <div class="tdl-shell">
 
-            {{-- 1. MASTER LAYERED WAVE BANNER --}}
+            {{-- 1. MASTER HEADER BANNER (Lock PDF Standard) --}}
             <div class="tdl-banner">
-                <div class="tdl-banner-left">
-                    <div class="tdl-banner-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                            <rect x="3" y="4" width="18" height="17" rx="3"/>
-                            <path d="M8 2v4M16 2v4M3 9h18M9 15l2 2 4-4"/>
-                        </svg>
-                    </div>
-                    <h1 class="tdl-banner-title">To-Do List</h1>
-                </div>
-                <svg class="tdl-banner-wave" viewBox="0 0 400 90" preserveAspectRatio="none">
-                    <path d="M40 90 C130 20, 250 75, 400 10 L400 90 Z" fill="#38BDF8"/>
+                <svg class="tdl-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
                 </svg>
+
+                <div class="tdl-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="tdl-banner-left">
+                    <div class="tdl-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div class="tdl-banner-divider" aria-hidden="true"></div>
+                    <div>
+                        <h1 class="tdl-banner-title">To-Do List</h1>
+                        <p class="tdl-banner-sub">Manage, track and prioritize tasks, deadlines &amp; daily tender activities</p>
+                    </div>
+                </div>
+
+                <div class="tdl-banner-actions">
+                    <a href="{{ route('todos.create') }}" class="tdl-btn-banner">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span>Add New Task</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="tdl-body">
+            @if(session('success'))
+                <div class="tdl-alert tdl-alert-ok">
+                    <span><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>{{ session('success') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
+                </div>
+            @endif
 
-                @if(session('success'))
-                    <div style="background:#ECFDF5; border:1px solid #86EFAC; color:#14532D; padding:10px 15px; border-radius:9px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center;">
-                        <span>{{ session('success') }}</span>
-                        <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
+            @if(session('warning'))
+                <div class="tdl-alert tdl-alert-warn">
+                    <span><i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>{{ session('warning') }}</span>
+                </div>
+            @endif
+
+            {{-- 2. FOUR SUMMARY CARDS (Large Font Awesome Icons + Lock PDF Wave Cards) --}}
+            <div class="tdl-cards-grid">
+                <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'all'])) }}"
+                   class="tdl-stat-card tdl-card-blue {{ $status === 'all' ? 'is-active' : '' }}">
+                    <div class="tdl-stat-icon" aria-hidden="true">
+                        <i class="fa-solid fa-list-check"></i>
                     </div>
-                @endif
-
-                @if(session('warning'))
-                    <div style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; padding:10px 15px; border-radius:9px; font-size:13px; font-weight:600;">
-                        {{ session('warning') }}
+                    <div class="tdl-stat-body">
+                        <div class="tdl-stat-label">Total Tasks</div>
+                        <div class="tdl-stat-val">{{ str_pad((string) ($counts['all'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                     </div>
-                @endif
+                    <svg class="tdl-stat-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                </a>
 
-                {{-- 2. FOUR SUMMARY CARDS (2-DIGIT FORMAT) --}}
-                <div class="tdl-cards-grid">
-                    <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'all'])) }}" class="tdl-stat-card tdl-card-blue">
-                        <div class="tdl-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3V3zm0 8 2 2 4-4-1.4-1.4-2.6 2.6-.6-.6L9 11z"/></svg>
-                        </div>
-                        <div>
-                            <div class="tdl-stat-label">Total Tasks</div>
-                            <div class="tdl-stat-val">{{ str_pad((string) ($counts['all'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                        </div>
-                    </a>
+                <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'completed'])) }}"
+                   class="tdl-stat-card tdl-card-green {{ $status === 'completed' ? 'is-active' : '' }}">
+                    <div class="tdl-stat-icon" aria-hidden="true">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="tdl-stat-body">
+                        <div class="tdl-stat-label">Completed</div>
+                        <div class="tdl-stat-val">{{ str_pad((string) ($counts['completed'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                    </div>
+                    <svg class="tdl-stat-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                </a>
 
-                    <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'completed'])) }}" class="tdl-stat-card tdl-card-green">
-                        <div class="tdl-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        </div>
-                        <div>
-                            <div class="tdl-stat-label">Completed</div>
-                            <div class="tdl-stat-val">{{ str_pad((string) ($counts['completed'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                        </div>
-                    </a>
+                <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'in_progress'])) }}"
+                   class="tdl-stat-card tdl-card-amber {{ $status === 'in_progress' ? 'is-active' : '' }}">
+                    <div class="tdl-stat-icon" aria-hidden="true">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div class="tdl-stat-body">
+                        <div class="tdl-stat-label">In Progress</div>
+                        <div class="tdl-stat-val">{{ str_pad((string) ($counts['in_progress'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                    </div>
+                    <svg class="tdl-stat-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                </a>
 
-                    <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'in_progress'])) }}" class="tdl-stat-card tdl-card-amber">
-                        <div class="tdl-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12v4c0 2.2-1.2 4.1-3 5.2l-1.5.8 1.5.8c1.8 1.1 3 3 3 5.2v4H6v-4c0-2.2 1.2-4.1 3-5.2l1.5-.8L9 11.2C7.2 10.1 6 8.2 6 6V2z"/></svg>
-                        </div>
-                        <div>
-                            <div class="tdl-stat-label">In Progress</div>
-                            <div class="tdl-stat-val">{{ str_pad((string) ($counts['in_progress'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                        </div>
-                    </a>
+                <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'overdue'])) }}"
+                   class="tdl-stat-card tdl-card-red {{ $status === 'overdue' ? 'is-active' : '' }}">
+                    <div class="tdl-stat-icon" aria-hidden="true">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                    </div>
+                    <div class="tdl-stat-body">
+                        <div class="tdl-stat-label">Overdue</div>
+                        <div class="tdl-stat-val">{{ str_pad((string) ($counts['overdue'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                    </div>
+                    <svg class="tdl-stat-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                </a>
+            </div>
 
-                    <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'overdue'])) }}" class="tdl-stat-card tdl-card-red">
-                        <div class="tdl-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+            {{-- 3. LOCKED CURVED-TAB SECTION: TASK LIST & FILTERS --}}
+            <div class="tdl-section">
+                <div class="tdl-section-bar">
+                    <div class="tdl-tab-group">
+                        <div class="tdl-section-tab">
+                            <span class="tdl-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </span>
+                            <span>Task Register &amp; List</span>
                         </div>
-                        <div>
-                            <div class="tdl-stat-label">Overdue</div>
-                            <div class="tdl-stat-val">{{ str_pad((string) ($counts['overdue'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                        </div>
-                    </a>
+                        <svg class="tdl-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                    </div>
+
+                    <div class="tdl-section-meta">
+                        <i class="fa-solid fa-table-list"></i>
+                        <span>Showing {{ $todos->total() }} {{ $todos->total() === 1 ? 'task' : 'tasks' }}</span>
+                    </div>
                 </div>
 
-                {{-- 3. TOOLBAR (ADD BUTTON + 3 FILTERS + SEARCH) --}}
-                <form method="GET" action="{{ route('todos.index') }}" id="tdlFilterForm" class="tdl-toolbar">
-                    <a href="{{ route('todos.create') }}" class="tdl-btn-add">+ Add New Task</a>
+                <div class="tdl-body">
+                    {{-- TOOLBAR (ADD BUTTON + 3 FILTERS + SEARCH) --}}
+                    <form method="GET" action="{{ route('todos.index') }}" id="tdlFilterForm" class="tdl-toolbar">
+                        <a href="{{ route('todos.create') }}" class="tdl-btn-add">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add New Task</span>
+                        </a>
 
-                    <div class="tdl-ctrl-wrap">
-                        <svg class="tdl-ctrl-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
-                        <select name="status" class="tdl-select" onchange="this.form.submit()">
-                            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Status</option>
-                            <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
-                            <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Completed</option>
-                            <option value="overdue" {{ $status === 'overdue' ? 'selected' : '' }}>Overdue</option>
-                        </select>
-                    </div>
+                        <div class="tdl-ctrl-wrap">
+                            <i class="fa-solid fa-filter tdl-ctrl-icon"></i>
+                            <select name="status" class="tdl-select" onchange="this.form.submit()">
+                                <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Status</option>
+                                <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                                <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Completed</option>
+                                <option value="overdue" {{ $status === 'overdue' ? 'selected' : '' }}>Overdue</option>
+                            </select>
+                        </div>
 
-                    <div class="tdl-ctrl-wrap">
-                        <svg class="tdl-ctrl-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3v18h2v-7h12l-2.5-4.5L18 5H6V3H4z"/></svg>
-                        <select name="priority" class="tdl-select" onchange="this.form.submit()">
-                            <option value="all" {{ $priority === 'all' ? 'selected' : '' }}>All Priority</option>
-                            <option value="high" {{ $priority === 'high' ? 'selected' : '' }}>High</option>
-                            <option value="medium" {{ $priority === 'medium' ? 'selected' : '' }}>Medium</option>
-                            <option value="low" {{ $priority === 'low' ? 'selected' : '' }}>Low</option>
-                        </select>
-                    </div>
+                        <div class="tdl-ctrl-wrap">
+                            <i class="fa-solid fa-flag tdl-ctrl-icon"></i>
+                            <select name="priority" class="tdl-select" onchange="this.form.submit()">
+                                <option value="all" {{ $priority === 'all' ? 'selected' : '' }}>All Priority</option>
+                                <option value="high" {{ $priority === 'high' ? 'selected' : '' }}>High</option>
+                                <option value="medium" {{ $priority === 'medium' ? 'selected' : '' }}>Medium</option>
+                                <option value="low" {{ $priority === 'low' ? 'selected' : '' }}>Low</option>
+                            </select>
+                        </div>
 
-                    <div class="tdl-ctrl-wrap">
-                        <svg class="tdl-ctrl-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                        <select name="type" class="tdl-select" onchange="this.form.submit()">
-                            <option value="all" {{ $type === 'all' ? 'selected' : '' }}>All Types</option>
-                            @foreach($taskTypes as $tKey => $tLabel)
-                                <option value="{{ $tKey }}" {{ $type === $tKey ? 'selected' : '' }}>{{ $tLabel }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                        <div class="tdl-ctrl-wrap">
+                            <i class="fa-solid fa-layer-group tdl-ctrl-icon"></i>
+                            <select name="type" class="tdl-select" onchange="this.form.submit()">
+                                <option value="all" {{ $type === 'all' ? 'selected' : '' }}>All Types</option>
+                                @foreach($taskTypes as $tKey => $tLabel)
+                                    <option value="{{ $tKey }}" {{ $type === $tKey ? 'selected' : '' }}>{{ $tLabel }}</option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <div class="tdl-ctrl-wrap">
-                        <svg class="tdl-ctrl-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                        <input type="text" name="search" value="{{ $search }}" placeholder="Search Task..." class="tdl-search" oninput="tdlDebouncedSearch()">
-                    </div>
-                </form>
+                        <div class="tdl-ctrl-wrap">
+                            <i class="fa-solid fa-magnifying-glass tdl-ctrl-icon"></i>
+                            <input type="text" name="search" value="{{ $search }}" placeholder="Search Task..." class="tdl-search" oninput="tdlDebouncedSearch()">
+                        </div>
+                    </form>
 
-                {{-- 4. TASK TABLE --}}
-                <div class="tdl-table-wrap">
-                    <table class="tdl-table">
-                        <thead>
-                            <tr>
-                                <th style="width:65px;">#</th>
-                                <th class="left">Task / Activity</th>
-                                <th style="width:120px;">Task Type</th>
-                                <th style="width:130px;">Priority</th>
-                                <th style="width:145px;">Due Date</th>
-                                <th style="width:150px;">Status</th>
-                                <th style="width:120px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($todos as $idx => $todo)
-                                @php
-                                    $serial = ($todos->firstItem() ?? 1) + $idx;
-                                    $effStatus = $todo->effective_status;
-                                    $prio = strtolower((string) $todo->priority);
-                                @endphp
+                    {{-- TASK TABLE (Lock PDF Rounded #5B9BD5 Style) --}}
+                    <div class="tdl-table-scroll">
+                        <table class="tdl-table">
+                            <thead>
                                 <tr>
-                                    <td style="font-weight:700; color:#0B2863;">{{ str_pad((string) $serial, 2, '0', STR_PAD_LEFT) }}</td>
-
-                                    <td class="left" style="font-weight:600; color:#0F172A;">
-                                        <div>{{ $todo->title }}</div>
-                                        @if($todo->assignee)
-                                            <div style="font-size:11px; color:#64748B; margin-top:2px;">Assigned: {{ $todo->assignee->name }}</div>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        <span style="padding:3px 9px; border-radius:6px; background:#F1F5F9; border:1px solid #CBD5E1; font-size:11.5px; font-weight:600; color:#334155;">
-                                            {{ $todo->category_label }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        @if(in_array($prio, ['high', 'urgent'], true))
-                                            <span class="tdl-badge tdl-prio-high">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 11l5-5 5 5M7 18l5-5 5 5"/></svg>
-                                                <span>High</span>
-                                            </span>
-                                        @elseif($prio === 'low')
-                                            <span class="tdl-badge tdl-prio-low">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 10l5 5 5-5"/></svg>
-                                                <span>Low</span>
-                                            </span>
-                                        @else
-                                            <span class="tdl-badge tdl-prio-medium">
-                                                <span style="font-weight:800;">=</span>
-                                                <span>Medium</span>
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td style="font-weight:600; color:#0F172A;">
-                                        {{ $todo->due_date ? $todo->due_date->format('d-M-Y') : '—' }}
-                                    </td>
-
-                                    <td>
-                                        @if($effStatus === 'completed')
-                                            <span class="tdl-badge tdl-st-completed">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 13l4 4L19 7"/></svg>
-                                                <span>Completed</span>
-                                            </span>
-                                        @elseif($effStatus === 'overdue')
-                                            <span class="tdl-badge tdl-st-overdue">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
-                                                <span>Overdue</span>
-                                            </span>
-                                        @elseif($effStatus === 'in_progress')
-                                            <span class="tdl-badge tdl-st-progress">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-3.2-6.9M21 4v5h-5"/></svg>
-                                                <span>In Progress</span>
-                                            </span>
-                                        @else
-                                            <span class="tdl-badge tdl-st-pending">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11h-4v-2h2V6h2v7z"/></svg>
-                                                <span>Pending</span>
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        <div class="tdl-act-group">
-                                            <a href="{{ route('todos.edit', $todo) }}" class="tdl-circle-btn tdl-circle-edit" title="Edit Task">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-                                            </a>
-
-                                            <form method="POST" action="{{ route('todos.destroy', $todo) }}" onsubmit="return confirm('Are you sure you want to delete this task?');" style="display:inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="tdl-circle-btn tdl-circle-del" title="Delete Task" style="border:1px solid #EF9A9A;">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v1H4v2h16V4h-5V3H9zM6 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8H6zm3 3h2v8H9v-8zm4 0h2v8h-2v-8z"/></svg>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
+                                    <th style="width:65px;">#</th>
+                                    <th class="left"><i class="fa-solid fa-list-check"></i>Task / Activity</th>
+                                    <th style="width:130px;"><i class="fa-solid fa-layer-group"></i>Task Type</th>
+                                    <th style="width:135px;"><i class="fa-solid fa-flag"></i>Priority</th>
+                                    <th style="width:145px;"><i class="fa-solid fa-calendar-days"></i>Due Date</th>
+                                    <th style="width:155px;"><i class="fa-solid fa-circle-info"></i>Status</th>
+                                    <th style="width:115px;">Actions</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" style="padding:32px; color:#64748B; font-weight:600;">No tasks found matching the selected filters.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                @forelse($todos as $idx => $todo)
+                                    @php
+                                        $serial = ($todos->firstItem() ?? 1) + $idx;
+                                        $effStatus = $todo->effective_status;
+                                        $prio = strtolower((string) $todo->priority);
+                                    @endphp
+                                    <tr>
+                                        <td style="font-weight:600; color:#0B2863;">{{ str_pad((string) $serial, 2, '0', STR_PAD_LEFT) }}</td>
 
-                {{-- 5. FOOTER & LOCKED PAGINATION --}}
-                <div class="tdl-footer">
-                    <div>
-                        @if($todos->total() > 0)
-                            Showing {{ $todos->firstItem() }} to {{ $todos->lastItem() }} of {{ $todos->total() }} tasks
-                        @else
-                            Showing 0 tasks
+                                        <td class="left">
+                                            <div style="font-weight:500; color:#0F172A;">{{ $todo->title }}</div>
+                                            @if($todo->assignee)
+                                                <div style="font-size:11px; color:#64748B; margin-top:2px;">
+                                                    <i class="fa-solid fa-user" style="font-size:10px; margin-right:4px; color:#0866D9;"></i>Assigned: {{ $todo->assignee->name }}
+                                                </div>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            <span style="padding:3px 9px; border-radius:6px; background:#F1F5F9; border:1px solid #CBD5E1; font-size:11.5px; font-weight:500; color:#334155;">
+                                                {{ $todo->category_label }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @if(in_array($prio, ['high', 'urgent'], true))
+                                                <span class="tdl-badge tdl-prio-high">
+                                                    <i class="fa-solid fa-angles-up"></i>
+                                                    <span>High</span>
+                                                </span>
+                                            @elseif($prio === 'low')
+                                                <span class="tdl-badge tdl-prio-low">
+                                                    <i class="fa-solid fa-chevron-down"></i>
+                                                    <span>Low</span>
+                                                </span>
+                                            @else
+                                                <span class="tdl-badge tdl-prio-medium">
+                                                    <i class="fa-solid fa-equals"></i>
+                                                    <span>Medium</span>
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td style="font-weight:500; color:#0F172A;">
+                                            {{ $todo->due_date ? $todo->due_date->format('d-M-Y') : '—' }}
+                                        </td>
+
+                                        <td>
+                                            @if($effStatus === 'completed')
+                                                <span class="tdl-badge tdl-st-completed">
+                                                    <i class="fa-solid fa-circle-check"></i>
+                                                    <span>Completed</span>
+                                                </span>
+                                            @elseif($effStatus === 'overdue')
+                                                <span class="tdl-badge tdl-st-overdue">
+                                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                                    <span>Overdue</span>
+                                                </span>
+                                            @elseif($effStatus === 'in_progress')
+                                                <span class="tdl-badge tdl-st-progress">
+                                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                                    <span>In Progress</span>
+                                                </span>
+                                            @else
+                                                <span class="tdl-badge tdl-st-pending">
+                                                    <i class="fa-solid fa-clock"></i>
+                                                    <span>Pending</span>
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            <div class="tdl-act-group">
+                                                <a href="{{ route('todos.edit', $todo) }}" class="tdl-circle-btn tdl-circle-edit" title="Edit Task">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </a>
+
+                                                <form method="POST" action="{{ route('todos.destroy', $todo) }}" onsubmit="return confirm('Are you sure you want to delete this task?');" style="display:inline;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="tdl-circle-btn tdl-circle-del" title="Delete Task">
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" style="padding:32px; color:#64748B; font-weight:500;">
+                                            <i class="fa-regular fa-folder-open" style="margin-right:6px;"></i>No tasks found matching the selected filters.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{-- FOOTER & LOCKED PAGINATION --}}
+                    <div class="tdl-footer">
+                        <div>
+                            @if($todos->total() > 0)
+                                Showing {{ $todos->firstItem() }} to {{ $todos->lastItem() }} of {{ $todos->total() }} tasks
+                            @else
+                                Showing 0 tasks
+                            @endif
+                        </div>
+
+                        @if($todos->lastPage() >= 1)
+                            <div class="tdl-pagination">
+                                <a href="{{ $todos->onFirstPage() ? '#' : $todos->url(1) }}" class="tdl-pg-btn {{ $todos->onFirstPage() ? 'disabled' : '' }}" aria-label="First Page"><i class="fa-solid fa-angles-left" style="font-size:11px;"></i></a>
+                                <a href="{{ $todos->previousPageUrl() ?: '#' }}" class="tdl-pg-btn {{ $todos->onFirstPage() ? 'disabled' : '' }}" aria-label="Previous Page"><i class="fa-solid fa-angle-left" style="font-size:11px;"></i></a>
+                                @for($p = 1; $p <= $todos->lastPage(); $p++)
+                                    <a href="{{ $todos->url($p) }}" class="tdl-pg-btn {{ $p === $todos->currentPage() ? 'active' : '' }}">{{ $p }}</a>
+                                @endfor
+                                <a href="{{ $todos->nextPageUrl() ?: '#' }}" class="tdl-pg-btn {{ !$todos->hasMorePages() ? 'disabled' : '' }}" aria-label="Next Page"><i class="fa-solid fa-angle-right" style="font-size:11px;"></i></a>
+                                <a href="{{ !$todos->hasMorePages() ? '#' : $todos->url($todos->lastPage()) }}" class="tdl-pg-btn {{ !$todos->hasMorePages() ? 'disabled' : '' }}" aria-label="Last Page"><i class="fa-solid fa-angles-right" style="font-size:11px;"></i></a>
+                            </div>
                         @endif
                     </div>
-
-                    @if($todos->lastPage() >= 1)
-                        <div class="tdl-pagination">
-                            <a href="{{ $todos->onFirstPage() ? '#' : $todos->url(1) }}" class="tdl-pg-btn {{ $todos->onFirstPage() ? 'disabled' : '' }}">&laquo;</a>
-                            <a href="{{ $todos->previousPageUrl() ?: '#' }}" class="tdl-pg-btn {{ $todos->onFirstPage() ? 'disabled' : '' }}">&lsaquo;</a>
-                            @for($p = 1; $p <= $todos->lastPage(); $p++)
-                                <a href="{{ $todos->url($p) }}" class="tdl-pg-btn {{ $p === $todos->currentPage() ? 'active' : '' }}">{{ $p }}</a>
-                            @endfor
-                            <a href="{{ $todos->nextPageUrl() ?: '#' }}" class="tdl-pg-btn {{ !$todos->hasMorePages() ? 'disabled' : '' }}">&rsaquo;</a>
-                            <a href="{{ !$todos->hasMorePages() ? '#' : $todos->url($todos->lastPage()) }}" class="tdl-pg-btn {{ !$todos->hasMorePages() ? 'disabled' : '' }}">&raquo;</a>
-                        </div>
-                    @endif
                 </div>
-
             </div>
+
         </div>
     </div>
 

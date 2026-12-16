@@ -14,20 +14,29 @@
         .title { font-size: 18px; font-weight: 800; color: #003A9B; margin: 0; }
         .sub { font-size: 11px; color: #475569; margin: 3px 0 0; }
         .meta { text-align: right; font-size: 10.5px; color: #334155; }
-        table { width: 100%; border-collapse: collapse; }
-        th { background: #E3F2FD; color: #111827; font-weight: 700; padding: 6px; border: 1px solid #94A3B8; text-align: center; }
-        td { padding: 6px; border: 1px solid #CBD5E1; vertical-align: middle; }
-        .tfoot td { background: #EFF6FF; font-weight: 800; }
-        .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
-        .btn { padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid #CBD5E1; background: #fff; color: #111; }
-        .btn-blue { background: #0052B4; color: #fff; border-color: #0052B4; }
-        @media print { .no-print { display: none !important; } body { padding: 0; } }
+        table { width: 100%; border-collapse: separate; border-spacing: 3px 3px; }
+        .table-wrap { border: 1.5px solid #5B9BD5; border-radius: 12px; padding: 5px; background: #FFFFFF; }
+        th { background: #E3F2FD; color: #111827; font-weight: 600; padding: 7px 6px; border: 1px solid #C5DDF7; border-radius: 6px; text-align: center; }
+        td { padding: 6px; border: 1px solid #E3F2FD; border-radius: 5px; vertical-align: middle; font-weight: 400; }
+        .tfoot td { background: #E3F2FD; font-weight: 700; border: 1px solid #C5DDF7; }
+        .no-print { margin-bottom: 12px; display: flex; gap: 9px; align-items: center; }
+        .btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; border: 1.5px solid #CBD5E1; background: #fff; color: #0B2863; }
+        .btn-pdf { height: 38px; padding: 0 15px; border-radius: 9px; border: 1.5px solid #EF4444; background: linear-gradient(180deg, #C81414 0%, #8E0B0B 100%); color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-sep { width: 1.5px; height: 18px; background: rgba(255,255,255,0.72); border-radius: 1px; }
+        @media print { .no-print { display: none !important; } body { padding: 0; } .table-wrap { border-color: #94A3B8; } }
     </style>
 </head>
 <body>
     <div class="no-print">
-        <button type="button" class="btn btn-blue" onclick="window.print()">Print / Save PDF</button>
-        <a href="{{ route('epads.index') }}" class="btn">Back to List</a>
+        <button type="button" class="btn-pdf" onclick="window.print()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 2h8l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#FFFFFF"/><path d="M14 2v5h5" fill="#FECACA"/><path d="M9.5 13.5c1-2.5 2.5-4 2.5-5.5s-.8-1-1 0c-.3 1.3.5 3.3 2.5 4.5 1.3.8 2.8.8 2.8 0s-1.5-.8-3.3 0c-2 .8-4.5 2-3.5 1z" stroke="#B91C1C" stroke-width="1.2" stroke-linecap="round"/><rect x="6.5" y="15.5" width="11" height="5" rx="1" fill="#B91C1C"/><text x="12" y="19.3" text-anchor="middle" font-size="4.4" font-weight="800" fill="#FFFFFF" font-family="Arial,sans-serif">PDF</text></svg>
+            <span class="btn-sep"></span>
+            <span>Print / Save PDF</span>
+        </button>
+        <a href="{{ route('epads.index') }}" class="btn">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+            <span>Back to List</span>
+        </a>
     </div>
 
     <div class="top">
@@ -42,6 +51,7 @@
         </div>
     </div>
 
+    <div class="table-wrap">
     <table>
         <thead>
             <tr>
@@ -81,6 +91,7 @@
             </tr>
         </tbody>
     </table>
+    </div>
 
     @if(!empty($autoPrint))
         <script>window.addEventListener('load', () => { setTimeout(() => window.print(), 250); });</script>

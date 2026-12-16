@@ -72,28 +72,28 @@
             {{-- 5 LOCK PDF WAVE KPI CARDS --}}
             <div class="tsp-kpi-row-5">
                 <div class="tsp-kpi-box tsp-kpi-1">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M2 3h3l2.2 11a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Purchase</div><div class="tsp-kpi-val">Rs. {{ number_format($totalPurchase, 0) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-2">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="m9 15 2 2 4-4"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-money-check-dollar"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Paid</div><div class="tsp-kpi-val">Rs. {{ number_format($totalPaid, 0) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-4">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
                     <div class="tsp-kpi-body"><div class="tsp-kpi-label">Remaining Payable</div><div class="tsp-kpi-val">Rs. {{ number_format($remainingPayable, 0) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-5">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg></div>
-                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Vendors</div><div class="tsp-kpi-val">{{ $totalVendors }}</div></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-store"></i></div>
+                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Vendors</div><div class="tsp-kpi-val">{{ str_pad((string) ($totalVendors ?? 0), 2, '0', STR_PAD_LEFT) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
                 <div class="tsp-kpi-box tsp-kpi-3">
-                    <div class="tsp-kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
-                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Items</div><div class="tsp-kpi-val">{{ $totalItems }}</div></div>
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="tsp-kpi-body"><div class="tsp-kpi-label">Total Items</div><div class="tsp-kpi-val">{{ str_pad((string) ($totalItems ?? 0), 2, '0', STR_PAD_LEFT) }}</div></div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </div>
             </div>
@@ -104,7 +104,7 @@
                     <div class="tsp-tab-group">
                         <div class="tsp-curved-tab">
                             <span class="tsp-curved-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
                             </span>
                             <span>Purchase Register (Tender Wise)</span>
                         </div>
@@ -123,7 +123,6 @@
                             <thead>
                                 <tr>
                                     <th>Sr. No.</th>
-                                    <th>Purchase No.</th>
                                     <th>Tender No.</th>
                                     <th class="left">Tender Title</th>
                                     <th>Department Name</th>
@@ -140,7 +139,6 @@
                                 @forelse($purchases as $idx => $p)
                                     <tr>
                                         <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                        <td style="font-weight:500; color:#0B2863;">{{ $p->purchase_no }}</td>
                                         <td>{{ $p->tender?->effective_tender_no ?? '—' }}</td>
                                         <td class="left">{{ Str::limit($p->tender?->title ?? '—', 42) }}</td>
                                         <td>{{ $p->tender?->department?->name ?? '—' }}</td>
@@ -168,12 +166,12 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="12" style="padding:26px;">No purchase records match the selected filters.</td></tr>
+                                    <tr><td colspan="11" style="padding:26px;">No purchase records match the selected filters.</td></tr>
                                 @endforelse
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="7" class="right">Total</td>
+                                    <td colspan="6" class="right">Total</td>
                                     <td>{{ $totalItems }}</td>
                                     <td class="right">{{ number_format($totalPurchase, 0) }}</td>
                                     <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($totalPaid, 0) }}</td>

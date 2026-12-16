@@ -86,7 +86,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M2 3h3l2.2 11a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></span>
                                     <span>Purchase Details (Vendor Wise)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -132,7 +132,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><path d="M8 10h8M8 14h6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
                                     <span>Sales Details (Supply to Department)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -182,7 +182,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M7 15h4"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
                                     <span>Vendor Payment Details</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -228,7 +228,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></span>
                                     <span>Financial Summary</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -236,7 +236,7 @@
                         </div>
                         <div class="tsp-table-outer">
                             <div class="tsp-table-wrap">
-                                <table class="tsp-table">
+                                <table class="tsp-table tsp-table-kv">
                                     <tbody>
                                         <tr><td class="left">Award Value (Rs.)</td><td class="right">{{ number_format($awardValue, 0) }}</td></tr>
                                         <tr><td class="left">Purchase Cost (Rs.)</td><td class="right">{{ number_format($totalPurchase, 0) }}</td></tr>
@@ -255,7 +255,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20h-19"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
                                     <span>Amount Comparison</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -280,8 +280,11 @@
 
                 {{-- REMARKS (SECTION 5.9 STATUS RULE) & SIGNATURES --}}
                 <div style="display:grid; grid-template-columns:1.1fr 1.2fr; gap:24px; align-items:end; padding-top:8px;">
-                    <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:9px; padding:12px 15px; font-size:12.5px;">
-                        <div style="font-weight:700; color:#0B2863; margin-bottom:4px;">Remarks</div>
+                    <div style="background:#EEF5FF; border:1.5px solid #BFDBFE; border-radius:12px; padding:14px 16px; font-size:12.5px; box-shadow:0 2px 6px rgba(21,101,192,0.06);">
+                        <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; color:#0B2863; margin-bottom:6px;">
+                            <i class="fa-solid fa-comment-dots" style="color:#0F172A; font-size:16px;" aria-hidden="true"></i>
+                            <span>Remarks</span>
+                        </div>
                         @if($isAccountClosed)
                             <div style="color:#14532D; font-weight:700;">Supply completed as per Tender / Work Order. All vendor payments and department receipts settled; account closed.</div>
                         @else

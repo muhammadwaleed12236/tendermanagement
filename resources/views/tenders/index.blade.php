@@ -63,11 +63,15 @@
             box-sizing: border-box;
         }
 
-        .tr-page *,
+        .tr-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
         .tr-page *::before,
         .tr-page *::after {
             box-sizing: border-box;
             font-style: normal !important;
+        }
+        .tr-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
         }
 
         .tr-shell {
@@ -353,6 +357,11 @@
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
         }
 
+        .tr-kpi-icon-box i {
+            font-size: 24px;
+            color: #FFFFFF;
+        }
+
         .tr-kpi-icon-box svg {
             width: 25px;
             height: 25px;
@@ -368,7 +377,7 @@
         }
 
         .tr-kpi-label {
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 700;
             line-height: 1.2;
             margin-bottom: 3px;
@@ -459,7 +468,9 @@
             padding-left: 34px;
             padding-right: 32px;
             cursor: pointer;
+            font-weight: 600;
         }
+        .tr-filter-select option { font-weight: 600; }
 
         .tr-filter-input-pl {
             padding-left: 34px;
@@ -579,7 +590,7 @@
             width: 100%;
             border-collapse: separate;
             border-spacing: 3px 3px;
-            text-align: left;
+            text-align: center;
             background: #FFFFFF;
         }
 
@@ -615,6 +626,7 @@
             font-size: 12.5px;
             font-weight: 400;
             color: #111111;
+            text-align: center;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
             vertical-align: middle;
@@ -822,6 +834,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 16px;
         }
 
         .tr-cal-curved-cap {
@@ -1273,15 +1286,12 @@
                 <div class="tr-kpi-grid">
                     <!-- Total Tenders (07. Midnight Navy) -->
                     <div class="tr-kpi-card tr-kpi-blue">
-                        <div class="tr-kpi-icon-box">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
+                        <div class="tr-kpi-icon-box" aria-hidden="true">
+                            <i class="fa-solid fa-file-lines"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Total Tenders</div>
-                            <div class="tr-kpi-val">{{ $kpiTotalTenders }}</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiTotalTenders ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                             <div class="tr-kpi-desc">All Registered</div>
                         </div>
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -1292,15 +1302,12 @@
 
                     <!-- Awarded / Won (10. Forest Green) -->
                     <div class="tr-kpi-card tr-kpi-green">
-                        <div class="tr-kpi-icon-box">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 21h8m-4-4v4m-4.5-9.5A4.5 4.5 0 017 7V5h10v2a4.5 4.5 0 01-.5 4.5M7 5H5a2 2 0 00-2 2v1a3 3 0 003 3h1m10-6h2a2 2 0 012 2v1a3 3 0 01-3 3h-1" />
-                            </svg>
+                        <div class="tr-kpi-icon-box" aria-hidden="true">
+                            <i class="fa-solid fa-trophy"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Awarded / Won</div>
-                            <div class="tr-kpi-val">{{ $kpiWon }}</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiWon ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                             <div class="tr-kpi-desc">Approved Bids</div>
                         </div>
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -1311,15 +1318,12 @@
 
                     <!-- In Process (Premium Orange) -->
                     <div class="tr-kpi-card tr-kpi-orange">
-                        <div class="tr-kpi-icon-box">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 3h12M6 21h12M8 3v3a4 4 0 004 4 4 4 0 004-4V3M8 21v-3a4 4 0 014-4 4 4 0 014 4v3" />
-                            </svg>
+                        <div class="tr-kpi-icon-box" aria-hidden="true">
+                            <i class="fa-solid fa-hourglass-half"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">In Process</div>
-                            <div class="tr-kpi-val">{{ $kpiInProcess }}</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiInProcess ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                             <div class="tr-kpi-desc">Active Progress</div>
                         </div>
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -1330,16 +1334,12 @@
 
                     <!-- Not Awarded (05. Burgundy) -->
                     <div class="tr-kpi-card tr-kpi-red">
-                        <div class="tr-kpi-icon-box">
-                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                    clip-rule="evenodd" />
-                            </svg>
+                        <div class="tr-kpi-icon-box" aria-hidden="true">
+                            <i class="fa-solid fa-circle-xmark"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Not Awarded</div>
-                            <div class="tr-kpi-val">{{ $kpiNotAwarded }}</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiNotAwarded ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                             <div class="tr-kpi-desc">Closed / Missed</div>
                         </div>
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -1350,15 +1350,12 @@
 
                     <!-- Contracts (01. Royal Purple) -->
                     <div class="tr-kpi-card tr-kpi-purple">
-                        <div class="tr-kpi-icon-box">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                    d="M7.5 11.5L10.5 8.5C11.3 7.7 12.7 7.7 13.5 8.5L16.5 11.5M3 10.5L6.5 7L10 10.5M21 10.5L17.5 7L14 10.5M8.5 14.5L11.5 17.5C12.3 18.3 13.5 18.3 14.3 17.5L18.5 13.3M3 10.5V16.5H6.5M21 10.5V16.5H17.5" />
-                            </svg>
+                        <div class="tr-kpi-icon-box" aria-hidden="true">
+                            <i class="fa-solid fa-handshake"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Contracts</div>
-                            <div class="tr-kpi-val">{{ $kpiContracts }}</div>
+                            <div class="tr-kpi-val">{{ str_pad((string) ($kpiContracts ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                             <div class="tr-kpi-desc">Signed Contracts</div>
                         </div>
                         <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -1530,7 +1527,7 @@
                                     </td>
 
                                     <!-- 4. Tender Title / Description -->
-                                    <td style="text-align: left; line-height: 1.38;">
+                                    <td style="text-align: center; line-height: 1.38;">
                                         <a href="{{ route('tenders.show', $tender) }}"
                                             style="color:#111111; text-decoration:none; display:block; font-weight:500;">
                                             {{ $tender->title }}
@@ -1543,7 +1540,7 @@
                                     </td>
 
                                     <!-- 6. Estimated Budget (PKR) -->
-                                    <td style="text-align: right; font-weight: 500;">
+                                    <td style="text-align: center; font-weight: 500;">
                                         {{ $tender->budget ? number_format((float) $tender->budget, 0) : '-' }}
                                     </td>
 
@@ -1762,10 +1759,7 @@
                     <div class="tr-cal-tab-group">
                         <div class="tr-cal-curved-tab">
                             <span class="tr-cal-tab-circle" aria-hidden="true">
-                                <svg width="18" height="18" fill="none" stroke="#0866D9" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
+                                <i class="fa-solid fa-calendar-days"></i>
                             </span>
                             <span>Tender Calendar &amp; Deadline Tracker</span>
                         </div>
@@ -2115,7 +2109,7 @@
             const clearBtn = document.getElementById('calClearDateBtn');
             if (!titleEl || !gridEl || !feedEl) return;
 
-            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
             const year = calCursor.getFullYear();
             const month = calCursor.getMonth();
             titleEl.textContent = monthNames[month] + ' ' + year;

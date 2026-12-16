@@ -49,7 +49,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
                                     <span>Tender Details (Auto From Tender Management)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -111,7 +111,7 @@
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
-                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8 7.5h2M14 7.5h2M8 11.5h2M14 11.5h2"/></svg></span>
+                                <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>
                                 <span>Department / Contact Details</span>
                             </div>
                             <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -155,7 +155,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><path d="M8 10h8M8 14h6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
                                     <span>Sales Items (Supply Details)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -219,7 +219,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></span>
                                     <span>Amount Summary</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -227,7 +227,7 @@
                         </div>
                         <div class="tsp-table-outer">
                             <div class="tsp-table-wrap">
-                                <table class="tsp-table">
+                                <table class="tsp-table tsp-table-kv">
                                     <tbody>
                                         <tr><td class="left">Total Items</td><td class="right" id="salSumItems" style="font-weight:500;">0</td></tr>
                                         <tr><td class="left">Total Amount (Rs.)</td><td class="right" id="salSumTotal" style="font-weight:500;">0</td></tr>
@@ -251,7 +251,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M7 15h4"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
                                     <span>Payment Receipt Details (From Department)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -309,7 +309,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></span>
                                     <span>Receivable Status</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -317,7 +317,7 @@
                         </div>
                         <div class="tsp-table-outer">
                             <div class="tsp-table-wrap">
-                                <table class="tsp-table">
+                                <table class="tsp-table tsp-table-kv">
                                     <tbody>
                                         <tr><td class="left">Total Sales Amount</td><td class="right" id="salStTotal">0</td></tr>
                                         <tr><td class="left">Total Received (Rs.)</td><td class="right" id="salStRec">0</td></tr>
@@ -330,8 +330,8 @@
                 </div>
 
                 {{-- FOOTER --}}
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-                    <label class="tsp-btn tsp-btn-white" style="cursor:pointer;">
+                <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                    <label class="tsp-btn tsp-btn-white" style="cursor:pointer; height:40px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                         <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="document.getElementById('salAttName').textContent = this.files[0] ? this.files[0].name : ''">
                         <span>Attach Documents (Work Order / Delivery Challan)</span>

@@ -105,7 +105,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M7 15h4"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
                                     <span>Payment Details</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -151,7 +151,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></span>
                                     <span>Balance Summary</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -159,7 +159,7 @@
                         </div>
                         <div class="tsp-table-outer">
                             <div class="tsp-table-wrap">
-                                <table class="tsp-table">
+                                <table class="tsp-table tsp-table-kv">
                                     <tbody>
                                         <tr><td class="left">Sales Amount (Rs.)</td><td class="right" style="font-weight:500;">{{ number_format($sale->total_amount, 0) }}</td></tr>
                                         @if((float) $sale->advance_amount > 0)

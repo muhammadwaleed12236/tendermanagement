@@ -5,89 +5,127 @@
 
     <style>
         .ep-page,
-        .ep-page * {
+        .ep-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
             font-style: normal !important;
             box-sizing: border-box;
         }
+        .ep-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
+        }
         .ep-page {
             background: #F4F7FB;
             min-height: calc(100vh - 64px);
-            padding: 16px 18px 32px;
+            padding: 18px 20px 36px;
+            --ep-tab-w: 280px;
         }
         .ep-shell {
-            max-width: 1320px;
+            max-width: 1380px;
             margin: 0 auto;
-            background: #FFFFFF;
-            border: 1.5px solid #BFDBFE;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
-        /* Master Layered Blue-Wave Header Banner */
+        /* 1. MASTER HEADER BANNER (Locked PDF Standard) */
         .ep-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0px 4px 12px rgba(0, 65, 130, 0.15);
             position: relative;
             overflow: hidden;
-            background: linear-gradient(105deg, #003A9B 0%, #0052B4 58%, #0284C7 100%);
-            padding: 14px 22px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 16px;
         }
         .ep-banner-wave {
             position: absolute;
             right: 0;
             top: 0;
-            height: 100%;
-            width: 380px;
-            opacity: 0.35;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
             pointer-events: none;
+            z-index: 1;
+        }
+        .ep-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) {
+            .ep-banner-secretariat { display: block; }
         }
         .ep-banner-left {
             display: flex;
             align-items: center;
-            gap: 12px;
             position: relative;
-            z-index: 2;
+            z-index: 3;
+            min-width: 0;
         }
         .ep-banner-icon {
-            width: 40px;
-            height: 40px;
+            width: 48px;
+            height: 48px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            background: #FF9800;
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .ep-banner-divider {
+            width: 1px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.35);
+            margin: 0 16px;
+            flex-shrink: 0;
         }
         .ep-banner-title {
             margin: 0;
-            font-size: 21px;
-            font-weight: 800;
+            font-size: 22px;
+            font-weight: 700;
             color: #FFFFFF;
-            line-height: 1.2;
+            line-height: 28px;
+            letter-spacing: -0.01em;
         }
         .ep-banner-sub {
             margin: 2px 0 0;
-            font-size: 12px;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.88);
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
+        }
+        .ep-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 3;
         }
         .ep-btn-create {
-            position: relative;
-            z-index: 2;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            height: 36px;
-            padding: 0 16px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1.5px solid rgba(255, 255, 255, 0.52);
+            gap: 8px;
+            height: 38px;
+            padding: 0 17px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.48);
             color: #FFFFFF;
             font-size: 13px;
             font-weight: 700;
@@ -96,114 +134,179 @@
             white-space: nowrap;
         }
         .ep-btn-create:hover {
-            background: rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.28);
             color: #FFFFFF;
         }
 
         .ep-body {
-            padding: 16px 18px 18px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
-        /* 6 KPI Summary Cards */
+        /* 2. 6 LOCK PDF CURVED WAVE KPI CARDS */
         .ep-kpi-grid {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 10px;
+            gap: 12px;
         }
         .ep-kpi-card {
+            position: relative;
+            overflow: hidden;
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid #E2E8F0;
+            padding: 13px 11px 17px;
+            border-radius: 22px;
+            border: 2px solid #5900B8;
+            background: #FFFFFF;
             text-decoration: none;
-            transition: transform 0.14s ease, box-shadow 0.14s ease;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            min-height: 98px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
         .ep-kpi-card:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(15, 23, 42, 0.10);
         }
         .ep-kpi-card.is-active {
-            outline: 2px solid #0052B4;
-            outline-offset: 1px;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.34), 0 8px 18px rgba(15, 23, 42, 0.14);
+            transform: translateY(-2px);
         }
-        .ep-kpi-blue { background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%); border-color: #93C5FD; }
-        .ep-kpi-green { background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%); border-color: #86EFAC; }
-        .ep-kpi-amber { background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%); border-color: #FCD34D; }
-        .ep-kpi-red { background: linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 100%); border-color: #FCA5A5; }
-        .ep-kpi-purple { background: linear-gradient(135deg, #F5F3FF 0%, #FFFFFF 100%); border-color: #C4B5FD; }
-        .ep-kpi-teal { background: linear-gradient(135deg, #ECFEFF 0%, #FFFFFF 100%); border-color: #67E8F9; }
+        .ep-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 25px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .ep-kpi-blue   { background: #EAF0FA; border-color: #173870; }
+        .ep-kpi-green  { background: #EDF5E9; border-color: #315D32; }
+        .ep-kpi-amber  { background: #FFF0DF; border-color: #B94E00; }
+        .ep-kpi-red    { background: #FCEBF0; border-color: #881E3F; }
+        .ep-kpi-purple { background: #F3E8FF; border-color: #5900B8; }
+        .ep-kpi-teal   { background: #E4F4F8; border-color: #08718A; }
 
         .ep-kpi-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 9px;
+            position: relative;
+            z-index: 2;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #FFFFFF;
             flex-shrink: 0;
+            font-size: 22px;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
         }
-        .ep-kpi-blue .ep-kpi-icon { background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%); }
-        .ep-kpi-green .ep-kpi-icon { background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%); }
-        .ep-kpi-amber .ep-kpi-icon { background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%); }
-        .ep-kpi-red .ep-kpi-icon { background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%); }
-        .ep-kpi-purple .ep-kpi-icon { background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%); }
-        .ep-kpi-teal .ep-kpi-icon { background: linear-gradient(135deg, #0E7490 0%, #06B6D4 100%); }
+        .ep-kpi-icon i { font-size: 22px; color: #FFFFFF; }
+        .ep-kpi-icon svg { width: 25px; height: 25px; display: block; }
+        .ep-kpi-blue .ep-kpi-icon   { background: #173870; }
+        .ep-kpi-green .ep-kpi-icon  { background: #315D32; }
+        .ep-kpi-amber .ep-kpi-icon  { background: #B94E00; }
+        .ep-kpi-red .ep-kpi-icon    { background: #881E3F; }
+        .ep-kpi-purple .ep-kpi-icon { background: #5900B8; }
+        .ep-kpi-teal .ep-kpi-icon   { background: #08718A; }
 
+        .ep-kpi-content {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+        }
         .ep-kpi-label {
-            font-size: 11px;
+            font-size: 14px;
             font-weight: 700;
-            color: #334155;
-            line-height: 1.25;
+            line-height: 1.2;
+            margin-bottom: 3px;
         }
+        .ep-kpi-blue .ep-kpi-label,   .ep-kpi-blue .ep-kpi-wave   { color: #173870; }
+        .ep-kpi-green .ep-kpi-label,  .ep-kpi-green .ep-kpi-wave  { color: #315D32; }
+        .ep-kpi-amber .ep-kpi-label,  .ep-kpi-amber .ep-kpi-wave  { color: #B94E00; }
+        .ep-kpi-red .ep-kpi-label,    .ep-kpi-red .ep-kpi-wave    { color: #881E3F; }
+        .ep-kpi-purple .ep-kpi-label, .ep-kpi-purple .ep-kpi-wave { color: #5900B8; }
+        .ep-kpi-teal .ep-kpi-label,   .ep-kpi-teal .ep-kpi-wave   { color: #08718A; }
         .ep-kpi-val {
-            font-size: 21px;
+            font-size: 22px;
             font-weight: 800;
-            line-height: 1.15;
-            margin-top: 2px;
+            color: #111111;
+            line-height: 1.1;
+            margin: 2px 0;
         }
-        .ep-kpi-blue .ep-kpi-val { color: #0F172A; }
-        .ep-kpi-green .ep-kpi-val { color: #166534; }
-        .ep-kpi-amber .ep-kpi-val { color: #B45309; }
-        .ep-kpi-red .ep-kpi-val { color: #B91C1C; }
-        .ep-kpi-purple .ep-kpi-val { color: #1E1B4B; }
-        .ep-kpi-teal .ep-kpi-val { color: #0F172A; font-size: 18px; }
+        .ep-kpi-teal .ep-kpi-val { font-size: 17px; white-space: nowrap; }
 
-        /* Curved-Tab Section Card */
+        /* 3. LOCKED CURVED-TAB SECTION CARD (Pages 1-3) */
         .ep-section {
-            border: 1.5px solid #BFDBFE;
-            border-radius: 12px;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
             background: #FFFFFF;
             overflow: visible;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
         }
         .ep-section-bar {
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
-            background: #EFF5FF;
-            border-bottom: 1.5px solid #BFDBFE;
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
-            min-height: 38px;
-            padding-right: 12px;
+            background: #F5F8FE;
+            border-bottom: 1.5px solid #C5DAF7;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            min-height: 48px;
+            padding-right: 14px;
+            gap: 10px;
+        }
+        .ep-tab-group {
+            display: flex;
+            align-items: stretch;
+            flex: 0 0 auto;
+            max-width: 100%;
         }
         .ep-section-tab {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
-            padding: 8px 28px 8px 16px;
-            border-top-left-radius: 10px;
-            border-bottom-right-radius: 26px;
+            line-height: 20px;
+            padding: 7px 14px;
+            border-top-left-radius: 11px;
+            width: var(--ep-tab-w, 280px);
+            white-space: nowrap;
+        }
+        .ep-tab-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 16px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .ep-tab-ico i { font-size: 16px; color: #0866D9; }
+        .ep-tab-ico svg { width: 20px; height: 20px; display: block; }
+        .ep-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        @media (max-width: 640px) {
+            .ep-tab-group { width: 100%; }
+            .ep-section-tab { width: auto; flex: 1; }
         }
 
         /* Filter Form */
@@ -247,7 +350,9 @@
             background-repeat: no-repeat;
             background-position: right 9px center;
             cursor: pointer;
+            font-weight: 600 !important;
         }
+        .ep-select option { font-weight: 600; }
         .ep-input:focus,
         .ep-select:focus {
             border-color: #0052B4;
@@ -323,20 +428,23 @@
         /* Export Dropdown Button */
         .ep-export-wrap {
             position: relative;
+            display: flex;
+            align-items: center;
         }
         .ep-btn-export {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            height: 30px;
-            padding: 0 14px;
-            border-radius: 7px;
+            gap: 7px;
+            height: 34px;
+            padding: 0 15px;
+            border-radius: 8px;
             border: 1px solid #15803D;
             background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
             color: #FFFFFF;
             font-size: 12.5px;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
         }
         .ep-export-menu {
             position: absolute;
@@ -366,42 +474,65 @@
             color: #0052B4;
         }
 
-        /* Locked Record List Table */
+        /* Locked Record List Table (Matching /tenders/reports + Theme Scrollbar) */
         .ep-table-wrap {
             padding: 12px 14px 14px;
         }
         .ep-table-scroll {
             overflow-x: auto;
-            border: 1px solid #CBD5E1;
-            border-radius: 8px;
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #EAF2FD;
+        }
+        .ep-table-scroll::-webkit-scrollbar { height: 9px; width: 9px; }
+        .ep-table-scroll::-webkit-scrollbar-track {
+            background: #EAF2FD;
+            border-radius: 999px;
+            border: 1px solid #CFE3FA;
+        }
+        .ep-table-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #1E6BE3 0%, #0866D9 100%);
+            border-radius: 999px;
+            border: 2px solid #EAF2FD;
+        }
+        .ep-table-scroll::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(90deg, #0052B4 0%, #003A9B 100%);
         }
         .ep-table {
             width: 100%;
-            border-collapse: collapse;
-            min-width: 1060px;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            min-width: 1080px;
+            background: #FFFFFF;
         }
         .ep-table thead th {
             background: #E3F2FD;
             color: #111827;
             font-size: 12px;
-            font-weight: 700;
-            padding: 8px 9px;
-            border: 1px solid #CBD5E1;
+            font-weight: 600;
+            padding: 10px 8px;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
             text-align: center;
             vertical-align: middle;
             line-height: 1.25;
         }
         .ep-table tbody td {
             background: #FFFFFF;
-            color: #111827;
+            color: #111111;
             font-size: 12px;
-            font-weight: 500;
-            padding: 8px 9px;
-            border: 1px solid #CBD5E1;
+            font-weight: 400;
+            padding: 9px 8px;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
             vertical-align: middle;
         }
         .ep-table tbody tr:hover td {
-            background: #F8FAFC;
+            background: #F5F9FF;
         }
         .ep-ref-link {
             color: #0B5ED7;
@@ -467,12 +598,12 @@
             line-height: 1.2;
             white-space: nowrap;
         }
-        .ep-st-accepted { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
+        .ep-st-accepted { background: #DCFCE7; color: #14532D; border: 1px solid #86EFAC; box-shadow: 0 1px 3px rgba(22, 101, 52, 0.08); }
         .ep-st-pending { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
         .ep-st-rejected { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
         .ep-st-draft { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
 
-        /* Circular Action Buttons (Locked Global Standard) */
+        /* Circular Action Buttons (Locked Global Standard matching /tenders/reports) */
         .ep-actions-wrap {
             display: inline-flex;
             align-items: center;
@@ -480,21 +611,22 @@
             gap: 6px;
         }
         .ep-act-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 999px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid transparent;
             cursor: pointer;
             text-decoration: none;
-            transition: transform 0.12s ease;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
-        .ep-act-btn:hover { transform: scale(1.06); }
-        .ep-act-view { background: #E8F5E9; color: #2E7D32; border-color: #C8E6C9; }
-        .ep-act-edit { background: #FFF8E1; color: #F57F17; border-color: #FFECB3; }
-        .ep-act-del { background: #FFEBEE; color: #C62828; border-color: #FFCDD2; }
+        .ep-act-btn svg { width: 15px; height: 15px; display: block; }
+        .ep-act-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .ep-act-view { background: #DCFCE7; color: #15803D; }
+        .ep-act-edit { background: #FEF9C3; color: #B45309; }
+        .ep-act-del { background: #FEE2E2; color: #DC2626; }
 
         /* Pagination Bar (Locked Page 12 Design) */
         .ep-pagi-bar {
@@ -565,29 +697,67 @@
     <div class="ep-page" x-data="{ exportOpen: false }">
         <div class="ep-shell">
 
-            <!-- Master Layered Blue-Wave Banner -->
+            <!-- Master Header Banner (Locked PDF Standard) -->
             <div class="ep-banner">
-                <svg class="ep-banner-wave" viewBox="0 0 400 110" preserveAspectRatio="none">
-                    <path d="M90,110 C170,40 250,95 400,15 L400,110 Z" fill="#38BDF8" opacity="0.45"/>
-                    <path d="M160,110 C240,55 310,85 400,35 L400,110 Z" fill="#FFFFFF" opacity="0.22"/>
+                <svg class="ep-banner-wave" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
                 </svg>
+
+                <div class="ep-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="78" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="91" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="101" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="111" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="124" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
                 <div class="ep-banner-left">
-                    <div class="ep-banner-icon">
-                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    <div class="ep-banner-icon" aria-hidden="true">
+                        <svg width="31" height="31" viewBox="0 0 28 28" fill="none">
+                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
+                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
+                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
+                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
+                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
+                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
+                    <div class="ep-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="ep-banner-title">e-PADS Procurement Records</h1>
-                        <p class="ep-banner-sub">Manage, search and track all e-PADS bid submissions</p>
+                        <p class="ep-banner-sub">Manage, search and track all e-PADS bid submissions &amp; award reports</p>
                     </div>
                 </div>
-                @if($canEdit)
-                    <a href="{{ route('epads.create') }}" class="ep-btn-create">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        <span>Create e-PADS</span>
+
+                <div class="ep-banner-actions">
+                    <a href="{{ route('epads.reports') }}" class="ep-btn-create">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/></svg>
+                        <span>EPADS Reports</span>
                     </a>
-                @endif
+                    @if($canEdit)
+                        <a href="{{ route('epads.create') }}" class="ep-btn-create">
+                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m4-4H8"/></svg>
+                            <span>Create e-PADS</span>
+                        </a>
+                    @endif
+                </div>
             </div>
 
             <div class="ep-body">
@@ -601,80 +771,91 @@
                     <div class="ep-alert ep-alert-err">{{ $errors->first() }}</div>
                 @endif
 
-                <!-- 6 KPI Summary Cards (All Filtered Records) -->
+                <!-- 6 Lock PDF Curved Wave KPI Cards -->
                 <div class="ep-kpi-grid">
                     <a href="{{ route('epads.index', array_filter(request()->except(['card_filter', 'page']))) }}"
                        class="ep-kpi-card ep-kpi-blue {{ empty($cardFilter) ? '' : '' }}">
-                        <div class="ep-kpi-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+                        <div class="ep-kpi-icon" aria-hidden="true">
+                            <i class="fa-solid fa-layer-group"></i>
                         </div>
-                        <div>
+                        <div class="ep-kpi-content">
                             <div class="ep-kpi-label">Total EPADS<br>Records</div>
-                            <div class="ep-kpi-val">{{ $stats['total_count'] }}</div>
+                            <div class="ep-kpi-val">{{ str_pad((string) ($stats['total_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
+                        <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                     </a>
 
                     <a href="{{ route('epads.index', array_merge(request()->except('page'), ['card_filter' => $cardFilter === 'accepted' ? null : 'accepted'])) }}"
                        class="ep-kpi-card ep-kpi-green {{ $cardFilter === 'accepted' ? 'is-active' : '' }}">
-                        <div class="ep-kpi-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div class="ep-kpi-icon" aria-hidden="true">
+                            <i class="fa-solid fa-trophy"></i>
                         </div>
-                        <div>
+                        <div class="ep-kpi-content">
                             <div class="ep-kpi-label">Accepted /<br>Awarded</div>
-                            <div class="ep-kpi-val">{{ $stats['accepted_count'] }}</div>
+                            <div class="ep-kpi-val">{{ str_pad((string) ($stats['accepted_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
+                        <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                     </a>
 
                     <a href="{{ route('epads.index', array_merge(request()->except('page'), ['card_filter' => $cardFilter === 'under_evaluation' ? null : 'under_evaluation'])) }}"
                        class="ep-kpi-card ep-kpi-amber {{ $cardFilter === 'under_evaluation' ? 'is-active' : '' }}">
-                        <div class="ep-kpi-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                        <div class="ep-kpi-icon" aria-hidden="true">
+                            <i class="fa-solid fa-clock"></i>
                         </div>
-                        <div>
+                        <div class="ep-kpi-content">
                             <div class="ep-kpi-label">Under<br>Evaluation</div>
-                            <div class="ep-kpi-val">{{ $stats['under_eval_count'] }}</div>
+                            <div class="ep-kpi-val">{{ str_pad((string) ($stats['under_eval_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
+                        <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                     </a>
 
                     <a href="{{ route('epads.index', array_merge(request()->except('page'), ['card_filter' => $cardFilter === 'rejected' ? null : 'rejected'])) }}"
                        class="ep-kpi-card ep-kpi-red {{ $cardFilter === 'rejected' ? 'is-active' : '' }}">
-                        <div class="ep-kpi-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9l-6 6M9 9l6 6"/></svg>
+                        <div class="ep-kpi-icon" aria-hidden="true">
+                            <i class="fa-solid fa-circle-xmark"></i>
                         </div>
-                        <div>
+                        <div class="ep-kpi-content">
                             <div class="ep-kpi-label">Rejected /<br>Disqualified</div>
-                            <div class="ep-kpi-val">{{ $stats['rejected_count'] }}</div>
+                            <div class="ep-kpi-val">{{ str_pad((string) ($stats['rejected_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
+                        <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                     </a>
 
                     <a href="{{ route('epads.index', array_merge(request()->except('page'), ['card_filter' => $cardFilter === 'pending_docs' ? null : 'pending_docs'])) }}"
                        class="ep-kpi-card ep-kpi-purple {{ $cardFilter === 'pending_docs' ? 'is-active' : '' }}">
-                        <div class="ep-kpi-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" d="M9 13h6m-6 4h4"/></svg>
+                        <div class="ep-kpi-icon" aria-hidden="true">
+                            <i class="fa-solid fa-file-lines"></i>
                         </div>
-                        <div>
+                        <div class="ep-kpi-content">
                             <div class="ep-kpi-label">Documents<br>Pending</div>
-                            <div class="ep-kpi-val">{{ $stats['pending_docs_count'] }}</div>
+                            <div class="ep-kpi-val">{{ str_pad((string) ($stats['pending_docs_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
+                        <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                     </a>
 
                     <div class="ep-kpi-card ep-kpi-teal">
-                        <div class="ep-kpi-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.657 3.134 3 7 3s7-1.343 7-3V6M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6"/></svg>
+                        <div class="ep-kpi-icon" aria-hidden="true">
+                            <i class="fa-solid fa-coins"></i>
                         </div>
-                        <div>
+                        <div class="ep-kpi-content">
                             <div class="ep-kpi-label">Total Bid Amount<br>(PKR)</div>
                             <div class="ep-kpi-val">{{ number_format($stats['total_bid_amount'], 0) }}</div>
                         </div>
+                        <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                     </div>
                 </div>
 
                 <!-- Search & Filter Curved Section -->
                 <div class="ep-section">
                     <div class="ep-section-bar">
-                        <div class="ep-section-tab">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                            <span>Search &amp; Filter</span>
+                        <div class="ep-tab-group">
+                            <div class="ep-section-tab">
+                                <span class="ep-tab-ico" aria-hidden="true">
+                                    <i class="fa-solid fa-filter"></i>
+                                </span>
+                                <span>Search &amp; Filter</span>
+                            </div>
+                            <svg class="ep-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
 
@@ -746,11 +927,11 @@
                                        placeholder="Search by Ref. No. / Bid ID / Vendor / Department / Keywords...">
                             </div>
                             <a href="{{ route('epads.index') }}" class="ep-btn-reset">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                                 <span>Reset</span>
                             </a>
                             <button type="submit" class="ep-btn-search">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
                                 <span>Search</span>
                             </button>
                         </div>
@@ -760,16 +941,21 @@
                 <!-- e-PADS Record List Curved Section -->
                 <div class="ep-section">
                     <div class="ep-section-bar">
-                        <div class="ep-section-tab">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                            <span>e-PADS Record List</span>
+                        <div class="ep-tab-group">
+                            <div class="ep-section-tab">
+                                <span class="ep-tab-ico" aria-hidden="true">
+                                    <i class="fa-solid fa-list"></i>
+                                </span>
+                                <span>e-PADS Record List</span>
+                            </div>
+                            <svg class="ep-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
 
                         <div class="ep-export-wrap" @click.outside="exportOpen = false">
                             <button type="button" class="ep-btn-export" @click="exportOpen = !exportOpen">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 <span>Export</span>
-                                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <div class="ep-export-menu" x-show="exportOpen" x-cloak style="display:none;">
                                 <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" class="ep-export-item">
@@ -814,22 +1000,22 @@
                                             $badgeCls = $ext === 'ZIP' ? 'ep-doc-zip' : (in_array($ext, ['DOC', 'DOCX']) ? 'ep-doc-doc' : 'ep-doc-pdf');
                                         @endphp
                                         <tr>
-                                            <td style="text-align:center; font-weight:700;">{{ $rowNum }}</td>
+                                            <td style="text-align:center; font-weight:500;">{{ $rowNum }}</td>
                                             <td style="text-align:center;">
                                                 <a href="{{ route('epads.show', $epad) }}" class="ep-ref-link">
                                                     {{ $epad->displayRefNo() }}
                                                 </a>
                                             </td>
-                                            <td style="text-align:center; font-weight:600;">{{ $epad->vendor_name }}</td>
+                                            <td style="text-align:center; font-weight:500;">{{ $epad->vendor_name }}</td>
                                             <td style="text-align:center;">{{ $epad->department?->name ?: '—' }}</td>
                                             <td style="text-align:center;">
-                                                <div style="font-weight:700; color:#0F172A;">{{ $epad->category ?: '—' }}</div>
+                                                <div style="font-weight:500; color:#0F172A;">{{ $epad->category ?: '—' }}</div>
                                                 @if(!empty($epad->procurement_method) && $epad->procurement_method !== $epad->category)
                                                     <div style="font-size:10.5px; color:#64748B;">{{ $epad->procurement_method }}</div>
                                                 @endif
                                             </td>
-                                            <td style="text-align:left; line-height:1.35;">{{ \Illuminate\Support\Str::limit($epad->items_description ?: '—', 95) }}</td>
-                                            <td style="text-align:center; font-weight:800; color:#0F172A;">{{ number_format((float) ($epad->budget ?? 0), 0) }}</td>
+                                            <td style="text-align:center; line-height:1.35;">{{ \Illuminate\Support\Str::limit($epad->items_description ?: '—', 95) }}</td>
+                                            <td style="text-align:center; font-weight:500; color:#0F172A;">{{ number_format((float) ($epad->budget ?? 0), 0) }}</td>
                                             <td style="text-align:center; white-space:nowrap;">
                                                 @if($closing)
                                                     <div style="font-weight:600;">{{ $closing->format('d-M-Y') }}</div>
@@ -872,7 +1058,9 @@
                                                     </span>
                                                 @elseif($epad->isAccepted())
                                                     <span class="ep-status-pill ep-st-accepted">
-                                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#15803D" aria-hidden="true" style="flex-shrink:0;">
+                                                            <path fill-rule="evenodd" clip-rule="evenodd" d="M5 3a1 1 0 0 0-1 1v2a5 5 0 0 0 4 4.9 6.02 6.02 0 0 0 3 3.9V18H8.5a1.5 1.5 0 0 0-1.5 1.5V21h10v-1.5A1.5 1.5 0 0 0 15.5 18H13v-3.2a6.02 6.02 0 0 0 3-3.9A5 5 0 0 0 20 6V4a1 1 0 0 0-1-1H5zm0 2h2v3.9A3.001 3.001 0 0 1 5 6V5zm14 0v1a3.001 3.001 0 0 1-2 2.9V5h2zm-7 .4 1.02 2.07 2.28.33-1.65 1.61.39 2.27L12 10.6l-2.04 1.08.39-2.27L8.7 7.8l2.28-.33L12 5.4z"/>
+                                                        </svg>
                                                         <span>Accepted /<br>Awarded</span>
                                                     </span>
                                                 @elseif($epad->isRejected())
@@ -890,11 +1078,16 @@
                                             <td style="text-align:center;">
                                                 <div class="ep-actions-wrap">
                                                     <a href="{{ route('epads.show', $epad) }}" class="ep-act-btn ep-act-view" title="View Record Details">
-                                                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                        </svg>
                                                     </a>
                                                     @if($canEdit)
                                                         <a href="{{ route('epads.edit', $epad) }}" class="ep-act-btn ep-act-edit" title="Edit Record">
-                                                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                            </svg>
                                                         </a>
                                                     @endif
                                                     @if($canDelete)
@@ -902,7 +1095,9 @@
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="ep-act-btn ep-act-del" title="Delete Record">
-                                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                                                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                </svg>
                                                             </button>
                                                         </form>
                                                     @endif

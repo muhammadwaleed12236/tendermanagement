@@ -32,11 +32,15 @@
             box-sizing: border-box;
         }
 
-        .tender-enterprise-page *,
+        .tender-enterprise-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
         .tender-enterprise-page *::before,
         .tender-enterprise-page *::after {
             box-sizing: border-box;
             font-style: normal !important;
+        }
+        .tender-enterprise-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
         }
 
         .tender-container {
@@ -321,7 +325,9 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 15px;
         }
+        .tender-tab-circle i { font-size: 15px; color: #0866D9; }
 
         .tender-section-body {
             padding: 16px 20px 18px;
@@ -431,15 +437,17 @@
             width: 100%;
         }
 
-        .tender-select-wrap select.tender-input {
+        .tender-select-wrap select.tender-input,
+        .tender-enterprise-page select {
             appearance: none !important;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             background-image: none !important;
             padding-right: 34px;
             cursor: pointer;
-            font-weight: 600;
+            font-weight: 600 !important;
         }
+        .tender-enterprise-page select option { font-weight: 600; }
 
         .tender-select-chevron {
             position: absolute;
@@ -873,10 +881,7 @@
                     <div class="tender-section-bar">
                         <div class="tender-curved-tab">
                             <span class="tender-tab-circle" aria-hidden="true">
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                                    <circle cx="12" cy="7.5" r="1.5" fill="#0866D9" />
-                                    <path d="M12 11V17.5" stroke="#0866D9" stroke-width="2.4" stroke-linecap="round" />
-                                </svg>
+                                <i class="fa-solid fa-circle-info"></i>
                             </span>
                             <span>General Information</span>
                         </div>
@@ -1006,10 +1011,7 @@
                     <div class="tender-section-bar">
                         <div class="tender-curved-tab">
                             <span class="tender-tab-circle" aria-hidden="true">
-                                <svg width="24" height="24" fill="none" stroke="#0866D9" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
+                                <i class="fa-solid fa-calendar-days"></i>
                             </span>
                             <span>Schedule &amp; Timeline</span>
                         </div>
@@ -1347,10 +1349,7 @@
                     <div class="tender-section-bar">
                         <div class="tender-curved-tab">
                             <span class="tender-tab-circle" aria-hidden="true">
-                                <svg width="24" height="24" fill="none" stroke="#0866D9" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                </svg>
+                                <i class="fa-solid fa-shield-halved"></i>
                             </span>
                             <span>Eligibility &amp; Documentation</span>
                         </div>
@@ -1490,13 +1489,7 @@
                     <div class="tender-section-bar">
                         <div class="tender-curved-tab">
                             <span class="tender-tab-circle" aria-hidden="true">
-                                <!-- Gavel / Bid Hammer Icon -->
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <path
-                                        d="M14.5 5.5L18.5 9.5M9.5 10.5L13.5 14.5M14.5 5.5L9.5 10.5M18.5 9.5L13.5 14.5M11.5 12.5L4.5 19.5M15.5 20H20.5"
-                                        stroke="#0866D9" stroke-width="2.1" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
+                                <i class="fa-solid fa-gavel"></i>
                             </span>
                             <span>Bidding Details</span>
                         </div>

@@ -5,10 +5,14 @@
 
     <style>
         .ad-page,
-        .ad-page * {
+        .ad-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
             font-style: normal !important;
             box-sizing: border-box;
+        }
+        .ad-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
         }
         .ad-page {
             background: #F4F7FB;
@@ -83,9 +87,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .ad-banner-divider {
-            width: 1px;
+            width: 1.5px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.55);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -137,6 +141,8 @@
             border-radius: 14px;
             overflow: hidden;
             box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+            display: flex;
+            flex-direction: column;
         }
         .ad-curved-strip {
             background: #F5F8FE;
@@ -221,8 +227,8 @@
         }
         .ad-sum-item:last-child { border-right: none; padding-right: 0; }
         .ad-sum-icon {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             background: #EEF4FF;
             color: #0052B4;
@@ -231,23 +237,23 @@
             justify-content: center;
             flex-shrink: 0;
         }
-        .ad-sum-label { font-size: 11px; font-weight: 700; color: #0B2863; }
-        .ad-sum-val   { font-size: 12.5px; font-weight: 600; color: #1E293B; line-height: 1.3; }
+        .ad-sum-label { font-size: 12.5px; font-weight: 700; color: #0B2863; margin-bottom: 1px; }
+        .ad-sum-val   { font-size: 14px; font-weight: 700; color: #0F172A; line-height: 1.35; }
         .ad-status-pill {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 12px;
+            padding: 9px 14px;
             border-radius: 10px;
             background: #F0FDF4;
-            border: 1px solid #BBF7D0;
+            border: 1.5px solid #BBF7D0;
             color: #14532D;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 14.5px;
         }
         .ad-status-icon {
-            width: 36px;
-            height: 36px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             background: #DCFCE7;
             color: #16A34A;
@@ -357,7 +363,7 @@
             display: grid;
             grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.9fr);
             gap: 16px;
-            align-items: start;
+            align-items: stretch;
         }
         @media (max-width: 960px) {
             .ad-workspace { grid-template-columns: 1fr; }
@@ -367,6 +373,13 @@
             display: flex;
             flex-direction: column;
             gap: 13px;
+            flex: 1;
+        }
+        .ad-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            height: 100%;
         }
 
         .ad-form-row-3 {
@@ -413,7 +426,9 @@
             background-repeat: no-repeat;
             background-position: right 10px center;
             padding-right: 30px;
+            font-weight: 600 !important;
         }
+        .ad-select option { font-weight: 600; }
 
         /* Rich Text Toolbar & Editor */
         .ad-editor-wrap {
@@ -421,6 +436,9 @@
             border-radius: 10px;
             overflow: hidden;
             background: #FFFFFF;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
         .ad-editor-toolbar {
             display: flex;
@@ -445,7 +463,8 @@
         }
         .ad-tb-btn:hover { background: #E2E8F0; }
         .ad-editor-area {
-            min-height: 270px;
+            min-height: 295px;
+            flex: 1;
             padding: 14px 16px;
             font-size: 13px;
             line-height: 1.55;
@@ -462,17 +481,18 @@
         .ad-radio-pill {
             flex: 1;
             height: 38px;
-            padding: 0 12px;
+            padding: 0 11px;
             border-radius: 8px;
             border: 1.5px solid #CBD5E1;
             background: #FFFFFF;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             font-size: 13px;
             font-weight: 600;
             color: #334155;
             cursor: pointer;
+            white-space: nowrap;
         }
         .ad-radio-pill.selected {
             background: #EFF6FF;
@@ -487,12 +507,25 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 7px 0;
-            border-bottom: 1px solid #F1F5F9;
-            font-size: 12.5px;
+            padding: 8px 0;
+            border-bottom: 1px solid #EEF2F7;
+            font-size: 13px;
         }
         .ad-detail-row:last-child { border-bottom: none; }
-        .ad-detail-key { font-weight: 600; color: #475569; }
+        .ad-detail-key {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .ad-detail-key i {
+            color: #0866D9;
+            font-size: 13px;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
         .ad-detail-val { font-weight: 700; color: #0B2863; text-align: right; }
         .ad-badge-blue   { padding: 3px 9px; border-radius: 6px; background: #DBEAFE; color: #1E40AF; }
         .ad-badge-green  { padding: 3px 9px; border-radius: 6px; background: #DCFCE7; color: #166534; }
@@ -505,18 +538,36 @@
             border: 1.5px dashed #93C5FD;
             border-radius: 10px;
             background: #F8FAFC;
-            padding: 18px 14px;
+            padding: 20px 14px;
             text-align: center;
             cursor: pointer;
             display: block;
+            transition: background 0.15s ease;
         }
         .ad-dropzone:hover { background: #EFF6FF; }
+        .ad-dropzone-icon {
+            font-size: 30px;
+            color: #1565C0;
+            margin-bottom: 7px;
+            display: block;
+        }
+        .ad-dropzone-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1565C0;
+        }
+        .ad-dropzone-sub {
+            font-size: 11.5px;
+            color: #64748B;
+            margin-top: 4px;
+        }
 
         /* Right Action Footer */
         .ad-action-bar {
             display: grid;
             grid-template-columns: 0.95fr 1fr 1fr;
             gap: 8px;
+            margin-top: auto;
         }
         .ad-btn-preview {
             height: 40px;
@@ -725,7 +776,7 @@
                     <div class="ad-curved-group">
                         <div class="ad-curved-tab ad-curved-tab-wide">
                             <span class="ad-curved-icon" aria-hidden="true">
-                                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><circle cx="12" cy="8" r="0.8" fill="currentColor"/></svg>
+                                <i class="fa-solid fa-circle-info" style="font-size:17px; color:#0866D9;"></i>
                             </span>
                             <span>Tender Information</span>
                         </div>
@@ -737,7 +788,7 @@
                 <div class="ad-summary-grid">
                     <div class="ad-sum-item">
                         <div class="ad-sum-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18"/></svg>
+                            <i class="fa-solid fa-calendar-days" style="font-size:20px;"></i>
                         </div>
                         <div>
                             <div class="ad-sum-label">Tender No.</div>
@@ -747,7 +798,7 @@
 
                     <div class="ad-sum-item">
                         <div class="ad-sum-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><polyline points="14 2.5 14 8 19.5 8"/><line x1="8.5" y1="13" x2="15.5" y2="13"/><line x1="8.5" y1="17" x2="13.5" y2="17"/></svg>
+                            <i class="fa-solid fa-file-lines" style="font-size:20px;"></i>
                         </div>
                         <div>
                             <div class="ad-sum-label">Reference Code</div>
@@ -757,7 +808,7 @@
 
                     <div class="ad-sum-item">
                         <div class="ad-sum-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 2 7.5 12 12.5 22 7.5 12 2.5"/><polyline points="2 12.5 12 17.5 22 12.5"/><polyline points="2 17.5 12 22.5 22 17.5"/></svg>
+                            <i class="fa-solid fa-layer-group" style="font-size:20px;"></i>
                         </div>
                         <div>
                             <div class="ad-sum-label">Tender Title / Description</div>
@@ -767,7 +818,7 @@
 
                     <div class="ad-sum-item">
                         <div class="ad-sum-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8 7.5h2M14 7.5h2M8 11.5h2M14 11.5h2"/></svg>
+                            <i class="fa-solid fa-building-columns" style="font-size:20px;"></i>
                         </div>
                         <div>
                             <div class="ad-sum-label">Department / Agency</div>
@@ -777,11 +828,11 @@
 
                     <div class="ad-status-pill">
                         <div class="ad-status-icon" aria-hidden="true">
-                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                            <i class="fa-solid fa-trophy" style="font-size:19px;"></i>
                         </div>
                         <div>
-                            <div style="font-size:10.5px; font-weight:700; color:#15803D;">Status</div>
-                            <div style="color:#0F172A;">{{ $tender->isWon() ? 'Awarded' : ucfirst(str_replace('_', ' ', $tender->tender_outcome ?: $tender->status)) }}</div>
+                            <div style="font-size:12px; font-weight:700; color:#15803D;">Status</div>
+                            <div style="color:#0F172A; font-size:14.5px; font-weight:800;">{{ $tender->isWon() ? 'Awarded' : ucfirst(str_replace('_', ' ', $tender->tender_outcome ?: $tender->status)) }}</div>
                         </div>
                     </div>
                 </div>
@@ -843,7 +894,7 @@
                                 <div class="ad-curved-group">
                                     <div class="ad-curved-tab">
                                         <span class="ad-curved-icon" aria-hidden="true">
-                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
+                                            <i class="fa-solid fa-award" style="font-size:17px; color:#0866D9;"></i>
                                         </span>
                                         <span>Letter of Intent (LOI)</span>
                                     </div>
@@ -897,13 +948,13 @@
                             </div>
                         </div>
 
-                        <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="ad-right-col">
                             <div class="ad-panel">
                                 <div class="ad-curved-strip">
                                     <div class="ad-curved-group">
                                         <div class="ad-curved-tab">
                                             <span class="ad-curved-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                                                <i class="fa-solid fa-file-lines" style="font-size:16px; color:#0866D9;"></i>
                                             </span>
                                             <span>Letter Details</span>
                                         </div>
@@ -912,12 +963,12 @@
                                         </svg>
                                     </div>
                                 </div>
-                                <div class="ad-panel-body" style="gap:4px; padding:12px 15px;">
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Letter Type</span><span class="ad-detail-val ad-badge-blue">Letter of Intent (LOI)</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Tender No.</span><span class="ad-detail-val">{{ $tNo }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Awarded Vendor</span><span class="ad-detail-val" id="loiVendorSummary">{{ $tender->loiCompany ? ($tender->loiCompany->company_name ?: $tender->loiCompany->name) : $vendorDisplay }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Issue Date</span><span class="ad-detail-val" id="loiIssueSummary">{{ \Carbon\Carbon::parse($loiDateDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Response Due (Security)</span><span class="ad-detail-val ad-badge-amber" id="loiDueSummary">{{ $loiDueDefault }} (7 Days)</span></div>
+                                <div class="ad-panel-body" style="gap:2px; padding:12px 15px;">
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Letter Type</span></span><span class="ad-detail-val ad-badge-blue">Letter of Intent (LOI)</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val" id="loiVendorSummary">{{ $tender->loiCompany ? ($tender->loiCompany->company_name ?: $tender->loiCompany->name) : $vendorDisplay }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Issue Date</span></span><span class="ad-detail-val" id="loiIssueSummary">{{ \Carbon\Carbon::parse($loiDateDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Response Due (Security)</span></span><span class="ad-detail-val ad-badge-amber" id="loiDueSummary">{{ $loiDueDefault }} (7 Days)</span></div>
                                 </div>
                             </div>
 
@@ -926,7 +977,7 @@
                                     <div class="ad-curved-group">
                                         <div class="ad-curved-tab">
                                             <span class="ad-curved-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                                <i class="fa-solid fa-paperclip" style="font-size:16px; color:#0866D9;"></i>
                                             </span>
                                             <span>Attachments (Optional)</span>
                                         </div>
@@ -938,8 +989,9 @@
                                 <div class="ad-panel-body" style="padding:12px 15px;">
                                     <label class="ad-dropzone">
                                         <input type="file" name="letter_of_intent_file" style="display:none;" onchange="document.getElementById('loiFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <div style="font-size:12.5px; font-weight:700; color:#1565C0;">Drag &amp; drop files here or Click to Upload</div>
-                                        <div id="loiFileTxt" style="font-size:11px; color:#64748B; margin-top:4px;">{{ $tender->letter_of_intent_file ? basename($tender->letter_of_intent_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
+                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">Drag &amp; drop files here or Click to Upload</div>
+                                        <div id="loiFileTxt" class="ad-dropzone-sub">{{ $tender->letter_of_intent_file ? basename($tender->letter_of_intent_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
@@ -977,7 +1029,7 @@
                                 <div class="ad-curved-group">
                                     <div class="ad-curved-tab">
                                         <span class="ad-curved-icon" aria-hidden="true">
-                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.5v6c0 5.1 3.3 9.7 7.5 10.9 4.2-1.2 7.5-5.8 7.5-10.9v-6L12 2.5z"/><path d="m9 12 2.2 2.2 4-4.2"/></svg>
+                                            <i class="fa-solid fa-shield-halved" style="font-size:17px; color:#0866D9;"></i>
                                         </span>
                                         <span>Performance Security</span>
                                     </div>
@@ -989,7 +1041,7 @@
                             </div>
 
                             <div class="ad-panel-body">
-                                <div class="ad-form-row-3">
+                                <div class="ad-form-row-3" style="grid-template-columns: 1.55fr 0.9fr 0.85fr;">
                                     <div>
                                         <label class="ad-label">Security Type <span class="ad-req">*</span></label>
                                         <div class="ad-radio-group">
@@ -1054,23 +1106,24 @@
                                 </div>
 
                                 <div>
-                                    <label class="ad-label">Attachment (Pay Order / Bank Guarantee Scan) <span class="ad-req">*</span></label>
+                                    <label class="ad-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:5px;" aria-hidden="true"></i>Attachment (Pay Order / Bank Guarantee Scan) <span class="ad-req">*</span></label>
                                     <label class="ad-dropzone">
                                         <input type="file" name="performance_security_file" style="display:none;" onchange="document.getElementById('psFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <div style="font-size:12.5px; font-weight:700; color:#1565C0;">Drag &amp; drop Pay Order here or Click to Upload</div>
-                                        <div id="psFileTxt" style="font-size:11px; color:#64748B; margin-top:4px;">{{ $tender->performance_security_file ? basename($tender->performance_security_file) : 'Supports PDF, JPG, PNG (Max 10 MB)' }}</div>
+                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">Drag &amp; drop Pay Order here or Click to Upload</div>
+                                        <div id="psFileTxt" class="ad-dropzone-sub">{{ $tender->performance_security_file ? basename($tender->performance_security_file) : 'Supports PDF, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
                         </div>
 
-                        <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="ad-right-col">
                             <div class="ad-panel">
                                 <div class="ad-curved-strip">
                                     <div class="ad-curved-group">
                                         <div class="ad-curved-tab">
                                             <span class="ad-curved-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.5v6c0 5.1 3.3 9.7 7.5 10.9 4.2-1.2 7.5-5.8 7.5-10.9v-6L12 2.5z"/><path d="m9 12 2.2 2.2 4-4.2"/></svg>
+                                                <i class="fa-solid fa-shield-halved" style="font-size:16px; color:#0866D9;"></i>
                                             </span>
                                             <span>Security Details</span>
                                         </div>
@@ -1079,13 +1132,13 @@
                                         </svg>
                                     </div>
                                 </div>
-                                <div class="ad-panel-body" style="gap:4px; padding:12px 15px;">
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Security Type</span><span class="ad-detail-val ad-badge-blue" id="psTypeSummary">{{ $psType === 'bank_guarantee' ? 'Bank Guarantee' : 'Pay Order' }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Security Reference</span><span class="ad-detail-val">{{ $psRef }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Tender No.</span><span class="ad-detail-val">{{ $tNo }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Awarded Vendor</span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Security Amount</span><span class="ad-detail-val ad-badge-green" id="psAmountSummary">PKR {{ number_format($psAmount, 0) }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Response Due</span><span class="ad-detail-val ad-badge-amber">{{ $loiDueDefault }} (7 Days)</span></div>
+                                <div class="ad-panel-body" style="gap:2px; padding:12px 15px;">
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Security Type</span></span><span class="ad-detail-val ad-badge-blue" id="psTypeSummary">{{ $psType === 'bank_guarantee' ? 'Bank Guarantee' : 'Pay Order' }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-barcode" aria-hidden="true"></i><span>Security Reference</span></span><span class="ad-detail-val">{{ $psRef }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Security Amount</span></span><span class="ad-detail-val ad-badge-green" id="psAmountSummary">PKR {{ number_format($psAmount, 0) }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Response Due</span></span><span class="ad-detail-val ad-badge-amber">{{ $loiDueDefault }} (7 Days)</span></div>
                                 </div>
                             </div>
 
@@ -1122,7 +1175,7 @@
                                 <div class="ad-curved-group">
                                     <div class="ad-curved-tab">
                                         <span class="ad-curved-icon" aria-hidden="true">
-                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M7 21h10"/><path d="M12 15v6"/><path d="M17.5 3h-11v6.5a5.5 5.5 0 0 0 11 0V3z"/></svg>
+                                            <i class="fa-solid fa-trophy" style="font-size:17px; color:#0866D9;"></i>
                                         </span>
                                         <span>Award Letter</span>
                                     </div>
@@ -1156,18 +1209,18 @@
                                     </div>
                                 </div>
 
-                                <div class="ad-form-row-3">
-                                    <div style="grid-column: span 1;">
+                                <div class="ad-form-row-3" style="grid-template-columns: 1.7fr 0.9fr 0.85fr;">
+                                    <div>
+                                        <label class="ad-label">Subject <span class="ad-req">*</span></label>
+                                        <input type="text" name="award_subject" value="{{ old('award_subject', $tender->award_subject ?: ('Award of Contract — Tender No. ' . $tNo)) }}" class="ad-input" required>
+                                    </div>
+                                    <div>
                                         <label class="ad-label">Contract Start Date</label>
                                         <input type="date" name="award_start_date" value="{{ $awardStartDefault }}" class="ad-input">
                                     </div>
                                     <div>
                                         <label class="ad-label">Completion Period (Days)</label>
                                         <input type="number" min="1" name="award_completion_days" value="{{ $awardDaysDefault }}" class="ad-input" oninput="document.getElementById('awardDaysSummary').textContent = (this.value || 90) + ' Days';">
-                                    </div>
-                                    <div>
-                                        <label class="ad-label">Subject <span class="ad-req">*</span></label>
-                                        <input type="text" name="award_subject" value="{{ old('award_subject', $tender->award_subject ?: ('Award of Contract — Tender No. ' . $tNo)) }}" class="ad-input" required>
                                     </div>
                                 </div>
 
@@ -1186,13 +1239,13 @@
                             </div>
                         </div>
 
-                        <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="ad-right-col">
                             <div class="ad-panel">
                                 <div class="ad-curved-strip">
                                     <div class="ad-curved-group">
                                         <div class="ad-curved-tab">
                                             <span class="ad-curved-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                                                <i class="fa-solid fa-file-lines" style="font-size:16px; color:#0866D9;"></i>
                                             </span>
                                             <span>Letter Details</span>
                                         </div>
@@ -1201,15 +1254,15 @@
                                         </svg>
                                     </div>
                                 </div>
-                                <div class="ad-panel-body" style="gap:4px; padding:12px 15px;">
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Letter Type</span><span class="ad-detail-val ad-badge-rose">Award Letter</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Tender No.</span><span class="ad-detail-val">{{ $tNo }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Awarded Vendor</span><span class="ad-detail-val" id="awardVendorSummary">{{ $tender->awardCompany ? ($tender->awardCompany->company_name ?: $tender->awardCompany->name) : $vendorDisplay }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">LOI Reference</span><span class="ad-detail-val">{{ $loiRefDefault }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Security Reference</span><span class="ad-detail-val">{{ $psRef }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Award Date</span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Contract Start Date</span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardStartDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Completion Period</span><span class="ad-detail-val ad-badge-amber" id="awardDaysSummary">{{ $awardDaysDefault }} Days</span></div>
+                                <div class="ad-panel-body" style="gap:2px; padding:12px 15px;">
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-award" aria-hidden="true"></i><span>Letter Type</span></span><span class="ad-detail-val ad-badge-rose">Award Letter</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val" id="awardVendorSummary">{{ $tender->awardCompany ? ($tender->awardCompany->company_name ?: $tender->awardCompany->name) : $vendorDisplay }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-barcode" aria-hidden="true"></i><span>LOI Reference</span></span><span class="ad-detail-val">{{ $loiRefDefault }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Security Reference</span></span><span class="ad-detail-val">{{ $psRef }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Contract Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardStartDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Completion Period</span></span><span class="ad-detail-val ad-badge-amber" id="awardDaysSummary">{{ $awardDaysDefault }} Days</span></div>
                                 </div>
                             </div>
 
@@ -1218,7 +1271,7 @@
                                     <div class="ad-curved-group">
                                         <div class="ad-curved-tab">
                                             <span class="ad-curved-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                                <i class="fa-solid fa-paperclip" style="font-size:16px; color:#0866D9;"></i>
                                             </span>
                                             <span>Attachments (Optional)</span>
                                         </div>
@@ -1230,8 +1283,9 @@
                                 <div class="ad-panel-body" style="padding:12px 15px;">
                                     <label class="ad-dropzone">
                                         <input type="file" name="award_letter_file" style="display:none;" onchange="document.getElementById('awardFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <div style="font-size:12.5px; font-weight:700; color:#1565C0;">Drag &amp; drop files here or Click to Upload</div>
-                                        <div id="awardFileTxt" style="font-size:11px; color:#64748B; margin-top:4px;">{{ $tender->award_letter_file ? basename($tender->award_letter_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
+                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">Drag &amp; drop files here or Click to Upload</div>
+                                        <div id="awardFileTxt" class="ad-dropzone-sub">{{ $tender->award_letter_file ? basename($tender->award_letter_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
@@ -1269,7 +1323,7 @@
                                 <div class="ad-curved-group">
                                     <div class="ad-curved-tab">
                                         <span class="ad-curved-icon" aria-hidden="true">
-                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><path d="M14 2.5v6h6"/><path d="M8 10.5h3.5M8 14h3.5"/><path d="m14.5 18.5 4.2-4.2a1.3 1.3 0 0 1 1.8 1.8l-4.2 4.2-2.4.6.6-2.4z"/></svg>
+                                            <i class="fa-solid fa-file-signature" style="font-size:17px; color:#0866D9;"></i>
                                         </span>
                                         <span>Contract Details</span>
                                     </div>
@@ -1327,23 +1381,24 @@
                                 </div>
 
                                 <div>
-                                    <label class="ad-label">Attachments (Contract Document, Agreement, etc.)</label>
+                                    <label class="ad-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:5px;" aria-hidden="true"></i>Attachments (Contract Document, Agreement, etc.)</label>
                                     <label class="ad-dropzone">
                                         <input type="file" name="contract_file" style="display:none;" onchange="document.getElementById('conFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <div style="font-size:12.5px; font-weight:700; color:#1565C0;">Drag &amp; drop files here or Click to Upload</div>
-                                        <div id="conFileTxt" style="font-size:11px; color:#64748B; margin-top:4px;">{{ $tender->contract_file ? basename($tender->contract_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
+                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">Drag &amp; drop files here or Click to Upload</div>
+                                        <div id="conFileTxt" class="ad-dropzone-sub">{{ $tender->contract_file ? basename($tender->contract_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
                         </div>
 
-                        <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="ad-right-col">
                             <div class="ad-panel">
                                 <div class="ad-curved-strip">
                                     <div class="ad-curved-group">
                                         <div class="ad-curved-tab">
                                             <span class="ad-curved-icon" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                                                <i class="fa-solid fa-file-contract" style="font-size:16px; color:#0866D9;"></i>
                                             </span>
                                             <span>Contract Summary</span>
                                         </div>
@@ -1352,16 +1407,16 @@
                                         </svg>
                                     </div>
                                 </div>
-                                <div class="ad-panel-body" style="gap:4px; padding:12px 15px;">
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Tender No.</span><span class="ad-detail-val">{{ $tNo }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Awarded Vendor</span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Award Date</span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Contract No.</span><span class="ad-detail-val ad-badge-purple" id="conNoSummary">{{ $contractNoDefault }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Contract Value</span><span class="ad-detail-val ad-badge-green" id="conValSummary">PKR {{ number_format((float) $contractValueDefault, 2) }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Contract Period</span><span class="ad-detail-val ad-badge-amber">{{ \Carbon\Carbon::parse($contractStartDefault)->diffInDays(\Carbon\Carbon::parse($contractEndDefault)) }} Days</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Start Date</span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractStartDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Completion Date</span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractEndDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key">Performance Security</span><span class="ad-detail-val ad-badge-purple">PKR {{ number_format($psAmount, 0) }}</span></div>
+                                <div class="ad-panel-body" style="gap:2px; padding:12px 15px;">
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-file-signature" aria-hidden="true"></i><span>Contract No.</span></span><span class="ad-detail-val ad-badge-purple" id="conNoSummary">{{ $contractNoDefault }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Contract Value</span></span><span class="ad-detail-val ad-badge-green" id="conValSummary">PKR {{ number_format((float) $contractValueDefault, 2) }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Contract Period</span></span><span class="ad-detail-val ad-badge-amber">{{ \Carbon\Carbon::parse($contractStartDefault)->diffInDays(\Carbon\Carbon::parse($contractEndDefault)) }} Days</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractStartDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Completion Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractEndDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Performance Security</span></span><span class="ad-detail-val ad-badge-purple">PKR {{ number_format($psAmount, 0) }}</span></div>
                                 </div>
                             </div>
 

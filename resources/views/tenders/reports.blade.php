@@ -5,10 +5,14 @@
 
     <style>
         .tcm-page,
-        .tcm-page * {
+        .tcm-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
             font-style: normal !important;
             box-sizing: border-box;
+        }
+        .tcm-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
         }
 
         .tcm-page {
@@ -222,6 +226,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 16px;
         }
 
         .tcm-curved-cap {
@@ -378,7 +383,12 @@
             justify-content: center;
             flex-shrink: 0;
             color: #FFFFFF;
+            font-size: 22px;
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+        }
+        .tcm-card-ico i {
+            font-size: 22px;
+            color: #FFFFFF;
         }
         .tcm-card-ico svg {
             width: 25px;
@@ -395,7 +405,7 @@
         }
 
         .tcm-card-title {
-            font-size: 11.5px;
+            font-size: 14px;
             font-weight: 700;
             line-height: 1.2;
             margin-bottom: 2px;
@@ -485,7 +495,9 @@
             background-position: right 2px center;
             padding-right: 22px;
             cursor: pointer;
+            font-weight: 600;
         }
+        .tcm-select option { font-weight: 600; }
 
         .tcm-input::placeholder {
             color: #64748B;
@@ -653,7 +665,7 @@
         }
 
         .tcm-td-left {
-            text-align: left !important;
+            text-align: center !important;
         }
 
         .tcm-cell-title {
@@ -1244,10 +1256,7 @@
                     <div class="tcm-tab-group">
                         <div class="tcm-section-tab">
                             <span class="tcm-section-tab-icon" aria-hidden="true">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                    <path
-                                        d="M3 21h18v-2h-2V5a1 1 0 0 0-1-1h-5V2a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v17H3v2zm4-16h4v2H7V5zm0 4h4v2H7V9zm0 4h4v2H7v-2zm6-6h4v2h-4V7zm0 4h4v2h-4v-2zm0 4h4v2h-4v-2z" />
-                                </svg>
+                                <i class="fa-solid fa-diagram-project"></i>
                             </span>
                             <span>Tender &amp; Workflow Status</span>
                         </div>
@@ -1261,13 +1270,8 @@
                         <!-- 1. Total Tenders (07. Midnight Navy) -->
                         <a href="{{ route('tenders.reports') }}"
                             class="tcm-kpi-card tcm-pal-navy {{ $activeCardFilter === '' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                    <polyline points="14 2 14 8 20 8"/>
-                                    <line x1="8" y1="13" x2="16" y2="13"/>
-                                    <line x1="8" y1="17" x2="13" y2="17"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-file-lines"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Total Tenders</div>
@@ -1283,11 +1287,8 @@
                         <!-- 2. Pending Tender (Premium Orange) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'pending']) }}"
                             class="tcm-kpi-card tcm-pal-orange {{ $activeCardFilter === 'pending' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <polyline points="12 7 12 12 15.5 14"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-clock"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Pending Tender</div>
@@ -1303,14 +1304,8 @@
                         <!-- 3. Awarded Tender (10. Forest Green - Crisp Trophy Icon) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'won']) }}"
                             class="tcm-kpi-card tcm-pal-green {{ $activeCardFilter === 'won' || $activeCardFilter === 'awarded' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M8 21h8"/>
-                                    <path d="M12 17v4"/>
-                                    <path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/>
-                                    <path d="M7 5H4v2a3 3 0 0 0 3 3"/>
-                                    <path d="M17 5h3v2a3 3 0 0 1-3 3"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-trophy"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Awarded Tender</div>
@@ -1326,12 +1321,8 @@
                         <!-- 4. Not Awarded (05. Burgundy) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'lost']) }}"
                             class="tcm-kpi-card tcm-pal-burgundy {{ $activeCardFilter === 'lost' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <line x1="15" y1="9" x2="9" y2="15"/>
-                                    <line x1="9" y1="9" x2="15" y2="15"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-circle-xmark"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Not Awarded</div>
@@ -1347,12 +1338,8 @@
                         <!-- 5. Pending Award Docs (01. Royal Purple) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'pending_docs']) }}"
                             class="tcm-kpi-card tcm-pal-purple {{ $activeCardFilter === 'pending_docs' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
-                                    <rect x="9" y="3" width="6" height="4" rx="1"/>
-                                    <path d="M9 14l2 2 4-4"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-clipboard-check"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Pending Award Docs</div>
@@ -1368,11 +1355,8 @@
                         <!-- 6. Cancelled Tender (08. Charcoal Grey) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'cancelled']) }}"
                             class="tcm-kpi-card tcm-pal-charcoal {{ $activeCardFilter === 'cancelled' ? 'tcm-kpi-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-ban"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Cancelled Tender</div>
@@ -1394,10 +1378,7 @@
                     <div class="tcm-tab-group">
                         <div class="tcm-section-tab">
                             <span class="tcm-section-tab-icon" aria-hidden="true">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 3C7.58 3 4 4.57 4 6.5S7.58 10 12 10s8-1.57 8-3.5S16.42 3 12 3z" />
-                                    <path d="M4 9.5v3C4 14.43 7.58 16 12 16s8-1.57 8-3.5v-3c-1.72 1.24-4.66 2-8 2s-6.28-.76-8-2z" />
-                                </svg>
+                                <i class="fa-solid fa-coins"></i>
                             </span>
                             <span>Bidding &amp; Security Financials</span>
                         </div>
@@ -1411,12 +1392,8 @@
                         <!-- 1. Awarded Value (01. Royal Purple - Crisp Award Medal/Ribbon) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'awarded_value']) }}"
                             class="tcm-fin-card tcm-pal-purple {{ $activeCardFilter === 'awarded_value' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="9" r="6"/>
-                                    <path d="M9.5 14.5L8 22l4-2 4 2-1.5-7.5"/>
-                                    <path d="M10.5 9l1 1 2.2-2.2"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-award"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Awarded Value</div>
@@ -1432,12 +1409,8 @@
                         <!-- 2. Tender Fees (43. Deep Cyan) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'tender_fees']) }}"
                             class="tcm-fin-card tcm-pal-cyan {{ $activeCardFilter === 'tender_fees' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                    <line x1="3" y1="10" x2="21" y2="10"/>
-                                    <line x1="7" y1="15" x2="11" y2="15"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-money-check-dollar"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Tender Fees</div>
@@ -1453,11 +1426,8 @@
                         <!-- 3. Bid Security Paid (07. Midnight Navy) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'bid_security_paid']) }}"
                             class="tcm-fin-card tcm-pal-navy {{ $activeCardFilter === 'bid_security_paid' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                    <path d="M9 12l2 2 4-4"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-shield-halved"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Bid Security Paid</div>
@@ -1473,11 +1443,8 @@
                         <!-- 4. Bid Security Refunded (10. Forest Green) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'bid_security_refunded']) }}"
                             class="tcm-fin-card tcm-pal-green {{ $activeCardFilter === 'bid_security_refunded' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="1 4 1 10 7 10"/>
-                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-rotate-left"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Bid Security Refunded</div>
@@ -1493,12 +1460,8 @@
                         <!-- 5. Performance Security Paid (06. Velvet Plum) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'perf_security_paid']) }}"
                             class="tcm-fin-card tcm-pal-plum {{ $activeCardFilter === 'perf_security_paid' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                    <rect x="9.5" y="10.5" width="5" height="4.5" rx="1"/>
-                                    <path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-lock"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Performance Security Paid</div>
@@ -1514,11 +1477,8 @@
                         <!-- 6. Performance Security Released (34. Mocha Elite) -->
                         <a href="{{ route('tenders.reports', ['card_filter' => 'perf_security_released']) }}"
                             class="tcm-fin-card tcm-pal-mocha {{ $activeCardFilter === 'perf_security_released' ? 'tcm-fin-active' : '' }}">
-                            <div class="tcm-card-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                                    <polyline points="22 4 12 14.01 9 11.01"/>
-                                </svg>
+                            <div class="tcm-card-ico" aria-hidden="true">
+                                <i class="fa-solid fa-circle-check"></i>
                             </div>
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Performance Security Released</div>
@@ -1610,10 +1570,7 @@
                     <div class="tcm-tab-group">
                         <div class="tcm-section-tab">
                             <span class="tcm-section-tab-icon" aria-hidden="true">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                    <path
-                                        d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.8H8V12zm0 4h8v1.8H8V16z" />
-                                </svg>
+                                <i class="fa-solid fa-file-contract"></i>
                             </span>
                             <span>Contract &amp; Tender Register</span>
                         </div>

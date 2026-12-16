@@ -5,10 +5,14 @@
 
     <style>
         .td-page,
-        .td-page * {
+        .td-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
             font-style: normal !important;
             box-sizing: border-box;
+        }
+        .td-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
         }
 
         .td-page {
@@ -93,9 +97,9 @@
         }
 
         .td-banner-divider {
-            width: 1px;
+            width: 1.5px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.55);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -201,7 +205,9 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 16px;
         }
+        .td-tab-icon i { font-size: 16px; color: #0866D9; }
 
         .td-curved-cap {
             width: 34px;
@@ -295,7 +301,9 @@
             background-position: right 10px center;
             padding-right: 30px;
             cursor: pointer;
+            font-weight: 600;
         }
+        .td-select option { font-weight: 600; }
 
         .td-file-row {
             display: flex;
@@ -305,8 +313,8 @@
             background: #FFFFFF;
             border: 1px solid #C5DAF4;
             border-radius: 8px;
-            padding: 5px 10px;
-            min-height: 36px;
+            padding: 4px 9px;
+            min-height: 34px;
         }
 
         .td-file-btn {
@@ -336,9 +344,9 @@
         /* Bid Security Layout */
         .td-bs-grid {
             display: grid;
-            grid-template-columns: 220px 245px minmax(0, 1fr) 210px;
-            gap: 16px;
-            align-items: stretch;
+            grid-template-columns: 225px 250px minmax(0, 1fr) 215px;
+            gap: 14px;
+            align-items: center;
         }
 
         @media (max-width: 1060px) {
@@ -354,8 +362,10 @@
         }
 
         .td-rate-box {
-            display: flex;
+            display: inline-flex;
             align-items: center;
+            flex-wrap: nowrap;
+            width: 100%;
             border: 1px solid #C5DAF4;
             border-radius: 8px;
             overflow: hidden;
@@ -364,20 +374,26 @@
         }
 
         .td-rate-box input {
-            width: 100%;
+            min-width: 0;
+            flex: 1 1 0%;
+            width: auto;
+            height: 100%;
             border: none !important;
             outline: none !important;
             padding: 0 10px;
             font-size: 13px;
             font-weight: 700;
             color: #0F172A;
+            background: transparent;
         }
 
         .td-rate-unit {
-            padding: 0 10px;
+            flex-shrink: 0;
+            padding: 0 11px;
             height: 100%;
-            display: flex;
+            display: inline-flex;
             align-items: center;
+            justify-content: center;
             background: #F1F5F9;
             border-left: 1px solid #CBD5E1;
             font-size: 12.5px;
@@ -390,42 +406,46 @@
             background: #EFF6FF;
             border: 1px solid #BFDBFE;
             border-radius: 8px;
-            padding: 8px 10px;
+            padding: 7px 10px;
             font-size: 11px;
             font-weight: 600;
             color: #1E40AF;
-            line-height: 1.35;
+            line-height: 1.38;
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
         }
 
         .td-calc-green-box {
             background: #ECFDF5;
-            border: 1.5px solid #86EFAC;
+            border: 1px solid #86EFAC;
             border-radius: 10px;
-            padding: 12px 14px;
+            padding: 11px 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
+            min-height: 92px;
         }
 
         .td-calc-title {
             font-size: 12px;
             font-weight: 700;
-            color: #166534;
+            color: #111827;
         }
 
         .td-calc-amount {
-            font-size: 23px;
+            font-size: 21px;
             font-weight: 800;
             color: #15803D;
-            margin: 4px 0 2px;
+            margin: 3px 0 2px;
         }
 
         .td-calc-sub {
             font-size: 11.5px;
             font-weight: 600;
-            color: #166534;
+            color: #374151;
         }
 
         .td-field-label {
@@ -442,32 +462,40 @@
 
         .td-saved-panel {
             background: #ECFDF5;
-            border: 1.5px solid #86EFAC;
+            border: 1px solid #86EFAC;
             border-radius: 10px;
             padding: 12px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 10px;
+            align-self: stretch;
         }
 
         .td-saved-panel.pending {
-            background: #FFFBEB;
-            border-color: #FDE68A;
+            background: #ECFDF5;
+            border-color: #86EFAC;
         }
 
         .td-saved-badge {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 7px;
             font-size: 12px;
             font-weight: 700;
             color: #15803D;
-            line-height: 1.3;
+            line-height: 1.35;
         }
 
         .td-saved-panel.pending .td-saved-badge {
-            color: #B45309;
+            color: #15803D;
+        }
+
+        .td-bs-mid-input {
+            height: 33px;
+            text-align: center;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
         }
 
         .td-edit-btn {
@@ -664,9 +692,7 @@
                         <div class="td-tab-group">
                             <div class="td-tab">
                                 <span class="td-tab-icon" aria-hidden="true">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6z" />
-                                    </svg>
+                                    <i class="fa-solid fa-file-lines"></i>
                                 </span>
                                 <span>Tender Information</span>
                             </div>
@@ -751,10 +777,7 @@
                         <div class="td-tab-group">
                             <div class="td-tab">
                                 <span class="td-tab-icon" aria-hidden="true">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                        <path
-                                            d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" />
-                                    </svg>
+                                    <i class="fa-solid fa-shield-halved"></i>
                                 </span>
                                 <span>B. Bid Security / Earnest Money Deposit (CDR / Pay Order)</span>
                             </div>
@@ -769,16 +792,15 @@
                         <div class="td-bs-grid">
                             <div>
                                 <label class="td-field-label">Security Rate (%) <span class="td-req">*</span></label>
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div class="td-rate-box" style="flex:1;">
-                                        <input type="number" step="0.01" min="0" max="100"
-                                            name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}"
-                                            oninput="tdRecalcBidSecurity()">
-                                        <span class="td-rate-unit">%</span>
-                                    </div>
+                                <div class="td-rate-box">
+                                    <input type="number" step="0.01" min="0" max="100"
+                                        name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}"
+                                        oninput="tdRecalcBidSecurity()">
+                                    <span class="td-rate-unit">%</span>
                                 </div>
                                 <div class="td-info-note">
-                                    Bid Security Amount will be calculated automatically based on entered rate.
+                                    <i class="fa-solid fa-circle-info" style="color:#1D4ED8; font-size:13px; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
+                                    <span>Bid Security Amount will be calculated automatically based on entered rate.</span>
                                 </div>
                             </div>
 
@@ -793,27 +815,28 @@
                                     value="{{ $bidSecAmount }}">
                             </div>
 
-                            <div style="display:flex; flex-direction:column; gap:9px;">
+                            <div style="display:flex; flex-direction:column; gap:7px;">
                                 <div>
-                                    <label class="td-field-label">CDR / Pay Order No. <span
+                                    <label class="td-field-label"><i class="fa-solid fa-file-invoice" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>CDR / Pay Order No. <span
                                             class="td-req">*</span></label>
                                     <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
                                         value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
-                                        placeholder="e.g. CDR-998810" class="td-input">
+                                        placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input">
                                 </div>
                                 <div>
-                                    <label class="td-field-label">Deposit Date <span class="td-req">*</span></label>
+                                    <label class="td-field-label"><i class="fa-regular fa-calendar-days" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>Deposit Date <span class="td-req">*</span></label>
                                     <input type="date" name="bid_security_date" id="tdDepositDate"
                                         value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}"
-                                        class="td-input">
+                                        class="td-input td-bs-mid-input">
                                 </div>
                                 <div>
-                                    <label class="td-field-label">Upload CDR / Pay Order <span
+                                    <label class="td-field-label"><i class="fa-solid fa-cloud-arrow-up" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>Upload CDR / Pay Order <span
                                             class="td-req">*</span></label>
                                     <div class="td-file-row">
                                         <label class="td-file-btn">
                                             <input type="file" name="bid_security_scan" style="display:none;"
                                                 onchange="document.getElementById('tdCdrFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <i class="fa-solid fa-upload" aria-hidden="true"></i>
                                             <span>Upload File</span>
                                         </label>
                                         <span id="tdCdrFileName"
@@ -824,10 +847,12 @@
 
                             <div class="td-saved-panel {{ $hasBidSecSaved ? '' : 'pending' }}">
                                 <div class="td-saved-badge">
+                                    <i class="fa-solid fa-circle-check" style="font-size:16px; color:#15803D; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
                                     <span>{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
                                 </div>
                                 <button type="button" onclick="document.getElementById('tdSecRateInput').focus();"
                                     class="td-edit-btn">
+                                    <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
                                     <span>Edit Details</span>
                                 </button>
                             </div>
@@ -841,10 +866,7 @@
                         <div class="td-tab-group">
                             <div class="td-tab">
                                 <span class="td-tab-icon" aria-hidden="true">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                        <path
-                                            d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm2 10h8v2H8v-2z" />
-                                    </svg>
+                                    <i class="fa-solid fa-receipt"></i>
                                 </span>
                                 <span>C. Tender Fee Details</span>
                             </div>
@@ -908,6 +930,7 @@
                                         <label class="td-file-btn">
                                             <input type="file" name="tender_fee_receipt" style="display:none;"
                                                 onchange="document.getElementById('tdFeeFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                            <i class="fa-solid fa-upload" aria-hidden="true"></i>
                                             <span>Upload Receipt</span>
                                         </label>
                                         <span id="tdFeeFileName"
@@ -918,10 +941,12 @@
 
                             <div class="td-saved-panel {{ $hasFeeSaved ? '' : 'pending' }}">
                                 <div class="td-saved-badge">
+                                    <i class="fa-solid fa-circle-check" style="font-size:16px; color:#15803D; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
                                     <span>{{ $hasFeeSaved ? 'Tender Fee Details Saved Successfully!' : 'Complete Fee Details' }}</span>
                                 </div>
                                 <button type="button" onclick="document.getElementById('tdFeeAmount').focus();"
                                     class="td-edit-btn">
+                                    <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
                                     <span>Edit Details</span>
                                 </button>
                             </div>

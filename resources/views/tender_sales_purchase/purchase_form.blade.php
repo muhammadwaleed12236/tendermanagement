@@ -50,7 +50,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
                                     <span>Tender Details (Auto From Tender Management)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -108,7 +108,7 @@
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
-                                <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg></span>
+                                <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-store"></i></span>
                                 <span>Vendor / Shop Details</span>
                             </div>
                             <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -167,7 +167,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
                                     <span>Purchase Items</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -190,7 +190,7 @@
                                             <th style="width:95px;">Qty <span style="color:#DC2626;">*</span></th>
                                             <th style="width:130px;" class="right">Rate (Rs.) <span style="color:#DC2626;">*</span></th>
                                             <th style="width:135px;" class="right">Amount (Rs.)</th>
-                                            <th style="width:65px;">Action</th>
+                                            <th style="width:92px;">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="purItemsBody">
@@ -209,9 +209,14 @@
                                                 <td><input type="number" step="0.01" min="0.01" name="items[{{ $iIdx }}][rate]" value="{{ $it['rate'] ?? 0 }}" class="tsp-input pur-rate" oninput="purRecalc()" required style="text-align:right;"></td>
                                                 <td class="right pur-line-amt" style="font-weight:500;">0</td>
                                                 <td>
-                                                    <button type="button" onclick="purRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                                                    </button>
+                                                    <div class="tsp-act-group">
+                                                        <button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Item">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                        </button>
+                                                        <button type="button" onclick="purRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -231,7 +236,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></span>
                                     <span>Amount Summary</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -239,7 +244,7 @@
                         </div>
                         <div class="tsp-table-outer">
                             <div class="tsp-table-wrap">
-                                <table class="tsp-table">
+                                <table class="tsp-table tsp-table-kv">
                                     <tbody>
                                         <tr><td class="left">Total Items</td><td class="right" id="purSumItems" style="font-weight:500;">0</td></tr>
                                         <tr><td class="left">Total Amount (Rs.)</td><td class="right" id="purSumTotal" style="font-weight:500;">0</td></tr>
@@ -258,7 +263,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M7 15h4"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
                                     <span>Payment Details (Against Purchase)</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -281,7 +286,7 @@
                                             <th style="width:145px;">Cheque No. / Ref. No.</th>
                                             <th style="width:135px;" class="right">Amount (Rs.)</th>
                                             <th class="left">Remarks</th>
-                                            <th style="width:65px;">Action</th>
+                                            <th style="width:92px;">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="purPaymentsBody">
@@ -300,9 +305,14 @@
                                                 <td><input type="number" step="0.01" min="0.01" name="payments[{{ $pIdx }}][amount]" value="{{ $pay['amount'] ?? 0 }}" class="tsp-input pur-pay-amt" oninput="purRecalc()" style="text-align:right;"></td>
                                                 <td class="left"><input type="text" name="payments[{{ $pIdx }}][remarks]" value="{{ $pay['remarks'] ?? '' }}" placeholder="Advance / Part Payment" class="tsp-input"></td>
                                                 <td>
-                                                    <button type="button" onclick="purRemoveRow(this, 'payments')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                                                    </button>
+                                                    <div class="tsp-act-group">
+                                                        <button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Payment">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                        </button>
+                                                        <button type="button" onclick="purRemoveRow(this, 'payments')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -316,7 +326,7 @@
                         <div class="tsp-card-strip">
                             <div class="tsp-tab-group">
                                 <div class="tsp-curved-tab">
-                                    <span class="tsp-curved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></span>
                                     <span>Remaining</span>
                                 </div>
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -324,7 +334,7 @@
                         </div>
                         <div class="tsp-table-outer">
                             <div class="tsp-table-wrap">
-                                <table class="tsp-table">
+                                <table class="tsp-table tsp-table-kv">
                                     <tbody>
                                         <tr><td class="left">Purchase Amount (Rs.)</td><td class="right" id="purRemPurchase">0</td></tr>
                                         <tr><td class="left">Total Paid (Rs.)</td><td class="right" id="purRemPaid">0</td></tr>
@@ -337,8 +347,8 @@
                 </div>
 
                 {{-- FOOTER BUTTONS --}}
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-                    <label class="tsp-btn tsp-btn-white" style="cursor:pointer;">
+                <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                    <label class="tsp-btn tsp-btn-white" style="cursor:pointer; height:40px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                         <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="document.getElementById('purAttName').textContent = this.files[0] ? this.files[0].name : ''">
                         <span>Attach Documents (Vendor Bill / Challan)</span>
@@ -414,7 +424,18 @@
             document.getElementById('purVendorPhone').value = v.phone;
         }
 
+        var purEditSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
         var purTrashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
+        function purEditRow(btn) {
+            var tr = btn.closest('tr');
+            if (!tr) return;
+            var firstInput = tr.querySelector('input:not([type="hidden"]), select');
+            if (firstInput) {
+                firstInput.focus();
+                if (typeof firstInput.select === 'function') firstInput.select();
+            }
+        }
 
         function purAddItemRow() {
             var tbody = document.getElementById('purItemsBody');
@@ -425,7 +446,7 @@
                 '<td><input type="number" step="0.01" min="0.01" name="items[' + purItemIdx + '][qty]" value="1" class="tsp-input pur-qty" oninput="purRecalc()" required></td>' +
                 '<td><input type="number" step="0.01" min="0.01" name="items[' + purItemIdx + '][rate]" value="0" class="tsp-input pur-rate" oninput="purRecalc()" required style="text-align:right;"></td>' +
                 '<td class="right pur-line-amt" style="font-weight:500;">0</td>' +
-                '<td><button type="button" onclick="purRemoveRow(this, \'items\')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">' + purTrashSvg + '</button></td>';
+                '<td><div class="tsp-act-group"><button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Item">' + purEditSvg + '</button><button type="button" onclick="purRemoveRow(this, \'items\')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">' + purTrashSvg + '</button></div></td>';
             tbody.appendChild(tr);
             purItemIdx++;
             purRecalc();
@@ -440,7 +461,7 @@
                 '<td><input type="text" name="payments[' + purPayIdx + '][ref_no]" placeholder="Ref / Cheque #" class="tsp-input"></td>' +
                 '<td><input type="number" step="0.01" min="0.01" name="payments[' + purPayIdx + '][amount]" value="0" class="tsp-input pur-pay-amt" oninput="purRecalc()" style="text-align:right;"></td>' +
                 '<td class="left"><input type="text" name="payments[' + purPayIdx + '][remarks]" placeholder="Advance / Part Payment" class="tsp-input"></td>' +
-                '<td><button type="button" onclick="purRemoveRow(this, \'payments\')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">' + purTrashSvg + '</button></td>';
+                '<td><div class="tsp-act-group"><button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Payment">' + purEditSvg + '</button><button type="button" onclick="purRemoveRow(this, \'payments\')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">' + purTrashSvg + '</button></div></td>';
             tbody.appendChild(tr);
             purPayIdx++;
             purRecalc();

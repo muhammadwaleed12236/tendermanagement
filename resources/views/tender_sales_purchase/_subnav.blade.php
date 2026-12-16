@@ -4,10 +4,14 @@
 
 <style>
     .tsp-page,
-    .tsp-page * {
+    .tsp-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
         font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
         font-style: normal !important;
         box-sizing: border-box;
+    }
+    .tsp-page i[class*="fa-"] {
+        box-sizing: border-box;
+        line-height: 1;
     }
     .tsp-page {
         background: #F4F7FB;
@@ -218,7 +222,8 @@
         box-shadow: 0 0 0 3px rgba(29, 117, 240, 0.12);
     }
     .tsp-textarea { height: auto; padding: 8px 10px; resize: vertical; }
-    .tsp-select {
+    .tsp-select,
+    .tsp-page select {
         appearance: none;
         -webkit-appearance: none;
         -moz-appearance: none;
@@ -227,7 +232,9 @@
         background-position: right 9px center;
         padding-right: 28px;
         cursor: pointer;
+        font-weight: 600 !important;
     }
+    .tsp-page select option { font-weight: 600; }
 
     /* Buttons (with crisp icons + Award Documents Save & PDF buttons) */
     .tsp-btn {
@@ -360,6 +367,7 @@
         color: #FFFFFF;
         box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
     }
+    .tsp-kpi-ico i { font-size: 22px; color: #FFFFFF; }
     .tsp-kpi-ico svg { width: 24px; height: 24px; display: block; }
     .tsp-kpi-body {
         position: relative;
@@ -368,7 +376,7 @@
         min-width: 0;
         text-align: center;
     }
-    .tsp-kpi-label { font-size: 11.5px; font-weight: 700; line-height: 1.2; margin-bottom: 3px; }
+    .tsp-kpi-label { font-size: 14px; font-weight: 700; line-height: 1.2; margin-bottom: 3px; }
     .tsp-kpi-val   { font-size: 17px; font-weight: 800; color: #111111; line-height: 1.15; white-space: nowrap; }
 
     /* Lock PDF KPI Card Palettes */
@@ -453,6 +461,7 @@
         flex-shrink: 0;
         box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
     }
+    .tsp-curved-icon i { font-size: 17px; color: #0866D9; }
     .tsp-curved-icon svg { width: 20px; height: 20px; display: block; }
     .tsp-curved-cap {
         width: 34px;
@@ -520,10 +529,16 @@
         vertical-align: middle;
     }
     .tsp-table thead th.left,
-    .tsp-table tbody td.left { text-align: left; }
+    .tsp-table tbody td.left,
     .tsp-table thead th.right,
     .tsp-table tbody td.right,
-    .tsp-table tfoot td.right { text-align: right; }
+    .tsp-table tfoot td,
+    .tsp-table tfoot td.right { text-align: center !important; }
+    .tsp-table.tsp-table-kv thead th.left,
+    .tsp-table.tsp-table-kv tbody td.left { text-align: left !important; }
+    .tsp-table.tsp-table-kv thead th.right,
+    .tsp-table.tsp-table-kv tbody td.right,
+    .tsp-table.tsp-table-kv tfoot td.right { text-align: right !important; }
     .tsp-table tbody td {
         background: #FFFFFF;
         padding: 9px 8px;
