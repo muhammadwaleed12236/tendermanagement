@@ -214,7 +214,7 @@
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-stone-100/80 text-stone-800 border-b border-[#e5ded4] text-[11px] font-black uppercase tracking-wider">
-                                <th class="py-3 px-3 text-center w-12 border-r border-[#e5ded4]">S. No.</th>
+                                <th class="py-3 px-3 text-center w-12 border-r border-[#e5ded4]">Sr. No.</th>
                                 <th class="py-3 px-3.5 min-w-[160px] border-r border-[#e5ded4]">Department Name</th>
                                 <th class="py-3 px-4 min-w-[280px] border-r border-[#e5ded4]">Tender Description</th>
                                 <th class="py-3 px-3 min-w-[140px] border-r border-[#e5ded4]">Tender No.</th>

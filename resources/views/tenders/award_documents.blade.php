@@ -548,9 +548,9 @@
         }
         .ad-dropzone:hover { background: #EFF6FF; }
         .ad-dropzone.has-file {
-            background: #ECFDF5;
+            background: #DCFCE7;
             border: 1.5px solid #22C55E;
-            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.10);
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.12);
         }
         .ad-dropzone-icon {
             font-size: 30px;

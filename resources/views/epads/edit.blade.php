@@ -444,6 +444,12 @@
             cursor: pointer;
         }
         .epe-upload-btn:hover { background: #DBEAFE; }
+        .epe-upload-btn.has-file {
+            background: #DCFCE7;
+            border: 1.5px solid #22C55E;
+            color: #15803D;
+        }
+        .epe-upload-btn.has-file:hover { background: #BBF7D0; }
 
         .epe-act-pill {
             display: inline-flex;
@@ -932,7 +938,7 @@
                                             <span style="font-size:11px; color:#64748B;">({{ $att->formatted_size }})</span>
                                         </td>
                                         <td>
-                                            <label class="epe-upload-btn">
+                                            <label class="epe-upload-btn" :class="{ 'has-file': !!replaceNames[{{ $att->id }}] }">
                                                 <input type="file" name="replace_files[{{ $att->id }}]" accept=".pdf,.doc,.docx,.zip" style="display:none;"
                                                        @change="replaceNames[{{ $att->id }}] = $event.target.files[0]?.name || ''">
                                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
@@ -972,7 +978,7 @@
                                             <span x-text="row.pickedName ? row.pickedName : 'New Attachment'"></span>
                                         </td>
                                         <td>
-                                            <label class="epe-upload-btn">
+                                            <label class="epe-upload-btn" :class="{ 'has-file': !!row.pickedName }">
                                                 <input type="file" :name="`new_documents[${rIdx}][file]`" accept=".pdf,.doc,.docx,.zip" style="display:none;"
                                                        @change="row.pickedName = $event.target.files[0]?.name || ''">
                                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>

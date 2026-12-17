@@ -32,11 +32,14 @@
             min-width: 280px;
             padding-right: 14px;
         }
+        .tsp-mid-grid .tsp-table-wrap {
+            overflow-x: hidden !important;
+        }
         .tsp-mid-grid .tsp-table th,
         .tsp-mid-grid .tsp-table td {
-            padding: 7px 5px;
+            padding: 7px 4px !important;
             font-size: 11.5px;
-            white-space: normal;
+            white-space: normal !important;
             overflow-wrap: break-word;
         }
         .tsp-bot-grid {
