@@ -89,9 +89,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .tdl-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -141,14 +141,14 @@
             border-radius: 14px;
             background: #FFFFFF;
             overflow: hidden;
-            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.07);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
         .tdl-section-bar {
             display: flex;
             align-items: stretch;
             justify-content: space-between;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             padding-right: 16px;
             gap: 10px;
@@ -254,13 +254,14 @@
         .tdl-textarea {
             width: 100%;
             background: #FFFFFF;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 9px;
             padding: 0 12px;
             font-size: 13px;
             font-weight: 500;
             color: #0F172A;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
             transition: border-color 0.14s ease, box-shadow 0.14s ease;
         }
         .tdl-input, .tdl-select { height: 40px; }

@@ -1,5 +1,6 @@
 <x-app-layout>
     @php
+        $isEdit = isset($tender) && $tender && $tender->exists;
         $isFromReports = request('from') === 'reports' || (str_contains(url()->previous(), 'reports') && !str_contains(url()->previous(), 'create'));
         $cancelUrl = $isFromReports ? route('tenders.reports') : route('tenders.index');
         $cancelLabel = 'Cancel & Return to Directory';
@@ -10,10 +11,24 @@
             'Medical & Healthcare Logistics',
             'Electrical & Power Systems',
         ];
-        $selectedCategory = old('category', 'Audio-Video & IT Systems');
+        $selectedCategory = old('category', $isEdit ? ($tender->category ?: 'Audio-Video & IT Systems') : 'Audio-Video & IT Systems');
         if ($selectedCategory && !in_array($selectedCategory, $categoryOptions, true)) {
             $categoryOptions[] = $selectedCategory;
         }
+
+        $hasExistingDoc = $isEdit && !empty($tender->document_path);
+        $valProc = old('bidding_procedure', $isEdit ? ($tender->bidding_procedure ?: 'single_stage_one_envelope') : 'single_stage_one_envelope');
+        $valDeptId = old('department_id', $isEdit ? $tender->department_id : '');
+        $valTitle = old('title', $isEdit ? $tender->title : '');
+        $valTenderNo = old('tender_no', $isEdit ? ($tender->tender_no ?: $tender->reference_no) : '');
+        $valBudgetRaw = old('budget', $isEdit && $tender->budget !== null ? rtrim(rtrim(number_format((float) $tender->budget, 2, '.', ''), '0'), '.') : '');
+        $valContact = old('contact_person', $isEdit ? $tender->contact_person : '');
+        $valSub = old('submission_deadline', $isEdit && $tender->submission_deadline ? $tender->submission_deadline->format('Y-m-d\TH:i') : '');
+        $valOpen = old('opening_date', $isEdit && $tender->opening_date ? $tender->opening_date->format('Y-m-d\TH:i') : '');
+        $valTechOpen = old('technical_opening_date', $isEdit && $tender->technical_opening_date ? $tender->technical_opening_date->format('Y-m-d\TH:i') : '');
+        $valFinOpen = old('financial_opening_date', $isEdit && $tender->financial_opening_date ? $tender->financial_opening_date->format('Y-m-d\TH:i') : '');
+        $valReq = old('requirements', $isEdit ? ($tender->requirements ?: $tender->description) : '');
+        $valCompanyId = old('company_id', $isEdit ? $tender->company_id : '');
     @endphp
 
     <style>
@@ -102,9 +117,9 @@
         }
 
         .tender-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -276,13 +291,13 @@
             background: #ffffff;
             border: 2px solid #1565C0;
             border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(15, 41, 74, 0.04);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
             overflow: visible;
         }
 
         .tender-section-bar {
             background: #F5F8FE;
-            border-bottom: 1.5px solid #1565C0;
+            border-bottom: 2px solid #1565C0;
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             display: flex;
@@ -419,7 +434,7 @@
         .tender-input {
             width: 100%;
             min-width: 0;
-            border: 1.5px solid #bfd3ec;
+            border: 2px solid #9DC0EC;
             background-color: #ffffff;
             color: #0b2863;
             border-radius: 8px;
@@ -429,6 +444,7 @@
             font-weight: 500;
             padding: 0 12px;
             height: 38px;
+            box-shadow: 0 2px 6px rgba(21, 101, 192, 0.08);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
@@ -466,7 +482,7 @@
         .tender-textarea {
             width: 100%;
             min-width: 0;
-            border: 1.5px solid #bfd3ec;
+            border: 2px solid #9DC0EC;
             background-color: #ffffff;
             color: #0b2863;
             border-radius: 8px;
@@ -476,6 +492,7 @@
             font-weight: 400;
             padding: 9px 12px 24px 12px;
             resize: vertical;
+            box-shadow: 0 2px 6px rgba(21, 101, 192, 0.08);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
@@ -750,9 +767,9 @@
                     <div class="tender-banner-divider" aria-hidden="true"></div>
 
                     <div style="min-width: 0;">
-                        <h1 class="tender-banner-title">Create New Tender</h1>
+                        <h1 class="tender-banner-title">{{ $isEdit ? 'Edit Tender' : 'Create New Tender' }}</h1>
                         <p class="tender-banner-subtitle">
-                            Enter official procurement details, schedule, requirements, and document information.
+                            {{ $isEdit ? 'Update official procurement details, schedule, requirements, and document information.' : 'Enter official procurement details, schedule, requirements, and document information.' }}
                         </p>
                     </div>
                 </div>
@@ -829,9 +846,15 @@
             <!-- =================================================================
                  MAIN FORM
                  ================================================================= -->
-            <form method="POST" action="{{ route('tenders.store') }}" enctype="multipart/form-data"
+            <form method="POST" action="{{ $isEdit ? route('tenders.update', $tender) : route('tenders.store') }}" enctype="multipart/form-data"
                 id="tenderCreateForm" class="tender-form" novalidate>
                 @csrf
+                @if($isEdit)
+                    @method('PUT')
+                    <input type="hidden" name="status" value="{{ old('status', $tender->status ?: 'published') }}">
+                    <input type="hidden" name="tender_outcome" value="{{ old('tender_outcome', $tender->tender_outcome ?: 'in_progress') }}">
+                    <input type="hidden" name="from" value="{{ $isFromReports ? 'reports' : 'index' }}">
+                @endif
 
                 <!-- MODE & PROCEDURE BAR -->
                 <div class="tender-toolbar-card">
@@ -841,7 +864,7 @@
                             <span class="tender-radio-outer">
                                 <span class="tender-radio-inner"></span>
                             </span>
-                            <input type="hidden" name="tender_type" id="mode_tender_radio" value="tender">
+                            <input type="hidden" name="tender_type" id="mode_tender_radio" value="{{ $isEdit ? ($tender->tender_type ?: 'tender') : 'tender' }}">
                             <span>Tender (Paper)</span>
                         </label>
                     </div>
@@ -851,9 +874,9 @@
                     <div class="tender-toolbar-group" role="radiogroup" aria-label="Bidding Procedure">
                         <span class="tender-toolbar-label">Procedure:</span>
                         <label id="proc_1e_label" onclick="selectProcedure('single_stage_one_envelope')"
-                            class="tender-pill tender-pill-active">
+                            class="tender-pill {{ $valProc === 'single_stage_two_envelope' ? 'tender-pill-inactive' : 'tender-pill-active' }}">
                             <input type="radio" name="bidding_procedure" id="proc_1e_radio"
-                                value="single_stage_one_envelope" {{ old('bidding_procedure', 'single_stage_one_envelope') === 'single_stage_one_envelope' ? 'checked' : '' }}
+                                value="single_stage_one_envelope" {{ $valProc === 'single_stage_one_envelope' ? 'checked' : '' }}
                                 class="is-hidden">
                             <span class="tender-radio-outer">
                                 <span class="tender-radio-inner"></span>
@@ -862,9 +885,9 @@
                         </label>
 
                         <label id="proc_2e_label" onclick="selectProcedure('single_stage_two_envelope')"
-                            class="tender-pill tender-pill-inactive">
+                            class="tender-pill {{ $valProc === 'single_stage_two_envelope' ? 'tender-pill-active' : 'tender-pill-inactive' }}">
                             <input type="radio" name="bidding_procedure" id="proc_2e_radio"
-                                value="single_stage_two_envelope" {{ old('bidding_procedure') === 'single_stage_two_envelope' ? 'checked' : '' }}
+                                value="single_stage_two_envelope" {{ $valProc === 'single_stage_two_envelope' ? 'checked' : '' }}
                                 class="is-hidden">
                             <span class="tender-radio-outer">
                                 <span class="tender-radio-inner"></span>
@@ -904,7 +927,7 @@
                                             aria-required="true" class="tender-input">
                                             <option value="">-- Select Department / Agency --</option>
                                             @foreach($departments as $dept)
-                                                <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
+                                                <option value="{{ $dept->id }}" {{ (string) $valDeptId === (string) $dept->id ? 'selected' : '' }}>
                                                     {{ $dept->name }}
                                                 </option>
                                             @endforeach
@@ -933,8 +956,8 @@
                                             placeholder="Enter tender description, scope of work and other details..."
                                             oninput="document.getElementById('title_count').textContent = this.value.length + ' / 1000'; showInlineError('title_error', '');"
                                             class="tender-textarea"
-                                            style="min-height: 82px;">{{ old('title') }}</textarea>
-                                        <span id="title_count" class="tender-char-count">{{ strlen(old('title', '')) }}
+                                            style="min-height: 82px;">{{ $valTitle }}</textarea>
+                                        <span id="title_count" class="tender-char-count">{{ strlen((string) $valTitle) }}
                                             / 1000</span>
                                     </div>
                                     <span id="title_error" class="tender-field-error is-hidden" role="alert"></span>
@@ -950,7 +973,7 @@
                                             Tender # / Official Reference Code <span class="tender-req">*</span>
                                         </label>
                                         <input type="text" name="tender_no" id="input_tender_no"
-                                            value="{{ old('tender_no') }}" placeholder="TND-2026-001" maxlength="255"
+                                            value="{{ $valTenderNo }}" placeholder="TND-2026-001" maxlength="255"
                                             autocomplete="off" required aria-required="true"
                                             oninput="showInlineError('tender_no_error', '');"
                                             onblur="this.value = this.value.trim();"
@@ -967,10 +990,10 @@
                                         </label>
                                         <div>
                                             <input type="hidden" name="budget" id="input_budget"
-                                                value="{{ old('budget') }}">
+                                                value="{{ $valBudgetRaw }}">
                                             <input type="text" id="input_budget_display" inputmode="decimal"
                                                 autocomplete="off" required aria-required="true"
-                                                placeholder="12,500,000" value="{{ old('budget') }}"
+                                                placeholder="12,500,000" value="{{ $valBudgetRaw }}"
                                                 class="tender-input tender-input-sm">
                                         </div>
                                     </div>
@@ -992,7 +1015,7 @@
                                             </svg>
                                         </span>
                                         <input type="text" name="contact_person" id="input_contact_person"
-                                            value="{{ old('contact_person') }}" maxlength="150"
+                                            value="{{ $valContact }}" maxlength="150"
                                             placeholder="e.g. Engr. Tariq (XEN) - 0300-1234567"
                                             class="tender-input tender-input-pl">
                                     </div>
@@ -1039,7 +1062,7 @@
                                         </svg>
                                     </button>
                                     <input type="hidden" name="submission_deadline" id="input_submission_deadline"
-                                        value="{{ old('submission_deadline') }}">
+                                        value="{{ $valSub }}">
                                     <input type="text" id="display_submission_deadline" readonly
                                         onclick="toggleDtPopover('sub_1e', 'date')" placeholder="27-Aug-2026  11:30 AM"
                                         aria-required="true" class="tender-input tender-input-pl tender-input-pr"
@@ -1100,7 +1123,7 @@
                                         </svg>
                                     </button>
                                     <input type="hidden" name="opening_date" id="input_opening_date"
-                                        value="{{ old('opening_date') }}">
+                                        value="{{ $valOpen }}">
                                     <input type="text" id="display_opening_date" readonly
                                         onclick="toggleDtPopover('open_1e', 'date')" placeholder="27-Aug-2026  12:00 PM"
                                         aria-required="true" class="tender-input tender-input-pl tender-input-pr"
@@ -1165,7 +1188,7 @@
                                             </svg>
                                         </button>
                                         <input type="hidden" name="submission_deadline_2e"
-                                            id="input_submission_deadline_2e" value="{{ old('submission_deadline') }}">
+                                            id="input_submission_deadline_2e" value="{{ $valSub }}">
                                         <input type="text" id="display_submission_deadline_2e" readonly
                                             onclick="toggleDtPopover('sub_2e', 'date')"
                                             placeholder="27-Aug-2026  11:30 AM"
@@ -1228,7 +1251,7 @@
                                         </button>
                                         <input type="hidden" name="technical_opening_date"
                                             id="input_technical_opening_date"
-                                            value="{{ old('technical_opening_date') }}">
+                                            value="{{ $valTechOpen }}">
                                         <input type="text" id="display_technical_opening_date" readonly
                                             onclick="toggleDtPopover('tech_2e', 'date')"
                                             placeholder="27-Aug-2026  12:00 PM"
@@ -1291,7 +1314,7 @@
                                         </button>
                                         <input type="hidden" name="financial_opening_date"
                                             id="input_financial_opening_date"
-                                            value="{{ old('financial_opening_date') }}">
+                                            value="{{ $valFinOpen }}">
                                         <input type="text" id="display_financial_opening_date" readonly
                                             onclick="toggleDtPopover('fin_2e', 'date')"
                                             placeholder="28-Aug-2026  12:00 PM"
@@ -1373,9 +1396,9 @@
                                         placeholder="Enter eligibility criteria, compliance requirements and other terms..."
                                         oninput="document.getElementById('requirements_count').textContent = this.value.length + ' / 500'; showInlineError('requirements_error', '');"
                                         class="tender-textarea"
-                                        style="min-height: 106px;">{{ old('requirements') }}</textarea>
+                                        style="min-height: 106px;">{{ $valReq }}</textarea>
                                     <span id="requirements_count"
-                                        class="tender-char-count">{{ strlen(old('requirements', '')) }} / 500</span>
+                                        class="tender-char-count">{{ strlen((string) $valReq) }} / 500</span>
                                 </div>
                                 <span id="requirements_error" class="tender-field-error is-hidden" role="alert"></span>
                                 @error('requirements')<span class="tender-field-error">{{ $message }}</span>@enderror
@@ -1397,7 +1420,7 @@
                                         ondragover="event.preventDefault(); this.classList.add('is-dragover');"
                                         ondragleave="this.classList.remove('is-dragover');"
                                         ondrop="event.preventDefault(); this.classList.remove('is-dragover'); handleFileDrop(event);"
-                                        class="tender-dropzone">
+                                        class="tender-dropzone {{ $hasExistingDoc ? 'is-hidden' : '' }}">
                                         <svg width="32" height="32"
                                             style="color:#0866D9; margin-bottom:4px; pointer-events:none;" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
@@ -1427,7 +1450,7 @@
                                     </div>
 
                                     <!-- Selected File Preview -->
-                                    <div id="tender_file_selected_box" class="tender-file-selected is-hidden">
+                                    <div id="tender_file_selected_box" class="tender-file-selected {{ $hasExistingDoc ? '' : 'is-hidden' }}">
                                         <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
                                             <div
                                                 style="width:36px; height:36px; border-radius:8px; background:#d1fae5; color:#047857; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
@@ -1440,23 +1463,30 @@
                                             <div style="min-width:0; flex:1;">
                                                 <div id="preview_filename"
                                                     style="font-size:13px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                                    document.pdf</div>
+                                                    {{ $hasExistingDoc ? basename($tender->document_path) : 'document.pdf' }}</div>
                                                 <div id="preview_filesize"
-                                                    style="font-size:11px; color:#475569; font-weight:500;">0 KB</div>
+                                                    style="font-size:11px; color:#475569; font-weight:500;">{{ $hasExistingDoc ? 'Existing Uploaded Document' : '0 KB' }}</div>
                                             </div>
                                         </div>
                                         <div
                                             style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
-                                            <button type="button" onclick="downloadSelectedFile()"
-                                                style="padding:6px 10px; background:#ffffff; border:1px solid #6ee7b7; border-radius:8px; color:#065f46; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                                </svg>
-                                                <span>Download</span>
-                                            </button>
+                                            @if($hasExistingDoc)
+                                                <a id="existing_doc_download" href="{{ route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document']) }}"
+                                                    style="padding:6px 10px; background:#ffffff; border:1px solid #6ee7b7; border-radius:8px; color:#065f46; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; text-decoration:none;">
+                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                    </svg>
+                                                    <span>Download</span>
+                                                </a>
+                                            @else
+                                                <button type="button" onclick="downloadSelectedFile()"
+                                                    style="padding:6px 10px; background:#ffffff; border:1px solid #6ee7b7; border-radius:8px; color:#065f46; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                    </svg>
+                                                    <span>Download</span>
+                                                </button>
+                                            @endif
                                             <label for="tender_document_file"
                                                 style="padding:6px 10px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; color:#334155; font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center;">
                                                 Change
@@ -1509,7 +1539,7 @@
                                     <select name="company_id" id="input_company_id" class="tender-input">
                                         <option value="">-- Select Company (Optional) --</option>
                                         @foreach($companies as $comp)
-                                            <option value="{{ $comp->id }}" {{ old('company_id') == $comp->id ? 'selected' : '' }}>
+                                            <option value="{{ $comp->id }}" {{ (string) $valCompanyId === (string) $comp->id ? 'selected' : '' }}>
                                                 {{ $comp->company_name ?: $comp->name }}
                                             </option>
                                         @endforeach
@@ -1529,14 +1559,15 @@
                                 <label for="input_category" class="tender-label">
                                     Category <span class="tender-req">*</span>
                                 </label>
-                                <div class="tender-select-wrap">
-                                    <select name="category" id="input_category" required aria-required="true"
-                                        class="tender-input">
+                                <div class="tender-select-wrap" id="category_select_wrap">
+                                    <select id="input_category_select" required aria-required="true"
+                                        class="tender-input" onchange="handleCategoryChange(this.value)">
                                         @foreach($categoryOptions as $catOption)
                                             <option value="{{ $catOption }}" {{ $selectedCategory === $catOption ? 'selected' : '' }}>
                                                 {{ $catOption }}
                                             </option>
                                         @endforeach
+                                        <option value="__custom__">+ Add Custom Category...</option>
                                     </select>
                                     <span class="tender-select-chevron" aria-hidden="true">
                                         <svg width="16" height="16" fill="none" stroke="currentColor"
@@ -1545,6 +1576,17 @@
                                                 d="M19 9l-7 7-7-7" />
                                         </svg>
                                     </span>
+                                </div>
+                                <input type="hidden" name="category" id="input_category" value="{{ $selectedCategory }}">
+                                <div id="custom_category_wrap" class="is-hidden" style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+                                    <input type="text" id="input_category_custom" maxlength="100"
+                                        placeholder="Enter custom category name (e.g. Stationery & Office Supplies)..."
+                                        class="tender-input" oninput="syncCustomCategoryValue()">
+                                    <button type="button" onclick="cancelCustomCategory()"
+                                        style="height:38px; padding:0 12px; border-radius:8px; border:1.5px solid #9DC0EC; background:#F8FAFC; color:#0B2863; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer;"
+                                        title="Back to preset categories">
+                                        List
+                                    </button>
                                 </div>
                                 @error('category')<span class="tender-field-error">{{ $message }}</span>@enderror
                             </div>
@@ -1580,7 +1622,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                     d="M12 4v16m8-8H4" />
                             </svg>
-                            <span>Create Tender</span>
+                            <span>{{ $isEdit ? 'Update Tender' : 'Create Tender' }}</span>
                         </button>
                     </div>
                 </div>
@@ -1589,6 +1631,8 @@
     </div>
 
     <script>
+        const IS_EDIT_MODE = @json($isEdit);
+        const HAS_EXISTING_DOC = @json($hasExistingDoc);
         let selectedFileBlob = null;
         let isDraftSubmit = false;
         let formDirty = false;
@@ -1835,7 +1879,7 @@
                 markInvalid(activeSubDisplay, subErrId, 'Submission ka waqt zaroori hai.');
             } else {
                 const subDate = new Date(activeSubHidden.value);
-                if (subDate <= now) {
+                if (!IS_EDIT_MODE && subDate <= now) {
                     markInvalid(activeSubDisplay, subErrId, 'Submission ka waqt mustaqbil me hona chahiye.');
                 }
                 if (!is2E) {
@@ -1851,7 +1895,7 @@
             if (!reqInput || !reqInput.value.trim()) {
                 markInvalid(reqInput, 'requirements_error', 'Vendor Eligibility Criteria & Compliance Requirements zaroori hain.');
             }
-            if (!fileInput || !fileInput.files || !fileInput.files.length) {
+            if (!HAS_EXISTING_DOC && (!fileInput || !fileInput.files || !fileInput.files.length)) {
                 markInvalid(document.getElementById('tender_file_empty_box'), 'tender_document_error', 'Tender Document upload karna zaroori hai.');
             }
 
@@ -1943,6 +1987,41 @@
             } else {
                 resetTenderFileBoxes(emptyBox, selectedBox, progressBox);
                 selectedFileBlob = null;
+            }
+        }
+
+        function handleCategoryChange(val) {
+            const customWrap = document.getElementById('custom_category_wrap');
+            const customInput = document.getElementById('input_category_custom');
+            const hiddenCat = document.getElementById('input_category');
+            if (val === '__custom__') {
+                if (customWrap) customWrap.classList.remove('is-hidden');
+                if (hiddenCat) hiddenCat.value = customInput ? customInput.value.trim() : '';
+                if (customInput) customInput.focus();
+            } else {
+                if (customWrap) customWrap.classList.add('is-hidden');
+                if (hiddenCat) hiddenCat.value = val;
+            }
+        }
+
+        function syncCustomCategoryValue() {
+            const customInput = document.getElementById('input_category_custom');
+            const hiddenCat = document.getElementById('input_category');
+            if (hiddenCat && customInput) {
+                hiddenCat.value = customInput.value.trim();
+            }
+        }
+
+        function cancelCustomCategory() {
+            const sel = document.getElementById('input_category_select');
+            const customWrap = document.getElementById('custom_category_wrap');
+            const customInput = document.getElementById('input_category_custom');
+            const hiddenCat = document.getElementById('input_category');
+            if (customWrap) customWrap.classList.add('is-hidden');
+            if (customInput) customInput.value = '';
+            if (sel) {
+                sel.selectedIndex = 0;
+                if (hiddenCat) hiddenCat.value = sel.value;
             }
         }
 

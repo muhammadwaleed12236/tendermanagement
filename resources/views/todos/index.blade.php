@@ -89,9 +89,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .tdl-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -238,14 +238,14 @@
             border-radius: 14px;
             background: #FFFFFF;
             overflow: visible;
-            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
         .tdl-section-bar {
             display: flex;
             align-items: stretch;
             justify-content: space-between;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             min-height: 48px;
@@ -509,10 +509,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding-top: 2px;
+            padding: 10px 14px;
+            background: #F8FBFF;
+            border: 1.5px solid #E3F2FD;
+            border-radius: 10px;
             font-size: 13px;
-            font-weight: 600;
-            color: #1E293B;
+            font-weight: 700;
+            color: #111827;
         }
         .tdl-pagination { display: inline-flex; align-items: center; gap: 6px; }
         .tdl-pg-btn {
@@ -728,7 +731,7 @@
                         <table class="tdl-table">
                             <thead>
                                 <tr>
-                                    <th style="width:65px;">#</th>
+                                    <th style="width:65px;">Sr. No.</th>
                                     <th class="left"><i class="fa-solid fa-list-check"></i>Task / Activity</th>
                                     <th style="width:130px;"><i class="fa-solid fa-layer-group"></i>Task Type</th>
                                     <th style="width:135px;"><i class="fa-solid fa-flag"></i>Priority</th>

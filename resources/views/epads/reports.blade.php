@@ -88,9 +88,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .epr-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -222,11 +222,11 @@
             border: 2px solid #1565C0;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
         .epr-card-strip {
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             display: flex;
             align-items: stretch;
@@ -273,7 +273,7 @@
         .epr-input, .epr-select {
             width: 100%;
             height: 37px;
-            border: 1px solid #C5DAF4;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             padding: 0 10px;
             font-size: 12.5px;
@@ -281,9 +281,11 @@
             color: #0F172A;
             background: #FFFFFF;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
         .epr-select { font-weight: 600 !important; cursor: pointer; }
         .epr-select option { font-weight: 600; }
+        .epr-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -572,7 +574,7 @@
                         <table class="epr-table">
                             <thead>
                                 <tr>
-                                    <th style="width:45px;">#</th>
+                                    <th style="width:58px;">Sr. No.</th>
                                     <th style="width:120px;">Ref #</th>
                                     <th style="min-width:240px;">Items / Work Description</th>
                                     <th style="min-width:170px;">Department Name</th>

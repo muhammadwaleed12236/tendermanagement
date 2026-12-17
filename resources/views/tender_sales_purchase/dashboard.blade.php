@@ -10,16 +10,34 @@
             align-items: center;
             gap: 10px;
         }
-        .tsp-mid-grid {
+        .tsp-top-grid {
             display: grid;
             grid-template-columns: 2.15fr 0.85fr;
             gap: 14px;
             --tsp-tab-w: 445px;
         }
-        .tsp-mid-grid .tsp-card:last-child .tsp-curved-tab {
+        .tsp-top-grid .tsp-card:last-child .tsp-curved-tab {
             width: auto;
             min-width: 245px;
             padding-right: 16px;
+        }
+        .tsp-mid-grid {
+            display: grid;
+            grid-template-columns: 1.38fr 1fr;
+            gap: 14px;
+            --tsp-tab-w: 390px;
+        }
+        .tsp-mid-grid .tsp-card:last-child .tsp-curved-tab {
+            width: auto;
+            min-width: 280px;
+            padding-right: 14px;
+        }
+        .tsp-mid-grid .tsp-table th,
+        .tsp-mid-grid .tsp-table td {
+            padding: 7px 5px;
+            font-size: 11.5px;
+            white-space: normal;
+            overflow-wrap: break-word;
         }
         .tsp-bot-grid {
             display: grid;
@@ -35,7 +53,7 @@
             font-size: 14px;
         }
         @media (max-width: 1120px) {
-            .tsp-mid-grid, .tsp-bot-grid { grid-template-columns: 1fr; }
+            .tsp-top-grid, .tsp-mid-grid, .tsp-bot-grid { grid-template-columns: 1fr; }
         }
         .tsp-chart-area {
             height: 205px;
@@ -124,7 +142,7 @@
             </div>
 
             {{-- TENDER DETAILS & CONTACT PERSON --}}
-            <div class="tsp-mid-grid">
+            <div class="tsp-top-grid">
                 <div class="tsp-card">
                     <div class="tsp-card-strip">
                         <div class="tsp-tab-group">
@@ -343,8 +361,8 @@
                                 <thead>
                                     <tr>
                                         <th>Sr. No.</th>
-                                        <th>Payment Date</th>
-                                        <th>Mode of Payment</th>
+                                        <th>Date</th>
+                                        <th>Mode</th>
                                         <th>Cheque No.</th>
                                         <th class="right">Amount (Rs.)</th>
                                         <th>Remarks</th>

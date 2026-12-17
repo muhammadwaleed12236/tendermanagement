@@ -97,9 +97,9 @@
         }
 
         .td-banner-divider {
-            width: 1.5px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -156,12 +156,12 @@
             border: 2px solid #1565C0;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
 
         .td-card-strip {
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             display: flex;
             align-items: stretch;
@@ -263,13 +263,14 @@
 
         .td-kv-val {
             background: #F8FAFC;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             padding: 7px 11px;
             font-size: 12.5px;
             font-weight: 600;
             color: #0F172A;
             line-height: 1.35;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
 
         .td-input,
@@ -277,13 +278,14 @@
             width: 100%;
             height: 36px;
             background: #FFFFFF;
-            border: 1px solid #C5DAF4;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             padding: 0 11px;
             font-size: 12.5px;
             font-weight: 600;
             color: #0F172A;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
 
         .td-input:focus,
@@ -306,15 +308,34 @@
         .td-select option { font-weight: 600; }
 
         .td-file-row {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             background: #FFFFFF;
-            border: 1px solid #C5DAF4;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             padding: 4px 9px;
-            min-height: 34px;
+            min-height: 36px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .td-file-row.has-file {
+            background: #ECFDF5;
+            border-color: #22C55E;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.10);
+        }
+
+        .td-file-input-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
         }
 
         .td-file-btn {
@@ -330,6 +351,13 @@
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .td-file-row.has-file .td-file-btn {
+            background: #FFFFFF;
+            border-color: #86EFAC;
+            color: #15803D;
         }
 
         .td-file-name {
@@ -339,6 +367,31 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            text-align: right;
+        }
+
+        .td-file-row.has-file .td-file-name {
+            color: #15803D;
+            font-weight: 700;
+        }
+
+        .td-file-check {
+            display: none;
+            color: #16A34A;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .td-file-row.has-file .td-file-check {
+            display: inline-flex;
+        }
+
+        .td-section-editing {
+            outline: 2px solid #2563EB;
+            outline-offset: 4px;
+            border-radius: 10px;
         }
 
         /* Bid Security Layout */
@@ -747,15 +800,19 @@
                                 </div>
                                 <div class="td-kv-row">
                                     <div class="td-kv-label">Tender Document (Optional)</div>
-                                    <div class="td-file-row">
-                                        <label class="td-file-btn">
-                                            <input type="file" name="document" style="display:none;"
-                                                onchange="document.getElementById('tdMainDocName').textContent = this.files[0] ? this.files[0].name : ''">
+                                    <div class="td-file-row {{ !empty($tender->document_path) ? 'has-file' : '' }}" id="tdMainDocRow"
+                                        onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdMainDocInput').click();">
+                                        <input type="file" id="tdMainDocInput" name="document" class="td-file-input-hidden"
+                                            onclick="this.value=null;"
+                                            onchange="tdOnFilePick(this, 'tdMainDocRow', 'tdMainDocName', 'No file uploaded')">
+                                        <label for="tdMainDocInput" class="td-file-btn">
+                                            <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
                                             <span>Attach File</span>
                                         </label>
                                         <span id="tdMainDocName" class="td-file-name">
                                             {{ $tender->document_path ? basename($tender->document_path) : 'No file uploaded' }}
                                         </span>
+                                        <i class="fa-solid fa-circle-check td-file-check" aria-hidden="true"></i>
                                     </div>
                                 </div>
                                 <div class="td-kv-row">
@@ -815,32 +872,37 @@
                                     value="{{ $bidSecAmount }}">
                             </div>
 
-                            <div style="display:flex; flex-direction:column; gap:7px;">
+                            <div id="tdBidFieldsBlock" style="display:flex; flex-direction:column; gap:7px;">
                                 <div>
                                     <label class="td-field-label"><i class="fa-solid fa-file-invoice" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>CDR / Pay Order No. <span
                                             class="td-req">*</span></label>
                                     <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
                                         value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
-                                        placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input">
+                                        placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input"
+                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
                                 </div>
                                 <div>
                                     <label class="td-field-label"><i class="fa-regular fa-calendar-days" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>Deposit Date <span class="td-req">*</span></label>
                                     <input type="date" name="bid_security_date" id="tdDepositDate"
                                         value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}"
-                                        class="td-input td-bs-mid-input">
+                                        class="td-input td-bs-mid-input"
+                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
                                 </div>
                                 <div>
-                                    <label class="td-field-label"><i class="fa-solid fa-cloud-arrow-up" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>Upload CDR / Pay Order <span
+                                    <label class="td-field-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>Upload CDR / Pay Order <span
                                             class="td-req">*</span></label>
-                                    <div class="td-file-row">
-                                        <label class="td-file-btn">
-                                            <input type="file" name="bid_security_scan" style="display:none;"
-                                                onchange="document.getElementById('tdCdrFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                    <div class="td-file-row {{ !empty($tender->bid_security_file) ? 'has-file' : '' }}" id="tdCdrFileRow"
+                                        onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdCdrFileInput').click();">
+                                        <input type="file" id="tdCdrFileInput" name="bid_security_scan" class="td-file-input-hidden"
+                                            onclick="this.value=null;"
+                                            onchange="tdOnFilePick(this, 'tdCdrFileRow', 'tdCdrFileName', 'No file selected')">
+                                        <label for="tdCdrFileInput" class="td-file-btn">
                                             <i class="fa-solid fa-upload" aria-hidden="true"></i>
                                             <span>Upload File</span>
                                         </label>
                                         <span id="tdCdrFileName"
                                             class="td-file-name">{{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'No file selected' }}</span>
+                                        <i class="fa-solid fa-circle-check td-file-check" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -848,9 +910,9 @@
                             <div class="td-saved-panel {{ $hasBidSecSaved ? '' : 'pending' }}">
                                 <div class="td-saved-badge">
                                     <i class="fa-solid fa-circle-check" style="font-size:16px; color:#15803D; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
-                                    <span>{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
+                                    <span id="tdBidPanelMsg">{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
                                 </div>
-                                <button type="button" onclick="document.getElementById('tdSecRateInput').focus();"
+                                <button type="button" id="tdBidEditBtn" onclick="tdToggleEditSection('bid')"
                                     class="td-edit-btn">
                                     <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
                                     <span>Edit Details</span>
@@ -878,27 +940,28 @@
                     </div>
 
                     <div class="td-card-body">
-                        <div class="td-fee-grid">
+                        <div class="td-fee-grid" id="tdFeeFieldsGrid">
                             <div style="display:flex; flex-direction:column; gap:10px;">
                                 <div>
                                     <label class="td-field-label">Tender Fee (PKR) <span class="td-req">*</span></label>
                                     <input type="number" step="0.01" name="tender_fee_amount" id="tdFeeAmount"
                                         value="{{ old('tender_fee_amount', $tender->tender_fee_amount) }}"
-                                        placeholder="e.g. 5000" class="td-input">
+                                        placeholder="e.g. 5000" class="td-input" {{ $hasFeeSaved ? 'readonly' : '' }}>
                                 </div>
                                 <div>
                                     <label class="td-field-label">Challan / Receipt No. <span
                                             class="td-req">*</span></label>
-                                    <input type="text" name="tender_fee_ref_no"
+                                    <input type="text" name="tender_fee_ref_no" id="tdFeeRefNo"
                                         value="{{ old('tender_fee_ref_no', $tender->tender_fee_ref_no) }}"
-                                        placeholder="e.g. BR-10256" class="td-input">
+                                        placeholder="e.g. BR-10256" class="td-input" {{ $hasFeeSaved ? 'readonly' : '' }}>
                                 </div>
                             </div>
 
                             <div style="display:flex; flex-direction:column; gap:10px;">
                                 <div>
                                     <label class="td-field-label">Fee Payment Mode <span class="td-req">*</span></label>
-                                    <select name="tender_fee_payment_mode" class="td-select">
+                                    <select name="tender_fee_payment_mode" id="tdFeePayMode" class="td-select"
+                                        @if($hasFeeSaved) style="pointer-events:none; background:#F8FAFC;" @endif>
                                         @foreach(['bank_challan' => 'Bank Challan', 'pay_order' => 'Pay Order', 'cheque' => 'Cheque', 'online_transfer' => 'Online Transfer', 'cash' => 'Cash'] as $modeKey => $modeLabel)
                                             <option value="{{ $modeKey }}" {{ old('tender_fee_payment_mode', $tender->tender_fee_payment_mode ?: 'bank_challan') === $modeKey ? 'selected' : '' }}>{{ $modeLabel }}</option>
                                         @endforeach
@@ -906,7 +969,8 @@
                                 </div>
                                 <div>
                                     <label class="td-field-label">Bank Name <span class="td-req">*</span></label>
-                                    <select name="tender_fee_bank_account_id" class="td-select">
+                                    <select name="tender_fee_bank_account_id" id="tdFeeBankAcct" class="td-select"
+                                        @if($hasFeeSaved) style="pointer-events:none; background:#F8FAFC;" @endif>
                                         <option value="">Select Bank Account</option>
                                         @foreach($bankAccounts as $bank)
                                             <option value="{{ $bank->id }}" {{ (string) old('tender_fee_bank_account_id', $tender->tender_fee_bank_account_id) === (string) $bank->id ? 'selected' : '' }}>
@@ -920,21 +984,24 @@
                             <div style="display:flex; flex-direction:column; gap:10px;">
                                 <div>
                                     <label class="td-field-label">Payment Date <span class="td-req">*</span></label>
-                                    <input type="date" name="tender_fee_date"
+                                    <input type="date" name="tender_fee_date" id="tdFeeDate"
                                         value="{{ old('tender_fee_date', optional($tender->tender_fee_date)->format('Y-m-d')) }}"
-                                        class="td-input">
+                                        class="td-input" {{ $hasFeeSaved ? 'readonly' : '' }}>
                                 </div>
                                 <div>
-                                    <label class="td-field-label">Upload Receipt <span class="td-req">*</span></label>
-                                    <div class="td-file-row">
-                                        <label class="td-file-btn">
-                                            <input type="file" name="tender_fee_receipt" style="display:none;"
-                                                onchange="document.getElementById('tdFeeFileName').textContent = this.files[0] ? this.files[0].name : ''">
+                                    <label class="td-field-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:4px;" aria-hidden="true"></i>Upload Receipt <span class="td-req">*</span></label>
+                                    <div class="td-file-row {{ !empty($tender->tender_fee_receipt_file) ? 'has-file' : '' }}" id="tdFeeFileRow"
+                                        onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdFeeFileInput').click();">
+                                        <input type="file" id="tdFeeFileInput" name="tender_fee_receipt" class="td-file-input-hidden"
+                                            onclick="this.value=null;"
+                                            onchange="tdOnFilePick(this, 'tdFeeFileRow', 'tdFeeFileName', 'No file selected')">
+                                        <label for="tdFeeFileInput" class="td-file-btn">
                                             <i class="fa-solid fa-upload" aria-hidden="true"></i>
                                             <span>Upload Receipt</span>
                                         </label>
                                         <span id="tdFeeFileName"
                                             class="td-file-name">{{ $tender->tender_fee_receipt_file ? basename($tender->tender_fee_receipt_file) : 'No file selected' }}</span>
+                                        <i class="fa-solid fa-circle-check td-file-check" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
@@ -942,9 +1009,9 @@
                             <div class="td-saved-panel {{ $hasFeeSaved ? '' : 'pending' }}">
                                 <div class="td-saved-badge">
                                     <i class="fa-solid fa-circle-check" style="font-size:16px; color:#15803D; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
-                                    <span>{{ $hasFeeSaved ? 'Tender Fee Details Saved Successfully!' : 'Complete Fee Details' }}</span>
+                                    <span id="tdFeePanelMsg">{{ $hasFeeSaved ? 'Tender Fee Details Saved Successfully!' : 'Complete Fee Details' }}</span>
                                 </div>
-                                <button type="button" onclick="document.getElementById('tdFeeAmount').focus();"
+                                <button type="button" id="tdFeeEditBtn" onclick="tdToggleEditSection('fee')"
                                     class="td-edit-btn">
                                     <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
                                     <span>Edit Details</span>
@@ -978,6 +1045,60 @@
             document.getElementById('tdBidSecAmountInput').value = amount;
             document.getElementById('tdCalcAmountLabel').textContent = 'PKR ' + amount.toLocaleString('en-US');
             document.getElementById('tdCalcSubLabel').textContent = '(' + rate + '% of ' + budget.toLocaleString('en-US') + ')';
+        }
+
+        function tdOnFilePick(input, rowId, nameId, emptyText) {
+            var row = document.getElementById(rowId);
+            var label = document.getElementById(nameId);
+            if (!input || !row || !label) return;
+            var file = input.files && input.files[0];
+            if (file) {
+                var kb = Math.max(1, Math.round(file.size / 1024));
+                var sizeLabel = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
+                label.textContent = file.name + ' (' + sizeLabel + ')';
+                row.classList.add('has-file');
+            } else {
+                label.textContent = emptyText;
+                row.classList.remove('has-file');
+            }
+        }
+
+        function tdToggleEditSection(kind) {
+            if (kind === 'bid') {
+                var block = document.getElementById('tdBidFieldsBlock');
+                var cdr = document.getElementById('tdCdrNo');
+                var dt = document.getElementById('tdDepositDate');
+                var msg = document.getElementById('tdBidPanelMsg');
+                var rateInput = document.getElementById('tdSecRateInput');
+                if (cdr) { cdr.removeAttribute('readonly'); cdr.style.background = '#FFFFFF'; }
+                if (dt) { dt.removeAttribute('readonly'); dt.style.background = '#FFFFFF'; }
+                if (block) {
+                    block.classList.add('td-section-editing');
+                    setTimeout(function () { block.classList.remove('td-section-editing'); }, 1800);
+                }
+                if (msg) msg.textContent = 'Editing Bid Security Details — click Update Tender to save.';
+                if (cdr) cdr.focus();
+                else if (rateInput) rateInput.focus();
+            } else {
+                var feeIds = ['tdFeeAmount', 'tdFeeRefNo', 'tdFeeDate'];
+                feeIds.forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.removeAttribute('readonly'); el.style.background = '#FFFFFF'; }
+                });
+                ['tdFeePayMode', 'tdFeeBankAcct'].forEach(function (id) {
+                    var sel = document.getElementById(id);
+                    if (sel) { sel.style.pointerEvents = 'auto'; sel.style.background = '#FFFFFF'; }
+                });
+                var grid = document.getElementById('tdFeeFieldsGrid');
+                var fmsg = document.getElementById('tdFeePanelMsg');
+                if (grid) {
+                    grid.classList.add('td-section-editing');
+                    setTimeout(function () { grid.classList.remove('td-section-editing'); }, 1800);
+                }
+                if (fmsg) fmsg.textContent = 'Editing Tender Fee Details — click Update Tender to save.';
+                var amt = document.getElementById('tdFeeAmount');
+                if (amt) amt.focus();
+            }
         }
     </script>
 </x-app-layout>

@@ -88,9 +88,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .epf-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -173,7 +173,7 @@
         .epf-select,
         .epf-textarea {
             width: 100%;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             padding: 0 11px;
             font-size: 13px;
@@ -181,6 +181,7 @@
             color: #0F172A;
             background-color: #FFFFFF;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
             transition: border-color 0.14s ease, box-shadow 0.14s ease;
         }
         .epf-input,
@@ -229,10 +230,11 @@
             display: flex;
             align-items: center;
             height: 38px;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             overflow: hidden;
             background: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
         .epf-amount-box:focus-within {
             border-color: #0052B4;
@@ -273,7 +275,7 @@
             border-radius: 14px;
             background: #FFFFFF;
             overflow: hidden;
-            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.06);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
         .epf-section-green {
             border-color: #16A34A;
@@ -284,7 +286,7 @@
             align-items: stretch;
             gap: 10px;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #1565C0;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             padding-right: 14px;
             justify-content: space-between;
@@ -411,6 +413,11 @@
         .epf-dropzone.is-dragover {
             background: #EFF6FF;
             border-color: #0052B4;
+        }
+        .epf-dropzone.has-file {
+            background: #ECFDF5;
+            border: 1.8px solid #22C55E;
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.10);
         }
         .epf-doc-table-scroll {
             overflow-x: auto;
@@ -873,14 +880,15 @@
                     <div class="epf-dropzone-wrap">
                         <input type="file" id="ep-drop-picker" multiple accept=".pdf,.doc,.docx,.zip" style="display:none;"
                                @change="handleDropFiles($event.target.files); $event.target.value=''">
-                        <div class="epf-dropzone" :class="{ 'is-dragover': dragOver }"
+                        <div class="epf-dropzone" :class="{ 'is-dragover': dragOver, 'has-file': docRows.length > 0 }"
                              @click="document.getElementById('ep-drop-picker').click()"
                              @dragover.prevent="dragOver = true"
                              @dragleave.prevent="dragOver = false"
                              @drop.prevent="dragOver = false; handleDropFiles($event.dataTransfer.files)">
-                            <div style="display:inline-flex; align-items:center; gap:9px; color:#0F172A; font-size:14px; font-weight:700;">
-                                <svg width="24" height="24" fill="none" stroke="#0052B4" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                                <span>Drag &amp; Drop Files Here or Click to Browse</span>
+                            <div style="display:inline-flex; align-items:center; gap:9px; font-size:14px; font-weight:700;"
+                                 :style="{ color: docRows.length > 0 ? '#15803D' : '#0F172A' }">
+                                <svg width="24" height="24" fill="none" :stroke="docRows.length > 0 ? '#16A34A' : '#0052B4'" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                <span x-text="docRows.length > 0 ? (docRows.length + ' File(s) Attached — Click or Drop More') : 'Drag & Drop Files Here or Click to Browse'"></span>
                             </div>
                             <div style="margin-top:4px; font-size:12px; color:#475569; font-weight:500;">
                                 Accepted Formats: PDF, DOC, DOCX, ZIP &nbsp;|&nbsp; Maximum File Size: 5 MB
@@ -892,7 +900,7 @@
                                 <table class="epf-doc-table">
                                     <thead>
                                         <tr>
-                                            <th style="width:45px; text-align:center;">#</th>
+                                            <th style="width:58px; text-align:center;">Sr. No.</th>
                                             <th style="width:260px;">Document Title *</th>
                                             <th>Select File (PDF, DOC, DOCX, ZIP)</th>
                                             <th style="width:100px; text-align:center;">Size</th>

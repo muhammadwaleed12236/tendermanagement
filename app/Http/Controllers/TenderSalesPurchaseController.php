@@ -795,6 +795,48 @@ class TenderSalesPurchaseController extends Controller
             $margin = $salesAmount > 0 ? ($grossProfit / $salesAmount) * 100 : null;
             $itemCount = $purchases->sum(fn ($p) => $p->items->count()) + $sales->sum(fn ($s) => $s->items->count());
 
+            // Build item-wise Sales & Purchase breakdown so Value Summary shows both combined & individual items
+            $itemMap = [];
+            foreach ($purchases as $p) {
+                foreach ($p->items as $pi) {
+                    $label = trim((string) $pi->description) ?: 'Purchase Item';
+                    $key = mb_strtolower($label);
+                    if (!isset($itemMap[$key])) {
+                        $itemMap[$key] = [
+                            'description' => $label,
+                            'purchase_cost' => 0.0,
+                            'sales_amount' => 0.0,
+                        ];
+                    }
+                    $itemMap[$key]['purchase_cost'] += (float) $pi->amount;
+                }
+            }
+            foreach ($sales as $s) {
+                foreach ($s->items as $si) {
+                    $label = trim((string) $si->description) ?: 'Sales Item';
+                    $key = mb_strtolower($label);
+                    if (!isset($itemMap[$key])) {
+                        $itemMap[$key] = [
+                            'description' => $label,
+                            'purchase_cost' => 0.0,
+                            'sales_amount' => 0.0,
+                        ];
+                    }
+                    $itemMap[$key]['sales_amount'] += (float) $si->amount;
+                }
+            }
+            $itemBreakdown = collect($itemMap)->map(function ($it) {
+                $profit = $it['sales_amount'] - $it['purchase_cost'];
+                $m = $it['sales_amount'] > 0 ? ($profit / $it['sales_amount']) * 100 : null;
+                return [
+                    'description' => $it['description'],
+                    'purchase_cost' => $it['purchase_cost'],
+                    'sales_amount' => $it['sales_amount'],
+                    'gross_profit' => $profit,
+                    'profit_margin' => $m,
+                ];
+            })->values();
+
             return [
                 'tender' => $tender,
                 'tender_id' => $tender->id,
@@ -808,6 +850,7 @@ class TenderSalesPurchaseController extends Controller
                 'gross_profit' => $grossProfit,
                 'profit_margin' => $margin,
                 'item_count' => $itemCount,
+                'item_breakdown' => $itemBreakdown,
             ];
         })->filter(function ($row) use ($request) {
             if ($request->filled('from_date') || $request->filled('to_date')) {

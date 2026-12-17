@@ -87,9 +87,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .ad-banner-divider {
-            width: 1.5px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -146,7 +146,7 @@
         }
         .ad-curved-strip {
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             display: flex;
             align-items: stretch;
@@ -408,13 +408,14 @@
         .ad-textarea {
             width: 100%;
             background: #FFFFFF;
-            border: 1px solid #C5DAF4;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
             padding: 0 11px;
             font-size: 13px;
             font-weight: 600;
             color: #0F172A;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
         .ad-input, .ad-select { height: 38px; }
         .ad-textarea { padding: 9px 11px; resize: vertical; }
@@ -506,8 +507,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 8px 0;
+            gap: 12px;
+            padding: 9px 0;
             border-bottom: 1px solid #EEF2F7;
             font-size: 13px;
         }
@@ -515,18 +516,19 @@
         .ad-detail-key {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             font-weight: 600;
-            color: #475569;
+            color: #334155;
+            white-space: nowrap;
         }
         .ad-detail-key i {
-            color: #0866D9;
-            font-size: 13px;
-            width: 16px;
+            color: #64748B;
+            font-size: 13.5px;
+            width: 18px;
             text-align: center;
             flex-shrink: 0;
         }
-        .ad-detail-val { font-weight: 700; color: #0B2863; text-align: right; }
+        .ad-detail-val { font-weight: 700; color: #0F172A; text-align: right; word-break: break-word; }
         .ad-badge-blue   { padding: 3px 9px; border-radius: 6px; background: #DBEAFE; color: #1E40AF; }
         .ad-badge-green  { padding: 3px 9px; border-radius: 6px; background: #DCFCE7; color: #166534; }
         .ad-badge-amber  { padding: 3px 9px; border-radius: 6px; background: #FEF3C7; color: #92400E; }
@@ -542,24 +544,39 @@
             text-align: center;
             cursor: pointer;
             display: block;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
         .ad-dropzone:hover { background: #EFF6FF; }
+        .ad-dropzone.has-file {
+            background: #ECFDF5;
+            border: 1.5px solid #22C55E;
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.10);
+        }
         .ad-dropzone-icon {
             font-size: 30px;
             color: #1565C0;
             margin-bottom: 7px;
             display: block;
         }
+        .ad-dropzone.has-file .ad-dropzone-icon {
+            color: #16A34A;
+        }
         .ad-dropzone-title {
             font-size: 13.5px;
             font-weight: 700;
             color: #1565C0;
         }
+        .ad-dropzone.has-file .ad-dropzone-title {
+            color: #15803D;
+        }
         .ad-dropzone-sub {
             font-size: 11.5px;
             color: #64748B;
             margin-top: 4px;
+        }
+        .ad-dropzone.has-file .ad-dropzone-sub {
+            color: #166534;
+            font-weight: 700;
         }
 
         /* Right Action Footer */
@@ -658,7 +675,7 @@
         $vendorDisplay = $tender->company ? ($tender->company->company_name ?: $tender->company->name) : 'Al Madina Enterprises';
         $deptDisplay = $tender->department ? $tender->department->name : 'P&D Department, Govt. of Sindh';
         $tNo = $tender->effective_tender_no;
-        $psRef = 'PS/' . $tNo;
+        $psRef = old('performance_certificate_no', $tender->performance_certificate_no ?: ('PS/' . $tNo));
         $loiRefDefault = old('letter_of_intent_ref', $tender->letter_of_intent_ref ?: ('LOI/' . $tNo));
         $loiDateDefault = old('letter_of_intent_date', optional($tender->letter_of_intent_date)->format('Y-m-d') ?: now()->format('Y-m-d'));
         $loiDueDefault = $tender->loi_response_due ? $tender->loi_response_due->format('d-M-Y') : \Carbon\Carbon::parse($loiDateDefault)->addDays(7)->format('d-M-Y');
@@ -987,10 +1004,10 @@
                                     </div>
                                 </div>
                                 <div class="ad-panel-body" style="padding:12px 15px;">
-                                    <label class="ad-dropzone">
-                                        <input type="file" name="letter_of_intent_file" style="display:none;" onchange="document.getElementById('loiFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
-                                        <div class="ad-dropzone-title">Drag &amp; drop files here or Click to Upload</div>
+                                    <label class="ad-dropzone {{ !empty($tender->letter_of_intent_file) ? 'has-file' : '' }}" id="loiDropzone">
+                                        <input type="file" name="letter_of_intent_file" style="display:none;" onchange="adOnFilePick(this, 'loiDropzone', 'loiFileTxt', 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)')">
+                                        <i class="fa-solid {{ !empty($tender->letter_of_intent_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">{{ !empty($tender->letter_of_intent_file) ? 'Attachment Uploaded (Click to Replace)' : 'Drag & drop files here or Click to Upload' }}</div>
                                         <div id="loiFileTxt" class="ad-dropzone-sub">{{ $tender->letter_of_intent_file ? basename($tender->letter_of_intent_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
@@ -1057,7 +1074,7 @@
                                     </div>
                                     <div>
                                         <label class="ad-label" id="psNoLabel">{{ $psType === 'bank_guarantee' ? 'Guarantee No.' : 'Pay Order No.' }} <span class="ad-req">*</span></label>
-                                        <input type="text" name="performance_certificate_no" value="{{ old('performance_certificate_no', $tender->performance_certificate_no ?: ('PO-' . rand(100000, 999999))) }}" class="ad-input" required>
+                                        <input type="text" name="performance_certificate_no" value="{{ old('performance_certificate_no', $tender->performance_certificate_no ?: ('PO-' . rand(100000, 999999))) }}" class="ad-input" required oninput="var v = this.value || '—'; var a = document.getElementById('psPoSummary'); var b = document.getElementById('awardPsPoSummary'); if(a) a.textContent = v; if(b) b.textContent = v;">
                                     </div>
                                     <div>
                                         <label class="ad-label" id="psDateLabel">{{ $psType === 'bank_guarantee' ? 'Issue Date' : 'Pay Order Date' }} <span class="ad-req">*</span></label>
@@ -1107,10 +1124,10 @@
 
                                 <div>
                                     <label class="ad-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:5px;" aria-hidden="true"></i>Attachment (Pay Order / Bank Guarantee Scan) <span class="ad-req">*</span></label>
-                                    <label class="ad-dropzone">
-                                        <input type="file" name="performance_security_file" style="display:none;" onchange="document.getElementById('psFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
-                                        <div class="ad-dropzone-title">Drag &amp; drop Pay Order here or Click to Upload</div>
+                                    <label class="ad-dropzone {{ !empty($tender->performance_security_file) ? 'has-file' : '' }}" id="psDropzone">
+                                        <input type="file" name="performance_security_file" style="display:none;" onchange="adOnFilePick(this, 'psDropzone', 'psFileTxt', 'Supports PDF, JPG, PNG (Max 10 MB)')">
+                                        <i class="fa-solid {{ !empty($tender->performance_security_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">{{ !empty($tender->performance_security_file) ? 'Pay Order / Security Uploaded (Click to Replace)' : 'Drag & drop Pay Order here or Click to Upload' }}</div>
                                         <div id="psFileTxt" class="ad-dropzone-sub">{{ $tender->performance_security_file ? basename($tender->performance_security_file) : 'Supports PDF, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
@@ -1134,7 +1151,7 @@
                                 </div>
                                 <div class="ad-panel-body" style="gap:2px; padding:12px 15px;">
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Security Type</span></span><span class="ad-detail-val ad-badge-blue" id="psTypeSummary">{{ $psType === 'bank_guarantee' ? 'Bank Guarantee' : 'Pay Order' }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-barcode" aria-hidden="true"></i><span>Security Reference</span></span><span class="ad-detail-val">{{ $psRef }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-barcode" aria-hidden="true"></i><span>Perf. Security PO No.</span></span><span class="ad-detail-val" id="psPoSummary">{{ $psRef }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Security Amount</span></span><span class="ad-detail-val ad-badge-green" id="psAmountSummary">PKR {{ number_format($psAmount, 0) }}</span></div>
@@ -1259,7 +1276,7 @@
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val" id="awardVendorSummary">{{ $tender->awardCompany ? ($tender->awardCompany->company_name ?: $tender->awardCompany->name) : $vendorDisplay }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-barcode" aria-hidden="true"></i><span>LOI Reference</span></span><span class="ad-detail-val">{{ $loiRefDefault }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Security Reference</span></span><span class="ad-detail-val">{{ $psRef }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Perf. Security PO No.</span></span><span class="ad-detail-val" id="awardPsPoSummary">{{ $psRef }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Contract Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardStartDefault)->format('d-M-Y') }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Completion Period</span></span><span class="ad-detail-val ad-badge-amber" id="awardDaysSummary">{{ $awardDaysDefault }} Days</span></div>
@@ -1281,10 +1298,10 @@
                                     </div>
                                 </div>
                                 <div class="ad-panel-body" style="padding:12px 15px;">
-                                    <label class="ad-dropzone">
-                                        <input type="file" name="award_letter_file" style="display:none;" onchange="document.getElementById('awardFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
-                                        <div class="ad-dropzone-title">Drag &amp; drop files here or Click to Upload</div>
+                                    <label class="ad-dropzone {{ !empty($tender->award_letter_file) ? 'has-file' : '' }}" id="awardDropzone">
+                                        <input type="file" name="award_letter_file" style="display:none;" onchange="adOnFilePick(this, 'awardDropzone', 'awardFileTxt', 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)')">
+                                        <i class="fa-solid {{ !empty($tender->award_letter_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">{{ !empty($tender->award_letter_file) ? 'Attachment Uploaded (Click to Replace)' : 'Drag & drop files here or Click to Upload' }}</div>
                                         <div id="awardFileTxt" class="ad-dropzone-sub">{{ $tender->award_letter_file ? basename($tender->award_letter_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
@@ -1382,10 +1399,10 @@
 
                                 <div>
                                     <label class="ad-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:5px;" aria-hidden="true"></i>Attachments (Contract Document, Agreement, etc.)</label>
-                                    <label class="ad-dropzone">
-                                        <input type="file" name="contract_file" style="display:none;" onchange="document.getElementById('conFileTxt').textContent = this.files[0] ? this.files[0].name : ''">
-                                        <i class="fa-solid fa-cloud-arrow-up ad-dropzone-icon" aria-hidden="true"></i>
-                                        <div class="ad-dropzone-title">Drag &amp; drop files here or Click to Upload</div>
+                                    <label class="ad-dropzone {{ !empty($tender->contract_file) ? 'has-file' : '' }}" id="conDropzone">
+                                        <input type="file" name="contract_file" style="display:none;" onchange="adOnFilePick(this, 'conDropzone', 'conFileTxt', 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)')">
+                                        <i class="fa-solid {{ !empty($tender->contract_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
+                                        <div class="ad-dropzone-title">{{ !empty($tender->contract_file) ? 'Attachment Uploaded (Click to Replace)' : 'Drag & drop files here or Click to Upload' }}</div>
                                         <div id="conFileTxt" class="ad-dropzone-sub">{{ $tender->contract_file ? basename($tender->contract_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
@@ -1515,6 +1532,28 @@
             document.getElementById('adPreviewTitle').textContent = title;
             document.getElementById('adPreviewContent').innerHTML = html;
             document.getElementById('adPreviewModal').classList.add('open');
+        }
+
+        function adOnFilePick(input, dropId, txtId, fallbackTxt) {
+            var box = document.getElementById(dropId);
+            var txt = document.getElementById(txtId);
+            if (!box || !txt) return;
+            var icon = box.querySelector('.ad-dropzone-icon');
+            var title = box.querySelector('.ad-dropzone-title');
+            var file = input.files && input.files[0];
+            if (file) {
+                var kb = Math.max(1, Math.round(file.size / 1024));
+                var sz = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
+                txt.textContent = file.name + ' (' + sz + ')';
+                box.classList.add('has-file');
+                if (icon) icon.className = 'fa-solid fa-circle-check ad-dropzone-icon';
+                if (title) title.textContent = 'Attachment Selected (Click to Replace)';
+            } else {
+                txt.textContent = fallbackTxt;
+                box.classList.remove('has-file');
+                if (icon) icon.className = 'fa-solid fa-cloud-arrow-up ad-dropzone-icon';
+                if (title) title.textContent = 'Drag & drop files here or Click to Upload';
+            }
         }
     </script>
 </x-app-layout>

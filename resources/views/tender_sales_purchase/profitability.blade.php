@@ -134,17 +134,35 @@
                                 @forelse($rows as $idx => $r)
                                     <tr>
                                         <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                        <td style="font-weight:500; color:#0B2863;">
+                                        <td style="font-weight:700; color:#0B2863;">
                                             <a href="{{ route('tsp.dashboard', ['tender_id' => $r['tender_id']]) }}" style="color:#1565C0; text-decoration:none;">{{ $r['tender_no'] }}</a>
+                                            @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
+                                                <div style="font-size:10px; font-weight:700; color:#15803D; margin-top:2px;">Combined ({{ $r['item_breakdown']->count() }} Entries)</div>
+                                            @endif
                                         </td>
-                                        <td class="left">{{ Str::limit($r['title'], 34) }}</td>
+                                        <td class="left" style="font-weight:600;">{{ Str::limit($r['title'], 34) }}</td>
                                         <td>{{ $r['department'] }}</td>
-                                        <td class="right">{{ number_format($r['award_value'], 0) }}</td>
-                                        <td class="right">{{ number_format($r['purchase_cost'], 0) }}</td>
-                                        <td class="right">{{ number_format($r['sales_amount'], 0) }}</td>
-                                        <td class="right" style="background:{{ $r['gross_profit'] >= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:500; color:{{ $r['gross_profit'] >= 0 ? '#14532D' : '#991B1B' }};">{{ number_format($r['gross_profit'], 0) }}</td>
-                                        <td style="font-weight:500;">{{ $r['profit_margin'] !== null ? number_format($r['profit_margin'], 2) . '%' : '-' }}</td>
+                                        <td class="right" style="font-weight:600;">{{ number_format($r['award_value'], 0) }}</td>
+                                        <td class="right" style="font-weight:600;">{{ number_format($r['purchase_cost'], 0) }}</td>
+                                        <td class="right" style="font-weight:600;">{{ number_format($r['sales_amount'], 0) }}</td>
+                                        <td class="right" style="background:{{ $r['gross_profit'] >= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:700; color:{{ $r['gross_profit'] >= 0 ? '#14532D' : '#991B1B' }};">{{ number_format($r['gross_profit'], 0) }}</td>
+                                        <td style="font-weight:700;">{{ $r['profit_margin'] !== null ? number_format($r['profit_margin'], 2) . '%' : '-' }}</td>
                                     </tr>
+                                    @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
+                                        @foreach($r['item_breakdown'] as $itIdx => $it)
+                                            <tr style="background:#F8FBFF;">
+                                                <td style="background:#F8FBFF; color:#64748B; font-size:11px;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}.{{ $itIdx + 1 }}</td>
+                                                <td style="background:#F8FBFF; font-size:11px; color:#475569; font-weight:600;">↳ Item {{ $itIdx + 1 }}</td>
+                                                <td class="left" style="background:#F8FBFF; font-size:11.5px; font-weight:600; color:#0B2863;">{{ $it['description'] }}</td>
+                                                <td style="background:#F8FBFF; font-size:11px; color:#64748B;">Item Breakdown</td>
+                                                <td style="background:#F8FBFF; color:#94A3B8;">—</td>
+                                                <td class="right" style="background:#F8FBFF; font-size:11.5px; color:#0F172A;">{{ number_format($it['purchase_cost'], 0) }}</td>
+                                                <td class="right" style="background:#F8FBFF; font-size:11.5px; color:#0F172A;">{{ number_format($it['sales_amount'], 0) }}</td>
+                                                <td class="right" style="background:{{ $it['gross_profit'] >= 0 ? '#ECFDF5' : '#FEF2F2' }}; font-size:11.5px; font-weight:600; color:{{ $it['gross_profit'] >= 0 ? '#15803D' : '#B91C1C' }};">{{ number_format($it['gross_profit'], 0) }}</td>
+                                                <td style="background:#F8FBFF; font-size:11.5px; font-weight:600; color:#334155;">{{ $it['profit_margin'] !== null ? number_format($it['profit_margin'], 2) . '%' : '-' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    @endif
                                 @empty
                                     <tr><td colspan="9" style="padding:24px;">No tender profitability data available.</td></tr>
                                 @endforelse

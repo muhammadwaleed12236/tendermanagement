@@ -55,7 +55,7 @@
     <table>
         <thead>
             <tr>
-                <th>#</th>
+                <th>Sr. No.</th>
                 <th>e-PADS Ref. / Bid ID</th>
                 <th>Vendor Name</th>
                 <th>Department Name</th>

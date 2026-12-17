@@ -86,9 +86,9 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
     .tsp-banner-divider {
-        width: 1px;
+        width: 2px;
         height: 44px;
-        background: rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.65);
         margin: 0 16px;
         flex-shrink: 0;
     }
@@ -207,13 +207,14 @@
         width: 100%;
         height: 37px;
         background: #FFFFFF;
-        border: 1px solid #C5DAF4;
+        border: 1.5px solid #9DC0EC;
         border-radius: 8px;
         padding: 0 10px;
         font-size: 12.5px;
         font-weight: 600;
         color: #0F172A;
         outline: none;
+        box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
     }
     .tsp-input:focus,
     .tsp-select:focus,
@@ -259,8 +260,13 @@
     .tsp-btn-blue   { background: linear-gradient(180deg, #1D75F0, #0C52C9); border-color: #0B4AB8; color: #FFFFFF; box-shadow: 0 2px 6px rgba(13, 82, 201, 0.22); }
     .tsp-btn-green  { background: linear-gradient(180deg, #16A34A, #15803D); border-color: #166534; color: #FFFFFF; box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22); }
     .tsp-btn-purple { background: linear-gradient(180deg, #7C3AED, #5B21B6); border-color: #4C1D95; color: #FFFFFF; box-shadow: 0 2px 6px rgba(91, 33, 182, 0.22); }
-    .tsp-btn-white  { background: #FFFFFF; border-color: #BDD3F0; color: #0B2863; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); }
+    .tsp-btn-white  { background: #FFFFFF; border-color: #9DC0EC; color: #0B2863; box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06); }
     .tsp-btn-white:hover { filter: none; background: #EFF6FF; border-color: #93C5FD; }
+    .tsp-attach-has-file {
+        background: #ECFDF5 !important;
+        border: 1.5px solid #22C55E !important;
+        color: #15803D !important;
+    }
 
     /* Award-Documents Style Save & PDF Pill Buttons */
     .tsp-btn-save-doc {
@@ -410,11 +416,11 @@
         border: 2px solid #1565C0;
         border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+        box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
     }
     .tsp-card-strip {
         background: #F5F8FE;
-        border-bottom: 1.5px solid #C5DAF7;
+        border-bottom: 2px solid #1565C0;
         min-height: 48px;
         display: flex;
         flex-wrap: wrap;

@@ -98,9 +98,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .eps-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -164,7 +164,7 @@
             justify-content: space-between;
             gap: 10px;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             padding-right: 14px;
         }
@@ -718,7 +718,7 @@
                         <table class="eps-doc-table">
                             <thead>
                                 <tr>
-                                    <th style="width:42px; text-align:center;">#</th>
+                                    <th style="width:58px; text-align:center;">Sr. No.</th>
                                     <th>Document Title</th>
                                     <th>File Name</th>
                                     <th style="width:85px; text-align:center;">File Type</th>

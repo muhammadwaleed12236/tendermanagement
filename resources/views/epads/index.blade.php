@@ -88,9 +88,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .ep-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -247,14 +247,14 @@
             border-radius: 14px;
             background: #FFFFFF;
             overflow: visible;
-            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
         .ep-section-bar {
             display: flex;
             align-items: stretch;
             justify-content: space-between;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             min-height: 48px;
@@ -332,7 +332,7 @@
         .ep-select {
             width: 100%;
             height: 34px;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 7px;
             padding: 0 10px;
             font-size: 12.5px;
@@ -340,6 +340,7 @@
             color: #0F172A;
             background-color: #FFFFFF;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
         .ep-select {
             appearance: none;
@@ -636,11 +637,15 @@
             flex-wrap: wrap;
             gap: 10px;
             margin-top: 12px;
+            padding: 10px 14px;
+            background: #F8FBFF;
+            border: 1.5px solid #E3F2FD;
+            border-radius: 10px;
         }
         .ep-pagi-info {
             font-size: 12.5px;
-            font-weight: 500;
-            color: #334155;
+            font-weight: 700;
+            color: #111827;
         }
         .ep-pagi-btns {
             display: inline-flex;
@@ -976,7 +981,7 @@
                             <table class="ep-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:42px;">#</th>
+                                        <th style="width:58px;">Sr. No.</th>
                                         <th style="width:118px;">e-PADS Ref. /<br>Bid ID</th>
                                         <th style="width:135px;">Vendor Name</th>
                                         <th style="width:125px;">Department Name</th>
@@ -1124,7 +1129,7 @@
                                     Showing 0 records
                                 @endif
                             </div>
-                            @if($epads->lastPage() > 1)
+                            @if($epads->lastPage() >= 1 && $epads->total() > 0)
                                 @php
                                     $cur = $epads->currentPage();
                                     $last = $epads->lastPage();

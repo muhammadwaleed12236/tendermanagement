@@ -331,11 +331,11 @@
 
                 {{-- FOOTER --}}
                 <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-                    <label class="tsp-btn tsp-btn-white" style="cursor:pointer; height:40px;">
+                    <label id="salAttLabel" class="tsp-btn tsp-btn-white {{ !empty($sale?->attachment_path) ? 'tsp-attach-has-file' : '' }}" style="cursor:pointer; height:40px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                        <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="document.getElementById('salAttName').textContent = this.files[0] ? this.files[0].name : ''">
+                        <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="var nm=document.getElementById('salAttName'); var lbl=document.getElementById('salAttLabel'); if(this.files[0]){ nm.textContent=this.files[0].name; lbl.classList.add('tsp-attach-has-file'); } else { nm.textContent=''; lbl.classList.remove('tsp-attach-has-file'); }">
                         <span>Attach Documents (Work Order / Delivery Challan)</span>
-                        <span id="salAttName" style="font-size:11px; color:#1565C0;">{{ $sale?->attachment_path ? basename($sale->attachment_path) : '' }}</span>
+                        <span id="salAttName" style="font-size:11px; color:inherit;">{{ $sale?->attachment_path ? basename($sale->attachment_path) : '' }}</span>
                     </label>
 
                     <div style="display:flex; gap:9px; align-items:center; flex-wrap:wrap;">

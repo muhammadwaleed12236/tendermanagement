@@ -97,7 +97,7 @@
                                 <table class="tsp-table">
                                     <thead>
                                         <tr>
-                                            <th>Sr.</th>
+                                            <th>Sr. No.</th>
                                             <th class="left">Vendor / Shop Name</th>
                                             <th>Invoice No.</th>
                                             <th>Invoice Date</th>
@@ -143,7 +143,7 @@
                                 <table class="tsp-table">
                                     <thead>
                                         <tr>
-                                            <th>Sr.</th>
+                                            <th>Sr. No.</th>
                                             <th>Sales Invoice No.</th>
                                             <th>Sales Date</th>
                                             <th class="left">Description</th>
@@ -193,7 +193,7 @@
                                 <table class="tsp-table">
                                     <thead>
                                         <tr>
-                                            <th>Sr.</th>
+                                            <th>Sr. No.</th>
                                             <th>Date</th>
                                             <th>Mode</th>
                                             <th>Cheque / Ref.</th>

@@ -97,9 +97,9 @@
         }
 
         .tcm-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -181,7 +181,7 @@
             border: 2px solid #1565C0;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.08);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
 
         .tcm-section-strip {
@@ -192,7 +192,7 @@
             gap: 10px;
             min-height: 48px;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             padding-right: 16px;
         }
 
@@ -460,11 +460,11 @@
             display: flex;
             align-items: center;
             background: #FFFFFF;
-            border: 1px solid #C5DAF4;
+            border: 1.5px solid #9DC0EC;
             border-radius: 10px;
             height: 41px;
             padding: 0 12px;
-            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
 
         .tcm-input-wrap svg.tcm-field-icon {
@@ -631,33 +631,36 @@
             width: 100%;
             border-collapse: separate;
             border-spacing: 3px 3px;
-            min-width: 1380px;
+            min-width: 0;
+            table-layout: auto;
             background: #FFFFFF;
         }
 
         .tcm-table thead th {
             background: #E3F2FD;
             color: #111827;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
             text-align: center;
-            padding: 10px 8px;
+            padding: 8px 5px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
-            white-space: nowrap;
+            white-space: normal;
+            line-height: 1.25;
             vertical-align: middle;
         }
 
         .tcm-table tbody td {
             background: #FFFFFF;
-            padding: 10px 8px;
-            font-size: 12px;
+            padding: 8px 5px;
+            font-size: 11.5px;
             font-weight: 400;
             color: #111111;
             text-align: center;
             vertical-align: middle;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
+            overflow-wrap: break-word;
         }
 
         .tcm-table tbody tr:hover td {
@@ -1116,6 +1119,88 @@
             border: 1.5px solid #BFDBFE;
             box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
             overflow: hidden;
+        }
+        .tcm-view-box {
+            width: 100%;
+            max-width: 1020px;
+            max-height: 92vh;
+            background: #F4F7FB;
+            border-radius: 16px;
+            border: 2px solid #1565C0;
+            box-shadow: 0 24px 54px rgba(15, 23, 42, 0.28);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .tcm-view-scroll {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .tcm-view-strip {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: grid;
+            grid-template-columns: 0.9fr 1.6fr 1.3fr auto;
+            gap: 14px;
+            align-items: center;
+        }
+        .tcm-view-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (max-width: 820px) {
+            .tcm-view-strip, .tcm-view-grid { grid-template-columns: 1fr; }
+        }
+        .tcm-view-card {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .tcm-view-card-head {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            padding: 9px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tcm-view-kv {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .tcm-view-kv td {
+            padding: 7px 12px;
+            border-bottom: 1px solid #EEF2F7;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+        .tcm-view-kv tr:last-child td { border-bottom: none; }
+        .tcm-view-kv td:first-child { color: #334155; font-weight: 600; width: 45%; }
+        .tcm-view-kv td:last-child { color: #0F172A; font-weight: 700; }
+        .tcm-view-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            padding: 12px;
+        }
+        .tcm-view-mini {
+            background: #F8FBFF;
+            border: 1px solid #BFDBFE;
+            border-radius: 9px;
+            padding: 9px 10px;
+            text-align: center;
         }
 
         .tcm-modal-head {
@@ -1600,7 +1685,7 @@
                         <table class="tcm-table" id="tcmRegisterTable">
                             <thead>
                                 <tr>
-                                    <th>S. No.</th>
+                                    <th style="width:46px;">Sr. No.</th>
                                     <th>Vendor Name</th>
                                     <th>Department Name</th>
                                     <th>Tender Description</th>
@@ -1610,10 +1695,9 @@
                                     <th>Budget<br>(PKR)</th>
                                     <th>Bid Security<br>(CDR / PO)</th>
                                     <th>Performance<br>Security</th>
-                                    <th>Documents</th>
                                     <th>Invoice / Billing</th>
                                     <th>Status<br>(Tender Status)</th>
-                                    <th class="tcm-no-print">Action</th>
+                                    <th class="tcm-no-print" style="width:128px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1653,7 +1737,63 @@
                                         $latestBill = $tender->bills->sortByDesc('id')->first();
                                         $invNumber = $latestBill ? $latestBill->bill_number : ($isWon ? ('INV-' . str_pad((string) $tender->id, 6, '0', STR_PAD_LEFT)) : null);
                                         $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : (float) ($awardVal ?? 0);
+                                        $invDate = $latestBill && $latestBill->bill_date ? $latestBill->bill_date->format('d-M-Y') : ($tender->award_letter_date ? $tender->award_letter_date->format('d-M-Y') : optional($tender->updated_at)->format('d-M-Y'));
                                         $invStatus = $tender->invoice_billing_status ?: ($latestBill && $latestBill->status === 'paid' ? 'completed' : 'generated');
+
+                                        $cStart = $tender->contract_commencement_date ?: $tender->award_start_date;
+                                        $cEnd = $tender->contract_completion_date ?: ($cStart && $tender->award_completion_days ? $cStart->copy()->addDays((int) $tender->award_completion_days) : null);
+                                        $cDuration = $cStart && $cEnd ? ($cStart->diffInDays($cEnd) . ' Days') : ($tender->award_completion_days ? ($tender->award_completion_days . ' Days') : '—');
+                                        $tcmViewPayload = [
+                                            'tender_no' => $tender->effective_tender_no,
+                                            'title' => $tender->title ?: ($tender->description ?: '—'),
+                                            'department' => $deptName,
+                                            'vendor' => $vendorName,
+                                            'procedure' => 'Single Stage - ' . ($is2E ? '2E' : '1E'),
+                                            'award_val' => ($awardVal && (float) $awardVal > 0) ? number_format((float) $awardVal, 2) : '0.00',
+                                            'tender_fee' => number_format($tenderFee, 2),
+                                            'tender_fee_status' => $tenderFee > 0 ? ($tender->is_tender_fee_paid ? 'Paid' : 'Unpaid') : 'No Fee',
+                                            'budget' => !empty($tender->budget) ? number_format((float) $tender->budget, 2) : '0.00',
+                                            'bid_security' => number_format($bidSecVal, 2),
+                                            'bid_security_status' => $bidSecVal > 0 ? (in_array($bidSecStatus, ['released_returned', 'refunded', 'released'], true) ? 'Refunded' : 'Active') : 'No Fee',
+                                            'perf_security' => number_format($perfSecVal, 2),
+                                            'perf_security_status' => $perfSecVal > 0 ? (in_array($perfSecStatus, ['released_returned', 'released'], true) ? 'Released' : 'Active') : 'No Fees',
+                                            'status_label' => $isWon ? 'Awarded' : ($isLost ? 'Not Awarded' : ($isCancelled ? 'Cancelled' : 'Pending')),
+                                            'status_kind' => $isWon ? 'won' : ($isLost ? 'lost' : ($isCancelled ? 'cancelled' : 'pending')),
+                                            'loi_date' => $tender->letter_of_intent_date ? $tender->letter_of_intent_date->format('d-M-Y') : '—',
+                                            'wo_date' => $tender->work_order_date ? $tender->work_order_date->format('d-M-Y') : ($tender->award_letter_date ? $tender->award_letter_date->format('d-M-Y') : '—'),
+                                            'start_date' => $cStart ? $cStart->format('d-M-Y') : '—',
+                                            'end_date' => $cEnd ? $cEnd->format('d-M-Y') : '—',
+                                            'duration' => $cDuration,
+                                            'inv_no' => $invNumber ?: '—',
+                                            'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
+                                            'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
+                                            'inv_status' => $invNumber ? ucfirst($invStatus) : '—',
+                                            'show_url' => route('tenders.show', ['tender' => $tender->id, 'from' => 'reports']),
+                                            'award_docs_url' => route('tenders.award-documents', $tender),
+                                            'print_url' => route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter']),
+                                            'docs' => [
+                                                [
+                                                    'name' => 'Bid Security',
+                                                    'has_file' => $tender->hasBidSecurityDocument(),
+                                                    'url' => $tender->hasBidSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) : route('tenders.bidding-prep', $tender),
+                                                ],
+                                                [
+                                                    'name' => 'Performance Security',
+                                                    'has_file' => $hasPerfDoc,
+                                                    'url' => $tender->hasPerformanceSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']),
+                                                ],
+                                                [
+                                                    'name' => 'Letter of Intent',
+                                                    'has_file' => $hasLoiDoc,
+                                                    'url' => $tender->hasLoiDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']),
+                                                ],
+                                                [
+                                                    'name' => 'Award Letter',
+                                                    'has_file' => $hasAwardDoc,
+                                                    'url' => $tender->hasAwardLetterDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
+                                                ],
+                                            ],
+                                        ];
                                     @endphp
                                     <tr data-record-kind="{{ $isWon ? 'contract' : 'tender' }}">
                                         <td style="font-weight:500; color:#0B2863;">
@@ -1724,79 +1864,6 @@
                                                 @endif
                                             @else
                                                 <span style="color:#64748B;">No Fees</span>
-                                            @endif
-                                        </td>
-
-                                        <td>
-                                            @if($hasAnyDoc)
-                                                <div class="tcm-docs-grid">
-                                                    @if($tender->hasBidSecurityDocument())
-                                                        <a href="{{ route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) }}"
-                                                            target="_blank" class="tcm-doc-btn tcm-doc-bid">
-                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="#0B5ED7"
-                                                                style="flex-shrink:0;">
-                                                                <path
-                                                                    d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.5H8V12zm0 4h6v1.5H8V16z" />
-                                                            </svg>
-                                                            <span>Bid Security</span>
-                                                        </a>
-                                                    @else
-                                                        <a href="{{ route('tenders.bidding-prep', $tender) }}"
-                                                            class="tcm-doc-btn {{ $bidSecVal > 0 ? 'tcm-doc-bid' : 'tcm-doc-disabled' }}">
-                                                            <svg width="14" height="14" viewBox="0 0 24 24"
-                                                                fill="{{ $bidSecVal > 0 ? '#0B5ED7' : '#94A3B8' }}"
-                                                                style="flex-shrink:0;">
-                                                                <path
-                                                                    d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.5H8V12zm0 4h6v1.5H8V16z" />
-                                                            </svg>
-                                                            <span>Bid Security</span>
-                                                        </a>
-                                                    @endif
-
-                                                    <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']) }}"
-                                                        class="tcm-doc-btn {{ $hasLoiDoc ? 'tcm-doc-loi' : 'tcm-doc-disabled' }}">
-                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                            style="flex-shrink:0;">
-                                                            <circle cx="12" cy="12" r="10"
-                                                                fill="{{ $hasLoiDoc ? '#F97316' : '#CBD5E1' }}" />
-                                                            <path d="M8 12.2l2.6 2.6L16 9.4" stroke="#FFFFFF" stroke-width="2.3"
-                                                                stroke-linecap="round" stroke-linejoin="round" />
-                                                        </svg>
-                                                        <span>Letter of Intent</span>
-                                                    </a>
-
-                                                    <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']) }}"
-                                                        class="tcm-doc-btn {{ $hasPerfDoc ? 'tcm-doc-perf' : 'tcm-doc-disabled' }}">
-                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                            style="flex-shrink:0;">
-                                                            <circle cx="12" cy="12" r="10"
-                                                                fill="{{ $hasPerfDoc ? '#16A34A' : '#CBD5E1' }}" />
-                                                            <path d="M8 12.2l2.6 2.6L16 9.4" stroke="#FFFFFF" stroke-width="2.3"
-                                                                stroke-linecap="round" stroke-linejoin="round" />
-                                                        </svg>
-                                                        <span>Perf. Security</span>
-                                                    </a>
-
-                                                    <a href="{{ route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']) }}"
-                                                        class="tcm-doc-btn {{ $hasAwardDoc ? 'tcm-doc-award' : 'tcm-doc-disabled' }}">
-                                                        <svg width="14" height="14" viewBox="0 0 24 24"
-                                                            fill="{{ $hasAwardDoc ? '#E11D48' : '#94A3B8' }}"
-                                                            style="flex-shrink:0;">
-                                                            <path
-                                                                d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.5H8V12zm0 4h6v1.5H8V16z" />
-                                                        </svg>
-                                                        <span>Award Letter</span>
-                                                    </a>
-                                                </div>
-                                            @else
-                                                <div class="tcm-doc-pending-box">
-                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#1B68DE"
-                                                        style="flex-shrink:0;">
-                                                        <path
-                                                            d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5z" />
-                                                    </svg>
-                                                    <span>Documents will appear after all are completed</span>
-                                                </div>
                                             @endif
                                         </td>
 
@@ -1872,8 +1939,10 @@
 
                                         <td class="tcm-no-print">
                                             <div class="tcm-action-group">
-                                                <a href="{{ route('tenders.show', ['tender' => $tender->id, 'from' => 'reports']) }}"
-                                                    class="tcm-circle-btn tcm-circle-view" title="View Tender">
+                                                <button type="button"
+                                                    onclick="tcmOpenViewModal(this)"
+                                                    data-view='@json($tcmViewPayload)'
+                                                    class="tcm-circle-btn tcm-circle-view" title="View Tender / Contract Details">
                                                     <svg width="15" height="15" fill="none" stroke="currentColor"
                                                         viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -1882,7 +1951,7 @@
                                                             stroke-width="2"
                                                             d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                     </svg>
-                                                </a>
+                                                </button>
                                                 <a href="{{ route('tenders.bidding-prep', $tender) }}"
                                                     class="tcm-circle-btn tcm-circle-edit"
                                                     title="Edit Tender Details & Securities">
@@ -1925,7 +1994,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="14" style="padding: 36px 16px; color: #0B2863; font-weight: 700;">
+                                        <td colspan="13" style="padding: 36px 16px; color: #0B2863; font-weight: 700;">
                                             No tender or contract records matched your current filters.
                                         </td>
                                     </tr>
@@ -2038,6 +2107,155 @@
         </div>
     </div>
 
+    {{-- TENDER / CONTRACT DETAILS (VIEW) MODAL (Page 8 Exact Design) --}}
+    <div id="tcmViewModal" class="tcm-modal-backdrop tcm-no-print"
+        onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="tcm-view-box">
+            <div class="tcm-modal-head">
+                <span style="display:inline-flex; align-items:center; gap:9px;">
+                    <i class="fa-solid fa-eye" style="font-size:15px;" aria-hidden="true"></i>
+                    <span>Tender / Contract Details (View)</span>
+                </span>
+                <div style="display:inline-flex; align-items:center; gap:8px;">
+                    <a id="tcmVFullLink" href="#" class="tcm-btn-outline" style="height:31px; padding:0 12px; font-size:12px;">
+                        <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+                        <span>Full Details</span>
+                    </a>
+                    <button type="button" onclick="window.print()" class="tcm-btn-outline" style="height:31px; padding:0 12px; font-size:12px;">
+                        <i class="fa-solid fa-print" aria-hidden="true"></i>
+                        <span>Print</span>
+                    </button>
+                    <a id="tcmVPdfLink" href="#" target="_blank" class="tcm-btn-outline" style="height:31px; padding:0 12px; font-size:12px; background:#DC2626; border-color:#EF4444; color:#FFFFFF;">
+                        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                        <span>PDF</span>
+                    </a>
+                    <button type="button" onclick="document.getElementById('tcmViewModal').classList.remove('open')" class="tcm-btn-outline" style="height:31px; padding:0 12px; font-size:12px;">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Close</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tcm-view-scroll">
+                <div class="tcm-view-strip">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="width:36px; height:36px; border-radius:9px; background:#EFF6FF; color:#0866D9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-file-lines"></i></span>
+                        <div>
+                            <div style="font-size:11px; color:#64748B; font-weight:700;">Tender No.</div>
+                            <div id="tcmVTenderNo" style="font-size:14.5px; color:#0B2863; font-weight:800;">—</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; border-left:1px solid #E2E8F0; padding-left:12px;">
+                        <span style="width:36px; height:36px; border-radius:9px; background:#EFF6FF; color:#0866D9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-layer-group"></i></span>
+                        <div>
+                            <div style="font-size:11px; color:#64748B; font-weight:700;">Tender Description</div>
+                            <div id="tcmVTitle" style="font-size:13px; color:#0F172A; font-weight:700;">—</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; border-left:1px solid #E2E8F0; padding-left:12px;">
+                        <span style="width:36px; height:36px; border-radius:9px; background:#EFF6FF; color:#0866D9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-building-columns"></i></span>
+                        <div>
+                            <div style="font-size:11px; color:#64748B; font-weight:700;">Department / Organization</div>
+                            <div id="tcmVDept" style="font-size:13px; color:#0F172A; font-weight:700;">—</div>
+                        </div>
+                    </div>
+                    <div id="tcmVStatusPill" style="padding:7px 14px; border-radius:10px; background:#DCFCE7; border:1px solid #86EFAC; color:#15803D; font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:7px; white-space:nowrap;">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span id="tcmVStatusText">Awarded</span>
+                    </div>
+                </div>
+
+                <div class="tcm-view-grid">
+                    <div class="tcm-view-card">
+                        <div class="tcm-view-card-head"><i class="fa-solid fa-circle-info"></i><span>Key Information</span></div>
+                        <table class="tcm-view-kv">
+                            <tbody>
+                                <tr><td>Tender No.</td><td id="tcmVKvNo">—</td></tr>
+                                <tr><td>Tender Description</td><td id="tcmVKvTitle">—</td></tr>
+                                <tr><td>Department / Organization</td><td id="tcmVKvDept">—</td></tr>
+                                <tr><td>Tender Type</td><td><span id="tcmVKvProc" class="tcm-proc-pill tcm-proc-1e">—</span></td></tr>
+                                <tr><td>Contract / Work Order Value</td><td id="tcmVKvAward">—</td></tr>
+                                <tr><td>Tender Fee</td><td id="tcmVKvFee">—</td></tr>
+                                <tr><td>Budget (PKR)</td><td id="tcmVKvBudget">—</td></tr>
+                                <tr><td>Bid Security (CDR / PO)</td><td id="tcmVKvBidSec">—</td></tr>
+                                <tr><td>Performance Security</td><td id="tcmVKvPerfSec">—</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="tcm-view-card">
+                            <div class="tcm-view-card-head"><i class="fa-regular fa-calendar-check"></i><span>Status &amp; Dates</span></div>
+                            <table class="tcm-view-kv">
+                                <tbody>
+                                    <tr><td>Tender Status</td><td id="tcmVKvStatus">—</td></tr>
+                                    <tr><td>Award / LOI Date</td><td id="tcmVKvLoiDate">—</td></tr>
+                                    <tr><td>Work Order Date</td><td id="tcmVKvWoDate">—</td></tr>
+                                    <tr><td>Contract Start Date</td><td id="tcmVKvStartDate">—</td></tr>
+                                    <tr><td>Contract End Date</td><td id="tcmVKvEndDate">—</td></tr>
+                                    <tr><td>Contract Duration</td><td id="tcmVKvDuration">—</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="tcm-view-card">
+                            <div class="tcm-view-card-head"><i class="fa-solid fa-sack-dollar"></i><span>Tender Amounts (PKR)</span></div>
+                            <div class="tcm-view-mini-grid">
+                                <div class="tcm-view-mini">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Tender Fee</div>
+                                    <div id="tcmVMiniFee" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
+                                </div>
+                                <div class="tcm-view-mini">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Work Order / Award</div>
+                                    <div id="tcmVMiniAward" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
+                                </div>
+                                <div class="tcm-view-mini">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Budget (PKR)</div>
+                                    <div id="tcmVMiniBudget" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tcm-view-grid">
+                    <div class="tcm-view-card">
+                        <div class="tcm-view-card-head"><i class="fa-solid fa-paperclip"></i><span>Documents</span></div>
+                        <div style="padding:10px;">
+                            <table class="tcm-table" style="min-width:0;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:65px;">Sr. No.</th>
+                                        <th>Document Name</th>
+                                        <th style="width:175px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tcmVDocsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tcm-view-card">
+                        <div class="tcm-view-card-head"><i class="fa-solid fa-receipt"></i><span>Invoice / Billing Summary</span></div>
+                        <div style="padding:10px;">
+                            <table class="tcm-table" style="min-width:0;">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice No.</th>
+                                        <th>Invoice Date</th>
+                                        <th>Invoice Amount (PKR)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tcmVInvBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- QUICK ADD CONTRACT MODAL --}}
     @if(Auth::check() && Auth::user()->isAdmin())
         <div id="tcmAddContractModal" class="tcm-modal-backdrop tcm-no-print"
@@ -2130,6 +2348,60 @@
                     btn.classList.add(status === 'completed' ? 'tcm-inv-completed' : 'tcm-inv-generated');
                 }
             });
+        }
+
+        function tcmOpenViewModal(btn) {
+            var d = JSON.parse(btn.getAttribute('data-view') || '{}');
+            document.getElementById('tcmVTenderNo').textContent = d.tender_no || '—';
+            document.getElementById('tcmVTitle').textContent = d.title || '—';
+            document.getElementById('tcmVDept').textContent = d.department || '—';
+            document.getElementById('tcmVStatusText').textContent = d.status_label || 'Pending';
+            document.getElementById('tcmVFullLink').href = d.show_url || '#';
+            document.getElementById('tcmVPdfLink').href = d.print_url || '#';
+
+            document.getElementById('tcmVKvNo').textContent = d.tender_no || '—';
+            document.getElementById('tcmVKvTitle').textContent = d.title || '—';
+            document.getElementById('tcmVKvDept').textContent = d.department || '—';
+            document.getElementById('tcmVKvProc').textContent = d.procedure || '—';
+            document.getElementById('tcmVKvAward').textContent = 'PKR ' + (d.award_val || '0.00');
+            document.getElementById('tcmVKvFee').innerHTML = 'PKR ' + (d.tender_fee || '0.00') + ' <span class="tcm-pill tcm-pill-green">' + (d.tender_fee_status || 'No Fee') + '</span>';
+            document.getElementById('tcmVKvBudget').textContent = 'PKR ' + (d.budget || '0.00');
+            document.getElementById('tcmVKvBidSec').innerHTML = 'PKR ' + (d.bid_security || '0.00') + ' <span class="tcm-pill tcm-pill-blue">' + (d.bid_security_status || '-') + '</span>';
+            document.getElementById('tcmVKvPerfSec').innerHTML = 'PKR ' + (d.perf_security || '0.00') + ' <span class="tcm-pill tcm-pill-blue">' + (d.perf_security_status || '-') + '</span>';
+
+            document.getElementById('tcmVKvStatus').innerHTML = '<span class="tcm-pill tcm-pill-green"><i class="fa-solid fa-trophy"></i> ' + (d.status_label || 'Pending') + '</span>';
+            document.getElementById('tcmVKvLoiDate').textContent = d.loi_date || '—';
+            document.getElementById('tcmVKvWoDate').textContent = d.wo_date || '—';
+            document.getElementById('tcmVKvStartDate').textContent = d.start_date || '—';
+            document.getElementById('tcmVKvEndDate').textContent = d.end_date || '—';
+            document.getElementById('tcmVKvDuration').textContent = d.duration || '—';
+
+            document.getElementById('tcmVMiniFee').textContent = d.tender_fee || '0.00';
+            document.getElementById('tcmVMiniAward').textContent = d.award_val || '0.00';
+            document.getElementById('tcmVMiniBudget').textContent = d.budget || '0.00';
+
+            var docsBody = document.getElementById('tcmVDocsBody');
+            docsBody.innerHTML = '';
+            (d.docs || []).forEach(function (doc, idx) {
+                var tr = document.createElement('tr');
+                tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
+                    '<td style="font-weight:600; color:#0F172A;">' + doc.name + '</td>' +
+                    '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
+                    '<a href="' + doc.url + '" target="_blank" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
+                    '<a href="' + doc.url + '" ' + (doc.has_file ? 'download' : '') + ' style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
+                    '</div></td>';
+                docsBody.appendChild(tr);
+            });
+
+            var invBody = document.getElementById('tcmVInvBody');
+            invBody.innerHTML = '<tr>' +
+                '<td style="font-weight:700; color:#0B2863;">' + (d.inv_no || '—') + '</td>' +
+                '<td>' + (d.inv_date || '—') + '</td>' +
+                '<td style="font-weight:700;">' + (d.inv_amount || '—') + '</td>' +
+                '<td><span class="tcm-pill tcm-pill-green">' + (d.inv_status || '—') + '</span></td>' +
+                '</tr>';
+
+            document.getElementById('tcmViewModal').classList.add('open');
         }
     </script>
 </x-app-layout>

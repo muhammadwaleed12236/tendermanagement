@@ -184,9 +184,9 @@
         }
 
         .tr-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -451,13 +451,13 @@
             width: 100%;
             height: 40px;
             background: #ffffff;
-            border: 1.5px solid #c7d9f2;
+            border: 1.5px solid #9DC0EC;
             border-radius: 10px;
             font-size: 12.5px;
             font-weight: 600;
             color: #0b2863;
             padding: 0 12px;
-            box-shadow: 0 1px 4px rgba(11, 40, 99, 0.04);
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
@@ -796,7 +796,7 @@
 
         .tr-cal-topbar {
             background: #F5F8FE;
-            border-bottom: 1.5px solid #1565C0;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             padding-right: 16px;
             display: flex;
@@ -1069,6 +1069,98 @@
 
         .tr-modal-backdrop.is-hidden {
             display: none !important;
+        }
+        .tr-view-box {
+            width: 100%;
+            max-width: 1020px;
+            max-height: 92vh;
+            background: #F4F7FB;
+            border-radius: 16px;
+            border: 2px solid #1565C0;
+            box-shadow: 0 24px 54px rgba(15, 23, 42, 0.28);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .tr-view-head {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .tr-view-scroll {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .tr-view-strip {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: grid;
+            grid-template-columns: 0.9fr 1.6fr 1.3fr auto;
+            gap: 14px;
+            align-items: center;
+        }
+        .tr-view-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (max-width: 820px) {
+            .tr-view-strip, .tr-view-grid { grid-template-columns: 1fr; }
+        }
+        .tr-view-card {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .tr-view-card-head {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            padding: 9px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tr-view-kv {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .tr-view-kv td {
+            padding: 7px 12px;
+            border-bottom: 1px solid #EEF2F7;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+        .tr-view-kv tr:last-child td { border-bottom: none; }
+        .tr-view-kv td:first-child { color: #334155; font-weight: 600; width: 45%; }
+        .tr-view-kv td:last-child { color: #0F172A; font-weight: 700; }
+        .tr-view-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            padding: 12px;
+        }
+        .tr-view-mini {
+            background: #F8FBFF;
+            border: 1px solid #BFDBFE;
+            border-radius: 9px;
+            padding: 9px 10px;
+            text-align: center;
         }
 
         .tr-interest-modal {
@@ -1476,7 +1568,7 @@
                     <table class="tr-table">
                         <thead>
                             <tr>
-                                <th style="width: 58px;">S. No.</th>
+                                <th style="width: 58px;">Sr. No.</th>
                                 <th style="width: 118px;">Tender No.</th>
                                 <th style="width: 165px;">Reference Code</th>
                                 <th>Tender Title / Description</th>
@@ -1496,6 +1588,83 @@
                                     $refDisplay = ($tender->reference_no && $tender->reference_no !== $tender->tender_no)
                                         ? $tender->reference_no
                                         : ($tender->tender_no ?: '-');
+
+                                    $is2E = $tender->isTwoEnvelope();
+                                    $isWon = $tender->isWon();
+                                    $isLost = $tender->isLost();
+                                    $isCancelled = ($tender->status === 'cancelled' || $tender->tender_outcome === 'cancelled');
+                                    $awardVal = $tender->contract_value ?: $tender->awarded_amount;
+                                    if ($isWon && !$awardVal) $awardVal = $tender->budget;
+                                    $tenderFee = (float) ($tender->tender_fee_amount ?? 0);
+                                    $bidSecVal = (float) ($tender->bid_security_amount ?? 0);
+                                    $bidSecStatus = strtolower((string) ($tender->bid_security_status ?? 'submitted'));
+                                    $perfSecVal = (float) ($tender->performance_security_amount ?? 0);
+                                    $perfSecStatus = strtolower((string) ($tender->performance_security_status ?? 'no_fees'));
+                                    $hasLoiDoc = $tender->hasLoiDocument() || (bool) $tender->has_letter_of_intent || !empty($tender->letter_of_intent_ref);
+                                    $hasPerfDoc = $tender->hasPerformanceSecurityDocument() || $perfSecVal > 0 || !empty($tender->performance_certificate_no);
+                                    $hasAwardDoc = $tender->hasAwardLetterDocument() || (bool) $tender->has_award_letter || !empty($tender->award_letter_ref);
+                                    $latestBill = $tender->bills->sortByDesc('id')->first();
+                                    $invNumber = $latestBill ? $latestBill->bill_number : ($isWon ? ('INV-' . str_pad((string) $tender->id, 6, '0', STR_PAD_LEFT)) : null);
+                                    $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : (float) ($awardVal ?? 0);
+                                    $invDate = $latestBill && $latestBill->bill_date ? $latestBill->bill_date->format('d-M-Y') : ($tender->award_letter_date ? $tender->award_letter_date->format('d-M-Y') : optional($tender->updated_at)->format('d-M-Y'));
+                                    $invStatus = $tender->invoice_billing_status ?: ($latestBill && $latestBill->status === 'paid' ? 'completed' : 'generated');
+                                    $cStart = $tender->contract_commencement_date ?: $tender->award_start_date;
+                                    $cEnd = $tender->contract_completion_date ?: ($cStart && $tender->award_completion_days ? $cStart->copy()->addDays((int) $tender->award_completion_days) : null);
+                                    $cDuration = $cStart && $cEnd ? ($cStart->diffInDays($cEnd) . ' Days') : ($tender->award_completion_days ? ($tender->award_completion_days . ' Days') : '—');
+                                    $trViewPayload = [
+                                        'tender_no' => $tender->effective_tender_no,
+                                        'title' => $tender->title ?: ($tender->description ?: '—'),
+                                        'department' => $tender->department ? $tender->department->name : '—',
+                                        'procedure' => 'Single Stage - ' . ($is2E ? '2E' : '1E'),
+                                        'award_val' => ($awardVal && (float) $awardVal > 0) ? number_format((float) $awardVal, 2) : '0.00',
+                                        'tender_fee' => number_format($tenderFee, 2),
+                                        'tender_fee_status' => $tenderFee > 0 ? ($tender->is_tender_fee_paid ? 'Paid' : 'Unpaid') : 'No Fee',
+                                        'budget' => !empty($tender->budget) ? number_format((float) $tender->budget, 2) : '0.00',
+                                        'bid_security' => number_format($bidSecVal, 2),
+                                        'bid_security_status' => $bidSecVal > 0 ? (in_array($bidSecStatus, ['released_returned', 'refunded', 'released'], true) ? 'Refunded' : 'Active') : 'No Fee',
+                                        'perf_security' => number_format($perfSecVal, 2),
+                                        'perf_security_status' => $perfSecVal > 0 ? (in_array($perfSecStatus, ['released_returned', 'released'], true) ? 'Released' : 'Active') : 'No Fees',
+                                        'status_label' => $isWon ? 'Awarded' : ($isLost ? 'Not Awarded' : ($isCancelled ? 'Cancelled' : ($tender->isInterested() ? 'Interested' : ($tender->isNotInterested() ? 'Not Interested' : 'Pending')))),
+                                        'loi_date' => $tender->letter_of_intent_date ? $tender->letter_of_intent_date->format('d-M-Y') : '—',
+                                        'wo_date' => $tender->work_order_date ? $tender->work_order_date->format('d-M-Y') : ($tender->award_letter_date ? $tender->award_letter_date->format('d-M-Y') : ($subDate ? $subDate->format('d-M-Y') : '—')),
+                                        'start_date' => $cStart ? $cStart->format('d-M-Y') : '—',
+                                        'end_date' => $cEnd ? $cEnd->format('d-M-Y') : '—',
+                                        'duration' => $cDuration,
+                                        'inv_no' => $invNumber ?: '—',
+                                        'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
+                                        'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
+                                        'inv_status' => $invNumber ? ucfirst($invStatus) : '—',
+                                        'show_url' => route('tenders.show', $tender),
+                                        'print_url' => route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter']),
+                                        'docs' => [
+                                            [
+                                                'name' => 'Tender Document',
+                                                'has_file' => !empty($tender->document_path),
+                                                'url' => !empty($tender->document_path) ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document']) : route('tenders.edit', $tender),
+                                            ],
+                                            [
+                                                'name' => 'Bid Security',
+                                                'has_file' => $tender->hasBidSecurityDocument(),
+                                                'url' => $tender->hasBidSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) : route('tenders.bidding-prep', $tender),
+                                            ],
+                                            [
+                                                'name' => 'Performance Security',
+                                                'has_file' => $hasPerfDoc,
+                                                'url' => $tender->hasPerformanceSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']),
+                                            ],
+                                            [
+                                                'name' => 'Letter of Intent',
+                                                'has_file' => $hasLoiDoc,
+                                                'url' => $tender->hasLoiDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']),
+                                            ],
+                                            [
+                                                'name' => 'Award Letter',
+                                                'has_file' => $hasAwardDoc,
+                                                'url' => $tender->hasAwardLetterDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
+                                            ],
+                                        ],
+                                    ];
+                                    $trViewPayloads[$tender->id] = $trViewPayload;
                                 @endphp
                                 <tr>
                                     <!-- 1. S. No. (01, 02, 03) -->
@@ -1590,8 +1759,10 @@
                                     <!-- 9. Action (Locked Circular Action Buttons: Green Eye, Yellow Edit, Red Delete) -->
                                     <td style="text-align: center;">
                                         <div class="tr-action-group">
-                                            <a href="{{ route('tenders.show', $tender) }}" class="tr-act-btn tr-act-view"
-                                                title="View Tender Specification">
+                                            <button type="button" onclick="trOpenViewModal(this)"
+                                                data-view='@json($trViewPayload)'
+                                                class="tr-act-btn tr-act-view"
+                                                title="View Tender / Contract Details">
                                                 <svg width="15" height="15" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
@@ -1599,7 +1770,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
                                                         d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                 </svg>
-                                            </a>
+                                            </button>
                                             @if(Auth::check() && Auth::user()->isAdmin())
                                                 <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit"
                                                     title="Edit Tender">
@@ -1685,14 +1856,16 @@
                                 </button>
 
                                 <div class="tr-action-group">
-                                    <a href="{{ route('tenders.show', $tender) }}" class="tr-act-btn tr-act-view"
-                                        title="View"><svg width="15" height="15" fill="none" stroke="currentColor"
+                                    @php $trMobPayload = $trViewPayloads[$tender->id] ?? []; @endphp
+                                    <button type="button" onclick="trOpenViewModal(this)"
+                                        data-view='@json($trMobPayload)'
+                                        class="tr-act-btn tr-act-view" title="View"><svg width="15" height="15" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg></a>
+                                        </svg></button>
                                     @if(Auth::check() && Auth::user()->isAdmin())
                                         <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit"
                                             title="Edit"><svg width="15" height="15" fill="none" stroke="currentColor"
@@ -2018,6 +2191,157 @@
     </div>
 
     <!-- =========================================================================
+         TENDER / CONTRACT DETAILS (VIEW) MODAL (Same as Tender & Contract Management)
+         ========================================================================= -->
+    <div id="trViewModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true"
+        onclick="if(event.target===this)this.classList.add('is-hidden')">
+        <div class="tr-view-box">
+            <div class="tr-view-head">
+                <span style="display:inline-flex; align-items:center; gap:9px;">
+                    <i class="fa-solid fa-eye" style="font-size:15px;" aria-hidden="true"></i>
+                    <span>Tender / Contract Details (View)</span>
+                </span>
+                <div style="display:inline-flex; align-items:center; gap:8px;">
+                    <a id="trVFullLink" href="#" style="height:31px; padding:0 12px; font-size:12px; border-radius:8px; background:#FFFFFF; color:#0B2863; font-weight:700; display:inline-flex; align-items:center; gap:5px; text-decoration:none;">
+                        <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+                        <span>Full Details</span>
+                    </a>
+                    <button type="button" onclick="window.print()" style="height:31px; padding:0 12px; font-size:12px; border-radius:8px; background:#FFFFFF; color:#0B2863; font-weight:700; border:none; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                        <i class="fa-solid fa-print" aria-hidden="true"></i>
+                        <span>Print</span>
+                    </button>
+                    <a id="trVPdfLink" href="#" target="_blank" style="height:31px; padding:0 12px; font-size:12px; border-radius:8px; background:#DC2626; color:#FFFFFF; font-weight:700; display:inline-flex; align-items:center; gap:5px; text-decoration:none;">
+                        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                        <span>PDF</span>
+                    </a>
+                    <button type="button" onclick="document.getElementById('trViewModal').classList.add('is-hidden')" style="height:31px; padding:0 12px; font-size:12px; border-radius:8px; background:#FFFFFF; color:#0B2863; font-weight:700; border:none; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Close</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tr-view-scroll">
+                <div class="tr-view-strip">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="width:36px; height:36px; border-radius:9px; background:#EFF6FF; color:#0866D9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-file-lines"></i></span>
+                        <div>
+                            <div style="font-size:11px; color:#64748B; font-weight:700;">Tender No.</div>
+                            <div id="trVTenderNo" style="font-size:14.5px; color:#0B2863; font-weight:800;">—</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; border-left:1px solid #E2E8F0; padding-left:12px;">
+                        <span style="width:36px; height:36px; border-radius:9px; background:#EFF6FF; color:#0866D9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-layer-group"></i></span>
+                        <div>
+                            <div style="font-size:11px; color:#64748B; font-weight:700;">Tender Description</div>
+                            <div id="trVTitle" style="font-size:13px; color:#0F172A; font-weight:700;">—</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; border-left:1px solid #E2E8F0; padding-left:12px;">
+                        <span style="width:36px; height:36px; border-radius:9px; background:#EFF6FF; color:#0866D9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="fa-solid fa-building-columns"></i></span>
+                        <div>
+                            <div style="font-size:11px; color:#64748B; font-weight:700;">Department / Organization</div>
+                            <div id="trVDept" style="font-size:13px; color:#0F172A; font-weight:700;">—</div>
+                        </div>
+                    </div>
+                    <div style="padding:7px 14px; border-radius:10px; background:#DCFCE7; border:1px solid #86EFAC; color:#15803D; font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:7px; white-space:nowrap;">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span id="trVStatusText">Pending</span>
+                    </div>
+                </div>
+
+                <div class="tr-view-grid">
+                    <div class="tr-view-card">
+                        <div class="tr-view-card-head"><i class="fa-solid fa-circle-info"></i><span>Key Information</span></div>
+                        <table class="tr-view-kv">
+                            <tbody>
+                                <tr><td>Tender No.</td><td id="trVKvNo">—</td></tr>
+                                <tr><td>Tender Description</td><td id="trVKvTitle">—</td></tr>
+                                <tr><td>Department / Organization</td><td id="trVKvDept">—</td></tr>
+                                <tr><td>Tender Type</td><td id="trVKvProc">—</td></tr>
+                                <tr><td>Contract / Work Order Value</td><td id="trVKvAward">—</td></tr>
+                                <tr><td>Tender Fee</td><td id="trVKvFee">—</td></tr>
+                                <tr><td>Budget (PKR)</td><td id="trVKvBudget">—</td></tr>
+                                <tr><td>Bid Security (CDR / PO)</td><td id="trVKvBidSec">—</td></tr>
+                                <tr><td>Performance Security</td><td id="trVKvPerfSec">—</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="tr-view-card">
+                            <div class="tr-view-card-head"><i class="fa-regular fa-calendar-check"></i><span>Status &amp; Dates</span></div>
+                            <table class="tr-view-kv">
+                                <tbody>
+                                    <tr><td>Tender Status</td><td id="trVKvStatus">—</td></tr>
+                                    <tr><td>Award / LOI Date</td><td id="trVKvLoiDate">—</td></tr>
+                                    <tr><td>Submission / Work Order Date</td><td id="trVKvWoDate">—</td></tr>
+                                    <tr><td>Contract Start Date</td><td id="trVKvStartDate">—</td></tr>
+                                    <tr><td>Contract End Date</td><td id="trVKvEndDate">—</td></tr>
+                                    <tr><td>Contract Duration</td><td id="trVKvDuration">—</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="tr-view-card">
+                            <div class="tr-view-card-head"><i class="fa-solid fa-sack-dollar"></i><span>Tender Amounts (PKR)</span></div>
+                            <div class="tr-view-mini-grid">
+                                <div class="tr-view-mini">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Tender Fee</div>
+                                    <div id="trVMiniFee" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
+                                </div>
+                                <div class="tr-view-mini">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Work Order / Award</div>
+                                    <div id="trVMiniAward" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
+                                </div>
+                                <div class="tr-view-mini">
+                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Budget (PKR)</div>
+                                    <div id="trVMiniBudget" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tr-view-grid">
+                    <div class="tr-view-card">
+                        <div class="tr-view-card-head"><i class="fa-solid fa-paperclip"></i><span>Documents</span></div>
+                        <div style="padding:10px;">
+                            <table class="tr-table" style="min-width:0;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:65px;">Sr. No.</th>
+                                        <th>Document Name</th>
+                                        <th style="width:175px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trVDocsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tr-view-card">
+                        <div class="tr-view-card-head"><i class="fa-solid fa-receipt"></i><span>Invoice / Billing Summary</span></div>
+                        <div style="padding:10px;">
+                            <table class="tr-table" style="min-width:0;">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice No.</th>
+                                        <th>Invoice Date</th>
+                                        <th>Invoice Amount (PKR)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trVInvBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
          DELETE CONFIRMATION MODAL
          ========================================================================= -->
     <div id="deleteTenderModal" class="tr-modal-backdrop is-hidden" role="dialog" aria-modal="true">
@@ -2065,6 +2389,61 @@
         }
         function closeDeleteTenderModal() {
             document.getElementById('deleteTenderModal').classList.add('is-hidden');
+        }
+
+        function trOpenViewModal(btn) {
+            var d = JSON.parse(btn.getAttribute('data-view') || '{}');
+            document.getElementById('trVTenderNo').textContent = d.tender_no || '—';
+            document.getElementById('trVTitle').textContent = d.title || '—';
+            document.getElementById('trVDept').textContent = d.department || '—';
+            document.getElementById('trVStatusText').textContent = d.status_label || 'Pending';
+            document.getElementById('trVFullLink').href = d.show_url || '#';
+            document.getElementById('trVPdfLink').href = d.print_url || '#';
+
+            document.getElementById('trVKvNo').textContent = d.tender_no || '—';
+            document.getElementById('trVKvTitle').textContent = d.title || '—';
+            document.getElementById('trVKvDept').textContent = d.department || '—';
+            document.getElementById('trVKvProc').textContent = d.procedure || '—';
+            document.getElementById('trVKvAward').textContent = 'PKR ' + (d.award_val || '0.00');
+            document.getElementById('trVKvFee').textContent = 'PKR ' + (d.tender_fee || '0.00') + ' (' + (d.tender_fee_status || 'No Fee') + ')';
+            document.getElementById('trVKvBudget').textContent = 'PKR ' + (d.budget || '0.00');
+            document.getElementById('trVKvBidSec').textContent = 'PKR ' + (d.bid_security || '0.00') + ' (' + (d.bid_security_status || '-') + ')';
+            document.getElementById('trVKvPerfSec').textContent = 'PKR ' + (d.perf_security || '0.00') + ' (' + (d.perf_security_status || '-') + ')';
+
+            document.getElementById('trVKvStatus').textContent = d.status_label || 'Pending';
+            document.getElementById('trVKvLoiDate').textContent = d.loi_date || '—';
+            document.getElementById('trVKvWoDate').textContent = d.wo_date || '—';
+            document.getElementById('trVKvStartDate').textContent = d.start_date || '—';
+            document.getElementById('trVKvEndDate').textContent = d.end_date || '—';
+            document.getElementById('trVKvDuration').textContent = d.duration || '—';
+
+            document.getElementById('trVMiniFee').textContent = d.tender_fee || '0.00';
+            document.getElementById('trVMiniAward').textContent = d.award_val || '0.00';
+            document.getElementById('trVMiniBudget').textContent = d.budget || '0.00';
+
+            var docsBody = document.getElementById('trVDocsBody');
+            docsBody.innerHTML = '';
+            (d.docs || []).forEach(function (doc, idx) {
+                var tr = document.createElement('tr');
+                tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
+                    '<td style="font-weight:600; color:#0F172A;">' + doc.name + '</td>' +
+                    '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
+                    '<a href="' + doc.url + '" target="_blank" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
+                    '<a href="' + doc.url + '" ' + (doc.has_file ? 'download' : '') + ' style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
+                    '</div></td>';
+                docsBody.appendChild(tr);
+            });
+
+            var invBody = document.getElementById('trVInvBody');
+            invBody.innerHTML = '<tr>' +
+                '<td style="font-weight:700; color:#0B2863;">' + (d.inv_no || '—') + '</td>' +
+                '<td>' + (d.inv_date || '—') + '</td>' +
+                '<td style="font-weight:700;">' + (d.inv_amount || '—') + '</td>' +
+                '<td><span style="padding:3px 9px; border-radius:999px; background:#DCFCE7; color:#15803D; font-size:11px; font-weight:700;">' + (d.inv_status || '—') + '</span></td>' +
+                '</tr>';
+
+            document.getElementById('trViewModal').classList.add('is-hidden');
+            document.getElementById('trViewModal').classList.remove('is-hidden');
         }
 
         function openInterestModal(statusPostUrl, tenderNo) {

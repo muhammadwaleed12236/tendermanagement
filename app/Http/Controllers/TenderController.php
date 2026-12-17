@@ -16,7 +16,7 @@ class TenderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Tender::with(['creator', 'bids', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount']);
+        $query = Tender::with(['creator', 'bids', 'bills', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount']);
 
         // Only show tenders in Tender Details that have not yet moved to Tender Management
         $query->where(function ($q) {
@@ -1225,7 +1225,7 @@ class TenderController extends Controller
             $q->where('status', 'active')->orWhereNull('status');
         })->orderBy('bank_name')->get();
 
-        return view('tenders.edit', compact('tender', 'departments', 'companies', 'bankAccounts'));
+        return view('tenders.create', compact('tender', 'departments', 'companies', 'bankAccounts'));
     }
 
     public function update(Request $request, Tender $tender)
@@ -1234,10 +1234,22 @@ class TenderController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        if ($request->input('is_draft') === '1' && !$request->filled('status')) {
+            $request->merge(['status' => 'draft']);
+        } elseif (!$request->filled('status')) {
+            $request->merge(['status' => ($tender->status === 'draft' && $request->input('is_draft') === '0') ? 'published' : ($tender->status ?: 'published')]);
+        }
+        if (!$request->filled('tender_outcome')) {
+            $request->merge(['tender_outcome' => $tender->tender_outcome ?: 'in_progress']);
+        }
+        if ($request->filled('tender_no')) {
+            $request->merge(['tender_no' => trim((string) $request->input('tender_no'))]);
+        }
+
         $validated = $request->validate([
             'tender_type' => 'nullable|in:tender,epad',
             'closing_date' => 'nullable|date',
-            'title' => 'required|string|max:500',
+            'title' => 'required|string|max:1000',
             'tender_no' => 'nullable|string|max:255',
             'bidding_procedure' => 'required|in:single_stage_one_envelope,single_stage_two_envelope',
             'department_id' => 'required|exists:departments,id',
@@ -1346,7 +1358,11 @@ class TenderController extends Controller
             $tender
         );
 
-        return redirect()->route('tenders.show', $tender)->with('success', 'Tender details updated successfully.');
+        if ($request->input('from') === 'reports') {
+            return redirect()->route('tenders.reports')->with('success', 'Tender details updated successfully.');
+        }
+
+        return redirect()->route('tenders.index')->with('success', 'Tender details updated successfully.');
     }
 
     /**

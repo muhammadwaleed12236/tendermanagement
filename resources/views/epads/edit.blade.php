@@ -97,9 +97,9 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .epe-banner-divider {
-            width: 1px;
+            width: 2px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.65);
             margin: 0 16px;
             flex-shrink: 0;
         }
@@ -167,7 +167,7 @@
             justify-content: space-between;
             gap: 12px;
             background: #F5F8FE;
-            border-bottom: 1.5px solid #C5DAF7;
+            border-bottom: 2px solid #1565C0;
             min-height: 48px;
             padding-right: 14px;
             flex-wrap: wrap;
@@ -286,7 +286,7 @@
         .epe-select,
         .epe-textarea {
             width: 100%;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 7px;
             padding: 0 10px;
             font-size: 12.5px;
@@ -294,6 +294,7 @@
             color: #0F172A;
             background-color: #FFFFFF;
             outline: none;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
         .epe-input,
         .epe-select { height: 36px; }
@@ -904,7 +905,7 @@
                         <table class="epe-doc-table">
                             <thead>
                                 <tr>
-                                    <th style="width:42px; text-align:center;">#</th>
+                                    <th style="width:58px; text-align:center;">Sr. No.</th>
                                     <th style="width:260px;">Document Title <span class="epe-req">*</span></th>
                                     <th style="width:230px;">Current File</th>
                                     <th>Upload / Replace File (PDF, DOC, DOCX, ZIP)</th>
