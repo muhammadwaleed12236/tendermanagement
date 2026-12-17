@@ -440,13 +440,16 @@
             box-shadow: 0 1px 4px rgba(21, 101, 192, 0.06);
         }
 
-        .td-rate-box input {
+        .td-rate-box input,
+        .td-rate-box input:focus {
             min-width: 0;
             flex: 1 1 0%;
             width: auto;
             height: 100%;
             border: none !important;
             outline: none !important;
+            box-shadow: none !important;
+            --tw-ring-shadow: 0 0 #0000 !important;
             padding: 0 10px;
             font-size: 13px;
             font-weight: 700;
@@ -871,7 +874,7 @@
                                     <div class="td-kv-label">Tender Document (Optional)</div>
                                     <div class="td-file-row {{ !empty($tender->document_path) ? 'has-file' : '' }}" id="tdMainDocRow"
                                         onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdMainDocInput').click();">
-                                        <input type="file" id="tdMainDocInput" name="document" class="td-file-input-hidden"
+                                        <input type="file" id="tdMainDocInput" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="td-file-input-hidden"
                                             onclick="this.value=null;"
                                             onchange="tdOnFilePick(this, 'tdMainDocRow', 'tdMainDocName', 'No file uploaded')">
                                         <label for="tdMainDocInput" class="td-file-btn">
@@ -965,7 +968,7 @@
                                     <label for="tdCdrFileInput" class="td-inline-label"><i class="fa-solid fa-paperclip" style="color:#0866D9;" aria-hidden="true"></i><span>Upload CDR / Pay Order</span><span class="td-req">*</span></label>
                                     <div class="td-file-row {{ !empty($tender->bid_security_file) ? 'has-file' : '' }}" id="tdCdrFileRow"
                                         onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdCdrFileInput').click();">
-                                        <input type="file" id="tdCdrFileInput" name="bid_security_scan" class="td-file-input-hidden"
+                                        <input type="file" id="tdCdrFileInput" name="bid_security_scan" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="td-file-input-hidden"
                                             onclick="this.value=null;"
                                             onchange="tdOnFilePick(this, 'tdCdrFileRow', 'tdCdrFileName', 'No file selected')">
                                         <label for="tdCdrFileInput" class="td-file-btn">
@@ -1063,7 +1066,7 @@
                                     <label for="tdFeeFileInput" class="td-inline-label"><span>Upload Receipt</span><span class="td-req">*</span></label>
                                     <div class="td-file-row {{ !empty($tender->tender_fee_receipt_file) ? 'has-file' : '' }}" id="tdFeeFileRow"
                                         onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdFeeFileInput').click();">
-                                        <input type="file" id="tdFeeFileInput" name="tender_fee_receipt" class="td-file-input-hidden"
+                                        <input type="file" id="tdFeeFileInput" name="tender_fee_receipt" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="td-file-input-hidden"
                                             onclick="this.value=null;"
                                             onchange="tdOnFilePick(this, 'tdFeeFileRow', 'tdFeeFileName', 'No file selected')">
                                         <label for="tdFeeFileInput" class="td-file-btn">

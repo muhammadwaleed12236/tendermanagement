@@ -42,6 +42,9 @@
             white-space: normal !important;
             overflow-wrap: break-word;
         }
+        .tsp-mid-grid .tsp-table th:first-child {
+            white-space: nowrap !important;
+        }
         .tsp-bot-grid {
             display: grid;
             grid-template-columns: 1.72fr 0.88fr 0.88fr;
@@ -293,12 +296,12 @@
                             <span style="font-size:11.5px; font-weight:700; color:#0B2863;">Vendor: {{ $firstPurchase?->vendor?->name ?? '—' }}</span>
                             @if($firstPurchase)
                                 <a href="{{ route('tsp.purchases.edit', $firstPurchase) }}" class="tsp-circle-btn tsp-circle-edit tsp-no-print" title="Edit Purchase">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                 </a>
-                                <form method="POST" action="{{ route('tsp.purchases.destroy', $firstPurchase) }}" onsubmit="return confirm('Delete this purchase entry?');" style="display:inline;">
+                                <form method="POST" action="{{ route('tsp.purchases.destroy', $firstPurchase) }}" data-confirm-delete="Are you sure you want to delete this record?" style="display:inline;">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="tsp-circle-btn tsp-circle-del tsp-no-print" title="Delete Purchase">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                     </button>
                                 </form>
                             @endif
@@ -417,10 +420,10 @@
                         @if($firstSale)
                             <div class="tsp-strip-actions">
                                 <a href="{{ route('tsp.sales.edit', $firstSale) }}" class="tsp-circle-btn tsp-circle-edit tsp-no-print" title="Edit Sale">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                 </a>
                                 <a href="{{ route('tsp.sales.show', $firstSale) }}" class="tsp-circle-btn tsp-circle-view tsp-no-print" title="View Sales Invoice">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                 </a>
                             </div>
                         @endif

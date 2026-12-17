@@ -330,18 +330,20 @@
             color: #111827;
             font-size: 12px;
             font-weight: 600;
-            padding: 10px 9px;
+            padding: 8px 8px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
             text-align: center;
             vertical-align: middle;
+            line-height: 1.22;
+            white-space: nowrap;
         }
         .epr-table tbody td {
             background: #FFFFFF;
             color: #111111;
             font-size: 12px;
             font-weight: 400;
-            padding: 9px 9px;
+            padding: 7px 8px;
             text-align: center;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
@@ -574,14 +576,14 @@
                         <table class="epr-table">
                             <thead>
                                 <tr>
-                                    <th style="width:58px;">Sr. No.</th>
-                                    <th style="width:120px;">Ref #</th>
-                                    <th style="min-width:240px;">Items / Work Description</th>
-                                    <th style="min-width:170px;">Department Name</th>
-                                    <th style="width:165px;">Procurement Type</th>
-                                    <th style="width:155px;">Closing Date &amp; Time</th>
-                                    <th style="width:115px;">Status</th>
-                                    <th style="width:145px;">Bid Amount</th>
+                                    <th style="white-space:nowrap;">Sr. No.</th>
+                                    <th style="white-space:nowrap;">Ref #</th>
+                                    <th style="white-space:nowrap;">Items / Work<br>Description</th>
+                                    <th style="white-space:nowrap;">Department<br>Name</th>
+                                    <th style="white-space:nowrap;">Procurement<br>Type</th>
+                                    <th style="white-space:nowrap;">Closing Date &amp;<br>Time</th>
+                                    <th style="white-space:nowrap;">Status</th>
+                                    <th style="white-space:nowrap;">Bid Amount<br>(PKR)</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -654,11 +656,9 @@
                         </table>
                     </div>
 
-                    @if($epads->hasPages())
-                        <div class="epr-no-print" style="margin-top:12px;">
-                            {{ $epads->links() }}
-                        </div>
-                    @endif
+                    <div class="epr-no-print" style="margin-top:12px;">
+                        <x-erp-pagination :paginator="$epads" label="records" extraClass="epr-no-print" />
+                    </div>
                 </div>
             </div>
 

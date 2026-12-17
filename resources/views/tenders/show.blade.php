@@ -58,8 +58,13 @@
                         </form>
                         <script>
                             function confirmDeleteDraftShow() {
-                                if (confirm("Are you sure you want to permanently delete this draft tender?")) {
-                                    document.getElementById('deleteDraftFormShow').submit();
+                                const form = document.getElementById('deleteDraftFormShow');
+                                if (typeof window.openConfirmDeleteModal === 'function') {
+                                    window.openConfirmDeleteModal('Are you sure you want to delete this record?', function () {
+                                        form.submit();
+                                    });
+                                } else if (confirm("Are you sure you want to permanently delete this draft tender?")) {
+                                    form.submit();
                                 }
                             }
                         </script>
@@ -385,7 +390,7 @@
                                                     <span class="font-black text-xs text-stone-900">1. Letter of Intent (LOI)</span>
                                                 </label>
                                                 <input type="text" name="letter_of_intent_ref" placeholder="LOI Ref / Dispatch No..." class="w-full text-xs rounded-lg border-stone-200">
-                                                <input type="file" name="letter_of_intent_file" accept=".pdf,.docx,.jpg,.png" class="w-full text-[11px] text-stone-500 file:py-1 file:px-2 file:rounded file:border-0 file:bg-orange-50 file:text-orange-700">
+                                                <input type="file" name="letter_of_intent_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="w-full text-[11px] text-stone-500 file:py-1 file:px-2 file:rounded file:border-0 file:bg-orange-50 file:text-orange-700">
                                             </div>
 
                                             <!-- Letter 2: Award Letter / Work Order -->
@@ -395,7 +400,7 @@
                                                     <span class="font-black text-xs text-stone-900">2. Award Letter / Work Order</span>
                                                 </label>
                                                 <input type="text" name="award_letter_ref" placeholder="Award / WO Ref No..." class="w-full text-xs rounded-lg border-stone-200">
-                                                <input type="file" name="award_letter_file" accept=".pdf,.docx,.jpg,.png" class="w-full text-[11px] text-stone-500 file:py-1 file:px-2 file:rounded file:border-0 file:bg-orange-50 file:text-orange-700">
+                                                <input type="file" name="award_letter_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="w-full text-[11px] text-stone-500 file:py-1 file:px-2 file:rounded file:border-0 file:bg-orange-50 file:text-orange-700">
                                             </div>
                                         </div>
                                     </div>
@@ -471,7 +476,7 @@
                                                 </label>
                                                 <div class="grid grid-cols-2 gap-2">
                                                     <input type="text" name="letter_of_intent_ref" placeholder="LOI Ref No..." class="text-[11px] rounded-lg border-stone-200">
-                                                    <input type="file" name="letter_of_intent_file" accept=".pdf,.docx,.jpg,.png" class="text-[10px] text-stone-500">
+                                                    <input type="file" name="letter_of_intent_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="text-[10px] text-stone-500">
                                                 </div>
                                             </div>
 
@@ -483,7 +488,7 @@
                                                 </label>
                                                 <div class="grid grid-cols-2 gap-2">
                                                     <input type="text" name="award_letter_ref" placeholder="Award / WO Ref..." class="text-[11px] rounded-lg border-stone-200">
-                                                    <input type="file" name="award_letter_file" accept=".pdf,.docx,.jpg,.png" class="text-[10px] text-stone-500">
+                                                    <input type="file" name="award_letter_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="text-[10px] text-stone-500">
                                                 </div>
                                             </div>
                                         </div>
@@ -665,7 +670,7 @@
 
                                     <div>
                                         <label class="block text-[11px] font-bold text-stone-600 mb-0.5">Upload LOI Scan / PDF</label>
-                                        <input type="file" name="letter_of_intent_file" accept=".pdf,.docx,.jpg,.png" 
+                                        <input type="file" name="letter_of_intent_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" 
                                                class="w-full text-xs text-stone-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-orange-800">
                                         @if($tender->letter_of_intent_file)
                                             <div class="mt-1 flex items-center gap-1.5">
@@ -717,7 +722,7 @@
 
                                     <div>
                                         <label class="block text-[11px] font-bold text-stone-600 mb-0.5">Upload Award / Work Order Scan</label>
-                                        <input type="file" name="award_letter_file" accept=".pdf,.docx,.jpg,.png" 
+                                        <input type="file" name="award_letter_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" 
                                                class="w-full text-xs text-stone-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-orange-800">
                                         @if($tender->award_letter_file)
                                             <div class="mt-1 flex items-center gap-1.5">

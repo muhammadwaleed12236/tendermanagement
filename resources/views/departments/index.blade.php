@@ -561,6 +561,14 @@
             confirmDelete(action, name) {
                 this.deleteAction = action;
                 this.deleteDeptName = name;
+                if (typeof window.openConfirmDeleteModal === 'function') {
+                    const self = this;
+                    window.openConfirmDeleteModal('Are you sure you want to delete this record?', function () {
+                        const f = self.$refs.deptDeleteForm;
+                        if (f) f.submit();
+                    });
+                    return;
+                }
                 this.deleteModalOpen = true;
             },
             scrollCarousel(dir) {
@@ -876,7 +884,7 @@
                             style="padding: 8px 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: #334155; cursor: pointer;">
                         Cancel
                     </button>
-                    <form :action="deleteAction" method="POST">
+                    <form x-ref="deptDeleteForm" :action="deleteAction" method="POST">
                         @csrf
                         @method('DELETE')
                         <button type="submit"

@@ -731,7 +731,7 @@
                         <table class="tdl-table">
                             <thead>
                                 <tr>
-                                    <th style="width:65px;">Sr. No.</th>
+                                    <th style="white-space:nowrap;">Sr. No.</th>
                                     <th class="left"><i class="fa-solid fa-list-check"></i>Task / Activity</th>
                                     <th style="width:130px;"><i class="fa-solid fa-layer-group"></i>Task Type</th>
                                     <th style="width:135px;"><i class="fa-solid fa-flag"></i>Priority</th>
@@ -840,26 +840,8 @@
                     </div>
 
                     {{-- FOOTER & LOCKED PAGINATION --}}
-                    <div class="tdl-footer">
-                        <div>
-                            @if($todos->total() > 0)
-                                Showing {{ $todos->firstItem() }} to {{ $todos->lastItem() }} of {{ $todos->total() }} tasks
-                            @else
-                                Showing 0 tasks
-                            @endif
-                        </div>
-
-                        @if($todos->lastPage() >= 1)
-                            <div class="tdl-pagination">
-                                <a href="{{ $todos->onFirstPage() ? '#' : $todos->url(1) }}" class="tdl-pg-btn {{ $todos->onFirstPage() ? 'disabled' : '' }}" aria-label="First Page"><i class="fa-solid fa-angles-left" style="font-size:11px;"></i></a>
-                                <a href="{{ $todos->previousPageUrl() ?: '#' }}" class="tdl-pg-btn {{ $todos->onFirstPage() ? 'disabled' : '' }}" aria-label="Previous Page"><i class="fa-solid fa-angle-left" style="font-size:11px;"></i></a>
-                                @for($p = 1; $p <= $todos->lastPage(); $p++)
-                                    <a href="{{ $todos->url($p) }}" class="tdl-pg-btn {{ $p === $todos->currentPage() ? 'active' : '' }}">{{ $p }}</a>
-                                @endfor
-                                <a href="{{ $todos->nextPageUrl() ?: '#' }}" class="tdl-pg-btn {{ !$todos->hasMorePages() ? 'disabled' : '' }}" aria-label="Next Page"><i class="fa-solid fa-angle-right" style="font-size:11px;"></i></a>
-                                <a href="{{ !$todos->hasMorePages() ? '#' : $todos->url($todos->lastPage()) }}" class="tdl-pg-btn {{ !$todos->hasMorePages() ? 'disabled' : '' }}" aria-label="Last Page"><i class="fa-solid fa-angles-right" style="font-size:11px;"></i></a>
-                            </div>
-                        @endif
+                    <div style="margin-top:12px;">
+                        <x-erp-pagination :paginator="$todos" label="tasks" />
                     </div>
                 </div>
             </div>

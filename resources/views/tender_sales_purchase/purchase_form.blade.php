@@ -211,10 +211,10 @@
                                                 <td>
                                                     <div class="tsp-act-group">
                                                         <button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Item">
-                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                                         </button>
                                                         <button type="button" onclick="purRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
-                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -307,10 +307,10 @@
                                                 <td>
                                                     <div class="tsp-act-group">
                                                         <button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Payment">
-                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                                         </button>
                                                         <button type="button" onclick="purRemoveRow(this, 'payments')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">
-                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -350,7 +350,7 @@
                 <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
                     <label id="purAttLabel" class="tsp-btn tsp-btn-white {{ !empty($purchase?->attachment_path) ? 'tsp-attach-has-file' : '' }}" style="cursor:pointer; height:40px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                        <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="var nm=document.getElementById('purAttName'); var lbl=document.getElementById('purAttLabel'); if(this.files[0]){ nm.textContent=this.files[0].name; lbl.classList.add('tsp-attach-has-file'); } else { nm.textContent=''; lbl.classList.remove('tsp-attach-has-file'); }">
+                        <input type="file" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="var nm=document.getElementById('purAttName'); var lbl=document.getElementById('purAttLabel'); if(this.files[0]){ nm.textContent=this.files[0].name; lbl.classList.add('tsp-attach-has-file'); } else { nm.textContent=''; lbl.classList.remove('tsp-attach-has-file'); }">
                         <span>Attach Documents (Vendor Bill / Challan)</span>
                         <span id="purAttName" style="font-size:11px; color:inherit;">{{ $purchase?->attachment_path ? basename($purchase->attachment_path) : '' }}</span>
                     </label>
@@ -424,8 +424,8 @@
             document.getElementById('purVendorPhone').value = v.phone;
         }
 
-        var purEditSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-        var purTrashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+        var purEditSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>';
+        var purTrashSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
 
         function purEditRow(btn) {
             var tr = btn.closest('tr');
@@ -469,9 +469,18 @@
 
         function purRemoveRow(btn, kind) {
             var tbody = btn.closest('tbody');
+            var tr = btn.closest('tr');
+            if (!tbody || !tr) return;
             if (kind === 'items' && tbody.rows.length <= 1) return;
-            btn.closest('tr').remove();
-            purRecalc();
+            var doRemove = function () {
+                tr.remove();
+                purRecalc();
+            };
+            if (typeof window.openConfirmDeleteModal === 'function') {
+                window.openConfirmDeleteModal('Are you sure you want to delete this record?', doRemove);
+            } else {
+                doRemove();
+            }
         }
 
         function purRecalc() {

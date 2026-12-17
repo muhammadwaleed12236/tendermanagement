@@ -1005,10 +1005,10 @@
                                 </div>
                                 <div class="ad-panel-body" style="padding:12px 15px;">
                                     <label class="ad-dropzone {{ !empty($tender->letter_of_intent_file) ? 'has-file' : '' }}" id="loiDropzone">
-                                        <input type="file" name="letter_of_intent_file" style="display:none;" onchange="adOnFilePick(this, 'loiDropzone', 'loiFileTxt', 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)')">
+                                        <input type="file" name="letter_of_intent_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="adOnFilePick(this, 'loiDropzone', 'loiFileTxt', 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)')">
                                         <i class="fa-solid {{ !empty($tender->letter_of_intent_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
                                         <div class="ad-dropzone-title">{{ !empty($tender->letter_of_intent_file) ? 'Attachment Uploaded (Click to Replace)' : 'Drag & drop files here or Click to Upload' }}</div>
-                                        <div id="loiFileTxt" class="ad-dropzone-sub">{{ $tender->letter_of_intent_file ? basename($tender->letter_of_intent_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
+                                        <div id="loiFileTxt" class="ad-dropzone-sub">{{ $tender->letter_of_intent_file ? basename($tender->letter_of_intent_file) : 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
@@ -1125,10 +1125,10 @@
                                 <div>
                                     <label class="ad-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:5px;" aria-hidden="true"></i>Attachment (Pay Order / Bank Guarantee Scan) <span class="ad-req">*</span></label>
                                     <label class="ad-dropzone {{ !empty($tender->performance_security_file) ? 'has-file' : '' }}" id="psDropzone">
-                                        <input type="file" name="performance_security_file" style="display:none;" onchange="adOnFilePick(this, 'psDropzone', 'psFileTxt', 'Supports PDF, JPG, PNG (Max 10 MB)')">
+                                        <input type="file" name="performance_security_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="adOnFilePick(this, 'psDropzone', 'psFileTxt', 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)')">
                                         <i class="fa-solid {{ !empty($tender->performance_security_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
                                         <div class="ad-dropzone-title">{{ !empty($tender->performance_security_file) ? 'Pay Order / Security Uploaded (Click to Replace)' : 'Drag & drop Pay Order here or Click to Upload' }}</div>
-                                        <div id="psFileTxt" class="ad-dropzone-sub">{{ $tender->performance_security_file ? basename($tender->performance_security_file) : 'Supports PDF, JPG, PNG (Max 10 MB)' }}</div>
+                                        <div id="psFileTxt" class="ad-dropzone-sub">{{ $tender->performance_security_file ? basename($tender->performance_security_file) : 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
@@ -1299,10 +1299,10 @@
                                 </div>
                                 <div class="ad-panel-body" style="padding:12px 15px;">
                                     <label class="ad-dropzone {{ !empty($tender->award_letter_file) ? 'has-file' : '' }}" id="awardDropzone">
-                                        <input type="file" name="award_letter_file" style="display:none;" onchange="adOnFilePick(this, 'awardDropzone', 'awardFileTxt', 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)')">
+                                        <input type="file" name="award_letter_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="adOnFilePick(this, 'awardDropzone', 'awardFileTxt', 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)')">
                                         <i class="fa-solid {{ !empty($tender->award_letter_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
                                         <div class="ad-dropzone-title">{{ !empty($tender->award_letter_file) ? 'Attachment Uploaded (Click to Replace)' : 'Drag & drop files here or Click to Upload' }}</div>
-                                        <div id="awardFileTxt" class="ad-dropzone-sub">{{ $tender->award_letter_file ? basename($tender->award_letter_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
+                                        <div id="awardFileTxt" class="ad-dropzone-sub">{{ $tender->award_letter_file ? basename($tender->award_letter_file) : 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>
@@ -1400,10 +1400,10 @@
                                 <div>
                                     <label class="ad-label"><i class="fa-solid fa-paperclip" style="color:#0866D9; margin-right:5px;" aria-hidden="true"></i>Attachments (Contract Document, Agreement, etc.)</label>
                                     <label class="ad-dropzone {{ !empty($tender->contract_file) ? 'has-file' : '' }}" id="conDropzone">
-                                        <input type="file" name="contract_file" style="display:none;" onchange="adOnFilePick(this, 'conDropzone', 'conFileTxt', 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)')">
+                                        <input type="file" name="contract_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="adOnFilePick(this, 'conDropzone', 'conFileTxt', 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)')">
                                         <i class="fa-solid {{ !empty($tender->contract_file) ? 'fa-circle-check' : 'fa-cloud-arrow-up' }} ad-dropzone-icon" aria-hidden="true"></i>
                                         <div class="ad-dropzone-title">{{ !empty($tender->contract_file) ? 'Attachment Uploaded (Click to Replace)' : 'Drag & drop files here or Click to Upload' }}</div>
-                                        <div id="conFileTxt" class="ad-dropzone-sub">{{ $tender->contract_file ? basename($tender->contract_file) : 'Supports PDF, DOCX, JPG, PNG (Max 10 MB)' }}</div>
+                                        <div id="conFileTxt" class="ad-dropzone-sub">{{ $tender->contract_file ? basename($tender->contract_file) : 'Supports PDF, DOC, DOCX, JPEG, PNG, ZIP (Max 10 MB)' }}</div>
                                     </label>
                                 </div>
                             </div>

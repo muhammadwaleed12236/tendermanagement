@@ -198,7 +198,7 @@
                                                 <td class="right sal-line-amt" style="font-weight:500;">0</td>
                                                 <td>
                                                     <button type="button" onclick="salRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -294,7 +294,7 @@
                                                 <td class="left"><input type="text" name="receipts[{{ $rIdx }}][remarks]" value="{{ $rec['remarks'] ?? '' }}" placeholder="Part / Balance Payment" class="tsp-input"></td>
                                                 <td>
                                                     <button type="button" onclick="salRemoveRow(this, 'receipts')" class="tsp-circle-btn tsp-circle-del" title="Remove Receipt">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -333,7 +333,7 @@
                 <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
                     <label id="salAttLabel" class="tsp-btn tsp-btn-white {{ !empty($sale?->attachment_path) ? 'tsp-attach-has-file' : '' }}" style="cursor:pointer; height:40px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                        <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="var nm=document.getElementById('salAttName'); var lbl=document.getElementById('salAttLabel'); if(this.files[0]){ nm.textContent=this.files[0].name; lbl.classList.add('tsp-attach-has-file'); } else { nm.textContent=''; lbl.classList.remove('tsp-attach-has-file'); }">
+                        <input type="file" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="var nm=document.getElementById('salAttName'); var lbl=document.getElementById('salAttLabel'); if(this.files[0]){ nm.textContent=this.files[0].name; lbl.classList.add('tsp-attach-has-file'); } else { nm.textContent=''; lbl.classList.remove('tsp-attach-has-file'); }">
                         <span>Attach Documents (Work Order / Delivery Challan)</span>
                         <span id="salAttName" style="font-size:11px; color:inherit;">{{ $sale?->attachment_path ? basename($sale->attachment_path) : '' }}</span>
                     </label>
@@ -380,7 +380,7 @@
             }
         }
 
-        var salTrashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+        var salTrashSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
 
         function salAddItemRow() {
             var tbody = document.getElementById('salItemsBody');
@@ -414,9 +414,18 @@
 
         function salRemoveRow(btn, kind) {
             var tbody = btn.closest('tbody');
+            var tr = btn.closest('tr');
+            if (!tbody || !tr) return;
             if (kind === 'items' && tbody.rows.length <= 1) return;
-            btn.closest('tr').remove();
-            salRecalc();
+            var doRemove = function () {
+                tr.remove();
+                salRecalc();
+            };
+            if (typeof window.openConfirmDeleteModal === 'function') {
+                window.openConfirmDeleteModal('Are you sure you want to delete this record?', doRemove);
+            } else {
+                doRemove();
+            }
         }
 
         function salRecalc() {

@@ -317,7 +317,7 @@
                             </label>
 
                             <div class="relative">
-                                <input type="file" name="document" id="tender_document_file" accept=".pdf,.doc,.docx,.zip" class="sr-only" onclick="this.value=null" onchange="handleFileSelect(this)">
+                                <input type="file" name="document" id="tender_document_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="sr-only" onclick="this.value=null" onchange="handleFileSelect(this)">
                                 
                                 <!-- Empty State Container (Click to browse/upload) -->
                                 <label for="tender_document_file" id="tender_file_empty_box" 
@@ -329,7 +329,7 @@
                                         Drag & drop files here or <span class="text-orange-600 underline">click to upload</span>
                                     </div>
                                     <p class="text-[11px] text-stone-400 pointer-events-none">
-                                        Supports PDF, DOCX, ZIP • Max size 50MB (Leave empty to keep existing file)
+                                        Supports PDF, DOC, DOCX, JPEG, PNG, ZIP • Max size 50MB (Leave empty to keep existing file)
                                     </p>
                                     <span class="mt-1 px-4 py-1.5 bg-white border border-[#e5ded4] hover:bg-stone-50 rounded-lg text-xs font-bold text-stone-700 shadow-2xs pointer-events-none inline-block">
                                         Choose Replacement File
@@ -451,8 +451,13 @@
                     </form>
                     <script>
                         function confirmDeleteDraft() {
-                            if (confirm("Are you sure you want to permanently delete this draft tender? This action cannot be undone.")) {
-                                document.getElementById('deleteDraftForm').submit();
+                            const form = document.getElementById('deleteDraftForm');
+                            if (typeof window.openConfirmDeleteModal === 'function') {
+                                window.openConfirmDeleteModal('Are you sure you want to delete this record?', function () {
+                                    form.submit();
+                                });
+                            } else if (confirm("Are you sure you want to permanently delete this draft tender? This action cannot be undone.")) {
+                                form.submit();
                             }
                         }
                     </script>

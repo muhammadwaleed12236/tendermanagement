@@ -735,7 +735,7 @@ class TenderController extends Controller
             'action' => 'nullable|string',
             'description' => 'nullable|string',
             'requirements' => $reqPrefix . '|string|max:500',
-            'document' => ['nullable', 'file', 'mimes:pdf,docx,zip', 'max:10240'],
+            'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,zip', 'max:10240'],
         ], [
             'document.mimes' => 'Yeh file type supported nahi hai.',
             'document.max' => 'File ka size 10 MB se zyada hai.',
@@ -1293,7 +1293,7 @@ class TenderController extends Controller
             'tender_outcome' => 'required|in:in_progress,won,lost,cancelled',
             'description' => 'nullable|string',
             'requirements' => 'nullable|string',
-            'document' => 'nullable|file|mimes:pdf,doc,docx,zip|max:51200',
+            'document' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:51200',
         ]);
 
         if (($validated['tender_type'] ?? 'tender') === 'epad') {
@@ -1381,7 +1381,7 @@ class TenderController extends Controller
             'tender_fee_payment_mode' => 'nullable|string|max:50',
             'tender_fee_ref_no' => 'nullable|string|max:255',
             'tender_fee_date' => 'nullable|date',
-            'tender_fee_receipt' => 'nullable|file|mimes:pdf,docx,jpg,png|max:10240',
+            'tender_fee_receipt' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'bid_security_amount' => 'nullable|numeric|min:0',
             'bid_security_percentage' => 'nullable|numeric|min:0|max:100',
             'bid_security_type' => 'nullable|string|max:50',
@@ -1390,7 +1390,7 @@ class TenderController extends Controller
             'bid_security_date' => 'nullable|date',
             'bid_security_expiry_date' => 'nullable|date',
             'bid_security_status' => 'nullable|string|max:50',
-            'bid_security_scan' => 'nullable|file|mimes:pdf,docx,jpg,png|max:10240',
+            'bid_security_scan' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'awarded_amount' => 'nullable|numeric|min:0',
             'work_order_no' => 'nullable|string|max:255',
             'work_order_date' => 'nullable|date',
@@ -1742,10 +1742,10 @@ class TenderController extends Controller
         $request->validate([
             'letter_of_intent_ref' => 'nullable|string|max:255',
             'letter_of_intent_date' => 'nullable|date',
-            'letter_of_intent_file' => 'nullable|file|mimes:pdf,docx,jpg,png|max:10240',
+            'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'award_letter_ref' => 'nullable|string|max:255',
             'award_letter_date' => 'nullable|date',
-            'award_letter_file' => 'nullable|file|mimes:pdf,docx,jpg,png|max:10240',
+            'award_letter_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'work_order_no' => 'nullable|string|max:255',
             'awarded_amount' => 'nullable|numeric|min:0',
             'refund_performance_security' => 'nullable|boolean',
@@ -2003,7 +2003,7 @@ class TenderController extends Controller
             'letter_of_intent_date' => 'required|date',
             'loi_subject' => 'required|string|max:500',
             'loi_body' => 'nullable|string',
-            'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
         ]);
 
         $issueDate = \Carbon\Carbon::parse($validated['letter_of_intent_date']);
@@ -2053,7 +2053,7 @@ class TenderController extends Controller
             'performance_security_amount' => 'required|numeric|min:0',
             'performance_security_beneficiary' => 'required|string|max:255',
             'performance_security_remarks' => 'nullable|string',
-            'performance_security_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'performance_security_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
         ]);
 
         $perfFile = $tender->performance_security_file;
@@ -2109,7 +2109,7 @@ class TenderController extends Controller
             'award_body' => 'nullable|string',
             'award_start_date' => 'nullable|date',
             'award_completion_days' => 'nullable|integer|min:1',
-            'award_letter_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'award_letter_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
         ]);
 
         $isDraft = $request->boolean('is_draft') || $request->input('action') === 'draft';
@@ -2164,7 +2164,7 @@ class TenderController extends Controller
             'contract_completion_date' => 'required|date|after_or_equal:contract_commencement_date',
             'contract_title' => 'required|string|max:1000',
             'contract_terms' => 'nullable|string',
-            'contract_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'contract_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
         ]);
 
         $contractFile = $tender->contract_file;

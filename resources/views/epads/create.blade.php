@@ -253,13 +253,22 @@
         }
         .epf-amount-input {
             flex: 1;
-            border: none;
-            outline: none;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            --tw-ring-shadow: 0 0 #0000 !important;
+            background: transparent !important;
             padding: 0 10px;
             font-size: 13.5px;
             font-weight: 700;
             color: #0F172A;
             min-width: 0;
+        }
+        .epf-amount-input:focus {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            --tw-ring-shadow: 0 0 #0000 !important;
         }
         .epf-amount-preview {
             padding: 0 12px;
@@ -440,14 +449,16 @@
             color: #111827;
             font-size: 12px;
             font-weight: 600;
-            padding: 9px 10px;
+            padding: 8px 9px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
             text-align: center;
+            white-space: nowrap;
+            line-height: 1.22;
         }
         .epf-doc-table td {
             background: #FFFFFF;
-            padding: 8px 10px;
+            padding: 6px 9px;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
             font-size: 12.5px;
@@ -865,7 +876,7 @@
                             <div class="epf-tab-group">
                                 <div class="epf-section-tab">
                                     <span class="epf-tab-ico" aria-hidden="true"><i class="fa-solid fa-paperclip"></i></span>
-                                    <span>LOI / Supporting Documents</span>
+                                    <span>Letter of Intent (LOI) / Supporting Documents</span>
                                 </div>
                                 <svg class="epf-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                             </div>
@@ -878,7 +889,7 @@
                     </div>
 
                     <div class="epf-dropzone-wrap">
-                        <input type="file" id="ep-drop-picker" multiple accept=".pdf,.doc,.docx,.zip" style="display:none;"
+                        <input type="file" id="ep-drop-picker" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;"
                                @change="handleDropFiles($event.target.files); $event.target.value=''">
                         <div class="epf-dropzone" :class="{ 'is-dragover': dragOver, 'has-file': docRows.length > 0 }"
                              @click="document.getElementById('ep-drop-picker').click()"
@@ -891,7 +902,7 @@
                                 <span x-text="docRows.length > 0 ? (docRows.length + ' File(s) Attached — Click or Drop More') : 'Drag & Drop Files Here or Click to Browse'"></span>
                             </div>
                             <div style="margin-top:4px; font-size:12px; color:#475569; font-weight:500;">
-                                Accepted Formats: PDF, DOC, DOCX, ZIP &nbsp;|&nbsp; Maximum File Size: 5 MB
+                                Accepted Formats: PDF, DOC, DOCX, JPEG, PNG, ZIP &nbsp;|&nbsp; Maximum File Size: 10 MB
                             </div>
                         </div>
 
@@ -900,9 +911,9 @@
                                 <table class="epf-doc-table">
                                     <thead>
                                         <tr>
-                                            <th style="width:58px; text-align:center;">Sr. No.</th>
+                                            <th style="white-space:nowrap; text-align:center;">Sr. No.</th>
                                             <th style="width:260px;">Document Title *</th>
-                                            <th>Select File (PDF, DOC, DOCX, ZIP)</th>
+                                            <th>Select File<br>(PDF, DOC, DOCX, JPEG, PNG, ZIP)</th>
                                             <th style="width:100px; text-align:center;">Size</th>
                                             <th style="width:105px; text-align:center;">Action</th>
                                         </tr>
@@ -917,7 +928,7 @@
                                                 <td>
                                                     <div style="display:flex; align-items:center; gap:10px;">
                                                         <input type="file" :id="`ep-new-doc-file-${idx}`" :name="`documents[${idx}][file]`"
-                                                               accept=".pdf,.doc,.docx,.zip" class="epf-input" style="height:32px; padding:4px 8px;"
+                                                               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="epf-input" style="height:32px; padding:4px 8px;"
                                                                @change="handleRowFileChange(idx, $event)">
                                                         <span x-show="row.fileName" style="font-size:12px; color:#0B5ED7; font-weight:600; white-space:nowrap;" x-text="row.fileName"></span>
                                                     </div>

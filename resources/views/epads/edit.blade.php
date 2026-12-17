@@ -327,10 +327,15 @@
             display: flex;
             align-items: center;
             height: 36px;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #9DC0EC;
             border-radius: 7px;
             overflow: hidden;
             background: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
+        }
+        .epe-amount-box:focus-within {
+            border-color: #0052B4;
+            box-shadow: 0 0 0 3px rgba(0, 82, 180, 0.12);
         }
         .epe-pkr-tag {
             height: 100%;
@@ -345,13 +350,22 @@
         }
         .epe-amount-input {
             flex: 1;
-            border: none;
-            outline: none;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            --tw-ring-shadow: 0 0 #0000 !important;
+            background: transparent !important;
             padding: 0 10px;
             font-size: 13px;
             font-weight: 700;
             color: #0F172A;
             min-width: 0;
+        }
+        .epe-amount-input:focus {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            --tw-ring-shadow: 0 0 #0000 !important;
         }
 
         /* Status Radio Cards */
@@ -403,14 +417,16 @@
             color: #111827;
             font-size: 12px;
             font-weight: 600;
-            padding: 9px 10px;
+            padding: 8px 9px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
             text-align: center;
+            white-space: nowrap;
+            line-height: 1.22;
         }
         .epe-doc-table td {
             background: #FFFFFF;
-            padding: 8px 10px;
+            padding: 6px 9px;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
             font-size: 12.5px;
@@ -549,37 +565,7 @@
         }
     </style>
 
-    <div class="epe-page" x-data="{
-        selectedStatus: @js($initialStatus),
-        isDirty: false,
-        newDocRows: [],
-        replaceNames: {},
-        get isAccepted() {
-            return (this.selectedStatus || '').toLowerCase().includes('accept') || (this.selectedStatus || '').toLowerCase().includes('award');
-        },
-        addNewDocRow() {
-            this.newDocRows.push({
-                key: Date.now() + Math.random(),
-                title: 'Supporting Document',
-                pickedName: ''
-            });
-            this.isDirty = true;
-        },
-        removeNewDocRow(idx) {
-            this.newDocRows.splice(idx, 1);
-        },
-        deleteAttachment(actionUrl, title) {
-            if (!confirm('Are you sure you want to remove document \"' + title + '\"?')) return;
-            const form = document.getElementById('ep-del-att-form');
-            form.action = actionUrl;
-            form.submit();
-        },
-        confirmCancel(url) {
-            if (!this.isDirty || confirm('You have unsaved changes. Leave without saving?')) {
-                window.location.href = url;
-            }
-        }
-    }">
+    <div class="epe-page" x-data="epadsEditState(@js($initialStatus))">
         <!-- Hidden Single Attachment Delete Form (avoids nested forms inside edit form) -->
         <form id="ep-del-att-form" method="POST" action="" style="display:none;">
             @csrf
@@ -815,7 +801,7 @@
                 <!-- Section 2: Conditional Award Details -->
                 <div class="epe-section epe-section-green" x-show="isAccepted" x-cloak style="display:none;">
                     <div class="epe-section-bar epe-section-bar-green">
-                        <div class="epf-section-bar-left" style="display:flex; align-items:stretch; gap:12px;">
+                        <div class="epe-section-bar-left">
                             <div class="epe-tab-group">
                                 <div class="epe-section-tab epe-section-tab-green">
                                     <span class="epe-tab-ico" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
@@ -848,6 +834,7 @@
                                     <input type="number" step="0.01" min="0" name="awarded_amount"
                                            value="{{ old('awarded_amount', $epad->awarded_amount !== null ? number_format((float)$epad->awarded_amount, 2, '.', '') : '') }}"
                                            class="epe-input" placeholder="e.g. 480000.00">
+                                    <div style="font-size:11px; color:#64748B; margin-top:4px; line-height:1.3;">If different from Bid Amount, state reason in Remarks</div>
                                 </div>
                             </div>
 
@@ -911,10 +898,10 @@
                         <table class="epe-doc-table">
                             <thead>
                                 <tr>
-                                    <th style="width:58px; text-align:center;">Sr. No.</th>
+                                    <th style="white-space:nowrap; text-align:center;">Sr. No.</th>
                                     <th style="width:260px;">Document Title <span class="epe-req">*</span></th>
                                     <th style="width:230px;">Current File</th>
-                                    <th>Upload / Replace File (PDF, DOC, DOCX, ZIP)</th>
+                                    <th>Upload / Replace File<br>(PDF, DOC, DOCX, JPEG, PNG, ZIP)</th>
                                     <th style="width:170px; text-align:center;">Actions</th>
                                 </tr>
                             </thead>
@@ -932,14 +919,16 @@
                                                    class="epe-input" style="height:31px;">
                                         </td>
                                         <td>
-                                            <span class="epe-doc-badge" style="background:{{ $bg }};">{{ $ext }}</span>
-                                            <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank"
-                                               style="color:#0B5ED7; font-weight:600; text-decoration:underline;">{{ $att->file_name }}</a>
-                                            <span style="font-size:11px; color:#64748B;">({{ $att->formatted_size }})</span>
+                                            <div style="display:inline-flex; align-items:center; gap:7px; justify-content:center;">
+                                                <x-doc-badge :ext="$ext" />
+                                                <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank"
+                                                   style="color:#0B5ED7; font-weight:600; text-decoration:underline;">{{ $att->file_name }}</a>
+                                                <span style="font-size:11px; color:#64748B;">({{ $att->formatted_size }})</span>
+                                            </div>
                                         </td>
                                         <td>
                                             <label class="epe-upload-btn" :class="{ 'has-file': !!replaceNames[{{ $att->id }}] }">
-                                                <input type="file" name="replace_files[{{ $att->id }}]" accept=".pdf,.doc,.docx,.zip" style="display:none;"
+                                                <input type="file" name="replace_files[{{ $att->id }}]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;"
                                                        @change="replaceNames[{{ $att->id }}] = $event.target.files[0]?.name || ''">
                                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                                                 <span x-text="replaceNames[{{ $att->id }}] ? replaceNames[{{ $att->id }}] : 'Choose File / Replace'"></span>
@@ -952,7 +941,9 @@
                                                     <span>View</span>
                                                 </a>
                                                 <button type="button" class="epe-act-pill epe-pill-remove"
-                                                        @click="deleteAttachment('{{ route('epads.attachments.destroy', [$epad, $att]) }}', @js($att->title))">
+                                                        data-url="{{ route('epads.attachments.destroy', [$epad, $att]) }}"
+                                                        data-title="{{ $att->title }}"
+                                                        @click="deleteAttachment($el.dataset.url, $el.dataset.title)">
                                                     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                                                     <span>Remove</span>
                                                 </button>
@@ -979,10 +970,10 @@
                                         </td>
                                         <td>
                                             <label class="epe-upload-btn" :class="{ 'has-file': !!row.pickedName }">
-                                                <input type="file" :name="`new_documents[${rIdx}][file]`" accept=".pdf,.doc,.docx,.zip" style="display:none;"
+                                                <input type="file" :name="`new_documents[${rIdx}][file]`" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;"
                                                        @change="row.pickedName = $event.target.files[0]?.name || ''">
                                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                                                <span x-text="row.pickedName ? 'Change File' : 'Choose File (Max 5 MB)'"></span>
+                                                <span x-text="row.pickedName ? row.pickedName : 'Choose File (Max 10 MB)'"></span>
                                             </label>
                                         </td>
                                         <td style="text-align:center;">
@@ -1041,4 +1032,50 @@
 
         </div>
     </div>
+
+    <script>
+        window.epadsEditState = function (initialStatus) {
+            return {
+                selectedStatus: initialStatus || 'Under Evaluation / Pending',
+                isDirty: false,
+                newDocRows: [],
+                replaceNames: {},
+                get isAccepted() {
+                    const s = (this.selectedStatus || '').toLowerCase();
+                    return s.includes('accept') || s.includes('award');
+                },
+                addNewDocRow() {
+                    this.newDocRows.push({
+                        key: Date.now() + Math.random(),
+                        title: 'Supporting Document',
+                        pickedName: ''
+                    });
+                    this.isDirty = true;
+                },
+                removeNewDocRow(idx) {
+                    this.newDocRows.splice(idx, 1);
+                },
+                deleteAttachment(actionUrl, title) {
+                    const msg = 'Are you sure you want to delete this record?';
+                    const submitDelete = function () {
+                        const form = document.getElementById('ep-del-att-form');
+                        if (form) {
+                            form.action = actionUrl;
+                            form.submit();
+                        }
+                    };
+                    if (typeof window.openConfirmDeleteModal === 'function') {
+                        window.openConfirmDeleteModal(msg, submitDelete);
+                    } else if (confirm(msg)) {
+                        submitDelete();
+                    }
+                },
+                confirmCancel(url) {
+                    if (!this.isDirty || confirm('You have unsaved changes. Leave without saving?')) {
+                        window.location.href = url;
+                    }
+                }
+            };
+        };
+    </script>
 </x-app-layout>

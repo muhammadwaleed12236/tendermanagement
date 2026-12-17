@@ -230,21 +230,21 @@
         }
         .eps-proc-item:last-child { border-right: none; padding-right: 0; }
         .eps-proc-ico {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             background: #EEF4FF;
             border: 1px solid #C5DDF7;
-            color: #0052B4;
+            color: #0866D9;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
-        .eps-proc-ico i { font-size: 18px; color: #0052B4; }
-        .eps-proc-ico svg { width: 21px; height: 21px; display: block; }
-        .eps-proc-lbl { font-size: 11px; font-weight: 600; color: #64748B; }
-        .eps-proc-val { font-size: 13.5px; font-weight: 800; color: #0F172A; line-height: 1.25; }
+        .eps-proc-ico i { font-size: 19px; color: #0866D9; }
+        .eps-proc-ico svg { width: 22px; height: 22px; display: block; }
+        .eps-proc-lbl { font-size: 12px; font-weight: 700; color: #0B2863; margin-bottom: 2px; }
+        .eps-proc-val { font-size: 15px; font-weight: 800; color: #0F172A; line-height: 1.25; }
 
         /* 2-Column Grids */
         .eps-two-col {
@@ -325,14 +325,16 @@
             color: #111827;
             font-size: 12px;
             font-weight: 600;
-            padding: 9px 10px;
+            padding: 8px 9px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
             text-align: center;
+            white-space: nowrap;
+            line-height: 1.22;
         }
         .eps-doc-table td {
             background: #FFFFFF;
-            padding: 8px 10px;
+            padding: 7px 9px;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
             font-size: 12.5px;
@@ -718,7 +720,7 @@
                         <table class="eps-doc-table">
                             <thead>
                                 <tr>
-                                    <th style="width:58px; text-align:center;">Sr. No.</th>
+                                    <th style="white-space:nowrap; text-align:center;">Sr. No.</th>
                                     <th>Document Title</th>
                                     <th>File Name</th>
                                     <th style="width:85px; text-align:center;">File Type</th>
@@ -738,9 +740,11 @@
                                         <td style="text-align:center; font-weight:700;">{{ $idx + 1 }}</td>
                                         <td style="font-weight:700;">{{ $att->title }}</td>
                                         <td>
-                                            <span class="eps-doc-badge" style="background:{{ $bg }};">{{ $ext }}</span>
-                                            <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank"
-                                               style="color:#0B5ED7; font-weight:600; text-decoration:underline;">{{ $att->file_name }}</a>
+                                            <div style="display:inline-flex; align-items:center; gap:7px; justify-content:center;">
+                                                <x-doc-badge :ext="$ext" />
+                                                <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank"
+                                                   style="color:#0B5ED7; font-weight:600; text-decoration:underline;">{{ $att->file_name }}</a>
+                                            </div>
                                         </td>
                                         <td style="text-align:center; font-weight:600;">{{ $ext }}</td>
                                         <td style="text-align:center; font-weight:600;">{{ $att->formatted_size }}</td>

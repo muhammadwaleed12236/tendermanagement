@@ -642,17 +642,17 @@
             font-size: 11.5px;
             font-weight: 600;
             text-align: center;
-            padding: 8px 5px;
+            padding: 8px 6px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
-            white-space: normal;
-            line-height: 1.25;
+            white-space: nowrap;
+            line-height: 1.22;
             vertical-align: middle;
         }
 
         .tcm-table tbody td {
             background: #FFFFFF;
-            padding: 8px 5px;
+            padding: 7px 6px;
             font-size: 11.5px;
             font-weight: 400;
             color: #111111;
@@ -1685,19 +1685,19 @@
                         <table class="tcm-table" id="tcmRegisterTable">
                             <thead>
                                 <tr>
-                                    <th style="width:46px;">Sr. No.</th>
-                                    <th>Vendor Name</th>
-                                    <th>Department Name</th>
-                                    <th>Tender Description</th>
-                                    <th>Tender No.</th>
-                                    <th>Work Order /<br>Award Value</th>
-                                    <th>Tender Fee</th>
-                                    <th>Budget<br>(PKR)</th>
-                                    <th>Bid Security<br>(CDR / PO)</th>
-                                    <th>Performance<br>Security</th>
-                                    <th>Invoice / Billing</th>
-                                    <th>Status<br>(Tender Status)</th>
-                                    <th class="tcm-no-print" style="width:128px;">Action</th>
+                                    <th style="white-space:nowrap;">Sr. No.</th>
+                                    <th style="white-space:nowrap;">Vendor Name</th>
+                                    <th style="white-space:nowrap;">Department<br>Name</th>
+                                    <th style="white-space:nowrap;">Tender<br>Description</th>
+                                    <th style="white-space:nowrap;">Tender No.</th>
+                                    <th style="white-space:nowrap;">Work Order /<br>Award Value</th>
+                                    <th style="white-space:nowrap;">Tender Fee</th>
+                                    <th style="white-space:nowrap;">Budget<br>(PKR)</th>
+                                    <th style="white-space:nowrap;">Bid Security<br>(CDR / PO)</th>
+                                    <th style="white-space:nowrap;">Performance<br>Security</th>
+                                    <th style="white-space:nowrap;">Invoice /<br>Billing</th>
+                                    <th style="white-space:nowrap;">Status<br>(Tender Status)</th>
+                                    <th class="tcm-no-print" style="white-space:nowrap;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1974,7 +1974,7 @@
                                                 </a>
                                                 @if(Auth::check() && Auth::user()->isAdmin())
                                                     <form method="POST" action="{{ route('tenders.destroy', $tender) }}"
-                                                        onsubmit="return confirm('Delete this tender record?');"
+                                                        data-confirm-delete="Are you sure you want to delete this record?"
                                                         style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
@@ -2005,33 +2005,7 @@
                 </div>
 
                 {{-- LOCKED PAGE 12 PAGINATION FOOTER --}}
-                <div class="tcm-table-footer">
-                    <div>
-                        @if(method_exists($tenders, 'firstItem') && $tenders->total() > 0)
-                            Showing {{ $tenders->firstItem() }} to {{ $tenders->lastItem() }} of {{ $tenders->total() }}
-                            entries
-                        @else
-                            Showing {{ count($tenders) }} entries
-                        @endif
-                    </div>
-
-                    @if(method_exists($tenders, 'lastPage') && $tenders->lastPage() >= 1)
-                        <div class="tcm-pagination tcm-no-print">
-                            <a href="{{ $tenders->onFirstPage() ? '#' : $tenders->url(1) }}"
-                                class="tcm-pg-btn {{ $tenders->onFirstPage() ? 'disabled' : '' }}">&laquo;</a>
-                            <a href="{{ $tenders->previousPageUrl() ?: '#' }}"
-                                class="tcm-pg-btn {{ $tenders->onFirstPage() ? 'disabled' : '' }}">&lsaquo;</a>
-                            @for($p = max(1, $tenders->currentPage() - 2); $p <= min($tenders->lastPage(), $tenders->currentPage() + 2); $p++)
-                                <a href="{{ $tenders->url($p) }}"
-                                    class="tcm-pg-btn {{ $p === $tenders->currentPage() ? 'active' : '' }}">{{ $p }}</a>
-                            @endfor
-                            <a href="{{ $tenders->nextPageUrl() ?: '#' }}"
-                                class="tcm-pg-btn {{ !$tenders->hasMorePages() ? 'disabled' : '' }}">&rsaquo;</a>
-                            <a href="{{ !$tenders->hasMorePages() ? '#' : $tenders->url($tenders->lastPage()) }}"
-                                class="tcm-pg-btn {{ !$tenders->hasMorePages() ? 'disabled' : '' }}">&raquo;</a>
-                        </div>
-                    @endif
-                </div>
+                <x-erp-pagination :paginator="$tenders" label="entries" extraClass="tcm-no-print" />
             </div>
 
             {{-- 6. BOTTOM STATUS FLOW & REPORT ACTIONS --}}
@@ -2225,7 +2199,7 @@
                             <table class="tcm-table" style="min-width:0;">
                                 <thead>
                                     <tr>
-                                        <th style="width:65px;">Sr. No.</th>
+                                        <th style="white-space:nowrap;">Sr. No.</th>
                                         <th>Document Name</th>
                                         <th style="width:175px;">Action</th>
                                     </tr>
@@ -2380,12 +2354,20 @@
             document.getElementById('tcmVMiniAward').textContent = d.award_val || '0.00';
             document.getElementById('tcmVMiniBudget').textContent = d.budget || '0.00';
 
+            var docStyles = {
+                'Tender Document': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-file-lines' },
+                'Bid Security': { bg: '#DBEAFE', border: '#60A5FA', color: '#1D4ED8', icon: 'fa-solid fa-shield-halved' },
+                'Performance Security': { bg: '#DCFCE7', border: '#4ADE80', color: '#15803D', icon: 'fa-solid fa-circle-check' },
+                'Letter of Intent': { bg: '#FEF3C7', border: '#FBBF24', color: '#B45309', icon: 'fa-solid fa-file-signature' },
+                'Award Letter': { bg: '#FCE7F3', border: '#F472B6', color: '#BE185D', icon: 'fa-solid fa-award' }
+            };
             var docsBody = document.getElementById('tcmVDocsBody');
             docsBody.innerHTML = '';
             (d.docs || []).forEach(function (doc, idx) {
+                var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
                 var tr = document.createElement('tr');
                 tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
-                    '<td style="font-weight:600; color:#0F172A;">' + doc.name + '</td>' +
+                    '<td><span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></span></td>' +
                     '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
                     '<a href="' + doc.url + '" target="_blank" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
                     '<a href="' + doc.url + '" ' + (doc.has_file ? 'download' : '') + ' style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +

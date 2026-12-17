@@ -1208,28 +1208,34 @@
         }
 
         function deleteBudgetHead(headId) {
-            if (!confirm('Are you sure you want to delete this Detail Object Head?')) return;
-            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+            const runDelete = function () {
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
-            fetch(`/budget-heads/${headId}`, {
-                method: 'DELETE',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': token
-                }
-            })
-            .then(res => res.json())
-            .then(res => {
-                if (res && res.success === false && res.message) {
-                    alert(res.message);
-                }
-                if (currentModalDeptId) {
-                    loadBudgetHeads(currentModalDeptId);
-                }
-            })
-            .catch(err => {
-                alert('Error deleting head: ' + err.message);
-            });
+                fetch(`/budget-heads/${headId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token
+                    }
+                })
+                .then(res => res.json())
+                .then(res => {
+                    if (res && res.success === false && res.message) {
+                        alert(res.message);
+                    }
+                    if (currentModalDeptId) {
+                        loadBudgetHeads(currentModalDeptId);
+                    }
+                })
+                .catch(err => {
+                    alert('Error deleting head: ' + err.message);
+                });
+            };
+            if (typeof window.openConfirmDeleteModal === 'function') {
+                window.openConfirmDeleteModal('Are you sure you want to delete this record?', runDelete);
+            } else if (confirm('Are you sure you want to delete this Detail Object Head?')) {
+                runDelete();
+            }
         }
 
         function escapeHtml(text) {

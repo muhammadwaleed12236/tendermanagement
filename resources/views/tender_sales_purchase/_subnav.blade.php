@@ -586,9 +586,9 @@
     }
     .tsp-circle-btn svg { width: 15px; height: 15px; display: block; }
     .tsp-circle-btn:hover { transform: scale(1.08); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14); }
-    .tsp-circle-view  { background: #E8F5E9; border: 1px solid #A5D6A7; color: #2E7D32; }
-    .tsp-circle-edit  { background: #FFF8E1; border: 1px solid #FFE082; color: #F57F17; }
-    .tsp-circle-del   { background: #FFEBEE; border: 1px solid #EF9A9A; color: #C62828; }
+    .tsp-circle-view  { background: #DCFCE7; border: 1px solid #86EFAC; color: #15803D; }
+    .tsp-circle-edit  { background: #FEF9C3; border: 1px solid #FDE047; color: #B45309; }
+    .tsp-circle-del   { background: #FEE2E2; border: 1px solid #FCA5A5; color: #DC2626; }
     .tsp-circle-print { background: #E3F2FD; border: 1px solid #90CAF9; color: #1565C0; }
 
     @media print {

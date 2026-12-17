@@ -1,0 +1,53 @@
+@props([
+    'paginator',
+    'label' => 'entries',
+    'extraClass' => '',
+])
+
+@php
+    $isPaginator = is_object($paginator) && method_exists($paginator, 'total') && method_exists($paginator, 'lastPage');
+    $total = $isPaginator ? (int) $paginator->total() : (is_countable($paginator) ? count($paginator) : 0);
+    $first = $isPaginator && $total > 0 ? (int) $paginator->firstItem() : ($total > 0 ? 1 : 0);
+    $last = $isPaginator && $total > 0 ? (int) $paginator->lastItem() : $total;
+    $cur = $isPaginator ? (int) $paginator->currentPage() : 1;
+    $lastPg = $isPaginator ? max(1, (int) $paginator->lastPage()) : 1;
+    $startPg = max(1, $cur - 2);
+    $endPg = min($lastPg, $cur + 2);
+    if (($endPg - $startPg) < 4) {
+        if ($startPg === 1) {
+            $endPg = min($lastPg, 5);
+        } elseif ($endPg === $lastPg) {
+            $startPg = max(1, $lastPg - 4);
+        }
+    }
+@endphp
+
+<div class="erp-pagi-shell {{ $extraClass }}" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#FFFFFF; border:1.5px solid #C5DDF7; border-radius:12px; padding:8px 14px; box-shadow:0 2px 8px rgba(15, 41, 74, 0.05);">
+    <div style="font-size:13px; font-weight:700; color:#0F172A;">
+        @if($total > 0)
+            Showing {{ $first }} to {{ $last }} of {{ $total }} {{ $label }}
+        @else
+            Showing 0 {{ $label }}
+        @endif
+    </div>
+
+    @if($isPaginator && $total > 0)
+        @php
+            $onFirst = $paginator->onFirstPage();
+            $hasMore = $paginator->hasMorePages();
+            $btnBase = 'min-width:32px; height:32px; padding:0 9px; border-radius:8px; font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; transition:all 0.14s ease;';
+            $btnNormal = $btnBase . ' border:1.5px solid #C5DDF7; background:#FFFFFF; color:#0F172A; box-shadow:0 1px 2px rgba(15,23,42,0.04);';
+            $btnActive = $btnBase . ' border:1.5px solid #0052B4; background:linear-gradient(180deg, #1E88E5 0%, #0066CC 100%); color:#FFFFFF; box-shadow:0 2px 6px rgba(0, 102, 204, 0.28);';
+            $btnDisabled = $btnBase . ' border:1.5px solid #DCE7F5; background:#F8FAFC; color:#94A3B8; pointer-events:none; cursor:default;';
+        @endphp
+        <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <a href="{{ $onFirst ? '#' : $paginator->url(1) }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="First page" title="First">&laquo;</a>
+            <a href="{{ $paginator->previousPageUrl() ?: '#' }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="Previous page" title="Previous">&lsaquo;</a>
+            @for($p = $startPg; $p <= $endPg; $p++)
+                <a href="{{ $paginator->url($p) }}" style="{{ $p === $cur ? $btnActive : $btnNormal }}">{{ $p }}</a>
+            @endfor
+            <a href="{{ $paginator->nextPageUrl() ?: '#' }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Next page" title="Next">&rsaquo;</a>
+            <a href="{{ !$hasMore ? '#' : $paginator->url($lastPg) }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Last page" title="Last">&raquo;</a>
+        </div>
+    @endif
+</div>

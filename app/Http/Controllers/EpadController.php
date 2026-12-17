@@ -407,7 +407,7 @@ class EpadController extends Controller
             $epad
         );
 
-        return redirect()->route('epads.show', $epad)
+        return redirect()->to(session('epads.last_list_url', route('epads.index')))
             ->with('success', "e-PADS procurement record '{$epad->displayRefNo()}' updated successfully.");
     }
 
@@ -746,6 +746,31 @@ class EpadController extends Controller
             $refRule[] = 'regex:/^EP-\d{4}-\d{4}$/i';
         }
 
+        $attributes = [
+            'company_id' => 'Vendor Name',
+            'department_id' => 'Department Name',
+            'procurement_type' => 'Procurement Type',
+            'procurement_method' => 'Procurement Method',
+            'ref_no' => 'e-PADS Reference / Bid ID',
+            'items_description' => 'Items / Work Description',
+            'closing_date' => 'Closing Date & Time',
+            'bid_amount' => 'Bid Amount (PKR)',
+            'status' => 'Bid Status',
+            'award_date' => 'Award Date',
+            'awarded_amount' => 'Award Value (PKR)',
+            'loi_ref_no' => 'LOI Reference No.',
+            'loi_issue_date' => 'LOI Issue Date',
+            'work_order_no' => 'Contract / Work Order No.',
+            'remarks' => 'Remarks',
+            'letter_of_intent_file' => 'Letter of Intent Document',
+            'documents.*.file' => 'Supporting Document',
+            'documents.*.title' => 'Document Title',
+            'new_documents.*.file' => 'Supporting Document',
+            'new_documents.*.title' => 'Document Title',
+            'replace_files.*' => 'Replacement Document',
+            'existing_titles.*' => 'Document Title',
+        ];
+
         if ($isDraft) {
             return $request->validate([
                 'ref_no' => $refRule,
@@ -763,20 +788,20 @@ class EpadController extends Controller
                 'loi_issue_date' => 'nullable|date',
                 'work_order_no' => 'nullable|string|max:120',
                 'remarks' => 'nullable|string',
-                'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,zip|max:5120',
-                'documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,zip|max:5120',
+                'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
+                'documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
                 'documents.*.title' => 'nullable|string|max:255',
-                'new_documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,zip|max:5120',
+                'new_documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
                 'new_documents.*.title' => 'nullable|string|max:255',
-                'replace_files.*' => 'nullable|file|mimes:pdf,doc,docx,zip|max:5120',
+                'replace_files.*' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
                 'existing_titles.*' => 'nullable|string|max:255',
             ], [
                 'ref_no.required' => 'e-PADS Reference / Bid ID is required even for drafts.',
                 'ref_no.unique' => 'This e-PADS Reference / Bid ID already exists.',
                 'ref_no.regex' => 'e-PADS Reference / Bid ID must follow format EP-YYYY-NNNN (e.g., EP-2026-9842).',
-                '*.mimes' => 'Only PDF, DOC, DOCX, and ZIP files are allowed.',
-                '*.max' => 'Maximum allowed file size is 5 MB per document.',
-            ]);
+                '*.mimes' => 'Only PDF, DOC, DOCX, JPEG, PNG, and ZIP files are allowed.',
+                '*.max' => 'Maximum allowed file size is 10 MB per document.',
+            ], $attributes);
         }
 
         $rawStatus = strtolower((string) $request->input('status', 'Under Evaluation / Pending'));
@@ -802,20 +827,20 @@ class EpadController extends Controller
                 ? ['nullable', 'string', 'max:120', Rule::unique('tenders', 'work_order_no')->ignore($epad?->id)]
                 : 'nullable|string|max:120',
             'remarks' => 'nullable|string',
-            'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,zip|max:10240',
-            'documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,zip|max:10240',
+            'letter_of_intent_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
+            'documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'documents.*.title' => 'nullable|string|max:255',
-            'new_documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,zip|max:10240',
+            'new_documents.*.file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'new_documents.*.title' => 'nullable|string|max:255',
-            'replace_files.*' => 'nullable|file|mimes:pdf,doc,docx,zip|max:10240',
+            'replace_files.*' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'existing_titles.*' => 'required|string|max:255',
         ];
 
         $messages = [
-            'company_id.required' => 'Please select a registered Vendor.',
-            'department_id.required' => 'Please select a Procuring Department.',
-            'procurement_type.required' => 'Please select a Procurement Category.',
-            'procurement_method.required' => 'Please select a Procurement Method.',
+            'company_id.required' => 'Vendor Name is required. Please select a registered Vendor.',
+            'department_id.required' => 'Department Name is required. Please select a Procuring Department.',
+            'procurement_type.required' => 'Procurement Type is required.',
+            'procurement_method.required' => 'Procurement Method is required.',
             'ref_no.required' => 'e-PADS Reference / Bid ID is required.',
             'ref_no.unique' => 'This e-PADS Reference / Bid ID already exists.',
             'ref_no.regex' => 'e-PADS Reference / Bid ID must follow format EP-YYYY-NNNN (e.g., EP-2026-9842).',
@@ -823,6 +848,7 @@ class EpadController extends Controller
             'closing_date.required' => 'Closing Date & Time is required.',
             'bid_amount.required' => 'Bid Amount (PKR) is required.',
             'bid_amount.gt' => 'Bid Amount (PKR) must be greater than 0.',
+            'status.required' => 'Bid Status is required. Please select Under Evaluation / Pending, Accepted / Awarded, or Rejected / Disqualified.',
             'award_date.required' => 'Award Date is required when Bid Status is Accepted / Awarded.',
             'awarded_amount.required' => 'Award Value (PKR) is required when Bid Status is Accepted / Awarded.',
             'awarded_amount.gt' => 'Award Value (PKR) must be greater than 0.',
@@ -832,17 +858,17 @@ class EpadController extends Controller
             'loi_issue_date.after_or_equal' => 'LOI Issue Date cannot be earlier than Award Date.',
             'work_order_no.unique' => 'This Contract / Work Order No. is already assigned to another record.',
             'existing_titles.*.required' => 'Document Title cannot be empty.',
-            'letter_of_intent_file.mimes' => 'Only PDF, DOC, DOCX, and ZIP files are allowed.',
+            'letter_of_intent_file.mimes' => 'Only PDF, DOC, DOCX, JPEG, PNG, and ZIP files are allowed.',
             'letter_of_intent_file.max' => 'Maximum file size is 10 MB.',
-            'documents.*.file.mimes' => 'Only PDF, DOC, DOCX, and ZIP files are allowed.',
+            'documents.*.file.mimes' => 'Only PDF, DOC, DOCX, JPEG, PNG, and ZIP files are allowed.',
             'documents.*.file.max' => 'Maximum file size is 10 MB.',
-            'new_documents.*.file.mimes' => 'Only PDF, DOC, DOCX, and ZIP files are allowed.',
+            'new_documents.*.file.mimes' => 'Only PDF, DOC, DOCX, JPEG, PNG, and ZIP files are allowed.',
             'new_documents.*.file.max' => 'Maximum file size is 10 MB.',
-            'replace_files.*.mimes' => 'Only PDF, DOC, DOCX, and ZIP files are allowed.',
+            'replace_files.*.mimes' => 'Only PDF, DOC, DOCX, JPEG, PNG, and ZIP files are allowed.',
             'replace_files.*.max' => 'Maximum file size is 10 MB.',
         ];
 
-        $validated = $request->validate($rules, $messages);
+        $validated = $request->validate($rules, $messages, $attributes);
 
         // Ensure Award Date >= Closing Date
         if ($isAccepted && !empty($validated['award_date']) && !empty($validated['closing_date'])) {

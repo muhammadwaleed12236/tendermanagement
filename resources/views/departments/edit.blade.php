@@ -101,7 +101,7 @@
 
                     <!-- Footer Actions -->
                     <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                        <button type="button" onclick="if(confirm('Are you sure you want to delete this department?')) document.getElementById('delete-dept-form').submit();" 
+                        <button type="button" onclick="window.openConfirmDeleteModal ? window.openConfirmDeleteModal('Are you sure you want to delete this record?', function(){ document.getElementById('delete-dept-form').submit(); }) : (confirm('Are you sure you want to delete this department?') && document.getElementById('delete-dept-form').submit());" 
                                 class="text-xs font-semibold text-rose-600 hover:underline">
                             Delete Department
                         </button>

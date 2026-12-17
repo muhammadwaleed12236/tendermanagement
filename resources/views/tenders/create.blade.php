@@ -1412,7 +1412,7 @@
 
                                 <div style="position: relative;">
                                     <input type="file" name="document" id="tender_document_file"
-                                        accept=".pdf,.docx,.zip" class="sr-only" onclick="this.value=null"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="sr-only" onclick="this.value=null"
                                         onchange="handleFileSelect(this)" aria-required="true">
 
                                     <!-- Empty Drop Zone -->
@@ -1433,7 +1433,7 @@
                                                 style="color:#0866D9; font-weight:700;">click to upload</span>
                                         </div>
                                         <p style="font-size:11px; color:#4b6794; margin:3px 0 0; pointer-events:none;">
-                                            Supports PDF, DOCX, ZIP &bull; Max size 10 MB
+                                            Supports PDF, DOC, DOCX, JPEG, PNG, ZIP &bull; Max size 10 MB
                                         </p>
                                     </label>
 
@@ -1921,8 +1921,8 @@
             }
         });
 
-        // File Selection, Upload Progress & Validation (PDF, DOCX, ZIP <= 10 MB)
-        const TENDER_DOC_ALLOWED_EXT = ['pdf', 'docx', 'zip'];
+        // File Selection, Upload Progress & Validation (PDF, DOC, DOCX, JPEG, PNG, ZIP <= 10 MB)
+        const TENDER_DOC_ALLOWED_EXT = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'zip'];
         const TENDER_DOC_MAX_BYTES = 10 * 1024 * 1024;
 
         function resetTenderFileBoxes(emptyBox, selectedBox, progressBox) {

@@ -565,7 +565,9 @@
             border: 1.5px solid #5B9BD5;
             border-radius: 14px;
             padding: 5px;
-            overflow: hidden;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #EAF2FD;
             background: #FFFFFF;
             box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
         }
@@ -601,14 +603,15 @@
 
         .tr-table th {
             background: #E3F2FD;
-            padding: 10px 9px;
+            padding: 8px 8px;
             font-size: 12px;
             font-weight: 600;
             color: #111827;
             text-align: center;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
-            line-height: 1.3;
+            line-height: 1.25;
+            white-space: nowrap;
         }
 
         .tr-table tbody tr {
@@ -622,7 +625,7 @@
 
         .tr-table td {
             background: #FFFFFF;
-            padding: 11px 10px;
+            padding: 8px 9px;
             font-size: 12.5px;
             font-weight: 400;
             color: #111111;
@@ -1568,15 +1571,15 @@
                     <table class="tr-table">
                         <thead>
                             <tr>
-                                <th style="width: 58px;">Sr. No.</th>
-                                <th style="width: 118px;">Tender No.</th>
-                                <th style="width: 165px;">Reference Code</th>
-                                <th>Tender Title / Description</th>
-                                <th style="width: 165px;">Department / Agency</th>
-                                <th style="width: 120px;">Estimated Budget<br>(PKR)</th>
-                                <th style="width: 118px;">Submission Date</th>
-                                <th style="width: 126px;">Interest Status</th>
-                                <th style="width: 122px;">Action</th>
+                                <th style="white-space: nowrap;">Sr. No.</th>
+                                <th style="white-space: nowrap;">Tender No.</th>
+                                <th style="white-space: nowrap;">Reference Code</th>
+                                <th style="white-space: nowrap;">Tender Title /<br>Description</th>
+                                <th style="white-space: nowrap;">Department /<br>Agency</th>
+                                <th style="white-space: nowrap;">Estimated Budget<br>(PKR)</th>
+                                <th style="white-space: nowrap;">Submission<br>Date</th>
+                                <th style="white-space: nowrap;">Interest<br>Status</th>
+                                <th style="white-space: nowrap;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1891,37 +1894,7 @@
                 </div>
 
                 <!-- 5. Table Footer Counter & Locked Pagination Bar -->
-                <div class="tr-table-footer">
-                    <div class="tr-entries-text">
-                        @if($tenders->total() > 0)
-                            Showing {{ $tenders->firstItem() }} to {{ $tenders->lastItem() }} of {{ $tenders->total() }}
-                            entries
-                        @else
-                            Showing 0 entries
-                        @endif
-                    </div>
-
-                    @if($tenders->total() > 0)
-                        <div class="tr-pagination-bar">
-                            <a href="{{ $tenders->url(1) }}"
-                                class="tr-page-btn {{ $tenders->onFirstPage() ? 'is-disabled' : '' }}"
-                                aria-label="First page">&laquo;</a>
-                            <a href="{{ $tenders->previousPageUrl() ?: '#' }}"
-                                class="tr-page-btn {{ $tenders->onFirstPage() ? 'is-disabled' : '' }}"
-                                aria-label="Previous page">&lsaquo;</a>
-                            @for($p = max(1, $tenders->currentPage() - 2); $p <= min(max(1, $tenders->lastPage()), $tenders->currentPage() + 2); $p++)
-                                <a href="{{ $tenders->url($p) }}"
-                                    class="tr-page-btn {{ $p === $tenders->currentPage() ? 'is-active' : '' }}">{{ $p }}</a>
-                            @endfor
-                            <a href="{{ $tenders->nextPageUrl() ?: '#' }}"
-                                class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}"
-                                aria-label="Next page">&rsaquo;</a>
-                            <a href="{{ $tenders->url(max(1, $tenders->lastPage())) }}"
-                                class="tr-page-btn {{ !$tenders->hasMorePages() ? 'is-disabled' : '' }}"
-                                aria-label="Last page">&raquo;</a>
-                        </div>
-                    @endif
-                </div>
+                <x-erp-pagination :paginator="$tenders" label="entries" />
             </div>
 
             <!-- ================================================================
@@ -2310,7 +2283,7 @@
                             <table class="tr-table" style="min-width:0;">
                                 <thead>
                                     <tr>
-                                        <th style="width:65px;">Sr. No.</th>
+                                        <th style="white-space:nowrap;">Sr. No.</th>
                                         <th>Document Name</th>
                                         <th style="width:175px;">Action</th>
                                     </tr>
@@ -2383,6 +2356,14 @@
 
     <script>
         function openDeleteTenderModal(actionUrl, tenderLabel) {
+            const form = document.getElementById('deleteTenderForm');
+            if (typeof window.openConfirmDeleteModal === 'function' && form) {
+                form.action = actionUrl;
+                window.openConfirmDeleteModal('Are you sure you want to delete this record?', function () {
+                    form.submit();
+                });
+                return;
+            }
             document.getElementById('deleteTenderForm').action = actionUrl;
             document.getElementById('deleteTenderLabel').textContent = tenderLabel || 'this tender';
             document.getElementById('deleteTenderModal').classList.remove('is-hidden');
@@ -2421,12 +2402,20 @@
             document.getElementById('trVMiniAward').textContent = d.award_val || '0.00';
             document.getElementById('trVMiniBudget').textContent = d.budget || '0.00';
 
+            var docStyles = {
+                'Tender Document': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-file-lines' },
+                'Bid Security': { bg: '#DBEAFE', border: '#60A5FA', color: '#1D4ED8', icon: 'fa-solid fa-shield-halved' },
+                'Performance Security': { bg: '#DCFCE7', border: '#4ADE80', color: '#15803D', icon: 'fa-solid fa-circle-check' },
+                'Letter of Intent': { bg: '#FEF3C7', border: '#FBBF24', color: '#B45309', icon: 'fa-solid fa-file-signature' },
+                'Award Letter': { bg: '#FCE7F3', border: '#F472B6', color: '#BE185D', icon: 'fa-solid fa-award' }
+            };
             var docsBody = document.getElementById('trVDocsBody');
             docsBody.innerHTML = '';
             (d.docs || []).forEach(function (doc, idx) {
+                var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
                 var tr = document.createElement('tr');
                 tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
-                    '<td style="font-weight:600; color:#0F172A;">' + doc.name + '</td>' +
+                    '<td><span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></span></td>' +
                     '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
                     '<a href="' + doc.url + '" target="_blank" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
                     '<a href="' + doc.url + '" ' + (doc.has_file ? 'download' : '') + ' style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +

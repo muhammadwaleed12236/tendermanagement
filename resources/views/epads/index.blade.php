@@ -515,19 +515,20 @@
             color: #111827;
             font-size: 12px;
             font-weight: 600;
-            padding: 10px 8px;
+            padding: 8px 8px;
             border: 1px solid #C5DDF7;
             border-radius: 7px;
             text-align: center;
             vertical-align: middle;
-            line-height: 1.25;
+            line-height: 1.22;
+            white-space: nowrap;
         }
         .ep-table tbody td {
             background: #FFFFFF;
             color: #111111;
             font-size: 12px;
             font-weight: 400;
-            padding: 9px 8px;
+            padding: 6px 8px;
             border: 1px solid #E3F2FD;
             border-radius: 6px;
             vertical-align: middle;
@@ -981,17 +982,17 @@
                             <table class="ep-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:58px;">Sr. No.</th>
-                                        <th style="width:118px;">e-PADS Ref. /<br>Bid ID</th>
-                                        <th style="width:135px;">Vendor Name</th>
-                                        <th style="width:125px;">Department Name</th>
-                                        <th style="width:105px;">Procurement<br>Type</th>
-                                        <th style="min-width:210px;">Items / Work Description</th>
-                                        <th style="width:105px;">Bid Amount<br>(PKR)</th>
-                                        <th style="width:115px;">Closing Date &amp;<br>Time</th>
-                                        <th style="width:148px;">Documents</th>
-                                        <th style="width:130px;">Bid Status</th>
-                                        <th style="width:112px;">Actions</th>
+                                        <th style="white-space:nowrap;">Sr. No.</th>
+                                        <th style="white-space:nowrap;">e-PADS Ref. /<br>Bid ID</th>
+                                        <th style="white-space:nowrap;">Vendor Name</th>
+                                        <th style="white-space:nowrap;">Department<br>Name</th>
+                                        <th style="white-space:nowrap;">Procurement<br>Type</th>
+                                        <th style="white-space:nowrap;">Items / Work<br>Description</th>
+                                        <th style="white-space:nowrap;">Bid Amount<br>(PKR)</th>
+                                        <th style="white-space:nowrap;">Closing Date &amp;<br>Time</th>
+                                        <th style="white-space:nowrap;">Documents</th>
+                                        <th style="white-space:nowrap;">Bid Status</th>
+                                        <th style="white-space:nowrap;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1032,7 +1033,7 @@
                                             <td style="text-align:center;">
                                                 @if($primaryDoc)
                                                     <div class="ep-doc-cell">
-                                                        <span class="ep-doc-badge {{ $badgeCls }}">{{ $ext ?: 'PDF' }}</span>
+                                                        <x-doc-badge :ext="$ext ?: 'PDF'" />
                                                         <a href="{{ route('epads.attachments.view', [$epad, $primaryDoc]) }}" target="_blank" class="ep-doc-name" title="{{ $primaryDoc->file_name }}">
                                                             {{ $primaryDoc->file_name }}
                                                         </a>
@@ -1045,7 +1046,7 @@
                                                     @endif
                                                 @elseif(!empty($epad->letter_of_intent_file))
                                                     <div class="ep-doc-cell">
-                                                        <span class="ep-doc-badge {{ $badgeCls }}">{{ $ext ?: 'PDF' }}</span>
+                                                        <x-doc-badge :ext="$ext ?: 'PDF'" />
                                                         <a href="{{ route('epads.download-loi', $epad) }}" class="ep-doc-name">{{ basename($epad->letter_of_intent_file) }}</a>
                                                         <a href="{{ route('epads.download-loi', $epad) }}" class="ep-doc-dl" title="Download Document">
                                                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
@@ -1096,7 +1097,7 @@
                                                         </a>
                                                     @endif
                                                     @if($canDelete)
-                                                        <form method="POST" action="{{ route('epads.destroy', $epad) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete record {{ $epad->displayRefNo() }}? It will be archived safely.');">
+                                                        <form method="POST" action="{{ route('epads.destroy', $epad) }}" style="display:inline;" data-confirm-delete="Are you sure you want to delete this record?">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="ep-act-btn ep-act-del" title="Delete Record">
@@ -1121,31 +1122,8 @@
                         </div>
 
                         <!-- Pagination Footer (5 per page, Locked Page 12 style) -->
-                        <div class="ep-pagi-bar">
-                            <div class="ep-pagi-info">
-                                @if($epads->total() > 0)
-                                    Showing {{ $epads->firstItem() }} to {{ $epads->lastItem() }} of {{ $epads->total() }} records
-                                @else
-                                    Showing 0 records
-                                @endif
-                            </div>
-                            @if($epads->lastPage() >= 1 && $epads->total() > 0)
-                                @php
-                                    $cur = $epads->currentPage();
-                                    $last = $epads->lastPage();
-                                    $startPg = max(1, $cur - 2);
-                                    $endPg = min($last, $cur + 2);
-                                @endphp
-                                <div class="ep-pagi-btns">
-                                    <a href="{{ $epads->url(1) }}" class="ep-pg-btn {{ $epads->onFirstPage() ? 'is-disabled' : '' }}" title="First">&laquo;</a>
-                                    <a href="{{ $epads->previousPageUrl() ?: '#' }}" class="ep-pg-btn {{ $epads->onFirstPage() ? 'is-disabled' : '' }}" title="Previous">&lsaquo;</a>
-                                    @for($p = $startPg; $p <= $endPg; $p++)
-                                        <a href="{{ $epads->url($p) }}" class="ep-pg-btn {{ $p === $cur ? 'is-active' : '' }}">{{ $p }}</a>
-                                    @endfor
-                                    <a href="{{ $epads->nextPageUrl() ?: '#' }}" class="ep-pg-btn {{ !$epads->hasMorePages() ? 'is-disabled' : '' }}" title="Next">&rsaquo;</a>
-                                    <a href="{{ $epads->url($last) }}" class="ep-pg-btn {{ !$epads->hasMorePages() ? 'is-disabled' : '' }}" title="Last">&raquo;</a>
-                                </div>
-                            @endif
+                        <div style="margin-top:12px;">
+                            <x-erp-pagination :paginator="$epads" label="records" />
                         </div>
                     </div>
                 </div>
