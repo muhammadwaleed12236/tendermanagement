@@ -554,10 +554,6 @@
         }
         .tr-cselect-opt:hover { background: #EFF6FF; color: #0B2863; }
         .tr-cselect-opt.is-selected { background: #0A58CA; color: #FFFFFF; }
-            outline: none;
-            border-color: #0866D9;
-            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
-        }
 
         .tr-date-range-wrap {
             display: flex;
