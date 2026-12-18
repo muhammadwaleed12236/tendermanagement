@@ -499,7 +499,71 @@
             cursor: pointer;
             font-weight: 600;
         }
-        .tcm-input-wrap.tcm-select-wrap { padding: 0; }
+        .tcm-input-wrap.tcm-select-wrap { padding: 0; position: relative; border: none; background: transparent; box-shadow: none; overflow: visible; }
+        .tcm-cselect { position: relative; width: 100%; height: 41px; }
+        .tcm-cselect-btn {
+            width: 100%;
+            height: 41px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0B2863;
+            padding: 0 30px 0 12px;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .tcm-cselect-btn span.tcm-cselect-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        .tcm-cselect.open .tcm-cselect-btn,
+        .tcm-cselect-btn:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+        }
+        .tcm-cselect-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 100%;
+            width: max-content;
+            max-width: 340px;
+            max-height: 270px;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border: 1.5px solid #7CA9E6;
+            border-radius: 8px;
+            box-shadow: 0 10px 24px rgba(15, 41, 74, 0.18);
+            padding: 4px 0;
+            z-index: 80;
+        }
+        .tcm-cselect.open .tcm-cselect-menu { display: block; }
+        .tcm-cselect-opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tcm-cselect-opt:hover { background: #EFF6FF; color: #0B2863; }
+        .tcm-cselect-opt.is-selected { background: #0A58CA; color: #FFFFFF; }
         .tcm-select option { font-weight: 600; }
 
         .tcm-input::placeholder {
@@ -1422,7 +1486,7 @@
                             <div class="tcm-card-content">
                                 <div class="tcm-card-title">Pending Award Docs</div>
                                 <div class="tcm-card-val">{{ str_pad((string) ($pendingDocsCount ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="tcm-card-sub">LOI / LOA Processing</div>
+                                <div class="tcm-card-sub">Pending LOI Document</div>
                             </div>
                             <svg class="tcm-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                                 <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.7" />
@@ -1590,26 +1654,53 @@
                         placeholder="Search by Tender No., Reference, Title or Department...">
                 </div>
 
+                @php
+                    $repDeptObj = $departments->firstWhere('id', request('department_id'));
+                    $repDeptLbl = $repDeptObj ? $repDeptObj->name : 'All Departments';
+                    $repStatusOpts = [
+                        '' => 'All Status',
+                        'pending' => 'Pending',
+                        'won' => 'Awarded',
+                        'lost' => 'Not Awarded',
+                        'cancelled' => 'Cancelled',
+                    ];
+                    $repCurStatus = (string) request('status', '');
+                    $repStatusLbl = $repStatusOpts[$repCurStatus] ?? 'All Status';
+                @endphp
+
                 <div class="tcm-input-wrap tcm-select-wrap">
-                    <select name="department_id" class="tcm-select">
-                        <option value="">All Departments</option>
-                        @foreach($departments as $dept)
-                            <option value="{{ $dept->id }}" {{ (string) request('department_id') === (string) $dept->id ? 'selected' : '' }}>
-                                {{ $dept->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <div class="tcm-cselect" id="tcmDeptDropdown">
+                        <input type="hidden" name="department_id" id="tcmDeptInput" value="{{ request('department_id') }}">
+                        <button type="button" class="tcm-cselect-btn" onclick="tcmToggleCSelect('tcmDeptDropdown')" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="tcm-cselect-text" id="tcmDeptLabel">{{ $repDeptLbl }}</span>
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div class="tcm-cselect-menu" role="listbox">
+                            <button type="button" class="tcm-cselect-opt {{ !request('department_id') ? 'is-selected' : '' }}" onclick="tcmPickCSelect('tcmDeptDropdown', 'tcmDeptInput', 'tcmDeptLabel', '', 'All Departments', this)">All Departments</button>
+                            @foreach($departments as $dept)
+                                <button type="button" class="tcm-cselect-opt {{ (string) request('department_id') === (string) $dept->id ? 'is-selected' : '' }}" onclick="tcmPickCSelect('tcmDeptDropdown', 'tcmDeptInput', 'tcmDeptLabel', '{{ $dept->id }}', {{ Js::from($dept->name) }}, this)">{{ $dept->name }}</button>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
 
                 <div class="tcm-input-wrap tcm-select-wrap">
-                    <select name="status" class="tcm-select">
-                        <option value="">All Status</option>
-                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="won" {{ request('status') === 'won' ? 'selected' : '' }}>Awarded</option>
-                        <option value="lost" {{ request('status') === 'lost' ? 'selected' : '' }}>Not Awarded</option>
-                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled
-                        </option>
-                    </select>
+                    <div class="tcm-cselect" id="tcmStatusDropdown">
+                        <input type="hidden" name="status" id="tcmStatusInput" value="{{ $repCurStatus }}">
+                        <button type="button" class="tcm-cselect-btn" onclick="tcmToggleCSelect('tcmStatusDropdown')" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="tcm-cselect-text" id="tcmStatusLabel">{{ $repStatusLbl }}</span>
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div class="tcm-cselect-menu" role="listbox">
+                            @foreach($repStatusOpts as $sKey => $sLbl)
+                                <button type="button" class="tcm-cselect-opt {{ $repCurStatus === $sKey ? 'is-selected' : '' }}" onclick="tcmPickCSelect('tcmStatusDropdown', 'tcmStatusInput', 'tcmStatusLabel', '{{ $sKey }}', {{ Js::from($sLbl) }}, this)">{{ $sLbl }}</button>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
 
                 <div class="tcm-input-wrap">
@@ -1989,7 +2080,9 @@
                 </div>
 
                 {{-- LOCKED PAGE 12 PAGINATION FOOTER --}}
-                <x-erp-pagination :paginator="$tenders" label="entries" extraClass="tcm-no-print" />
+                <div class="tcm-no-print" style="padding: 12px 16px 16px;">
+                    <x-erp-pagination :paginator="$tenders" label="entries" extraClass="tcm-no-print" />
+                </div>
             </div>
 
             {{-- 6. BOTTOM STATUS FLOW & REPORT ACTIONS --}}
@@ -2340,5 +2433,43 @@
 
             document.getElementById('tcmViewModal').classList.add('open');
         }
+
+        function tcmToggleCSelect(id) {
+            document.querySelectorAll('.tcm-cselect.open').forEach(function (el) {
+                if (el.id !== id) {
+                    el.classList.remove('open');
+                    var b = el.querySelector('.tcm-cselect-btn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                }
+            });
+            var wrap = document.getElementById(id);
+            if (!wrap) return;
+            var isOpen = wrap.classList.toggle('open');
+            var btn = wrap.querySelector('.tcm-cselect-btn');
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        function tcmPickCSelect(dropId, inputId, labelId, val, text, optBtn) {
+            var wrap = document.getElementById(dropId);
+            document.getElementById(inputId).value = val;
+            document.getElementById(labelId).textContent = text;
+            if (wrap) {
+                wrap.querySelectorAll('.tcm-cselect-opt').forEach(function (o) { o.classList.remove('is-selected'); });
+                if (optBtn) optBtn.classList.add('is-selected');
+                wrap.classList.remove('open');
+                var btn = wrap.querySelector('.tcm-cselect-btn');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.tcm-cselect')) {
+                document.querySelectorAll('.tcm-cselect.open').forEach(function (el) {
+                    el.classList.remove('open');
+                    var b = el.querySelector('.tcm-cselect-btn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
     </script>
 </x-app-layout>

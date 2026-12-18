@@ -707,25 +707,26 @@
         }
 
         .tender-btn-primary {
-            background: linear-gradient(180deg, #FFAB2E 0%, #FF9800 50%, #F57C00 100%);
-            border: 1.5px solid #e67300;
+            background: linear-gradient(180deg, #1E78F0 0%, #0A54C2 100%);
+            border: 1.5px solid #0B4AB8;
             color: #ffffff;
-            border-radius: 8px;
-            padding: 9px 22px;
-            font-size: 13px;
+            border-radius: 10px;
+            height: 41px;
+            padding: 0 22px;
+            font-size: 13.5px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 10px;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(245, 124, 0, 0.28);
+            box-shadow: 0 4px 12px rgba(10, 84, 194, 0.30);
             transition: all 0.15s ease;
         }
 
         .tender-btn-primary:hover {
-            filter: brightness(1.04);
-            box-shadow: 0 4px 14px rgba(245, 124, 0, 0.36);
+            filter: brightness(1.06);
+            box-shadow: 0 5px 15px rgba(10, 84, 194, 0.38);
         }
     </style>
 
@@ -1595,7 +1596,7 @@
                 </div>
 
                 <!-- =============================================================
-                     FOOTER ACTIONS: CANCEL, SAVE AS DRAFT, + CREATE TENDER
+                     FOOTER ACTIONS: CANCEL & SAVE TENDER
                      ============================================================= -->
                 <div class="tender-footer">
                     <a href="{{ $cancelUrl }}" id="cancelReturnLink" class="tender-btn-secondary">
@@ -1607,22 +1608,11 @@
                     </a>
 
                     <div class="tender-footer-actions">
-                        <button type="submit" name="is_draft" value="1" formnovalidate onclick="isDraftSubmit = true;"
-                            class="tender-btn-secondary">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                            </svg>
-                            <span>Save as Draft</span>
-                        </button>
-
                         <button type="submit" name="is_draft" value="0" onclick="isDraftSubmit = false;"
                             class="tender-btn-primary">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>{{ $isEdit ? 'Update Tender' : 'Create Tender' }}</span>
+                            <i class="fa-solid fa-floppy-disk" style="font-size:16px;" aria-hidden="true"></i>
+                            <span style="width:1.5px; height:18px; background:rgba(255,255,255,0.65); display:inline-block;" aria-hidden="true"></span>
+                            <span>{{ $isEdit ? 'Update Tender' : 'Save Tender' }}</span>
                         </button>
                     </div>
                 </div>

@@ -484,6 +484,77 @@
         .tr-filter-input:focus,
         .tr-filter-select:focus {
             outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+        }
+
+        /* Custom downward flush-aligned filter dropdowns */
+        .tr-cselect { position: relative; width: 100%; }
+        .tr-cselect-btn {
+            width: 100%;
+            height: 40px;
+            background: #ffffff;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0b2863;
+            padding: 0 30px 0 34px;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .tr-cselect-btn span.tr-cselect-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+            width: 100%;
+        }
+        .tr-cselect.open .tr-cselect-btn,
+        .tr-cselect-btn:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+        }
+        .tr-cselect-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 100%;
+            width: max-content;
+            max-width: 340px;
+            max-height: 270px;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border: 1.5px solid #7CA9E6;
+            border-radius: 8px;
+            box-shadow: 0 10px 24px rgba(15, 41, 74, 0.18);
+            padding: 4px 0;
+            z-index: 80;
+        }
+        .tr-cselect.open .tr-cselect-menu { display: block; }
+        .tr-cselect-opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tr-cselect-opt:hover { background: #EFF6FF; color: #0B2863; }
+        .tr-cselect-opt.is-selected { background: #0A58CA; color: #FFFFFF; }
+            outline: none;
             border-color: #0866D9;
             box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
         }
@@ -1475,60 +1546,76 @@
                             class="tr-filter-input tr-filter-input-pl">
                     </div>
 
+                    @php
+                        $selDeptObj = $departments->firstWhere('id', request('department_id'));
+                        $selDeptLabel = $selDeptObj ? $selDeptObj->name : 'All Departments';
+                        $statusOpts = [
+                            '' => 'All Status',
+                            'interested' => 'Interested',
+                            'not_interested' => 'Not Interested',
+                            'pending' => 'Select Interest (Pending)',
+                            'in_process' => 'In Process',
+                            'won' => 'Awarded / Won',
+                            'lost' => 'Not Awarded',
+                            'draft' => 'Draft',
+                            'single_stage_one_envelope' => 'Single Stage 1E',
+                            'single_stage_two_envelope' => 'Single Stage 2E',
+                        ];
+                        $curStatusVal = (string) request('status', '');
+                        $selStatusLabel = $statusOpts[$curStatusVal] ?? 'All Status';
+                    @endphp
+
                     <!-- Department Dropdown -->
                     <div class="tr-filter-field">
-                        <span class="tr-filter-icon">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1" />
-                            </svg>
-                        </span>
-                        <select name="department_id" class="tr-filter-select" aria-label="Filter by Department">
-                            <option value="">All Departments</option>
-                            @foreach($departments as $dept)
-                                <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
-                                    {{ $dept->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <span class="tr-select-chevron" aria-hidden="true">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                    d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </span>
+                        <div class="tr-cselect" id="trDeptDropdown">
+                            <input type="hidden" name="department_id" id="trDeptInput" value="{{ request('department_id') }}">
+                            <span class="tr-filter-icon">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1" />
+                                </svg>
+                            </span>
+                            <button type="button" class="tr-cselect-btn" onclick="trToggleCSelect('trDeptDropdown')" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="tr-cselect-text" id="trDeptLabel">{{ $selDeptLabel }}</span>
+                            </button>
+                            <span class="tr-select-chevron" aria-hidden="true">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </span>
+                            <div class="tr-cselect-menu" role="listbox">
+                                <button type="button" class="tr-cselect-opt {{ !request('department_id') ? 'is-selected' : '' }}" onclick="trPickCSelect('trDeptDropdown', 'trDeptInput', 'trDeptLabel', '', 'All Departments', this)">All Departments</button>
+                                @foreach($departments as $dept)
+                                    <button type="button" class="tr-cselect-opt {{ (string) request('department_id') === (string) $dept->id ? 'is-selected' : '' }}" onclick="trPickCSelect('trDeptDropdown', 'trDeptInput', 'trDeptLabel', '{{ $dept->id }}', {{ Js::from($dept->name) }}, this)">{{ $dept->name }}</button>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Status Dropdown -->
                     <div class="tr-filter-field">
-                        <span class="tr-filter-icon">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </span>
-                        <select name="status" class="tr-filter-select" aria-label="Filter by Status">
-                            <option value="">All Status</option>
-                            <option value="interested" {{ request('status') === 'interested' ? 'selected' : '' }}>
-                                Interested</option>
-                            <option value="not_interested" {{ request('status') === 'not_interested' ? 'selected' : '' }}>
-                                Not Interested</option>
-                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Select
-                                Interest (Pending)</option>
-                            <option value="in_process" {{ request('status') === 'in_process' ? 'selected' : '' }}>In
-                                Process</option>
-                            <option value="won" {{ request('status') === 'won' ? 'selected' : '' }}>Awarded / Won</option>
-                            <option value="lost" {{ request('status') === 'lost' ? 'selected' : '' }}>Not Awarded</option>
-                            <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                            <option value="single_stage_one_envelope" {{ request('status') === 'single_stage_one_envelope' ? 'selected' : '' }}>Single Stage 1E</option>
-                            <option value="single_stage_two_envelope" {{ request('status') === 'single_stage_two_envelope' ? 'selected' : '' }}>Single Stage 2E</option>
-                        </select>
-                        <span class="tr-select-chevron" aria-hidden="true">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                    d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </span>
+                        <div class="tr-cselect" id="trStatusDropdown">
+                            <input type="hidden" name="status" id="trStatusInput" value="{{ $curStatusVal }}">
+                            <span class="tr-filter-icon">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                            <button type="button" class="tr-cselect-btn" onclick="trToggleCSelect('trStatusDropdown')" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="tr-cselect-text" id="trStatusLabel">{{ $selStatusLabel }}</span>
+                            </button>
+                            <span class="tr-select-chevron" aria-hidden="true">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </span>
+                            <div class="tr-cselect-menu" role="listbox">
+                                @foreach($statusOpts as $sKey => $sLbl)
+                                    <button type="button" class="tr-cselect-opt {{ $curStatusVal === $sKey ? 'is-selected' : '' }}" onclick="trPickCSelect('trStatusDropdown', 'trStatusInput', 'trStatusLabel', '{{ $sKey }}', {{ Js::from($sLbl) }}, this)">{{ $sLbl }}</button>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Date Range Picker (From Date - To Date) -->
@@ -2616,6 +2703,44 @@
         document.getElementById('calNextBtn')?.addEventListener('click', () => {
             calCursor.setMonth(calCursor.getMonth() + 1);
             renderCalendarTracker();
+        });
+
+        function trToggleCSelect(id) {
+            document.querySelectorAll('.tr-cselect.open').forEach(function (el) {
+                if (el.id !== id) {
+                    el.classList.remove('open');
+                    var b = el.querySelector('.tr-cselect-btn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                }
+            });
+            var wrap = document.getElementById(id);
+            if (!wrap) return;
+            var isOpen = wrap.classList.toggle('open');
+            var btn = wrap.querySelector('.tr-cselect-btn');
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        function trPickCSelect(dropId, inputId, labelId, val, text, optBtn) {
+            var wrap = document.getElementById(dropId);
+            document.getElementById(inputId).value = val;
+            document.getElementById(labelId).textContent = text;
+            if (wrap) {
+                wrap.querySelectorAll('.tr-cselect-opt').forEach(function (o) { o.classList.remove('is-selected'); });
+                if (optBtn) optBtn.classList.add('is-selected');
+                wrap.classList.remove('open');
+                var btn = wrap.querySelector('.tr-cselect-btn');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.tr-cselect')) {
+                document.querySelectorAll('.tr-cselect.open').forEach(function (el) {
+                    el.classList.remove('open');
+                    var b = el.querySelector('.tr-cselect-btn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                });
+            }
         });
 
         window.addEventListener('DOMContentLoaded', () => {

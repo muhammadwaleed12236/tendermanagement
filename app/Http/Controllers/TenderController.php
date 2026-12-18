@@ -348,13 +348,14 @@ class TenderController extends Controller
                   ->where('tender_outcome', '!=', 'lost');
             } elseif ($statusFilter === 'pending_docs') {
                 $query->where(function ($q) {
-                    $q->where('tender_outcome', 'won')->orWhere('status', 'awarded');
+                    $q->whereNull('status')->orWhereNotIn('status', ['cancelled', 'lost']);
                 })->where(function ($q) {
-                    $q->where('has_letter_of_intent', false)
-                      ->orWhere('has_award_letter', false)
-                      ->orWhereNull('has_letter_of_intent')
-                      ->orWhereNull('has_award_letter');
-                });
+                    $q->whereNull('tender_outcome')->orWhereNotIn('tender_outcome', ['cancelled', 'lost']);
+                })->where(function ($q) {
+                    $q->whereNull('stage_1_status')->orWhere('stage_1_status', '!=', 'disqualified');
+                })->where(function ($q) {
+                    $q->where('has_letter_of_intent', false)->orWhereNull('has_letter_of_intent');
+                })->whereNull('letter_of_intent_file');
             } elseif ($statusFilter !== 'total') {
                 $query->where(function ($q) use ($statusFilter) {
                     $q->where('tender_outcome', $statusFilter)->orWhere('status', $statusFilter);
@@ -479,15 +480,14 @@ class TenderController extends Controller
             case 'pending_docs':
             case 'pending_award_docs':
                 $query->where(function ($q) {
-                    $q->where('tender_outcome', 'won')
-                      ->orWhere('status', 'awarded')
-                      ->orWhere('stage_2_status', 'won');
+                    $q->whereNull('status')->orWhereNotIn('status', ['cancelled', 'lost']);
                 })->where(function ($q) {
-                    $q->where('has_letter_of_intent', false)
-                      ->orWhere('has_award_letter', false)
-                      ->orWhereNull('has_letter_of_intent')
-                      ->orWhereNull('has_award_letter');
-                });
+                    $q->whereNull('tender_outcome')->orWhereNotIn('tender_outcome', ['cancelled', 'lost']);
+                })->where(function ($q) {
+                    $q->whereNull('stage_1_status')->orWhere('stage_1_status', '!=', 'disqualified');
+                })->where(function ($q) {
+                    $q->where('has_letter_of_intent', false)->orWhereNull('has_letter_of_intent');
+                })->whereNull('letter_of_intent_file');
                 break;
             case 'tender_fees':
                 $query->where('is_tender_fee_paid', true);
@@ -537,7 +537,10 @@ class TenderController extends Controller
         $wonTenders = $allTenders->filter(fn($t) => $t->isWon());
         $wonCount = $wonTenders->count();
         $lostCount = $allTenders->filter(fn($t) => $t->isLost())->count();
-        $pendingDocsCount = $wonTenders->filter(fn($t) => !$t->isDocumentsCompleted())->count();
+        $pendingDocsCount = $allTenders->filter(function ($t) {
+            $isCancelledOrLost = $t->isLost() || $t->status === 'cancelled' || $t->tender_outcome === 'cancelled';
+            return !$isCancelledOrLost && !$t->has_letter_of_intent && !$t->hasLoiDocument();
+        })->count();
 
         // Row 2: Bidding & Security Financials (6 Cards — reconciled directly with table records)
         $totalWonValue = $wonTenders->sum(function ($t) {

@@ -143,16 +143,19 @@
             color: #0052B4;
         }
 
-        /* 2. 4 SUMMARY CARDS (Large Font Awesome Icons + Lock PDF Wave Cards) */
+        /* 2. 5 SUMMARY CARDS (Large Font Awesome Icons + Lock PDF Wave Cards) */
         .tdl-cards-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
         }
-        @media (max-width: 960px) {
+        @media (max-width: 1120px) {
+            .tdl-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 680px) {
             .tdl-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-        @media (max-width: 540px) {
+        @media (max-width: 480px) {
             .tdl-cards-grid { grid-template-columns: 1fr; }
         }
         .tdl-stat-card {
@@ -189,15 +192,17 @@
             z-index: 1;
         }
 
-        .tdl-card-blue  { background: #EAF3FF; border-color: #60A5FA; }
-        .tdl-card-green { background: #E9FBF0; border-color: #4ADE80; }
-        .tdl-card-amber { background: #FFF8E1; border-color: #FBBF24; }
-        .tdl-card-red   { background: #FFEBEE; border-color: #F87171; }
+        .tdl-card-blue   { background: #EAF3FF; border-color: #60A5FA; }
+        .tdl-card-green  { background: #E9FBF0; border-color: #4ADE80; }
+        .tdl-card-amber  { background: #FFF8E1; border-color: #FBBF24; }
+        .tdl-card-purple { background: #F4ECFF; border-color: #A855F7; }
+        .tdl-card-red    { background: #FFEBEE; border-color: #F87171; }
 
-        .tdl-card-blue  .tdl-stat-wave { color: #1D4ED8; }
-        .tdl-card-green .tdl-stat-wave { color: #16A34A; }
-        .tdl-card-amber .tdl-stat-wave { color: #D97706; }
-        .tdl-card-red   .tdl-stat-wave { color: #DC2626; }
+        .tdl-card-blue   .tdl-stat-wave { color: #1D4ED8; }
+        .tdl-card-green  .tdl-stat-wave { color: #16A34A; }
+        .tdl-card-amber  .tdl-stat-wave { color: #D97706; }
+        .tdl-card-purple .tdl-stat-wave { color: #7C3AED; }
+        .tdl-card-red    .tdl-stat-wave { color: #DC2626; }
 
         .tdl-stat-icon {
             position: relative;
@@ -212,10 +217,11 @@
             font-size: 30px;
             box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
         }
-        .tdl-card-blue  .tdl-stat-icon { background: #CFE2FF; color: #1D4ED8; }
-        .tdl-card-green .tdl-stat-icon { background: #22C55E; color: #FFFFFF; }
-        .tdl-card-amber .tdl-stat-icon { background: #F59E0B; color: #FFFFFF; }
-        .tdl-card-red   .tdl-stat-icon { background: #EF4444; color: #FFFFFF; }
+        .tdl-card-blue   .tdl-stat-icon { background: #CFE2FF; color: #1D4ED8; }
+        .tdl-card-green  .tdl-stat-icon { background: #22C55E; color: #FFFFFF; }
+        .tdl-card-amber  .tdl-stat-icon { background: #F59E0B; color: #FFFFFF; }
+        .tdl-card-purple .tdl-stat-icon { background: #7C3AED; color: #FFFFFF; }
+        .tdl-card-red    .tdl-stat-icon { background: #EF4444; color: #FFFFFF; }
 
         .tdl-stat-body {
             position: relative;
@@ -223,14 +229,24 @@
             text-align: center;
         }
         .tdl-stat-label { font-size: 14px; font-weight: 700; color: #0B2863; line-height: 1.2; }
-        .tdl-card-green .tdl-stat-label { color: #14532D; }
-        .tdl-card-amber .tdl-stat-label { color: #78350F; }
-        .tdl-card-red   .tdl-stat-label { color: #991B1B; }
+        .tdl-card-green  .tdl-stat-label { color: #14532D; }
+        .tdl-card-amber  .tdl-stat-label { color: #78350F; }
+        .tdl-card-purple .tdl-stat-label { color: #4C1D95; }
+        .tdl-card-red    .tdl-stat-label { color: #991B1B; }
 
         .tdl-stat-val { font-size: 29px; font-weight: 800; color: #0B2863; line-height: 1.08; margin-top: 3px; text-align: center; }
-        .tdl-card-green .tdl-stat-val { color: #064E3B; }
-        .tdl-card-amber .tdl-stat-val { color: #78350F; }
-        .tdl-card-red   .tdl-stat-val { color: #7F1D1D; }
+        .tdl-card-green  .tdl-stat-val { color: #064E3B; }
+        .tdl-card-amber  .tdl-stat-val { color: #78350F; }
+        .tdl-card-purple .tdl-stat-val { color: #4C1D95; }
+        .tdl-card-red    .tdl-stat-val { color: #7F1D1D; }
+
+        .tdl-filter-card {
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 3px 10px rgba(21, 101, 192, 0.08);
+        }
 
         /* 3. LOCKED CURVED-TAB SECTION CONTAINER */
         .tdl-section {
@@ -479,7 +495,7 @@
         .tdl-prio-low    { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
 
         .tdl-st-progress  { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-        .tdl-st-pending   { background: #EFF6FF; color: #334155; border: 1px solid #CBD5E1; }
+        .tdl-st-pending   { background: #F3E8FF; color: #6D28D9; border: 1px solid #C4B5FD; }
         .tdl-st-completed { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
         .tdl-st-overdue   { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
 
@@ -649,6 +665,18 @@
                     <svg class="tdl-stat-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </a>
 
+                <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'pending'])) }}"
+                   class="tdl-stat-card tdl-card-purple {{ $status === 'pending' ? 'is-active' : '' }}">
+                    <div class="tdl-stat-icon" aria-hidden="true">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div class="tdl-stat-body">
+                        <div class="tdl-stat-label">Pending</div>
+                        <div class="tdl-stat-val">{{ str_pad((string) ($counts['pending'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
+                    </div>
+                    <svg class="tdl-stat-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                </a>
+
                 <a href="{{ route('todos.index', array_merge(request()->except('status', 'page'), ['status' => 'overdue'])) }}"
                    class="tdl-stat-card tdl-card-red {{ $status === 'overdue' ? 'is-active' : '' }}">
                     <div class="tdl-stat-icon" aria-hidden="true">
@@ -662,7 +690,53 @@
                 </a>
             </div>
 
-            {{-- 3. LOCKED CURVED-TAB SECTION: TASK LIST & FILTERS --}}
+            {{-- TOOLBAR ABOVE TASK REGISTER & LIST (ADD BUTTON + 3 FILTERS + SEARCH) --}}
+            <div class="tdl-filter-card">
+                <form method="GET" action="{{ route('todos.index') }}" id="tdlFilterForm" class="tdl-toolbar">
+                    <a href="{{ route('todos.create') }}" class="tdl-btn-add">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add New Task</span>
+                    </a>
+
+                    <div class="tdl-ctrl-wrap">
+                        <i class="fa-solid fa-filter tdl-ctrl-icon"></i>
+                        <select name="status" class="tdl-select" onchange="this.form.submit()">
+                            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Status</option>
+                            <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+                            <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                            <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="overdue" {{ $status === 'overdue' ? 'selected' : '' }}>Overdue</option>
+                        </select>
+                    </div>
+
+                    <div class="tdl-ctrl-wrap">
+                        <i class="fa-solid fa-flag tdl-ctrl-icon"></i>
+                        <select name="priority" class="tdl-select" onchange="this.form.submit()">
+                            <option value="all" {{ $priority === 'all' ? 'selected' : '' }}>All Priority</option>
+                            <option value="high" {{ $priority === 'high' ? 'selected' : '' }}>High</option>
+                            <option value="medium" {{ $priority === 'medium' ? 'selected' : '' }}>Medium</option>
+                            <option value="low" {{ $priority === 'low' ? 'selected' : '' }}>Low</option>
+                        </select>
+                    </div>
+
+                    <div class="tdl-ctrl-wrap">
+                        <i class="fa-solid fa-layer-group tdl-ctrl-icon"></i>
+                        <select name="type" class="tdl-select" onchange="this.form.submit()">
+                            <option value="all" {{ $type === 'all' ? 'selected' : '' }}>All Types</option>
+                            @foreach($taskTypes as $tKey => $tLabel)
+                                <option value="{{ $tKey }}" {{ $type === $tKey ? 'selected' : '' }}>{{ $tLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="tdl-ctrl-wrap">
+                        <i class="fa-solid fa-magnifying-glass tdl-ctrl-icon"></i>
+                        <input type="text" name="search" value="{{ $search }}" placeholder="Search Task..." class="tdl-search" oninput="tdlDebouncedSearch()">
+                    </div>
+                </form>
+            </div>
+
+            {{-- 3. LOCKED CURVED-TAB SECTION: TASK LIST --}}
             <div class="tdl-section">
                 <div class="tdl-section-bar">
                     <div class="tdl-tab-group">
@@ -682,50 +756,6 @@
                 </div>
 
                 <div class="tdl-body">
-                    {{-- TOOLBAR (ADD BUTTON + 3 FILTERS + SEARCH) --}}
-                    <form method="GET" action="{{ route('todos.index') }}" id="tdlFilterForm" class="tdl-toolbar">
-                        <a href="{{ route('todos.create') }}" class="tdl-btn-add">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Add New Task</span>
-                        </a>
-
-                        <div class="tdl-ctrl-wrap">
-                            <i class="fa-solid fa-filter tdl-ctrl-icon"></i>
-                            <select name="status" class="tdl-select" onchange="this.form.submit()">
-                                <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Status</option>
-                                <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
-                                <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Completed</option>
-                                <option value="overdue" {{ $status === 'overdue' ? 'selected' : '' }}>Overdue</option>
-                            </select>
-                        </div>
-
-                        <div class="tdl-ctrl-wrap">
-                            <i class="fa-solid fa-flag tdl-ctrl-icon"></i>
-                            <select name="priority" class="tdl-select" onchange="this.form.submit()">
-                                <option value="all" {{ $priority === 'all' ? 'selected' : '' }}>All Priority</option>
-                                <option value="high" {{ $priority === 'high' ? 'selected' : '' }}>High</option>
-                                <option value="medium" {{ $priority === 'medium' ? 'selected' : '' }}>Medium</option>
-                                <option value="low" {{ $priority === 'low' ? 'selected' : '' }}>Low</option>
-                            </select>
-                        </div>
-
-                        <div class="tdl-ctrl-wrap">
-                            <i class="fa-solid fa-layer-group tdl-ctrl-icon"></i>
-                            <select name="type" class="tdl-select" onchange="this.form.submit()">
-                                <option value="all" {{ $type === 'all' ? 'selected' : '' }}>All Types</option>
-                                @foreach($taskTypes as $tKey => $tLabel)
-                                    <option value="{{ $tKey }}" {{ $type === $tKey ? 'selected' : '' }}>{{ $tLabel }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="tdl-ctrl-wrap">
-                            <i class="fa-solid fa-magnifying-glass tdl-ctrl-icon"></i>
-                            <input type="text" name="search" value="{{ $search }}" placeholder="Search Task..." class="tdl-search" oninput="tdlDebouncedSearch()">
-                        </div>
-                    </form>
-
                     {{-- TASK TABLE (Lock PDF Rounded #5B9BD5 Style) --}}
                     <div class="tdl-table-scroll">
                         <table class="tdl-table">
@@ -818,7 +848,7 @@
                                                     <i class="fa-solid fa-pen-to-square"></i>
                                                 </a>
 
-                                                <form method="POST" action="{{ route('todos.destroy', $todo) }}" onsubmit="return confirm('Are you sure you want to delete this task?');" style="display:inline;">
+                                                <form method="POST" action="{{ route('todos.destroy', $todo) }}" data-confirm-delete="Are you sure you want to delete this record?" style="display:inline;">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="tdl-circle-btn tdl-circle-del" title="Delete Task">

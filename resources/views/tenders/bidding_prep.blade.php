@@ -949,13 +949,10 @@
                             <div id="tdBidFieldsBlock" style="display:flex; flex-direction:column; gap:7px;">
                                 <div class="td-bs-row">
                                     <label for="tdCdrNo" class="td-inline-label"><i class="fa-solid fa-file-invoice" style="color:#0866D9;" aria-hidden="true"></i><span>CDR / Pay Order No.</span><span class="td-req">*</span></label>
-                                    <div class="td-bs-icon-wrap">
-                                        <i class="fa-solid fa-hashtag td-bs-in-ico" aria-hidden="true"></i>
-                                        <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
-                                            value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
-                                            placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input"
-                                            {{ $hasBidSecSaved ? 'readonly' : '' }}>
-                                    </div>
+                                    <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
+                                        value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
+                                        placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input" style="padding-left:10px;"
+                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
                                 </div>
                                 <div class="td-bs-row">
                                     <label for="tdDepositDate" class="td-inline-label"><i class="fa-regular fa-calendar-days" style="color:#0866D9;" aria-hidden="true"></i><span>Deposit Date</span><span class="td-req">*</span></label>

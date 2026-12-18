@@ -104,15 +104,19 @@
                                 <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                             </div>
                         </div>
-                        <div style="padding:12px 16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; flex:1;">
-                            <div>
-                                <div style="font-size:11.5px; color:#64748B; font-weight:700; margin-bottom:3px;">Contact Person</div>
-                                <div id="purTenderContact" style="font-size:13px; color:#0B2863; font-weight:700;">{{ $selectedTender?->contact_person ?: ($selectedTender?->department?->head_of_department ?? '—') }}</div>
-                                <div style="font-size:11.5px; color:#64748B; font-weight:600; margin-top:4px;">Phone: <span id="purTenderPhone" style="color:#0F172A;">{{ $selectedTender?->department?->contact_no ?? '—' }}</span></div>
+                        <div style="padding:14px 18px; display:flex; flex-direction:column; justify-content:center; gap:10px; flex:1;">
+                            <input type="hidden" name="purchase_date" value="{{ old('purchase_date', $isEdit ? optional($purchase->purchase_date)->format('Y-m-d') : now()->format('Y-m-d')) }}">
+                            <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#0B2863;">
+                                <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                    <i class="fa-regular fa-user"></i>
+                                </span>
+                                <span>Contact Person: <span id="purTenderContact" style="color:#0F172A; font-weight:700;">{{ $selectedTender?->contact_person ?: ($selectedTender?->department?->head_of_department ?? '—') }}</span></span>
                             </div>
-                            <div>
-                                <label class="tsp-f-label">Purchase Date <span style="color:#DC2626;">*</span></label>
-                                <input type="date" name="purchase_date" value="{{ old('purchase_date', $isEdit ? optional($purchase->purchase_date)->format('Y-m-d') : now()->format('Y-m-d')) }}" class="tsp-input" required>
+                            <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#0B2863;">
+                                <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                    <i class="fa-solid fa-phone"></i>
+                                </span>
+                                <span>Contact Number: <span id="purTenderPhone" style="color:#0F172A; font-weight:700;">{{ $selectedTender?->department?->contact_no ?? '—' }}</span></span>
                             </div>
                         </div>
                     </div>
