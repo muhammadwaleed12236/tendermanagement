@@ -1843,7 +1843,7 @@
             if (isDraftSubmit) {
                 if ((!tenderNoInput || !tenderNoInput.value.trim()) && (!titleInput || !titleInput.value.trim())) {
                     e.preventDefault();
-                    showInlineError('tender_no_error', 'Draft ke liye kam az kam Reference Code ya Description zaroori hai.');
+                    showInlineError('tender_no_error', 'Please enter at least a Reference Code or Tender Description for a draft.');
                     if (tenderNoInput) tenderNoInput.focus();
                 }
                 return;
@@ -1856,17 +1856,17 @@
             };
 
             if (!deptInput || !deptInput.value) {
-                markInvalid(deptInput, 'department_error', 'Procuring Department / Agency muntakhab karein.');
+                markInvalid(deptInput, 'department_error', 'Please select a Procuring Department / Agency.');
             }
             if (!tenderNoInput || !tenderNoInput.value.trim()) {
-                markInvalid(tenderNoInput, 'tender_no_error', 'Tender # / Official Reference Code zaroori hai.');
+                markInvalid(tenderNoInput, 'tender_no_error', 'Tender # / Official Reference Code is required.');
             }
             if (!titleInput || !titleInput.value.trim()) {
-                markInvalid(titleInput, 'title_error', 'Tender Description / Scope of Work zaroori hai.');
+                markInvalid(titleInput, 'title_error', 'Tender Description / Scope of Work is required.');
             }
             const budgetNum = parseFloat(budgetHiddenInput ? budgetHiddenInput.value : '0');
             if (!budgetHiddenInput || !budgetHiddenInput.value || isNaN(budgetNum) || budgetNum <= 0) {
-                markInvalid(budgetDisplayInput, 'budget_error', 'Estimated Budget 0 se zyada hona chahiye.');
+                markInvalid(budgetDisplayInput, 'budget_error', 'Estimated Budget must be greater than 0.');
             }
 
             const now = new Date();
@@ -1876,27 +1876,27 @@
             const subErrId = is2E ? 'submission_2e_error' : 'submission_error';
 
             if (!activeSubHidden || !activeSubHidden.value) {
-                markInvalid(activeSubDisplay, subErrId, 'Submission ka waqt zaroori hai.');
+                markInvalid(activeSubDisplay, subErrId, 'Submission Deadline is required.');
             } else {
                 const subDate = new Date(activeSubHidden.value);
                 if (!IS_EDIT_MODE && subDate <= now) {
-                    markInvalid(activeSubDisplay, subErrId, 'Submission ka waqt mustaqbil me hona chahiye.');
+                    markInvalid(activeSubDisplay, subErrId, 'Submission Deadline must be in the future.');
                 }
                 if (!is2E) {
                     const openDisplay = document.getElementById('display_opening_date');
                     if (!openInput1 || !openInput1.value) {
-                        markInvalid(openDisplay, 'opening_error', 'Bid Opening ka waqt zaroori hai.');
+                        markInvalid(openDisplay, 'opening_error', 'Bid Opening Date & Time is required.');
                     } else if (new Date(openInput1.value) < subDate) {
-                        markInvalid(openDisplay, 'opening_error', 'Bid Opening ka waqt Submission ke waqt se pehle nahi ho sakta.');
+                        markInvalid(openDisplay, 'opening_error', 'Bid Opening Date & Time cannot be earlier than the Submission Deadline.');
                     }
                 }
             }
 
             if (!reqInput || !reqInput.value.trim()) {
-                markInvalid(reqInput, 'requirements_error', 'Vendor Eligibility Criteria & Compliance Requirements zaroori hain.');
+                markInvalid(reqInput, 'requirements_error', 'Vendor Eligibility Criteria & Compliance Requirements are required.');
             }
             if (!HAS_EXISTING_DOC && (!fileInput || !fileInput.files || !fileInput.files.length)) {
-                markInvalid(document.getElementById('tender_file_empty_box'), 'tender_document_error', 'Tender Document upload karna zaroori hai.');
+                markInvalid(document.getElementById('tender_file_empty_box'), 'tender_document_error', 'Tender Document upload is required.');
             }
 
             if (firstInvalidEl) {
@@ -1947,14 +1947,14 @@
                 if (!TENDER_DOC_ALLOWED_EXT.includes(ext)) {
                     input.value = '';
                     resetTenderFileBoxes(emptyBox, selectedBox, progressBox);
-                    showInlineError('tender_document_error', 'Yeh file type supported nahi hai.');
+                    showInlineError('tender_document_error', 'This file type is not supported.');
                     selectedFileBlob = null;
                     return;
                 }
                 if (file.size > TENDER_DOC_MAX_BYTES) {
                     input.value = '';
                     resetTenderFileBoxes(emptyBox, selectedBox, progressBox);
-                    showInlineError('tender_document_error', 'File ka size 10 MB se zyada hai.');
+                    showInlineError('tender_document_error', 'File size exceeds 10 MB limit.');
                     selectedFileBlob = null;
                     return;
                 }

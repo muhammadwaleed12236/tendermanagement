@@ -124,28 +124,25 @@
                 </form>
 
                 @if($selectedTender)
-                    <a href="{{ route('tsp.purchases.create', ['tender_id' => $selectedTender->id]) }}" class="tsp-btn tsp-btn-blue">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-                        <span>Purchase Entry</span>
-                    </a>
-                    <a href="{{ route('tsp.sales.create', ['tender_id' => $selectedTender->id]) }}" class="tsp-btn tsp-btn-green">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-                        <span>Sales Entry</span>
-                    </a>
-                    <a href="{{ route('tsp.complete-report', ['tender_id' => $selectedTender->id]) }}" class="tsp-btn tsp-btn-purple">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
-                        <span>Complete Report</span>
+                    <a href="{{ route('tsp.dashboard.export', array_filter(['tender_id' => $selectedTender->id, 'vendor_id' => request('vendor_id'), 'search' => request('search')])) }}" class="tsp-btn tsp-btn-green">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l4 4m0-4-4 4"/></svg>
+                        <span>Export</span>
                     </a>
                 @endif
-                <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-white">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                    <span>Print</span>
-                </button>
                 <a href="{{ route('tenders.reports') }}" class="tsp-btn tsp-btn-white">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                     <span>Back to List</span>
                 </a>
             </div>
+
+            @if(!$selectedTender)
+                <div style="padding:14px 18px; border-radius:12px; background:#FEF2F2; border:1.5px solid #FCA5A5; color:#991B1B; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <span>No matching awarded tender records found{{ request('search') ? ' for "' . e(request('search')) . '"' : '' }}.</span>
+                    @if(request('search'))
+                        <a href="{{ route('tsp.dashboard') }}" class="tsp-btn tsp-btn-white tsp-btn-sm">Reset Search</a>
+                    @endif
+                </div>
+            @endif
 
             {{-- TENDER DETAILS & CONTACT PERSON --}}
             <div class="tsp-top-grid">
@@ -177,9 +174,9 @@
                                 <tbody>
                                     <tr>
                                         <td>01</td>
-                                        <td style="font-weight:500; color:#0B2863;">{{ $selectedTender->effective_tender_no ?? '—' }}</td>
-                                        <td class="left">{{ $selectedTender->title ?? '—' }}</td>
-                                        <td>{{ $selectedTender->department->name ?? '—' }}</td>
+                                        <td>{{ $selectedTender?->effective_tender_no ?? '—' }}</td>
+                                        <td class="left">{{ $selectedTender?->title ?? '—' }}</td>
+                                        <td>{{ $selectedTender?->department?->name ?? '—' }}</td>
                                         <td>{{ $awardDate ? $awardDate->format('d M Y') : '—' }}</td>
                                         <td><span class="tsp-pill-green">Rs. {{ number_format($awardValue, 0) }}</span></td>
                                     </tr>
@@ -206,13 +203,13 @@
                             <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             </span>
-                            <span>Contact Person: <span style="color:#0F172A; font-weight:700;">{{ $selectedTender->contact_person ?: ($selectedTender->department->head_of_department ?? '—') }}</span></span>
+                            <span>Contact Person: <span style="color:#0F172A; font-weight:700;">{{ $selectedTender?->contact_person ?: ($selectedTender?->department?->head_of_department ?? '—') }}</span></span>
                         </div>
                         <div style="display:flex; align-items:center; gap:9px;">
                             <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             </span>
-                            <span>Contact Number: <span style="color:#0F172A; font-weight:700;">{{ $selectedTender->department->contact_no ?? '—' }}</span></span>
+                            <span>Contact Number: <span style="color:#0F172A; font-weight:700;">{{ $selectedTender?->department?->contact_no ?? '—' }}</span></span>
                         </div>
                     </div>
                 </div>

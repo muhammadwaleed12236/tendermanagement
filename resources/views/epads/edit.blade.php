@@ -1017,10 +1017,6 @@
                     </button>
 
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <a href="{{ route('epads.show', $epad) }}?print=1" target="_blank" class="epe-btn epe-btn-print">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
-                            <span>Print</span>
-                        </a>
                         <button type="submit" name="action" value="save" class="epe-btn-update" title="Update Record">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm3-10H6V5h9v4z"/></svg>
                             <span class="epe-btn-sep" aria-hidden="true"></span>

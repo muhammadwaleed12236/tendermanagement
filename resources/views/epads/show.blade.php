@@ -841,15 +841,6 @@
                                 <span>Edit Record</span>
                             </a>
                         @endif
-                        <button type="button" class="eps-btn eps-btn-print" onclick="printEpadRecord(@js($epad->displayRefNo()))">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
-                            <span>Print</span>
-                        </button>
-                        <button type="button" class="eps-btn-pdf" onclick="printEpadRecord(@js($epad->displayRefNo()))" title="Print / Save as {{ $epad->displayRefNo() }}.pdf">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 2h8l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#FFFFFF"/><path d="M14 2v5h5" fill="#FECACA"/><path d="M9.5 13.5c1-2.5 2.5-4 2.5-5.5s-.8-1-1 0c-.3 1.3.5 3.3 2.5 4.5 1.3.8 2.8.8 2.8 0s-1.5-.8-3.3 0c-2 .8-4.5 2-3.5 1z" stroke="#B91C1C" stroke-width="1.2" stroke-linecap="round"/><rect x="6.5" y="15.5" width="11" height="5" rx="1" fill="#B91C1C"/><text x="12" y="19.3" text-anchor="middle" font-size="4.4" font-weight="800" fill="#FFFFFF" font-family="Arial,sans-serif">PDF</text></svg>
-                            <span class="eps-btn-sep" aria-hidden="true"></span>
-                            <span>PDF</span>
-                        </button>
                     </div>
                 </div>
 

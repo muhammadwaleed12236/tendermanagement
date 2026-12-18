@@ -6,8 +6,11 @@ use App\Models\ActivityLog;
 use App\Models\Todo;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class TodoController extends Controller
 {
@@ -131,6 +134,18 @@ class TodoController extends Controller
         ));
     }
 
+    private function widenTodoColumnsForMysql(): void
+    {
+        $driver = DB::getDriverName();
+        if (in_array($driver, ['mysql', 'mariadb'], true) && Schema::hasTable('todos')) {
+            DB::statement("ALTER TABLE `todos` MODIFY COLUMN `category` VARCHAR(50) NOT NULL DEFAULT 'general'");
+            DB::statement("ALTER TABLE `todos` MODIFY COLUMN `priority` VARCHAR(30) NOT NULL DEFAULT 'medium'");
+            if (Schema::hasColumn('todos', 'status')) {
+                DB::statement("ALTER TABLE `todos` MODIFY COLUMN `status` VARCHAR(30) NOT NULL DEFAULT 'pending'");
+            }
+        }
+    }
+
     public function create()
     {
         $todo = null;
@@ -163,20 +178,27 @@ class TodoController extends Controller
             ? 'completed'
             : ($dueDate->lt(Carbon::today()) ? 'overdue' : $validated['status']);
 
-        $todo = Todo::create([
+        $attributes = [
             'title' => $validated['title'],
             'category' => $validated['category'],
             'priority' => $validated['priority'],
             'status' => $effectiveStatus,
             'due_date' => $validated['due_date'],
-            'assigned_to' => $validated['assigned_to'] ?? null,
+            'assigned_to' => !empty($validated['assigned_to']) ? (int) $validated['assigned_to'] : null,
             'description' => $validated['description'] ?? null,
             'remarks' => $validated['remarks'] ?? null,
             'is_completed' => $isCompleted,
             'completed_at' => $isCompleted ? Carbon::now() : null,
             'completed_by' => $isCompleted ? Auth::id() : null,
             'created_by' => Auth::id(),
-        ]);
+        ];
+
+        try {
+            $todo = Todo::create($attributes);
+        } catch (QueryException $e) {
+            $this->widenTodoColumnsForMysql();
+            $todo = Todo::create($attributes);
+        }
 
         ActivityLog::record('create', 'Todo', "Created task '{$todo->title}'", $todo);
 
@@ -225,19 +247,26 @@ class TodoController extends Controller
             ? 'completed'
             : ($dueDate->lt(Carbon::today()) ? 'overdue' : ($validated['status'] === 'overdue' ? 'pending' : $validated['status']));
 
-        $todo->update([
+        $attributes = [
             'title' => $validated['title'],
             'category' => $validated['category'],
             'priority' => $validated['priority'],
             'status' => $effectiveStatus,
             'due_date' => $validated['due_date'],
-            'assigned_to' => $validated['assigned_to'] ?? null,
+            'assigned_to' => !empty($validated['assigned_to']) ? (int) $validated['assigned_to'] : null,
             'description' => $validated['description'] ?? null,
             'remarks' => $validated['remarks'] ?? null,
             'is_completed' => $isCompleted,
             'completed_at' => $isCompleted ? ($todo->completed_at ?: Carbon::now()) : null,
             'completed_by' => $isCompleted ? ($todo->completed_by ?: Auth::id()) : null,
-        ]);
+        ];
+
+        try {
+            $todo->update($attributes);
+        } catch (QueryException $e) {
+            $this->widenTodoColumnsForMysql();
+            $todo->update($attributes);
+        }
 
         ActivityLog::record('update', 'Todo', "Updated task '{$todo->title}'", $todo);
 

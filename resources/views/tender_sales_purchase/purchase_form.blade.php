@@ -14,8 +14,11 @@
                 $tData = $awardedTenders->mapWithKeys(fn ($t) => [
                     $t->id => [
                         'no' => $t->effective_tender_no,
+                        'ref' => $t->reference_no ?? '—',
                         'title' => $t->title,
                         'dept' => $t->department?->name ?? '—',
+                        'contact' => $t->contact_person ?: ($t->department?->head_of_department ?? '—'),
+                        'phone' => $t->department?->contact_no ?? '—',
                         'awardDate' => ($t->contract_date ?: ($t->work_order_date ?: ($t->award_letter_date ?: $t->updated_at)))?->format('d M Y') ?? '—',
                         'awardValue' => (float) ($t->contract_value ?: ($t->awarded_amount ?: ($t->budget ?: 0))),
                     ]
@@ -91,14 +94,26 @@
                         </div>
                     </div>
 
-                    <div class="tsp-card" style="padding:14px 16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center;">
-                        <div>
-                            <label class="tsp-f-label">Purchase No.</label>
-                            <input type="text" value="{{ $nextPurchaseNo }}" readonly class="tsp-input" style="background:#F8FAFC; font-weight:700; color:#0B2863;">
+                    <div class="tsp-card" style="display:flex; flex-direction:column;">
+                        <div class="tsp-card-strip">
+                            <div class="tsp-tab-group">
+                                <div class="tsp-curved-tab" style="width:auto; min-width:220px;">
+                                    <span class="tsp-curved-icon" aria-hidden="true"><i class="fa-solid fa-user-tie"></i></span>
+                                    <span>Department / Contact Info</span>
+                                </div>
+                                <svg class="tsp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
                         </div>
-                        <div>
-                            <label class="tsp-f-label">Purchase Date <span style="color:#DC2626;">*</span></label>
-                            <input type="date" name="purchase_date" value="{{ old('purchase_date', $isEdit ? optional($purchase->purchase_date)->format('Y-m-d') : now()->format('Y-m-d')) }}" class="tsp-input" required>
+                        <div style="padding:12px 16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; flex:1;">
+                            <div>
+                                <div style="font-size:11.5px; color:#64748B; font-weight:700; margin-bottom:3px;">Contact Person</div>
+                                <div id="purTenderContact" style="font-size:13px; color:#0B2863; font-weight:700;">{{ $selectedTender?->contact_person ?: ($selectedTender?->department?->head_of_department ?? '—') }}</div>
+                                <div style="font-size:11.5px; color:#64748B; font-weight:600; margin-top:4px;">Phone: <span id="purTenderPhone" style="color:#0F172A;">{{ $selectedTender?->department?->contact_no ?? '—' }}</span></div>
+                            </div>
+                            <div>
+                                <label class="tsp-f-label">Purchase Date <span style="color:#DC2626;">*</span></label>
+                                <input type="date" name="purchase_date" value="{{ old('purchase_date', $isEdit ? optional($purchase->purchase_date)->format('Y-m-d') : now()->format('Y-m-d')) }}" class="tsp-input" required>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -347,23 +362,12 @@
                 </div>
 
                 {{-- FOOTER BUTTONS --}}
-                <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-                    <label id="purAttLabel" class="tsp-btn tsp-btn-white {{ !empty($purchase?->attachment_path) ? 'tsp-attach-has-file' : '' }}" style="cursor:pointer; height:40px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                        <input type="file" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;" onchange="var nm=document.getElementById('purAttName'); var lbl=document.getElementById('purAttLabel'); if(this.files[0]){ nm.textContent=this.files[0].name; lbl.classList.add('tsp-attach-has-file'); } else { nm.textContent=''; lbl.classList.remove('tsp-attach-has-file'); }">
-                        <span>Attach Documents (Vendor Bill / Challan)</span>
-                        <span id="purAttName" style="font-size:11px; color:inherit;">{{ $purchase?->attachment_path ? basename($purchase->attachment_path) : '' }}</span>
-                    </label>
-
+                <div class="tsp-card" style="padding:13px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px;">
                     <div style="display:flex; gap:9px; align-items:center; flex-wrap:wrap;">
                         <button type="submit" onclick="document.getElementById('purAfterSave').value='list'" class="tsp-btn-save-doc" title="Save Record">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm3-10H6V5h9v4z"/></svg>
                             <span class="tsp-btn-sep" aria-hidden="true"></span>
                             <span>Save</span>
-                        </button>
-                        <button type="submit" onclick="document.getElementById('purAfterSave').value='print'" class="tsp-btn tsp-btn-blue" style="height:40px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            <span>Save &amp; Print</span>
                         </button>
                         <a href="{{ route('tsp.purchases.index') }}" class="tsp-btn tsp-btn-white" style="height:40px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
@@ -416,6 +420,10 @@
             document.getElementById('purTenderDept').textContent = t.dept;
             document.getElementById('purAwardDate').textContent = t.awardDate;
             document.getElementById('purAwardValue').textContent = 'Rs. ' + Number(t.awardValue || 0).toLocaleString('en-US');
+            var cEl = document.getElementById('purTenderContact');
+            var pEl = document.getElementById('purTenderPhone');
+            if (cEl) cEl.textContent = t.contact || '—';
+            if (pEl) pEl.textContent = t.phone || '—';
         }
 
         function purSyncVendor(id) {

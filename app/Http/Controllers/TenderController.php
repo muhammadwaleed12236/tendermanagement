@@ -313,7 +313,7 @@ class TenderController extends Controller
                   ->orWhere('bid_security_instrument_no', 'like', "%{$search}%")
                   ->orWhereHas('company', function ($cq) use ($search) {
                       $cq->where('company_name', 'like', "%{$search}%")
-                         ->orWhere('name', 'like', "%{$search}%");
+                         ->orWhere('vendor_no', 'like', "%{$search}%");
                   })
                   ->orWhereHas('department', function ($dq) use ($search) {
                       $dq->where('name', 'like', "%{$search}%");
@@ -480,7 +480,8 @@ class TenderController extends Controller
             case 'pending_award_docs':
                 $query->where(function ($q) {
                     $q->where('tender_outcome', 'won')
-                      ->orWhere('status', 'awarded');
+                      ->orWhere('status', 'awarded')
+                      ->orWhere('stage_2_status', 'won');
                 })->where(function ($q) {
                     $q->where('has_letter_of_intent', false)
                       ->orWhere('has_award_letter', false)
@@ -737,13 +738,13 @@ class TenderController extends Controller
             'requirements' => $reqPrefix . '|string|max:500',
             'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,zip', 'max:10240'],
         ], [
-            'document.mimes' => 'Yeh file type supported nahi hai.',
-            'document.max' => 'File ka size 10 MB se zyada hai.',
-            'document.required' => 'Tender Document zaroori hai.',
-            'requirements.required' => 'Vendor Eligibility Criteria & Compliance Requirements zaroori hain.',
-            'requirements.max' => 'Requirements ki had 500 characters hai.',
-            'tender_no.unique' => 'Yeh Tender Reference Code pehle se maujood hai.',
-            'submission_deadline.required' => 'Tender Submission ka waqt zaroori hai.',
+            'document.mimes' => 'This file type is not supported. Allowed formats: PDF, DOC, DOCX, JPG, PNG, ZIP.',
+            'document.max' => 'File size must not exceed 10 MB.',
+            'document.required' => 'Tender Document is required.',
+            'requirements.required' => 'Vendor Eligibility Criteria & Compliance Requirements are required.',
+            'requirements.max' => 'Requirements must not exceed 500 characters.',
+            'tender_no.unique' => 'This Tender Reference Code already exists.',
+            'submission_deadline.required' => 'Tender Submission Deadline is required.',
         ]);
 
         $tenderType = $validated['tender_type'] ?? 'tender';
@@ -807,23 +808,23 @@ class TenderController extends Controller
         // Schedule validations (SRS Section 4) — Paper tender, non-draft
         if (!$isDraft && $tenderType !== 'epad') {
             if (empty($submissionDeadline)) {
-                return back()->withErrors(['submission_deadline' => 'Tender Submission ka waqt zaroori hai.'])->withInput();
+                return back()->withErrors(['submission_deadline' => 'Tender Submission Deadline is required.'])->withInput();
             }
             $submissionCarbon = \Carbon\Carbon::parse($submissionDeadline);
             if ($submissionCarbon->isPast()) {
-                return back()->withErrors(['submission_deadline' => 'Submission ka waqt mustaqbil me hona chahiye.'])->withInput();
+                return back()->withErrors(['submission_deadline' => 'Submission Deadline must be in the future.'])->withInput();
             }
             if (empty($generalOpening)) {
-                return back()->withErrors(['opening_date' => 'Bid Opening ka waqt zaroori hai.'])->withInput();
+                return back()->withErrors(['opening_date' => 'Bid Opening Date & Time is required.'])->withInput();
             }
             if (\Carbon\Carbon::parse($generalOpening)->lt($submissionCarbon)) {
-                return back()->withErrors(['opening_date' => 'Bid Opening ka waqt Submission ke waqt se pehle nahi ho sakta.'])->withInput();
+                return back()->withErrors(['opening_date' => 'Bid Opening Date & Time cannot be earlier than the Submission Deadline.'])->withInput();
             }
         }
 
         // Document requirement (SRS Section 5) — Paper tender, non-draft
         if ($isPaperCreate && !$request->hasFile('document')) {
-            return back()->withErrors(['document' => 'Tender Document zaroori hai.'])->withInput();
+            return back()->withErrors(['document' => 'Tender Document is required.'])->withInput();
         }
 
         $referenceNo = 'TND-' . date('Y') . '-' . strtoupper(Str::random(5));
@@ -885,7 +886,7 @@ class TenderController extends Controller
         $isDraft = $request->boolean('is_draft') || $request->input('action') === 'draft';
 
         if ($isDraft && empty(trim((string) ($validated['tender_no'] ?? ''))) && empty(trim((string) ($validated['title'] ?? '')))) {
-            return back()->withErrors(['tender_no' => 'Kam az kam Reference Code ya Description zaroori hai.'])->withInput();
+            return back()->withErrors(['tender_no' => 'Please enter at least a Reference Code or Tender Description for a draft.'])->withInput();
         }
 
         $safeTitle = !empty(trim((string) ($validated['title'] ?? '')))
@@ -1153,57 +1154,66 @@ class TenderController extends Controller
 
     public function downloadDocument(Request $request, Tender $tender)
     {
-        $tender->load(['creator', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount']);
+        $tender->load(['creator', 'department', 'company', 'loiCompany', 'awardCompany', 'tenderFeeBankAccount', 'bidSecurityBankAccount']);
 
         $type = $request->get('type', 'document');
+        $inline = $request->boolean('inline');
 
-        if ($type === 'fee_receipt' && $tender->tender_fee_receipt_file && Storage::disk('public')->exists($tender->tender_fee_receipt_file)) {
-            $extension = pathinfo($tender->tender_fee_receipt_file, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-fee-receipt.' . $extension;
-            return Storage::disk('public')->download($tender->tender_fee_receipt_file, $fileName);
+        $serveFile = function (?string $path, string $suffix) use ($tender, $inline) {
+            if (empty($path) || !Storage::disk('public')->exists($path)) {
+                return null;
+            }
+            $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
+            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-' . $suffix . '.' . $extension;
+            if ($inline) {
+                return Storage::disk('public')->response($path, $fileName, [
+                    'Content-Disposition' => 'inline; filename="' . $fileName . '"',
+                ]);
+            }
+            return Storage::disk('public')->download($path, $fileName);
+        };
+
+        $fileResponse = match ($type) {
+            'fee_receipt' => $serveFile($tender->tender_fee_receipt_file, 'fee-receipt'),
+            'bid_security' => $serveFile($tender->bid_security_file, 'bid-security-cdr'),
+            'loi' => $serveFile($tender->letter_of_intent_file, 'loi'),
+            'award', 'award_letter' => $serveFile($tender->award_letter_file, 'award-letter'),
+            'performance_security' => $serveFile($tender->performance_security_file, 'performance-security'),
+            'contract' => $serveFile($tender->contract_file, 'contract'),
+            default => null,
+        };
+
+        if ($fileResponse) {
+            return $fileResponse;
         }
 
-        if ($type === 'bid_security' && $tender->bid_security_file && Storage::disk('public')->exists($tender->bid_security_file)) {
-            $extension = pathinfo($tender->bid_security_file, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-bid-security-cdr.' . $extension;
-            return Storage::disk('public')->download($tender->bid_security_file, $fileName);
+        // If a generated award document type is requested without a physical attachment, render its official printable view
+        $printTab = match ($type) {
+            'loi' => 'loi',
+            'performance_security' => 'performance-security',
+            'award', 'award_letter' => 'award-letter',
+            'contract' => 'contract-details',
+            default => null,
+        };
+
+        if ($printTab) {
+            $headers = ['Content-Type' => 'text/html; charset=UTF-8'];
+            if (!$inline) {
+                $docSlug = Str::slug(($tender->effective_tender_no ?: $tender->title) . '-' . $printTab) . '.html';
+                $headers['Content-Disposition'] = 'attachment; filename="' . $docSlug . '"';
+            }
+            return response()->view('tenders.award_document_print', ['tender' => $tender, 'tab' => $printTab], 200, $headers);
         }
 
-        if ($type === 'loi' && $tender->letter_of_intent_file && Storage::disk('public')->exists($tender->letter_of_intent_file)) {
-            $extension = pathinfo($tender->letter_of_intent_file, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-loi.' . $extension;
-            return Storage::disk('public')->download($tender->letter_of_intent_file, $fileName);
+        if ($response = $serveFile($tender->document_path, 'rfp')) {
+            return $response;
         }
 
-        if (in_array($type, ['award', 'award_letter'], true) && $tender->award_letter_file && Storage::disk('public')->exists($tender->award_letter_file)) {
-            $extension = pathinfo($tender->award_letter_file, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-award-letter.' . $extension;
-            return Storage::disk('public')->download($tender->award_letter_file, $fileName);
-        }
-
-        if ($type === 'performance_security' && $tender->performance_security_file && Storage::disk('public')->exists($tender->performance_security_file)) {
-            $extension = pathinfo($tender->performance_security_file, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-performance-security.' . $extension;
-            return Storage::disk('public')->download($tender->performance_security_file, $fileName);
-        }
-
-        if ($type === 'contract' && $tender->contract_file && Storage::disk('public')->exists($tender->contract_file)) {
-            $extension = pathinfo($tender->contract_file, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-contract.' . $extension;
-            return Storage::disk('public')->download($tender->contract_file, $fileName);
-        }
-
-        if ($tender->document_path && Storage::disk('public')->exists($tender->document_path)) {
-            $extension = pathinfo($tender->document_path, PATHINFO_EXTENSION) ?: 'pdf';
-            $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-rfp.' . $extension;
-            return Storage::disk('public')->download($tender->document_path, $fileName);
-        }
-
-        // Download official tender RFP dossier as HTML file when no physical attachment is uploaded
+        // Download or view official tender RFP dossier as HTML file when no physical attachment is uploaded
         $dossierFilename = Str::slug($tender->effective_tender_no ?: $tender->title) . '-tender-dossier.html';
         return response()->view('tenders.dossier', compact('tender'), 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $dossierFilename . '"',
+            'Content-Disposition' => ($inline ? 'inline' : 'attachment') . '; filename="' . $dossierFilename . '"',
         ]);
     }
 

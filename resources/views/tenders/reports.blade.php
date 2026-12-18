@@ -490,13 +490,16 @@
             appearance: none;
             -webkit-appearance: none;
             -moz-appearance: none;
+            height: 100%;
+            line-height: 38px;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 2px center;
-            padding-right: 22px;
+            background-position: right 10px center;
+            padding: 0 30px 0 12px;
             cursor: pointer;
             font-weight: 600;
         }
+        .tcm-input-wrap.tcm-select-wrap { padding: 0; }
         .tcm-select option { font-weight: 600; }
 
         .tcm-input::placeholder {
@@ -1307,7 +1310,7 @@
                     </div>
                 </div>
 
-                <div class="tcm-header-actions tcm-no-print">
+                <div class="tcm-header-actions tcm-no-print" style="margin-left:auto;">
                     <a href="{{ route('tenders.index') }}" class="tcm-btn-outline">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                             <path
@@ -1322,16 +1325,6 @@
                         </svg>
                         <span>Export Report</span>
                     </a>
-                    @if(Auth::check() && Auth::user()->isAdmin())
-                        <button type="button" onclick="document.getElementById('tcmAddContractModal').classList.add('open')"
-                            class="tcm-btn-primary">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1z" />
-                            </svg>
-                            <span>Add Contract</span>
-                        </button>
-                    @endif
                 </div>
             </div>
 
@@ -1597,7 +1590,7 @@
                         placeholder="Search by Tender No., Reference, Title or Department...">
                 </div>
 
-                <div class="tcm-input-wrap">
+                <div class="tcm-input-wrap tcm-select-wrap">
                     <select name="department_id" class="tcm-select">
                         <option value="">All Departments</option>
                         @foreach($departments as $dept)
@@ -1608,7 +1601,7 @@
                     </select>
                 </div>
 
-                <div class="tcm-input-wrap">
+                <div class="tcm-input-wrap tcm-select-wrap">
                     <select name="status" class="tcm-select">
                         <option value="">All Status</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
@@ -1662,21 +1655,6 @@
                         <svg class="tcm-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
                         </svg>
-                    </div>
-
-                    <div class="tcm-register-tabs tcm-no-print">
-                        <button type="button" onclick="tcmFilterTab('all', this)"
-                            class="tcm-tab-btn {{ $activeTab === 'all' ? 'active' : '' }}">
-                            <span>All Records</span>
-                        </button>
-                        <button type="button" onclick="tcmFilterTab('tenders', this)"
-                            class="tcm-tab-btn {{ $activeTab === 'tenders' ? 'active' : '' }}">
-                            <span>Tenders</span>
-                        </button>
-                        <button type="button" onclick="tcmFilterTab('contracts', this)"
-                            class="tcm-tab-btn {{ $activeTab === 'contracts' ? 'active' : '' }}">
-                            <span>Contracts</span>
-                        </button>
                     </div>
                 </div>
 
@@ -1768,31 +1746,37 @@
                                             'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
                                             'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
                                             'inv_status' => $invNumber ? ucfirst($invStatus) : '—',
-                                            'show_url' => route('tenders.show', ['tender' => $tender->id, 'from' => 'reports']),
+                                            'show_url' => $isWon ? route('tenders.award-documents', $tender) : route('tenders.bidding-prep', $tender),
                                             'award_docs_url' => route('tenders.award-documents', $tender),
-                                            'print_url' => route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter']),
-                                            'docs' => [
-                                                [
+                                            'print_url' => $isWon
+                                                ? route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter'])
+                                                : route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document', 'inline' => 1]),
+                                            'docs' => array_values(array_filter([
+                                                $tender->hasBidSecurityDocument() ? [
                                                     'name' => 'Bid Security',
-                                                    'has_file' => $tender->hasBidSecurityDocument(),
-                                                    'url' => $tender->hasBidSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) : route('tenders.bidding-prep', $tender),
-                                                ],
-                                                [
-                                                    'name' => 'Performance Security',
-                                                    'has_file' => $hasPerfDoc,
-                                                    'url' => $tender->hasPerformanceSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']),
-                                                ],
-                                                [
+                                                    'form_url' => route('tenders.bidding-prep', $tender),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']),
+                                                ] : null,
+                                                ($tender->hasLoiDocument() || (bool) $tender->has_letter_of_intent) ? [
                                                     'name' => 'Letter of Intent',
-                                                    'has_file' => $hasLoiDoc,
-                                                    'url' => $tender->hasLoiDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']),
-                                                ],
-                                                [
+                                                    'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi']),
+                                                ] : null,
+                                                ($tender->hasPerformanceSecurityDocument() || $tender->isPerformanceSecurityPaid() || !empty($tender->performance_certificate_no)) ? [
+                                                    'name' => 'Performance Security',
+                                                    'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security']),
+                                                ] : null,
+                                                ($tender->hasAwardLetterDocument() || (bool) $tender->has_award_letter) ? [
                                                     'name' => 'Award Letter',
-                                                    'has_file' => $hasAwardDoc,
-                                                    'url' => $tender->hasAwardLetterDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
-                                                ],
-                                            ],
+                                                    'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']),
+                                                ] : null,
+                                            ])),
                                         ];
                                     @endphp
                                     <tr data-record-kind="{{ $isWon ? 'contract' : 'tender' }}">
@@ -2041,40 +2025,6 @@
                         </svg>
                         <span>Completed</span>
                     </span>
-                </div>
-
-                <div class="tcm-bottom-actions">
-                    <button type="button" onclick="window.print()" class="tcm-btn-outline">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1565C0">
-                            <path
-                                d="M6 3h12v4H6V3zm13 6H5a3 3 0 0 0-3 3v5h4v4h12v-4h4v-5a3 3 0 0 0-3-3zm-3 10H8v-5h8v5z" />
-                        </svg>
-                        <span>Print</span>
-                    </button>
-                    <a href="{{ route('tenders.reports.export', request()->query()) }}" class="tcm-btn-outline">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1565C0">
-                            <path
-                                d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 12.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
-                        </svg>
-                        <span>Download Report</span>
-                    </a>
-                    @if($wonTenders->isNotEmpty())
-                        <a href="{{ route('tenders.award-documents', $wonTenders->first()) }}" class="tcm-btn-primary">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" />
-                            </svg>
-                            <span>View All Documents</span>
-                        </a>
-                    @else
-                        <a href="{{ route('tenders.reports', ['card_filter' => 'won']) }}" class="tcm-btn-primary">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" />
-                            </svg>
-                            <span>View All Documents</span>
-                        </a>
-                    @endif
                 </div>
             </div>
 
@@ -2363,17 +2313,22 @@
             };
             var docsBody = document.getElementById('tcmVDocsBody');
             docsBody.innerHTML = '';
-            (d.docs || []).forEach(function (doc, idx) {
-                var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
-                var tr = document.createElement('tr');
-                tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
-                    '<td><span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></span></td>' +
-                    '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
-                    '<a href="' + doc.url + '" target="_blank" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
-                    '<a href="' + doc.url + '" ' + (doc.has_file ? 'download' : '') + ' style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
-                    '</div></td>';
-                docsBody.appendChild(tr);
-            });
+            var docList = d.docs || [];
+            if (!docList.length) {
+                docsBody.innerHTML = '<tr><td colspan="3" style="padding:14px; color:#64748B; font-weight:600;">No documents uploaded yet.</td></tr>';
+            } else {
+                docList.forEach(function (doc, idx) {
+                    var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
+                    var tr = document.createElement('tr');
+                    tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
+                        '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
+                        '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
+                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
+                        '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
+                        '</div></td>';
+                    docsBody.appendChild(tr);
+                });
+            }
 
             var invBody = document.getElementById('tcmVInvBody');
             invBody.innerHTML = '<tr>' +

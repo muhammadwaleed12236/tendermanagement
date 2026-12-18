@@ -20,7 +20,7 @@
                     'channel' => $tender->isEpad() ? 'Online – EPADS' : 'Paper Tender',
                     'date_iso' => $subDate->format('Y-m-d'),
                     'date_human' => $subDate->format('d M Y'),
-                    'url' => route('tenders.show', $tender),
+                    'url' => route('tenders.edit', $tender),
                     'prep_url' => route('tenders.bidding-prep', $tender),
                     'is_done' => $tender->isWon() || $tender->isLost() || $tender->isNotInterested(),
                 ];
@@ -38,7 +38,7 @@
                     'channel' => $tender->isEpad() ? 'Online – EPADS' : 'Paper Tender',
                     'date_iso' => $openDate->format('Y-m-d'),
                     'date_human' => $openDate->format('d M Y'),
-                    'url' => route('tenders.show', $tender),
+                    'url' => route('tenders.edit', $tender),
                     'prep_url' => route('tenders.bidding-prep', $tender),
                     'is_done' => $tender->isWon() || $tender->isLost() || $tender->isNotInterested(),
                 ];
@@ -1637,35 +1637,36 @@
                                         'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
                                         'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
                                         'inv_status' => $invNumber ? ucfirst($invStatus) : '—',
-                                        'show_url' => route('tenders.show', $tender),
-                                        'print_url' => route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter']),
-                                        'docs' => [
-                                            [
-                                                'name' => 'Tender Document',
-                                                'has_file' => !empty($tender->document_path),
-                                                'url' => !empty($tender->document_path) ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document']) : route('tenders.edit', $tender),
-                                            ],
-                                            [
+                                        'show_url' => $isWon ? route('tenders.award-documents', $tender) : route('tenders.bidding-prep', $tender),
+                                        'print_url' => $isWon
+                                            ? route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter'])
+                                            : route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document', 'inline' => 1]),
+                                        'docs' => array_values(array_filter([
+                                            $tender->hasBidSecurityDocument() ? [
                                                 'name' => 'Bid Security',
-                                                'has_file' => $tender->hasBidSecurityDocument(),
-                                                'url' => $tender->hasBidSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']) : route('tenders.bidding-prep', $tender),
-                                            ],
-                                            [
-                                                'name' => 'Performance Security',
-                                                'has_file' => $hasPerfDoc,
-                                                'url' => $tender->hasPerformanceSecurityDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']),
-                                            ],
-                                            [
+                                                'form_url' => route('tenders.bidding-prep', $tender),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security']),
+                                            ] : null,
+                                            ($tender->hasLoiDocument() || (bool) $tender->has_letter_of_intent) ? [
                                                 'name' => 'Letter of Intent',
-                                                'has_file' => $hasLoiDoc,
-                                                'url' => $tender->hasLoiDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']),
-                                            ],
-                                            [
+                                                'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'loi']),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'loi']),
+                                            ] : null,
+                                            ($tender->hasPerformanceSecurityDocument() || $tender->isPerformanceSecurityPaid() || !empty($tender->performance_certificate_no)) ? [
+                                                'name' => 'Performance Security',
+                                                'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'performance-security']),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'performance_security']),
+                                            ] : null,
+                                            ($tender->hasAwardLetterDocument() || (bool) $tender->has_award_letter) ? [
                                                 'name' => 'Award Letter',
-                                                'has_file' => $hasAwardDoc,
-                                                'url' => $tender->hasAwardLetterDocument() ? route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']) : route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
-                                            ],
-                                        ],
+                                                'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']),
+                                            ] : null,
+                                        ])),
                                     ];
                                     $trViewPayloads[$tender->id] = $trViewPayload;
                                 @endphp
@@ -2411,17 +2412,22 @@
             };
             var docsBody = document.getElementById('trVDocsBody');
             docsBody.innerHTML = '';
-            (d.docs || []).forEach(function (doc, idx) {
-                var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
-                var tr = document.createElement('tr');
-                tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
-                    '<td><span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></span></td>' +
-                    '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
-                    '<a href="' + doc.url + '" target="_blank" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
-                    '<a href="' + doc.url + '" ' + (doc.has_file ? 'download' : '') + ' style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
-                    '</div></td>';
-                docsBody.appendChild(tr);
-            });
+            var docList = d.docs || [];
+            if (!docList.length) {
+                docsBody.innerHTML = '<tr><td colspan="3" style="padding:14px; color:#64748B; font-weight:600;">No documents uploaded yet.</td></tr>';
+            } else {
+                docList.forEach(function (doc, idx) {
+                    var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
+                    var tr = document.createElement('tr');
+                    tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
+                        '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
+                        '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
+                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
+                        '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
+                        '</div></td>';
+                    docsBody.appendChild(tr);
+                });
+            }
 
             var invBody = document.getElementById('trVInvBody');
             invBody.innerHTML = '<tr>' +

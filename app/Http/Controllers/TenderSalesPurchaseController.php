@@ -135,6 +135,133 @@ class TenderSalesPurchaseController extends Controller
         ));
     }
 
+    public function exportDashboard(Request $request)
+    {
+        $awardedTenders = $this->awardedTendersQuery($request->input('search'))->get();
+        $selectedTender = $request->filled('tender_id')
+            ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
+            : $awardedTenders->first();
+
+        if (!$selectedTender && $request->filled('tender_id')) {
+            $selectedTender = $this->awardedTendersQuery()->get()->firstWhere('id', (int) $request->tender_id);
+        }
+
+        $headers = [
+            'Section', 'Tender No.', 'Date', 'Party / Vendor / Department',
+            'Item Description / Reference', 'Unit / Mode', 'Qty', 'Rate / Summary (Rs.)',
+            'Total Amount (Rs.)', 'Paid / Received (Rs.)', 'Remaining (Rs.)',
+        ];
+        $rows = [];
+
+        if ($selectedTender) {
+            $tNo = $selectedTender->effective_tender_no;
+            $deptName = $selectedTender->department?->name ?? '-';
+            $awardDate = optional($this->resolveTenderAwardDate($selectedTender))->format('d M Y') ?? '-';
+            $awardValue = $this->resolveTenderAwardValue($selectedTender);
+
+            $purchases = TspPurchase::with(['vendor', 'items', 'payments'])
+                ->where('tender_id', $selectedTender->id)
+                ->when($request->filled('vendor_id'), fn ($q) => $q->where('vendor_id', (int) $request->vendor_id))
+                ->orderBy('purchase_date')
+                ->get();
+            $sales = TspSale::with(['items', 'receipts'])
+                ->where('tender_id', $selectedTender->id)
+                ->orderBy('sales_date')
+                ->get();
+
+            $rows[] = [
+                'Tender Overview', $tNo, $awardDate, $deptName,
+                $selectedTender->title, '-', '-', '-', $awardValue, '-', '-',
+            ];
+
+            foreach ($purchases as $p) {
+                $vName = $p->vendor?->name ?? '-';
+                $pDate = optional($p->purchase_date)->format('d M Y') ?? '-';
+                foreach ($p->items as $idx => $item) {
+                    $rows[] = [
+                        'Purchase Item',
+                        $tNo,
+                        $pDate,
+                        $vName,
+                        $item->description,
+                        $item->unit,
+                        (float) $item->qty,
+                        (float) $item->rate,
+                        (float) $item->amount,
+                        $idx === 0 ? (float) $p->total_paid : '',
+                        $idx === 0 ? (float) $p->remaining_payable : '',
+                    ];
+                }
+                foreach ($p->payments as $pay) {
+                    $rows[] = [
+                        'Vendor Payment',
+                        $tNo,
+                        optional($pay->payment_date)->format('d M Y') ?? '-',
+                        $vName,
+                        $pay->remarks ?: 'Vendor Installment Payment',
+                        $pay->mode . ($pay->ref_no ? ' (' . $pay->ref_no . ')' : ''),
+                        '-',
+                        '-',
+                        '',
+                        (float) $pay->amount,
+                        '',
+                    ];
+                }
+            }
+
+            foreach ($sales as $s) {
+                $sDate = optional($s->sales_date)->format('d M Y') ?? '-';
+                $received = (float) ($s->total_received + (float) $s->advance_amount);
+                foreach ($s->items as $idx => $item) {
+                    $rows[] = [
+                        'Sales Supply',
+                        $tNo,
+                        $sDate,
+                        $deptName,
+                        $item->description,
+                        $item->unit,
+                        (float) $item->qty,
+                        (float) $item->rate,
+                        (float) $item->amount,
+                        $idx === 0 ? $received : '',
+                        $idx === 0 ? (float) $s->remaining_receivable : '',
+                    ];
+                }
+                foreach ($s->receipts as $rec) {
+                    $rows[] = [
+                        'Department Receipt',
+                        $tNo,
+                        optional($rec->receipt_date)->format('d M Y') ?? '-',
+                        $deptName,
+                        $rec->remarks ?: 'Customer Receipt',
+                        $rec->mode . ($rec->ref_no ? ' (' . $rec->ref_no . ')' : ''),
+                        '-',
+                        '-',
+                        '',
+                        (float) $rec->amount,
+                        '',
+                    ];
+                }
+            }
+
+            $totalPurchase = (float) $purchases->sum(fn ($p) => $p->total_amount);
+            $totalVendorPaid = (float) $purchases->sum(fn ($p) => $p->total_paid);
+            $totalSales = (float) $sales->sum(fn ($s) => $s->total_amount);
+            $totalDeptRec = (float) $sales->sum(fn ($s) => $s->total_received + (float) $s->advance_amount);
+            $grossProfit = $totalSales - $totalPurchase;
+            $margin = $totalSales > 0 ? round(($grossProfit / $totalSales) * 100, 2) . '%' : '-';
+
+            $rows[] = ['Summary', $tNo, '-', 'Total Award Value', $selectedTender->title, '-', '-', '-', $awardValue, '-', '-'];
+            $rows[] = ['Summary', $tNo, '-', 'Total Purchase', '-', '-', '-', '-', $totalPurchase, $totalVendorPaid, max(0, $totalPurchase - $totalVendorPaid)];
+            $rows[] = ['Summary', $tNo, '-', 'Total Sales (Supply)', '-', '-', '-', '-', $totalSales, $totalDeptRec, max(0, $totalSales - $totalDeptRec)];
+            $rows[] = ['Summary', $tNo, '-', 'Gross Profit & Margin', 'Margin: ' . $margin, '-', '-', '-', $grossProfit, '-', '-'];
+        }
+
+        $file = XlsxExporter::generate($headers, $rows, 'Tender Detail Report');
+        $slug = $selectedTender ? \Illuminate\Support\Str::slug($selectedTender->effective_tender_no) : 'all';
+        return response()->download($file, 'tender-detail-' . $slug . '-' . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
+    }
+
     public function storeVendor(Request $request)
     {
         $validated = $request->validate([
@@ -225,7 +352,7 @@ class TenderSalesPurchaseController extends Controller
     {
         $purchases = $this->buildPurchaseRegisterQuery($request)->get();
         $headers = [
-            'Sr. No.', 'Purchase No.', 'Tender No.', 'Tender Title', 'Department Name',
+            'Sr. No.', 'Tender No.', 'Tender Title', 'Department Name',
             'Vendor / Shop Name', 'Purchase Date', 'Items', 'Purchase Amount (Rs.)',
             'Paid Amount (Rs.)', 'Remaining (Rs.)',
         ];
@@ -233,7 +360,6 @@ class TenderSalesPurchaseController extends Controller
         foreach ($purchases as $idx => $p) {
             $rows[] = [
                 $idx + 1,
-                $p->purchase_no,
                 $p->tender?->effective_tender_no ?? '-',
                 $p->tender?->title ?? '-',
                 $p->tender?->department?->name ?? '-',
@@ -246,7 +372,7 @@ class TenderSalesPurchaseController extends Controller
             ];
         }
 
-        $file = XlsxExporter::generate($headers, $rows, 'Tender Purchase Register');
+        $file = XlsxExporter::generate($headers, $rows, 'Tender Purchase Register', [0, 6]);
         return response()->download($file, 'tender-purchase-register-' . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
     }
 
@@ -508,7 +634,7 @@ class TenderSalesPurchaseController extends Controller
     {
         $sales = $this->buildSalesRegisterQuery($request)->get();
         $headers = [
-            'Sr. No.', 'Sales No.', 'Sales Order No.', 'Tender No.', 'Tender Title',
+            'Sr. No.', 'Tender No.', 'Tender Title',
             'Department Name', 'Sales Date', 'Items', 'Sales Amount (Rs.)',
             'Received Amount (Rs.)', 'Remaining (Rs.)',
         ];
@@ -516,8 +642,6 @@ class TenderSalesPurchaseController extends Controller
         foreach ($sales as $idx => $s) {
             $rows[] = [
                 $idx + 1,
-                $s->sales_no,
-                $s->sales_order_no,
                 $s->tender?->effective_tender_no ?? '-',
                 $s->tender?->title ?? '-',
                 $s->tender?->department?->name ?? '-',
@@ -529,7 +653,7 @@ class TenderSalesPurchaseController extends Controller
             ];
         }
 
-        $file = XlsxExporter::generate($headers, $rows, 'Tender Sales Register');
+        $file = XlsxExporter::generate($headers, $rows, 'Tender Sales Register', [0, 5]);
         return response()->download($file, 'tender-sales-register-' . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
     }
 
@@ -649,11 +773,10 @@ class TenderSalesPurchaseController extends Controller
             ->get()
             ->sum(fn ($s) => $s->total_amount);
         $awardVal = $this->resolveTenderAwardValue($tender);
-        if ($awardVal > 0 && ($otherSales + $totalSales) > $awardVal) {
-            if (!Auth::user()->isAdmin()) {
-                return back()->withInput()->withErrors(['items' => 'Total Sales exceed Tender Award Value. Only an Administrator can approve over-award sales.']);
-            }
-            $warnings[] = 'Note: Cumulative Sales exceed Tender Award Value.';
+        if ($awardVal > 0 && ($otherSales + $totalSales) > $awardVal + 0.01) {
+            return back()->withInput()->withErrors([
+                'items' => 'Total Sales Amount (Rs. ' . number_format($otherSales + $totalSales, 0) . ') cannot exceed the Tender Award Value (Rs. ' . number_format($awardVal, 0) . '). Sales entry was not saved.',
+            ]);
         }
 
         $attachmentPath = $existing?->attachment_path;

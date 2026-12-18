@@ -43,35 +43,37 @@
         <div id="globalConfirmDeleteBackdrop"
              style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15, 23, 42, 0.56); backdrop-filter:blur(2px); align-items:center; justify-content:center; padding:16px;"
              role="dialog" aria-modal="true" aria-labelledby="globalConfirmDeleteTitle">
-            <div style="width:100%; max-width:340px; background:linear-gradient(180deg, #FF3B30 0%, #D90416 62%, #B8000F 100%); border-radius:18px; padding:0 2px 2px; overflow:hidden; box-shadow:0 22px 46px rgba(15, 23, 42, 0.36), inset 0 1px 0 rgba(255,255,255,0.45); font-family:'Inter', system-ui, -apple-system, sans-serif;">
-                <div style="padding:11px 15px 10px; display:flex; align-items:center; justify-content:space-between; color:#FFFFFF;">
+            <div style="width:100%; max-width:342px; background:#FFFFFF; border:1.5px solid #BFD7F4; border-radius:16px; overflow:hidden; box-shadow:0 18px 40px rgba(15, 23, 42, 0.30), 0 6px 18px rgba(37, 99, 235, 0.14); font-family:'Inter', system-ui, -apple-system, sans-serif;">
+                <div style="background:linear-gradient(180deg, #EC1C24 0%, #C40808 100%); padding:11px 16px; display:flex; align-items:center; justify-content:space-between; color:#FFFFFF;">
                     <div style="display:flex; align-items:center; gap:9px;">
-                        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4.8c0-.44.36-.8.8-.8h4.4c.44 0 .8.36.8.8V7m1.5 0v12.2c0 .99-.81 1.8-1.8 1.8H8.3c-.99 0-1.8-.81-1.8-1.8V7m3.3 4v6.5m2.2-6.5v6.5m2.2-6.5v6.5"/>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5h17M8.5 6.5V4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2m2.2 0v12.2a1.8 1.8 0 0 1-1.8 1.8H8.1a1.8 1.8 0 0 1-1.8-1.8V6.5h11.4z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 10.2v6.6M14 10.2v6.6"/>
                         </svg>
-                        <span id="globalConfirmDeleteTitle" style="font-size:16.5px; font-weight:700; letter-spacing:-0.01em;">Confirm Delete</span>
+                        <span id="globalConfirmDeleteTitle" style="font-size:16px; font-weight:700; letter-spacing:-0.01em;">Confirm Delete</span>
                     </div>
                     <button type="button" id="globalConfirmDeleteClose" aria-label="Close"
-                            style="background:transparent; border:none; color:#FFFFFF; font-size:21px; line-height:1; cursor:pointer; padding:2px 5px; border-radius:6px; font-weight:600; opacity:0.95;">&times;</button>
+                            style="background:transparent; border:none; color:#FFFFFF; font-size:21px; line-height:1; cursor:pointer; padding:2px 4px; border-radius:6px; font-weight:600; opacity:0.95;">&times;</button>
                 </div>
 
-                <div style="background:#FFFFFF; border-radius:15px; padding:20px 22px 18px; text-align:center;">
-                    <div style="width:58px; height:58px; border-radius:50%; background:linear-gradient(180deg, #FF5A65 0%, #EE2430 100%); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; box-shadow:0 6px 14px rgba(238, 36, 48, 0.30);">
-                        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4.8c0-.44.36-.8.8-.8h4.4c.44 0 .8.36.8.8V7m1.5 0v12.2c0 .99-.81 1.8-1.8 1.8H8.3c-.99 0-1.8-.81-1.8-1.8V7m3.3 4v6.5m2.2-6.5v6.5m2.2-6.5v6.5"/>
+                <div style="background:#FFFFFF; padding:22px 24px 20px; text-align:center;">
+                    <div style="width:54px; height:54px; border-radius:50%; background:linear-gradient(180deg, #FF535D 0%, #EE2430 100%); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; box-shadow:0 5px 14px rgba(238, 36, 48, 0.28);">
+                        <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5h17M8.5 6.5V4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2m2.2 0v12.2a1.8 1.8 0 0 1-1.8 1.8H8.1a1.8 1.8 0 0 1-1.8-1.8V6.5h11.4z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 10.2v6.6M14 10.2v6.6"/>
                         </svg>
                     </div>
-                    <p id="globalConfirmDeleteMsg" style="margin:0 auto 18px; max-width:255px; font-size:14.5px; font-weight:700; color:#0F172A; line-height:1.4;">
+                    <p id="globalConfirmDeleteMsg" style="margin:0 auto 19px; max-width:255px; font-size:14px; font-weight:600; color:#0F172A; line-height:1.45;">
                         Are you sure you want to delete this record?
                     </p>
 
                     <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
                         <button type="button" id="globalConfirmDeleteCancel"
-                                style="min-width:122px; height:39px; padding:0 18px; border-radius:10px; border:1.5px solid #93B4E8; background:linear-gradient(180deg, #FFFFFF 0%, #EAF2FF 100%); color:#0B2863; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 2px 5px rgba(15, 23, 42, 0.12);">
+                                style="min-width:124px; height:39px; padding:0 18px; border-radius:10px; border:1.5px solid #9CC0EC; background:linear-gradient(180deg, #FFFFFF 0%, #E5F0FF 100%); color:#0B2863; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 3px 7px rgba(21, 101, 192, 0.14);">
                             Cancel
                         </button>
                         <button type="button" id="globalConfirmDeleteOk"
-                                style="min-width:122px; height:39px; padding:0 18px; border-radius:10px; border:1.5px solid #B90C16; background:linear-gradient(180deg, #FF4444 0%, #D40E1A 100%); color:#FFFFFF; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 10px rgba(212, 14, 26, 0.35);">
+                                style="min-width:124px; height:39px; padding:0 18px; border-radius:10px; border:1.5px solid #A30505; background:linear-gradient(180deg, #ED2222 0%, #BD0606 100%); color:#FFFFFF; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 10px rgba(189, 6, 6, 0.34);">
                             Delete
                         </button>
                     </div>

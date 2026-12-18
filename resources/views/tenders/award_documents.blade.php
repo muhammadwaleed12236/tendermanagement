@@ -504,36 +504,49 @@
 
         /* Right Summary KV List */
         .ad-detail-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
             align-items: center;
-            justify-content: space-between;
             gap: 12px;
-            padding: 9px 0;
-            border-bottom: 1px solid #EEF2F7;
+            min-height: 41px;
+            padding: 8px 0;
+            border-bottom: 1px solid #E8EEF6;
             font-size: 13px;
         }
         .ad-detail-row:last-child { border-bottom: none; }
         .ad-detail-key {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             font-weight: 600;
             color: #334155;
             white-space: nowrap;
+            min-width: 0;
         }
         .ad-detail-key i {
-            color: #64748B;
-            font-size: 13.5px;
+            color: #475569;
+            font-size: 14px;
             width: 18px;
             text-align: center;
             flex-shrink: 0;
         }
-        .ad-detail-val { font-weight: 700; color: #0F172A; text-align: right; word-break: break-word; }
-        .ad-badge-blue   { padding: 3px 9px; border-radius: 6px; background: #DBEAFE; color: #1E40AF; }
-        .ad-badge-green  { padding: 3px 9px; border-radius: 6px; background: #DCFCE7; color: #166534; }
-        .ad-badge-amber  { padding: 3px 9px; border-radius: 6px; background: #FEF3C7; color: #92400E; }
-        .ad-badge-rose   { padding: 3px 9px; border-radius: 6px; background: #FCE7F3; color: #9D174D; }
-        .ad-badge-purple { padding: 3px 9px; border-radius: 6px; background: #F3E8FF; color: #6B21A8; }
+        .ad-detail-val {
+            font-weight: 700;
+            color: #0F172A;
+            text-align: left;
+            margin-left: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            word-break: break-word;
+            box-sizing: border-box;
+        }
+        .ad-badge-blue   { padding: 3px 10px; border-radius: 6px; background: #DBEAFE; color: #1E40AF; font-size: 12px; }
+        .ad-badge-green  { padding: 3px 10px; border-radius: 6px; background: #DCFCE7; color: #166534; font-size: 12px; }
+        .ad-badge-amber  { padding: 3px 10px; border-radius: 6px; background: #FEF3C7; color: #92400E; font-size: 12px; }
+        .ad-badge-rose   { padding: 3px 10px; border-radius: 6px; background: #FCE7F3; color: #9D174D; font-size: 12px; }
+        .ad-badge-purple { padding: 3px 10px; border-radius: 6px; background: #F3E8FF; color: #6B21A8; font-size: 12px; }
 
         /* Dropzone */
         .ad-dropzone {

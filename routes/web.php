@@ -80,6 +80,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/tenders/{tender}', [TenderController::class, 'destroy'])->name('tenders.destroy');
     Route::prefix('tender-sales-purchase')->name('tsp.')->middleware(['auth'])->group(function () {
         Route::get('/dashboard', [TenderSalesPurchaseController::class, 'dashboard'])->name('dashboard');
+        Route::get('/dashboard/export', [TenderSalesPurchaseController::class, 'exportDashboard'])->name('dashboard.export');
 
         // Vendors Quick Create
         Route::post('/vendors', [TenderSalesPurchaseController::class, 'storeVendor'])->name('vendors.store');
