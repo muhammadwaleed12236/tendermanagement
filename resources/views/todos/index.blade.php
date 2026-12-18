@@ -162,11 +162,11 @@
             position: relative;
             overflow: hidden;
             border-radius: 22px;
-            padding: 16px 18px 20px;
+            padding: 15px 16px 19px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 16px;
+            justify-content: flex-start;
+            gap: 12px;
             border: 2px solid #93C5FD;
             text-decoration: none;
             min-height: 106px;
@@ -226,6 +226,8 @@
         .tdl-stat-body {
             position: relative;
             z-index: 2;
+            flex: 1;
+            min-width: 0;
             text-align: center;
         }
         .tdl-stat-label { font-size: 14px; font-weight: 700; color: #0B2863; line-height: 1.2; }
