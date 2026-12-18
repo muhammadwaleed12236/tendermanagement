@@ -5,7 +5,7 @@
     $costCentres = $costCentres ?? collect();
     $paymentSources = $paymentSources ?? \App\Http\Controllers\ExpenseModuleController::PAYMENT_SOURCES;
     $nextFormIds = $nextFormIds ?? ($defaultCategory ? [$defaultCategory => ($nextFormId ?? '')] : []);
-    $dropdownConfig = $dropdownConfig ?? \App\Models\ExpenseModuleSetting::getDropdownConfig();
+    $dropdownConfig = $dropdownConfig ?? [];
 
     $deptMap = $departments->mapWithKeys(fn ($d) => [$d->id => ['code' => $d->code ?? '', 'name' => $d->name]])->all();
     $codeToDeptMap = $costCentres->filter(fn ($c) => !empty($c->code))->mapWithKeys(fn ($c) => [$c->code => (string) $c->id])->all();
@@ -53,23 +53,23 @@
                 {{-- Themed Header Matching 5 Form Reference PNGs --}}
                 <div class="exp-modal-head">
                     <div style="display:flex;align-items:center;gap:12px;">
-                        <span class="exp-modal-title-icon" style="width:42px;height:42px;border-radius:10px;">
-                            <svg x-show="activeCategory === 'home_expenses'" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
-                            <svg x-show="activeCategory === 'office_expenses'" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 5.25a3 3 0 013-3h3a3 3 0 013 3v.205c.933.085 1.857.197 2.774.334 1.454.218 2.476 1.483 2.476 2.917v3.033c0 1.211-.734 2.352-1.936 2.752A24.726 24.726 0 0112 15.75c-2.73 0-5.357-.442-7.814-1.259-1.202-.4-1.936-1.541-1.936-2.752V8.706c0-1.434 1.022-2.7 2.476-2.917A48.814 48.814 0 017.5 5.455V5.25zm7.5 0v.09a49.488 49.488 0 00-6 0v-.09a1.5 1.5 0 011.5-1.5h3a1.5 1.5 0 011.5 1.5z" clip-rule="evenodd"/><path d="M3 18.4v-2.796a4.3 4.3 0 00.713.31A26.226 26.226 0 0012 17.25c2.892 0 5.68-.468 8.287-1.335.252-.084.49-.189.713-.311V18.4c0 1.452-1.047 2.728-2.523 2.923-2.12.282-4.282.427-6.477.427a49.19 49.19 0 01-6.477-.427C4.047 21.128 3 19.852 3 18.4z"/></svg>
-                            <svg x-show="activeCategory === 'department_daily_expenses'" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M11.584 2.376a.75.75 0 01.832 0l9 6a.75.75 0 11-.832 1.248L12 3.901 3.416 9.624a.75.75 0 01-.832-1.248l9-6z"/><path fill-rule="evenodd" d="M20.25 10.332v9.918H21a.75.75 0 010 1.5H3a.75.75 0 010-1.5h.75v-9.918a.75.75 0 01.634-.74A49.109 49.109 0 0112 9c2.59 0 5.134.202 7.616.592a.75.75 0 01.634.74zm-7.5 2.418a.75.75 0 00-1.5 0v6.75a.75.75 0 001.5 0v-6.75zm3-.75a.75.75 0 01.75.75v6.75a.75.75 0 01-1.5 0v-6.75a.75.75 0 01.75-.75zM9 12.75a.75.75 0 00-1.5 0v6.75a.75.75 0 001.5 0v-6.75z" clip-rule="evenodd"/></svg>
-                            <svg x-show="activeCategory === 'credit_card_payments'" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M4.5 3.75a3 3 0 00-3 3v.75h21v-.75a3 3 0 00-3-3h-15z"/><path fill-rule="evenodd" d="M22.5 9.75h-21v7.5a3 3 0 003 3h15a3 3 0 003-3v-7.5zm-18 3.75a.75.75 0 01.75-.75h6a.75.75 0 010 1.5h-6a.75.75 0 01-.75-.75z" clip-rule="evenodd"/></svg>
-                            <svg x-show="activeCategory === 'utilities'" width="24" height="24" fill="currentColor" viewBox="0 0 36 32"><path d="M4 11h7V8H8V6h8v2h-3v3h2.5c2 0 3.5 1.5 3.5 3.5V16h-3v-1.2c0-.4-.3-.8-.8-.8H4v-3z"/><path d="M12 18l-2.4 5.2h2.2l-.8 3.8 4-5.4h-2.3L14.2 18H12z"/><path d="M27.2 4.5c2.8 3.3 5.3 6.9 5.3 11.1 0 4.4-3.2 7.9-7.2 7.9s-7.2-3.5-7.2-7.9c0-2.6 1.2-5 3.1-7.2.4 1.6 1.3 2.8 2.5 3.2-.6-2.4.7-5 3.5-7.1z"/></svg>
+                        <span class="exp-modal-title-icon" style="width:42px;height:42px;border-radius:10px;font-size:19px;">
+                            <i x-show="activeCategory === 'home_expenses'" class="fa-solid fa-house"></i>
+                            <i x-show="activeCategory === 'office_expenses'" class="fa-solid fa-briefcase"></i>
+                            <i x-show="activeCategory === 'department_daily_expenses'" class="fa-solid fa-building-columns"></i>
+                            <i x-show="activeCategory === 'credit_card_payments'" class="fa-solid fa-credit-card"></i>
+                            <i x-show="activeCategory === 'utilities'" class="fa-solid fa-faucet-drip"></i>
                         </span>
-                        <div style="border-left:1px solid rgba(255,255,255,0.3);padding-left:12px;">
-                            <h3 class="exp-modal-title" style="margin:0;font-size:1.15rem;" x-text="modalHeadingTitle()"></h3>
-                            <div style="font-size:0.78rem;font-weight:700;color:rgba(255,255,255,0.92);margin-top:2px;">
+                        <div style="border-left:1.5px solid rgba(255,255,255,0.45);padding-left:12px;">
+                            <h3 class="exp-modal-title" style="margin:0;font-size:18px;font-weight:700;" x-text="modalHeadingTitle()"></h3>
+                            <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.92);margin-top:2px;">
                                 <span x-text="modalSubPrefix()"></span>
-                                &bull; Status: <span style="color:#86efac;font-weight:800;">Open</span> &bull; Form Active
+                                &bull; Status: <span style="color:#86EFAC;font-weight:800;">Open</span> &bull; Form Active
                             </div>
                         </div>
                     </div>
                     <button type="button" class="exp-modal-close" @click="open = false" aria-label="Close modal">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <i class="fa-solid fa-xmark" style="font-size:16px;"></i>
                     </button>
                 </div>
 
@@ -295,11 +295,11 @@
                 <div class="exp-modal-foot" style="justify-content:space-between;padding:14px 24px;">
                     <button type="button"
                             @click="open = false"
-                            style="background:#cbd5e1;color:#0f172a;border:none;border-radius:8px;padding:9px 22px;font-size:0.85rem;font-weight:800;cursor:pointer;">
+                            style="background:#CBD5E1;color:#0F172A;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:800;cursor:pointer;">
                         Cancel
                     </button>
-                    <button type="submit" class="exp-btn-primary" :disabled="submitting" style="padding:9px 22px;font-size:0.85rem;border-radius:8px;">
-                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M17 3a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V3zM7 4h5v3H7V4zm8 12H5v-5h10v5z"/></svg>
+                    <button type="submit" class="exp-btn-primary" :disabled="submitting" style="padding:9px 22px;font-size:13px;border-radius:8px;">
+                        <i class="fa-solid fa-floppy-disk"></i>
                         <span x-text="saveButtonLabel()"></span>
                     </button>
                 </div>

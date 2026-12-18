@@ -823,15 +823,15 @@
                             </div>
                         </div>
 
-                        <!-- 4. Budget & Finance (2-Column Mega Dropdown) -->
+                        <!-- 4. Budget & Finance (Single-Column Dropdown matching Tender Management) -->
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
-                                    class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('finance.*') || request()->routeIs('releases.*') || request()->routeIs('expenses.*') || request()->routeIs('banks.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
-                                <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('finance.*') || request()->routeIs('releases.*') || request()->routeIs('expenses.*') || request()->routeIs('banks.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('department-budgets.*') || request()->routeIs('expenses.module.*') || request()->routeIs('banks.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
+                                <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('department-budgets.*') || request()->routeIs('expenses.module.*') || request()->routeIs('banks.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <span>{{ __('Budget & Finance') }}</span>
-                                <svg width="13" height="13" class="nav-chevron-icon w-[13px] h-[13px] shrink-0 {{ request()->routeIs('finance.*') || request()->routeIs('releases.*') || request()->routeIs('expenses.*') || request()->routeIs('banks.*') ? 'text-white' : 'text-slate-400' }} transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <svg width="13" height="13" class="nav-chevron-icon w-[13px] h-[13px] shrink-0 {{ request()->routeIs('department-budgets.*') || request()->routeIs('expenses.module.*') || request()->routeIs('banks.*') ? 'text-white' : 'text-slate-400' }} transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </button>
 
                             <div x-show="open"
@@ -841,71 +841,52 @@
                                  x-transition:leave="transition ease-in duration-120"
                                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                                  x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
-                                 class="absolute left-0 lg:left-1/2 lg:-translate-x-1/4 mt-2 w-[550px] sm:w-[580px] mega-dropdown-panel rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 shadow-2xl shadow-slate-900/15 p-3.5 z-50 nav-dropdown-enter"
-                                 style="display: none; width: 570px; min-width: 530px; max-width: calc(100vw - 2rem);">
+                                 class="absolute left-0 mt-2 w-[320px] sm:w-[350px] mega-dropdown-panel rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-blue-300 shadow-2xl shadow-blue-900/15 p-3.5 z-50 nav-dropdown-enter"
+                                 style="display: none; width: 340px;">
                                 
-                                <div class="grid grid-cols-2 mega-dropdown-grid divide-x divide-slate-100 gap-x-2">
-                                    <!-- Column 1: Grants & Accounts -->
-                                    <div class="pr-2 space-y-1 mega-dropdown-col">
-                                        <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#0d9467] border-b border-emerald-50 flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 text-[#0d9467]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
-                                            <span>Grants & Accounts</span>
-                                        </div>
-
-                                        <a href="{{ route('releases.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('releases.*') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-emerald-100 text-[#0d9467] border-b-2 border-emerald-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">Budget Releases</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Fiscal grants, allocations & heads</div>
-                                            </div>
-                                        </a>
-
-                                        <a href="{{ route('banks.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('banks.*') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-orange-100 text-[#cd3805] border-b-2 border-orange-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#cd3805] truncate">Bank Accounts & Vaults</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Manage company bank balances</div>
-                                            </div>
-                                        </a>
+                                <div class="space-y-1">
+                                    <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#0056d2] border-b border-blue-100 flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-[#0056d2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span>Budget &amp; Finance</span>
                                     </div>
 
-                                    <!-- Column 2: Analytics & Expenses -->
-                                    <div class="pl-2 space-y-1 mega-dropdown-col">
-                                        <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#0056d2] border-b border-blue-50 flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 text-[#0056d2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                            <span>Analytics & Expenses</span>
+                                    <!-- 1. Department Budget Allocations -->
+                                    <a href="{{ route('department-budgets.index') }}" @click="open = false"
+                                       class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('department-budgets.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
+                                        <div class="item-icon-box w-8 h-8 rounded-lg bg-indigo-100 text-[#1e3a8a] border-b-2 border-indigo-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
                                         </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Department Budget Allocations</div>
+                                            <div class="text-[11px] font-medium text-slate-500 truncate">Original budgets, releases &amp; imports</div>
+                                        </div>
+                                    </a>
 
-                                        <a href="{{ route('finance.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('finance.index') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#0056d2] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Finance Overview</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Income, expenses & net cash position</div>
-                                            </div>
-                                        </a>
+                                    <!-- 2. Operational Expenses -->
+                                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
+                                    <a href="{{ route('expenses.module.dashboard') }}" @click="open = false"
+                                       class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
+                                        <div class="item-icon-box w-8 h-8 rounded-lg bg-emerald-100 text-[#0d9467] border-b-2 border-emerald-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m-6 4h6m-6 4h4m-8 8V5a2 2 0 012-2h8l4 4v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" /></svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">Operational Expenses</div>
+                                            <div class="text-[11px] font-medium text-slate-500 truncate">Home, office, department, cards &amp; utilities</div>
+                                        </div>
+                                    </a>
+                                    @endif
 
-                                        @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
-                                        <a href="{{ route('expenses.module.dashboard') }}" @click="open = false"
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#0056d2] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m-6 4h6m-6 4h4m-8 8V5a2 2 0 012-2h8l4 4v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" /></svg>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Operational Expenses</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Home, office, department, cards &amp; utilities</div>
-                                            </div>
-                                        </a>
-                                        @endif
-                                    </div>
+                                    <!-- 3. Bank Accounts Details -->
+                                    <a href="{{ route('banks.index') }}" @click="open = false"
+                                       class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('banks.*') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
+                                        <div class="item-icon-box w-8 h-8 rounded-lg bg-orange-100 text-[#cd3805] border-b-2 border-orange-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#cd3805] truncate">Bank Accounts Details</div>
+                                            <div class="text-[11px] font-medium text-slate-500 truncate">Accounts, vaults, transfers &amp; reports</div>
+                                        </div>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -1313,21 +1294,18 @@
 
                 <!-- Budget & Finance Section -->
                 <div class="space-y-1">
-                    <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Budget & Finance</div>
-                    <a href="{{ route('releases.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Budget Releases</span>
-                    </a>
-                    <a href="{{ route('finance.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Finance & Treasury Overview</span>
-                    </a>
-                    <a href="{{ route('banks.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Bank Accounts & Vaults</span>
+                    <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Budget &amp; Finance</div>
+                    <a href="{{ route('department-budgets.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('department-budgets.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Department Budget Allocations</span>
                     </a>
                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
                     <a href="{{ route('expenses.module.dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Operational Expenses</span>
                     </a>
                     @endif
+                    <a href="{{ route('banks.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('banks.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Bank Accounts Details</span>
+                    </a>
                 </div>
 
                 <!-- Reports & Analytics Section -->

@@ -58,150 +58,317 @@
     <style>
         .ii-shell {
             background-color: #ecf2f8;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 44px;
-            color: #0e2443;
+            padding: 18px 18px 44px;
+            color: #0B2863;
+            overflow-x: clip;
         }
+        .ii-shell,
+        .ii-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            box-sizing: border-box;
+        }
+        .ii-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
         .ii-container {
-            max-width: 980px;
+            max-width: 1180px;
             margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 1. MASTER HEADER BANNER (Locked PDF Standard) */
+        .ii-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .ii-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .ii-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) { .ii-banner-secretariat { display: block; } }
+        .ii-banner-left {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+            flex: 1 1 480px;
+        }
+        .ii-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .ii-banner-divider {
+            width: 2px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+        .ii-title {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 27px;
+            letter-spacing: -0.01em;
+        }
+        .ii-subtitle {
+            margin: 3px 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
+        }
+        .ii-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .ii-banner-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            color: #0052B4;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+            cursor: pointer;
+            transition: background 0.14s ease, transform 0.12s ease;
+        }
+        .ii-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); }
+
+        .ii-toolbar-card {
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 3px 10px rgba(21, 101, 192, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         .ii-breadcrumb {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.8rem;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 12px;
+            color: #64748B;
         }
         .ii-back-link {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: #0e2443;
+            color: #0052B4;
             text-decoration: none;
             font-weight: 700;
         }
-        .ii-back-link:hover { color: #1f62d6; }
+        .ii-back-link:hover { text-decoration: underline; }
+
+        /* 2. LOCKED CURVED-TAB FORM CARD */
         .ii-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
             border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(14, 36, 67, 0.07);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
             overflow: hidden;
         }
-        .ii-card-header {
-            background: #f1f6fb;
-            border-bottom: 1px solid #dde6f0;
-            padding: 20px 28px;
+        .ii-section-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 48px;
+            padding-right: 16px;
         }
-        .ii-title {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
+        .ii-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+        .ii-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14.5px;
+            font-weight: 700;
+            padding: 7px 14px;
+            min-width: 300px;
+            white-space: nowrap;
         }
-        .ii-subtitle {
-            font-size: 0.85rem;
-            color: #5b6b82;
-            margin: 4px 0 0;
+        .ii-tab-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .ii-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
         }
         .ii-card-body {
-            padding: 24px 28px;
+            padding: 22px 24px;
             display: flex;
             flex-direction: column;
             gap: 18px;
         }
         .ii-row-1 {
             display: grid;
-            grid-template-columns: 2fr 1.2fr 2fr 3.2fr;
+            grid-template-columns: 1.5fr 1.15fr 1.7fr 2.8fr;
             gap: 16px;
         }
         .ii-row-2 {
             display: grid;
-            grid-template-columns: 1fr 1.6fr;
-            gap: 20px;
+            grid-template-columns: 1fr 1.7fr;
+            gap: 18px;
         }
         .ii-row-4 {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 16px;
         }
-        @media (max-width: 820px) {
+        @media (max-width: 860px) {
             .ii-row-1, .ii-row-2, .ii-row-4 { grid-template-columns: 1fr; }
         }
         .ii-label {
             display: block;
-            font-size: 0.76rem;
+            font-size: 11.5px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.03em;
-            color: #0e2443;
+            color: #0B2863;
             margin-bottom: 6px;
         }
-        .ii-label-muted { color: #5b6b82; }
-        .ii-req { color: #e11d48; margin-left: 2px; }
+        .ii-label-muted { color: #5B6B82; }
+        .ii-req { color: #E11D48; margin-left: 2px; }
         .ii-input, .ii-select {
             width: 100%;
             height: 40px;
             line-height: 40px;
             padding: 0 13px;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            color: #0f172a;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            background-color: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(21, 101, 192, 0.04);
             outline: none;
         }
         .ii-select {
-            font-weight: 500;
+            font-weight: 600;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             appearance: none !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%230B2863' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.85' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
             background-position: right 0.65rem center !important;
             background-repeat: no-repeat !important;
             background-size: 1.15em 1.15em !important;
             padding-right: 2.2rem !important;
+            cursor: pointer;
         }
         .ii-input:focus, .ii-select:focus, .ii-textarea:focus {
-            border-color: #1f62d6;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
         .ii-input-readonly {
-            background-color: #e9eff6 !important;
-            border-color: #cfd9e6 !important;
-            color: #475569 !important;
-            font-weight: 600;
+            background-color: #EFF5FC !important;
+            border-color: #B6D4F6 !important;
+            color: #334155 !important;
+            font-weight: 700;
             cursor: not-allowed;
         }
         .ii-textarea {
             width: 100%;
-            padding: 12px 14px;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            color: #0f172a;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            padding: 11px 14px;
+            background-color: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(21, 101, 192, 0.04);
             outline: none;
         }
         .ii-calc-panel {
-            background-color: #dcfce7;
-            border: 1px solid #86efac;
-            border-radius: 8px;
+            background-color: #DCFCE7;
+            border: 1.5px solid #86EFAC;
+            border-radius: 10px;
             padding: 12px 16px;
-            font-size: 0.86rem;
-            color: #14532d;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #14532D;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         .ii-footer {
-            background: #f1f6fb;
-            border-top: 1px solid #dde6f0;
-            padding: 16px 28px;
+            background: #F5F8FE;
+            border-top: 2px solid #B6D4F6;
+            padding: 14px 24px;
             display: flex;
             align-items: center;
             justify-content: flex-end;
@@ -211,57 +378,118 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 7px;
             height: 40px;
-            padding: 0 20px;
-            background-color: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 8px;
-            font-size: 0.86rem;
+            padding: 0 18px;
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #9DC0EC !important;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 700;
-            color: #1e293b !important;
+            color: #0B2863 !important;
             text-decoration: none;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
             cursor: pointer;
         }
-        .ii-btn-cancel:hover { background-color: #f8fafc !important; }
+        .ii-btn-cancel:hover { background-color: #EFF6FF !important; }
         .ii-btn-submit {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
             height: 40px;
-            padding: 0 20px;
-            background-color: #132c52 !important;
-            border: 1px solid #0e2443 !important;
-            border-radius: 8px;
-            font-size: 0.86rem;
+            padding: 0 22px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%) !important;
+            border: 1px solid #0052B4 !important;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 700;
-            color: #ffffff !important;
-            box-shadow: 0 3px 8px rgba(14, 36, 67, 0.22);
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 10px rgba(0, 82, 180, 0.25);
             cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.14s ease;
         }
-        .ii-btn-submit:hover { background-color: #0e2443 !important; }
+        .ii-btn-submit:hover { transform: translateY(-1px); opacity: 0.95; }
     </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <div class="ii-shell"
          x-data="individualBudgetForm({{ Js::from($deptJson) }}, {{ Js::from($editConfig) }})">
         <div class="ii-container">
 
-            <!-- Back / Breadcrumb -->
-            <div class="ii-breadcrumb">
-                <a href="{{ $backUrl }}" class="ii-back-link">
-                    <span>&larr;</span>
-                    <span>Back to Department Budget Allocations</span>
-                </a>
-                <span>&bull;</span>
-                <span style="text-transform: uppercase; letter-spacing: 0.05em;">{{ $isEdit ? 'EDIT INDIVIDUAL BUDGET' : 'INDIVIDUAL IMPORT' }}</span>
+            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard) --}}
+            <div class="ii-banner">
+                <svg class="ii-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="ii-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="ii-banner-left">
+                    <div class="ii-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="ii-banner-divider" aria-hidden="true"></div>
+                    <div>
+                        <h1 class="ii-title">{{ $isEdit ? 'Edit Individual Budget Allocation' : 'Budget Allocation Head Description & Mapping' }}</h1>
+                        <p class="ii-subtitle">{{ $isEdit ? 'Update Account Code, Head Description, Original Budget, Expenditure, and Released Budget for the selected department allocation.' : 'Account Codes, Heads, Original Budget, and Released Balances.' }}</p>
+                    </div>
+                </div>
+
+                <div class="ii-banner-actions">
+                    <a href="{{ $backUrl }}" class="ii-banner-btn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Department Budget Allocations</span>
+                    </a>
+                </div>
             </div>
 
-            <!-- Main White Card -->
+            {{-- Breadcrumb Bar --}}
+            <div class="ii-toolbar-card">
+                <div class="ii-breadcrumb">
+                    <i class="fa-solid fa-building-columns" style="color:#0052B4;"></i>
+                    <a href="{{ $backUrl }}" class="ii-back-link">Department Budget Allocations</a>
+                    <span>/</span>
+                    <span style="color:#0B2863; text-transform: uppercase; letter-spacing: 0.04em;">{{ $isEdit ? 'Edit Individual Budget' : 'Individual Import' }}</span>
+                </div>
+                <span style="font-size:12px; font-weight:700; color:#64748B;">
+                    <i class="fa-solid fa-circle-info" style="color:#0866D9; margin-right:4px;"></i>
+                    {{ $isEdit ? 'Editing existing budget head record' : 'Release funds / map department budget head' }}
+                </span>
+            </div>
+
+            {{-- 2. LOCKED CURVED-TAB FORM CARD --}}
             <div class="ii-card">
-                <div class="ii-card-header">
-                    <h1 class="ii-title">{{ $isEdit ? 'Edit Individual Budget Allocation' : 'Budget Allocation Head Description & Mapping' }}</h1>
-                    <p class="ii-subtitle">{{ $isEdit ? 'Update Account Code, Head Description, Original Budget, Expenditure, and Released Budget for the selected department allocation.' : 'Account Codes, Heads, Original Budget, and Released Balances.' }}</p>
+                <div class="ii-section-strip">
+                    <div class="ii-tab-group">
+                        <div class="ii-section-tab">
+                            <span class="ii-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-sliders"></i>
+                            </span>
+                            <span>{{ $isEdit ? 'Edit Budget Allocation Details' : 'Budget Head & Fund Release Details' }}</span>
+                        </div>
+                        <svg class="ii-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                    </div>
                 </div>
 
                 <form method="POST" action="{{ $isEdit ? route('department-budgets.update', $editingDepartment) : route('department-budgets.individual-import.store') }}">
@@ -278,14 +506,14 @@
                     <div class="ii-card-body">
 
                         @if(session('error'))
-                            <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
-                                {{ session('error') }}
+                            <div style="padding: 11px 16px; background: #FEF2F2; border: 1.5px solid #FCA5A5; color: #991B1B; border-radius: 10px; font-size: 13px; font-weight: 700;">
+                                <i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ session('error') }}
                             </div>
                         @endif
                         @if($errors->any())
-                            <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 8px; font-size: 0.8rem; font-weight: 600;">
+                            <div style="padding: 11px 16px; background: #FEF2F2; border: 1.5px solid #FCA5A5; color: #991B1B; border-radius: 10px; font-size: 12.5px; font-weight: 700;">
                                 @foreach($errors->all() as $err)
-                                    <div>&bull; {{ $err }}</div>
+                                    <div><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ $err }}</div>
                                 @endforeach
                             </div>
                         @endif
@@ -318,8 +546,7 @@
                                         x-model="departmentId"
                                         @change="onDepartmentChange()"
                                         {{ $isEdit ? 'disabled' : 'required' }}
-                                        class="ii-select {{ $isEdit ? 'ii-input-readonly' : '' }}"
-                                        style="background-color: #f8fafd;">
+                                        class="ii-select {{ $isEdit ? 'ii-input-readonly' : '' }}">
                                     <option value="">Select Cost Center...</option>
                                     @foreach($departments as $dept)
                                         <option value="{{ $dept->id }}">{{ $dept->code }}</option>
@@ -431,25 +658,34 @@
                         <!-- Green Balance Calculation Panel -->
                         @if($isEdit)
                             <div class="ii-calc-panel">
-                                Original Budget: <strong x-text="'PKR ' + formatMoney(originalBudget)"></strong>
-                                &nbsp;|&nbsp; Released Budget: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
-                                &nbsp;&minus;&nbsp; Expenditure: <strong x-text="'PKR ' + formatMoney(expenditure)"></strong>
-                                = Released Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                                <i class="fa-solid fa-circle-check" style="color:#15803D; font-size:16px;"></i>
+                                <span>
+                                    Original Budget: <strong x-text="'PKR ' + formatMoney(originalBudget)"></strong>
+                                    &nbsp;|&nbsp; Released Budget: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
+                                    &nbsp;&minus;&nbsp; Expenditure: <strong x-text="'PKR ' + formatMoney(expenditure)"></strong>
+                                    = Released Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                                </span>
                             </div>
                         @else
                             <div class="ii-calc-panel">
-                                Current Head Balance: <strong x-text="'PKR ' + formatMoney(currentHeadBalance)"></strong>
-                                + This Release: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
-                                = New Available Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                                <i class="fa-solid fa-circle-check" style="color:#15803D; font-size:16px;"></i>
+                                <span>
+                                    Current Head Balance: <strong x-text="'PKR ' + formatMoney(currentHeadBalance)"></strong>
+                                    + This Release: <strong x-text="'PKR ' + formatMoney(releaseBudget)"></strong>
+                                    = New Available Balance: <strong x-text="'PKR ' + formatMoney(newAvailableBalance)"></strong>
+                                </span>
                             </div>
                         @endif
                     </div>
 
                     <!-- Footer Strip -->
                     <div class="ii-footer">
-                        <a href="{{ $backUrl }}" class="ii-btn-cancel">Cancel</a>
+                        <a href="{{ $backUrl }}" class="ii-btn-cancel">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Cancel</span>
+                        </a>
                         <button type="submit" class="ii-btn-submit">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v8m-4-4h8"/></svg>
+                            <i class="fa-solid fa-square-plus"></i>
                             <span>{{ $isEdit ? 'Update Budget Allocation' : 'Confirm & Release Funds' }}</span>
                         </button>
                     </div>

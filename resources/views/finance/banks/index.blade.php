@@ -1,374 +1,337 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <a href="{{ route('finance.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Finance Overview</a>
-                    <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Treasury & Vaults</span>
+    <div class="bnk-shell" x-data="{ storageMode: 'cloud' }">
+        <div class="bnk-container">
+
+            @include('finance.banks.partials.header_tabs', [
+                'pageTitle' => 'Bank Accounts & Vaults',
+                'pageSubtitle' => 'Secure register of commercial bank accounts, cash vaults, daily liquidity & security controls',
+                'activeTab' => 'overview',
+                'isUnlocked' => $isUnlocked,
+                'unlockRemaining' => $unlockRemaining,
+            ])
+
+            {{-- 1. FIVE LOCKED CURVED-WAVE KPI CARDS (Screen 1 Reference: Hidden by Default Unless Password Unlocked) --}}
+            <div class="bnk-kpi-5">
+                <div class="bnk-wave-kpi kpi-blue">
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-building-columns"></i></div>
+                    <div class="bnk-wave-body">
+                        <div class="bnk-wave-lbl">Total Bank Balance</div>
+                        <div class="bnk-wave-val">
+                            <span>{{ $isUnlocked ? 'Rs. ' . number_format($bankBalance, 2) : 'Rs. ********' }}</span>
+                            @if(!$isUnlocked)
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                            @endif
+                        </div>
+                    </div>
+                    <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
-                <h2 class="font-black text-2xl text-slate-900 leading-tight">
-                    {{ __('Bank Accounts & Cash in Hand') }}
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    Corporate bank accounts, Islamic accounts, cash drawers and security deposit vaults
-                </p>
+
+                <div class="bnk-wave-kpi kpi-green">
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-coins"></i></div>
+                    <div class="bnk-wave-body">
+                        <div class="bnk-wave-lbl">Total Vault (Cash)</div>
+                        <div class="bnk-wave-val" style="color:#15803D;">
+                            <span>{{ $isUnlocked ? 'Rs. ' . number_format($cashBalance, 2) : 'Rs. ********' }}</span>
+                            @if(!$isUnlocked)
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                            @endif
+                        </div>
+                    </div>
+                    <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
+                </div>
+
+                <div class="bnk-wave-kpi kpi-amber">
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                    <div class="bnk-wave-body">
+                        <div class="bnk-wave-lbl">Today Inflow</div>
+                        <div class="bnk-wave-val" style="color:#C2410C;">
+                            <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayInflow, 2) : 'Rs. ********' }}</span>
+                            @if(!$isUnlocked)
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                            @endif
+                        </div>
+                    </div>
+                    <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
+                </div>
+
+                <div class="bnk-wave-kpi kpi-red">
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-right-left"></i></div>
+                    <div class="bnk-wave-body">
+                        <div class="bnk-wave-lbl">Today Outflow</div>
+                        <div class="bnk-wave-val" style="color:#B91C1C;">
+                            <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayOutflow, 2) : 'Rs. ********' }}</span>
+                            @if(!$isUnlocked)
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                            @endif
+                        </div>
+                    </div>
+                    <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
+                </div>
+
+                <div class="bnk-wave-kpi kpi-purple">
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-calculator"></i></div>
+                    <div class="bnk-wave-body">
+                        <div class="bnk-wave-lbl">Net Position</div>
+                        <div class="bnk-wave-val" style="color:#6D28D9;">
+                            <span>{{ $isUnlocked ? 'Rs. ' . number_format($netPosition, 2) : 'Rs. ********' }}</span>
+                            @if(!$isUnlocked)
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                            @endif
+                        </div>
+                    </div>
+                    <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
+                </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <a href="{{ route('finance.cashbook') }}" class="px-3.5 py-2 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Cashbook Ledger</span>
-                </a>
-
-                <button type="button" onclick="document.getElementById('addBankModal').classList.remove('hidden')" class="px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>+ Add Bank Account</span>
-                </button>
-            </div>
-        </div>
-    </x-slot>
-
-    <div class="py-6 font-sans">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
-            <!-- Alerts -->
-            @if(session('success'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold flex items-center justify-between">
-                    <span>{{ session('success') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 font-bold">&times;</button>
+            {{-- 2. SECURITY VERIFICATION BANNER BAR --}}
+            <div class="bnk-security-strip">
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#0B2863;">
+                    <span style="width:32px;height:32px;border-radius:8px;background:{{ $isUnlocked ? '#DCFCE7' : '#EFF6FF' }};color:{{ $isUnlocked ? '#15803D' : '#0052B4' }};display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid {{ $isUnlocked ? 'fa-lock-open' : 'fa-lock' }}"></i>
+                    </span>
+                    @if($isUnlocked)
+                        <span>Balances are temporarily visible after password verification (auto-hides in {{ ceil($unlockRemaining / 60) }} min).</span>
+                    @else
+                        <span>Amounts are hidden for security. Click <strong>"Show Balance"</strong> to view after password verification.</span>
+                    @endif
                 </div>
-            @endif
-
-            @if(session('error'))
-                <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-bold flex items-center justify-between">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button>
-                </div>
-            @endif
-
-            <!-- 1. Top Balances Overview -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Treasury Balance</span>
-                    <div class="text-2xl font-black text-slate-900 font-mono mt-1">
-                        PKR {{ number_format($totalBalance, 2) }}
-                    </div>
-                    <div class="text-[11px] text-slate-500 mt-1">Total liquid across all vaults & banks</div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Commercial Bank Accounts</span>
-                    <div class="text-2xl font-black text-indigo-700 font-mono mt-1">
-                        PKR {{ number_format($bankBalance, 2) }}
-                    </div>
-                    <div class="text-[11px] text-indigo-600 mt-1">Active current & savings bank accounts</div>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Petty Cash in Hand</span>
-                    <div class="text-2xl font-black text-emerald-700 font-mono mt-1">
-                        PKR {{ number_format($cashBalance, 2) }}
-                    </div>
-                    <div class="text-[11px] text-emerald-600 mt-1">Office cash registers & daily cash</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    @if($isUnlocked)
+                        <form method="POST" action="{{ route('banks.lock') }}" style="margin:0;">
+                            @csrf
+                            <button type="submit" class="bnk-btn bnk-btn-red">
+                                <i class="fa-solid fa-eye-slash"></i>
+                                <span>Hide Balance</span>
+                            </button>
+                        </form>
+                    @else
+                        <button type="button" onclick="openUnlockBalanceModal()" class="bnk-btn bnk-btn-blue">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>Show Balance</span>
+                        </button>
+                    @endif
+                    <a href="{{ route('banks.security') }}" class="bnk-btn bnk-btn-outline">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Security Settings</span>
+                    </a>
                 </div>
             </div>
 
-            <!-- 2. Accounts List Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">All Accounts & Cash Drawers</h3>
-                    <span class="text-xs font-bold text-slate-500 font-mono">{{ $accounts->count() }} Accounts Configured</span>
+            {{-- 3. LOCKED CURVED-TAB REGISTER: BANK ACCOUNTS & VAULTS REGISTER --}}
+            <div class="bnk-lock-card">
+                <div class="bnk-lock-strip">
+                    <div class="bnk-tab-group">
+                        <div class="bnk-section-tab">
+                            <span class="bnk-tab-ico"><i class="fa-solid fa-building-columns"></i></span>
+                            <span>Bank Accounts &amp; Vaults Register</span>
+                        </div>
+                        <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                    </div>
+
+                    <div class="bnk-strip-right">
+                        <form method="GET" action="{{ route('banks.index') }}" style="margin:0;">
+                            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:35px;min-width:165px;font-size:12.5px;">
+                                <option value="">All Accounts &amp; Vaults</option>
+                                <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Bank Accounts Only</option>
+                                <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Cash Vaults Only</option>
+                            </select>
+                        </form>
+                        <a href="{{ route('banks.manage', ['section' => 'bank']) }}" class="bnk-btn bnk-btn-green" style="height:35px;">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Bank Account</span>
+                        </a>
+                        <a href="{{ route('banks.manage', ['section' => 'vault']) }}" class="bnk-btn bnk-btn-blue" style="height:35px;">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Vault</span>
+                        </a>
+                        <a href="{{ route('banks.transactions') }}" class="bnk-btn bnk-btn-outline" style="height:35px;">
+                            <i class="fa-solid fa-right-left"></i>
+                            <span>Transfer Funds</span>
+                        </a>
+                        <a href="{{ route('banks.reports.export', ['mode' => 'register']) }}" class="bnk-btn bnk-btn-outline" style="height:35px;">
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>Export</span>
+                        </a>
+                    </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
-                                <th class="p-3 text-center">#</th>
-                                <th class="p-3">Bank / Account Name</th>
-                                <th class="p-3">Account Title</th>
-                                <th class="p-3 font-mono">Account / IBAN Number</th>
-                                <th class="p-3">Type</th>
-                                <th class="p-3 text-right">Available Balance</th>
-                                <th class="p-3 text-center">Status</th>
-                                <th class="p-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 font-sans">
-                            @forelse($accounts as $index => $acc)
-                                @php $badge = $acc->getAccountTypeBadge(); @endphp
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="p-3 text-center font-bold text-slate-400">
-                                        {{ $index + 1 }}
-                                    </td>
-                                    <td class="p-3">
-                                        <div class="flex items-center gap-2">
-                                            <div class="font-extrabold text-sm text-slate-900">{{ $acc->bank_name }}</div>
-                                            @if($acc->is_default)
-                                                <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-indigo-100 text-indigo-700">Default</span>
+                <div class="bnk-table-wrap">
+                    <div class="bnk-table-outer">
+                        <table class="bnk-table">
+                            <thead>
+                                <tr>
+                                    <th style="white-space:nowrap;">Sr. No.</th>
+                                    <th>Type</th>
+                                    <th>Account / Vault Name</th>
+                                    <th>Bank Name / Location</th>
+                                    <th>Account No.</th>
+                                    <th>Opening Balance</th>
+                                    <th>Current Balance</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($accounts as $idx => $acc)
+                                    @php
+                                        $editUrl = $acc->is_vault
+                                            ? route('banks.manage', ['section' => 'vault', 'edit_vault' => $acc->id])
+                                            : route('banks.manage', ['section' => 'bank', 'edit_bank' => $acc->id]);
+                                        $delFormId = 'del-bank-' . $acc->id;
+                                    @endphp
+                                    <tr>
+                                        <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td>
+                                            @if($acc->is_vault)
+                                                <span class="bnk-badge" style="background:#ECFDF5;color:#15803D;border-color:#86EFAC;">Vault (Cash)</span>
+                                            @else
+                                                <span class="bnk-badge" style="background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD;">Bank Account</span>
                                             @endif
-                                        </div>
-                                        @if($acc->branch_name)
-                                            <div class="text-[10px] text-slate-400">Branch: {{ $acc->branch_name }} {{ $acc->branch_code ? "({$acc->branch_code})" : '' }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="p-3 font-semibold text-slate-800">
-                                        {{ $acc->account_title }}
-                                    </td>
-                                    <td class="p-3 font-mono text-slate-700 whitespace-nowrap">
-                                        <div class="font-bold">{{ $acc->account_number }}</div>
-                                        @if($acc->iban)
-                                            <div class="text-[10px] text-slate-400">{{ $acc->iban }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="p-3 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border {{ $badge['class'] }}">
-                                            {{ $badge['label'] }}
-                                        </span>
-                                    </td>
-                                    <td class="p-3 text-right font-mono font-black text-sm whitespace-nowrap {{ $acc->current_balance < 0 ? 'text-rose-600' : 'text-slate-900' }}">
-                                        PKR {{ number_format($acc->current_balance, 2) }}
-                                        <div class="text-[10px] text-slate-400 font-sans font-normal">{{ $acc->transactions_count }} txns</div>
-                                    </td>
-                                    <td class="p-3 text-center whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $acc->status === 'active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
-                                            {{ $acc->status }}
-                                        </span>
-                                    </td>
-                                    <td class="p-3 text-right whitespace-nowrap">
-                                        <div class="flex items-center justify-end gap-1.5">
-                                            <a href="{{ route('banks.statement', $acc) }}" class="px-2.5 py-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition border border-indigo-200">
-                                                Ledger &rarr;
-                                            </a>
-                                            
-                                            <button type="button" 
-                                                    onclick="openEditBankModal({{ json_encode($acc) }})"
-                                                    class="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition" 
-                                                    title="Edit Account">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                            </button>
-
-                                            @if($acc->transactions_count <= 1)
-                                                <form method="POST" action="{{ route('banks.destroy', $acc) }}" onsubmit="return confirm('Delete this bank account?');" class="inline">
+                                        </td>
+                                        <td style="font-weight:700;color:#0B2863;">{{ $acc->account_title }}</td>
+                                        <td style="font-weight:600;">{{ $acc->bank_name }}</td>
+                                        <td style="font-family:monospace !important;font-weight:700;color:#334155;">{{ $acc->masked_account_number }}</td>
+                                        <td style="font-weight:700;">
+                                            @if($isUnlocked)
+                                                Rs. {{ number_format($acc->opening_balance, 2) }}
+                                            @else
+                                                <span>Rs. ********</span>
+                                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password"><i class="fa-regular fa-eye-slash"></i></button>
+                                            @endif
+                                        </td>
+                                        <td style="font-weight:800;color:#0B2863;">
+                                            @if($isUnlocked)
+                                                Rs. {{ number_format($acc->current_balance, 2) }}
+                                            @else
+                                                <span>Rs. ********</span>
+                                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password"><i class="fa-regular fa-eye-slash"></i></button>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <span class="bnk-badge {{ $acc->status === 'active' ? 'bnk-badge-active' : 'bnk-badge-inactive' }}">
+                                                {{ ucfirst($acc->status) }}
+                                            </span>
+                                        </td>
+                                        <td style="white-space:nowrap;">
+                                            <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+                                                <a href="{{ $editUrl }}" class="bnk-circle-act bnk-circle-edit" title="Edit">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </a>
+                                                <form id="{{ $delFormId }}" method="POST" action="{{ route('banks.destroy', $acc) }}" style="display:inline;">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    <button type="button" onclick="confirmBankDelete('{{ $delFormId }}', @js($acc->account_title))" class="bnk-circle-act bnk-circle-del" title="Delete">
+                                                        <i class="fa-solid fa-trash-can"></i>
                                                     </button>
                                                 </form>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="p-6 text-center text-slate-400">
-                                        No bank accounts found. Click "+ Add Bank Account" above.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                                                <a href="{{ route('banks.statement', $acc) }}" class="bnk-circle-act bnk-circle-doc" title="Statement / Ledger">
+                                                    <i class="fa-solid fa-file-lines"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="9" style="padding:32px;color:#64748B;font-weight:600;">No Bank Accounts or Cash Vaults configured yet. Click "+ Add Bank Account" or "+ Add Vault".</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
+            </div>
+
+            {{-- 4. SECURITY FEATURES (IMPLEMENTED) & DATA STORAGE STRATEGY PANELS --}}
+            <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px;" class="bnk-bottom-info-grid">
+                <div class="bnk-lock-card">
+                    <div class="bnk-lock-strip">
+                        <div class="bnk-tab-group">
+                            <div class="bnk-section-tab" style="min-width:250px;">
+                                <span class="bnk-tab-ico"><i class="fa-solid fa-shield-halved"></i></span>
+                                <span>Security Features (Implemented)</span>
+                            </div>
+                            <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                    </div>
+
+                    <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;">
+                        @foreach([
+                            ['fa-regular fa-eye-slash', 'Hide / Show Balance (Password Verified)'],
+                            ['fa-solid fa-shield-check', 'Two-Factor Authentication (2FA)'],
+                            ['fa-solid fa-users-gear', 'Role-Based Access & Permissions'],
+                            ['fa-solid fa-lock', 'Auto Session Lock (Inactivity)'],
+                            ['fa-regular fa-credit-card', 'Account Number Masking (****5678)'],
+                            ['fa-solid fa-database', 'Data Encryption (At Rest & In Transit)'],
+                            ['fa-solid fa-clipboard-list', 'Activity Logs (View, Add, Edit, Transfer)'],
+                            ['fa-solid fa-arrows-rotate', 'Automatic Data Backup (Daily)'],
+                        ] as [$ico, $lbl])
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #E2E8F0;border-radius:9px;background:#F8FBFF;">
+                                <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#0B2863;">
+                                    <i class="{{ $ico }}" style="color:#0052B4;width:16px;text-align:center;"></i>
+                                    <span>{{ $lbl }}</span>
+                                </span>
+                                <i class="fa-solid fa-circle-check" style="color:#16A34A;font-size:15px;flex-shrink:0;"></i>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="bnk-lock-card">
+                    <div class="bnk-lock-strip">
+                        <div class="bnk-tab-group">
+                            <div class="bnk-section-tab" style="min-width:270px;">
+                                <span class="bnk-tab-ico"><i class="fa-solid fa-server"></i></span>
+                                <span>Data Storage Strategy &mdash; Online or Offline?</span>
+                            </div>
+                            <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                    </div>
+
+                    <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div @click="storageMode = 'cloud'"
+                             :style="storageMode === 'cloud' ? 'border:2px solid #16A34A;background:#F0FDF4;' : 'border:1.5px solid #CBD5E1;background:#FFFFFF;'"
+                             style="border-radius:11px;padding:12px 14px;cursor:pointer;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <span style="font-size:13px;font-weight:800;color:#15803D;"><i class="fa-solid fa-cloud" style="margin-right:6px;"></i>Online (Cloud) &ndash; Recommended</span>
+                                <i class="fa-solid" :class="storageMode === 'cloud' ? 'fa-circle-check' : 'fa-regular fa-circle'" style="color:#16A34A;font-size:16px;"></i>
+                            </div>
+                            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#1E293B;font-weight:600;">
+                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Secure &amp; Encrypted Data</li>
+                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Access from Multiple Locations</li>
+                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Auto Backup &amp; Disaster Recovery</li>
+                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Higher Availability &amp; Reliability</li>
+                            </ul>
+                        </div>
+
+                        <div @click="storageMode = 'local'"
+                             :style="storageMode === 'local' ? 'border:2px solid #0052B4;background:#EFF6FF;' : 'border:1.5px solid #CBD5E1;background:#FFFFFF;'"
+                             style="border-radius:11px;padding:12px 14px;cursor:pointer;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <span style="font-size:13px;font-weight:800;color:#0B2863;"><i class="fa-solid fa-desktop" style="margin-right:6px;"></i>Offline (Local)</span>
+                                <i class="fa-solid" :class="storageMode === 'local' ? 'fa-circle-check' : 'fa-regular fa-circle'" style="color:#0052B4;font-size:16px;"></i>
+                            </div>
+                            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#334155;font-weight:600;">
+                                <li><i class="fa-solid fa-check" style="color:#0052B4;margin-right:6px;"></i>Works Without Internet</li>
+                                <li><i class="fa-solid fa-check" style="color:#0052B4;margin-right:6px;"></i>Full Control In-House</li>
+                                <li><i class="fa-solid fa-check" style="color:#0052B4;margin-right:6px;"></i>Manual Backup Required</li>
+                                <li><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;margin-right:6px;"></i>Risk of Data Loss (Hardware)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#ECFDF5;border:1.5px solid #86EFAC;border-radius:11px;padding:10px 16px;text-align:center;font-size:13px;color:#14532D;font-weight:600;">
+                <i class="fa-solid fa-circle-check" style="color:#16A34A;margin-right:6px;"></i>
+                <strong>Our Recommendation:</strong> Use a Cloud / Online setup with strong security (role-based access, encryption and daily backup).
             </div>
 
         </div>
     </div>
 
-    <!-- MODAL 1: ADD BANK ACCOUNT -->
-    <div id="addBankModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center font-bold">
-                        🏛️
-                    </div>
-                    <div>
-                        <h3 class="font-black text-sm text-slate-900 uppercase">Add Bank Account / Cash Vault</h3>
-                        <p class="text-[11px] text-slate-500">Add corporate account, Islamic bank or petty cash</p>
-                    </div>
-                </div>
-                <button type="button" onclick="document.getElementById('addBankModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-            </div>
-
-            <form method="POST" action="{{ route('banks.store') }}" class="space-y-4">
-                @csrf
-                
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bank Name / Cash Title <span class="text-rose-500">*</span></label>
-                    <input type="text" name="bank_name" required placeholder="e.g. Meezan Bank, HBL, Cash in Hand" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Title <span class="text-rose-500">*</span></label>
-                    <input type="text" name="account_title" required placeholder="e.g. Three Stars Medical / ProWave Technologies" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Number <span class="text-rose-500">*</span></label>
-                        <input type="text" name="account_number" required placeholder="e.g. 0102-0100456789" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">IBAN (Optional)</label>
-                        <input type="text" name="iban" placeholder="PK65MEZN000..." class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Branch Name</label>
-                        <input type="text" name="branch_name" placeholder="e.g. Main Clifton Karachi" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Branch Code</label>
-                        <input type="text" name="branch_code" placeholder="e.g. 0102" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Type <span class="text-rose-500">*</span></label>
-                        <select name="account_type" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                            <option value="current">Current Business Account</option>
-                            <option value="petty_cash">Cash in Hand (Petty Cash)</option>
-                            <option value="savings">Savings Account</option>
-                            <option value="escrow">Escrow / Bid Security</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Opening Balance (PKR) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" min="0" name="opening_balance" value="0.00" required class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="is_default" value="1" class="text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-                        <span class="text-xs font-bold text-slate-700">Set as Primary / Default Account</span>
-                    </label>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Notes / Remarks</label>
-                    <textarea name="notes" rows="2" placeholder="e.g. Used for Sindh Health Department procurement tenders" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="document.getElementById('addBankModal').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs">
-                        Save Bank Account
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL 2: EDIT BANK ACCOUNT -->
-    <div id="editBankModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="font-black text-sm text-slate-900 uppercase">Edit Bank Account</h3>
-                <button type="button" onclick="document.getElementById('editBankModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-            </div>
-
-            <form id="editBankForm" method="POST" action="" class="space-y-4">
-                @csrf
-                @method('PUT')
-                
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bank Name <span class="text-rose-500">*</span></label>
-                    <input type="text" id="edit_bank_name" name="bank_name" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Title <span class="text-rose-500">*</span></label>
-                    <input type="text" id="edit_account_title" name="account_title" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Number <span class="text-rose-500">*</span></label>
-                        <input type="text" id="edit_account_number" name="account_number" required class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 py-2">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">IBAN</label>
-                        <input type="text" id="edit_iban" name="iban" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 py-2">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Branch Name</label>
-                        <input type="text" id="edit_branch_name" name="branch_name" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Branch Code</label>
-                        <input type="text" id="edit_branch_code" name="branch_code" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 py-2">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Type <span class="text-rose-500">*</span></label>
-                        <select id="edit_account_type" name="account_type" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2">
-                            <option value="current">Current Business Account</option>
-                            <option value="petty_cash">Cash in Hand (Petty Cash)</option>
-                            <option value="savings">Savings Account</option>
-                            <option value="escrow">Escrow / Bid Security</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status <span class="text-rose-500">*</span></label>
-                        <select id="edit_status" name="status" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                            <option value="closed">Closed</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="edit_is_default" name="is_default" value="1" class="text-indigo-600 rounded border-slate-300">
-                        <span class="text-xs font-bold text-slate-700">Set as Primary / Default Account</span>
-                    </label>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Notes / Remarks</label>
-                    <textarea id="edit_notes" name="notes" rows="2" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2"></textarea>
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="document.getElementById('editBankModal').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs">
-                        Update Account
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        function openEditBankModal(acc) {
-            document.getElementById('editBankForm').action = '/banks/' + acc.id;
-            document.getElementById('edit_bank_name').value = acc.bank_name || '';
-            document.getElementById('edit_account_title').value = acc.account_title || '';
-            document.getElementById('edit_account_number').value = acc.account_number || '';
-            document.getElementById('edit_iban').value = acc.iban || '';
-            document.getElementById('edit_branch_name').value = acc.branch_name || '';
-            document.getElementById('edit_branch_code').value = acc.branch_code || '';
-            document.getElementById('edit_account_type').value = acc.account_type || 'current';
-            document.getElementById('edit_status').value = acc.status || 'active';
-            document.getElementById('edit_notes').value = acc.notes || '';
-            document.getElementById('edit_is_default').checked = !!acc.is_default;
-            document.getElementById('editBankModal').classList.remove('hidden');
+    <style>
+        @media (max-width: 960px) {
+            .bnk-bottom-info-grid { grid-template-columns: 1fr !important; }
         }
-    </script>
+    </style>
 </x-app-layout>

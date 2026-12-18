@@ -1,4 +1,8 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="{{ asset('css/expenses-module.css') }}">
 
     @php
@@ -15,140 +19,226 @@
             'utilities' => 'Search by Form ID, consumer #, utility type or account...',
             default => 'Search by Form ID, vendor, description or bill no...',
         };
+
+        $kpiClass = match ($category) {
+            'home_expenses' => 'kpi-purple',
+            'office_expenses' => 'kpi-green',
+            'credit_card_payments' => 'kpi-orange',
+            'utilities' => 'kpi-maroon',
+            default => 'kpi-blue',
+        };
     @endphp
 
     <div class="dcc-shell exp-cat-scope exp-theme-{{ $category }}" x-data="{ settingsOpen: false }">
         <div class="dcc-container">
 
             @if(session('success'))
-                <div class="dcc-alert-success"><span>{{ session('success') }}</span></div>
+                <div class="dcc-alert-success"><span><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>{{ session('success') }}</span></div>
             @endif
             @if(session('error'))
-                <div class="dcc-alert-error"><span>{{ session('error') }}</span></div>
+                <div class="dcc-alert-error"><span><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ session('error') }}</span></div>
             @endif
             @if($errors->any())
-                <div class="dcc-alert-error"><span>{{ $errors->first() }}</span></div>
+                <div class="dcc-alert-error"><span><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ $errors->first() }}</span></div>
             @endif
 
-            {{-- Category-Themed Top Banner (PDF 2 p.12, 14, 16, 19, 22) --}}
-            <div class="exp-ledger-banner exp-theme-{{ $category }}">
-                <div class="exp-ledger-banner-left">
-                    <div class="exp-ledger-banner-icon">
-                        @include('expenses_module.partials.icon', ['name' => $meta['icon'] ?? 'office'])
-                    </div>
-                    <div>
-                        <h1 class="exp-ledger-banner-title">
-                            <span>{{ $meta['label'] }}</span>
-                            <span class="exp-verified-pill">Verified Ledger</span>
-                        </h1>
-                        <div class="exp-ledger-banner-sub">{{ $meta['description'] }}</div>
+            {{-- 1. CATEGORY MASTER HEADER BANNER (Locked PDF Structure + Category Color Identity) --}}
+            <div class="exp-master-banner is-themed">
+                <div class="exp-master-banner-bg" aria-hidden="true">
+                    <svg class="exp-master-wave" viewBox="0 0 520 110" preserveAspectRatio="none">
+                        <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#000000" fill-opacity="0.16"/>
+                        <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#FFFFFF" fill-opacity="0.14"/>
+                    </svg>
+                    <div class="exp-master-secretariat">
+                        <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                            <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                            <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                            <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                            <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        </svg>
                     </div>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+
+                <div class="exp-master-left">
+                    <div class="exp-master-icon" aria-hidden="true">
+                        @include('expenses_module.partials.icon', ['name' => $meta['icon'] ?? 'office', 'variant' => 'outline'])
+                    </div>
+                    <div class="exp-master-divider" aria-hidden="true"></div>
+                    <div style="min-width:0;">
+                        <h1 class="exp-master-title">
+                            <span>{{ $meta['short'] ?? $meta['label'] }}</span>
+                            <span class="exp-verified-pill">Verified Ledger</span>
+                        </h1>
+                        <p class="exp-master-sub">{{ $meta['description'] }}</p>
+                    </div>
+                </div>
+
+                <div class="exp-master-actions">
                     @if(!empty($canExport))
-                        <a href="{{ $exportUrl }}" class="exp-banner-btn-ghost">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <a href="{{ $exportUrl }}" class="exp-master-ghost-btn">
+                            <i class="fa-solid fa-file-arrow-down"></i>
                             <span>Export</span>
                         </a>
                     @endif
                     @if(!empty($canCreate))
                         <button type="button"
-                                class="exp-banner-btn-white"
+                                class="exp-master-pill-btn"
+                                style="color:var(--cat-accent);"
                                 x-data
                                 @click="$dispatch('open-expense-create', { category: '{{ $category }}' })">
-                            + Add Entry
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Entry</span>
                         </button>
                     @endif
-                    <a href="{{ route('expenses.module.dashboard') }}" class="exp-banner-btn-ghost">&larr; Back to Dashboard</a>
+                    <a href="{{ route('expenses.module.dashboard') }}" class="exp-master-ghost-btn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Dashboard</span>
+                    </a>
                 </div>
             </div>
 
-            {{-- 4 Summary Cards tailored per Category (PDF 2 exact structure) --}}
+            {{-- 2. FOUR LOCKED CURVED-WAVE SUMMARY KPI CARDS --}}
             <div class="exp-stat-grid">
-                <div class="dcc-stat-card themed-accent">
-                    <div class="dcc-stat-icon" style="margin-right:12px;background:var(--cat-tint);color:var(--cat-accent);border:1px solid var(--cat-border);">
+                <div class="exp-wave-kpi {{ $kpiClass }}">
+                    <div class="exp-wave-kpi-ico" aria-hidden="true">
                         @include('expenses_module.partials.icon', ['name' => $meta['icon'] ?? 'office'])
                     </div>
-                    <div class="dcc-stat-main">
-                        <div class="dcc-stat-label">
+                    <div class="exp-wave-kpi-body">
+                        <div class="exp-wave-kpi-lbl">
                             {{ $category === 'credit_card_payments' ? 'Total Bill' : ($category === 'utilities' ? 'Total Bill Amount' : 'Category Total') }}
                         </div>
-                        <div class="dcc-stat-val">PKR {{ number_format($totals['total'], 0) }}</div>
-                        <div class="dcc-stat-sub">{{ $totals['count'] }} {{ $totals['count'] === 1 ? 'record' : 'records' }}</div>
+                        <div class="exp-wave-kpi-val">PKR {{ number_format($totals['total'], 0) }}</div>
+                        <div class="exp-wave-kpi-sub">{{ str_pad((string) $totals['count'], 2, '0', STR_PAD_LEFT) }} {{ $totals['count'] === 1 ? 'record' : 'records' }}</div>
                     </div>
+                    <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
+                        <path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-wave2)" fill-opacity="0.7"/>
+                    </svg>
                 </div>
 
-                <div class="dcc-stat-card dcc-border-navy" style="border-bottom-color:#16a34a;">
-                    <div class="dcc-stat-icon is-paid" style="margin-right:12px;">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="exp-wave-kpi kpi-green">
+                    <div class="exp-wave-kpi-ico" aria-hidden="true">
+                        <i class="fa-solid fa-circle-check"></i>
                     </div>
-                    <div class="dcc-stat-main">
-                        <div class="dcc-stat-label">{{ $isBillLedger ? 'Total Paid' : 'Paid / Completed' }}</div>
-                        <div class="dcc-stat-val" style="color:#087A20;">PKR {{ number_format($totals['paid'], 0) }}</div>
-                        <div class="dcc-stat-sub">Settled disbursements</div>
+                    <div class="exp-wave-kpi-body">
+                        <div class="exp-wave-kpi-lbl">{{ $isBillLedger ? 'Total Paid' : 'Paid / Completed' }}</div>
+                        <div class="exp-wave-kpi-val" style="color:#15803D;">PKR {{ number_format($totals['paid'], 0) }}</div>
+                        <div class="exp-wave-kpi-sub">Settled disbursements</div>
                     </div>
+                    <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
+                        <path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-wave2)" fill-opacity="0.7"/>
+                    </svg>
                 </div>
 
-                <div class="dcc-stat-card dcc-border-sky" style="border-bottom-color:#d97706;">
-                    <div class="dcc-stat-icon is-pending" style="margin-right:12px;">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="exp-wave-kpi kpi-amber">
+                    <div class="exp-wave-kpi-ico" aria-hidden="true">
+                        <i class="fa-regular fa-clock"></i>
                     </div>
-                    <div class="dcc-stat-main">
-                        <div class="dcc-stat-label">{{ $isBillLedger ? 'Outstanding / Due' : 'Pending / Upcoming' }}</div>
-                        <div class="dcc-stat-val" style="color:#b45309;">PKR {{ number_format($totals['pending'], 0) }}</div>
-                        <div class="dcc-stat-sub">Remaining due balance</div>
+                    <div class="exp-wave-kpi-body">
+                        <div class="exp-wave-kpi-lbl">{{ $isBillLedger ? 'Outstanding / Due' : 'Pending / Upcoming' }}</div>
+                        <div class="exp-wave-kpi-val" style="color:#B45309;">PKR {{ number_format($totals['pending'], 0) }}</div>
+                        <div class="exp-wave-kpi-sub">Remaining due balance</div>
                     </div>
+                    <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
+                        <path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-wave2)" fill-opacity="0.7"/>
+                    </svg>
                 </div>
 
                 @if($isBillLedger)
-                    <div class="dcc-stat-card themed-accent">
-                        <div class="dcc-stat-icon is-paid" style="margin-right:12px;">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
+                    <div class="exp-wave-kpi {{ $kpiClass }}">
+                        <div class="exp-wave-kpi-ico" style="background:#16A34A;" aria-hidden="true">
+                            <i class="fa-solid fa-chart-pie"></i>
                         </div>
-                        <div class="dcc-stat-main">
-                            <div class="dcc-stat-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <div class="exp-wave-kpi-body">
+                            <div class="exp-wave-kpi-lbl" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                 <span>Payment Settled</span>
-                                <strong style="color:#0e2443;font-size:1rem;">{{ $settledPct }}%</strong>
+                                <strong style="color:#0B2863;font-size:16px;">{{ $settledPct }}%</strong>
                             </div>
-                            <div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:6px 0;">
-                                <div style="width:{{ $settledPct }}%;height:100%;background:#16a34a;"></div>
+                            <div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin:6px 0;">
+                                <div style="width:{{ $settledPct }}%;height:100%;background:#16A34A;"></div>
                             </div>
-                            <div class="dcc-stat-sub">
-                                {{ $category === 'credit_card_payments' ? 'Total Cards:' : 'Total Bills:' }} <strong>{{ $statusCounts['all'] ?? 0 }}</strong>
+                            <div class="exp-wave-kpi-sub">
+                                {{ $category === 'credit_card_payments' ? 'Total Cards:' : 'Total Bills:' }} <strong>{{ str_pad((string) ($statusCounts['all'] ?? 0), 2, '0', STR_PAD_LEFT) }}</strong>
                             </div>
                         </div>
+                        <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
+                            <path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-wave2)" fill-opacity="0.7"/>
+                        </svg>
                     </div>
                 @else
-                    <div class="dcc-stat-card themed-accent">
-                        <div class="dcc-stat-icon" style="margin-right:12px;background:#dcfce7;color:#087A20;border-color:#bbf7d0;">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
+                    <div class="exp-wave-kpi {{ $kpiClass }}">
+                        <div class="exp-wave-kpi-ico" style="background:#16A34A;" aria-hidden="true">
+                            <i class="fa-solid fa-chart-pie"></i>
                         </div>
-                        <div class="dcc-stat-main">
-                            <div class="dcc-stat-label" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <div class="exp-wave-kpi-body">
+                            <div class="exp-wave-kpi-lbl" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                 <span>Monthly Budget</span>
-                                <strong style="color:#0e2443;font-size:1rem;">{{ $budgetUsedPct }}%</strong>
+                                <strong style="color:#0B2863;font-size:16px;">{{ $budgetUsedPct }}%</strong>
                             </div>
-                            <div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:6px 0;">
-                                <div style="width:{{ min(100, $budgetUsedPct) }}%;height:100%;background:{{ $budgetUsedPct > 100 ? '#dc2626' : '#16a34a' }};"></div>
+                            <div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin:6px 0;">
+                                <div style="width:{{ min(100, $budgetUsedPct) }}%;height:100%;background:{{ $budgetUsedPct > 100 ? '#DC2626' : '#16A34A' }};"></div>
                             </div>
-                            <div class="dcc-stat-sub" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <div class="exp-wave-kpi-sub" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                 <span>Limit: PKR {{ number_format($monthlyBudgetLimit, 0) }}</span>
                                 @if(!empty($canEdit))
-                                    <button type="button" @click="settingsOpen = true" style="background:none;border:none;color:var(--cat-accent);font-weight:800;font-size:0.7rem;cursor:pointer;padding:0;">Configure</button>
+                                    <button type="button" @click="settingsOpen = true" style="background:none;border:none;color:var(--cat-accent);font-weight:800;font-size:11.5px;cursor:pointer;padding:0;">Configure</button>
                                 @endif
                             </div>
                         </div>
+                        <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
+                            <path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-wave2)" fill-opacity="0.7"/>
+                        </svg>
                     </div>
                 @endif
             </div>
 
-            {{-- Search Bar & Status Quick Filter Pills (PDF 2 exact layout) --}}
-            <div class="dcc-card">
-                <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:14px;">
+            {{-- 3. LOCKED CURVED-TAB FILTER & LEDGER CARD (Blue #1565C0 Outer Border) --}}
+            <div class="exp-lock-card">
+                <div class="exp-lock-strip">
+                    <div class="exp-lock-tab-group">
+                        <div class="exp-lock-tab is-themed">
+                            <span class="exp-lock-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-eye"></i>
+                            </span>
+                            <span>{{ $meta['short'] ?? $meta['label'] }} Ledger</span>
+                        </div>
+                        <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                    </div>
+
+                    <div class="exp-lock-strip-right">
+                        @if(!empty($canCreate))
+                            <button type="button"
+                                    x-data
+                                    @click="$dispatch('open-expense-create', { category: '{{ $category }}' })"
+                                    class="exp-btn-outline"
+                                    style="height:34px;font-size:12.5px;border-color:#9DC0EC;color:#0B2863;">
+                                <i class="fa-regular fa-square-plus"></i>
+                                <span>Add Entry</span>
+                            </button>
+                        @endif
+                        <a href="{{ $printListUrl }}" target="_blank" class="exp-btn-outline" style="height:34px;font-size:12.5px;border-color:#9DC0EC;color:#0B2863;">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Print List</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Search + Quick Status Filter Pills + Date/Attribute Filters --}}
+                <div style="padding:16px 18px;border-bottom:1.5px solid #B6D4F6;background:#F8FBFF;display:flex;flex-direction:column;gap:14px;">
                     <form method="GET" action="{{ route('expenses.module.category', $category) }}" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
                         <div class="exp-search" style="flex:1 1 320px;">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ $searchPlaceholder }}" class="exp-input">
+                            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64748B;font-size:13px;pointer-events:none;"></i>
+                            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ $searchPlaceholder }}" class="exp-input" style="padding-left:34px;">
                         </div>
 
                         <div class="exp-status-pills" style="margin:0;">
@@ -159,33 +249,18 @@
                             </a>
                             <a href="{{ route('expenses.module.category', array_merge(['category' => $category], request()->except(['page', 'status']), ['status' => 'paid'])) }}"
                                class="exp-pill-tab {{ $currentStatus === 'paid' ? 'is-active' : '' }}">
+                                <i class="fa-solid fa-lock" style="font-size:11px;"></i>
                                 <span>{{ $isBillLedger ? 'Paid & Settled' : 'Paid & Frozen' }}</span>
                                 <span class="exp-pill-count">{{ $statusCounts['paid'] ?? 0 }}</span>
                             </a>
                             <a href="{{ route('expenses.module.category', array_merge(['category' => $category], request()->except(['page', 'status']), ['status' => 'pending'])) }}"
                                class="exp-pill-tab {{ $currentStatus === 'pending' ? 'is-active' : '' }}">
+                                <i class="fa-solid fa-hourglass-half" style="font-size:11px;"></i>
                                 <span>{{ $isBillLedger ? 'Outstanding' : 'Upcoming' }}</span>
                                 <span class="exp-pill-count">{{ $statusCounts['pending'] ?? 0 }}</span>
                             </a>
                         </div>
                     </form>
-
-                    {{-- Folder-style Tabs Bar: Add Entry / View (Matching Reference Ledger Screenshots) --}}
-                    <div style="display:flex;align-items:flex-end;gap:6px;border-bottom:2px solid var(--cat-accent);padding-top:4px;">
-                        @if(!empty($canCreate))
-                            <button type="button"
-                                    x-data
-                                    @click="$dispatch('open-expense-create', { category: '{{ $category }}' })"
-                                    style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px 8px 0 0;background:#ffffff;border:1px solid #cbd5e1;border-bottom:none;color:#334155;font-size:0.82rem;font-weight:700;cursor:pointer;">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                <span>Add Entry</span>
-                            </button>
-                        @endif
-                        <span style="display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:8px 8px 0 0;background:var(--cat-accent);color:#ffffff;font-size:0.82rem;font-weight:800;cursor:default;">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                            <span>View</span>
-                        </span>
-                    </div>
 
                     <form method="GET" action="{{ route('expenses.module.category', $category) }}" class="exp-filters">
                         @if(request('search'))
@@ -209,7 +284,7 @@
                             <div class="exp-filter-group">
                                 <span class="exp-filter-label">Card Bank Name</span>
                                 <select name="card_bank" class="exp-select" onchange="this.form.submit()">
-                                    <option value="">All Banks</option>
+                                    <option value="">All</option>
                                     @foreach($cardBanks as $cb)
                                         <option value="{{ $cb }}" {{ request('card_bank') === $cb ? 'selected' : '' }}>{{ $cb }}</option>
                                     @endforeach
@@ -300,7 +375,7 @@
                         @endif
 
                         <div class="exp-filter-group">
-                            <span class="exp-filter-label">Status</span>
+                            <span class="exp-filter-label">{{ $category === 'office_expenses' ? 'Payment Status' : 'Status' }}</span>
                             <select name="status" class="exp-select" onchange="this.form.submit()">
                                 <option value="">All</option>
                                 <option value="paid" {{ $currentStatus === 'paid' ? 'selected' : '' }}>Paid</option>
@@ -311,33 +386,37 @@
                         </div>
 
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <button type="submit" class="exp-btn-primary">Search</button>
-                            <a href="{{ route('expenses.module.category', $category) }}" class="exp-btn-outline">Reset</a>
+                            <button type="submit" class="exp-btn-primary">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span>Search</span>
+                            </button>
+                            <a href="{{ route('expenses.module.category', $category) }}" class="exp-btn-outline">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Reset</span>
+                            </a>
                         </div>
                     </form>
                 </div>
-            </div>
 
-            {{-- Category-Specific Ledger Table (PDF 2 exact column specifications) --}}
-            <div class="dcc-card">
-                <div class="dcc-card-body" style="padding:0;">
-                    <div class="exp-table-wrap">
-                        <table class="exp-table">
+                {{-- Locked Category Ledger Table (Separated Rounded Cells, Center-Aligned) --}}
+                <div class="exp-lock-table-wrap">
+                    <div class="exp-lock-table-outer">
+                        <table class="exp-lock-table">
                             <thead>
                                 <tr>
-                                    <th>Form ID</th>
+                                    <th style="white-space:nowrap;">Form ID</th>
                                     @if($category === 'credit_card_payments')
                                         <th>Card Bank Name</th>
                                         <th>Payment Date</th>
                                         <th>Due Date</th>
-                                        <th class="num">Total Bill</th>
-                                        <th class="num">Paid Amount</th>
+                                        <th>Total Bill</th>
+                                        <th>Paid Amount</th>
                                     @elseif($category === 'department_daily_expenses')
                                         <th>Date</th>
                                         <th>Cost Centre</th>
                                         <th>Department Name</th>
                                         <th>Payment Source</th>
-                                        <th class="num">Amount</th>
+                                        <th>Amount</th>
                                         <th>Description &amp; Details</th>
                                     @elseif($category === 'home_expenses')
                                         <th>Date</th>
@@ -350,8 +429,8 @@
                                         <th>Consumer / Account #</th>
                                         <th>Billing Month</th>
                                         <th>Due Date</th>
-                                        <th class="num">Bill Amount</th>
-                                        <th class="num">Paid Amount</th>
+                                        <th>Bill Amount</th>
+                                        <th>Paid Amount</th>
                                         <th>Payment Date</th>
                                         <th>Payment Source</th>
                                     @elseif($category === 'office_expenses')
@@ -360,14 +439,14 @@
                                         <th>Description</th>
                                         <th>Department / Office</th>
                                         <th>Payee / Vendor</th>
-                                        <th class="num">Amount</th>
+                                        <th>Amount</th>
                                     @endif
 
                                     <th>Status</th>
                                     @if($category === 'home_expenses')
-                                        <th class="num">Amount</th>
+                                        <th>Amount</th>
                                     @endif
-                                    <th style="text-align:right;">Voucher / Action</th>
+                                    <th style="white-space:nowrap;">Voucher / Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -375,33 +454,43 @@
                                     @php
                                         $m = $e->meta ?? [];
                                         $detailUrl = route('expenses.module.show', [$category, $e->id]);
+                                        $isPartial = $e->status === 'pending' && $e->paid_amount_value > 0 && $e->paid_amount_value < (float) $e->amount;
                                         $isOverdue = $e->due_date && $e->due_date->lt(\Carbon\Carbon::today()) && $e->status === 'pending';
                                     @endphp
                                     <tr>
-                                        <td>
-                                            <a href="{{ $detailUrl }}" class="exp-form-id-link" style="white-space:nowrap;">
+                                        <td style="white-space:nowrap;">
+                                            <a href="{{ $detailUrl }}" class="exp-form-id-link">
                                                 {{ $e->voucher_no }}
                                             </a>
                                         </td>
 
                                         @if($category === 'credit_card_payments')
                                             <td>
-                                                <strong>{{ $m['card_name'] ?? $e->payee_name ?? '-' }}</strong>
+                                                <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#0B2863;">
+                                                    <i class="fa-solid fa-building-columns" style="color:var(--cat-accent);"></i>
+                                                    <span>{{ $m['card_name'] ?? $e->payee_name ?? '-' }}</span>
+                                                </span>
                                                 @if(!empty($m['card_last4']))
-                                                    <span style="font-size:0.7rem;color:#64748b;font-family:monospace;">(&bull;&bull;&bull;&bull; {{ $m['card_last4'] }})</span>
+                                                    <span style="font-size:11px;color:#64748B;font-family:monospace !important;">(&bull;&bull;&bull;&bull; {{ $m['card_last4'] }})</span>
                                                 @endif
                                             </td>
-                                            <td style="white-space:nowrap;">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('M d, Y') : ($e->expense_date ? $e->expense_date->format('M d, Y') : '-') }}</td>
-                                            <td style="white-space:nowrap;">{{ $e->due_date ? $e->due_date->format('M d, Y') : '-' }}</td>
-                                            <td class="num"><strong>PKR {{ number_format($e->amount, 0) }}</strong></td>
-                                            <td class="num" style="color:#087A20;font-weight:800;">PKR {{ number_format($e->paid_amount_value, 0) }}</td>
+                                            <td style="white-space:nowrap;">
+                                                <i class="fa-regular fa-calendar" style="color:#64748B;margin-right:4px;"></i>
+                                                {{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('M d, Y') : ($e->expense_date ? $e->expense_date->format('M d, Y') : '-') }}
+                                            </td>
+                                            <td style="white-space:nowrap;">
+                                                <i class="fa-regular fa-calendar-check" style="color:#64748B;margin-right:4px;"></i>
+                                                {{ $e->due_date ? $e->due_date->format('M d, Y') : '-' }}
+                                            </td>
+                                            <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
+                                            <td style="color:#15803D;font-weight:800;">PKR {{ number_format($e->paid_amount_value, 0) }}</td>
                                         @elseif($category === 'department_daily_expenses')
                                             <td style="white-space:nowrap;">{{ $e->expense_date ? $e->expense_date->format('M d, Y') : '-' }}</td>
                                             <td><span class="exp-badge exp-theme-badge">{{ $e->cost_centre ?: '-' }}</span></td>
                                             <td><strong>{{ $e->department?->name ?? '-' }}</strong></td>
                                             <td>{{ $e->payment_source ?: '-' }}</td>
-                                            <td class="num"><strong>PKR {{ number_format($e->amount, 0) }}</strong></td>
-                                            <td style="max-width:220px;">{{ Str::limit($e->description ?: $e->title, 52) }}</td>
+                                            <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
+                                            <td>{{ Str::limit($e->description ?: $e->title, 52) }}</td>
                                         @elseif($category === 'home_expenses')
                                             <td style="white-space:nowrap;">{{ $e->expense_date ? $e->expense_date->format('M d, Y') : '-' }}</td>
                                             <td><strong>{{ $m['expense_type'] ?? $e->title }}</strong>{{ $e->description ? ' — ' . Str::limit($e->description, 32) : '' }}</td>
@@ -409,32 +498,50 @@
                                             <td>{{ $m['paid_to_store'] ?? $e->payee_name ?? '-' }}</td>
                                             <td>{{ $e->payment_source ?: '-' }}</td>
                                         @elseif($category === 'utilities')
-                                            <td><strong>{{ $m['utility_type'] ?? $e->title }}</strong></td>
-                                            <td style="font-family:monospace;font-weight:700;">{{ $m['consumer_number'] ?? '-' }}</td>
+                                            @php
+                                                $uName = strtolower((string) ($m['utility_type'] ?? $e->title));
+                                                $uIcon = match (true) {
+                                                    str_contains($uName, 'ssgc') || str_contains($uName, 'gas') => 'fa-solid fa-fire-flame-curved',
+                                                    str_contains($uName, 'elec') || str_contains($uName, 'ke') => 'fa-solid fa-bolt',
+                                                    str_contains($uName, 'water') => 'fa-solid fa-droplet',
+                                                    str_contains($uName, 'ptcl') || str_contains($uName, 'phone') => 'fa-solid fa-phone',
+                                                    str_contains($uName, 'net') => 'fa-solid fa-globe',
+                                                    default => 'fa-solid fa-faucet-drip',
+                                                };
+                                            @endphp
+                                            <td>
+                                                <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#0B2863;">
+                                                    <i class="{{ $uIcon }}" style="color:var(--cat-accent);"></i>
+                                                    <span>{{ $m['utility_type'] ?? $e->title }}</span>
+                                                </span>
+                                            </td>
+                                            <td style="font-family:monospace !important;font-weight:700;">{{ $m['consumer_number'] ?? '-' }}</td>
                                             <td style="white-space:nowrap;">{{ $m['billing_month'] ?? '-' }}</td>
                                             <td style="white-space:nowrap;">{{ $e->due_date ? $e->due_date->format('M d, Y') : '-' }}</td>
-                                            <td class="num"><strong>PKR {{ number_format($e->amount, 0) }}</strong></td>
-                                            <td class="num" style="color:#087A20;font-weight:800;">PKR {{ number_format($e->paid_amount_value, 0) }}</td>
+                                            <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
+                                            <td style="color:#15803D;font-weight:800;">PKR {{ number_format($e->paid_amount_value, 0) }}</td>
                                             <td style="white-space:nowrap;">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-M-Y') : '-' }}</td>
                                             <td>{{ $e->payment_source ?: '-' }}</td>
                                         @elseif($category === 'office_expenses')
                                             <td style="white-space:nowrap;">{{ $e->expense_date ? $e->expense_date->format('M d, Y') : '-' }}</td>
                                             <td><strong>{{ $m['expense_category'] ?? $e->title }}</strong></td>
-                                            <td style="max-width:200px;">{{ Str::limit($e->description ?: $e->title, 48) }}</td>
+                                            <td>{{ Str::limit($e->description ?: $e->title, 48) }}</td>
                                             <td>{{ $e->department?->name ?? ($m['department'] ?? '-') }}</td>
                                             <td>{{ $e->payee_name ?? '-' }}</td>
-                                            <td class="num"><strong>PKR {{ number_format($e->amount, 0) }}</strong></td>
+                                            <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
                                         @endif
 
                                         <td>
                                             @if($e->status === 'paid')
-                                                <span class="exp-badge exp-badge-paid">&#10003; Paid{{ $e->is_frozen ? ' & Frozen' : '' }}</span>
+                                                <span class="exp-badge exp-badge-paid"><i class="fa-solid fa-circle-check"></i> Paid{{ $e->is_frozen ? ' & Frozen' : '' }}</span>
                                             @elseif($e->status === 'cancelled')
-                                                <span class="exp-badge exp-badge-cancelled">Cancelled</span>
+                                                <span class="exp-badge exp-badge-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
                                             @elseif($isOverdue)
-                                                <span class="exp-badge exp-badge-overdue">Overdue</span>
+                                                <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>
+                                            @elseif($isPartial)
+                                                <span class="exp-badge exp-badge-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partial</span>
                                             @else
-                                                <span class="exp-badge exp-badge-pending">{{ $isBillLedger ? 'Outstanding' : 'Pending' }}</span>
+                                                <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> {{ $isBillLedger ? 'Outstanding' : 'Pending' }}</span>
                                             @endif
                                             @if($e->is_overpayment_flagged)
                                                 <span class="exp-badge exp-badge-overdue" title="Paid exceeds bill amount — review needed">Overpaid</span>
@@ -442,17 +549,26 @@
                                         </td>
 
                                         @if($category === 'home_expenses')
-                                            <td class="num"><strong>PKR {{ number_format($e->amount, 0) }}</strong></td>
+                                            <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
                                         @endif
 
-                                        <td style="text-align:right;white-space:nowrap;">
-                                            <div class="exp-actions">
+                                        <td style="white-space:nowrap;">
+                                            <div class="exp-actions" style="justify-content:center;">
                                                 @if($e->receipt_file)
-                                                    <a href="{{ route('expenses.module.attachment', [$category, $e->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm">Voucher</a>
+                                                    <a href="{{ route('expenses.module.attachment', [$category, $e->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm">
+                                                        <i class="fa-solid fa-paperclip"></i>
+                                                        <span>Voucher</span>
+                                                    </a>
                                                 @else
-                                                    <a href="{{ route('expenses.module.print', [$category, $e->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm">Voucher</a>
+                                                    <a href="{{ route('expenses.module.print', [$category, $e->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm">
+                                                        <i class="fa-solid fa-paperclip"></i>
+                                                        <span>Voucher</span>
+                                                    </a>
                                                 @endif
-                                                <a href="{{ $detailUrl }}" class="exp-view-btn-sm">View</a>
+                                                <a href="{{ $detailUrl }}" class="exp-view-btn-sm">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                    <span>View</span>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>
@@ -469,13 +585,8 @@
                 </div>
 
                 @if($expenses->total() > 0)
-                    <div style="padding:12px 18px;border-top:1px solid #eef2f7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:0.78rem;color:#64748b;">
-                        <div>
-                            Showing <strong>{{ $expenses->firstItem() }}</strong> to <strong>{{ $expenses->lastItem() }}</strong> of <strong>{{ $expenses->total() }}</strong> entries
-                        </div>
-                        @if($expenses->hasPages())
-                            <div>{{ $expenses->links() }}</div>
-                        @endif
+                    <div class="exp-pagination-wrap">
+                        <x-erp-pagination :paginator="$expenses" label="entries" />
                     </div>
                 @endif
             </div>
@@ -488,7 +599,10 @@
                 <form method="POST" action="{{ route('expenses.module.settings', $category) }}">
                     @csrf
                     <div class="exp-modal-head">
-                        <h3 class="exp-modal-title">{{ $meta['short'] ?? $meta['label'] }} — Settings</h3>
+                        <h3 class="exp-modal-title">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>{{ $meta['short'] ?? $meta['label'] }} &mdash; Settings</span>
+                        </h3>
                         <button type="button" class="exp-modal-close" @click="settingsOpen = false">&times;</button>
                     </div>
                     <div class="exp-modal-body">
@@ -523,7 +637,10 @@
                     </div>
                     <div class="exp-modal-foot">
                         <button type="button" class="exp-btn-outline" @click="settingsOpen = false">Cancel</button>
-                        <button type="submit" class="exp-btn-primary">Save Settings</button>
+                        <button type="submit" class="exp-btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Save Settings</span>
+                        </button>
                     </div>
                 </form>
             </div>

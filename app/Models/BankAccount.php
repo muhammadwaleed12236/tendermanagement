@@ -39,12 +39,41 @@ class BankAccount extends Model
 
     public function transactions()
     {
-        return $this->hasMany(BankTransaction::class, 'bank_account_id')->latest('transaction_date');
+        return $this->hasMany(BankTransaction::class, 'bank_account_id')->latest('transaction_date')->latest('id');
     }
 
     public function expenses()
     {
         return $this->hasMany(Expense::class, 'bank_account_id');
+    }
+
+    public function getIsVaultAttribute(): bool
+    {
+        return $this->account_type === 'petty_cash';
+    }
+
+    public function getMaskedAccountNumberAttribute(): string
+    {
+        if ($this->account_type === 'petty_cash') {
+            return '—';
+        }
+        $clean = trim((string) $this->account_number);
+        if ($clean === '') {
+            return '—';
+        }
+        $len = strlen($clean);
+        if ($len <= 4) {
+            return str_repeat('*', 4) . $clean;
+        }
+        return '****' . substr($clean, -4);
+    }
+
+    public function getResponsiblePersonAttribute(): string
+    {
+        if ($this->account_type === 'petty_cash') {
+            return trim((string) ($this->branch_code ?: ($this->notes ?: '—')));
+        }
+        return '—';
     }
 
     public function getFormattedBalanceAttribute(): string
@@ -55,10 +84,12 @@ class BankAccount extends Model
     public function getAccountTypeBadge(): array
     {
         return match ($this->account_type) {
-            'petty_cash' => ['label' => 'Cash in Hand', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-            'savings' => ['label' => 'Savings Account', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
-            'escrow' => ['label' => 'Escrow / Security', 'class' => 'bg-purple-50 text-purple-700 border-purple-200'],
-            default => ['label' => 'Current Business', 'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+            'petty_cash' => ['label' => 'Vault (Cash)', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+            'savings' => ['label' => 'Savings', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
+            'business' => ['label' => 'Business', 'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+            'escrow' => ['label' => 'Tender / Project', 'class' => 'bg-purple-50 text-purple-700 border-purple-200'],
+            'other' => ['label' => 'Other', 'class' => 'bg-slate-50 text-slate-700 border-slate-200'],
+            default => ['label' => 'Current', 'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
         };
     }
 }

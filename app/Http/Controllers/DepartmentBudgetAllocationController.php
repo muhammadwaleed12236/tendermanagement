@@ -91,6 +91,7 @@ class DepartmentBudgetAllocationController extends Controller
         $sorted = match ($sort) {
             'budget_asc' => $filtered->sortBy('original_budget'),
             'expenditure_desc' => $filtered->sortByDesc('expenditure'),
+            'utilization_desc' => $filtered->sortByDesc('utilization_pct'),
             'name_asc' => $filtered->sortBy(fn ($item) => strtolower($item['department']->name)),
             default => $filtered->sortByDesc('original_budget'),
         };

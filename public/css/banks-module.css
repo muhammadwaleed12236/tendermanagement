@@ -1,0 +1,556 @@
+/* Bank Accounts Details (Bank Accounts & Vaults) — Global Master Design Lock + Reference Screens */
+[x-cloak] { display: none !important; }
+
+.bnk-shell,
+.bnk-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    box-sizing: border-box;
+}
+.bnk-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
+
+.bnk-shell {
+    background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
+    min-height: calc(100vh - 64px);
+    padding: 18px 20px 44px;
+    color: #0B2863;
+    overflow-x: clip;
+}
+.bnk-container {
+    max-width: 1420px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.bnk-alert-success {
+    background: #ECFDF5;
+    border: 1.5px solid #86EFAC;
+    color: #14532D;
+    border-radius: 11px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.bnk-alert-error {
+    background: #FEF2F2;
+    border: 1.5px solid #FCA5A5;
+    color: #991B1B;
+    border-radius: 11px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* 1. Master Header Banner (Locked PDF Standard) */
+.bnk-banner {
+    width: 100%;
+    min-height: 92px;
+    padding: 16px 22px;
+    border-radius: 14px;
+    border: 2px solid #FFFFFF;
+    background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+    box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.bnk-banner-wave {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 520px;
+    max-width: 65%;
+    pointer-events: none;
+    z-index: 1;
+}
+.bnk-banner-secretariat {
+    display: none;
+    position: absolute;
+    right: 22px;
+    bottom: 0;
+    z-index: 1;
+    opacity: 0.20;
+    pointer-events: none;
+    line-height: 0;
+}
+@media (min-width: 768px) { .bnk-banner-secretariat { display: block; } }
+
+.bnk-banner-left {
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 3;
+    min-width: 0;
+    flex: 1 1 320px;
+}
+.bnk-banner-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    background: #FF9800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.bnk-banner-divider {
+    width: 2px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.65);
+    margin: 0 15px;
+    flex-shrink: 0;
+}
+.bnk-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 28px;
+}
+.bnk-subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: #E3F2FD;
+    line-height: 18px;
+}
+.bnk-banner-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    position: relative;
+    z-index: 3;
+}
+.bnk-banner-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 37px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1.5px solid #BFDBFE;
+    color: #0052B4;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    transition: transform 0.12s ease, background 0.14s ease;
+}
+.bnk-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); }
+
+/* 2. Consistent Module Tab Bar */
+.bnk-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1.5px solid #B6D4F6;
+    border-radius: 13px;
+    padding: 9px 12px;
+    box-shadow: 0 3px 10px rgba(21, 101, 192, 0.08);
+}
+.bnk-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1.5px solid #DCE7F5;
+    background: #F8FBFF;
+    color: #0B2863;
+    transition: all 0.14s ease;
+}
+.bnk-tab-pill:hover {
+    background: #EFF6FF;
+    border-color: #9DC0EC;
+    color: #0052B4;
+}
+.bnk-tab-pill.is-active {
+    background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+    border-color: #0052B4;
+    color: #FFFFFF;
+    box-shadow: 0 3px 9px rgba(0, 82, 180, 0.28);
+}
+
+/* 3. Locked Curved-Wave KPI Cards */
+.bnk-kpi-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+.bnk-kpi-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+@media (max-width: 1200px) {
+    .bnk-kpi-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bnk-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+    .bnk-kpi-5, .bnk-kpi-4 { grid-template-columns: 1fr; }
+}
+
+.bnk-wave-kpi {
+    position: relative;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1.5px solid #93C5FD;
+    border-radius: 14px;
+    padding: 15px 15px 19px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 98px;
+    box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.bnk-wave-kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 41, 74, 0.10); }
+.bnk-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
+.bnk-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
+.bnk-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
+.bnk-wave-kpi.kpi-red    { border-color: #FCA5A5; --kw-icon: #DC2626; --kw-w1: #FEE2E2; --kw-w2: #FECACA; }
+.bnk-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
+
+.bnk-wave-ico {
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--kw-icon);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+}
+.bnk-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1 1 auto; }
+.bnk-wave-lbl { font-size: 13px; font-weight: 700; color: #334155; line-height: 17px; }
+.bnk-wave-val {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: #0B2863;
+    line-height: 23px;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-variant-numeric: tabular-nums;
+}
+.bnk-wave-svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 28px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bnk-eye-btn {
+    background: none;
+    border: none;
+    padding: 2px;
+    color: #475569;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+}
+.bnk-eye-btn:hover { color: #0052B4; }
+
+/* 4. Security Lock Strip */
+.bnk-security-strip {
+    background: #FFFFFF;
+    border: 1.5px solid #B6D4F6;
+    border-radius: 12px;
+    padding: 11px 16px;
+    box-shadow: 0 3px 10px rgba(21, 101, 192, 0.07);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* 5. Locked Curved-Tab Section Card */
+.bnk-lock-card {
+    border: 2px solid #1565C0;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
+    display: flex;
+    flex-direction: column;
+}
+.bnk-lock-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    background: #F5F8FE;
+    border-bottom: 2px solid #1565C0;
+    min-height: 48px;
+    padding-right: 16px;
+}
+.bnk-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+.bnk-section-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 7px 14px;
+    min-width: 240px;
+    white-space: nowrap;
+}
+.bnk-tab-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #0866D9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 15px;
+    box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+}
+.bnk-curved-cap {
+    width: 34px;
+    height: auto;
+    min-height: 48px;
+    flex-shrink: 0;
+    display: block;
+    margin-left: -1px;
+}
+.bnk-strip-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+}
+
+/* 6. Locked Table Design */
+.bnk-table-wrap { padding: 14px 16px; }
+.bnk-table-outer {
+    border: 1.5px solid #B6D4F6;
+    border-radius: 12px;
+    padding: 6px;
+    background: #FFFFFF;
+    overflow-x: auto;
+}
+.bnk-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 12.5px;
+}
+.bnk-table th {
+    background: #D6E7FA;
+    color: #0B2863;
+    font-weight: 700;
+    font-size: 12px;
+    text-align: center;
+    padding: 9px 10px;
+    border-radius: 7px;
+    border: 1px solid #BBD6F2;
+    vertical-align: middle;
+}
+.bnk-table td {
+    background: #FFFFFF;
+    color: #111111;
+    font-weight: 500;
+    text-align: center;
+    padding: 9px 10px;
+    border: 1px solid #E3F2FD;
+    border-radius: 6px;
+    vertical-align: middle;
+}
+.bnk-table tbody tr:hover td { background: #F5F9FF; }
+.bnk-table tfoot td {
+    background: #E8F1FC;
+    color: #0B2863;
+    font-weight: 800;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #BBD6F2;
+    border-radius: 6px;
+}
+
+/* 7. Action Buttons & Form Controls */
+.bnk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+}
+.bnk-btn-blue { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; border-color: #0052B4; }
+.bnk-btn-blue:hover { opacity: 0.94; }
+.bnk-btn-green { background: #16A34A; color: #FFFFFF; border-color: #15803D; }
+.bnk-btn-green:hover { background: #15803D; }
+.bnk-btn-red { background: #DC2626; color: #FFFFFF; border-color: #B91C1C; }
+.bnk-btn-red:hover { background: #B91C1C; }
+.bnk-btn-outline { background: #FFFFFF; color: #0B2863; border-color: #9DC0EC; }
+.bnk-btn-outline:hover { background: #EFF6FF; border-color: #1565C0; }
+.bnk-btn-red-outline { background: #FFFFFF; color: #B91C1C; border-color: #FCA5A5; }
+.bnk-btn-red-outline:hover { background: #FEF2F2; }
+
+.bnk-circle-act {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+.bnk-circle-act:hover { transform: scale(1.07); filter: brightness(0.95); }
+.bnk-circle-view { background: #DCFCE7; color: #15803D; }
+.bnk-circle-edit { background: #FEF9C3; color: #B45309; }
+.bnk-circle-del  { background: #FEE2E2; color: #DC2626; }
+.bnk-circle-doc  { background: #DBEAFE; color: #1D4ED8; }
+
+.bnk-input, .bnk-select, .bnk-textarea {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    background: #FFFFFF;
+    border: 1.5px solid #9DC0EC;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0F172A;
+    outline: none;
+}
+.bnk-select {
+    color: #0B2863;
+    cursor: pointer;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") no-repeat right 10px center !important;
+    padding-right: 30px !important;
+}
+.bnk-textarea { height: auto; min-height: 76px; padding: 9px 12px; resize: vertical; }
+.bnk-input:focus, .bnk-select:focus, .bnk-textarea:focus {
+    border-color: #1565C0;
+    box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+}
+.bnk-input[readonly] { background: #F1F5F9; color: #475569; cursor: not-allowed; }
+
+.bnk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.bnk-badge-active   { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+.bnk-badge-inactive { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+.bnk-badge-deposit  { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+.bnk-badge-withdraw { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+.bnk-badge-transfer { background: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; }
+
+/* 8. Split Layouts (Manage / Transactions / Reports) */
+.bnk-split-2 {
+    display: grid;
+    grid-template-columns: 410px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.bnk-split-txn {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.bnk-split-reports {
+    display: grid;
+    grid-template-columns: 255px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+@media (max-width: 1100px) {
+    .bnk-split-2, .bnk-split-txn, .bnk-split-reports { grid-template-columns: 1fr; }
+}
+
+.bnk-form-row {
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+@media (max-width: 520px) { .bnk-form-row { grid-template-columns: 1fr; gap: 4px; } }
+.bnk-form-lbl {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0B2863;
+}
+.bnk-form-lbl .req { color: #DC2626; margin-left: 2px; }
+
+/* Unlock Password Modal */
+.bnk-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.bnk-modal-backdrop.is-open { display: flex; }

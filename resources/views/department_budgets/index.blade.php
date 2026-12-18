@@ -1,60 +1,180 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
     <style>
+        .dba-shell,
+        .dba-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            box-sizing: border-box;
+        }
+        .dba-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
         .dba-shell {
-            background-color: #ecf2f8;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 40px;
-            color: #0e2443;
+            padding: 18px 18px 40px;
+            color: #0b2863;
+            overflow-x: clip;
         }
         .dba-container {
-            max-width: 1440px;
+            max-width: 1420px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
         }
+
         .dba-alert-success {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            border-radius: 10px;
-            padding: 12px 16px;
-            font-weight: 600;
+            background: #ECFDF5;
+            border: 1.5px solid #86EFAC;
+            color: #14532D;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 700;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
         }
         .dba-alert-error {
-            background: #fff1f2;
-            border: 1px solid #fecdd3;
-            color: #9f1239;
-            border-radius: 10px;
-            padding: 12px 16px;
-            font-weight: 600;
+            background: #FEF2F2;
+            border: 1.5px solid #FCA5A5;
+            color: #991B1B;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 700;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
         }
-        .dba-title {
-            font-size: 1.6rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
-        }
-        .dba-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 4px 0 0 0;
-        }
-        .dba-controls-row {
-            margin-top: 14px;
+
+        /* 1. MASTER HEADER BANNER (Locked PDF Standard) */
+        .dba-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.15);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 16px;
+        }
+        .dba-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .dba-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) {
+            .dba-banner-secretariat { display: block; }
+        }
+        .dba-banner-left {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+        }
+        .dba-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 23px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .dba-banner-divider {
+            width: 2px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+        .dba-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 28px;
+            letter-spacing: -0.01em;
+        }
+        .dba-subtitle {
+            margin: 2px 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
+        }
+        .dba-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .dba-banner-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            color: #0052B4;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+            cursor: pointer;
+            transition: background 0.14s ease, transform 0.12s ease;
+        }
+        .dba-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); }
+
+        /* 2. TOOLBAR BAR (Search, Status, Sort, Grid/List Toggle, + Import Budget, Doc/Releases Icon) */
+        .dba-toolbar-card {
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 3px 10px rgba(21, 101, 192, 0.08);
+        }
+        .dba-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
         .dba-controls-left {
             display: flex;
@@ -66,499 +186,604 @@
         .dba-controls-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
+            flex-wrap: wrap;
         }
         .dba-search-wrap {
             position: relative;
-            width: 295px;
+            width: 280px;
             max-width: 100%;
+            flex: 1 1 230px;
         }
         .dba-search-icon {
             position: absolute;
             left: 12px;
             top: 50%;
             transform: translateY(-50%);
-            width: 16px;
-            height: 16px;
-            color: #7b8ba1;
+            font-size: 14px;
+            color: #16489E;
             pointer-events: none;
         }
         .dba-search-input {
             width: 100%;
-            height: 38px;
-            padding: 0 12px 0 38px !important;
-            background-color: #ffffff !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.85rem;
-            color: #1e293b;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            height: 40px;
+            padding: 0 12px 0 36px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0B2863;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
             outline: none;
         }
+        .dba-search-input::placeholder { color: #64748B; font-weight: 500; }
         .dba-search-input:focus {
-            border-color: #1f62d6 !important;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
-        .dba-select {
-            height: 38px;
-            padding: 0 34px 0 12px !important;
-            background-color: #ffffff !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.84rem;
-            font-weight: 500;
-            color: #1e293b;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
-            background-position: right 0.6rem center !important;
-            background-repeat: no-repeat !important;
-            background-size: 1.15em 1.15em !important;
-        }
-        .dba-btn-reset {
-            height: 38px;
+
+        /* Custom downward flush-aligned filter dropdowns */
+        .dba-cselect { position: relative; min-width: 195px; }
+        .dba-cselect-sort { min-width: 255px; }
+        .dba-cselect-btn {
+            width: 100%;
+            height: 40px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0B2863;
             padding: 0 12px;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .dba-cselect-btn span.dba-cselect-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        .dba-cselect.open .dba-cselect-btn,
+        .dba-cselect-btn:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+        }
+        .dba-cselect-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 100%;
+            width: max-content;
+            max-width: 320px;
+            max-height: 260px;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border: 1.5px solid #7CA9E6;
+            border-radius: 8px;
+            box-shadow: 0 10px 24px rgba(15, 41, 74, 0.18);
+            padding: 4px 0;
+            z-index: 80;
+        }
+        .dba-cselect.open .dba-cselect-menu { display: block; }
+        .dba-cselect-opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .dba-cselect-opt:hover { background: #EFF6FF; color: #0B2863; }
+        .dba-cselect-opt.is-selected { background: #0A58CA; color: #FFFFFF; }
+
+        .dba-btn-reset {
+            height: 40px;
+            padding: 0 13px;
             display: inline-flex;
             align-items: center;
-            background: #ffffff;
-            border: 1px solid #cfd9e6;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #475569;
+            gap: 6px;
+            background: #F8FBFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
             text-decoration: none;
         }
+        .dba-btn-reset:hover { background: #EFF6FF; }
+
         .dba-toggle-group {
             display: inline-flex;
             align-items: center;
             gap: 2px;
-            background: #ffffff;
-            border: 1px solid #cfd9e6;
-            border-radius: 8px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
             padding: 3px;
-            height: 38px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            height: 40px;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
         .dba-toggle-btn {
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 6px;
+            border-radius: 7px;
             border: none;
             cursor: pointer;
+            font-size: 14px;
         }
         .dba-toggle-btn.is-active {
-            background-color: #1f62d6;
-            color: #ffffff;
-            box-shadow: 0 1px 3px rgba(31, 98, 214, 0.3);
+            background: linear-gradient(180deg, #1E78F0 0%, #0A54C2 100%);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(10, 84, 194, 0.28);
         }
         .dba-toggle-btn:not(.is-active) {
             background: transparent;
-            color: #64748b;
+            color: #475569;
         }
         .dba-btn-primary {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 16px;
-            background-color: #1f62d6 !important;
-            color: #ffffff !important;
-            border: 1px solid #1a54bd;
-            border-radius: 8px;
-            font-size: 0.85rem;
+            gap: 7px;
+            height: 40px;
+            padding: 0 18px;
+            background: linear-gradient(180deg, #1E78F0 0%, #0A54C2 100%);
+            color: #FFFFFF;
+            border: 1.5px solid #0B4AB8;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 700;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.28);
+            box-shadow: 0 3px 10px rgba(10, 84, 194, 0.28);
             cursor: pointer;
             white-space: nowrap;
         }
-        .dba-btn-primary:hover { background-color: #1851b5 !important; }
+        .dba-btn-primary:hover { filter: brightness(1.06); }
         .dba-btn-doc {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: #ffffff;
-            border: 1px solid #cfd9e6;
-            border-radius: 8px;
-            color: #475569;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            color: #0052B4;
+            font-size: 16px;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
             text-decoration: none;
         }
-        .dba-btn-doc:hover { color: #1f62d6; background: #f8fafc; }
+        .dba-btn-doc:hover { background: #EFF6FF; border-color: #1565C0; }
 
-        /* 5 Summary Cards */
+        /* 3. LOCKED CURVED WAVE 5 KPI CARDS */
         .dba-stats-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 14px;
+            gap: 12px;
         }
         @media (max-width: 1200px) { .dba-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 768px) { .dba-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 520px) { .dba-stats-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 720px)  { .dba-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 480px)  { .dba-stats-grid { grid-template-columns: 1fr; } }
 
-        .dba-stat-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            padding: 14px 16px;
-            box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
+        .dba-kpi-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            padding: 14px 14px 18px;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            text-align: center;
+            justify-content: flex-start;
+            gap: 11px;
+            border: 2px solid #93C5FD;
+            min-height: 104px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .dba-stat-green { border-bottom: 3.5px solid #10b981; }
-        .dba-stat-blue { border-bottom: 3.5px solid #1f62d6; }
-        .dba-stat-purple { border-bottom: 3.5px solid #9b51e0; }
-        .dba-stat-navy { border-bottom: 3.5px solid #0e2443; }
-
-        .dba-stat-head {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+        .dba-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.11); }
+        .dba-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
             width: 100%;
-            text-align: center;
+            height: 26px;
+            pointer-events: none;
+            z-index: 1;
         }
-        .dba-stat-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 8px;
-            background-color: #132c52;
-            color: #ffffff;
+        .dba-kpi-icon {
+            position: relative;
+            z-index: 2;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 3px 8px rgba(14, 36, 67, 0.22);
+            font-size: 24px;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
         }
-        .dba-stat-label {
-            font-size: 0.82rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #0e2443;
-            line-height: 1.25;
+        .dba-kpi-body {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
             text-align: center;
         }
-        .dba-stat-body {
-            text-align: center;
-            margin-top: 8px;
-            width: 100%;
-        }
-        .dba-stat-value {
-            font-size: 1.22rem;
-            font-weight: 800;
-            color: #0e2443;
+        .dba-kpi-label {
+            font-size: 13px;
+            font-weight: 700;
             line-height: 1.2;
         }
-        .dba-stat-sub {
-            font-size: 0.94rem;
-            font-weight: 500;
-            color: #475569;
-            margin-top: 4px;
+        .dba-kpi-val {
+            font-size: clamp(14px, 1.22vw, 18.5px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-top: 3px;
+            word-break: break-word;
+        }
+        .dba-kpi-val-lg {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+        .dba-kpi-sub {
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 3px;
+            opacity: 0.85;
         }
 
-        /* Department Budget Summary Cards */
+        .dba-pal-green  { background: #E9FBF0; border-color: #4ADE80; color: #14532D; }
+        .dba-pal-green  .dba-kpi-icon { background: #22C55E; }
+        .dba-pal-green  .dba-kpi-wave { color: #16A34A; }
+
+        .dba-pal-blue   { background: #EAF3FF; border-color: #60A5FA; color: #0B2863; }
+        .dba-pal-blue   .dba-kpi-icon { background: #1D4ED8; }
+        .dba-pal-blue   .dba-kpi-wave { color: #1D4ED8; }
+
+        .dba-pal-purple { background: #F4ECFF; border-color: #A855F7; color: #4C1D95; }
+        .dba-pal-purple .dba-kpi-icon { background: #7C3AED; }
+        .dba-pal-purple .dba-kpi-wave { color: #7C3AED; }
+
+        .dba-pal-navy   { background: #EDF2FF; border-color: #6366F1; color: #1E3A8A; }
+        .dba-pal-navy   .dba-kpi-icon { background: #1E40AF; }
+        .dba-pal-navy   .dba-kpi-wave { color: #1E40AF; }
+
+        .dba-pal-teal   { background: #E6FAF8; border-color: #2DD4BF; color: #115E59; }
+        .dba-pal-teal   .dba-kpi-icon { background: #0D9488; }
+        .dba-pal-teal   .dba-kpi-wave { color: #0D9488; }
+
+        /* 4. DEPARTMENT BUDGET SUMMARY CAROUSEL CARDS */
         .dba-cards-section { position: relative; }
-        .dba-carousel-arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 28px;
-            height: 34px;
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.08);
-            color: #475569;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10;
-        }
-        .dba-carousel-arrow.left { left: -12px; }
-        .dba-carousel-arrow.right { right: -12px; }
         .dba-cards-strip {
             display: flex;
-            gap: 16px;
+            gap: 14px;
             overflow-x: auto;
             scroll-behavior: smooth;
             scrollbar-width: none;
-            padding: 2px 0 4px;
+            padding: 3px 2px 6px;
         }
         .dba-cards-strip::-webkit-scrollbar { display: none; }
         .dba-cards-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
+            gap: 14px;
         }
-        @media (max-width: 1180px) { .dba-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 640px) { .dba-cards-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 1200px) { .dba-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px)  { .dba-cards-grid { grid-template-columns: 1fr; } }
 
         .dba-dept-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-bottom: 3.5px solid #1565C0;
+            border-radius: 16px;
+            padding: 15px 16px 13px;
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
         }
-        .dba-dept-carousel { flex: 0 0 calc(25% - 12px); min-width: 270px; }
-        .dba-border-blue { border-bottom: 3.5px solid #1f62d6; }
-        .dba-border-purple { border-bottom: 3.5px solid #9b51e0; }
-        .dba-border-navy { border-bottom: 3.5px solid #0e2443; }
-        .dba-border-violet { border-bottom: 3.5px solid #7c3aed; }
+        .dba-dept-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(21, 101, 192, 0.14);
+        }
+        .dba-dept-carousel { flex: 0 0 calc(25% - 10.5px); min-width: 280px; }
+        .dba-border-blue   { border-bottom-color: #1D4ED8; }
+        .dba-border-purple { border-bottom-color: #7C3AED; }
+        .dba-border-cyan   { border-bottom-color: #0891B2; }
+        .dba-border-indigo { border-bottom-color: #4338CA; }
 
         .dba-cc-pill {
             display: inline-flex;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 7px;
+            font-size: 11.5px;
             font-weight: 700;
         }
-        .dba-cc-blue { background: #e8f1ff; color: #1f62d6; }
-        .dba-cc-purple { background: #f3e8ff; color: #7e22ce; }
-        .dba-cc-navy { background: #ebf0f6; color: #0e2443; }
-        .dba-cc-violet { background: #ede9fe; color: #6d28d9; }
+        .dba-cc-blue   { background: #E8F1FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+        .dba-cc-purple { background: #F3E8FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+        .dba-cc-cyan   { background: #E0F7FA; color: #0E7490; border: 1px solid #A5F3FC; }
+        .dba-cc-indigo { background: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
 
         .dba-status-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
             padding: 3px 10px;
-            border-radius: 9999px;
-            font-size: 0.74rem;
+            border-radius: 999px;
+            font-size: 11.5px;
             font-weight: 700;
         }
-        .dba-status-active { background: #dcfce7; color: #15803d; }
-        .dba-status-inactive { background: #f1f5f9; color: #475569; }
-        .dba-status-over { background: #fee2e2; color: #b91c1c; }
+        .dba-status-active   { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .dba-status-over     { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
+        .dba-status-inactive { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
 
         .dba-progress-track {
             width: 100%;
             height: 6px;
-            background: #e2e8f0;
-            border-radius: 9999px;
+            background: #E2E8F0;
+            border-radius: 999px;
             overflow: hidden;
             margin-top: 4px;
         }
-        .dba-progress-fill { height: 100%; border-radius: 9999px; }
-        .dba-bar-blue { background: #1f62d6; }
-        .dba-bar-green { background: #10b981; }
-        .dba-bar-orange { background: #f59e0b; }
-        .dba-bar-red { background: #ef4444; }
+        .dba-progress-fill { height: 100%; border-radius: 999px; }
+        .dba-bar-blue   { background: #2563EB; }
+        .dba-bar-green  { background: #16A34A; }
+        .dba-bar-orange { background: #F59E0B; }
+        .dba-bar-red    { background: #DC2626; }
 
         .dba-card-footer {
             margin-top: 12px;
             padding-top: 10px;
-            border-top: 1px solid #eef2f7;
+            border-top: 1px solid #E8EEF6;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
         .dba-view-link {
-            font-size: 0.78rem;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #0e2443;
+            color: #0B2863;
             text-decoration: none;
-        }
-        .dba-view-link:hover { color: #1f62d6; }
-        .dba-card-edit-btn {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            background: #f8fafc;
-            border: 1px solid #d5e0ec;
-            border-radius: 6px;
-            color: #475569;
-            text-decoration: none;
+            gap: 5px;
         }
-        .dba-card-edit-btn:hover { background: #e8f1ff; color: #1f62d6; border-color: #93c5fd; }
+        .dba-view-link:hover { color: #0866D9; }
 
-        /* Table */
-        .dba-table-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(14, 36, 67, 0.05);
-            overflow: hidden;
-        }
-        .dba-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .dba-table thead tr { background-color: #0e2443 !important; color: #ffffff !important; }
-        .dba-table thead th {
-            padding: 13px 14px;
-            font-size: 0.73rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #ffffff !important;
-            white-space: nowrap;
-            vertical-align: middle;
-        }
-        .dba-table tbody tr:nth-child(odd) { background-color: #ffffff; }
-        .dba-table tbody tr:nth-child(even) { background-color: #f8fafd; }
-        .dba-table tbody tr:hover { background-color: #f1f6fc; }
-        .dba-table tbody td {
-            padding: 11px 14px;
-            border-bottom: 1px solid #e6edf5;
-            font-size: 0.83rem;
-            color: #1e293b;
-            vertical-align: middle;
-        }
-        .dba-action-btn {
+        .dba-carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            color: #0B2863;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            color: #334155;
-            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(15, 41, 74, 0.16);
+            cursor: pointer;
         }
-        .dba-action-btn:hover { background: #e8f1ff; color: #1f62d6; }
-        .dba-table-footer {
-            padding: 12px 18px;
-            background: #f8fafd;
-            border-top: 1px solid #e2e8f0;
+        .dba-carousel-arrow:hover { background: #EFF6FF; border-color: #1565C0; }
+        .dba-carousel-arrow.left { left: -12px; }
+        .dba-carousel-arrow.right { right: -12px; }
+
+        /* 5. LOCKED CURVED-TAB SECTION & TABLE (Master PDF Standard) */
+        .dba-section-card {
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            background: #FFFFFF;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
+        }
+        .dba-section-strip {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
-            gap: 12px;
-            font-size: 0.8rem;
-            color: #475569;
+            gap: 10px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 48px;
+            padding-right: 16px;
         }
-        .dba-pagination {
+        .dba-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+        .dba-section-tab {
             display: inline-flex;
             align-items: center;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14.5px;
+            font-weight: 700;
+            padding: 7px 14px;
+            min-width: 280px;
+            white-space: nowrap;
+        }
+        .dba-tab-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 16px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .dba-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        .dba-strip-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
+        }
+        .dba-per-page-sel {
+            height: 32px;
+            padding: 0 26px 0 10px;
+            border: 1.5px solid #9DC0EC;
             border-radius: 8px;
-            overflow: hidden;
+            background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") no-repeat right 7px center;
+            appearance: none;
+            -webkit-appearance: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0B2863;
+            cursor: pointer;
         }
-        .dba-page-item {
-            padding: 6px 11px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #334155;
-            text-decoration: none;
-            border-left: 1px solid #e2e8f0;
-        }
-        .dba-page-item:first-child { border-left: none; }
-        .dba-page-item.is-current { background: #0e2443; color: #ffffff; font-weight: 700; }
-        .dba-page-item.is-disabled { color: #94a3b8; cursor: not-allowed; }
 
-        /* Import Budget Modal */
+        .dba-table-body { padding: 14px 16px 6px; }
+        .dba-table-outer {
+            border: 1.5px solid #B6D4F6;
+            border-radius: 12px;
+            padding: 6px;
+            background: #FFFFFF;
+            overflow-x: auto;
+        }
+        .dba-table {
+            width: 100%;
+            min-width: 1080px;
+            border-collapse: separate;
+            border-spacing: 3px;
+            font-size: 12.5px;
+        }
+        .dba-table th {
+            background: #D6E7FA;
+            color: #0B2863;
+            font-weight: 700;
+            font-size: 12px;
+            text-align: center;
+            padding: 9px 10px;
+            border-radius: 7px;
+            border: 1px solid #BBD6F2;
+            vertical-align: middle;
+        }
+        .dba-table td {
+            background: #FFFFFF;
+            color: #111111;
+            font-weight: 500;
+            text-align: center;
+            padding: 9px 10px;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+        }
+        .dba-table tbody tr:hover td { background: #F5F9FF; }
+        .dba-table tbody tr.is-overutilized td { background: #FFF1F2; border-color: #FECDD3; }
+
+        /* Circular Lock PDF Action Buttons */
+        .dba-act-group { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+        .dba-circle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 13.5px;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .dba-circle-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .dba-circle-view { background: #DCFCE7; color: #15803D; }
+        .dba-circle-edit { background: #FEF9C3; color: #B45309; }
+
+        .dba-pagination-wrap { padding: 12px 16px 16px; }
+
+        /* Import Budget Choice Modal */
         .dba-modal-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 60;
-            background: rgba(14, 36, 67, 0.55);
-            backdrop-filter: blur(3px);
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(2px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
         }
-        .dba-modal-backdrop.is-open {
-            display: flex !important;
-        }
+        .dba-modal-backdrop.is-open { display: flex; }
         .dba-modal-box {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 16px;
-            max-width: 680px;
             width: 100%;
-            box-shadow: 0 24px 50px rgba(14, 36, 67, 0.25);
+            max-width: 600px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 16px;
             overflow: hidden;
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.30);
         }
         .dba-modal-header {
-            background: #0e2443;
-            color: #ffffff;
-            padding: 18px 24px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            padding: 15px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            color: #FFFFFF;
         }
         .dba-modal-body {
-            padding: 24px;
-            background: #f8fafd;
+            padding: 20px;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
+            gap: 16px;
         }
-        @media (max-width: 600px) { .dba-modal-body { grid-template-columns: 1fr; } }
-
-        .dba-opt-bulk {
-            background: #eff6ff;
-            border: 2px solid #93c5fd;
-            border-radius: 14px;
-            padding: 22px;
-            text-decoration: none;
-            box-shadow: 0 4px 12px rgba(31, 98, 214, 0.08);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-        }
-        .dba-opt-bulk:hover {
-            transform: translateY(-2px);
-            border-color: #1f62d6;
-            box-shadow: 0 10px 22px rgba(31, 98, 214, 0.16);
-        }
-        .dba-opt-bulk-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: #1f62d6;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(31, 98, 214, 0.28);
-        }
-
+        @media (max-width: 580px) { .dba-modal-body { grid-template-columns: 1fr; } }
+        .dba-opt-bulk,
         .dba-opt-ind {
-            background: #ecfdf5;
-            border: 2px solid #6ee7b7;
-            border-radius: 14px;
-            padding: 22px;
-            text-decoration: none;
-            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            padding: 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
         }
-        .dba-opt-ind:hover {
-            transform: translateY(-2px);
-            border-color: #059669;
-            box-shadow: 0 10px 22px rgba(5, 150, 105, 0.16);
+        .dba-opt-bulk { border: 2px solid #93C5FD; background: linear-gradient(180deg, #EFF6FF 0%, #E0EDFF 100%); }
+        .dba-opt-bulk:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(31, 98, 214, 0.18); }
+        .dba-opt-bulk-icon {
+            width: 46px; height: 46px; border-radius: 12px; background: #0866D9; color: #FFFFFF;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
+        .dba-opt-ind { border: 2px solid #86EFAC; background: linear-gradient(180deg, #ECFDF5 0%, #DCFCE7 100%); }
+        .dba-opt-ind:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(21, 128, 61, 0.16); }
         .dba-opt-ind-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: #059669;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.28);
+            width: 46px; height: 46px; border-radius: 12px; background: #16A34A; color: #FFFFFF;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
     </style>
 
@@ -576,54 +801,128 @@
          }">
         <div class="dba-container">
 
+            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard) --}}
+            <div class="dba-banner">
+                <svg class="dba-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="dba-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="dba-banner-left">
+                    <div class="dba-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <div class="dba-banner-divider" aria-hidden="true"></div>
+                    <div>
+                        <h1 class="dba-title">Department Budget Allocations</h1>
+                        <p class="dba-subtitle">Manage departmental budget allocations, cost centers, and disbursement tracking</p>
+                    </div>
+                </div>
+
+                <div class="dba-banner-actions">
+                    <a href="{{ route('releases.index') }}" class="dba-banner-btn">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Budget Releases</span>
+                    </a>
+                </div>
+            </div>
+
             @if(session('success'))
                 <div class="dba-alert-success">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ session('success') }}</span>
+                    <span><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>{{ session('success') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
                 </div>
             @endif
             @if(session('error'))
                 <div class="dba-alert-error">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ session('error') }}</span>
+                    <span><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ session('error') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#991B1B;">&times;</button>
                 </div>
             @endif
 
-            <!-- Heading & Top Controls -->
-            <div>
-                <h1 class="dba-title">Department Budget Allocations</h1>
-                <p class="dba-subtitle">Manage departmental budget allocations, cost centers, and disbursement tracking</p>
+            {{-- 2. TOOLBAR (Exact Image 1 Structure + Downward-Aligned Dropdowns) --}}
+            <div class="dba-toolbar-card">
+                @php
+                    $statusLabels = [
+                        'all' => 'Status: All Statuses',
+                        'active' => 'Status: Active',
+                        'overutilized' => 'Status: Overutilized',
+                        'inactive' => 'Status: Inactive',
+                    ];
+                    $sortLabels = [
+                        'budget_desc' => 'Sort by: Annual Budget (High to Low)',
+                        'budget_asc' => 'Sort by: Annual Budget (Low to High)',
+                        'expenditure_desc' => 'Sort by: Expenditure (High to Low)',
+                        'utilization_desc' => 'Sort by: Utilization % (High to Low)',
+                        'name_asc' => 'Sort by: Department Name (A-Z)',
+                    ];
+                    $curStatusLabel = $statusLabels[$status] ?? 'Status: All Statuses';
+                    $curSortLabel = $sortLabels[$sort] ?? 'Sort by: Annual Budget (High to Low)';
+                @endphp
 
-                <form method="GET" action="{{ route('department-budgets.index') }}" class="dba-controls-row">
+                <form method="GET" action="{{ route('department-budgets.index') }}" id="dbaFilterForm" class="dba-controls-row">
                     <input type="hidden" name="per_page" value="{{ $perPage }}">
+                    <input type="hidden" name="status" id="dbaStatusInput" value="{{ $status }}">
+                    <input type="hidden" name="sort" id="dbaSortInput" value="{{ $sort }}">
+
                     <div class="dba-controls-left">
                         <div class="dba-search-wrap">
-                            <svg class="dba-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
+                            <i class="fa-solid fa-magnifying-glass dba-search-icon" aria-hidden="true"></i>
                             <input type="text"
                                    name="search"
                                    value="{{ $search }}"
                                    placeholder="Search departments or cost center..."
+                                   oninput="dbaDebouncedSearch()"
                                    class="dba-search-input">
                         </div>
 
-                        <select name="status" onchange="this.form.submit()" class="dba-select">
-                            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Status: All Statuses</option>
-                            <option value="active" {{ $status === 'active' ? 'selected' : '' }}>Status: Active</option>
-                            <option value="inactive" {{ $status === 'inactive' ? 'selected' : '' }}>Status: Inactive</option>
-                            <option value="overutilized" {{ $status === 'overutilized' ? 'selected' : '' }}>Status: Overutilized</option>
-                        </select>
+                        <div class="dba-cselect" id="dbaStatusDrop">
+                            <button type="button" class="dba-cselect-btn" onclick="dbaToggleDrop('dbaStatusDrop')" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="dba-cselect-text" id="dbaStatusLbl">{{ $curStatusLabel }}</span>
+                                <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+                            </button>
+                            <div class="dba-cselect-menu" role="listbox">
+                                @foreach($statusLabels as $sKey => $sLbl)
+                                    <button type="button" class="dba-cselect-opt {{ $status === $sKey ? 'is-selected' : '' }}" onclick="dbaPickAndSubmit('dbaStatusInput', '{{ $sKey }}')">{{ $sLbl }}</button>
+                                @endforeach
+                            </div>
+                        </div>
 
-                        <select name="sort" onchange="this.form.submit()" class="dba-select">
-                            <option value="budget_desc" {{ $sort === 'budget_desc' ? 'selected' : '' }}>Sort by: Annual Budget (High to Low)</option>
-                            <option value="budget_asc" {{ $sort === 'budget_asc' ? 'selected' : '' }}>Sort by: Annual Budget (Low to High)</option>
-                            <option value="expenditure_desc" {{ $sort === 'expenditure_desc' ? 'selected' : '' }}>Sort by: Expenditure (High to Low)</option>
-                            <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Sort by: Department Name (A-Z)</option>
-                        </select>
+                        <div class="dba-cselect dba-cselect-sort" id="dbaSortDrop">
+                            <button type="button" class="dba-cselect-btn" onclick="dbaToggleDrop('dbaSortDrop')" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="dba-cselect-text" id="dbaSortLbl">{{ $curSortLabel }}</span>
+                                <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+                            </button>
+                            <div class="dba-cselect-menu" role="listbox">
+                                @foreach($sortLabels as $soKey => $soLbl)
+                                    <button type="button" class="dba-cselect-opt {{ $sort === $soKey ? 'is-selected' : '' }}" onclick="dbaPickAndSubmit('dbaSortInput', '{{ $soKey }}')">{{ $soLbl }}</button>
+                                @endforeach
+                            </div>
+                        </div>
 
                         @if($search !== '' || $status !== 'all')
-                            <a href="{{ route('department-budgets.index') }}" class="dba-btn-reset">Reset</a>
+                            <a href="{{ route('department-budgets.index') }}" class="dba-btn-reset">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Reset</span>
+                            </a>
                         @endif
                     </div>
 
@@ -632,112 +931,92 @@
                             <button type="button" @click="viewMode = 'grid'"
                                     :class="viewMode === 'grid' ? 'is-active' : ''"
                                     class="dba-toggle-btn" title="Grid View">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                                <i class="fa-solid fa-table-cells-large"></i>
                             </button>
                             <button type="button" @click="viewMode = 'list'"
                                     :class="viewMode === 'list' ? 'is-active' : ''"
-                                    class="dba-toggle-btn" title="List View">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                                    class="dba-toggle-btn" title="List &amp; Cards View">
+                                <i class="fa-solid fa-list"></i>
                             </button>
                         </div>
 
                         @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
                             <button type="button" @click.stop="importModalOpen = true" class="dba-btn-primary">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                <i class="fa-solid fa-plus"></i>
                                 <span>Import Budget</span>
                             </button>
                         @endif
 
                         <a href="{{ route('releases.index') }}" class="dba-btn-doc" title="Budget Releases Report">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <i class="fa-regular fa-file-lines"></i>
                         </a>
                     </div>
                 </form>
             </div>
 
-            <!-- 5 Global Summary Cards -->
+            {{-- 3. 5 LOCKED CURVED-WAVE KPI SUMMARY CARDS --}}
             <div class="dba-stats-grid">
-                <!-- Card 1 -->
-                <div class="dba-stat-card dba-stat-green">
-                    <div class="dba-stat-head">
-                        <div class="dba-stat-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </div>
-                        <div class="dba-stat-label">TOTAL DEPARTMENTS</div>
+                <div class="dba-kpi-card dba-pal-green">
+                    <div class="dba-kpi-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div>
+                    <div class="dba-kpi-body">
+                        <div class="dba-kpi-label">Total Departments</div>
+                        <div class="dba-kpi-val-lg">{{ str_pad((string) $totalActiveDepartments, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="dba-kpi-sub">Active Department</div>
                     </div>
-                    <div class="dba-stat-body">
-                        <div class="dba-stat-value">{{ str_pad((string) $totalActiveDepartments, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="dba-stat-sub">Active Department</div>
-                    </div>
+                    <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="dba-stat-card dba-stat-blue">
-                    <div class="dba-stat-head">
-                        <div class="dba-stat-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                        </div>
-                        <div class="dba-stat-label">ORIGINAL BUDGET</div>
+                <div class="dba-kpi-card dba-pal-blue">
+                    <div class="dba-kpi-icon" aria-hidden="true"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="dba-kpi-body">
+                        <div class="dba-kpi-label">Original Budget</div>
+                        <div class="dba-kpi-val">PKR {{ number_format($totalOriginalBudget, 2) }}</div>
+                        <div class="dba-kpi-sub">Allocated budget</div>
                     </div>
-                    <div class="dba-stat-body">
-                        <div class="dba-stat-value">PKR {{ number_format($totalOriginalBudget, 2) }}</div>
-                        <div class="dba-stat-sub">Allocated budget</div>
-                    </div>
+                    <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>
 
-                <!-- Card 3 -->
-                <div class="dba-stat-card dba-stat-purple">
-                    <div class="dba-stat-head">
-                        <div class="dba-stat-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
-                        </div>
-                        <div class="dba-stat-label">TOTAL EXPENDITURE</div>
+                <div class="dba-kpi-card dba-pal-purple">
+                    <div class="dba-kpi-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="dba-kpi-body">
+                        <div class="dba-kpi-label">Total Expenditure</div>
+                        <div class="dba-kpi-val">PKR {{ number_format($totalExpenditure, 2) }}</div>
+                        <div class="dba-kpi-sub">Disbursed (Bills)</div>
                     </div>
-                    <div class="dba-stat-body">
-                        <div class="dba-stat-value">PKR {{ number_format($totalExpenditure, 2) }}</div>
-                        <div class="dba-stat-sub">Disbursed (Bills)</div>
-                    </div>
+                    <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>
 
-                <!-- Card 4 -->
-                <div class="dba-stat-card dba-stat-navy">
-                    <div class="dba-stat-head">
-                        <div class="dba-stat-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div class="dba-stat-label">TOTAL RELEASED BUDGET</div>
+                <div class="dba-kpi-card dba-pal-navy">
+                    <div class="dba-kpi-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="dba-kpi-body">
+                        <div class="dba-kpi-label">Total Released Budget</div>
+                        <div class="dba-kpi-val">PKR {{ number_format($totalReleasedBudget, 2) }}</div>
+                        <div class="dba-kpi-sub">Released Funds</div>
                     </div>
-                    <div class="dba-stat-body">
-                        <div class="dba-stat-value">{{ number_format($totalReleasedBudget, 2) }}</div>
-                        <div class="dba-stat-sub">Released Funds</div>
-                    </div>
+                    <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>
 
-                <!-- Card 5 -->
-                <div class="dba-stat-card dba-stat-green">
-                    <div class="dba-stat-head">
-                        <div class="dba-stat-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        </div>
-                        <div class="dba-stat-label">TOTAL RELEASED BUDGET BALANCE</div>
+                <div class="dba-kpi-card dba-pal-teal">
+                    <div class="dba-kpi-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="dba-kpi-body">
+                        <div class="dba-kpi-label">Total Released Balance</div>
+                        <div class="dba-kpi-val">PKR {{ number_format($totalReleasedBalance, 2) }}</div>
+                        <div class="dba-kpi-sub">Available funds</div>
                     </div>
-                    <div class="dba-stat-body">
-                        <div class="dba-stat-value">{{ number_format($totalReleasedBalance, 2) }}</div>
-                        <div class="dba-stat-sub">Available funds</div>
-                    </div>
+                    <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>
             </div>
 
-            <!-- Department Budget Summary Cards -->
+            {{-- 4. DEPARTMENT BUDGET CARDS CAROUSEL / GRID --}}
             @if($sortedValues->isNotEmpty())
                 @php
-                    $borderThemes = ['dba-border-blue', 'dba-border-purple', 'dba-border-navy', 'dba-border-violet'];
-                    $pillThemes = ['dba-cc-blue', 'dba-cc-purple', 'dba-cc-navy', 'dba-cc-violet'];
+                    $borderThemes = ['dba-border-blue', 'dba-border-purple', 'dba-border-cyan', 'dba-border-indigo'];
+                    $pillThemes = ['dba-cc-blue', 'dba-cc-purple', 'dba-cc-cyan', 'dba-cc-indigo'];
                 @endphp
 
                 <div class="dba-cards-section">
-                    <button type="button" x-show="viewMode === 'list' && totalCards > 4" @click="scrollCarousel(-1)" class="dba-carousel-arrow left">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <button type="button" x-show="viewMode === 'list' && totalCards > 4" @click="scrollCarousel(-1)" class="dba-carousel-arrow left" aria-label="Previous departments">
+                        <i class="fa-solid fa-chevron-left" style="font-size:13px;"></i>
                     </button>
 
                     <div x-ref="budgetCardStrip" :class="viewMode === 'grid' ? 'dba-cards-grid' : 'dba-cards-strip'">
@@ -748,75 +1027,74 @@
                                 $pClass = $pillThemes[$idx % count($pillThemes)];
                                 $pct = $item['utilization_pct'];
                                 $barColor = $pct >= 80 ? 'dba-bar-red' : ($pct >= 20 ? 'dba-bar-orange' : 'dba-bar-green');
-                                $pctColor = $pct >= 80 ? '#dc2626' : ($pct >= 20 ? '#d97706' : '#059669');
+                                $pctColor = $pct >= 80 ? '#DC2626' : ($pct >= 20 ? '#D97706' : '#15803D');
+                                $currentReturnUrl = request()->getRequestUri();
+                                $primaryHeadId = $dept->budgetHeads->sortByDesc('updated_at')->sortByDesc('id')->first()?->id;
+                                $showDeptUrl = route('departments.show', ['department' => $dept, 'from' => 'allocations', 'return_to' => $currentReturnUrl]);
+                                $editHeadUrl = $primaryHeadId
+                                    ? route('department-budgets.edit', ['department' => $dept, 'head_id' => $primaryHeadId, 'return_to' => $currentReturnUrl])
+                                    : route('department-budgets.edit', ['department' => $dept, 'return_to' => $currentReturnUrl]);
                             @endphp
                             <div :class="viewMode === 'grid' ? 'dba-dept-card {{ $bClass }}' : 'dba-dept-card dba-dept-carousel {{ $bClass }}'">
                                 <div>
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                                         <span class="dba-cc-pill {{ $pClass }}">Cost Center: {{ $dept->code }}</span>
                                         @if($item['is_overutilized'])
                                             <span class="dba-status-pill dba-status-over">Overutilized</span>
                                         @else
                                             <span class="dba-status-pill {{ $dept->status === 'active' ? 'dba-status-active' : 'dba-status-inactive' }}">
-                                                <span style="width: 6px; height: 6px; border-radius: 9999px; background: {{ $dept->status === 'active' ? '#16a34a' : '#64748b' }};"></span>
+                                                <span style="width:6px; height:6px; border-radius:50%; background:{{ $dept->status === 'active' ? '#16A34A' : '#64748B' }};"></span>
                                                 {{ ucfirst($dept->status) }}
                                             </span>
                                         @endif
                                     </div>
 
-                                    @php
-                                        $currentReturnUrl = request()->getRequestUri();
-                                        $primaryHeadId = $dept->budgetHeads->sortByDesc('updated_at')->sortByDesc('id')->first()?->id;
-                                        $showDeptUrl = route('departments.show', ['department' => $dept, 'from' => 'allocations', 'return_to' => $currentReturnUrl]);
-                                        $editHeadUrl = $primaryHeadId
-                                            ? route('department-budgets.edit', ['department' => $dept, 'head_id' => $primaryHeadId, 'return_to' => $currentReturnUrl])
-                                            : route('department-budgets.edit', ['department' => $dept, 'return_to' => $currentReturnUrl]);
-                                    @endphp
-                                    <h3 style="margin: 10px 0 0; font-size: 1rem; font-weight: 800; color: #0e2443; line-height: 1.3;">
-                                        <a href="{{ $showDeptUrl }}" style="color: inherit; text-decoration: none;">{{ $dept->name }}</a>
+                                    <h3 style="margin:10px 0 0; font-size:15.5px; font-weight:800; color:#0B2863; line-height:1.3;">
+                                        <a href="{{ $showDeptUrl }}" style="color:inherit; text-decoration:none;">{{ $dept->name }}</a>
                                     </h3>
 
-                                    <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #475569;">
-                                        <div>Contact Person: <strong style="color: #0e2443;">{{ $dept->head_of_department ?: 'Unassigned' }}</strong></div>
-                                        <div>Contact No: <strong style="color: #0e2443;">{{ $dept->contact_no ?: 'N/A' }}</strong></div>
-                                        <div>Office Location: <strong style="color: #0e2443;">{{ $dept->city ?: 'N/A' }}</strong></div>
+                                    <div style="margin-top:9px; display:flex; flex-direction:column; gap:4px; font-size:12px; color:#475569;">
+                                        <div>Contact Person: <strong style="color:#0F172A;">{{ $dept->head_of_department ?: 'Unassigned' }}</strong></div>
+                                        <div>Contact No: <strong style="color:#0F172A;">{{ $dept->contact_no ?: 'N/A' }}</strong></div>
+                                        <div>Office Location: <strong style="color:#0F172A;">{{ $dept->city ?: 'N/A' }}</strong></div>
                                     </div>
 
-                                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #eef2f7; display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="margin-top:11px; padding-top:10px; border-top:1px solid #E8EEF6; display:flex; flex-direction:column; gap:8px;">
                                         <div>
-                                            <div style="display: flex; justify-content: space-between; font-size: 0.77rem;">
-                                                <span style="color: #475569;">Original Budget:</span>
-                                                <strong style="color: #0e2443;">PKR {{ number_format($item['original_budget'], 2) }}</strong>
+                                            <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                                <span style="color:#475569; font-weight:600;">Original Budget:</span>
+                                                <strong style="color:#0B2863;">PKR {{ number_format($item['original_budget'], 2) }}</strong>
                                             </div>
                                             <div class="dba-progress-track">
-                                                <div class="dba-progress-fill dba-bar-blue" style="width: {{ $item['original_budget'] > 0 ? 100 : 0 }}%;"></div>
+                                                <div class="dba-progress-fill dba-bar-blue" style="width:{{ $item['original_budget'] > 0 ? 100 : 0 }}%;"></div>
                                             </div>
                                         </div>
 
                                         <div>
-                                            <div style="display: flex; justify-content: space-between; font-size: 0.77rem;">
-                                                <span style="color: #475569;">Total Expenditure (Bills):</span>
-                                                <strong style="color: {{ $pctColor }};">PKR {{ number_format($item['expenditure'], 2) }} ({{ $pct }}%)</strong>
+                                            <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                                <span style="color:#475569; font-weight:600;">Total Expenditure (Bills):</span>
+                                                <strong style="color:{{ $pctColor }};">PKR {{ number_format($item['expenditure'], 2) }} ({{ $pct }}%)</strong>
                                             </div>
                                             <div class="dba-progress-track">
-                                                <div class="dba-progress-fill {{ $barColor }}" style="width: {{ min(100, $pct) }}%;"></div>
+                                                <div class="dba-progress-fill {{ $barColor }}" style="width:{{ min(100, $pct) }}%;"></div>
                                             </div>
                                         </div>
 
-                                        <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: #475569;">
-                                            <span>Remaining: <strong style="color: #0e2443;">PKR {{ number_format($item['released_balance'], 2) }}</strong></span>
-                                            <span style="font-weight: 600;">{{ $item['invoices_count'] }} {{ Str::plural('Invoice', $item['invoices_count']) }}</span>
+                                        <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569;">
+                                            <span>Remaining: <strong style="color:#0B2863;">PKR {{ number_format($item['released_balance'], 2) }}</strong></span>
+                                            <span style="font-weight:700; color:#334155;">{{ $item['invoices_count'] }} {{ Str::plural('Invoice', $item['invoices_count']) }}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="dba-card-footer">
                                     <a href="{{ $showDeptUrl }}" class="dba-view-link">
-                                        View Details &amp; Bills &rarr;
+                                        <span>View Details &amp; Bills</span>
+                                        <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
                                     </a>
                                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                                        <a href="{{ $editHeadUrl }}" class="dba-card-edit-btn" title="Edit Individual Budget">
-                                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        <a href="{{ $editHeadUrl }}" class="dba-circle-btn dba-circle-edit" title="Edit / Release Budget Head">
+                                            <i class="fa-solid fa-pen-to-square"></i>
                                         </a>
                                     @endif
                                 </div>
@@ -824,197 +1102,218 @@
                         @endforeach
                     </div>
 
-                    <button type="button" x-show="viewMode === 'list' && totalCards > 4" @click="scrollCarousel(1)" class="dba-carousel-arrow right">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <button type="button" x-show="viewMode === 'list' && totalCards > 4" @click="scrollCarousel(1)" class="dba-carousel-arrow right" aria-label="Next departments">
+                        <i class="fa-solid fa-chevron-right" style="font-size:13px;"></i>
                     </button>
                 </div>
             @endif
 
-            <!-- Budget Allocations Table -->
-            <div x-show="viewMode === 'list'" class="dba-table-card">
-                <div style="overflow-x: auto;">
-                    <table class="dba-table">
-                        <thead>
-                            <tr>
-                                <th>S.NO.</th>
-                                <th>COST CENTER</th>
-                                <th>DEPARTMENT NAME</th>
-                                <th style="text-align: center; line-height: 1.35;">ORIGINAL BUDGET<br>(PKR)</th>
-                                <th style="text-align: center; line-height: 1.35;">TOTAL EXPENDITURE<br>(PKR)</th>
-                                <th style="text-align: center; line-height: 1.35;">TOTAL RELEASE BUDGET<br>BALANCE (PKR)</th>
-                                <th>UTILIZATION</th>
-                                <th style="text-align: center;">INVOICES</th>
-                                <th style="text-align: center;">STATUS</th>
-                                <th style="text-align: center;">ACTION</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($paginatedDepartments as $idx => $item)
-                                @php
-                                    $dept = $item['department'];
-                                    $sno = ($paginatedDepartments->currentPage() - 1) * $paginatedDepartments->perPage() + $idx + 1;
-                                    $pct = $item['utilization_pct'];
-                                    $barColor = $pct >= 80 ? 'dba-bar-red' : ($pct >= 20 ? 'dba-bar-orange' : 'dba-bar-green');
-                                    $currentReturnUrl = request()->getRequestUri();
-                                    $primaryHeadId = $dept->budgetHeads->sortByDesc('updated_at')->sortByDesc('id')->first()?->id;
-                                    $showDeptUrl = route('departments.show', ['department' => $dept, 'from' => 'allocations', 'return_to' => $currentReturnUrl]);
-                                    $editHeadUrl = $primaryHeadId
-                                        ? route('department-budgets.edit', ['department' => $dept, 'head_id' => $primaryHeadId, 'return_to' => $currentReturnUrl])
-                                        : route('department-budgets.edit', ['department' => $dept, 'return_to' => $currentReturnUrl]);
-                                @endphp
-                                <tr>
-                                    <td style="font-weight: 600; color: #64748b;">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
-                                    <td style="font-weight: 700; color: #0e2443;">{{ $dept->code }}</td>
-                                    <td style="font-weight: 600; color: #0e2443;">
-                                        <a href="{{ $showDeptUrl }}" style="color: inherit; text-decoration: none;">
-                                            {{ $dept->name }}
-                                        </a>
-                                    </td>
-                                    <td style="text-align: right; font-weight: 600;">{{ number_format($item['original_budget'], 2) }}</td>
-                                    <td style="text-align: right; font-weight: 600;">{{ number_format($item['expenditure'], 2) }}</td>
-                                    <td style="text-align: right; font-weight: 700; color: #0e2443;">{{ number_format($item['released_balance'], 2) }}</td>
-                                    <td style="min-width: 150px;">
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <div class="dba-progress-track" style="margin-top: 0; flex: 1;">
-                                                <div class="dba-progress-fill {{ $barColor }}" style="width: {{ min(100, $pct) }}%;"></div>
-                                            </div>
-                                            <span style="font-size: 0.76rem; font-weight: 700; color: #475569; width: 48px; text-align: right;">({{ $pct }}%)</span>
-                                        </div>
-                                    </td>
-                                    <td style="text-align: center; font-weight: 600; white-space: nowrap;">{{ $item['invoices_count'] }} {{ Str::plural('Invoice', $item['invoices_count']) }}</td>
-                                    <td style="text-align: center;">
-                                        @if($item['is_overutilized'])
-                                            <span class="dba-status-pill dba-status-over">Overutilized</span>
-                                        @else
-                                            <span class="dba-status-pill {{ $dept->status === 'active' ? 'dba-status-active' : 'dba-status-inactive' }}">{{ ucfirst($dept->status) }}</span>
-                                        @endif
-                                    </td>
-                                    <td style="text-align: center;">
-                                        <div style="display: inline-flex; align-items: center; gap: 4px;">
-                                            <a href="{{ $showDeptUrl }}" class="dba-action-btn" title="View Details">
-                                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                            </a>
-                                            @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                                                <a href="{{ $editHeadUrl }}" class="dba-action-btn" title="Edit Individual Budget">
-                                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                </a>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="10" style="padding: 36px 16px; text-align: center; color: #64748b;">
-                                        No department budget allocations found matching your criteria.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination Footer -->
-                <div class="dba-table-footer">
-                    <div>
-                        @if($paginatedDepartments->total() > 0)
-                            Showing {{ $paginatedDepartments->firstItem() }}-{{ $paginatedDepartments->lastItem() }} of {{ $paginatedDepartments->total() }} departments
-                        @else
-                            Showing 0 departments
-                        @endif
+            {{-- 5. LOCKED CURVED-TAB SECTION: DEPARTMENT BUDGET ALLOCATIONS TABLE --}}
+            <div x-show="viewMode === 'list'" class="dba-section-card">
+                <div class="dba-section-strip">
+                    <div class="dba-tab-group">
+                        <div class="dba-section-tab">
+                            <span class="dba-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-table-list"></i>
+                            </span>
+                            <span>Department Budget Allocations</span>
+                        </div>
+                        <svg class="dba-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
 
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
-                        <form method="GET" action="{{ route('department-budgets.index') }}" style="display: flex; align-items: center; gap: 8px;">
+                    <div class="dba-strip-right">
+                        <form method="GET" action="{{ route('department-budgets.index') }}" style="display:flex; align-items:center; gap:7px;">
                             <input type="hidden" name="search" value="{{ $search }}">
                             <input type="hidden" name="status" value="{{ $status }}">
                             <input type="hidden" name="sort" value="{{ $sort }}">
                             <span>Show</span>
-                            <select name="per_page" onchange="this.form.submit()" class="dba-select" style="height: 32px; padding: 0 28px 0 10px !important; font-size: 0.78rem;">
+                            <select name="per_page" onchange="this.form.submit()" class="dba-per-page-sel">
                                 @foreach([10, 25, 50, 100] as $size)
                                     <option value="{{ $size }}" {{ $perPage === $size ? 'selected' : '' }}>{{ $size }}</option>
                                 @endforeach
                             </select>
                             <span>per page</span>
                         </form>
-
-                        @if($paginatedDepartments->hasPages())
-                            <div class="dba-pagination">
-                                @if($paginatedDepartments->onFirstPage())
-                                    <span class="dba-page-item is-disabled">&lsaquo; Prev</span>
-                                @else
-                                    <a href="{{ $paginatedDepartments->previousPageUrl() }}" class="dba-page-item">&lsaquo; Prev</a>
-                                @endif
-
-                                @foreach($paginatedDepartments->getUrlRange(max(1, $paginatedDepartments->currentPage() - 2), min($paginatedDepartments->lastPage(), $paginatedDepartments->currentPage() + 2)) as $page => $url)
-                                    @if($page == $paginatedDepartments->currentPage())
-                                        <span class="dba-page-item is-current">{{ $page }}</span>
-                                    @else
-                                        <a href="{{ $url }}" class="dba-page-item">{{ $page }}</a>
-                                    @endif
-                                @endforeach
-
-                                @if($paginatedDepartments->hasMorePages())
-                                    <a href="{{ $paginatedDepartments->nextPageUrl() }}" class="dba-page-item">Next &rsaquo;</a>
-                                @else
-                                    <span class="dba-page-item is-disabled">Next &rsaquo;</span>
-                                @endif
-                            </div>
-                        @endif
                     </div>
+                </div>
+
+                <div class="dba-table-body">
+                    <div class="dba-table-outer">
+                        <table class="dba-table">
+                            <thead>
+                                <tr>
+                                    <th style="white-space:nowrap;">Sr. No.</th>
+                                    <th style="white-space:nowrap;">Cost Center</th>
+                                    <th>Department Name</th>
+                                    <th>Original Budget<br>(PKR)</th>
+                                    <th>Total Expenditure<br>(PKR)</th>
+                                    <th>Total Release Budget<br>Balance (PKR)</th>
+                                    <th>Utilization</th>
+                                    <th>Invoices</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($paginatedDepartments as $idx => $item)
+                                    @php
+                                        $dept = $item['department'];
+                                        $sno = ($paginatedDepartments->currentPage() - 1) * $paginatedDepartments->perPage() + $idx + 1;
+                                        $pct = $item['utilization_pct'];
+                                        $barColor = $pct >= 80 ? 'dba-bar-red' : ($pct >= 20 ? 'dba-bar-orange' : 'dba-bar-green');
+                                        $currentReturnUrl = request()->getRequestUri();
+                                        $primaryHeadId = $dept->budgetHeads->sortByDesc('updated_at')->sortByDesc('id')->first()?->id;
+                                        $showDeptUrl = route('departments.show', ['department' => $dept, 'from' => 'allocations', 'return_to' => $currentReturnUrl]);
+                                        $editHeadUrl = $primaryHeadId
+                                            ? route('department-budgets.edit', ['department' => $dept, 'head_id' => $primaryHeadId, 'return_to' => $currentReturnUrl])
+                                            : route('department-budgets.edit', ['department' => $dept, 'return_to' => $currentReturnUrl]);
+                                    @endphp
+                                    <tr class="{{ $item['is_overutilized'] ? 'is-overutilized' : '' }}">
+                                        <td style="font-weight:600; color:#0B2863;">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td style="font-weight:700; color:#0B2863;">{{ $dept->code }}</td>
+                                        <td style="font-weight:600; color:#0B2863;">
+                                            <a href="{{ $showDeptUrl }}" style="color:inherit; text-decoration:none;">
+                                                {{ $dept->name }}
+                                            </a>
+                                        </td>
+                                        <td style="font-weight:600;">{{ number_format($item['original_budget'], 2) }}</td>
+                                        <td style="font-weight:600;">{{ number_format($item['expenditure'], 2) }}</td>
+                                        <td style="font-weight:700; color:#0B2863;">{{ number_format($item['released_balance'], 2) }}</td>
+                                        <td style="min-width:155px;">
+                                            <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                                                <div class="dba-progress-track" style="margin-top:0; flex:1;">
+                                                    <div class="dba-progress-fill {{ $barColor }}" style="width:{{ min(100, $pct) }}%;"></div>
+                                                </div>
+                                                <span style="font-size:12px; font-weight:700; color:#334155; width:50px;">({{ $pct }}%)</span>
+                                            </div>
+                                        </td>
+                                        <td style="font-weight:600; white-space:nowrap;">{{ $item['invoices_count'] }} {{ Str::plural('Invoice', $item['invoices_count']) }}</td>
+                                        <td>
+                                            @if($item['is_overutilized'])
+                                                <span class="dba-status-pill dba-status-over">Overutilized</span>
+                                            @else
+                                                <span class="dba-status-pill {{ $dept->status === 'active' ? 'dba-status-active' : 'dba-status-inactive' }}">{{ ucfirst($dept->status) }}</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <div class="dba-act-group">
+                                                <a href="{{ $showDeptUrl }}" class="dba-circle-btn dba-circle-view" title="View Details &amp; Bills">
+                                                    <i class="fa-regular fa-eye"></i>
+                                                </a>
+                                                @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
+                                                    <a href="{{ $editHeadUrl }}" class="dba-circle-btn dba-circle-edit" title="Edit / Release Individual Budget">
+                                                        <i class="fa-solid fa-pen-to-square"></i>
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="10" style="padding:36px 16px; color:#64748B; font-weight:600;">
+                                            No department budget allocations found matching your criteria.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- LOCKED PAGINATION WITH PADDING --}}
+                <div class="dba-pagination-wrap">
+                    <x-erp-pagination :paginator="$paginatedDepartments" label="departments" />
                 </div>
             </div>
         </div>
 
-        <!-- Import Budget Popup Modal -->
+        {{-- IMPORT BUDGET POPUP MODAL --}}
         <div :class="importModalOpen ? 'dba-modal-backdrop is-open' : 'dba-modal-backdrop'"
              @click.self="importModalOpen = false"
              @keydown.escape.window="importModalOpen = false">
             <div class="dba-modal-box">
                 <div class="dba-modal-header">
                     <div>
-                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #ffffff;">Import Budget Allocation</h3>
-                        <p style="margin: 3px 0 0; font-size: 0.78rem; color: #cbd5e1;">Choose how you want to import department budget heads</p>
+                        <h3 style="margin:0; font-size:16.5px; font-weight:800; color:#FFFFFF;">Import Budget Allocation</h3>
+                        <p style="margin:3px 0 0; font-size:12px; color:#DBEAFE;">Choose how you want to import department budget heads</p>
                     </div>
                     <button type="button" @click="importModalOpen = false"
-                            style="background: rgba(255,255,255,0.12); border: none; border-radius: 8px; padding: 6px; color: #ffffff; cursor: pointer;">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            style="background:rgba(255,255,255,0.16); border:none; border-radius:8px; width:32px; height:32px; color:#FFFFFF; cursor:pointer; font-size:18px;">
+                        &times;
                     </button>
                 </div>
 
                 <div class="dba-modal-body">
-                    <!-- Option 1: Bulk Import -->
                     <a href="{{ route('department-budgets.bulk-import', ['return_to' => request()->getRequestUri()]) }}" class="dba-opt-bulk">
                         <div>
-                            <div class="dba-opt-bulk-icon">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                            </div>
-                            <h4 style="margin: 14px 0 0; font-size: 1rem; font-weight: 800; color: #0e2443;">Bulk Import</h4>
-                            <p style="margin: 6px 0 0; font-size: 0.8rem; color: #334155; line-height: 1.45;">
+                            <div class="dba-opt-bulk-icon"><i class="fa-solid fa-file-excel"></i></div>
+                            <h4 style="margin:14px 0 0; font-size:16px; font-weight:800; color:#0B2863;">Bulk Import</h4>
+                            <p style="margin:6px 0 0; font-size:12.5px; color:#334155; line-height:1.45;">
                                 Import multiple budget heads using Excel copy-paste data.
                             </p>
                         </div>
-                        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #bfdbfe; font-size: 0.78rem; font-weight: 800; color: #1f62d6;">
+                        <div style="margin-top:16px; padding-top:11px; border-top:1px solid #BFDBFE; font-size:12.5px; font-weight:800; color:#0866D9;">
                             Open Excel Paste Tool &rarr;
                         </div>
                     </a>
 
-                    <!-- Option 2: Individual Import -->
                     <a href="{{ route('department-budgets.individual-import', ['return_to' => request()->getRequestUri()]) }}" class="dba-opt-ind">
                         <div>
-                            <div class="dba-opt-ind-icon">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            </div>
-                            <h4 style="margin: 14px 0 0; font-size: 1rem; font-weight: 800; color: #0e2443;">Individual Import</h4>
-                            <p style="margin: 6px 0 0; font-size: 0.8rem; color: #334155; line-height: 1.45;">
-                                Add an individual budget allocation head manually.
+                            <div class="dba-opt-ind-icon"><i class="fa-solid fa-file-circle-plus"></i></div>
+                            <h4 style="margin:14px 0 0; font-size:16px; font-weight:800; color:#0B2863;">Individual Import</h4>
+                            <p style="margin:6px 0 0; font-size:12.5px; color:#334155; line-height:1.45;">
+                                Add or release an individual budget allocation head manually.
                             </p>
                         </div>
-                        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #a7f3d0; font-size: 0.78rem; font-weight: 800; color: #059669;">
-                            Open Manual Allocation Form &rarr;
+                        <div style="margin-top:16px; padding-top:11px; border-top:1px solid #86EFAC; font-size:12.5px; font-weight:800; color:#15803D;">
+                            Open Allocation Release Form &rarr;
                         </div>
                     </a>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        var dbaSearchTimer = null;
+        function dbaDebouncedSearch() {
+            clearTimeout(dbaSearchTimer);
+            dbaSearchTimer = setTimeout(function () {
+                var f = document.getElementById('dbaFilterForm');
+                if (f) f.submit();
+            }, 350);
+        }
+
+        function dbaToggleDrop(id) {
+            document.querySelectorAll('.dba-cselect.open').forEach(function (el) {
+                if (el.id !== id) {
+                    el.classList.remove('open');
+                    var b = el.querySelector('.dba-cselect-btn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                }
+            });
+            var wrap = document.getElementById(id);
+            if (!wrap) return;
+            var isOpen = wrap.classList.toggle('open');
+            var btn = wrap.querySelector('.dba-cselect-btn');
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        function dbaPickAndSubmit(inputId, val) {
+            var input = document.getElementById(inputId);
+            var form = document.getElementById('dbaFilterForm');
+            if (input) input.value = val;
+            if (form) form.submit();
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.dba-cselect')) {
+                document.querySelectorAll('.dba-cselect.open').forEach(function (el) {
+                    el.classList.remove('open');
+                    var b = el.querySelector('.dba-cselect-btn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+    </script>
 </x-app-layout>

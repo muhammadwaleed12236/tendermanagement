@@ -1,209 +1,483 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
     <style>
+        .bi-shell,
+        .bi-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            box-sizing: border-box;
+        }
+        .bi-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
         .bi-shell {
-            background-color: #ecf2f8;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 22px 28px 42px;
-            color: #0e2443;
+            padding: 18px 18px 42px;
+            color: #0b2863;
+            overflow-x: clip;
         }
         .bi-container {
-            max-width: 1440px;
+            max-width: 1420px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
-        .bi-header-row {
+
+        /* 1. MASTER HEADER BANNER (Locked PDF Standard) */
+        .bi-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.15);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-end;
+            align-items: center;
             justify-content: space-between;
             gap: 16px;
         }
-        .bi-breadcrumb {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #64748b;
+        .bi-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
         }
-        .bi-breadcrumb a {
-            color: #0e2443;
-            text-decoration: none;
+        .bi-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
         }
-        .bi-breadcrumb a:hover { color: #1f62d6; }
-        .bi-back-link {
-            display: inline-flex;
+        @media (min-width: 768px) { .bi-banner-secretariat { display: block; } }
+        .bi-banner-left {
+            display: flex;
             align-items: center;
-            gap: 6px;
-            margin-top: 4px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: #334155;
-            text-decoration: none;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+            flex: 1 1 540px;
         }
-        .bi-back-link:hover { color: #1f62d6; }
+        .bi-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .bi-banner-divider {
+            width: 2px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
         .bi-title {
-            font-size: 1.55rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 4px 0 0;
-            line-height: 1.2;
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 27px;
+            letter-spacing: -0.01em;
         }
         .bi-subtitle {
-            font-size: 0.85rem;
-            color: #5b6b82;
-            margin: 4px 0 0;
+            margin: 3px 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
         }
-        .bi-selectors {
+        .bi-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .bi-banner-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            color: #0052B4;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+            cursor: pointer;
+            transition: background 0.14s ease, transform 0.12s ease;
+        }
+        .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); }
+
+        /* 2. TOOLBAR BAR (Breadcrumb + Year/Quarter Selectors) */
+        .bi-toolbar-card {
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 14px;
+            padding: 12px 16px;
+            box-shadow: 0 3px 10px rgba(21, 101, 192, 0.08);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .bi-breadcrumb {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #64748B;
+        }
+        .bi-breadcrumb a {
+            color: #0052B4;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .bi-breadcrumb a:hover { text-decoration: underline; }
+        .bi-selectors {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
             gap: 10px;
         }
-        .bi-selector-box {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 9px;
-            padding: 6px 14px;
-            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.04);
+        .bi-sel-group {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            text-align: center;
+            gap: 8px;
         }
-        .bi-selector-label {
+        .bi-sel-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #0B2863;
+            white-space: nowrap;
+        }
+
+        /* Custom Downward Dropdown (Locked PDF Rule) */
+        .bi-cselect { position: relative; display: inline-block; }
+        .bi-cselect-btn {
+            height: 38px;
+            min-width: 132px;
+            padding: 0 12px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #0B2863;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
+        }
+        .bi-cselect.open .bi-cselect-btn,
+        .bi-cselect-btn:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+        }
+        .bi-cselect-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 100%;
+            width: max-content;
+            max-height: 240px;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border: 1.5px solid #7CA9E6;
+            border-radius: 9px;
+            box-shadow: 0 10px 24px rgba(15, 41, 74, 0.18);
+            padding: 4px 0;
+            z-index: 90;
+        }
+        .bi-cselect.open .bi-cselect-menu { display: block; }
+        .bi-cselect-opt {
             display: block;
             width: 100%;
-            text-align: center;
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: #64748b;
-            margin-bottom: 1px;
-        }
-        .bi-selector-select {
-            border: none !important;
-            background: transparent !important;
-            padding: 0 22px 0 6px !important;
-            font-size: 0.86rem;
-            font-weight: 800;
-            color: #0e2443;
-            text-align: center;
-            text-align-last: center;
-            width: auto;
+            text-align: left;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background: transparent;
+            border: none;
             cursor: pointer;
-            outline: none;
-            box-shadow: none !important;
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
-            background-position: right 2px center !important;
-            background-repeat: no-repeat !important;
-            background-size: 1.15em 1.15em !important;
+            white-space: nowrap;
         }
-        .bi-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
+        .bi-cselect-opt:hover { background: #EFF6FF; color: #0B2863; }
+        .bi-cselect-opt.is-selected { background: #0A58CA; color: #FFFFFF; }
+
+        /* 3. LOCKED CURVED-TAB SECTION CARDS */
+        .bi-section-card {
+            border: 2px solid #1565C0;
             border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(14, 36, 67, 0.06);
+            background: #FFFFFF;
             overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
         }
+        .bi-section-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 48px;
+            padding-right: 16px;
+        }
+        .bi-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+        .bi-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 7px 14px;
+            min-width: 320px;
+            white-space: nowrap;
+        }
+        .bi-tab-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .bi-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        .bi-strip-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 6px 0;
+        }
+
+        .bi-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 34px;
+            padding: 0 13px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 8px;
+            color: #0052B4;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(21, 101, 192, 0.08);
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .bi-upload-btn:hover { background: #EFF6FF; border-color: #1565C0; }
+        .bi-clear-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 34px;
+            padding: 0 11px;
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            border-radius: 8px;
+            color: #B91C1C;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bi-clear-btn:hover { background: #FEE2E2; }
+
         .bi-card-body {
-            padding: 22px 24px;
+            padding: 18px 20px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-        }
-        .bi-section-heading {
-            font-size: 0.8rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #0e2443;
-            margin: 0;
+            gap: 14px;
         }
         .bi-textarea {
             width: 100%;
-            min-height: 225px;
+            min-height: 220px;
             padding: 14px 16px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
+            background: #F8FBFF;
+            border: 1.5px solid #B6D4F6;
             border-radius: 10px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.8rem;
-            line-height: 1.5;
-            color: #0f172a;
-            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #0F172A;
             outline: none;
             resize: vertical;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .bi-textarea:focus {
-            border-color: #1f62d6;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            background: #FFFFFF;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
+
         .bi-badge-success {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 14px;
-            background: #dff5e6;
-            border: 1px solid #9ae0b3;
-            border-radius: 8px;
-            font-size: 0.8rem;
+            padding: 8px 14px;
+            background: #DCFCE7;
+            border: 1.5px solid #86EFAC;
+            border-radius: 9px;
+            font-size: 13px;
             font-weight: 700;
-            color: #166534;
+            color: #15803D;
         }
         .bi-badge-error {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 14px;
-            background: #fff1f2;
-            border: 1px solid #fecdd3;
-            border-radius: 8px;
-            font-size: 0.8rem;
+            padding: 8px 14px;
+            background: #FEF2F2;
+            border: 1.5px solid #FCA5A5;
+            border-radius: 9px;
+            font-size: 13px;
             font-weight: 700;
-            color: #9f1239;
+            color: #B91C1C;
         }
-        .bi-table-wrap {
-            border: 1px solid #d5e0ec;
-            border-radius: 10px;
-            overflow: hidden;
-            background: #ffffff;
+
+        /* 4. LOCKED TABLE DESIGN (Master PDF Standard, Center-Aligned) */
+        .bi-table-outer {
+            border: 1.5px solid #B6D4F6;
+            border-radius: 12px;
+            padding: 6px;
+            background: #FFFFFF;
+            overflow-x: auto;
         }
         .bi-table {
             width: 100%;
-            border-collapse: collapse;
-            text-align: left;
+            min-width: 1120px;
+            border-collapse: separate;
+            border-spacing: 3px;
+            font-size: 12.5px;
         }
-        .bi-table thead tr {
-            background-color: #0e2443 !important;
-            color: #ffffff !important;
-        }
-        .bi-table thead th {
-            padding: 10px 8px;
-            font-size: 0.67rem;
+        .bi-table th {
+            background: #D6E7FA;
+            color: #0B2863;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            color: #ffffff !important;
-            white-space: nowrap;
-        }
-        .bi-table tbody tr:nth-child(odd) { background-color: #ffffff; }
-        .bi-table tbody tr:nth-child(even) { background-color: #f8fafd; }
-        .bi-table tbody tr.is-invalid { background-color: #fff1f2 !important; }
-        .bi-table tbody td {
-            padding: 8px 8px;
-            border-bottom: 1px solid #e6edf5;
-            font-size: 0.76rem;
-            color: #1e293b;
+            font-size: 11.5px;
+            text-align: center;
+            padding: 9px 8px;
+            border-radius: 7px;
+            border: 1px solid #BBD6F2;
             vertical-align: middle;
         }
+        .bi-table td {
+            background: #FFFFFF;
+            color: #111111;
+            font-weight: 500;
+            text-align: center;
+            padding: 8px 8px;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+        }
+        .bi-table tbody tr:hover td { background: #F5F9FF; }
+        .bi-table tbody tr.is-invalid td {
+            background: #FFF1F2 !important;
+            border-color: #FECDD3 !important;
+        }
+
+        /* Circular Lock PDF Action Buttons */
+        .bi-circle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .bi-circle-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .bi-circle-edit { background: #FEF9C3; color: #B45309; }
+        .bi-circle-save { background: #DCFCE7; color: #15803D; }
+        .bi-circle-del  { background: #FEE2E2; color: #DC2626; }
+
+        /* Preview Pagination Pill (Lock PDF Style) */
+        .bi-pag-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 14px;
+            border: 1.5px solid #B6D4F6;
+            border-radius: 12px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(21, 101, 192, 0.08);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
+        }
+        .bi-pag-btn {
+            height: 30px;
+            min-width: 30px;
+            padding: 0 10px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #0B2863;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bi-pag-btn:hover:not(:disabled) { background: #EFF6FF; border-color: #1565C0; }
+        .bi-pag-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Footer Totals & Submit Bar */
         .bi-footer {
-            background: #eff4f9;
-            border-top: 1px solid #dbe4ee;
-            padding: 14px 24px;
+            background: #F5F8FE;
+            border-top: 2px solid #B6D4F6;
+            padding: 14px 20px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -214,34 +488,34 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
         }
         .bi-total-pill {
-            padding: 7px 14px;
-            background: #dfe8f3;
-            border: 1px solid #cbd8e8;
-            border-radius: 7px;
-            font-size: 0.8rem;
-            font-weight: 400;
-            color: #0e2443;
+            padding: 7px 13px;
+            background: #E8F1FD;
+            border: 1px solid #B6D4F6;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0B2863;
         }
         .bi-btn-cancel {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 7px;
             height: 40px;
-            padding: 0 20px;
-            background-color: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 8px;
-            font-size: 0.86rem;
+            padding: 0 18px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 700;
-            color: #1e293b !important;
+            color: #0B2863;
             text-decoration: none;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
             cursor: pointer;
         }
-        .bi-btn-cancel:hover { background-color: #f8fafc !important; }
+        .bi-btn-cancel:hover { background: #EFF6FF; }
         .bi-btn-import {
             display: inline-flex;
             align-items: center;
@@ -249,113 +523,164 @@
             gap: 8px;
             height: 40px;
             padding: 0 20px;
-            background-color: #1E4F80 !important;
-            border: 1px solid #183f67 !important;
-            border-radius: 8px;
-            font-size: 0.86rem;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            border: 1px solid #0052B4;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 700;
-            color: #ffffff !important;
-            box-shadow: 0 3px 8px rgba(30, 79, 128, 0.24);
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(0, 82, 180, 0.25);
             cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            transition: opacity 0.14s ease, transform 0.12s ease;
         }
-        .bi-btn-import:hover:not(:disabled) {
-            background-color: #163d64 !important;
-            border-color: #123354 !important;
-        }
+        .bi-btn-import:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.95; }
         .bi-btn-import:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
+
+    @php
+        $backUrl = $backUrl ?? route('department-budgets.index');
+    @endphp
 
     <div class="bi-shell"
          x-data="bulkBudgetImporter({{ Js::from($departments->map(fn($d) => ['code' => strtoupper(trim($d->code)), 'name' => $d->name])) }})">
         <div class="bi-container">
 
+            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard) --}}
+            <div class="bi-banner">
+                <svg class="bi-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="bi-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="bi-banner-left">
+                    <div class="bi-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div class="bi-banner-divider" aria-hidden="true"></div>
+                    <div>
+                        <h1 class="bi-title">Bulk Import / Paste Budget Allocation from Excel</h1>
+                        <p class="bi-subtitle">Select rows directly from your Excel sheet and paste below to auto parse Account Codes, Heads, Original Budget, and Released Balances.</p>
+                    </div>
+                </div>
+
+                <div class="bi-banner-actions">
+                    <a href="{{ $backUrl }}" class="bi-banner-btn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Department Budget Allocations</span>
+                    </a>
+                </div>
+            </div>
+
             @if(session('error'))
-                <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; font-size: 0.85rem; font-weight: 600;">
-                    {{ session('error') }}
+                <div class="bi-badge-error" style="width: 100%; justify-content: space-between;">
+                    <span><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ session('error') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:17px;cursor:pointer;color:#991B1B;">&times;</button>
                 </div>
             @endif
             @if($errors->any())
-                <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">
+                <div class="bi-badge-error" style="width: 100%; flex-direction: column; align-items: flex-start; gap: 4px;">
                     @foreach($errors->all() as $err)
-                        <div>&bull; {{ $err }}</div>
+                        <div><i class="fa-solid fa-circle-exclamation" style="margin-right:5px;"></i>{{ $err }}</div>
                     @endforeach
                 </div>
             @endif
 
-            @php
-                $backUrl = $backUrl ?? route('department-budgets.index');
-            @endphp
-            <!-- Breadcrumb, Title & Year/Quarter -->
-            <div class="bi-header-row">
-                <div>
-                    <div class="bi-breadcrumb">
-                        <a href="{{ $backUrl }}">Department Budget Allocations</a>
-                        <span style="margin: 0 4px;">/</span>
-                        <span>Bulk Import</span>
-                    </div>
-                    <div>
-                        <a href="{{ $backUrl }}" class="bi-back-link">
-                            <span>&larr;</span>
-                            <span>Back to Department Budget Allocations</span>
-                        </a>
-                    </div>
-                    <h1 class="bi-title">Bulk Import / Paste Budget Allocation from Excel</h1>
-                    <p class="bi-subtitle">Select rows directly from your Excel sheet and paste below to auto parse Account Codes, Heads, Original Budget, and Released Balances.</p>
+            {{-- 2. BREADCRUMB + FINANCIAL YEAR & QUARTER TOOLBAR --}}
+            <div class="bi-toolbar-card">
+                <div class="bi-breadcrumb">
+                    <i class="fa-solid fa-building-columns" style="color:#0052B4;"></i>
+                    <a href="{{ $backUrl }}">Department Budget Allocations</a>
+                    <span>/</span>
+                    <span style="color:#0B2863; font-weight:700;">Bulk Import</span>
                 </div>
 
                 <div class="bi-selectors">
-                    <div class="bi-selector-box">
-                        <label class="bi-selector-label">Financial Year</label>
-                        <select x-model="financialYear" class="bi-selector-select">
-                            <option value="2025-2026">2025-2026</option>
-                            <option value="2026-2027">2026-2027</option>
-                            <option value="2027-2028">2027-2028</option>
-                        </select>
+                    <div class="bi-sel-group">
+                        <span class="bi-sel-label">Financial Year</span>
+                        <div class="bi-cselect" :class="openMenu === 'fy' ? 'open' : ''" @click.outside="if(openMenu === 'fy') openMenu = ''">
+                            <button type="button" class="bi-cselect-btn" @click="openMenu = openMenu === 'fy' ? '' : 'fy'">
+                                <span x-text="financialYear"></span>
+                                <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+                            </button>
+                            <div class="bi-cselect-menu">
+                                <template x-for="yr in ['2025-2026', '2026-2027', '2027-2028']" :key="yr">
+                                    <button type="button" class="bi-cselect-opt" :class="financialYear === yr ? 'is-selected' : ''" @click="financialYear = yr; openMenu = ''" x-text="yr"></button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
-                    <div class="bi-selector-box">
-                        <label class="bi-selector-label">Quarter</label>
-                        <select x-model="quarter" class="bi-selector-select">
-                            <option value="1st Qtr">1st Qtr</option>
-                            <option value="2nd Qtr">2nd Qtr</option>
-                            <option value="3rd Qtr">3rd Qtr</option>
-                            <option value="4th Qtr">4th Qtr</option>
-                        </select>
+
+                    <div class="bi-sel-group">
+                        <span class="bi-sel-label">Quarter</span>
+                        <div class="bi-cselect" :class="openMenu === 'qtr' ? 'open' : ''" @click.outside="if(openMenu === 'qtr') openMenu = ''">
+                            <button type="button" class="bi-cselect-btn" @click="openMenu = openMenu === 'qtr' ? '' : 'qtr'">
+                                <span x-text="quarter"></span>
+                                <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+                            </button>
+                            <div class="bi-cselect-menu">
+                                <template x-for="q in ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr']" :key="q">
+                                    <button type="button" class="bi-cselect-opt" :class="quarter === q ? 'is-selected' : ''" @click="quarter = q; openMenu = ''" x-text="q"></button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Main White Card -->
-            <div class="bi-card">
-                <div class="bi-card-body">
-
-                    <!-- 1. UPLOAD EXCEL FILE OR PASTE EXCEL DATA -->
-                    <div>
-                        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
-                            <h2 class="bi-section-heading">1. UPLOAD EXCEL (.XLSX / .CSV) OR PASTE EXCEL DATA</h2>
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; color: #1f62d6; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                    <span x-text="uploadingFile ? 'Parsing Excel...' : 'Choose Excel File (.xlsx / .csv)'">Choose Excel File (.xlsx / .csv)</span>
-                                    <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcelFile($event)" style="display: none;">
-                                </label>
-                                <span x-show="uploadedFileName !== ''" style="font-size: 0.76rem; font-weight: 700; color: #047857;" x-text="'Loaded: ' + uploadedFileName"></span>
-                                <button type="button" x-show="rawText.length > 0 || rows.length > 0" @click="clearData()"
-                                        style="background: none; border: none; color: #dc2626; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
-                                    Clear Data
-                                </button>
-                            </div>
+            {{-- 3. CURVED TAB SECTION 1: PASTE EXCEL DATA --}}
+            <div class="bi-section-card">
+                <div class="bi-section-strip">
+                    <div class="bi-tab-group">
+                        <div class="bi-section-tab">
+                            <span class="bi-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-paste"></i>
+                            </span>
+                            <span>1. Upload Excel (.xlsx / .csv) or Paste Excel Data</span>
                         </div>
-                        <textarea x-model="rawText"
-                                  @input="parseExcelData()"
-                                  placeholder="Copy rows from Excel (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) and paste here (Ctrl+V), or choose an Excel file above..."
-                                  class="bi-textarea"></textarea>
+                        <svg class="bi-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
 
-                    <!-- Parsed Indicator -->
+                    <div class="bi-strip-right">
+                        <label class="bi-upload-btn">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span x-text="uploadingFile ? 'Parsing Excel...' : 'Choose Excel File (.xlsx / .csv)'">Choose Excel File (.xlsx / .csv)</span>
+                            <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcelFile($event)" style="display: none;">
+                        </label>
+                        <span x-show="uploadedFileName !== ''" style="font-size: 12.5px; font-weight: 700; color: #15803D;" x-text="'Loaded: ' + uploadedFileName"></span>
+                        <button type="button" x-show="rawText.length > 0 || rows.length > 0" @click="clearData()" class="bi-clear-btn">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Clear Data</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bi-card-body">
+                    <textarea x-model="rawText"
+                              @input="parseExcelData()"
+                              placeholder="Copy rows from Excel (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) and paste here (Ctrl+V), or choose an Excel file above..."
+                              class="bi-textarea"></textarea>
+
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;" x-show="rows.length > 0 || structureError !== ''">
                         <div x-show="validRows.length > 0" class="bi-badge-success">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <i class="fa-solid fa-circle-check"></i>
                             <span>
                                 <span x-text="validRows.length"></span> Budget Heads Detected &amp; Parsed
                                 <template x-if="ignoredTotalRows > 0">
@@ -365,132 +690,157 @@
                         </div>
 
                         <div x-show="invalidCount > 0" class="bi-badge-error">
-                            <span>&#9888; <span x-text="invalidCount"></span> row(s) have validation errors and require fixing before import.</span>
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span><span x-text="invalidCount"></span> row(s) have validation errors and require fixing before import.</span>
                         </div>
 
-                        <div x-show="structureError !== ''" class="bi-badge-error" x-text="structureError"></div>
+                        <div x-show="structureError !== ''" class="bi-badge-error">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span x-text="structureError"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 4. CURVED TAB SECTION 2: LIVE PARSED PREVIEW & MAPPING --}}
+            <div class="bi-section-card">
+                <div class="bi-section-strip">
+                    <div class="bi-tab-group">
+                        <div class="bi-section-tab">
+                            <span class="bi-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-table-list"></i>
+                            </span>
+                            <span>2. Live Parsed Preview &amp; Mapping</span>
+                        </div>
+                        <svg class="bi-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
 
-                    <!-- 2. LIVE PARSED PREVIEW & MAPPING -->
-                    <div>
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                            <h2 class="bi-section-heading">2. LIVE PARSED PREVIEW &amp; MAPPING</h2>
-                            <span style="font-size: 0.78rem; color: #64748b;" x-show="rows.length > 0">
-                                Showing <span x-text="pagedRows.length"></span> of <span x-text="rows.length"></span> rows
+                    <div class="bi-strip-right" style="font-size:12.5px; font-weight:700; color:#0B2863;">
+                        <span x-show="rows.length > 0">
+                            Showing <span x-text="pagedRows.length"></span> of <span x-text="rows.length"></span> rows
+                        </span>
+                    </div>
+                </div>
+
+                <div class="bi-card-body">
+                    <div class="bi-table-outer">
+                        <table class="bi-table">
+                            <thead>
+                                <tr>
+                                    <th style="white-space:nowrap;">Year</th>
+                                    <th style="white-space:nowrap;">Quarter</th>
+                                    <th style="white-space:nowrap;">Cost Center</th>
+                                    <th>Department Name</th>
+                                    <th style="white-space:nowrap;">Account Head</th>
+                                    <th>Head Description</th>
+                                    <th>Original Budget<br>(PKR)</th>
+                                    <th>Expenditure<br>(PKR)</th>
+                                    <th>Released Budget<br>(PKR)</th>
+                                    <th>Released Budget<br>Balance</th>
+                                    <th style="white-space:nowrap;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-if="rows.length === 0">
+                                    <tr>
+                                        <td colspan="11" style="padding: 36px 16px; text-align: center; color: #64748B; font-weight: 600;">
+                                            <i class="fa-solid fa-file-import" style="font-size: 24px; color: #94A3B8; display: block; margin-bottom: 8px;"></i>
+                                            Paste tab-separated rows from Excel above or upload an Excel file to preview parsed budget heads here.
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template x-for="row in pagedRows" :key="row._id">
+                                    <tr :class="row.error ? 'is-invalid' : ''">
+                                        <td style="white-space: nowrap; font-weight: 600;">
+                                            <template x-if="!row.editing"><span x-text="row.year"></span></template>
+                                            <template x-if="row.editing"><input type="text" x-model="row.year" @input="validateRow(row)" style="width: 76px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align:center;"></template>
+                                        </td>
+                                        <td style="white-space: nowrap; font-weight: 600;">
+                                            <template x-if="!row.editing"><span x-text="row.quarter"></span></template>
+                                            <template x-if="row.editing"><input type="text" x-model="row.quarter" @input="validateRow(row)" style="width: 76px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align:center;"></template>
+                                        </td>
+                                        <td style="white-space: nowrap; font-weight: 700; color: #0B2863;">
+                                            <template x-if="!row.editing">
+                                                <span style="display:inline-flex; padding:3px 9px; border-radius:7px; background:#E8F1FF; color:#1D4ED8; border:1px solid #BFDBFE;" x-text="row.cost_center"></span>
+                                            </template>
+                                            <template x-if="row.editing"><input type="text" x-model="row.cost_center" @input="validateRow(row)" style="width: 78px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-transform: uppercase; text-align:center;"></template>
+                                        </td>
+                                        <td style="font-weight: 600; color: #0F172A;">
+                                            <template x-if="!row.editing"><span x-text="row.department_name"></span></template>
+                                            <template x-if="row.editing"><input type="text" x-model="row.department_name" style="width: 140px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px;"></template>
+                                        </td>
+                                        <td style="font-family: ui-monospace, monospace !important; font-weight: 700; white-space: nowrap; color:#0B2863;">
+                                            <template x-if="!row.editing"><span x-text="row.account_head"></span></template>
+                                            <template x-if="row.editing"><input type="text" x-model="row.account_head" @input="validateRow(row)" style="width: 92px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-transform: uppercase; text-align:center;"></template>
+                                        </td>
+                                        <td>
+                                            <template x-if="!row.editing">
+                                                <div>
+                                                    <div style="font-weight: 600; color:#0F172A;" x-text="row.head_description"></div>
+                                                    <div x-show="row.error" style="font-size: 11.5px; font-weight: 700; color: #DC2626; margin-top: 2px;" x-text="row.error"></div>
+                                                </div>
+                                            </template>
+                                            <template x-if="row.editing"><input type="text" x-model="row.head_description" @input="validateRow(row)" style="width: 170px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px;"></template>
+                                        </td>
+                                        <td style="font-weight: 700; white-space: nowrap;">
+                                            <template x-if="!row.editing"><span x-text="formatNum(row.original_budget)"></span></template>
+                                            <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.original_budget" @input="validateRow(row)" style="width: 92px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align: right;"></template>
+                                        </td>
+                                        <td style="font-weight: 600; white-space: nowrap;">
+                                            <template x-if="!row.editing"><span x-text="formatNum(row.expenditure)"></span></template>
+                                            <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.expenditure" @input="recalcBalance(row)" style="width: 82px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align: right;"></template>
+                                        </td>
+                                        <td style="font-weight: 700; white-space: nowrap; color:#0B2863;">
+                                            <template x-if="!row.editing"><span x-text="formatNum(row.released_budget)"></span></template>
+                                            <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.released_budget" @input="recalcBalance(row)" style="width: 92px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align: right;"></template>
+                                        </td>
+                                        <td style="font-weight: 700; white-space: nowrap; color: #15803D;">
+                                            <template x-if="!row.editing"><span x-text="formatNum(row.released_budget_balance)"></span></template>
+                                            <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.released_budget_balance" @input="row.has_explicit_balance = true; validateRow(row)" style="width: 92px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align: right;"></template>
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                                                <button type="button" @click="row.editing = !row.editing"
+                                                        class="bi-circle-btn"
+                                                        :class="row.editing ? 'bi-circle-save' : 'bi-circle-edit'"
+                                                        :title="row.editing ? 'Done Editing' : 'Edit Row'">
+                                                    <i class="fa-solid" :class="row.editing ? 'fa-check' : 'fa-pen-to-square'"></i>
+                                                </button>
+                                                <button type="button" @click="removeRow(row._id)"
+                                                        class="bi-circle-btn bi-circle-del"
+                                                        title="Remove Row">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bi-pag-bar" x-show="rows.length > pageSize">
+                        <div>
+                            <span x-show="rows.length > (currentPage * pageSize)">
+                                Show <span x-text="rows.length - (currentPage * pageSize)"></span> more rows...
+                            </span>
+                            <span x-show="rows.length <= (currentPage * pageSize)">
+                                End of parsed list (<span x-text="rows.length"></span> rows)
                             </span>
                         </div>
-
-                        <div class="bi-table-wrap">
-                            <div style="overflow-x: auto;">
-                                <table class="bi-table">
-                                    <thead>
-                                        <tr>
-                                            <th>YEAR</th>
-                                            <th>QUARTER</th>
-                                            <th>COST CENTER</th>
-                                            <th>DEPARTMENT NAME</th>
-                                            <th>ACCOUNT HEAD</th>
-                                            <th>HEAD DESCRIPTION</th>
-                                            <th style="text-align: right;">ORIGINAL BUDGET (PKR)</th>
-                                            <th style="text-align: right;">EXPENDITURE</th>
-                                            <th style="text-align: right;">RELEASED BUDGET (PKR)</th>
-                                            <th style="text-align: right;">RELEASED BUDGET BALANCE</th>
-                                            <th style="text-align: center;">ACTION</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template x-if="rows.length === 0">
-                                            <tr>
-                                                <td colspan="11" style="padding: 36px 16px; text-align: center; color: #64748b;">
-                                                    Paste tab-separated rows from Excel above to preview parsed budget heads here.
-                                                </td>
-                                            </tr>
-                                        </template>
-                                        <template x-for="row in pagedRows" :key="row._id">
-                                            <tr :class="row.error ? 'is-invalid' : ''">
-                                                <td style="white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="row.year"></span></template>
-                                                    <template x-if="row.editing"><input type="text" x-model="row.year" @input="validateRow(row)" style="width: 76px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem;"></template>
-                                                </td>
-                                                <td style="white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="row.quarter"></span></template>
-                                                    <template x-if="row.editing"><input type="text" x-model="row.quarter" @input="validateRow(row)" style="width: 76px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem;"></template>
-                                                </td>
-                                                <td style="font-weight: 700; color: #0e2443; white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="row.cost_center"></span></template>
-                                                    <template x-if="row.editing"><input type="text" x-model="row.cost_center" @input="validateRow(row)" style="width: 74px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-transform: uppercase;"></template>
-                                                </td>
-                                                <td>
-                                                    <template x-if="!row.editing"><span x-text="row.department_name"></span></template>
-                                                    <template x-if="row.editing"><input type="text" x-model="row.department_name" style="width: 140px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem;"></template>
-                                                </td>
-                                                <td style="font-family: ui-monospace, monospace; font-weight: 700; white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="row.account_head"></span></template>
-                                                    <template x-if="row.editing"><input type="text" x-model="row.account_head" @input="validateRow(row)" style="width: 90px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-transform: uppercase;"></template>
-                                                </td>
-                                                <td>
-                                                    <template x-if="!row.editing">
-                                                        <div>
-                                                            <div x-text="row.head_description"></div>
-                                                            <div x-show="row.error" style="font-size: 0.72rem; font-weight: 700; color: #dc2626; margin-top: 2px;" x-text="row.error"></div>
-                                                        </div>
-                                                    </template>
-                                                    <template x-if="row.editing"><input type="text" x-model="row.head_description" @input="validateRow(row)" style="width: 170px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem;"></template>
-                                                </td>
-                                                <td style="text-align: right; font-weight: 600; white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="formatNum(row.original_budget)"></span></template>
-                                                    <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.original_budget" @input="validateRow(row)" style="width: 90px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-align: right;"></template>
-                                                </td>
-                                                <td style="text-align: right; white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="formatNum(row.expenditure)"></span></template>
-                                                    <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.expenditure" @input="recalcBalance(row)" style="width: 78px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-align: right;"></template>
-                                                </td>
-                                                <td style="text-align: right; font-weight: 600; white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="formatNum(row.released_budget)"></span></template>
-                                                    <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.released_budget" @input="recalcBalance(row)" style="width: 90px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-align: right;"></template>
-                                                </td>
-                                                <td style="text-align: right; font-weight: 700; color: #0e2443; white-space: nowrap;">
-                                                    <template x-if="!row.editing"><span x-text="formatNum(row.released_budget_balance)"></span></template>
-                                                    <template x-if="row.editing"><input type="number" step="0.01" x-model.number="row.released_budget_balance" @input="row.has_explicit_balance = true; validateRow(row)" style="width: 90px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; text-align: right;"></template>
-                                                </td>
-                                                <td style="text-align: center; white-space: nowrap;">
-                                                    <div style="display: inline-flex; align-items: center; gap: 4px;">
-                                                        <button type="button" @click="row.editing = !row.editing"
-                                                                style="padding: 4px; border-radius: 5px; border: none; background: transparent; color: #334155; cursor: pointer;" title="Edit Row">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                        </button>
-                                                        <button type="button" @click="removeRow(row._id)"
-                                                                style="padding: 4px; border-radius: 5px; border: none; background: transparent; color: #94a3b8; cursor: pointer;" title="Remove Row">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Preview Pagination -->
-                        <div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: #64748b;" x-show="rows.length > pageSize">
-                            <div>
-                                <span x-show="rows.length > (currentPage * pageSize)">
-                                    Show <span x-text="rows.length - (currentPage * pageSize)"></span> more rows...
-                                </span>
-                            </div>
-                            <div style="display: inline-flex; align-items: center; gap: 6px;">
-                                <button type="button" @click="if(currentPage > 1) currentPage--" :disabled="currentPage <= 1"
-                                        style="width: 28px; height: 28px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #334155; cursor: pointer;">&lsaquo;</button>
-                                <span style="font-weight: 700;">Page <span x-text="currentPage"></span> / <span x-text="totalPages"></span></span>
-                                <button type="button" @click="if(currentPage < totalPages) currentPage++" :disabled="currentPage >= totalPages"
-                                        style="width: 28px; height: 28px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #334155; cursor: pointer;">&rsaquo;</button>
-                            </div>
+                        <div style="display: inline-flex; align-items: center; gap: 8px;">
+                            <button type="button" @click="if(currentPage > 1) currentPage--" :disabled="currentPage <= 1" class="bi-pag-btn">
+                                <i class="fa-solid fa-chevron-left" style="font-size:11px;"></i>
+                            </button>
+                            <span>Page <span x-text="currentPage"></span> / <span x-text="totalPages"></span></span>
+                            <button type="button" @click="if(currentPage < totalPages) currentPage++" :disabled="currentPage >= totalPages" class="bi-pag-btn">
+                                <i class="fa-solid fa-chevron-right" style="font-size:11px;"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Bottom Summary & Import Action Bar -->
+                {{-- Bottom Summary & Import Action Bar --}}
                 <form method="POST" action="{{ route('department-budgets.bulk-import.store') }}" @submit="prepareSubmit($event)" class="bi-footer">
                     @csrf
                     <input type="hidden" name="financial_year" :value="financialYear">
@@ -500,24 +850,27 @@
                     <input type="hidden" name="rows_json" x-ref="rowsJsonInput">
 
                     <div class="bi-totals-row">
-                        <span style="font-size: 0.86rem; font-weight: 800; color: #0e2443; margin-right: 4px;">
+                        <span style="font-size: 13.5px; font-weight: 800; color: #0B2863; margin-right: 4px;">
                             Total <span x-text="validRows.length"></span> Heads
                         </span>
                         <span class="bi-total-pill">
-                            Original Budget: <span style="font-weight: 700;" x-text="'PKR ' + formatNum(totalOriginal)"></span>
+                            Original Budget: <span style="font-weight: 800;" x-text="'PKR ' + formatNum(totalOriginal)"></span>
                         </span>
                         <span class="bi-total-pill">
-                            Total Released: <span style="font-weight: 700;" x-text="'PKR ' + formatNum(totalReleased)"></span>
+                            Total Released: <span style="font-weight: 800;" x-text="'PKR ' + formatNum(totalReleased)"></span>
                         </span>
-                        <span class="bi-total-pill">
-                            Released Budget Balance: <span style="font-weight: 700;" x-text="'PKR ' + formatNum(totalBalance)"></span>
+                        <span class="bi-total-pill" style="background:#DCFCE7; border-color:#86EFAC; color:#15803D;">
+                            Released Budget Balance: <span style="font-weight: 800;" x-text="'PKR ' + formatNum(totalBalance)"></span>
                         </span>
                     </div>
 
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <a href="{{ $backUrl }}" class="bi-btn-cancel">Cancel</a>
+                        <a href="{{ $backUrl }}" class="bi-btn-cancel">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Cancel</span>
+                        </a>
                         <button type="submit" :disabled="validRows.length === 0 || invalidCount > 0" class="bi-btn-import">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
                             <span>Import &amp; Save <span x-text="validRows.length"></span> Budget Heads</span>
                         </button>
                     </div>
@@ -530,6 +883,7 @@
         function bulkBudgetImporter(departmentsList) {
             return {
                 departments: departmentsList,
+                openMenu: '',
                 financialYear: '2026-2027',
                 quarter: '1st Qtr',
                 importMode: 'cumulative_ytd',

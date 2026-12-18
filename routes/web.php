@@ -244,8 +244,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/finance/cashbook', [\App\Http\Controllers\FinanceController::class, 'cashbook'])->name('finance.cashbook');
     Route::post('/finance/transfer', [\App\Http\Controllers\FinanceController::class, 'transfer'])->name('finance.transfer');
 
-    // Bank Accounts
+    // Bank Accounts & Vaults (Bank Accounts Details)
     Route::get('/banks', [\App\Http\Controllers\BankAccountController::class, 'index'])->name('banks.index');
+    Route::post('/banks/unlock-balance', [\App\Http\Controllers\BankAccountController::class, 'unlockBalance'])->name('banks.unlock');
+    Route::post('/banks/lock-balance', [\App\Http\Controllers\BankAccountController::class, 'lockBalance'])->name('banks.lock');
+    Route::get('/banks/manage', [\App\Http\Controllers\BankAccountController::class, 'manage'])->name('banks.manage');
+    Route::get('/banks/transactions', [\App\Http\Controllers\BankAccountController::class, 'transactions'])->name('banks.transactions');
+    Route::post('/banks/transactions', [\App\Http\Controllers\BankAccountController::class, 'storeTransaction'])->name('banks.transactions.store');
+    Route::post('/banks/transfer', [\App\Http\Controllers\BankAccountController::class, 'transferFunds'])->name('banks.transfer');
+    Route::get('/banks/reports', [\App\Http\Controllers\BankAccountController::class, 'reports'])->name('banks.reports');
+    Route::get('/banks/reports/export', [\App\Http\Controllers\BankAccountController::class, 'exportReport'])->name('banks.reports.export');
+    Route::get('/banks/security', [\App\Http\Controllers\BankAccountController::class, 'security'])->name('banks.security');
+    Route::get('/banks/audit-logs', [\App\Http\Controllers\BankAccountController::class, 'auditLogs'])->name('banks.audit-logs');
     Route::post('/banks', [\App\Http\Controllers\BankAccountController::class, 'store'])->name('banks.store');
     Route::get('/banks/{bank}/statement', [\App\Http\Controllers\BankAccountController::class, 'statement'])->name('banks.statement');
     Route::put('/banks/{bank}', [\App\Http\Controllers\BankAccountController::class, 'update'])->name('banks.update');
