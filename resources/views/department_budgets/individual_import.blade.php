@@ -637,11 +637,12 @@
                             </div>
 
                             <div>
-                                <label class="ii-label">RELEASE BUDGET BALANCE</label>
+                                <label class="ii-label" style="color: #15803D;">RELEASE BUDGET BALANCE</label>
                                 <input type="text"
                                        :value="formatMoney(newAvailableBalance)"
                                        readonly
-                                       class="ii-input ii-input-readonly">
+                                       class="ii-input"
+                                       style="background-color: #ECFDF5 !important; border: 1.5px solid #22C55E !important; color: #15803D !important; font-weight: 800; cursor: not-allowed;">
                             </div>
                         </div>
 

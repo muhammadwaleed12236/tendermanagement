@@ -545,7 +545,17 @@
          x-data="bulkBudgetImporter({{ Js::from($departments->map(fn($d) => ['code' => strtoupper(trim($d->code)), 'name' => $d->name])) }})">
         <div class="bi-container">
 
-            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard) --}}
+            {{-- TOP BREADCRUMB STRIP --}}
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: #0B2863;">
+                <a href="{{ $backUrl }}" style="display: inline-flex; align-items: center; gap: 7px; color: #0B2863; text-decoration: none; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.8); border: 1px solid #B6D4F6;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Department Budget Allocations</span>
+                </a>
+                <span style="color: #94A3B8;">/</span>
+                <span style="color: #0052B4;">Import Budget Allocation</span>
+            </div>
+
+            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard matching Page 02 Reference) --}}
             <div class="bi-banner">
                 <svg class="bi-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
@@ -570,22 +580,54 @@
                     </svg>
                 </div>
 
-                <div class="bi-banner-left">
-                    <div class="bi-banner-icon" aria-hidden="true">
+                <div class="bi-banner-left" style="flex: 1 1 380px;">
+                    <div class="bi-banner-icon" style="background: #16A34A;" aria-hidden="true">
                         <i class="fa-solid fa-file-excel"></i>
                     </div>
                     <div class="bi-banner-divider" aria-hidden="true"></div>
                     <div>
-                        <h1 class="bi-title">Bulk Import / Paste Budget Allocation from Excel</h1>
-                        <p class="bi-subtitle">Select rows directly from your Excel sheet and paste below to auto parse Account Codes, Heads, Original Budget, and Released Balances.</p>
+                        <h1 class="bi-title">Import Budget Allocation &ndash; Excel Import</h1>
+                        <p class="bi-subtitle">Upload Excel (.xlsx / .csv) or paste rows to import budget heads, original budget, expenditure and released budget.</p>
                     </div>
                 </div>
 
-                <div class="bi-banner-actions">
-                    <a href="{{ $backUrl }}" class="bi-banner-btn">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Back to Department Budget Allocations</span>
-                    </a>
+                <div class="bi-banner-actions" style="flex-wrap: wrap;">
+                    <label class="bi-banner-btn" style="margin: 0; height: 42px;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="color: #0052B4;"></i>
+                        <span style="line-height: 1.15; text-align: left;">
+                            <span style="display:block; font-size:12px; font-weight:800;" x-text="uploadingFile ? 'Parsing...' : 'Import Excel File'">Import Excel File</span>
+                            <span style="display:block; font-size:10.5px; color:#475569; font-weight:600;">(.xlsx / .csv)</span>
+                        </span>
+                        <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcelFile($event)" style="display: none;">
+                    </label>
+
+                    <button type="button" @click="$refs.pasteTextarea?.focus()" class="bi-banner-btn" style="height: 42px;">
+                        <i class="fa-regular fa-paste" style="color: #0052B4;"></i>
+                        <span>Paste Excel Data</span>
+                    </button>
+
+                    <div class="bi-banner-btn" style="height: 42px; padding: 0 10px; gap: 6px;">
+                        <div style="text-align: left;">
+                            <span style="display:block; font-size:10px; color:#475569; font-weight:700; line-height:1;">Financial Year</span>
+                            <select x-model="financialYear" style="border:none; background:transparent; color:#0B2863; font-size:12.5px; font-weight:800; padding-right:12px; outline:none; cursor:pointer;">
+                                <option value="2025-2026">2025-2026</option>
+                                <option value="2026-2027">2026-2027</option>
+                                <option value="2027-2028">2027-2028</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bi-banner-btn" style="height: 42px; padding: 0 10px; gap: 6px;">
+                        <div style="text-align: left;">
+                            <span style="display:block; font-size:10px; color:#475569; font-weight:700; line-height:1;">Quarter</span>
+                            <select x-model="quarter" style="border:none; background:transparent; color:#0B2863; font-size:12.5px; font-weight:800; padding-right:12px; outline:none; cursor:pointer;">
+                                <option value="1st Qtr">1st Qtr</option>
+                                <option value="2nd Qtr">2nd Qtr</option>
+                                <option value="3rd Qtr">3rd Qtr</option>
+                                <option value="4th Qtr">4th Qtr</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -603,49 +645,66 @@
                 </div>
             @endif
 
-            {{-- 2. BREADCRUMB + FINANCIAL YEAR & QUARTER TOOLBAR --}}
-            <div class="bi-toolbar-card">
-                <div class="bi-breadcrumb">
-                    <i class="fa-solid fa-building-columns" style="color:#0052B4;"></i>
-                    <a href="{{ $backUrl }}">Department Budget Allocations</a>
-                    <span>/</span>
-                    <span style="color:#0B2863; font-weight:700;">Bulk Import</span>
+            {{-- 2. DEPARTMENT NAME, COST CENTER, BUDGET TYPE & SELECTED BADGE STRIP --}}
+            <div class="bi-toolbar-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                        <i class="fa-solid fa-sitemap"></i>
+                    </span>
+                    <div style="flex: 1; min-width: 0;">
+                        <label style="display: block; font-size: 11px; font-weight: 800; color: #0B2863; margin-bottom: 3px;">Department Name <span style="color:#E11D48;">*</span></label>
+                        <select x-model="selectedDeptCode" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
+                            <option value="">All Departments (Auto from Excel)</option>
+                            @foreach($departments as $deptOpt)
+                                <option value="{{ strtoupper(trim($deptOpt->code)) }}">{{ $deptOpt->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
-                <div class="bi-selectors">
-                    <div class="bi-sel-group">
-                        <span class="bi-sel-label">Financial Year</span>
-                        <div class="bi-cselect" :class="openMenu === 'fy' ? 'open' : ''" @click.outside="if(openMenu === 'fy') openMenu = ''">
-                            <button type="button" class="bi-cselect-btn" @click="openMenu = openMenu === 'fy' ? '' : 'fy'">
-                                <span x-text="financialYear"></span>
-                                <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
-                            </button>
-                            <div class="bi-cselect-menu">
-                                <template x-for="yr in ['2025-2026', '2026-2027', '2027-2028']" :key="yr">
-                                    <button type="button" class="bi-cselect-opt" :class="financialYear === yr ? 'is-selected' : ''" @click="financialYear = yr; openMenu = ''" x-text="yr"></button>
-                                </template>
-                            </div>
-                        </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                        <i class="fa-solid fa-coins"></i>
+                    </span>
+                    <div style="flex: 1; min-width: 0;">
+                        <label style="display: block; font-size: 11px; font-weight: 800; color: #0B2863; margin-bottom: 3px;">Cost Center <span style="color:#E11D48;">*</span></label>
+                        <select x-model="selectedDeptCode" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
+                            <option value="">Auto-Detect from Excel</option>
+                            @foreach($departments as $deptOpt)
+                                <option value="{{ strtoupper(trim($deptOpt->code)) }}">{{ strtoupper(trim($deptOpt->code)) }}</option>
+                            @endforeach
+                        </select>
                     </div>
+                </div>
 
-                    <div class="bi-sel-group">
-                        <span class="bi-sel-label">Quarter</span>
-                        <div class="bi-cselect" :class="openMenu === 'qtr' ? 'open' : ''" @click.outside="if(openMenu === 'qtr') openMenu = ''">
-                            <button type="button" class="bi-cselect-btn" @click="openMenu = openMenu === 'qtr' ? '' : 'qtr'">
-                                <span x-text="quarter"></span>
-                                <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
-                            </button>
-                            <div class="bi-cselect-menu">
-                                <template x-for="q in ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr']" :key="q">
-                                    <button type="button" class="bi-cselect-opt" :class="quarter === q ? 'is-selected' : ''" @click="quarter = q; openMenu = ''" x-text="q"></button>
-                                </template>
-                            </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                        <i class="fa-regular fa-calendar-check"></i>
+                    </span>
+                    <div style="flex: 1; min-width: 0;">
+                        <label style="display: block; font-size: 11px; font-weight: 800; color: #0B2863; margin-bottom: 3px;">Budget Type</label>
+                        <select x-model="budgetType" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
+                            <option value="Regular Budget">Regular Budget</option>
+                            <option value="Supplementary Budget">Supplementary Budget</option>
+                            <option value="Revised Budget">Revised Budget</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="padding: 8px 12px; border-radius: 10px; background: #F0FDF4; border: 1.5px solid #86EFAC; display: flex; align-items: center; gap: 9px; font-size: 11.5px;">
+                    <span style="color: #16A34A; font-size: 16px; flex-shrink: 0;"><i class="fa-solid fa-circle-check"></i></span>
+                    <div style="min-width: 0; color: #14532D; line-height: 1.35;">
+                        <div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            Selected: <span x-text="selectedDeptCode ? (deptMap[selectedDeptCode] || selectedDeptCode) : 'Multi-Department (Excel Auto)'"></span>
+                        </div>
+                        <div style="font-weight: 600;">
+                            Cost Center: <strong x-text="selectedDeptCode || 'AUTO'"></strong> | Year: <strong x-text="financialYear"></strong> | Quarter: <strong x-text="quarter"></strong>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{-- 3. CURVED TAB SECTION 1: PASTE EXCEL DATA --}}
+            {{-- 3. CURVED TAB SECTION 1: 1. IMPORTED EXCEL DATA (TAB-SEPARATED) --}}
             <div class="bi-section-card">
                 <div class="bi-section-strip">
                     <div class="bi-tab-group">
@@ -653,17 +712,12 @@
                             <span class="bi-tab-ico" aria-hidden="true">
                                 <i class="fa-solid fa-paste"></i>
                             </span>
-                            <span>1. Upload Excel (.xlsx / .csv) or Paste Excel Data</span>
+                            <span>1. IMPORTED EXCEL DATA (TAB-SEPARATED)</span>
                         </div>
                         <svg class="bi-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
 
                     <div class="bi-strip-right">
-                        <label class="bi-upload-btn">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span x-text="uploadingFile ? 'Parsing Excel...' : 'Choose Excel File (.xlsx / .csv)'">Choose Excel File (.xlsx / .csv)</span>
-                            <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcelFile($event)" style="display: none;">
-                        </label>
                         <span x-show="uploadedFileName !== ''" style="font-size: 12.5px; font-weight: 700; color: #15803D;" x-text="'Loaded: ' + uploadedFileName"></span>
                         <button type="button" x-show="rawText.length > 0 || rows.length > 0" @click="clearData()" class="bi-clear-btn">
                             <i class="fa-solid fa-trash-can"></i>
@@ -673,7 +727,8 @@
                 </div>
 
                 <div class="bi-card-body">
-                    <textarea x-model="rawText"
+                    <textarea x-ref="pasteTextarea"
+                              x-model="rawText"
                               @input="parseExcelData()"
                               placeholder="Copy rows from Excel (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) and paste here (Ctrl+V), or choose an Excel file above..."
                               class="bi-textarea"></textarea>
@@ -710,7 +765,7 @@
                             <span class="bi-tab-ico" aria-hidden="true">
                                 <i class="fa-solid fa-table-list"></i>
                             </span>
-                            <span>2. Live Parsed Preview &amp; Mapping</span>
+                            <span>2. DATA PREVIEW &amp; MAPPING</span>
                         </div>
                         <svg class="bi-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
@@ -884,6 +939,8 @@
             return {
                 departments: departmentsList,
                 openMenu: '',
+                selectedDeptCode: '',
+                budgetType: 'Regular Budget',
                 financialYear: '2026-2027',
                 quarter: '1st Qtr',
                 importMode: 'cumulative_ytd',

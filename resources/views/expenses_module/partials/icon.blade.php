@@ -12,7 +12,7 @@
 @endphp
 
 @if($variant === 'solid')
-    <i class="{{ $faClass }}" style="font-size: 32px; line-height: 1;" aria-hidden="true"></i>
+    <i class="{{ $faClass }}" style="font-size: 36px; line-height: 1;" aria-hidden="true"></i>
 @else
     <i class="{{ $faClass }}" style="font-size: 18px; line-height: 1;" aria-hidden="true"></i>
 @endif

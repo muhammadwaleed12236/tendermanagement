@@ -708,10 +708,6 @@
             text-decoration: none;
         }
 
-        .tr-tender-link:hover {
-            text-decoration: underline;
-        }
-
         /* Status Pills */
         .tr-status-pill {
             display: inline-flex;
@@ -1761,9 +1757,9 @@
 
                                     <!-- 2. Tender No. -->
                                     <td style="text-align: center;">
-                                        <a href="{{ route('tenders.show', $tender) }}" class="tr-tender-link">
+                                        <span class="tr-tender-link">
                                             {{ $tender->effective_tender_no }}
-                                        </a>
+                                        </span>
                                         @if($tender->isEpad())
                                             <div style="margin-top:3px;">
                                                 <span
@@ -1909,8 +1905,8 @@
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <span
                                         style="padding:2px 8px; border-radius:6px; background:#E3F2FD; color:#0866D9; font-size:11px; font-weight:700;">{{ $rowNum }}</span>
-                                    <a href="{{ route('tenders.show', $tender) }}" class="tr-tender-link"
-                                        style="font-size:13px;">{{ $tender->effective_tender_no }}</a>
+                                    <span class="tr-tender-link"
+                                        style="font-size:13px;">{{ $tender->effective_tender_no }}</span>
                                 </div>
                                 <span style="font-size:12px; font-weight:700; color:#111111;">PKR
                                     {{ $tender->budget ? number_format((float) $tender->budget, 0) : '-' }}</span>

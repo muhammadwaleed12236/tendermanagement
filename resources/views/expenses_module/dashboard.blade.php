@@ -3,7 +3,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="{{ asset('css/expenses-module.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/expenses-module.css') }}?v={{ filemtime(public_path('css/expenses-module.css')) }}">
 
     @php
         $categories = $categories ?? [];
@@ -73,23 +73,31 @@
                             $cardTitle = $key === 'utilities' ? 'Utilities (SSGC, Water etc.)' : ($meta['label'] ?? $meta['short']);
                         @endphp
                         <div class="exp-module-card exp-launcher-card exp-theme-{{ $key }}">
+                            <div class="exp-launcher-top-wave" aria-hidden="true">
+                                <svg viewBox="0 0 320 76" preserveAspectRatio="none">
+                                    <path d="M0,0 H320 V44 C250,68 180,22 95,48 C48,62 18,52 0,44 Z" fill="var(--cat-wave-1)" fill-opacity="0.72"/>
+                                    <path d="M0,0 H320 V26 C245,52 165,12 85,36 C38,50 14,38 0,28 Z" fill="var(--cat-wave-2)" fill-opacity="0.58"/>
+                                </svg>
+                            </div>
                             <div class="exp-launcher-icon-circle">
                                 @include('expenses_module.partials.icon', ['name' => $meta['icon'], 'variant' => 'solid'])
                             </div>
-                            <h3 class="exp-launcher-title">{{ $cardTitle }}</h3>
-                            <p class="exp-launcher-desc">{{ $meta['description'] }}</p>
-                            <div class="exp-launcher-actions">
-                                <a href="{{ route('expenses.module.category', $key) }}" class="exp-btn-view">
-                                    View
-                                </a>
-                                <button type="button"
-                                        class="exp-btn-add"
-                                        x-data
-                                        @click="$dispatch('open-expense-create', { category: '{{ $key }}' })"
-                                        title="Quick Add {{ $meta['label'] }}"
-                                        aria-label="Quick Add {{ $meta['label'] }}">
-                                    <i class="fa-solid fa-plus" style="font-size:14px;"></i>
-                                </button>
+                            <div class="exp-launcher-body">
+                                <h3 class="exp-launcher-title">{{ $cardTitle }}</h3>
+                                <p class="exp-launcher-desc">{{ $meta['description'] }}</p>
+                                <div class="exp-launcher-actions">
+                                    <a href="{{ route('expenses.module.category', $key) }}" class="exp-btn-view">
+                                        View
+                                    </a>
+                                    <button type="button"
+                                            class="exp-btn-add"
+                                            x-data
+                                            @click="$dispatch('open-expense-create', { category: '{{ $key }}' })"
+                                            title="Quick Add {{ $meta['label'] }}"
+                                            aria-label="Quick Add {{ $meta['label'] }}">
+                                        <i class="fa-solid fa-plus" style="font-size:15px;"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     @endforeach

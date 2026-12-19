@@ -941,10 +941,10 @@
                         </div>
 
                         @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
-                            <button type="button" @click.stop="importModalOpen = true" class="dba-btn-primary">
+                            <a href="{{ route('department-budgets.bulk-import', ['return_to' => request()->getRequestUri()]) }}" class="dba-btn-primary">
                                 <i class="fa-solid fa-plus"></i>
                                 <span>Import Budget</span>
-                            </button>
+                            </a>
                         @endif
 
                         <a href="{{ route('releases.index') }}" class="dba-btn-doc" title="Budget Releases Report">

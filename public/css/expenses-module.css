@@ -994,66 +994,86 @@
  * Exact Category Color Identities (Matching PDF 1 & PDF 2 Specifications)
  * ========================================================================= */
 .exp-theme-home_expenses {
-    --cat-accent: #52008F;
-    --cat-accent-hover: #3f006f;
-    --cat-dark: #3b0068;
-    --cat-tint: #f3e8ff;
-    --cat-tint-soft: #faf5ff;
-    --cat-border: #d8b4fe;
-    --cat-text: #52008F;
-    --cat-focus: rgba(82, 0, 143, 0.18);
-    --cat-shadow: rgba(82, 0, 143, 0.25);
+    --cat-accent: #5B21B6;
+    --cat-accent-hover: #4C1D95;
+    --cat-dark: #3B0764;
+    --cat-tint: #F3E8FF;
+    --cat-tint-soft: #FAF5FF;
+    --cat-border: #DDD6FE;
+    --cat-text: #5B21B6;
+    --cat-wave-1: #C4B5FD;
+    --cat-wave-2: #8B5CF6;
+    --cat-icon-top: #7C3AED;
+    --cat-icon-bot: #4C1D95;
+    --cat-focus: rgba(91, 33, 182, 0.18);
+    --cat-shadow: rgba(91, 33, 182, 0.28);
 }
 .exp-theme-office_expenses {
-    --cat-accent: #087A20;
-    --cat-accent-hover: #066119;
-    --cat-dark: #054d14;
-    --cat-tint: #dcfce7;
-    --cat-tint-soft: #f0fdf4;
-    --cat-border: #bbf7d0;
-    --cat-text: #065f46;
-    --cat-focus: rgba(8, 122, 32, 0.18);
-    --cat-shadow: rgba(8, 122, 32, 0.25);
+    --cat-accent: #059669;
+    --cat-accent-hover: #047857;
+    --cat-dark: #064E3B;
+    --cat-tint: #DCFCE7;
+    --cat-tint-soft: #F0FDF4;
+    --cat-border: #A7F3D0;
+    --cat-text: #065F46;
+    --cat-wave-1: #6EE7B7;
+    --cat-wave-2: #10B981;
+    --cat-icon-top: #34D399;
+    --cat-icon-bot: #047857;
+    --cat-focus: rgba(5, 150, 105, 0.18);
+    --cat-shadow: rgba(5, 150, 105, 0.28);
 }
 .exp-theme-department_daily_expenses {
-    --cat-accent: #0755B8;
-    --cat-accent-hover: #054292;
-    --cat-dark: #043370;
-    --cat-tint: #dbeafe;
-    --cat-tint-soft: #eff6ff;
-    --cat-border: #bfdbfe;
-    --cat-text: #0755B8;
-    --cat-focus: rgba(7, 85, 184, 0.18);
-    --cat-shadow: rgba(7, 85, 184, 0.25);
+    --cat-accent: #0052B4;
+    --cat-accent-hover: #003E8C;
+    --cat-dark: #0B2863;
+    --cat-tint: #DBEAFE;
+    --cat-tint-soft: #EFF6FF;
+    --cat-border: #BFDBFE;
+    --cat-text: #0052B4;
+    --cat-wave-1: #93C5FD;
+    --cat-wave-2: #2563EB;
+    --cat-icon-top: #3B82F6;
+    --cat-icon-bot: #00449E;
+    --cat-focus: rgba(0, 82, 180, 0.18);
+    --cat-shadow: rgba(0, 82, 180, 0.28);
 }
 .exp-theme-credit_card_payments {
-    --cat-accent: #E85B00;
-    --cat-accent-hover: #c54c00;
-    --cat-dark: #b34200;
-    --cat-tint: #ffedd5;
-    --cat-tint-soft: #fff7ed;
-    --cat-border: #fed7aa;
-    --cat-text: #c2410c;
-    --cat-focus: rgba(232, 91, 0, 0.18);
-    --cat-shadow: rgba(232, 91, 0, 0.25);
+    --cat-accent: #EA580C;
+    --cat-accent-hover: #C2410C;
+    --cat-dark: #9A3412;
+    --cat-tint: #FFEDD5;
+    --cat-tint-soft: #FFF7ED;
+    --cat-border: #FED7AA;
+    --cat-text: #C2410C;
+    --cat-wave-1: #FDBA74;
+    --cat-wave-2: #F59E0B;
+    --cat-icon-top: #FB923C;
+    --cat-icon-bot: #D97706;
+    --cat-focus: rgba(234, 88, 12, 0.18);
+    --cat-shadow: rgba(234, 88, 12, 0.28);
 }
 .exp-theme-utilities {
     --cat-accent: #8E002D;
     --cat-accent-hover: #700023;
-    --cat-dark: #58001b;
-    --cat-tint: #ffe4e6;
-    --cat-tint-soft: #fff1f2;
-    --cat-border: #fecdd3;
+    --cat-dark: #58001B;
+    --cat-tint: #FFE4E6;
+    --cat-tint-soft: #FFF1F2;
+    --cat-border: #FECDD3;
     --cat-text: #8E002D;
-    --cat-focus: rgba(142, 0, 45, 0.18);
-    --cat-shadow: rgba(142, 0, 45, 0.25);
+    --cat-wave-1: #FCA5A5;
+    --cat-wave-2: #EF4444;
+    --cat-icon-top: #F87171;
+    --cat-icon-bot: #DC2626;
+    --cat-focus: rgba(220, 38, 38, 0.18);
+    --cat-shadow: rgba(220, 38, 38, 0.28);
 }
-/* Dashboard Launcher Card Accents Matching 1st Dashboard.jfif */
+/* Dashboard Launcher Card Accents Matching Reference Photo */
 .exp-launcher-card.exp-theme-utilities {
-    --cat-accent: #e11d48;
-    --cat-accent-hover: #be123c;
-    --cat-tint: #fee2e2;
-    --cat-border: #fecaca;
+    --cat-accent: #DC2626;
+    --cat-accent-hover: #B91C1C;
+    --cat-tint: #FEE2E2;
+    --cat-border: #FECACA;
 }
 
 /* Dashboard Category Card Centered Design (Matching Approved Reference Mockup + Existing Theme Colors) */
@@ -1112,51 +1132,78 @@
 }
 
 .exp-module-card.exp-launcher-card {
-    background: #ffffff;
-    border: 1px solid #e6edf5;
+    background: linear-gradient(180deg, #FFFFFF 52%, var(--cat-tint-soft) 100%);
+    border: 1.5px solid #DCE7F5;
     border-bottom: 3px solid var(--cat-accent);
-    border-radius: 14px;
-    padding: 24px 16px 20px;
-    box-shadow: 0 4px 16px rgba(14, 36, 67, 0.06);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(14, 36, 67, 0.08);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 0;
     min-width: 0;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 .exp-module-card.exp-launcher-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -8px var(--cat-shadow);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -8px var(--cat-shadow);
     border-color: var(--cat-border);
     border-bottom-color: var(--cat-accent);
 }
+.exp-launcher-top-wave {
+    width: 100%;
+    height: 68px;
+    position: relative;
+    background: linear-gradient(135deg, var(--cat-tint) 0%, #FFFFFF 100%);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.exp-launcher-top-wave svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
 .exp-launcher-icon-circle {
-    width: 84px;
-    height: 84px;
+    width: 82px;
+    height: 82px;
     border-radius: 9999px;
-    background: var(--cat-tint);
-    color: var(--cat-accent);
+    background: linear-gradient(145deg, var(--cat-icon-top) 0%, var(--cat-icon-bot) 100%);
+    color: #FFFFFF;
+    border: 5px solid #FFFFFF;
+    box-shadow: 0 6px 16px var(--cat-shadow), 0 0 0 1.5px var(--cat-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 16px;
+    margin: -46px auto 12px;
+    position: relative;
+    z-index: 3;
     flex-shrink: 0;
+}
+.exp-launcher-body {
+    padding: 0 16px 20px;
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 .exp-launcher-title {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 800;
     color: #0e2443;
     line-height: 1.3;
 }
 .exp-launcher-desc {
-    margin: 6px 0 18px;
+    margin: 6px 0 16px;
     font-size: 0.78rem;
-    color: #64748b;
+    color: #475569;
     line-height: 1.45;
-    max-width: 220px;
+    max-width: 225px;
 }
 .exp-launcher-actions {
     margin-top: auto;
@@ -1166,11 +1213,11 @@
     gap: 10px;
 }
 .exp-module-card.exp-launcher-card .exp-btn-view {
-    background: var(--cat-accent);
-    border-color: var(--cat-accent-hover);
+    background: linear-gradient(180deg, var(--cat-icon-top) 0%, var(--cat-accent) 100%);
+    border: 1px solid var(--cat-accent-hover);
     color: #ffffff;
-    border-radius: 8px;
-    padding: 8px 24px;
+    border-radius: 9px;
+    padding: 8px 26px;
     font-size: 0.84rem;
     font-weight: 700;
     height: 36px;
@@ -1179,16 +1226,19 @@
     align-items: center;
     justify-content: center;
     text-decoration: none;
+    box-shadow: 0 3px 8px var(--cat-shadow);
+    transition: transform 0.12s ease, filter 0.12s ease;
 }
 .exp-module-card.exp-launcher-card .exp-btn-view:hover {
     background: var(--cat-accent-hover);
+    transform: translateY(-1px);
 }
 .exp-module-card.exp-launcher-card .exp-btn-add {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 9px;
     background: var(--cat-tint);
-    border: 1px solid var(--cat-border);
+    border: 1.5px solid var(--cat-border);
     color: var(--cat-accent);
     font-size: 1.05rem;
     font-weight: 800;
@@ -1196,6 +1246,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: all 0.14s ease;
 }
 .exp-module-card.exp-launcher-card .exp-btn-add:hover {
     background: var(--cat-accent);
@@ -1935,5 +1986,5 @@
 
 /* Category Launcher Carousel — Font Awesome Big Center Icons */
 .exp-module-card.exp-launcher-card .exp-launcher-icon-circle {
-    font-size: 32px;
+    font-size: 36px;
 }

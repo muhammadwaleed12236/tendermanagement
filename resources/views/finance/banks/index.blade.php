@@ -254,10 +254,10 @@
                         </div>
                     </div>
 
-                    <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;">
+                    <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;" class="bnk-sec-items-grid">
                         @foreach([
                             ['fa-regular fa-eye-slash', 'Hide / Show Balance (Password Verified)'],
-                            ['fa-solid fa-shield-check', 'Two-Factor Authentication (2FA)'],
+                            ['fa-solid fa-shield-halved', 'Two-Factor Authentication (2FA)'],
                             ['fa-solid fa-users-gear', 'Role-Based Access & Permissions'],
                             ['fa-solid fa-lock', 'Auto Session Lock (Inactivity)'],
                             ['fa-regular fa-credit-card', 'Account Number Masking (****5678)'],
@@ -265,12 +265,12 @@
                             ['fa-solid fa-clipboard-list', 'Activity Logs (View, Add, Edit, Transfer)'],
                             ['fa-solid fa-arrows-rotate', 'Automatic Data Backup (Daily)'],
                         ] as [$ico, $lbl])
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #E2E8F0;border-radius:9px;background:#F8FBFF;">
-                                <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#0B2863;">
-                                    <i class="{{ $ico }}" style="color:#0052B4;width:16px;text-align:center;"></i>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FBFF;">
+                                <span style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:#0B2863;">
+                                    <i class="{{ $ico }}" style="color:#0052B4;font-size:15px;width:18px;text-align:center;flex-shrink:0;"></i>
                                     <span>{{ $lbl }}</span>
                                 </span>
-                                <i class="fa-solid fa-circle-check" style="color:#16A34A;font-size:15px;flex-shrink:0;"></i>
+                                <i class="fa-solid fa-circle-check" style="color:#16A34A;font-size:16px;flex-shrink:0;"></i>
                             </div>
                         @endforeach
                     </div>
@@ -287,41 +287,47 @@
                         </div>
                     </div>
 
-                    <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;" class="bnk-storage-grid">
                         <div @click="storageMode = 'cloud'"
-                             :style="storageMode === 'cloud' ? 'border:2px solid #16A34A;background:#F0FDF4;' : 'border:1.5px solid #CBD5E1;background:#FFFFFF;'"
-                             style="border-radius:11px;padding:12px 14px;cursor:pointer;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                                <span style="font-size:13px;font-weight:800;color:#15803D;"><i class="fa-solid fa-cloud" style="margin-right:6px;"></i>Online (Cloud) &ndash; Recommended</span>
-                                <i class="fa-solid" :class="storageMode === 'cloud' ? 'fa-circle-check' : 'fa-regular fa-circle'" style="color:#16A34A;font-size:16px;"></i>
+                             :class="storageMode === 'cloud' ? 'bnk-storage-card is-cloud' : 'bnk-storage-card'">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                                <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#15803D;">
+                                    <i class="fa-solid fa-cloud" style="font-size:15px;"></i>
+                                    <span>Online (Cloud) &ndash; Recommended</span>
+                                </span>
+                                <i :class="storageMode === 'cloud' ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"
+                                   style="color:#16A34A;font-size:17px;flex-shrink:0;"></i>
                             </div>
-                            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#1E293B;font-weight:600;">
-                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Secure &amp; Encrypted Data</li>
-                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Access from Multiple Locations</li>
-                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Auto Backup &amp; Disaster Recovery</li>
-                                <li><i class="fa-solid fa-check" style="color:#16A34A;margin-right:6px;"></i>Higher Availability &amp; Reliability</li>
+                            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#1E293B;font-weight:600;">
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#16A34A;"></i><span>Secure &amp; Encrypted Data</span></li>
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#16A34A;"></i><span>Access from Multiple Locations</span></li>
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#16A34A;"></i><span>Auto Backup &amp; Disaster Recovery</span></li>
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#16A34A;"></i><span>Higher Availability &amp; Reliability</span></li>
                             </ul>
                         </div>
 
                         <div @click="storageMode = 'local'"
-                             :style="storageMode === 'local' ? 'border:2px solid #0052B4;background:#EFF6FF;' : 'border:1.5px solid #CBD5E1;background:#FFFFFF;'"
-                             style="border-radius:11px;padding:12px 14px;cursor:pointer;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                                <span style="font-size:13px;font-weight:800;color:#0B2863;"><i class="fa-solid fa-desktop" style="margin-right:6px;"></i>Offline (Local)</span>
-                                <i class="fa-solid" :class="storageMode === 'local' ? 'fa-circle-check' : 'fa-regular fa-circle'" style="color:#0052B4;font-size:16px;"></i>
+                             :class="storageMode === 'local' ? 'bnk-storage-card is-local' : 'bnk-storage-card'">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                                <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#0B2863;">
+                                    <i class="fa-solid fa-desktop" style="font-size:14px;"></i>
+                                    <span>Offline (Local)</span>
+                                </span>
+                                <i :class="storageMode === 'local' ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"
+                                   style="color:#0052B4;font-size:17px;flex-shrink:0;"></i>
                             </div>
-                            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#334155;font-weight:600;">
-                                <li><i class="fa-solid fa-check" style="color:#0052B4;margin-right:6px;"></i>Works Without Internet</li>
-                                <li><i class="fa-solid fa-check" style="color:#0052B4;margin-right:6px;"></i>Full Control In-House</li>
-                                <li><i class="fa-solid fa-check" style="color:#0052B4;margin-right:6px;"></i>Manual Backup Required</li>
-                                <li><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;margin-right:6px;"></i>Risk of Data Loss (Hardware)</li>
+                            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#334155;font-weight:600;">
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#0052B4;"></i><span>Works Without Internet</span></li>
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#0052B4;"></i><span>Full Control In-House</span></li>
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-check" style="color:#0052B4;"></i><span>Manual Backup Required</span></li>
+                                <li style="display:flex;align-items:center;gap:7px;"><i class="fa-solid fa-triangle-exclamation" style="color:#DC2626;"></i><span>Risk of Data Loss (Hardware)</span></li>
                             </ul>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div style="background:#ECFDF5;border:1.5px solid #86EFAC;border-radius:11px;padding:10px 16px;text-align:center;font-size:13px;color:#14532D;font-weight:600;">
+            <div style="background:#ECFDF5;border:1.5px solid #86EFAC;border-radius:12px;padding:11px 16px;text-align:center;font-size:13px;color:#14532D;font-weight:600;box-shadow:0 2px 8px rgba(22,163,74,0.08);">
                 <i class="fa-solid fa-circle-check" style="color:#16A34A;margin-right:6px;"></i>
                 <strong>Our Recommendation:</strong> Use a Cloud / Online setup with strong security (role-based access, encryption and daily backup).
             </div>
@@ -330,8 +336,33 @@
     </div>
 
     <style>
+        .bnk-storage-card {
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1.5px solid #CBD5E1;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .bnk-storage-card:hover {
+            border-color: #93C5FD;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+        .bnk-storage-card.is-cloud {
+            border: 2px solid #16A34A;
+            background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%);
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12);
+        }
+        .bnk-storage-card.is-local {
+            border: 2px solid #0052B4;
+            background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
+            box-shadow: 0 4px 12px rgba(0, 82, 180, 0.12);
+        }
         @media (max-width: 960px) {
             .bnk-bottom-info-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 640px) {
+            .bnk-sec-items-grid, .bnk-storage-grid { grid-template-columns: 1fr !important; }
         }
     </style>
 </x-app-layout>

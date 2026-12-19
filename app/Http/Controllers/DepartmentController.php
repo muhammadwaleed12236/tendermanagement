@@ -135,6 +135,16 @@ class DepartmentController extends Controller
         $maxImportedQuarter = (int) ($yearQuarterRows->max('quarter_number') ?? 0);
         $nextQuarterNum = $maxImportedQuarter > 0 && $maxImportedQuarter < 4 ? ($maxImportedQuarter + 1) : ($maxImportedQuarter === 4 ? 4 : 1);
         $nextQuarterLabel = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($nextQuarterNum);
+        $selectedQuarter = (string) $request->query('quarter', 'all');
+        $latestQuarterText = $maxImportedQuarter > 0
+            ? match ($maxImportedQuarter) {
+                1 => '1st Quarter',
+                2 => '2nd Quarter',
+                3 => '3rd Quarter',
+                4 => '4th Quarter',
+                default => $nextQuarterLabel,
+            }
+            : 'Initial Allocation';
 
         // Clean total metrics synced directly to consolidated visible heads when present
         if ($budgetHeads->isNotEmpty()) {
@@ -147,18 +157,122 @@ class DepartmentController extends Controller
             $unreleased = max(0, $totalAllocated - $totalReleased);
         }
 
-        $fourQuarterSummary = collect([1, 2, 3, 4])->map(function (int $qNum) use ($yearQuarterRows) {
+        $yParts = explode('-', $selectedYear);
+        $yStart = (int) ($yParts[0] ?? date('Y'));
+        $yEnd = (int) ($yParts[1] ?? ($yStart + 1));
+        $fiscalDates = [
+            1 => sprintf('01-Jul-%d', $yStart),
+            2 => sprintf('01-Oct-%d', $yStart),
+            3 => sprintf('01-Jan-%d', $yEnd),
+            4 => sprintf('01-Apr-%d', $yEnd),
+        ];
+        $defaultDescriptions = [
+            1 => 'Initial budget allocation for 1st Qtr.',
+            2 => 'Additional budget allocation for 2nd Qtr.',
+            3 => 'Additional budget allocation for 3rd Qtr.',
+            4 => 'Additional budget allocation for 4th Qtr.',
+        ];
+
+        $fourQuarterSummary = collect([1, 2, 3, 4])->map(function (int $qNum) use ($yearQuarterRows, $fiscalDates, $defaultDescriptions) {
             $matching = $yearQuarterRows->where('quarter_number', $qNum);
+            $hasData = $matching->isNotEmpty();
+            $released = (float) $matching->sum('released_budget');
+            $expenditure = (float) $matching->sum('expenditure');
+            $balance = (float) $matching->sum('released_budget_balance');
+            $latestUpdated = $matching->max('updated_at');
+            $customRemark = $matching->pluck('remarks')->filter()->first();
+
             return [
                 'quarter_number' => $qNum,
                 'quarter_name' => DepartmentBudgetHeadQuarter::fullQuarterName($qNum),
                 'short_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
-                'has_data' => $matching->isNotEmpty(),
-                'expenditure' => (float) $matching->sum('expenditure'),
-                'released_budget' => (float) $matching->sum('released_budget'),
-                'released_budget_balance' => (float) $matching->sum('released_budget_balance'),
+                'date_label' => $hasData && $latestUpdated
+                    ? \Carbon\Carbon::parse($latestUpdated)->format('d-M-Y')
+                    : ($fiscalDates[$qNum] ?? '—'),
+                'description' => $hasData
+                    ? ($customRemark ?: ($defaultDescriptions[$qNum] ?? ('Quarterly budget update for ' . DepartmentBudgetHeadQuarter::fullQuarterName($qNum) . '.')))
+                    : ('No quarterly import recorded yet for ' . DepartmentBudgetHeadQuarter::fullQuarterName($qNum) . '.'),
+                'has_data' => $hasData,
+                'original_budget' => $hasData ? $released : 0.0,
+                'expenditure' => $expenditure,
+                'released_budget' => $released,
+                'released_budget_balance' => $balance,
             ];
         });
+
+        $headQuartersMap = $budgetHeads->mapWithKeys(function ($head) use ($fiscalDates) {
+            $qByNum = $head->quarters->keyBy('quarter_number');
+            $quarters = collect([1, 2, 3, 4])->map(function (int $qNum) use ($qByNum, $fiscalDates) {
+                $qRow = $qByNum->get($qNum);
+                return [
+                    'quarter_number' => $qNum,
+                    'short_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
+                    'quarter_name' => DepartmentBudgetHeadQuarter::fullQuarterName($qNum),
+                    'has_data' => $qRow !== null,
+                    'date_label' => $qRow && $qRow->updated_at ? $qRow->updated_at->format('d-M-Y') : ($fiscalDates[$qNum] ?? '—'),
+                    'released_budget' => $qRow ? (float) $qRow->released_budget : 0.0,
+                    'expenditure' => $qRow ? (float) $qRow->expenditure : 0.0,
+                    'ytd_released_budget' => $qRow ? (float) $qRow->ytd_released_budget : 0.0,
+                    'ytd_expenditure' => $qRow ? (float) $qRow->ytd_expenditure : 0.0,
+                    'released_budget_balance' => $qRow ? (float) $qRow->released_budget_balance : 0.0,
+                    'remarks' => $qRow?->remarks ?: '—',
+                ];
+            })->values();
+
+            return [
+                $head->id => [
+                    'id' => $head->id,
+                    'year' => DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year) ?: '-',
+                    'quarter' => $head->quarter ?: '-',
+                    'head_code' => $head->head_code ?: '-',
+                    'head_name' => $head->head_name,
+                    'original_budget' => (float) $head->original_budget,
+                    'expenditure' => (float) $head->expenditure,
+                    'released_budget' => (float) $head->released_budget,
+                    'released_balance' => (float) $head->released_balance,
+                    'quarters' => $quarters,
+                ],
+            ];
+        });
+
+        $currentReqUri = $request->getRequestUri();
+        $budgetHeadsPayload = $budgetHeads->map(function ($head) use ($department, $currentReqUri) {
+            $qByLabel = [];
+            foreach ($head->quarters as $qRow) {
+                $lbl = DepartmentBudgetHeadQuarter::canonicalQuarterLabel((int) $qRow->quarter_number);
+                $rel = (float) $qRow->released_budget;
+                $exp = (float) $qRow->expenditure;
+                $bal = (float) $qRow->released_budget_balance;
+                $qByLabel[$lbl] = [
+                    'released_budget' => $rel,
+                    'expenditure' => $exp,
+                    'released_balance' => $bal,
+                    'utilization_pct' => $rel > 0 ? round(($exp / $rel) * 100, 1) : 0.0,
+                ];
+            }
+
+            $base = (float) $head->released_budget > 0 ? (float) $head->released_budget : (float) $head->original_budget;
+            $utilPct = $base > 0 ? round(((float) $head->expenditure / $base) * 100, 1) : 0.0;
+
+            return [
+                'id' => $head->id,
+                'year' => DepartmentBudgetHeadQuarter::stripFyPrefix((string) $head->year) ?: '-',
+                'quarter' => $head->quarter ?: '-',
+                'head_code' => $head->head_code ?: '-',
+                'head_name' => $head->head_name,
+                'original_budget' => (float) $head->original_budget,
+                'expenditure' => (float) $head->expenditure,
+                'released_budget' => (float) $head->released_budget,
+                'released_balance' => (float) $head->released_balance,
+                'utilization_pct' => $utilPct,
+                'quarters_map' => $qByLabel,
+                'edit_url' => route('department-budgets.edit', [
+                    'department' => $department,
+                    'head_id' => $head->id,
+                    'return_to' => $currentReqUri,
+                ]),
+            ];
+        })->values();
 
         $fromContext = (string) $request->query('from', '');
         if ($fromContext === '') {
@@ -191,8 +305,12 @@ class DepartmentController extends Controller
             'budgetHeads',
             'availableYears',
             'selectedYear',
+            'selectedQuarter',
+            'latestQuarterText',
             'nextQuarterLabel',
             'fourQuarterSummary',
+            'headQuartersMap',
+            'budgetHeadsPayload',
             'backUrl',
             'backLabel',
             'fromContext'
@@ -227,6 +345,14 @@ class DepartmentController extends Controller
     public function exportReport(Request $request, Department $department)
     {
         $budgetHeads = $this->resolveConsolidatedBudgetHeads($department);
+        $requestedYear = DepartmentBudgetHeadQuarter::stripFyPrefix((string) $request->query('year', ''));
+        if ($requestedYear !== '') {
+            $yearNorm = DepartmentBudgetHeadQuarter::normalizeYearKey($requestedYear);
+            $filtered = $budgetHeads->filter(fn ($h) => DepartmentBudgetHeadQuarter::normalizeYearKey((string) $h->year) === $yearNorm)->values();
+            if ($filtered->isNotEmpty()) {
+                $budgetHeads = $filtered;
+            }
+        }
 
         $headers = [
             'Year',
@@ -273,7 +399,7 @@ class DepartmentController extends Controller
         }
 
         $safeCode = preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $department->code) ?: 'dept';
-        $tmpFile = XlsxExporter::generate($headers, $rows, substr($safeCode . ' Budget Report', 0, 31));
+        $tmpFile = XlsxExporter::generate($headers, $rows, substr($safeCode . ' Budget Report', 0, 31), [6, 7, 8, 9]);
         $filename = 'department-budget-report-' . strtolower($safeCode) . '-' . now()->format('Y-m-d-His') . '.xlsx';
 
         return response()->download($tmpFile, $filename, [

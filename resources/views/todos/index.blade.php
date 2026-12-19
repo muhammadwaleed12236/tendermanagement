@@ -230,7 +230,7 @@
             min-width: 0;
             text-align: center;
         }
-        .tdl-stat-label { font-size: 14px; font-weight: 700; color: #0B2863; line-height: 1.2; }
+        .tdl-stat-label { font-size: 16px; font-weight: 700; color: #0B2863; line-height: 1.2; }
         .tdl-card-green  .tdl-stat-label { color: #14532D; }
         .tdl-card-amber  .tdl-stat-label { color: #78350F; }
         .tdl-card-purple .tdl-stat-label { color: #4C1D95; }
