@@ -1,162 +1,232 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
     <style>
+        [x-cloak] { display: none !important; }
+
+        .cmp-shell,
+        .cmp-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            box-sizing: border-box;
+        }
+        .cmp-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
+
         .cmp-shell {
-            background-color: #ecf2f8;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 44px;
-            color: #0e2443;
+            padding: 18px 20px 44px;
+            color: #0B2863;
+            overflow-x: clip;
         }
         .cmp-container {
-            max-width: 1440px;
+            max-width: 1420px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
-        }
-        .cmp-alert-success {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            border-radius: 10px;
-            padding: 12px 16px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.08);
-        }
-        .cmp-alert-error {
-            background: #fff1f2;
-            border: 1px solid #fecdd3;
-            color: #9f1239;
-            border-radius: 10px;
-            padding: 12px 16px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            box-shadow: 0 2px 6px rgba(244, 63, 94, 0.08);
-        }
-        /* Top Header + Summary Card (Matches Department & Cost Centers Alignment Exactly) */
-        .cmp-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: stretch;
-            justify-content: space-between;
             gap: 16px;
         }
-        .cmp-header-left {
-            flex: 1 1 0;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-        }
+
+        /* Breadcrumb */
         .cmp-breadcrumb {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
-            font-size: 0.78rem;
+            gap: 7px;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 6px;
+            color: #475569;
         }
-        .cmp-breadcrumb a {
-            color: #1f62d6;
-            text-decoration: none;
-        }
-        .cmp-breadcrumb a:hover {
-            text-decoration: underline;
-        }
-        .cmp-title {
-            font-size: 1.6rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
+        .cmp-breadcrumb a { color: #0052B4; text-decoration: none; }
+        .cmp-breadcrumb a:hover { text-decoration: underline; }
+
+        /* Alerts */
+        .cmp-alert-success {
+            background: #ECFDF5;
+            border: 1.5px solid #86EFAC;
+            color: #14532D;
+            border-radius: 11px;
+            padding: 11px 16px;
+            font-weight: 700;
+            font-size: 13px;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
         }
-        .cmp-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 5px 0 0 0;
+        .cmp-alert-error {
+            background: #FEF2F2;
+            border: 1.5px solid #FCA5A5;
+            color: #991B1B;
+            border-radius: 11px;
+            padding: 11px 16px;
+            font-weight: 700;
+            font-size: 13px;
         }
-        .cmp-summary-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-bottom: 3.5px solid #1f62d6;
-            border-radius: 12px;
-            padding: 18px 20px;
-            flex: 0 0 calc(25% - 12px);
-            width: calc(25% - 12px);
-            min-height: 158px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.07);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+
+        /* 1. Master Header Banner (Locked PDF Standard) + Floating Total Companies KPI Card */
+        .cmp-hero-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 290px;
+            gap: 14px;
+            align-items: stretch;
         }
-        @media (max-width: 1180px) {
-            .cmp-header-left { flex: 1 1 100%; }
-            .cmp-summary-card {
-                flex: 0 0 calc(50% - 8px);
-                width: calc(50% - 8px);
-                min-width: 260px;
-            }
+        @media (max-width: 980px) {
+            .cmp-hero-row { grid-template-columns: 1fr; }
         }
-        @media (max-width: 640px) {
-            .cmp-summary-card {
-                flex: 1 1 100%;
-                width: 100%;
-            }
-        }
-        .cmp-summary-label {
-            font-size: 0.86rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #0e2443;
-            text-align: center;
-            margin-bottom: 12px;
-        }
-        .cmp-summary-body {
+
+        .cmp-banner {
+            width: 100%;
+            min-height: 98px;
+            padding: 16px 22px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
         }
-        .cmp-summary-icon {
+        .cmp-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 68%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .cmp-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 18px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) { .cmp-banner-secretariat { display: block; } }
+
+        .cmp-banner-left {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+        }
+        .cmp-banner-icon {
             width: 50px;
             height: 50px;
             border-radius: 12px;
-            background-color: #1f62d6;
-            color: #ffffff;
-            display: flex;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(31, 98, 214, 0.25);
+            flex-shrink: 0;
+            font-size: 23px;
+            box-shadow: 0 3px 9px rgba(0, 0, 0, 0.22);
+        }
+        .cmp-banner-divider {
+            width: 2px;
+            height: 46px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 16px;
             flex-shrink: 0;
         }
-        .cmp-summary-count {
-            font-size: 2.15rem;
-            font-weight: 800;
-            color: #0e2443;
-            line-height: 1;
-            text-align: center;
+        .cmp-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 28px;
         }
-        .cmp-summary-sub {
-            font-size: 0.85rem;
-            color: #475569;
+        .cmp-subtitle {
+            margin: 3px 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            color: #E3F2FD;
+            line-height: 18px;
+        }
+
+        /* Lock PDF Wave KPI Card (Total Companies + Progress Ring) */
+        .cmp-wave-kpi {
+            position: relative;
+            overflow: hidden;
+            background: #FFFFFF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 14px;
+            padding: 13px 16px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08);
+        }
+        .cmp-wave-ico {
+            position: relative;
+            z-index: 2;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #1D4ED8;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.24);
+        }
+        .cmp-wave-body {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+            flex: 1;
+        }
+        .cmp-wave-lbl {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0B2863;
+            line-height: 17px;
+        }
+        .cmp-wave-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0B2863;
+            line-height: 28px;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .cmp-wave-sub {
+            font-size: 11.5px;
             font-weight: 600;
-            margin-top: 5px;
-            text-align: center;
+            color: #475569;
+            margin-top: 2px;
+        }
+        .cmp-wave-svg {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 28px;
+            pointer-events: none;
+            z-index: 1;
         }
         .cmp-ring-wrap {
             position: relative;
-            width: 60px;
-            height: 60px;
+            z-index: 2;
+            width: 58px;
+            height: 58px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -164,165 +234,214 @@
         }
         .cmp-ring-text {
             position: absolute;
-            font-size: 0.82rem;
+            font-size: 11.5px;
             font-weight: 800;
-            color: #0e2443;
+            color: #0B2863;
         }
 
-        /* Toolbar Row (Configured Companies + Quick Action Buttons + Search/Filter) */
-        .cmp-toolbar-row {
+        /* 2. Locked Curved-Tab Section Card */
+        .cmp-lock-card {
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            background: #FFFFFF;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
+            display: flex;
+            flex-direction: column;
+        }
+        .cmp-lock-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 48px;
+            padding-right: 16px;
+        }
+        .cmp-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+        .cmp-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 7px 14px;
+            min-width: 240px;
+            white-space: nowrap;
+        }
+        .cmp-tab-ico {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .cmp-curved-cap {
+            width: 34px;
+            height: auto;
+            min-height: 48px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        .cmp-strip-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 6px 0;
+        }
+
+        /* Filter & Search Sub-Bar */
+        .cmp-filter-subbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            padding: 12px 16px;
-            box-shadow: 0 3px 10px rgba(14, 36, 67, 0.04);
-        }
-        .cmp-toolbar-left {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
             gap: 10px;
-        }
-        .cmp-toolbar-heading {
-            font-size: 1rem;
-            font-weight: 800;
-            color: #0e2443;
-            margin-right: 4px;
-        }
-        .cmp-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            height: 36px;
-            padding: 0 13px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
-            white-space: nowrap;
-        }
-        .cmp-btn-outline {
-            background: #ffffff;
-            border-color: #cfd9e6;
-            color: #0e2443;
-        }
-        .cmp-btn-outline:hover {
-            background: #f8fafd;
-            border-color: #93c5fd;
-            color: #1f62d6;
-        }
-        .cmp-btn-primary {
-            background: #1f62d6;
-            border-color: #1a54bd;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.25);
-        }
-        .cmp-btn-primary:hover {
-            background: #1851b5;
-        }
-        .cmp-btn-navy {
-            background: #132c52;
-            border-color: #0e2443;
-            color: #ffffff;
-        }
-        .cmp-btn-navy:hover {
-            background: #0e2443;
-        }
-        .cmp-badge-pill {
-            padding: 2px 7px;
-            border-radius: 9999px;
-            font-size: 0.68rem;
-            font-weight: 800;
-            background: #e8f1ff;
-            color: #1f62d6;
+            padding: 11px 16px;
+            background: #F8FBFF;
+            border-bottom: 1.5px solid #D5E5F7;
         }
         .cmp-search-wrap {
             position: relative;
-            width: 240px;
-            max-width: 100%;
+            flex: 1 1 280px;
+            max-width: 420px;
         }
         .cmp-search-icon {
             position: absolute;
-            left: 11px;
+            left: 12px;
             top: 50%;
             transform: translateY(-50%);
-            width: 15px;
-            height: 15px;
-            color: #7b8ba1;
+            font-size: 13px;
+            color: #64748B;
             pointer-events: none;
         }
         .cmp-search-input {
             width: 100%;
-            height: 36px;
-            padding: 0 12px 0 34px !important;
-            background: #ffffff !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.82rem;
-            color: #1e293b;
+            height: 37px;
+            padding: 0 12px 0 36px !important;
+            background: #FFFFFF !important;
+            border: 1.5px solid #9DC0EC !important;
+            border-radius: 9px !important;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0B2863;
             outline: none;
         }
         .cmp-search-input:focus {
-            border-color: #1f62d6 !important;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            border-color: #1565C0 !important;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
         .cmp-select {
-            height: 36px;
-            padding: 0 32px 0 11px !important;
-            background-color: #ffffff !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #1e293b;
+            height: 37px;
+            padding: 0 32px 0 12px !important;
+            background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") no-repeat right 10px center !important;
+            border: 1.5px solid #9DC0EC !important;
+            border-radius: 9px !important;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
+            cursor: pointer;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             appearance: none !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
-            background-position: right 0.55rem center !important;
-            background-repeat: no-repeat !important;
-            background-size: 1.15em 1.15em !important;
         }
 
-        /* 3-Column Company Cards Grid (Matches Reference Image 1 Layout + Dept Card Styling) */
+        /* Buttons */
+        .cmp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 36px;
+            padding: 0 13px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.14s ease;
+            white-space: nowrap;
+        }
+        .cmp-btn-outline {
+            background: #FFFFFF;
+            border-color: #9DC0EC;
+            color: #0B2863;
+        }
+        .cmp-btn-outline:hover { background: #EFF6FF; border-color: #1565C0; }
+        .cmp-btn-primary {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            border-color: #0052B4;
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 82, 180, 0.25);
+        }
+        .cmp-btn-primary:hover { filter: brightness(1.06); }
+        .cmp-btn-navy {
+            background: #0F294A;
+            border-color: #0B2863;
+            color: #FFFFFF;
+        }
+        .cmp-btn-navy:hover { background: #0B2863; }
+        .cmp-btn-green {
+            background: #16A34A;
+            border-color: #15803D;
+            color: #FFFFFF;
+        }
+        .cmp-btn-green:hover { background: #15803D; }
+
+        .cmp-badge-pill {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            background: #DBEAFE;
+            color: #0052B4;
+        }
+
+        /* 3-Column Company Cards Grid */
+        .cmp-grid-wrap {
+            padding: 16px;
+            background: #FFFFFF;
+        }
         .cmp-cards-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
+            gap: 16px;
         }
-        @media (max-width: 1120px) {
-            .cmp-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 680px) {
-            .cmp-cards-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 1120px) { .cmp-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 680px) { .cmp-cards-grid { grid-template-columns: 1fr; } }
+
         .cmp-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
             border-radius: 14px;
-            padding: 18px 18px 14px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05);
+            padding: 16px 16px 13px;
+            box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            transition: box-shadow 0.15s ease, transform 0.15s ease;
+            gap: 11px;
+            transition: box-shadow 0.14s ease, transform 0.14s ease;
         }
         .cmp-card:hover {
-            box-shadow: 0 8px 22px rgba(14, 36, 67, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 41, 74, 0.10);
         }
-        .cmp-border-blue { border-bottom: 3.5px solid #1f62d6; }
-        .cmp-border-navy { border-bottom: 3.5px solid #0e2443; }
-        .cmp-border-teal { border-bottom: 3.5px solid #0d9488; }
-        .cmp-border-indigo { border-bottom: 3.5px solid #4f46e5; }
+        .cmp-border-blue   { border-bottom: 4px solid #1D4ED8; }
+        .cmp-border-purple { border-bottom: 4px solid #7C3AED; }
+        .cmp-border-teal   { border-bottom: 4px solid #0D9488; }
+        .cmp-border-navy   { border-bottom: 4px solid #0B2863; }
 
         .cmp-card-top {
             display: flex;
@@ -333,26 +452,27 @@
         .cmp-card-id-wrap {
             display: flex;
             align-items: center;
-            gap: 11px;
+            gap: 10px;
             min-width: 0;
         }
         .cmp-avatar {
             width: 38px;
             height: 38px;
-            border-radius: 9999px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
+            font-size: 13.5px;
             font-weight: 800;
-            color: #ffffff;
+            color: #FFFFFF;
             flex-shrink: 0;
             letter-spacing: 0.03em;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
         }
         .cmp-card-name {
-            font-size: 1.02rem;
+            font-size: 15.5px;
             font-weight: 800;
-            color: #0e2443;
+            color: #0B2863;
             line-height: 1.25;
             margin: 0;
             word-break: break-word;
@@ -362,86 +482,73 @@
             align-items: center;
             gap: 5px;
             padding: 3px 10px;
-            border-radius: 9999px;
-            font-size: 0.72rem;
+            border-radius: 999px;
+            font-size: 11px;
             font-weight: 700;
             white-space: nowrap;
             flex-shrink: 0;
         }
-        .cmp-pill-default { background: #e8f1ff; color: #1f62d6; }
-        .cmp-pill-active { background: #dcfce7; color: #15803d; }
-        .cmp-pill-inactive { background: #fee2e2; color: #b91c1c; }
-        .cmp-pill-dot { width: 6px; height: 6px; border-radius: 9999px; }
+        .cmp-pill-default  { background: #DBEAFE; color: #1D4ED8; border: 1px solid #93C5FD; }
+        .cmp-pill-active   { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .cmp-pill-inactive { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
 
-        /* Required Label Normal Weight / Value Slightly Bold Rule */
-        .cmp-kv-row {
-            font-size: 0.82rem;
-            line-height: 1.5;
-            color: #334155;
-        }
-        .cmp-kv-label {
-            font-weight: 400;
-            color: #475569;
-        }
-        .cmp-kv-val {
-            font-weight: 600;
-            color: #0e2443;
-        }
+        .cmp-kv-row { font-size: 12.5px; line-height: 1.48; color: #334155; }
+        .cmp-kv-label { font-weight: 500; color: #475569; }
+        .cmp-kv-val { font-weight: 700; color: #0B2863; }
+
         .cmp-section-heading {
-            font-size: 0.82rem;
+            font-size: 12.5px;
             font-weight: 800;
-            color: #0e2443;
+            color: #0B2863;
             margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
         .cmp-info-box {
-            background: #f1f6fb;
-            border: 1px solid #dce5f0;
+            background: #F4F8FF;
+            border: 1px solid #D5E5F7;
             border-radius: 10px;
-            padding: 10px 13px;
+            padding: 9px 12px;
             display: flex;
             flex-direction: column;
             gap: 2px;
         }
         .cmp-card-footer {
             margin-top: auto;
-            padding-top: 8px;
-            border-top: 1px solid #edf2f7;
+            padding-top: 9px;
+            border-top: 1.5px solid #E2ECF7;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
-        .cmp-icon-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            border: 1px solid #d5e0ec;
-            background: #ffffff;
-            color: #475569;
+
+        /* Lock PDF Pastel Circular Action Buttons */
+        .cmp-circle-act {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: all 0.15s ease;
             text-decoration: none;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
-        .cmp-icon-btn:hover {
-            border-color: #93c5fd;
-            color: #1f62d6;
-            background: #f8fafd;
-        }
-        .cmp-icon-btn-danger:hover {
-            border-color: #fecdd3;
-            color: #be123c;
-            background: #fff1f2;
-        }
+        .cmp-circle-act:hover { transform: scale(1.08); filter: brightness(0.95); }
+        .cmp-circle-edit { background: #FEF9C3; color: #B45309; }
+        .cmp-circle-doc  { background: #DBEAFE; color: #1D4ED8; }
+        .cmp-circle-del  { background: #FEE2E2; color: #DC2626; }
 
-        /* Modal Styling (Matching Image 2 Structure + Department & Cost Centers Theme) */
+        /* Modals */
         .cmp-modal-backdrop {
             position: fixed;
             inset: 0;
             z-index: 60;
-            background: rgba(14, 36, 67, 0.58);
+            background: rgba(11, 40, 99, 0.56);
             backdrop-filter: blur(2px);
             display: flex;
             align-items: center;
@@ -449,10 +556,10 @@
             padding: 16px;
         }
         .cmp-modal-dialog {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
             border-radius: 16px;
-            box-shadow: 0 24px 50px rgba(14, 36, 67, 0.24);
+            box-shadow: 0 24px 50px rgba(11, 40, 99, 0.28);
             width: 100%;
             max-width: 920px;
             max-height: calc(100vh - 32px);
@@ -461,47 +568,32 @@
             overflow: hidden;
         }
         .cmp-modal-head {
-            background: #f8fafd;
-            border-bottom: 1px solid #dce5f0;
-            padding: 18px 24px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            padding: 14px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
+            color: #FFFFFF;
         }
-        .cmp-modal-head-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
+        .cmp-modal-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
         .cmp-modal-head-icon {
             width: 40px;
             height: 40px;
             border-radius: 10px;
-            background: #e8f1ff;
-            border: 1px solid #bfdbfe;
-            color: #1f62d6;
+            background: #FF9800;
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 18px;
             flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
-        .cmp-modal-title {
-            font-size: 1.18rem;
-            font-weight: 800;
-            color: #0e2443;
-            margin: 0;
-            line-height: 1.25;
-        }
-        .cmp-modal-sub {
-            font-size: 0.8rem;
-            color: #5b6b82;
-            margin: 3px 0 0;
-            line-height: 1.35;
-        }
+        .cmp-modal-title { font-size: 17px; font-weight: 800; color: #FFFFFF; margin: 0; line-height: 1.25; }
+        .cmp-modal-sub { font-size: 12px; color: #E3F2FD; margin: 2px 0 0; }
         .cmp-modal-body {
-            padding: 20px 24px;
+            padding: 18px 22px;
             flex: 1 1 auto;
             min-height: 0;
             max-height: calc(100vh - 195px);
@@ -510,103 +602,63 @@
             scrollbar-color: #93b4dc #f1f6fb;
             display: flex;
             flex-direction: column;
-            gap: 18px;
-            background: #f8fbff;
+            gap: 16px;
+            background: #F4F8FF;
         }
-        .cmp-modal-body > * {
-            flex-shrink: 0;
-        }
-        .cmp-modal-body::-webkit-scrollbar {
-            width: 8px;
-        }
-        .cmp-modal-body::-webkit-scrollbar-track {
-            background: #f1f6fb;
-            border-radius: 9999px;
-        }
-        .cmp-modal-body::-webkit-scrollbar-thumb {
-            background: #93b4dc;
-            border-radius: 9999px;
-            border: 2px solid #f1f6fb;
-        }
-        .cmp-modal-body::-webkit-scrollbar-thumb:hover {
-            background: #1f62d6;
-        }
+        .cmp-modal-body > * { flex-shrink: 0; }
 
-        .cmp-form-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px 16px;
-        }
-        .cmp-disbursement-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            row-gap: 22px;
-            column-gap: 16px;
-        }
-        .cmp-form-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 10px 12px;
-        }
-        .cmp-form-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px 16px;
-        }
-        @media (max-width: 820px) {
-            .cmp-form-grid-4, .cmp-form-grid-3, .cmp-disbursement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 560px) {
-            .cmp-form-grid-4, .cmp-form-grid-3, .cmp-disbursement-grid, .cmp-form-grid-2 { grid-template-columns: 1fr; }
-        }
+        .cmp-form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 15px; }
+        .cmp-disbursement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+        .cmp-form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; }
+        @media (max-width: 820px) { .cmp-form-grid-3, .cmp-disbursement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .cmp-form-grid-3, .cmp-disbursement-grid, .cmp-form-grid-2 { grid-template-columns: 1fr; } }
+
         .cmp-field-label {
             display: block;
-            font-size: 0.76rem;
+            font-size: 12px;
             font-weight: 700;
-            color: #0e2443;
-            margin-bottom: 6px;
-            line-height: 1.25;
+            color: #0B2863;
+            margin-bottom: 5px;
         }
         .cmp-field-input, .cmp-field-select {
             width: 100%;
             height: 38px;
             padding: 0 12px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            color: #0f172a;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0F172A;
             outline: none;
-            text-overflow: ellipsis;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .cmp-field-input:focus, .cmp-field-select:focus {
-            border-color: #1f62d6;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
         .cmp-bank-box {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
+            background: #FFFFFF;
+            border: 1.5px solid #B6D4F6;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.03);
+            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.04);
         }
         .cmp-bank-head {
-            background: #132C52;
-            border-bottom: 1px solid #0d1f3c;
-            padding: 12px 18px;
+            background: #0F294A;
+            border-bottom: 1.5px solid #0B2863;
+            padding: 11px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             cursor: pointer;
-            font-size: 0.86rem;
+            font-size: 13px;
             font-weight: 800;
-            color: #ffffff;
+            color: #FFFFFF;
         }
         .cmp-modal-footer {
-            background: #f8fafd;
-            border-top: 1px solid #dce5f0;
-            padding: 14px 24px;
+            background: #FFFFFF;
+            border-top: 1.5px solid #D5E5F7;
+            padding: 13px 22px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -617,6 +669,11 @@
 
     @php
         $initialFormMode = old('_form_mode', '');
+        $ringRadius = 23;
+        $ringCircumference = round(2 * pi() * $ringRadius, 2);
+        $ringDashOffset = round($ringCircumference * (1 - ($activeTrackingPct / 100)), 2);
+        $accentCycle = ['cmp-border-blue', 'cmp-border-purple', 'cmp-border-teal', 'cmp-border-navy'];
+        $avatarColors = ['#1D4ED8', '#7C3AED', '#0D9488', '#0B2863', '#2563EB', '#059669'];
     @endphp
 
     <div class="cmp-shell"
@@ -673,6 +730,15 @@
                 this.editInfoOpen = true;
                 this.editBankOpen = true;
                 this.editModalOpen = true;
+            },
+            confirmDeleteCompany(formId, name) {
+                if (typeof window.openConfirmDeleteModal === 'function') {
+                    window.openConfirmDeleteModal('Are you sure you want to delete company &quot;' + name + '&quot;?', function () {
+                        document.getElementById(formId)?.submit();
+                    });
+                } else if (confirm('Delete company ' + name + '?')) {
+                    document.getElementById(formId)?.submit();
+                }
             },
             async downloadCompaniesPdf() {
                 const grid = document.querySelector('.cmp-cards-grid');
@@ -785,21 +851,30 @@
          }">
         <div class="cmp-container">
 
+            <!-- Breadcrumb -->
+            <div class="cmp-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house" style="margin-right:4px;"></i>Dashboard</a>
+                <span>/</span>
+                <span>Master Data Management</span>
+                <span>/</span>
+                <span style="color:#0B2863;">Bidding Companies</span>
+            </div>
+
             <!-- Flash Messages -->
             @if(session('success'))
                 <div class="cmp-alert-success">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    <span>{{ session('success') }}</span>
+                    <span><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>{{ session('success') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="cmp-alert-error">{{ session('error') }}</div>
+                <div class="cmp-alert-error"><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ session('error') }}</div>
             @endif
 
             @if($errors->any())
                 <div class="cmp-alert-error">
-                    <div style="font-weight: 800; margin-bottom: 4px;">Please fix the following errors:</div>
+                    <div style="font-weight: 800; margin-bottom: 4px;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>Please fix the following errors:</div>
                     <ul style="margin: 0; padding-left: 18px;">
                         @foreach($errors->all() as $err)
                             <li>{{ $err }}</li>
@@ -808,244 +883,310 @@
                 </div>
             @endif
 
-            <!-- 1. Top Header Row + Top-Right Summary Card (Aligned with Department & Cost Centers Page) -->
-            <div class="cmp-header-row">
-                <div class="cmp-header-left">
-                    <div class="cmp-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <span>Master Data Management</span>
-                        <span>/</span>
-                        <span style="color: #0e2443;">Bidding Companies</span>
-                    </div>
-                    <h1 class="cmp-title">
-                        <svg width="26" height="26" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            <!-- 1. Lock PDF Master Header Banner + Total Companies Wave KPI Card -->
+            <div class="cmp-hero-row">
+                <div class="cmp-banner">
+                    <svg class="cmp-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                        <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                    </svg>
+
+                    <div class="cmp-banner-secretariat" aria-hidden="true">
+                        <svg width="200" height="82" viewBox="0 0 240 90" fill="none">
+                            <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                            <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                            <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                            <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                            <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                            <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
                         </svg>
-                        <span>Companies &amp; Supplier Setup</span>
-                    </h1>
-                    <p class="cmp-subtitle">
-                        Manage company profiles for tax registrations, official letterheads, invoice templates, and disbursement accounts.
-                    </p>
-                </div>
+                    </div>
 
-                @php
-                    $ringRadius = 24;
-                    $ringCircumference = round(2 * pi() * $ringRadius, 2);
-                    $ringDashOffset = round($ringCircumference * (1 - ($activeTrackingPct / 100)), 2);
-                @endphp
-                <div class="cmp-summary-card">
-                    <div class="cmp-summary-label">Total Companies</div>
-                    <div class="cmp-summary-body">
-                        <div class="cmp-summary-icon">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                            </svg>
+                    <div class="cmp-banner-left">
+                        <div class="cmp-banner-icon" aria-hidden="true">
+                            <i class="fa-solid fa-building"></i>
                         </div>
-                        <div>
-                            <div class="cmp-summary-count">{{ str_pad((string) $totalCount, 2, '0', STR_PAD_LEFT) }}</div>
-                            <div class="cmp-summary-sub">+{{ $thisMonthCount }} this month &bull; {{ $activeCount }} Active</div>
-                        </div>
-                        <div class="cmp-ring-wrap" title="{{ $activeTrackingPct }}% Active">
-                            <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
-                                <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#e2e8f0" stroke-width="5.5" />
-                                <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#1f62d6" stroke-width="5.5"
-                                        stroke-dasharray="{{ $ringCircumference }}"
-                                        stroke-dashoffset="{{ $ringDashOffset }}"
-                                        stroke-linecap="round" />
-                            </svg>
-                            <span class="cmp-ring-text">{{ $activeTrackingPct }}%</span>
+                        <div class="cmp-banner-divider" aria-hidden="true"></div>
+                        <div style="min-width: 0;">
+                            <h1 class="cmp-title">Companies &amp; Supplier Setup</h1>
+                            <p class="cmp-subtitle">Manage company profiles, FBR registrations, invoice templates, and bank disbursement accounts</p>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 2. Configured Companies Action Toolbar -->
-            <div class="cmp-toolbar-row">
-                <div class="cmp-toolbar-left">
-                    <span class="cmp-toolbar-heading">Configured Companies</span>
-                </div>
-
-                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                    <button type="button" id="btn_open_add_company" @click="openCreate()" class="cmp-btn cmp-btn-primary">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        <span>+ Add Company</span>
-                    </button>
-
-                    <button type="button" id="btn_download_companies_pdf" @click="downloadCompaniesPdf()" class="cmp-btn cmp-btn-navy" :disabled="pdfDownloading" :style="pdfDownloading ? 'opacity: 0.7; cursor: wait;' : ''">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-6 4h6m-6-8h2"/></svg>
-                        <span x-text="pdfDownloading ? 'Preparing PDF...' : 'Download PDF'"></span>
-                    </button>
-
-                    <a href="{{ route('companies.export') }}" id="btn_download_companies_report" class="cmp-btn cmp-btn-navy">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span>Download Excel</span>
-                    </a>
+                <!-- Total Companies Wave KPI Card -->
+                <div class="cmp-wave-kpi">
+                    <div class="cmp-wave-ico"><i class="fa-solid fa-city"></i></div>
+                    <div class="cmp-wave-body">
+                        <div class="cmp-wave-lbl">Total Companies</div>
+                        <div class="cmp-wave-val">{{ str_pad((string) $totalCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="cmp-wave-sub">+{{ $thisMonthCount }} this month &bull; {{ $activeCount }} Active</div>
+                    </div>
+                    <div class="cmp-ring-wrap" title="{{ $activeTrackingPct }}% Active">
+                        <svg width="58" height="58" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#E2E8F0" stroke-width="5.5" />
+                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#1D4ED8" stroke-width="5.5"
+                                    stroke-dasharray="{{ $ringCircumference }}"
+                                    stroke-dashoffset="{{ $ringDashOffset }}"
+                                    stroke-linecap="round" />
+                        </svg>
+                        <span class="cmp-ring-text">{{ $activeTrackingPct }}%</span>
+                    </div>
+                    <svg class="cmp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="#DBEAFE"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="#BFDBFE" fill-opacity="0.7"/></svg>
                 </div>
             </div>
 
-            <!-- 3. Configured Company Cards Grid (3-Column Grid Matching Image 1) -->
-            @if($companies->isEmpty())
-                <div style="background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 52px 24px; text-align: center;">
-                    <div style="font-size: 1.05rem; font-weight: 800; color: #0e2443;">No Bidding Companies Found</div>
-                    <p style="font-size: 0.875rem; color: #64748b; margin: 6px 0 16px;">Click "+ Add Company" above to register a bidding company profile.</p>
-                    <button type="button" @click="openCreate()" class="cmp-btn cmp-btn-primary">+ Add Company</button>
+            <!-- 2. Locked Curved-Tab Section: Configured Companies -->
+            <div class="cmp-lock-card">
+                <div class="cmp-lock-strip">
+                    <div class="cmp-tab-group">
+                        <div class="cmp-section-tab">
+                            <span class="cmp-tab-ico"><i class="fa-solid fa-building-circle-check"></i></span>
+                            <span>Configured Companies</span>
+                        </div>
+                        <svg class="cmp-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                        </svg>
+                    </div>
+
+                    <div class="cmp-strip-right">
+                        <a href="{{ route('companies.letterheads') }}" class="cmp-btn cmp-btn-outline">
+                            <i class="fa-solid fa-file-lines" style="color:#0052B4;"></i>
+                            <span>Letterhead Manager</span>
+                        </a>
+
+                        <a href="{{ route('companies.invoice-gallery') }}" class="cmp-btn cmp-btn-outline">
+                            <i class="fa-solid fa-palette" style="color:#7C3AED;"></i>
+                            <span>Invoice Designs Gallery</span>
+                            <span class="cmp-badge-pill">7 Patterns</span>
+                        </a>
+
+                        <button type="button" id="btn_open_add_company" @click="openCreate()" class="cmp-btn cmp-btn-primary">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>+ Add New Company</span>
+                        </button>
+
+                        <button type="button" id="btn_download_companies_pdf" @click="downloadCompaniesPdf()" class="cmp-btn cmp-btn-navy" :disabled="pdfDownloading" :style="pdfDownloading ? 'opacity: 0.7; cursor: wait;' : ''">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span x-text="pdfDownloading ? 'Preparing PDF...' : 'Download PDF'"></span>
+                        </button>
+
+                        <a href="{{ route('companies.export') }}" id="btn_download_companies_report" class="cmp-btn cmp-btn-green">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Download Excel</span>
+                        </a>
+                    </div>
                 </div>
-            @else
-                @php
-                    $accentCycle = ['cmp-border-blue', 'cmp-border-navy', 'cmp-border-teal', 'cmp-border-indigo'];
-                    $avatarColors = ['#1f62d6', '#7c3aed', '#0d9488', '#132c52', '#2563eb', '#059669'];
-                @endphp
-                <div class="cmp-cards-grid">
-                    @foreach($companies as $idx => $comp)
-                        @php
-                            $words = preg_split('/[\s\-\/]+/', trim((string) $comp->company_name), -1, PREG_SPLIT_NO_EMPTY);
-                            $initials = '';
-                            foreach (array_slice($words, 0, 2) as $w) {
-                                $initials .= strtoupper(mb_substr($w, 0, 1));
-                            }
-                            if ($initials === '') $initials = 'CO';
-                            $borderCls = $accentCycle[$idx % count($accentCycle)];
-                            $avatarBg = $avatarColors[$idx % count($avatarColors)];
-                            $isInactive = strtolower((string) ($comp->status ?? 'active')) === 'inactive';
-                        @endphp
-                        <div class="cmp-card {{ $borderCls }}">
-                            <!-- Card Top Header -->
-                            <div class="cmp-card-top">
-                                <div class="cmp-card-id-wrap">
-                                    <div class="cmp-avatar" style="background-color: {{ $avatarBg }};">{{ $initials }}</div>
-                                    <h3 class="cmp-card-name">{{ $comp->company_name }}</h3>
-                                </div>
 
-                                @if($comp->is_default)
-                                    <span class="cmp-status-pill cmp-pill-default">
-                                        <span class="cmp-pill-dot" style="background: #1f62d6;"></span>
-                                        Primary Default
-                                    </span>
-                                @elseif($isInactive)
-                                    <span class="cmp-status-pill cmp-pill-inactive">
-                                        <span class="cmp-pill-dot" style="background: #dc2626;"></span>
-                                        Inactive
-                                    </span>
-                                @else
-                                    <span class="cmp-status-pill cmp-pill-active">
-                                        <span class="cmp-pill-dot" style="background: #16a34a;"></span>
-                                        Active
-                                    </span>
-                                @endif
-                            </div>
+                <!-- Search & Status Filter Strip -->
+                <form method="GET" action="{{ route('companies.index') }}" class="cmp-filter-subbar">
+                    <div class="cmp-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass cmp-search-icon"></i>
+                        <input type="text" name="search" value="{{ $search }}" placeholder="Search companies, NTN, AGPR or email..." class="cmp-search-input">
+                    </div>
 
-                            <!-- Direct Contact Info (Normal label before ':', slightly bold value after ':') -->
-                            <div style="display: flex; flex-direction: column; gap: 2px;">
-                                <div class="cmp-kv-row">
-                                    <span class="cmp-kv-label">Contact No:</span>
-                                    <span class="cmp-kv-val">{{ $comp->contact_number ?: '-' }}</span>
-                                </div>
-                                <div class="cmp-kv-row">
-                                    <span class="cmp-kv-label">Email:</span>
-                                    <span class="cmp-kv-val">{{ $comp->email ?: '-' }}</span>
-                                </div>
-                            </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <select name="status" onchange="this.form.submit()" class="cmp-select">
+                            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Statuses</option>
+                            <option value="active" {{ $status === 'active' ? 'selected' : '' }}>Active Only</option>
+                            <option value="inactive" {{ $status === 'inactive' ? 'selected' : '' }}>Inactive Only</option>
+                        </select>
 
-                            <!-- Section 1: FBR Registrations and Vendor Details -->
-                            <div>
-                                <div class="cmp-section-heading">FBR Registrations and Vendor Details:</div>
-                                <div class="cmp-info-box">
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">NTN:</span> <span class="cmp-kv-val">{{ $comp->ntn ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">GST:</span> <span class="cmp-kv-val">{{ $comp->gst ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">SST:</span> <span class="cmp-kv-val">{{ $comp->sst ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">Vendor AGPR:</span> <span class="cmp-kv-val">{{ $comp->vendor_no ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">Vendor AG Sindh:</span> <span class="cmp-kv-val">{{ $comp->vendor_ag_sindh ?: '-' }}</span></div>
-                                </div>
-                            </div>
+                        <button type="submit" class="cmp-btn cmp-btn-primary">
+                            <i class="fa-solid fa-filter"></i>
+                            <span>Filter</span>
+                        </button>
 
-                            <!-- Section 2: Office / Business Address -->
-                            <div>
-                                <div class="cmp-section-heading">Office / Business Address:</div>
-                                <div class="cmp-info-box">
-                                    <div class="cmp-kv-row"><span class="cmp-kv-val" style="font-weight: 500;">{{ $comp->address ?: '-' }}</span></div>
-                                </div>
-                            </div>
+                        @if($search !== '' || $status !== 'all')
+                            <a href="{{ route('companies.index') }}" class="cmp-btn cmp-btn-outline" style="color:#DC2626;border-color:#FCA5A5;">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Reset</span>
+                            </a>
+                        @endif
+                    </div>
+                </form>
 
-                            <!-- Section 3: Bank Account Details -->
-                            <div>
-                                <div class="cmp-section-heading">Bank Account Details:</div>
-                                <div class="cmp-info-box">
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">Account Title:</span> <span class="cmp-kv-val">{{ $comp->account_title ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row">
-                                        <span class="cmp-kv-label">Bank &amp; Branch:</span>
-                                        <span class="cmp-kv-val">
-                                            @if($comp->bank_name || $comp->bank_branch_code)
-                                                {{ $comp->bank_name ?: '' }}{{ $comp->bank_branch_code ? ($comp->bank_name ? ' (Br. ' . $comp->bank_branch_code . ')' : 'Br. ' . $comp->bank_branch_code) : '' }}
-                                            @else
-                                                -
-                                            @endif
-                                        </span>
+                <!-- 3. Configured Company Cards Grid (3-Column Grid Matching Reference) -->
+                <div class="cmp-grid-wrap">
+                    @if($companies->isEmpty())
+                        <div style="background: #F8FBFF; border: 1.5px dashed #9DC0EC; border-radius: 14px; padding: 52px 24px; text-align: center;">
+                            <div style="font-size: 36px; color: #1D4ED8; margin-bottom: 10px;"><i class="fa-solid fa-building"></i></div>
+                            <div style="font-size: 16px; font-weight: 800; color: #0B2863;">No Bidding Companies Found</div>
+                            <p style="font-size: 13px; color: #64748b; margin: 6px 0 16px;">Click "+ Add New Company" above to register a bidding company profile.</p>
+                            <button type="button" @click="openCreate()" class="cmp-btn cmp-btn-primary"><i class="fa-solid fa-plus"></i><span>+ Add New Company</span></button>
+                        </div>
+                    @else
+                        <div class="cmp-cards-grid">
+                            @foreach($companies as $idx => $comp)
+                                @php
+                                    $words = preg_split('/[\s\-\/]+/', trim((string) $comp->company_name), -1, PREG_SPLIT_NO_EMPTY);
+                                    $initials = '';
+                                    foreach (array_slice($words, 0, 2) as $w) {
+                                        $initials .= strtoupper(mb_substr($w, 0, 1));
+                                    }
+                                    if ($initials === '') $initials = 'CO';
+                                    $borderCls = $accentCycle[$idx % count($accentCycle)];
+                                    $avatarBg = $avatarColors[$idx % count($avatarColors)];
+                                    $isInactive = strtolower((string) ($comp->status ?? 'active')) === 'inactive';
+                                @endphp
+                                <div class="cmp-card {{ $borderCls }}">
+                                    <!-- Card Top Header -->
+                                    <div class="cmp-card-top">
+                                        <div class="cmp-card-id-wrap">
+                                            <div class="cmp-avatar" style="background-color: {{ $avatarBg }};">{{ $initials }}</div>
+                                            <h3 class="cmp-card-name">{{ $comp->company_name }}</h3>
+                                        </div>
+
+                                        @if($comp->is_default)
+                                            <span class="cmp-status-pill cmp-pill-default">
+                                                <i class="fa-solid fa-star" style="font-size: 10px;"></i>
+                                                Primary Default
+                                            </span>
+                                        @elseif($isInactive)
+                                            <span class="cmp-status-pill cmp-pill-inactive">
+                                                <i class="fa-solid fa-circle-xmark" style="font-size: 10px;"></i>
+                                                Inactive
+                                            </span>
+                                        @else
+                                            <span class="cmp-status-pill cmp-pill-active">
+                                                <i class="fa-solid fa-circle-check" style="font-size: 10px;"></i>
+                                                Active
+                                            </span>
+                                        @endif
                                     </div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">Account No:</span> <span class="cmp-kv-val">{{ $comp->account_no ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">IBAN:</span> <span class="cmp-kv-val">{{ $comp->iban ?: '-' }}</span></div>
-                                    <div class="cmp-kv-row"><span class="cmp-kv-label">CNIC:</span> <span class="cmp-kv-val">{{ $comp->cnic ?: '-' }}</span></div>
-                                    @if($comp->ddo_code)
-                                        <div class="cmp-kv-row"><span class="cmp-kv-label">DDO Code:</span> <span class="cmp-kv-val">{{ $comp->ddo_code }}</span></div>
-                                    @endif
-                                </div>
-                            </div>
 
-                            <!-- Card Bottom Footer Actions -->
-                            <div class="cmp-card-footer">
-                                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                    @if(!$comp->is_default)
-                                        <form method="POST" action="{{ route('companies.set-default', $comp) }}" style="display: inline;">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit"
-                                                    style="height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
-                                                Set Default
+                                    <!-- Direct Contact Info -->
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        <div class="cmp-kv-row">
+                                            <span class="cmp-kv-label">Contact No:</span>
+                                            <span class="cmp-kv-val">{{ $comp->contact_number ?: '-' }}</span>
+                                        </div>
+                                        <div class="cmp-kv-row">
+                                            <span class="cmp-kv-label">Email:</span>
+                                            <span class="cmp-kv-val">{{ $comp->email ?: '-' }}</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section 1: FBR Registrations and Vendor Details -->
+                                    <div>
+                                        <div class="cmp-section-heading">
+                                            <i class="fa-solid fa-id-card" style="color:#0052B4;"></i>
+                                            <span>FBR Registrations and Vendor Details:</span>
+                                        </div>
+                                        <div class="cmp-info-box">
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">NTN:</span> <span class="cmp-kv-val">{{ $comp->ntn ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">GST:</span> <span class="cmp-kv-val">{{ $comp->gst ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">SST:</span> <span class="cmp-kv-val">{{ $comp->sst ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">Vendor AGPR:</span> <span class="cmp-kv-val">{{ $comp->vendor_no ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">Vendor AG Sindh:</span> <span class="cmp-kv-val">{{ $comp->vendor_ag_sindh ?: '-' }}</span></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section 2: Office / Business Address -->
+                                    <div>
+                                        <div class="cmp-section-heading">
+                                            <i class="fa-solid fa-location-dot" style="color:#0D9488;"></i>
+                                            <span>Office / Business Address:</span>
+                                        </div>
+                                        <div class="cmp-info-box">
+                                            <div class="cmp-kv-row"><span class="cmp-kv-val" style="font-weight: 600;">{{ $comp->address ?: '-' }}</span></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section 3: Bank Account Details -->
+                                    <div>
+                                        <div class="cmp-section-heading">
+                                            <i class="fa-solid fa-building-columns" style="color:#1D4ED8;"></i>
+                                            <span>Bank Account Details:</span>
+                                        </div>
+                                        <div class="cmp-info-box">
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">Account Title:</span> <span class="cmp-kv-val">{{ $comp->account_title ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row">
+                                                <span class="cmp-kv-label">Bank &amp; Branch:</span>
+                                                <span class="cmp-kv-val">
+                                                    @if($comp->bank_name || $comp->bank_branch_code)
+                                                        {{ $comp->bank_name ?: '' }}{{ $comp->bank_branch_code ? ($comp->bank_name ? ' (Br. ' . $comp->bank_branch_code . ')' : 'Br. ' . $comp->bank_branch_code) : '' }}
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </span>
+                                            </div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">Account No:</span> <span class="cmp-kv-val">{{ $comp->account_no ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">IBAN:</span> <span class="cmp-kv-val">{{ $comp->iban ?: '-' }}</span></div>
+                                            <div class="cmp-kv-row"><span class="cmp-kv-label">CNIC:</span> <span class="cmp-kv-val">{{ $comp->cnic ?: '-' }}</span></div>
+                                            @if($comp->ddo_code)
+                                                <div class="cmp-kv-row"><span class="cmp-kv-label">DDO Code:</span> <span class="cmp-kv-val">{{ $comp->ddo_code }}</span></div>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <!-- Card Bottom Footer Actions -->
+                                    <div class="cmp-card-footer">
+                                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                            @if(!$comp->is_default)
+                                                <form method="POST" action="{{ route('companies.set-default', $comp) }}" style="display: inline; margin: 0;">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            style="height: 29px; padding: 0 11px; border-radius: 7px; border: 1px solid #93C5FD; background: #EFF6FF; color: #0052B4; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                                                        <i class="fa-regular fa-star" style="margin-right:4px;"></i>Set Default
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <span style="font-size: 11.5px; font-weight: 800; color: #0052B4;">
+                                                    <i class="fa-solid fa-check-double" style="margin-right:4px;"></i>Default Billing Profile
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <a href="{{ route('companies.letterhead', $comp) }}" class="cmp-circle-act cmp-circle-doc" title="Customize Letterhead">
+                                                <i class="fa-solid fa-file-invoice"></i>
+                                            </a>
+
+                                            <button type="button"
+                                                    @click="openEdit({{ json_encode($comp) }})"
+                                                    class="cmp-circle-act cmp-circle-edit"
+                                                    title="Edit Company Details">
+                                                <i class="fa-solid fa-pen-to-square"></i>
                                             </button>
-                                        </form>
-                                    @else
-                                        <span style="font-size: 0.72rem; font-weight: 700; color: #1f62d6;">Default Billing Profile</span>
-                                    @endif
-                                </div>
 
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    <button type="button"
-                                            @click="openEdit({{ json_encode($comp) }})"
-                                            class="cmp-icon-btn"
-                                            title="Edit Company Details">
-                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                    </button>
-
-                                    <form method="POST"
-                                          action="{{ route('companies.destroy', $comp) }}"
-                                          onsubmit="return confirm('Delete this company profile?');"
-                                          style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="cmp-icon-btn cmp-icon-btn-danger" title="Delete Company">
-                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                        </button>
-                                    </form>
+                                            <form id="del-comp-{{ $comp->id }}"
+                                                  method="POST"
+                                                  action="{{ route('companies.destroy', $comp) }}"
+                                                  style="display: inline; margin: 0;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button"
+                                                        @click="confirmDeleteCompany('del-comp-{{ $comp->id }}', '{{ addslashes($comp->company_name) }}')"
+                                                        class="cmp-circle-act cmp-circle-del"
+                                                        title="Delete Company">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
 
-                <!-- Pagination Bar (Matching Image 1 Bottom Footer) -->
-                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 2px;">
-                    <div style="font-size: 0.82rem; font-weight: 600; color: #475569;">
-                        Showing {{ $companies->firstItem() ?? 0 }}&ndash;{{ $companies->lastItem() ?? 0 }} of {{ $companies->total() }} companies
-                    </div>
-                    <div>
-                        {{ $companies->links() }}
-                    </div>
+                        <div style="margin-top: 16px;">
+                            <x-erp-pagination :paginator="$companies" label="companies" />
+                        </div>
+                    @endif
                 </div>
-            @endif
+            </div>
         </div>
 
         <!-- ======================================================================
-             ADD NEW COMPANY POPUP MODAL (Image 2 Layout + Task 2 Updated Fields)
+             ADD NEW COMPANY POPUP MODAL
              ====================================================================== -->
         <div x-show="createModalOpen"
              x-cloak
@@ -1055,7 +1196,7 @@
                 <div class="cmp-modal-head">
                     <div class="cmp-modal-head-left">
                         <div class="cmp-modal-head-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            <i class="fa-solid fa-building"></i>
                         </div>
                         <div>
                             <h3 class="cmp-modal-title">Add New Company</h3>
@@ -1063,7 +1204,7 @@
                         </div>
                     </div>
                     <button type="button" @click="createModalOpen = false"
-                            style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #d5e0ec; background: #ffffff; color: #475569; cursor: pointer; font-size: 1.1rem; line-height: 1; flex-shrink: 0;">
+                            style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.16); color: #FFFFFF; cursor: pointer; font-size: 18px; line-height: 1; flex-shrink: 0;">
                         &times;
                     </button>
                 </div>
@@ -1077,16 +1218,16 @@
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="infoOpen = !infoOpen">
                                 <span style="display: flex; align-items: center; gap: 8px;">
-                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    <i class="fa-solid fa-id-card"></i>
                                     <span>Company Identification &amp; Registration</span>
                                 </span>
-                                <svg width="15" height="15" :style="infoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <i class="fa-solid fa-chevron-down" :style="infoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
-                            <div x-show="infoOpen" style="padding: 18px 20px;">
+                            <div x-show="infoOpen" style="padding: 16px 18px;">
                                 <div class="cmp-form-grid-3">
                                     <div>
-                                        <label for="add_company_name" class="cmp-field-label">Company Name <span style="color: #e11d48;">*</span></label>
+                                        <label for="add_company_name" class="cmp-field-label">Company Name <span style="color: #DC2626;">*</span></label>
                                         <input type="text" id="add_company_name" name="company_name" value="{{ old('company_name') }}" required
                                                placeholder="e.g. Al Madina Enterprises" class="cmp-field-input">
                                     </div>
@@ -1135,7 +1276,7 @@
                                 </div>
 
                                 <!-- Template Design Selectors -->
-                                <div class="cmp-form-grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #dce5f0;">
+                                <div class="cmp-form-grid-2" style="margin-top: 15px; padding-top: 15px; border-top: 1.5px dashed #D5E5F7;">
                                     <div>
                                         <label for="add_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
                                         <select id="add_invoice_template" name="invoice_template" class="cmp-field-select">
@@ -1164,13 +1305,13 @@
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="bankOpen = !bankOpen">
                                 <span style="display: flex; align-items: center; gap: 8px;">
-                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                    <i class="fa-solid fa-building-columns"></i>
                                     <span>Account &amp; Disbursement Details (Optional)</span>
                                 </span>
-                                <svg width="15" height="15" :style="bankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <i class="fa-solid fa-chevron-down" :style="bankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
-                            <div x-show="bankOpen" style="padding: 18px 20px;">
+                            <div x-show="bankOpen" style="padding: 16px 18px;">
                                 <div class="cmp-disbursement-grid">
                                     <div>
                                         <label for="add_account_title" class="cmp-field-label">Account Title (Optional)</label>
@@ -1209,15 +1350,17 @@
                     </div>
 
                     <div class="cmp-modal-footer">
-                        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: #0e2443; cursor: pointer;">
-                            <input type="checkbox" name="is_default" value="1" {{ old('is_default') ? 'checked' : '' }} style="width: 15px; height: 15px; accent-color: #1f62d6;">
+                        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #0B2863; cursor: pointer;">
+                            <input type="checkbox" name="is_default" value="1" {{ old('is_default') ? 'checked' : '' }} style="width: 16px; height: 16px; accent-color: #1565C0;">
                             <span>Set as Primary Default Company for New Bills</span>
                         </label>
 
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <button type="button" @click="createModalOpen = false" class="cmp-btn cmp-btn-outline">Cancel</button>
+                            <button type="button" @click="createModalOpen = false" class="cmp-btn cmp-btn-outline">
+                                <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                            </button>
                             <button type="submit" class="cmp-btn cmp-btn-primary">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <i class="fa-solid fa-floppy-disk"></i>
                                 <span>Save Company Profile</span>
                             </button>
                         </div>
@@ -1227,7 +1370,7 @@
         </div>
 
         <!-- ======================================================================
-             EDIT COMPANY MODAL (Matches Add New Company Design & Layout)
+             EDIT COMPANY MODAL
              ====================================================================== -->
         <div x-show="editModalOpen"
              x-cloak
@@ -1237,7 +1380,7 @@
                 <div class="cmp-modal-head">
                     <div class="cmp-modal-head-left">
                         <div class="cmp-modal-head-icon">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            <i class="fa-solid fa-pen-to-square"></i>
                         </div>
                         <div>
                             <h3 class="cmp-modal-title">Edit Company Details</h3>
@@ -1245,7 +1388,7 @@
                         </div>
                     </div>
                     <button type="button" @click="editModalOpen = false"
-                            style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #d5e0ec; background: #ffffff; color: #475569; cursor: pointer; font-size: 1.1rem; line-height: 1; flex-shrink: 0;">
+                            style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.16); color: #FFFFFF; cursor: pointer; font-size: 18px; line-height: 1; flex-shrink: 0;">
                         &times;
                     </button>
                 </div>
@@ -1259,16 +1402,16 @@
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="editInfoOpen = !editInfoOpen">
                                 <span style="display: flex; align-items: center; gap: 8px;">
-                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    <i class="fa-solid fa-id-card"></i>
                                     <span>Company Identification &amp; Registration</span>
                                 </span>
-                                <svg width="15" height="15" :style="editInfoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <i class="fa-solid fa-chevron-down" :style="editInfoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
-                            <div x-show="editInfoOpen" style="padding: 18px 20px;">
+                            <div x-show="editInfoOpen" style="padding: 16px 18px;">
                                 <div class="cmp-form-grid-3">
                                     <div>
-                                        <label for="edit_company_name" class="cmp-field-label">Company Name <span style="color: #e11d48;">*</span></label>
+                                        <label for="edit_company_name" class="cmp-field-label">Company Name <span style="color: #DC2626;">*</span></label>
                                         <input type="text" id="edit_company_name" name="company_name" x-model="editCompany.company_name" required placeholder="e.g. Al Madina Enterprises" class="cmp-field-input">
                                     </div>
                                     <div>
@@ -1307,8 +1450,7 @@
                                     </div>
                                 </div>
 
-                                <!-- Template Design Selectors -->
-                                <div class="cmp-form-grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #dce5f0;">
+                                <div class="cmp-form-grid-3" style="margin-top: 15px; padding-top: 15px; border-top: 1.5px dashed #D5E5F7;">
                                     <div>
                                         <label for="edit_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
                                         <select id="edit_invoice_template" name="invoice_template" x-model="editCompany.invoice_template" class="cmp-field-select">
@@ -1325,6 +1467,13 @@
                                             @endforeach
                                         </select>
                                     </div>
+                                    <div>
+                                        <label for="edit_status" class="cmp-field-label">Company Status</label>
+                                        <select id="edit_status" name="status" x-model="editCompany.status" class="cmp-field-select">
+                                            <option value="active">Active</option>
+                                            <option value="inactive">Inactive</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1332,13 +1481,13 @@
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="editBankOpen = !editBankOpen">
                                 <span style="display: flex; align-items: center; gap: 8px;">
-                                    <svg width="16" height="16" style="color: #ffffff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                    <i class="fa-solid fa-building-columns"></i>
                                     <span>Account &amp; Disbursement Details (Optional)</span>
                                 </span>
-                                <svg width="15" height="15" :style="editBankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <i class="fa-solid fa-chevron-down" :style="editBankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
-                            <div x-show="editBankOpen" style="padding: 18px 20px;">
+                            <div x-show="editBankOpen" style="padding: 16px 18px;">
                                 <div class="cmp-disbursement-grid">
                                     <div>
                                         <label for="edit_account_title" class="cmp-field-label">Account Title (Optional)</label>
@@ -1371,15 +1520,17 @@
                     </div>
 
                     <div class="cmp-modal-footer">
-                        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: #0e2443; cursor: pointer;">
-                            <input type="checkbox" name="is_default" value="1" x-model="editCompany.is_default" style="width: 15px; height: 15px; accent-color: #1f62d6;">
+                        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #0B2863; cursor: pointer;">
+                            <input type="checkbox" name="is_default" value="1" x-model="editCompany.is_default" style="width: 16px; height: 16px; accent-color: #1565C0;">
                             <span>Set as Primary Default Company for New Bills</span>
                         </label>
 
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <button type="button" @click="editModalOpen = false" class="cmp-btn cmp-btn-outline">Cancel</button>
+                            <button type="button" @click="editModalOpen = false" class="cmp-btn cmp-btn-outline">
+                                <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                            </button>
                             <button type="submit" class="cmp-btn cmp-btn-primary">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <i class="fa-solid fa-floppy-disk"></i>
                                 <span>Update Company Profile</span>
                             </button>
                         </div>

@@ -1089,7 +1089,7 @@
 
                                 <div class="dba-card-footer">
                                     <a href="{{ $showDeptUrl }}" class="dba-view-link">
-                                        <span>View Details &amp; Bills</span>
+                                        <span>View Details</span>
                                         <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
                                     </a>
                                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
@@ -1197,7 +1197,7 @@
                                         </td>
                                         <td>
                                             <div class="dba-act-group">
-                                                <a href="{{ $showDeptUrl }}" class="dba-circle-btn dba-circle-view" title="View Details &amp; Bills">
+                                                <a href="{{ $showDeptUrl }}" class="dba-circle-btn dba-circle-view" title="View Details">
                                                     <i class="fa-regular fa-eye"></i>
                                                 </a>
                                                 @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))

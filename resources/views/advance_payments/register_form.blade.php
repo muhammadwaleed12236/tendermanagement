@@ -32,15 +32,18 @@
                 <div class="adv-main">
                     <div class="adv-panel">
                         <div class="adv-panel-head">
-                            <h2 class="adv-panel-title">
-                                @if($isEdit)
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                @else
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4"/></svg>
-                                @endif
-                                <span>{{ $formTitle }}</span>
-                            </h2>
-                            <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white adv-btn-sm">&larr; Back to Register</a>
+                            <div class="adv-tab-group">
+                                <h2 class="adv-panel-title">
+                                    <span class="adv-tab-ico"><i class="fa-solid {{ $isEdit ? 'fa-pen-to-square' : 'fa-coins' }}"></i></span>
+                                    <span>{{ $formTitle }}</span>
+                                </h2>
+                                <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="adv-panel-actions">
+                                <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white adv-btn-sm">
+                                    <i class="fa-solid fa-arrow-left"></i><span>Back to Register</span>
+                                </a>
+                            </div>
                         </div>
 
                         <form method="POST"
@@ -51,15 +54,18 @@
                             <input type="hidden" name="idempotency_token" value="{{ $idempotencyToken }}">
 
                             @if($isEdit)
-                                {{-- Edit Mode Layout (Figure 3b: Locked Advance No. Badge + 2-column balanced inputs) --}}
+                                {{-- Edit Mode Layout --}}
                                 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;">
                                     <div>
                                         <label class="adv-label">Advance No.</label>
-                                        <input type="text" readonly value="{{ $nextAdvanceNo }}" class="adv-input" style="background:#dbeafe;color:#0a3d91;font-weight:800;border-color:#93c5fd;">
+                                        <input type="text" readonly value="{{ $nextAdvanceNo }}" class="adv-input" style="background:#DBEAFE;color:#0B2863;font-weight:800;border-color:#93C5FD;">
                                     </div>
                                     <div>
                                         <label class="adv-label">Date <span class="req">*</span></label>
-                                        <input type="date" name="transaction_date" required value="{{ old('transaction_date', $transaction->transaction_date?->toDateString()) }}" class="adv-input">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-regular fa-calendar-days"></i>
+                                            <input type="date" name="transaction_date" required value="{{ old('transaction_date', $transaction->transaction_date?->toDateString()) }}" class="adv-input">
+                                        </div>
                                     </div>
 
                                     <div>
@@ -78,7 +84,10 @@
 
                                     <div>
                                         <label class="adv-label">Contact No. <span class="req">*</span></label>
-                                        <input type="text" name="contact_no" x-model="contactNo" required class="adv-input" placeholder="0300-1234567">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-solid fa-phone"></i>
+                                            <input type="text" name="contact_no" x-model="contactNo" required class="adv-input" placeholder="0300-1234567">
+                                        </div>
                                         <label class="adv-label" style="margin-top:12px;">Department Name <span class="req">*</span></label>
                                         <select name="department_id" x-model="departmentId" @change="onDeptChange()" required class="adv-select">
                                             <option value="">Select Department</option>
@@ -94,19 +103,28 @@
 
                                     <div>
                                         <label class="adv-label">Debit Amount (PKR) <span class="req">*</span></label>
-                                        <input type="number" step="0.01" min="0" name="debit_amount" value="{{ old('debit_amount', number_format($transaction->debit_value, 2, '.', '')) }}" class="adv-input" style="font-weight:800;">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-solid fa-coins"></i>
+                                            <input type="number" step="0.01" min="0" name="debit_amount" value="{{ old('debit_amount', number_format($transaction->debit_value, 2, '.', '')) }}" class="adv-input" style="font-weight:800;">
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="adv-label">Credit Amount (PKR)</label>
-                                        <input type="number" step="0.01" min="0" name="credit_amount" value="{{ old('credit_amount', number_format($transaction->credit_value, 2, '.', '')) }}" class="adv-input" style="font-weight:800;">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-solid fa-coins"></i>
+                                            <input type="number" step="0.01" min="0" name="credit_amount" value="{{ old('credit_amount', number_format($transaction->credit_value, 2, '.', '')) }}" class="adv-input" style="font-weight:800;">
+                                        </div>
                                     </div>
                                 </div>
                             @else
-                                {{-- New Advance Entry Layout (Figure 3a: Advance No. hidden until save; 4-column top grid) --}}
+                                {{-- New Advance Entry Layout --}}
                                 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;">
                                     <div>
                                         <label class="adv-label">Date <span class="req">*</span></label>
-                                        <input type="date" name="transaction_date" required value="{{ old('transaction_date', now()->toDateString()) }}" class="adv-input">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-regular fa-calendar-days"></i>
+                                            <input type="date" name="transaction_date" required value="{{ old('transaction_date', now()->toDateString()) }}" class="adv-input">
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="adv-label">Contact Person <span class="req">*</span></label>
@@ -114,7 +132,10 @@
                                     </div>
                                     <div>
                                         <label class="adv-label">Contact No. <span class="req">*</span></label>
-                                        <input type="text" name="contact_no" x-model="contactNo" required class="adv-input" placeholder="Enter Contact No.">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-solid fa-phone"></i>
+                                            <input type="text" name="contact_no" x-model="contactNo" required class="adv-input" placeholder="Enter Contact No.">
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="adv-label">Cost Centre <span class="req">*</span></label>
@@ -146,11 +167,17 @@
                                 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;max-width:740px;">
                                     <div>
                                         <label class="adv-label">Debit Amount (PKR) <span class="req">*</span></label>
-                                        <input type="number" step="0.01" min="0" name="debit_amount" value="{{ old('debit_amount', '0.00') }}" class="adv-input" placeholder="0.00">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-solid fa-coins"></i>
+                                            <input type="number" step="0.01" min="0" name="debit_amount" value="{{ old('debit_amount', '0.00') }}" class="adv-input" placeholder="0.00">
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="adv-label">Credit Amount (PKR)</label>
-                                        <input type="number" step="0.01" min="0" name="credit_amount" value="{{ old('credit_amount', '0.00') }}" class="adv-input" placeholder="0.00">
+                                        <div class="adv-input-ico-wrap">
+                                            <i class="fa-solid fa-coins"></i>
+                                            <input type="number" step="0.01" min="0" name="credit_amount" value="{{ old('credit_amount', '0.00') }}" class="adv-input" placeholder="0.00">
+                                        </div>
                                     </div>
                                 </div>
                             @endif
@@ -161,12 +188,14 @@
                                 @endforeach
                             </datalist>
 
-                            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid #e2e8f0;">
+                            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:14px;border-top:1.5px solid #E2EBF6;">
                                 <button type="submit" class="adv-btn {{ $isEdit ? 'adv-btn-blue' : 'adv-btn-green' }}">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                                    <i class="fa-solid fa-floppy-disk"></i>
                                     <span>{{ $isEdit ? 'Update Advance' : 'Save Advance' }}</span>
                                 </button>
-                                <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white">&times; Cancel</a>
+                                <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white">
+                                    <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                                </a>
                             </div>
                         </form>
                     </div>

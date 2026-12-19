@@ -168,18 +168,49 @@
             z-index: 3;
         }
         .ds-banner-pill {
-            min-height: 48px;
-            padding: 6px 14px;
+            min-height: 58px;
+            min-width: 215px;
+            flex: 1 1 215px;
+            padding: 8px 14px;
             border-radius: 10px;
             background: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
             color: #0B2863;
             font-size: 13px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 11px;
             box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
+        }
+        .ds-banner-pill-body {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+            line-height: 1.2;
+        }
+        .ds-banner-pill-lbl {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #000000;
+            letter-spacing: 0.01em;
+        }
+        .ds-banner-pill-valbox {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 28px;
+            padding: 0 9px;
+            background-color: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #0B2863;
         }
         .ds-banner-pill-btn {
             text-decoration: none;
@@ -188,14 +219,16 @@
         }
         .ds-banner-pill-btn:hover { background: #EFF6FF; transform: translateY(-1px); color: #0052B4; }
         .ds-year-inline-sel {
-            border: none !important;
-            background-color: transparent !important;
+            width: 100% !important;
+            height: 28px !important;
+            padding: 2px 26px 2px 9px !important;
+            margin: 0 !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 6px !important;
+            background-color: #F8FAFC !important;
             color: #0052B4 !important;
             font-size: 13px !important;
             font-weight: 800 !important;
-            padding: 0 20px 0 0 !important;
-            margin: 2px 0 0 !important;
-            height: auto !important;
             line-height: 1.25 !important;
             display: block !important;
             box-shadow: none !important;
@@ -861,15 +894,15 @@
                     </div>
                 </div>
 
-                <div class="ds-banner-actions no-print">
+                <div class="ds-banner-actions no-print" style="display: grid; grid-template-columns: repeat(2, minmax(215px, 1fr)); gap: 10px;">
                     <div class="ds-banner-pill">
-                        <span style="width: 30px; height: 30px; border-radius: 8px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                        <span style="width: 34px; height: 34px; border-radius: 8px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
                             <i class="fa-regular fa-calendar-days"></i>
                         </span>
-                        <div style="text-align: left; line-height: 1.2;">
-                            <span style="display: block; font-size: 10px; font-weight: 700; color: #64748B;">Financial Year</span>
+                        <div class="ds-banner-pill-body">
+                            <span class="ds-banner-pill-lbl">Financial Year</span>
                             @if($availableYears->count() > 1)
-                                <form method="GET" action="{{ route('departments.show', $department) }}" style="margin: 0;">
+                                <form method="GET" action="{{ route('departments.show', $department) }}" style="margin: 0; width: 100%;">
                                     @if(!empty($fromContext))
                                         <input type="hidden" name="from" value="{{ $fromContext }}">
                                     @endif
@@ -883,17 +916,17 @@
                                     </select>
                                 </form>
                             @else
-                                <strong style="display: block; font-size: 13px; color: #0B2863; margin-top: 2px;">{{ $selectedYear }}</strong>
+                                <span class="ds-banner-pill-valbox">{{ $selectedYear }}</span>
                             @endif
                         </div>
                     </div>
 
                     <div class="ds-banner-pill">
-                        <span style="width: 30px; height: 30px; border-radius: 8px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                        <span style="width: 34px; height: 34px; border-radius: 8px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
                             <i class="fa-solid fa-layer-group"></i>
                         </span>
-                        <div style="text-align: left; line-height: 1.2;">
-                            <span style="display: block; font-size: 10px; font-weight: 700; color: #64748B;">Quarter</span>
+                        <div class="ds-banner-pill-body">
+                            <span class="ds-banner-pill-lbl">Quarter</span>
                             <select x-model="selectedQuarter" @change="currentPage = 1" class="ds-year-inline-sel">
                                 <option value="all">All Quarters</option>
                                 <option value="1st Qtr">1st Qtr</option>
@@ -970,8 +1003,8 @@
                             <div class="ds-kpi-left-wrap">
                                 <div class="ds-kpi-icon" style="width: 48px; height: 48px; font-size: 21px;"><i class="fa-solid fa-calculator"></i></div>
                                 <div class="ds-kpi-text">
-                                    <div class="ds-kpi-title" style="font-size: 13.5px; color: #9F1239;">Total Expenditure</div>
-                                    <div class="ds-kpi-amount" style="font-size: 18px; color: #DC2626;">PKR {{ number_format($totalSpent, 2) }}</div>
+                                    <div class="ds-kpi-title" style="font-size: 13.5px; color: #9F1239; font-weight: 800;">Total Expenditure</div>
+                                    <div class="ds-kpi-amount" style="font-size: 18px; color: #DC2626; font-weight: 900;">PKR {{ number_format($totalSpent, 2) }}</div>
                                     <div class="ds-kpi-sub">Across {{ $department->bills->where('status', 'paid')->count() }} Cleared Bills</div>
                                 </div>
                             </div>
@@ -1030,7 +1063,7 @@
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-building-columns"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Cost Center</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Cost Center</div>
                             <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $department->code }}</div>
                         </div>
                     </div>
@@ -1038,7 +1071,7 @@
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-sitemap"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Department Name</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Department Name</div>
                             <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $department->name }} ({{ $department->code }})</div>
                         </div>
                     </div>
@@ -1046,7 +1079,7 @@
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-layer-group"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Total Heads</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Total Heads</div>
                             <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $budgetHeads->count() }}</div>
                         </div>
                     </div>
@@ -1054,7 +1087,7 @@
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-wallet"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Original Budget</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Original Budget</div>
                             <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">PKR {{ number_format($totalAllocated, 2) }}</div>
                         </div>
                     </div>
@@ -1062,7 +1095,7 @@
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-coins"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Released Budget</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Released Budget</div>
                             <div style="font-size: 15px; font-weight: 800; color: #0052B4; margin-top: 2px;">PKR {{ number_format($totalReleased, 2) }}</div>
                         </div>
                     </div>
@@ -1070,15 +1103,15 @@
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px; background: #FFF1F2; color: #DC2626; border-color: #FECDD3;"><i class="fa-solid fa-calculator"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Expenditure</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #DC2626; margin-top: 2px;">PKR {{ number_format($totalSpent, 2) }}</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Expenditure</div>
+                            <div style="font-size: 15px; font-weight: 900; color: #DC2626; margin-top: 2px;">PKR {{ number_format($totalSpent, 2) }}</div>
                         </div>
                     </div>
 
                     <div class="ds-info-item" style="gap: 12px;">
                         <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px; background: #ECFDF5; color: #15803D; border-color: #BBF7D0;"><i class="fa-solid fa-chart-pie"></i></span>
                         <div>
-                            <div style="font-size: 12.5px; color: #64748B; font-weight: 700;">Released Balance</div>
+                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Released Balance</div>
                             <div style="font-size: 15px; font-weight: 800; color: #15803D; margin-top: 2px;">PKR {{ number_format($availableReleased, 2) }}</div>
                         </div>
                     </div>
@@ -1160,7 +1193,7 @@
                                         <td style="font-weight: 700; color: #334155; white-space: nowrap;">{{ $selectedYear }}</td>
                                         <td style="text-align: left !important; padding-left: 14px; color: #1E293B;">{{ $qRow['description'] }}</td>
                                         <td style="font-weight: 700; color: #111827; white-space: nowrap;">PKR {{ number_format($qRow['original_budget'], 2) }}</td>
-                                        <td style="font-weight: 700; color: {{ $qRow['expenditure'] > 0 ? '#DC2626' : '#64748B' }}; white-space: nowrap;">PKR {{ number_format($qRow['expenditure'], 2) }}</td>
+                                        <td style="font-weight: {{ $qRow['expenditure'] > 0 ? '800' : '700' }}; color: {{ $qRow['expenditure'] > 0 ? '#DC2626' : '#64748B' }}; white-space: nowrap;">PKR {{ number_format($qRow['expenditure'], 2) }}</td>
                                         <td style="font-weight: 700; color: {{ $qRow['released_budget'] > 0 ? '#0052B4' : '#64748B' }}; white-space: nowrap;">PKR {{ number_format($qRow['released_budget'], 2) }}</td>
                                         <td style="font-weight: 700; color: {{ $qRow['has_data'] ? '#15803D' : '#64748B' }}; white-space: nowrap;">PKR {{ number_format($qRow['released_budget_balance'], 2) }}</td>
                                         <td>
@@ -1181,7 +1214,7 @@
                                 <tr>
                                     <td colspan="5" style="text-align: center;">Total</td>
                                     <td style="color: #111827; white-space: nowrap;">PKR {{ number_format($totalAllocated, 2) }}</td>
-                                    <td style="color: #DC2626; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('expenditure'), 2) }}</td>
+                                    <td style="color: #DC2626; font-weight: 900; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('expenditure'), 2) }}</td>
                                     <td style="color: #0052B4; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('released_budget'), 2) }}</td>
                                     <td style="color: #15803D; white-space: nowrap;">PKR {{ number_format($availableReleased, 2) }}</td>
                                     <td></td>
@@ -1247,7 +1280,7 @@
                                         <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #0B2863;" x-text="row.head_code"></td>
                                         <td style="font-weight: 700; color: #0B2863; text-align: left !important; padding-left: 14px;" x-text="row.head_name"></td>
                                         <td style="font-weight: 700; color: #111827;" x-text="formatMoney(row.original_budget)"></td>
-                                        <td style="font-weight: 700;" :style="row.viewExp > 0 ? 'color:#DC2626;' : 'color:#64748B;'" x-text="formatMoney(row.viewExp)"></td>
+                                        <td :style="row.viewExp > 0 ? 'color:#DC2626;font-weight:800;' : 'color:#64748B;font-weight:700;'" x-text="formatMoney(row.viewExp)"></td>
                                         <td style="font-weight: 700; color: #0052B4;" x-text="formatMoney(row.viewRel)"></td>
                                         <td style="font-weight: 700; color: #15803D;" x-text="formatMoney(row.viewBal)"></td>
                                         <td>
@@ -1303,7 +1336,7 @@
                         </div>
                         <div class="ds-bot-box">
                             <span>Total Expenditure:</span>
-                            <strong style="color: #DC2626;" x-text="'PKR ' + formatMoney(filteredTotals.expenditure)"></strong>
+                            <strong style="color: #DC2626; font-weight: 900;" x-text="'PKR ' + formatMoney(filteredTotals.expenditure)"></strong>
                         </div>
                         <div class="ds-bot-box">
                             <span>Total Released Budget:</span>
@@ -1384,7 +1417,7 @@
                                 <td style="text-align: left !important; font-weight: 600;">{{ $h->head_name }}</td>
                                 <td><span class="ds-qtr-pill">{{ $h->quarter ?: '-' }}</span></td>
                                 <td style="font-weight: 700;">{{ number_format($h->original_budget, 2) }}</td>
-                                <td style="font-weight: 700; color: #DC2626;">{{ number_format($h->expenditure, 2) }}</td>
+                                <td style="font-weight: 800; color: #DC2626;">{{ number_format($h->expenditure, 2) }}</td>
                                 <td style="font-weight: 700; color: #0052B4;">{{ number_format($h->released_budget, 2) }}</td>
                                 <td style="font-weight: 700; color: #15803D;">{{ number_format($h->released_balance, 2) }}</td>
                             </tr>
@@ -1394,7 +1427,7 @@
                         <tr>
                             <td colspan="4">Total</td>
                             <td>{{ number_format($budgetHeads->sum('original_budget'), 2) }}</td>
-                            <td style="color: #DC2626;">{{ number_format($budgetHeads->sum('expenditure'), 2) }}</td>
+                            <td style="color: #DC2626; font-weight: 900;">{{ number_format($budgetHeads->sum('expenditure'), 2) }}</td>
                             <td style="color: #0052B4;">{{ number_format($budgetHeads->sum('released_budget'), 2) }}</td>
                             <td style="color: #15803D;">{{ number_format($budgetHeads->sum(fn($h) => $h->released_balance), 2) }}</td>
                         </tr>
@@ -1576,8 +1609,8 @@
                         <div id="hqv-orig" style="font-size: 15px; font-weight: 800; color: #111827; margin-top: 3px;">PKR 0.00</div>
                     </div>
                     <div style="padding: 10px 12px; border-radius: 10px; background: #FFF1F2; border: 1.5px solid #FDA4AF; text-align: center;">
-                        <div style="font-size: 11px; font-weight: 700; color: #BE123C;">Expenditure</div>
-                        <div id="hqv-exp" style="font-size: 15px; font-weight: 800; color: #DC2626; margin-top: 3px;">PKR 0.00</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #BE123C;">Expenditure</div>
+                        <div id="hqv-exp" style="font-size: 15px; font-weight: 900; color: #DC2626; margin-top: 3px;">PKR 0.00</div>
                     </div>
                     <div style="padding: 10px 12px; border-radius: 10px; background: #EFF6FF; border: 1.5px solid #93C5FD; text-align: center;">
                         <div style="font-size: 11px; font-weight: 700; color: #0052B4;">Released Budget</div>

@@ -93,14 +93,15 @@ class BillController extends Controller
         $selectedTenderId = $request->get('tender_id');
         $selectedDeptId = $request->get('department_id');
 
-        // Auto-suggest next sequential numeric bill number
+        // Auto-suggest next free Bill & Serial Number if stocked, otherwise next sequential numeric bill number
+        $nextFreeSerialNo = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
         $latestNumeric = Bill::all()->filter(function ($b) {
             return is_numeric($b->bill_number);
         })->max(function ($b) {
             return (int) $b->bill_number;
         });
 
-        $suggestedBillNumber = $latestNumeric ? ((string) ($latestNumeric + 1)) : '11710';
+        $suggestedBillNumber = $nextFreeSerialNo ?: ($latestNumeric ? ((string) ($latestNumeric + 1)) : '11710');
 
         // Load all catalog products for instant datalist autocomplete & line item selection
         $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
@@ -260,13 +261,21 @@ class BillController extends Controller
             $docPath = $request->file('attachment')->store('bills_invoices', 'public');
         }
 
-        // Auto-assign unique bill number if provided is blank or taken
+        // Block reuse of permanently frozen Bill Numbers
         $requestedBillNo = trim($validated['bill_number'] ?? '');
+        if ($requestedBillNo !== '' && \App\Models\BillSerialNumber::frozen()->where('bill_no', $requestedBillNo)->exists()) {
+            return back()->withInput()
+                ->withErrors(['bill_number' => "Bill No. '{$requestedBillNo}' is permanently frozen/locked and cannot be reused."])
+                ->with('error', "Bill No. '{$requestedBillNo}' is permanently frozen and cannot be reused.");
+        }
+
+        // Auto-assign unique bill number if provided is blank or taken
         if (empty($requestedBillNo) || Bill::where('bill_number', $requestedBillNo)->exists()) {
+            $nextFreeSerial = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
             $latestNumeric = Bill::all()->filter(fn($b) => is_numeric($b->bill_number))->max(fn($b) => (int)$b->bill_number);
             $billNumber = ($requestedBillNo && !Bill::where('bill_number', $requestedBillNo)->exists())
                 ? $requestedBillNo
-                : (string)(($latestNumeric ?: 11710) + 1);
+                : ($nextFreeSerial ?: (string)(($latestNumeric ?: 11710) + 1));
         } else {
             $billNumber = $requestedBillNo;
         }
@@ -343,6 +352,16 @@ class BillController extends Controller
         foreach ($itemsData as $item) {
             $bill->items()->create($item);
         }
+
+        // Permanently freeze matching Bill & Serial Number record once bill is saved
+        \App\Models\BillSerialNumber::free()
+            ->where('bill_no', $bill->bill_number)
+            ->update([
+                'status' => 'frozen',
+                'freeze_date' => now(),
+                'used_in_bill' => $bill->bill_number,
+                'remarks' => 'Auto Locked',
+            ]);
 
         // Record expenditure on selected budget head if provided
         if (!empty($validated['budget_head_id'])) {

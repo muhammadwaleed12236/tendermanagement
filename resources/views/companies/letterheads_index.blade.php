@@ -1,252 +1,263 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
+        .lh-shell,
+        .lh-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            box-sizing: border-box;
+        }
+        .lh-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
         .lh-shell {
-            background-color: #ecf2f8;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 48px;
-            color: #0e2443;
+            padding: 18px 20px 48px;
+            color: #0B2863;
+            overflow-x: clip;
         }
         .lh-container {
-            max-width: 1440px;
+            max-width: 1420px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 22px;
-        }
-        .lh-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px;
+            gap: 18px;
         }
         .lh-breadcrumb {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
-            font-size: 0.78rem;
+            gap: 7px;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 6px;
-        }
-        .lh-breadcrumb a {
-            color: #1f62d6;
-            text-decoration: none;
-        }
-        .lh-breadcrumb a:hover {
-            text-decoration: underline;
-        }
-        .lh-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .lh-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 5px 0 0 0;
-        }
-
-        /* 3 Summary Cards (Matched to Department & Cost Centers Design System) */
-        .lh-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-        }
-        @media (max-width: 960px) {
-            .lh-stats-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        .lh-summary-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-bottom: 3.5px solid #1f62d6;
-            border-radius: 12px;
-            padding: 18px 22px;
-            min-height: 128px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.06);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-        .lh-summary-card.is-navy { border-bottom-color: #0e2443; }
-        .lh-summary-card.is-teal { border-bottom-color: #059669; }
-        .lh-summary-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            min-width: 0;
-        }
-        .lh-summary-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
-            background-color: #1f62d6;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(31, 98, 214, 0.25);
-            flex-shrink: 0;
-        }
-        .lh-summary-icon.is-navy {
-            background-color: #132c52;
-            box-shadow: 0 4px 10px rgba(14, 36, 67, 0.22);
-        }
-        .lh-summary-icon.is-teal {
-            background-color: #059669;
-            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.22);
-        }
-        .lh-summary-label {
-            font-size: 0.84rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #0e2443;
-        }
-        .lh-summary-count {
-            font-size: 2.05rem;
-            font-weight: 800;
-            color: #0e2443;
-            line-height: 1.05;
-            margin: 4px 0 3px;
-        }
-        .lh-summary-sub {
-            font-size: 0.84rem;
-            font-weight: 600;
             color: #475569;
         }
-        .lh-ring-wrap {
-            position: relative;
-            width: 60px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .lh-ring-text {
-            position: absolute;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #0e2443;
-        }
+        .lh-breadcrumb a { color: #0052B4; text-decoration: none; }
+        .lh-breadcrumb a:hover { text-decoration: underline; }
 
-        /* Full-Width One-Company-Per-Row Letterhead Card */
-        .lh-company-list {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-        .lh-company-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-left: 4px solid #1f62d6;
-            border-radius: 14px;
-            box-shadow: 0 4px 16px rgba(14, 36, 67, 0.06);
-            overflow: hidden;
-        }
-        .lh-company-card.accent-navy { border-left-color: #132c52; }
-        .lh-company-card.accent-teal { border-left-color: #0d9488; }
-        .lh-company-card.accent-indigo { border-left-color: #4f46e5; }
-
-        .lh-card-head {
-            background: #f8fafd;
-            border-bottom: 1px solid #e2e8f0;
+        /* Lock PDF Master Header Banner */
+        .lh-banner {
+            width: 100%;
+            min-height: 92px;
             padding: 16px 22px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
         }
-        .lh-card-identity {
+        .lh-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .lh-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) { .lh-banner-secretariat { display: block; } }
+        .lh-banner-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            position: relative;
+            z-index: 3;
             min-width: 0;
+            flex: 1 1 320px;
         }
-        .lh-company-index {
+        .lh-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 11px;
+            background: #FF9800;
+            color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 3px 9px;
-            border-radius: 9999px;
-            background: #e8f1ff;
-            color: #1f62d6;
-            font-size: 0.74rem;
-            font-weight: 800;
+            flex-shrink: 0;
+            font-size: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .lh-banner-divider {
+            width: 2px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 15px;
             flex-shrink: 0;
         }
-        .lh-company-avatar {
-            width: 38px;
-            height: 38px;
+        .lh-title { margin: 0; font-size: 22px; font-weight: 700; color: #FFFFFF; line-height: 28px; }
+        .lh-subtitle { margin: 2px 0 0; font-size: 13px; font-weight: 400; color: #E3F2FD; line-height: 18px; }
+        .lh-banner-actions { display: flex; align-items: center; gap: 9px; position: relative; z-index: 3; flex-wrap: wrap; }
+        .lh-banner-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 37px;
+            padding: 0 14px;
             border-radius: 10px;
-            color: #ffffff;
-            font-size: 0.86rem;
-            font-weight: 800;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            color: #0052B4;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+        }
+        .lh-banner-btn:hover { background: #EFF6FF; }
+
+        /* 3 Lock PDF Wave KPI Cards */
+        .lh-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 960px) { .lh-stats-grid { grid-template-columns: 1fr; } }
+
+        .lh-summary-card {
+            position: relative;
+            overflow: hidden;
+            background: #FFFFFF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 14px;
+            padding: 15px 18px 18px;
+            min-height: 108px;
+            box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .lh-summary-card.is-navy { border-color: #C4B5FD; --lh-w1: #EDE9FE; --lh-w2: #DDD6FE; }
+        .lh-summary-card.is-teal { border-color: #86EFAC; --lh-w1: #DCFCE7; --lh-w2: #BBF7D0; }
+        .lh-summary-card:not(.is-navy):not(.is-teal) { --lh-w1: #DBEAFE; --lh-w2: #BFDBFE; }
+        .lh-summary-left { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .lh-summary-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: #1D4ED8;
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.24);
             flex-shrink: 0;
         }
-        .lh-company-name {
-            font-size: 1.12rem;
-            font-weight: 800;
-            color: #0e2443;
-            margin: 0;
-            line-height: 1.25;
+        .lh-summary-icon.is-navy { background-color: #7C3AED; box-shadow: 0 4px 10px rgba(124, 58, 237, 0.24); }
+        .lh-summary-icon.is-teal { background-color: #16A34A; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.24); }
+        .lh-summary-label { font-size: 13px; font-weight: 700; color: #0B2863; line-height: 17px; }
+        .lh-summary-count { font-size: 24px; font-weight: 800; color: #0B2863; line-height: 28px; margin: 2px 0; font-variant-numeric: tabular-nums; }
+        .lh-summary-sub { font-size: 12px; font-weight: 600; color: #475569; }
+        .lh-ring-wrap { position: relative; z-index: 2; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .lh-ring-text { position: absolute; font-size: 12px; font-weight: 800; color: #0B2863; }
+        .lh-wave-svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 28px; pointer-events: none; z-index: 1; }
+
+        /* Full-Width Lock PDF Curved-Tab Company Cards */
+        .lh-company-list { display: flex; flex-direction: column; gap: 20px; }
+        .lh-company-card {
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
+            overflow: hidden;
         }
+        .lh-lock-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 48px;
+            padding-right: 16px;
+        }
+        .lh-lock-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; max-width: 100%; }
+        .lh-lock-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14.5px;
+            font-weight: 700;
+            padding: 7px 16px;
+            min-width: 280px;
+            white-space: nowrap;
+        }
+        .lh-lock-tab-ico {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .lh-curved-cap { width: 34px; min-height: 48px; flex-shrink: 0; display: block; margin-left: -1px; }
+        .lh-strip-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; }
         .lh-default-badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 3px 10px;
-            border-radius: 9999px;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1d4ed8;
-            font-size: 0.72rem;
-            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #1D4ED8;
+            font-size: 11.5px;
+            font-weight: 700;
         }
         .lh-btn-primary {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 7px;
-            height: 38px;
-            padding: 0 16px;
-            background-color: #1f62d6;
-            border: 1px solid #1a54bd;
-            border-radius: 8px;
-            color: #ffffff;
-            font-size: 0.82rem;
+            height: 36px;
+            padding: 0 15px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            border: 1px solid #0052B4;
+            border-radius: 9px;
+            color: #FFFFFF;
+            font-size: 12.5px;
             font-weight: 700;
             text-decoration: none;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24);
-            transition: background-color 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0, 82, 180, 0.25);
             white-space: nowrap;
         }
-        .lh-btn-primary:hover {
-            background-color: #1851b5;
-        }
+        .lh-btn-primary:hover { filter: brightness(1.06); }
 
         /* Side-by-Side Dual Template Previews */
         .lh-previews-grid {
-            padding: 20px 22px 24px;
+            padding: 18px 20px 22px;
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
-            background: #ffffff;
+            gap: 22px;
+            background: #FFFFFF;
         }
         @media (max-width: 900px) {
             .lh-previews-grid {
@@ -339,36 +350,65 @@
     <div class="lh-shell">
         <div class="lh-container">
 
-            <!-- Unified Page Header (Buttons Removed Per Specification) -->
-            <div class="lh-header-row">
-                <div>
-                    <div class="lh-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <span>Master Data Management</span>
-                        <span>/</span>
-                        <span style="color: #0e2443;">Official Letterheads</span>
+            <!-- Breadcrumb -->
+            <div class="lh-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house" style="margin-right:4px;"></i>Dashboard</a>
+                <span>/</span>
+                <span>Master Data Management</span>
+                <span>/</span>
+                <span style="color: #0B2863;">Official Letterheads</span>
+            </div>
+
+            <!-- Lock PDF Master Header Banner -->
+            <div class="lh-banner">
+                <svg class="lh-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="lh-banner-secretariat" aria-hidden="true">
+                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="lh-banner-left">
+                    <div class="lh-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-file-signature"></i>
                     </div>
-                    <h1 class="lh-title">
-                        <svg width="26" height="26" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Official Company Letterhead Templates</span>
-                    </h1>
-                    <p class="lh-subtitle">
-                        Review each company's official blank letterhead and invoice/quotation table template, or customize margins and body layout.
-                    </p>
+                    <div class="lh-banner-divider" aria-hidden="true"></div>
+                    <div style="min-width: 0;">
+                        <h1 class="lh-title">Official Company Letterhead Templates</h1>
+                        <p class="lh-subtitle">Review each company's official blank letterhead and invoice/quotation table template, or customize margins and body layout.</p>
+                    </div>
+                </div>
+
+                <div class="lh-banner-actions">
+                    <a href="{{ route('companies.index') }}" class="lh-banner-btn">
+                        <i class="fa-solid fa-building"></i>
+                        <span>Bidding Companies</span>
+                    </a>
                 </div>
             </div>
 
-            <!-- 3 Summary Cards (Matched to Department & Cost Centers Card Design) -->
+            <!-- 3 Lock PDF Wave KPI Cards -->
             <div class="lh-stats-grid">
                 <div class="lh-summary-card">
                     <div class="lh-summary-left">
                         <div class="lh-summary-icon">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                            </svg>
+                            <i class="fa-solid fa-building"></i>
                         </div>
                         <div>
                             <div class="lh-summary-label">Total Companies</div>
@@ -377,21 +417,20 @@
                         </div>
                     </div>
                     <div class="lh-ring-wrap">
-                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                        <svg width="58" height="58" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
                             <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#dbeafe" stroke-width="5.5" />
-                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#1f62d6" stroke-width="5.5"
+                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#1D4ED8" stroke-width="5.5"
                                     stroke-dasharray="{{ $ringCirc }}" stroke-dashoffset="{{ $totalOffset }}" stroke-linecap="round" />
                         </svg>
                         <span class="lh-ring-text">{{ $totalPct }}%</span>
                     </div>
+                    <svg class="lh-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--lh-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--lh-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
                 <div class="lh-summary-card is-navy">
                     <div class="lh-summary-left">
                         <div class="lh-summary-icon is-navy">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
+                            <i class="fa-solid fa-image"></i>
                         </div>
                         <div>
                             <div class="lh-summary-label">Custom Letterheads</div>
@@ -400,21 +439,20 @@
                         </div>
                     </div>
                     <div class="lh-ring-wrap">
-                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                        <svg width="58" height="58" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
                             <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#e2e8f0" stroke-width="5.5" />
-                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#0e2443" stroke-width="5.5"
+                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#7C3AED" stroke-width="5.5"
                                     stroke-dasharray="{{ $ringCirc }}" stroke-dashoffset="{{ $customOffset }}" stroke-linecap="round" />
                         </svg>
                         <span class="lh-ring-text">{{ $customPct }}%</span>
                     </div>
+                    <svg class="lh-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--lh-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--lh-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
                 <div class="lh-summary-card is-teal">
                     <div class="lh-summary-left">
                         <div class="lh-summary-icon is-teal">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
+                            <i class="fa-solid fa-file-invoice"></i>
                         </div>
                         <div>
                             <div class="lh-summary-label">System Default Layout</div>
@@ -423,13 +461,14 @@
                         </div>
                     </div>
                     <div class="lh-ring-wrap">
-                        <svg width="60" height="60" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
+                        <svg width="58" height="58" viewBox="0 0 60 60" style="transform: rotate(-90deg);">
                             <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#d1fae5" stroke-width="5.5" />
-                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#059669" stroke-width="5.5"
+                            <circle cx="30" cy="30" r="{{ $ringRadius }}" fill="none" stroke="#16A34A" stroke-width="5.5"
                                     stroke-dasharray="{{ $ringCirc }}" stroke-dashoffset="{{ $defaultOffset }}" stroke-linecap="round" />
                         </svg>
                         <span class="lh-ring-text">{{ $defaultPct }}%</span>
                     </div>
+                    <svg class="lh-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--lh-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--lh-w2)" fill-opacity="0.7"/></svg>
                 </div>
             </div>
 
@@ -474,24 +513,30 @@
                         ];
                     @endphp
 
-                    <section class="lh-company-card {{ $cardAccent }}" data-company-card="{{ $comp->id }}">
-                        <!-- Simplified Company Card Header -->
-                        <div class="lh-card-head">
-                            <div class="lh-card-identity">
-                                <span class="lh-company-index">#{{ $idx + 1 }}</span>
-                                <div class="lh-company-avatar" style="background-color: {{ $avatarBg }};">{{ $initials }}</div>
-                                <h2 class="lh-company-name">{{ $comp->company_name }}</h2>
-                                @if($comp->is_default)
-                                    <span class="lh-default-badge">Primary Default</span>
-                                @endif
+                    <section class="lh-company-card" data-company-card="{{ $comp->id }}">
+                        <!-- Lock PDF Curved-Tab Company Strip -->
+                        <div class="lh-lock-strip">
+                            <div class="lh-lock-tab-group">
+                                <div class="lh-lock-tab">
+                                    <span class="lh-lock-tab-ico" style="background-color: {{ $avatarBg }}; color: #FFFFFF;">{{ $initials }}</span>
+                                    <span>#{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }} &bull; {{ $comp->company_name }}</span>
+                                </div>
+                                <svg class="lh-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                                </svg>
                             </div>
 
-                            <a href="{{ route('companies.letterhead', $comp) }}" class="lh-btn-primary">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                                <span>Customize Letterhead &amp; Body &rarr;</span>
-                            </a>
+                            <div class="lh-strip-right">
+                                @if($comp->is_default)
+                                    <span class="lh-default-badge">
+                                        <i class="fa-solid fa-star" style="font-size:10px;"></i> Primary Default
+                                    </span>
+                                @endif
+                                <a href="{{ route('companies.letterhead', $comp) }}" class="lh-btn-primary">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>Customize Letterhead &amp; Body</span>
+                                </a>
+                            </div>
                         </div>
 
                         <!-- Two Side-by-Side A4 Template Previews -->

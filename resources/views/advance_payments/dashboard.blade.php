@@ -9,13 +9,14 @@
                 @include('advance_payments._sidebar')
 
                 <div class="adv-main">
-                    {{-- Top 4 Executive KPI Cards (PDF 1 Figure 1 & Advance Payment Dashboard with Contact Numbers.png) --}}
+                    {{-- Top 4 Executive KPI Cards (Lock PDF Wave Cards + Larger FA Icons + 2-Digit Padded Counts) --}}
                     <div class="adv-kpi-grid">
                         <div class="adv-kpi-card adv-kpi-blue">
+                            <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                             <div class="adv-kpi-icon">
-                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+                                <i class="fa-solid fa-coins"></i>
                             </div>
-                            <div>
+                            <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Total Outstanding</div>
                                 <div class="adv-kpi-val">PKR {{ number_format($stats['totalOutstanding'], 2) }}</div>
                                 <div class="adv-kpi-sub">Net Debit minus Credit balance</div>
@@ -23,49 +24,58 @@
                         </div>
 
                         <div class="adv-kpi-card adv-kpi-green">
+                            <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                             <div class="adv-kpi-icon">
-                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
                             </div>
-                            <div>
+                            <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Today's Recovery</div>
-                                <div class="adv-kpi-val">PKR {{ number_format($stats['todaysRecovery'], 2) }}</div>
+                                <div class="adv-kpi-val" style="color:#15803D;">PKR {{ number_format($stats['todaysRecovery'], 2) }}</div>
                                 <div class="adv-kpi-sub">{{ $stats['todaysRecoveryCount'] }} recovery {{ \Illuminate\Support\Str::plural('entry', $stats['todaysRecoveryCount']) }} today</div>
                             </div>
                         </div>
 
                         <div class="adv-kpi-card adv-kpi-purple">
+                            <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                             <div class="adv-kpi-icon">
-                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <i class="fa-solid fa-users"></i>
                             </div>
-                            <div>
+                            <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Total Customers</div>
-                                <div class="adv-kpi-val">{{ $stats['totalCustomers'] }}</div>
+                                <div class="adv-kpi-val" style="color:#5B21B6;font-size:24px;">{{ str_pad((string) $stats['totalCustomers'], 2, '0', STR_PAD_LEFT) }}</div>
                                 <div class="adv-kpi-sub">Customers with advance activity</div>
                             </div>
                         </div>
 
                         <div class="adv-kpi-card adv-kpi-amber">
+                            <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                             <div class="adv-kpi-icon">
-                                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                <i class="fa-solid fa-building-columns"></i>
                             </div>
-                            <div>
+                            <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Total Departments</div>
-                                <div class="adv-kpi-val">{{ $stats['totalDepartments'] }}</div>
+                                <div class="adv-kpi-val" style="color:#C2410C;font-size:24px;">{{ str_pad((string) $stats['totalDepartments'], 2, '0', STR_PAD_LEFT) }}</div>
                                 <div class="adv-kpi-sub">Represented master departments</div>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Recent Advance Transactions Panel (10 rows paginated + View Full History -> + View button) --}}
+                    {{-- Recent Advance Transactions Panel (Lock PDF Curved Tab + Separated Table + ERP Pagination) --}}
                     <div class="adv-panel">
                         <div class="adv-panel-head">
-                            <h2 class="adv-panel-title">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span>Recent Advance Transactions</span>
-                            </h2>
-                            <a href="{{ route('advance-payments.history') }}" class="adv-btn adv-btn-sm" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.4);border-radius:999px;">
-                                View Full History &rarr;
-                            </a>
+                            <div class="adv-tab-group">
+                                <h2 class="adv-panel-title">
+                                    <span class="adv-tab-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                                    <span>Recent Advance Transactions</span>
+                                </h2>
+                                <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="adv-panel-actions">
+                                <a href="{{ route('advance-payments.history') }}" class="adv-btn adv-btn-red adv-btn-sm">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                    <span>View Full History &rarr;</span>
+                                </a>
+                            </div>
                         </div>
 
                         <div class="adv-panel-body">
@@ -73,17 +83,17 @@
                                 <table class="adv-table">
                                     <thead>
                                         <tr>
-                                            <th>S. No.</th>
+                                            <th>Sr. No.</th>
                                             <th>Date</th>
                                             <th>Contact Person</th>
                                             <th>Contact No.</th>
                                             <th>Cost Centre</th>
                                             <th>Department Name</th>
                                             <th>Description</th>
-                                            <th style="text-align:right;">Debit (PKR)</th>
-                                            <th style="text-align:right;">Credit (PKR)</th>
-                                            <th style="text-align:right;">Outstanding (PKR)</th>
-                                            <th style="text-align:center;">Action</th>
+                                            <th>Debit (PKR)</th>
+                                            <th>Credit (PKR)</th>
+                                            <th>Outstanding (PKR)</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -95,19 +105,21 @@
                                                     : route('advance-payments.transactions.show', $tx->id);
                                             @endphp
                                             <tr>
-                                                <td style="font-weight:700;">{{ $sn }}</td>
-                                                <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
-                                                <td style="font-weight:700;">{{ $tx->display_contact_person }}</td>
+                                                <td style="font-weight:700;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td style="white-space:nowrap;">
+                                                    <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}
+                                                </td>
+                                                <td style="font-weight:700;color:#0B2863;">{{ $tx->display_contact_person }}</td>
                                                 <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
-                                                <td style="font-weight:700;">{{ $tx->display_cost_centre }}</td>
+                                                <td style="font-weight:700;color:#0052B4;">{{ $tx->display_cost_centre }}</td>
                                                 <td>{{ $tx->department?->name ?: '-' }}</td>
-                                                <td>{{ $tx->description }}</td>
+                                                <td style="text-align:left;">{{ $tx->description }}</td>
                                                 <td class="adv-num adv-debit">{{ number_format($tx->debit_value, 2) }}</td>
                                                 <td class="adv-num adv-credit">{{ number_format($tx->credit_value, 2) }}</td>
                                                 <td class="adv-num adv-balance">{{ number_format($tx->outstanding_value, 2) }}</td>
-                                                <td style="text-align:center;white-space:nowrap;">
-                                                    <a href="{{ $detailUrl }}" class="adv-btn adv-btn-white adv-btn-sm" style="color:#0b6ef6;border-color:#bfdbfe;">
-                                                        View
+                                                <td style="white-space:nowrap;">
+                                                    <a href="{{ $detailUrl }}" class="adv-icon-action adv-act-view" title="View Details">
+                                                        <i class="fa-solid fa-eye"></i>
                                                     </a>
                                                 </td>
                                             </tr>
@@ -122,11 +134,8 @@
                                 </table>
                             </div>
 
-                            <div class="adv-footer-strip">
-                                <div style="font-size:0.78rem;font-weight:700;color:#475569;">
-                                    Showing {{ $recentTransactions->firstItem() ?? 0 }} to {{ $recentTransactions->lastItem() ?? 0 }} of {{ $recentTransactions->total() }} entries
-                                </div>
-                                <div>{{ $recentTransactions->links() }}</div>
+                            <div style="margin-top: 12px;">
+                                <x-erp-pagination :paginator="$recentTransactions" label="entries" />
                             </div>
                         </div>
                     </div>

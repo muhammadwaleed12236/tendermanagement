@@ -225,6 +225,14 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('companies', \App\Http\Controllers\CompanyController::class);
     Route::patch('/companies/{company}/set-default', [\App\Http\Controllers\CompanyController::class, 'setDefault'])->name('companies.set-default');
 
+    // Invoice Number Management (Bill & Serial Number Management)
+    Route::get('/bill-serials', [\App\Http\Controllers\BillSerialNumberController::class, 'index'])->name('bill-serials.index');
+    Route::get('/bill-serials/company-stats', [\App\Http\Controllers\BillSerialNumberController::class, 'companyStats'])->name('bill-serials.company-stats');
+    Route::post('/bill-serials/parse', [\App\Http\Controllers\BillSerialNumberController::class, 'parse'])->name('bill-serials.parse');
+    Route::post('/bill-serials', [\App\Http\Controllers\BillSerialNumberController::class, 'store'])->name('bill-serials.store');
+    Route::get('/bill-serials/export', [\App\Http\Controllers\BillSerialNumberController::class, 'export'])->name('bill-serials.export');
+    Route::delete('/bill-serials/{billSerialNumber}', [\App\Http\Controllers\BillSerialNumberController::class, 'destroy'])->name('bill-serials.destroy');
+
     // User & Role Management
     Route::get('/roles', [\App\Http\Controllers\UserController::class, 'roles'])->name('roles.index');
     Route::post('/roles/permissions', [\App\Http\Controllers\UserController::class, 'updateRolePermissions'])->name('roles.update-permissions');

@@ -1,88 +1,111 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
         .lhd-shell {
-            background-color: #ecf2f8;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 20px 24px 48px;
-            color: #0e2443;
+            padding: 18px 20px 48px;
+            color: #0B2863;
         }
         .lhd-container {
             max-width: 1560px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 18px;
-        }
-        .lhd-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 14px;
+            gap: 16px;
         }
         .lhd-breadcrumb {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 7px;
-            font-size: 0.78rem;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 5px;
+            color: #475569;
         }
-        .lhd-breadcrumb a {
-            color: #1f62d6;
-            text-decoration: none;
-        }
-        .lhd-breadcrumb a:hover {
-            text-decoration: underline;
-        }
-        .lhd-title {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .lhd-subtitle {
-            font-size: 0.84rem;
-            color: #5b6b82;
-            margin: 4px 0 0 0;
-        }
-        .lhd-toolbar-actions {
+        .lhd-breadcrumb a { color: #0052B4; text-decoration: none; }
+        .lhd-breadcrumb a:hover { text-decoration: underline; }
+
+        /* Lock PDF Master Header Banner */
+        .lhd-banner {
+            width: 100%;
+            min-height: 90px;
+            padding: 15px 22px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 14px;
         }
+        .lhd-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .lhd-banner-left {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+            flex: 1 1 340px;
+        }
+        .lhd-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 11px;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .lhd-banner-divider {
+            width: 2px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 15px;
+            flex-shrink: 0;
+        }
+        .lhd-title { font-size: 21px; font-weight: 700; color: #FFFFFF; margin: 0; line-height: 27px; }
+        .lhd-subtitle { font-size: 12.5px; color: #E3F2FD; margin: 2px 0 0 0; }
+        .lhd-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; position: relative; z-index: 3; }
         .lhd-switcher {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            height: 38px;
+            height: 37px;
             padding: 0 12px;
-            background: #ffffff;
-            border: 1px solid #cfd9e6;
-            border-radius: 8px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
         }
-        .lhd-switcher-label {
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #5b6b82;
-        }
+        .lhd-switcher-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
         .lhd-switcher select {
             border: none;
             background: transparent;
-            font-size: 0.82rem;
+            font-size: 12.5px;
             font-weight: 800;
-            color: #0e2443;
+            color: #0B2863;
             padding: 0 22px 0 0;
             cursor: pointer;
             outline: none;
@@ -91,46 +114,26 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 15px;
-            border-radius: 8px;
-            font-size: 0.82rem;
+            gap: 7px;
+            height: 37px;
+            padding: 0 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
             transition: all 0.15s ease;
             white-space: nowrap;
         }
-        .lhd-btn-white {
-            background: #ffffff;
-            border: 1px solid #cfd9e6;
-            color: #0e2443;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-        .lhd-btn-white:hover {
-            background: #f8fafd;
-            border-color: #93c5fd;
-            color: #1f62d6;
-        }
+        .lhd-btn-white { background: #FFFFFF; border: 1.5px solid #BFDBFE; color: #0052B4; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
+        .lhd-btn-white:hover { background: #EFF6FF; }
         .lhd-btn-primary {
-            background: #1f62d6;
-            border: 1px solid #1a54bd;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24);
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            border: 1.5px solid #FFFFFF;
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0, 82, 180, 0.28);
         }
-        .lhd-btn-primary:hover {
-            background: #1851b5;
-        }
-        .lhd-btn-navy {
-            background: #132c52;
-            border: 1px solid #0e2443;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.22);
-        }
-        .lhd-btn-navy:hover {
-            background: #0e2443;
-        }
+        .lhd-btn-primary:hover { filter: brightness(1.06); }
 
         /* 3-Panel Designer Workspace (Left Panel | Wide Center A4 Preview | Right Panel) */
         .lhd-workspace {
@@ -184,29 +187,31 @@
         }
         .lhd-panel-card {
             background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: 0 3px 10px rgba(14, 36, 67, 0.05);
+            border: 2px solid #1565C0;
+            border-radius: 13px;
+            padding: 15px 16px;
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.09);
             min-width: 0;
         }
         .lhd-panel-head {
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            margin: -15px -16px 12px -16px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            border-bottom: 1.5px solid #1565C0;
+            color: #FFFFFF;
         }
         .lhd-panel-title {
-            font-size: 0.8rem;
+            font-size: 12.5px;
             font-weight: 800;
-            line-height: 1.35;
+            line-height: 1.3;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #0e2443;
+            letter-spacing: 0.03em;
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             gap: 7px;
@@ -214,33 +219,17 @@
             min-width: 0;
             overflow-wrap: anywhere;
         }
-        .lhd-panel-title > span:last-child {
-            min-width: 0;
-            overflow-wrap: anywhere;
-        }
-        .lhd-dot-blue {
-            width: 9px;
-            height: 9px;
-            border-radius: 9999px;
-            background: #1f62d6;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-        .lhd-dot-navy {
-            width: 9px;
-            height: 9px;
-            border-radius: 9999px;
-            background: #0e2443;
-            display: inline-block;
-            flex-shrink: 0;
-        }
+        .lhd-panel-title > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+        .lhd-dot-blue { width: 8px; height: 8px; border-radius: 9999px; background: #FF9800; display: inline-block; flex-shrink: 0; }
+        .lhd-dot-navy { width: 8px; height: 8px; border-radius: 9999px; background: #FFFFFF; display: inline-block; flex-shrink: 0; }
         .lhd-badge {
-            font-size: 0.68rem;
+            font-size: 10.5px;
             font-weight: 800;
             padding: 2px 8px;
             border-radius: 9999px;
-            background: #e8f1ff;
-            color: #1f62d6;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #FFFFFF;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -431,25 +420,31 @@
     <div class="lhd-shell" x-data="letterheadDesigner()" x-init="initScale()">
         <div class="lhd-container">
 
-            <!-- Unified Page Header -->
-            <div class="lhd-header-row">
-                <div>
-                    <div class="lhd-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <a href="{{ route('companies.letterheads') }}">Official Letterheads</a>
-                        <span>/</span>
-                        <span style="color: #0e2443;">{{ $company->company_name }}</span>
+            <!-- Breadcrumb -->
+            <div class="lhd-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house" style="margin-right:4px;"></i>Dashboard</a>
+                <span>/</span>
+                <a href="{{ route('companies.letterheads') }}">Official Letterheads</a>
+                <span>/</span>
+                <span style="color: #0B2863;">{{ $company->company_name }}</span>
+            </div>
+
+            <!-- Lock PDF Master Header Banner -->
+            <div class="lhd-banner">
+                <svg class="lhd-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="lhd-banner-left">
+                    <div class="lhd-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-file-lines"></i>
                     </div>
-                    <h1 class="lhd-title">
-                        <svg width="24" height="24" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Letterhead &amp; Inner Body Designer: {{ $company->company_name }}</span>
-                    </h1>
-                    <p class="lhd-subtitle">
-                        Configure official letterhead mode, upload banner scans, adjust margins, and inspect live A4 company templates.
-                    </p>
+                    <div class="lhd-banner-divider" aria-hidden="true"></div>
+                    <div style="min-width: 0;">
+                        <h1 class="lhd-title">Letterhead &amp; Inner Body Designer: {{ $company->company_name }}</h1>
+                        <p class="lhd-subtitle">Upload your official company letterhead, adjust body margins, and customize inner quotation body texts.</p>
+                    </div>
                 </div>
 
                 <div class="lhd-toolbar-actions">
@@ -465,7 +460,7 @@
                     </div>
 
                     <a href="{{ route('companies.letterheads') }}" class="lhd-btn lhd-btn-white">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
+                        <i class="fa-solid fa-list"></i>
                         <span>All Letterheads</span>
                     </a>
 
@@ -473,8 +468,8 @@
                         <a href="{{ route('bills.quotation', [$bill, 1]) }}?company_id={{ $company->id }}"
                            target="_blank"
                            class="lhd-btn lhd-btn-primary">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                            <span>Test in Quotation View &#8599;</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Test in Quotation View</span>
                         </a>
                     @endif
                 </div>

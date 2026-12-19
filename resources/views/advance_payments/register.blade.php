@@ -11,26 +11,41 @@
                 <div class="adv-main">
                     <div class="adv-panel">
                         <div class="adv-panel-head">
-                            <h2 class="adv-panel-title">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-                                <span>Advance Register</span>
-                            </h2>
+                            <div class="adv-tab-group">
+                                <h2 class="adv-panel-title">
+                                    <span class="adv-tab-ico"><i class="fa-solid fa-coins"></i></span>
+                                    <span>Advance Register</span>
+                                </h2>
+                                <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
                             <div class="adv-panel-actions" x-data="{ exportOpen: false }">
                                 @if($canWrite)
-                                    <a href="{{ route('advance-payments.register.create') }}" class="adv-btn adv-btn-green">+ New Advance</a>
-                                    <a href="{{ route('advance-payments.bulk-import') }}" class="adv-btn adv-btn-purple">Bulk Import</a>
+                                    <a href="{{ route('advance-payments.register.create') }}" class="adv-btn adv-btn-green">
+                                        <i class="fa-solid fa-plus"></i><span>New Advance</span>
+                                    </a>
+                                    <a href="{{ route('advance-payments.bulk-import') }}" class="adv-btn adv-btn-purple">
+                                        <i class="fa-solid fa-file-arrow-up"></i><span>Bulk Import</span>
+                                    </a>
                                 @endif
                                 <div style="position:relative;">
                                     <button type="button" class="adv-btn adv-btn-blue" @click="exportOpen = !exportOpen">
-                                        Export &#9662;
+                                        <i class="fa-solid fa-download"></i><span>Export</span><i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
                                     </button>
-                                    <div x-show="exportOpen" x-cloak @click.outside="exportOpen = false" style="position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,0.14);min-width:150px;z-index:30;padding:4px;">
-                                        <a href="{{ route('advance-payments.register.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" style="display:block;padding:7px 12px;font-size:0.78rem;font-weight:700;color:#0e2443;text-decoration:none;">Export Excel (.xlsx)</a>
-                                        <a href="{{ route('advance-payments.register.export', array_merge(request()->query(), ['format' => 'csv'])) }}" style="display:block;padding:7px 12px;font-size:0.78rem;font-weight:700;color:#0e2443;text-decoration:none;">Export CSV (.csv)</a>
-                                        <button type="button" onclick="window.print()" style="display:block;width:100%;text-align:left;background:none;border:none;padding:7px 12px;font-size:0.78rem;font-weight:700;color:#0e2443;cursor:pointer;">Print / Save PDF</button>
+                                    <div x-show="exportOpen" x-cloak @click.outside="exportOpen = false" style="position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1.5px solid #B6D4F6;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,0.14);min-width:170px;z-index:30;padding:5px;">
+                                        <a href="{{ route('advance-payments.register.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" style="display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#0B2863;text-decoration:none;border-radius:7px;">
+                                            <i class="fa-solid fa-file-excel" style="color:#16A34A;"></i> Export Excel (.xlsx)
+                                        </a>
+                                        <a href="{{ route('advance-payments.register.export', array_merge(request()->query(), ['format' => 'csv'])) }}" style="display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#0B2863;text-decoration:none;border-radius:7px;">
+                                            <i class="fa-solid fa-file-csv" style="color:#0284C7;"></i> Export CSV (.csv)
+                                        </a>
+                                        <button type="button" onclick="window.print()" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;padding:8px 12px;font-size:12.5px;font-weight:700;color:#0B2863;cursor:pointer;border-radius:7px;">
+                                            <i class="fa-solid fa-file-pdf" style="color:#DC2626;"></i> Print / Save PDF
+                                        </button>
                                     </div>
                                 </div>
-                                <a href="{{ route('advance-payments.register', request()->query()) }}" class="adv-btn adv-btn-white">Refresh</a>
+                                <a href="{{ route('advance-payments.register', request()->query()) }}" class="adv-btn adv-btn-white">
+                                    <i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span>
+                                </a>
                             </div>
                         </div>
 
@@ -82,8 +97,8 @@
                                     </select>
                                 </div>
                                 <div style="display:flex;gap:8px;align-items:center;">
-                                    <button type="submit" class="adv-btn adv-btn-blue">Search</button>
-                                    <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white">Reset</a>
+                                    <button type="submit" class="adv-btn adv-btn-blue"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
+                                    <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-white"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></a>
                                 </div>
                             </form>
 
@@ -92,49 +107,54 @@
                                 <table class="adv-table">
                                     <thead>
                                         <tr>
-                                            <th>S. No.</th>
+                                            <th>Sr. No.</th>
                                             <th>Date</th>
                                             <th>Contact Person</th>
                                             <th>Contact No.</th>
                                             <th>Cost Centre</th>
                                             <th>Department Name</th>
                                             <th>Description</th>
-                                            <th style="text-align:right;">Debit (PKR)</th>
-                                            <th style="text-align:right;">Credit (PKR)</th>
-                                            <th style="text-align:right;">Outstanding (PKR)</th>
-                                            <th style="text-align:center;">Action</th>
+                                            <th>Debit (PKR)</th>
+                                            <th>Credit (PKR)</th>
+                                            <th>Outstanding (PKR)</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($transactions as $idx => $tx)
                                             @php $sn = ($transactions->currentPage() - 1) * $transactions->perPage() + $idx + 1; @endphp
                                             <tr>
-                                                <td style="font-weight:700;">{{ $sn }}</td>
-                                                <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
-                                                <td style="font-weight:700;">{{ $tx->display_contact_person }}</td>
+                                                <td style="font-weight:700;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td style="white-space:nowrap;">
+                                                    <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}
+                                                </td>
+                                                <td style="font-weight:700;color:#0B2863;">{{ $tx->display_contact_person }}</td>
                                                 <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
-                                                <td style="font-weight:700;">{{ $tx->display_cost_centre }}</td>
+                                                <td style="font-weight:700;color:#0052B4;">{{ $tx->display_cost_centre }}</td>
                                                 <td>{{ $tx->department?->name ?: '-' }}</td>
-                                                <td>{{ $tx->description }}</td>
+                                                <td style="text-align:left;">{{ $tx->description }}</td>
                                                 <td class="adv-num adv-debit">{{ number_format($tx->debit_value, 2) }}</td>
                                                 <td class="adv-num adv-credit">{{ number_format($tx->credit_value, 2) }}</td>
                                                 <td class="adv-num adv-balance">{{ number_format($tx->outstanding_value, 2) }}</td>
-                                                <td style="text-align:center;white-space:nowrap;">
+                                                <td style="white-space:nowrap;">
                                                     <div style="display:inline-flex;align-items:center;gap:6px;">
-                                                        <a href="{{ route('advance-payments.transactions.show', $tx->id) }}" title="View Details" class="adv-icon-action adv-act-doc" style="background:#eef5ff;color:#0b6ef6;">
-                                                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                        <a href="{{ route('advance-payments.transactions.show', $tx->id) }}" title="View Details" class="adv-icon-action adv-act-view">
+                                                            <i class="fa-solid fa-eye"></i>
                                                         </a>
                                                         @if($canWrite)
-                                                            <a href="{{ route('advance-payments.transactions.edit', $tx->id) }}" title="Edit Entry" class="adv-icon-action" style="background:#eef5ff;color:#0a3d91;">
-                                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                            <a href="{{ route('advance-payments.transactions.edit', $tx->id) }}" title="Edit Entry" class="adv-icon-action adv-act-edit">
+                                                                <i class="fa-solid fa-pen-to-square"></i>
                                                             </a>
                                                         @endif
                                                         @if($canDelete)
-                                                            <form action="{{ route('advance-payments.transactions.destroy', $tx->id) }}" method="POST" style="margin:0;display:inline;" onsubmit="return confirm('Soft-delete advance entry {{ $tx->advance_no }}?');">
+                                                            <form id="del-adv-{{ $tx->id }}" action="{{ route('advance-payments.transactions.destroy', $tx->id) }}" method="POST" style="margin:0;display:inline;">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <button type="submit" title="Delete Entry" class="adv-icon-action" style="background:#fff1f2;color:#dc2626;">
-                                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                                <button type="button"
+                                                                        title="Delete Entry"
+                                                                        class="adv-icon-action adv-act-del"
+                                                                        onclick="const f=document.getElementById('del-adv-{{ $tx->id }}'); if (typeof window.openConfirmDeleteModal==='function') { window.openConfirmDeleteModal('Are you sure you want to delete advance entry {{ addslashes($tx->advance_no) }}?', () => f.submit()); } else if (confirm('Soft-delete advance entry {{ addslashes($tx->advance_no) }}?')) { f.submit(); }">
+                                                                    <i class="fa-solid fa-trash-can"></i>
                                                                 </button>
                                                             </form>
                                                         @endif
@@ -148,18 +168,14 @@
                                 </table>
                             </div>
 
-                            {{-- Footer Totals & Pagination --}}
-                            <div class="adv-footer-strip">
-                                <div style="font-size:0.78rem;font-weight:700;color:#475569;">
-                                    Showing {{ $transactions->firstItem() ?? 0 }} to {{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }} entries
-                                </div>
-                                <div class="adv-totals-pills">
-                                    <span class="adv-tot-chip adv-tot-debit">Total Debit: PKR {{ number_format($filteredDebit, 2) }}</span>
-                                    <span class="adv-tot-chip adv-tot-credit">Total Credit: PKR {{ number_format($filteredCredit, 2) }}</span>
-                                    <span class="adv-tot-chip adv-tot-out">Outstanding: PKR {{ number_format($filteredOutstanding, 2) }}</span>
-                                </div>
-                                <div>{{ $transactions->links() }}</div>
+                            {{-- Footer Totals & Lock PDF Pagination --}}
+                            <div class="adv-totals-pills" style="justify-content:flex-end;">
+                                <span class="adv-tot-chip adv-tot-debit">Total Debit: PKR {{ number_format($filteredDebit, 2) }}</span>
+                                <span class="adv-tot-chip adv-tot-credit">Total Credit: PKR {{ number_format($filteredCredit, 2) }}</span>
+                                <span class="adv-tot-chip adv-tot-out">Outstanding: PKR {{ number_format($filteredOutstanding, 2) }}</span>
                             </div>
+
+                            <x-erp-pagination :paginator="$transactions" label="entries" />
                         </div>
                     </div>
                 </div>

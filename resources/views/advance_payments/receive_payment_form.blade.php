@@ -35,11 +35,18 @@
                 <div class="adv-main">
                     <div class="adv-panel">
                         <div class="adv-panel-head">
-                            <h2 class="adv-panel-title">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2"/></svg>
-                                <span>{{ $title }}</span>
-                            </h2>
-                            <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white adv-btn-sm">&larr; Back to {{ $isEdit ? 'Payment List' : 'Receive Payment' }}</a>
+                            <div class="adv-tab-group">
+                                <h2 class="adv-panel-title">
+                                    <span class="adv-tab-ico"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                                    <span>{{ $title }}</span>
+                                </h2>
+                                <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="adv-panel-actions">
+                                <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white adv-btn-sm">
+                                    <i class="fa-solid fa-arrow-left"></i><span>Back to {{ $isEdit ? 'Payment List' : 'Receive Payment' }}</span>
+                                </a>
+                            </div>
                         </div>
 
                         <form method="POST"
@@ -49,15 +56,18 @@
                             @if($isEdit) @method('PUT') @endif
                             <input type="hidden" name="idempotency_token" value="{{ $idempotencyToken }}">
 
-                            {{-- Row 1: Receipt No. (Auto/Locked), Payment Date *, Contact Person *, Contact No. --}}
+                            {{-- Row 1: Receipt No., Payment Date *, Contact Person *, Contact No. --}}
                             <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;">
                                 <div>
                                     <label class="adv-label">Receipt No.</label>
-                                    <input type="text" readonly value="{{ $nextReceiptNo }}" class="adv-input" style="background:#dbeafe;color:#0a3d91;font-weight:800;border-color:#93c5fd;">
+                                    <input type="text" readonly value="{{ $nextReceiptNo }}" class="adv-input" style="background:#DBEAFE;color:#0B2863;font-weight:800;border-color:#93C5FD;">
                                 </div>
                                 <div>
                                     <label class="adv-label">Payment Date <span class="req">*</span></label>
-                                    <input type="date" name="transaction_date" required value="{{ old('transaction_date', $payment?->transaction_date?->toDateString() ?? now()->toDateString()) }}" class="adv-input">
+                                    <div class="adv-input-ico-wrap">
+                                        <i class="fa-regular fa-calendar-days"></i>
+                                        <input type="date" name="transaction_date" required value="{{ old('transaction_date', $payment?->transaction_date?->toDateString() ?? now()->toDateString()) }}" class="adv-input">
+                                    </div>
                                 </div>
                                 <div>
                                     <label class="adv-label">Contact Person <span class="req">*</span></label>
@@ -65,7 +75,10 @@
                                 </div>
                                 <div>
                                     <label class="adv-label">Contact No.</label>
-                                    <input type="text" name="contact_no" x-model="contactNo" class="adv-input" placeholder="0333-2972224">
+                                    <div class="adv-input-ico-wrap">
+                                        <i class="fa-solid fa-phone"></i>
+                                        <input type="text" name="contact_no" x-model="contactNo" class="adv-input" placeholder="0333-2972224">
+                                    </div>
                                 </div>
                             </div>
 
@@ -103,29 +116,32 @@
                                 </div>
                             </div>
 
-                            {{-- Row 3: Outstanding Balance | Payment Amount * | Remaining Balance --}}
+                            {{-- Row 3: 3 Lock PDF Wave Cards (Outstanding Balance | Payment Amount * | Remaining Balance) --}}
                             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;">
                                 <div class="adv-kpi-card adv-kpi-blue">
-                                    <div class="adv-kpi-icon"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0"/></svg></div>
-                                    <div>
+                                    <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                                    <div class="adv-kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                                    <div class="adv-kpi-body">
                                         <div class="adv-kpi-lbl">{{ $isEdit ? 'Previous Outstanding' : 'Outstanding Balance' }}</div>
-                                        <div class="adv-kpi-val" style="color:#0a3d91;" x-text="'PKR ' + formatMoney(outstandingValue())"></div>
+                                        <div class="adv-kpi-val" style="color:#0052B4;" x-text="'PKR ' + formatMoney(outstandingValue())"></div>
                                     </div>
                                 </div>
 
-                                <div class="adv-kpi-card" style="background:#eef5ff;border-color:#93c5fd;">
-                                    <div class="adv-kpi-icon" style="background:linear-gradient(135deg,#0b6ef6,#0047b3);"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2"/></svg></div>
-                                    <div style="flex:1;">
+                                <div class="adv-kpi-card adv-kpi-blue" style="background:#EFF6FF;">
+                                    <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                                    <div class="adv-kpi-icon"><i class="fa-solid fa-coins"></i></div>
+                                    <div class="adv-kpi-body">
                                         <label class="adv-label" style="margin-bottom:4px;">Payment Amount <span class="req">*</span></label>
-                                        <input type="number" step="0.01" min="0.01" name="amount" x-model="payAmount" required class="adv-input" style="font-weight:900;font-size:0.95rem;">
+                                        <input type="number" step="0.01" min="0.01" name="amount" x-model="payAmount" required class="adv-input" style="font-weight:800;font-size:15px;">
                                     </div>
                                 </div>
 
                                 <div class="adv-kpi-card adv-kpi-green">
-                                    <div class="adv-kpi-icon"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
-                                    <div>
+                                    <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
+                                    <div class="adv-kpi-icon"><i class="fa-solid fa-calculator"></i></div>
+                                    <div class="adv-kpi-body">
                                         <div class="adv-kpi-lbl">Remaining Balance</div>
-                                        <div class="adv-kpi-val" style="color:#15803d;" x-text="'PKR ' + formatMoney(remainingValue())"></div>
+                                        <div class="adv-kpi-val" style="color:#15803D;" x-text="'PKR ' + formatMoney(remainingValue())"></div>
                                     </div>
                                 </div>
                             </div>
@@ -146,11 +162,13 @@
                                 @endforeach
                             </datalist>
 
-                            <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+                            <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1.5px solid #E2EBF6;">
                                 <button type="submit" class="adv-btn adv-btn-green">
-                                    {{ $isEdit ? 'Update Payment' : 'Save Payment' }}
+                                    <i class="fa-solid fa-floppy-disk"></i><span>{{ $isEdit ? 'Update Payment' : 'Save Payment' }}</span>
                                 </button>
-                                <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white">&times; Cancel</a>
+                                <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white">
+                                    <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                                </a>
                             </div>
                         </form>
                     </div>

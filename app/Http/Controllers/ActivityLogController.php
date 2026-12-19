@@ -32,6 +32,24 @@ class ActivityLogController extends Controller
             $query->where('action', $action);
         }
 
+        // 3.5 Filter by Category (Security | Data Entry | Finance | View)
+        if ($category = $request->query('category')) {
+            $catLower = strtolower((string) $category);
+            $query->where(function ($q) use ($catLower) {
+                if ($catLower === 'security') {
+                    $q->whereIn('action', ['login', 'logout', 'failed_login', 'purge'])
+                      ->orWhereIn('module', ['Auth', 'Users', 'Security']);
+                } elseif ($catLower === 'view') {
+                    $q->whereIn('action', ['view', 'viewed', 'export', 'print', 'download']);
+                } elseif ($catLower === 'finance') {
+                    $q->whereIn('module', ['Bills', 'Cheques', 'Banks', 'Bank & Vaults', 'Finance', 'Budget', 'Advance Payment', 'Invoice Numbers', 'Expenses'])
+                      ->orWhereIn('action', ['transfer', 'deposit', 'withdraw']);
+                } elseif ($catLower === 'data entry') {
+                    $q->whereIn('action', ['created', 'create', 'updated', 'update', 'deleted', 'delete', 'imported', 'import']);
+                }
+            });
+        }
+
         // 4. Filter by Date range
         if ($dateFrom = $request->query('date_from')) {
             try {
@@ -58,7 +76,11 @@ class ActivityLogController extends Controller
             });
         }
 
-        $logs = $query->paginate(25)->withQueryString();
+        $perPage = (int) $request->query('per_page', 25);
+        if (!in_array($perPage, [25, 50, 100], true)) {
+            $perPage = 25;
+        }
+        $logs = $query->paginate($perPage)->withQueryString();
 
         // High-level KPIs
         $totalCount = ActivityLog::count();
@@ -93,7 +115,8 @@ class ActivityLogController extends Controller
             'topModuleCount',
             'usersList',
             'modulesList',
-            'actionsList'
+            'actionsList',
+            'perPage'
         ));
     }
 

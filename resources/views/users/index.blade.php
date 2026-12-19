@@ -1,256 +1,330 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
     <style>
+        .usr-shell,
+        .usr-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            box-sizing: border-box;
+        }
+        .usr-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
+
         .usr-shell {
-            background-color: #ecf2f8;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 44px;
-            color: #0e2443;
+            padding: 18px 20px 44px;
+            color: #0B2863;
+            overflow-x: clip;
         }
         .usr-container {
-            max-width: 1440px;
+            max-width: 1420px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
-        }
-        .usr-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
             gap: 16px;
         }
+
         .usr-breadcrumb {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 7px;
-            font-size: 0.78rem;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 5px;
+            color: #475569;
         }
-        .usr-breadcrumb a {
-            color: #1f62d6;
-            text-decoration: none;
-        }
+        .usr-breadcrumb a { color: #0052B4; text-decoration: none; }
         .usr-breadcrumb a:hover { text-decoration: underline; }
-        .usr-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
+
+        .usr-alert-success {
+            background: #ECFDF5;
+            border: 1.5px solid #86EFAC;
+            color: #14532D;
+            border-radius: 11px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 700;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
         }
-        .usr-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 4px 0 0;
+        .usr-alert-error {
+            background: #FEF2F2;
+            border: 1.5px solid #FCA5A5;
+            color: #991B1B;
+            border-radius: 11px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
-        .usr-actions {
+
+        /* Lock PDF Master Header Banner */
+        .usr-banner {
+            width: 100%;
+            min-height: 92px;
+            padding: 16px 22px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 14px;
         }
+        .usr-banner-wave {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .usr-banner-left {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            min-width: 0;
+            flex: 1 1 320px;
+        }
+        .usr-banner-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 11px;
+            background: #FF9800;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .usr-banner-divider {
+            width: 2px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.65);
+            margin: 0 15px;
+            flex-shrink: 0;
+        }
+        .usr-title { margin: 0; font-size: 22px; font-weight: 700; color: #FFFFFF; line-height: 28px; }
+        .usr-subtitle { margin: 2px 0 0; font-size: 13px; font-weight: 400; color: #E3F2FD; line-height: 18px; }
+        .usr-banner-actions { display: flex; align-items: center; gap: 9px; position: relative; z-index: 3; flex-wrap: wrap; }
+
         .usr-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 15px;
-            border-radius: 8px;
-            font-size: 0.82rem;
+            gap: 7px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 9px;
+            font-size: 12.5px;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
+            border: 1.5px solid transparent;
+            transition: all 0.14s ease;
             white-space: nowrap;
         }
-        .usr-btn-white {
-            background: #ffffff;
-            border-color: #cfd9e6;
-            color: #0e2443;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-        .usr-btn-white:hover {
-            background: #f8fafd;
-            border-color: #93c5fd;
-            color: #1f62d6;
-        }
-        .usr-btn-navy {
-            background: #132c52;
-            border-color: #0e2443;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
-        }
-        .usr-btn-navy:hover { background: #0e2443; }
+        .usr-btn-white { background: #FFFFFF; border-color: #BFDBFE; color: #0B2863; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10); }
+        .usr-btn-white:hover { background: #EFF6FF; color: #0052B4; }
+        .usr-btn-navy { background: #0F294A; border-color: #0B2863; color: #FFFFFF; }
+        .usr-btn-navy:hover { background: #0B2863; }
         .usr-btn-primary {
-            background: #1f62d6;
-            border-color: #1a54bd;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24);
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            border-color: #FFFFFF;
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(0, 82, 180, 0.28);
         }
-        .usr-btn-primary:hover { background: #1851b5; }
+        .usr-btn-primary:hover { filter: brightness(1.06); }
 
-        /* 4 Summary Cards (Department & Cost Centers Style) */
-        .usr-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
-        }
+        /* 4 Lock PDF Wave KPI Cards */
+        .usr-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
         @media (max-width: 1024px) { .usr-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 560px) { .usr-stats-grid { grid-template-columns: 1fr; } }
-        .usr-stat-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-bottom: 3.5px solid #1f62d6;
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.06);
+
+        .usr-wave-kpi {
+            position: relative;
+            overflow: hidden;
+            background: #FFFFFF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 14px;
+            padding: 14px 15px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            min-height: 100px;
+            box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
         }
-        .usr-stat-card.is-green { border-bottom-color: #059669; }
-        .usr-stat-card.is-navy { border-bottom-color: #0e2443; }
-        .usr-stat-card.is-indigo { border-bottom-color: #4f46e5; }
-        .usr-stat-label {
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #5b6b82;
-        }
-        .usr-stat-val {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: #0e2443;
-            line-height: 1.1;
-            margin: 5px 0 3px;
-        }
-        .usr-stat-sub {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #475569;
-        }
-        .usr-stat-icon {
+        .usr-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
+        .usr-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
+        .usr-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
+        .usr-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
+
+        .usr-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1; }
+        .usr-stat-label { font-size: 13px; font-weight: 700; color: #0B2863; line-height: 17px; }
+        .usr-stat-val { font-size: 23px; font-weight: 800; color: #0B2863; line-height: 28px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .usr-stat-sub { font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 2px; }
+        .usr-wave-ico {
+            position: relative;
+            z-index: 2;
             width: 46px;
             height: 46px;
             border-radius: 11px;
-            background: #e8f1ff;
-            border: 1px solid #bfdbfe;
-            color: #1f62d6;
+            background: var(--kw-icon);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+        }
+        .usr-wave-svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; pointer-events: none; z-index: 1; }
+
+        /* Lock PDF Curved-Tab Section Card */
+        .usr-lock-card {
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            background: #FFFFFF;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
             display: flex;
+            flex-direction: column;
+        }
+        .usr-lock-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 48px;
+            padding-right: 16px;
+        }
+        .usr-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+        .usr-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 7px 14px;
+            min-width: 265px;
+            white-space: nowrap;
+        }
+        .usr-tab-ico {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            font-size: 15px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
         }
-        .usr-stat-icon.is-green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
-        .usr-stat-icon.is-navy { background: #eef2f7; border-color: #cbd5e1; color: #0e2443; }
-        .usr-stat-icon.is-indigo { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+        .usr-curved-cap { width: 34px; min-height: 48px; flex-shrink: 0; display: block; margin-left: -1px; }
+        .usr-strip-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
 
-        /* Main Table Section Card */
-        .usr-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05);
-            overflow: hidden;
-        }
-        .usr-card-head {
-            background: #f8fafd;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 16px 20px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-        }
-        .usr-filter-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-        .usr-search-wrap {
-            position: relative;
-            width: 240px;
-            max-width: 100%;
-        }
+        .usr-search-wrap { position: relative; width: 240px; max-width: 100%; }
         .usr-search-input {
             width: 100%;
-            height: 36px;
-            padding: 0 12px 0 34px !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.8rem;
-            color: #0e2443;
-            background: #ffffff;
+            height: 35px;
+            padding: 0 12px 0 34px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0B2863;
             outline: none;
         }
-        .usr-search-input:focus {
-            border-color: #1f62d6 !important;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
-        }
+        .usr-search-input:focus { border-color: #1565C0; box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14); }
         .usr-select {
-            height: 36px;
-            padding: 0 30px 0 10px !important;
-            border: 1px solid #cfd9e6 !important;
+            height: 35px;
+            padding: 0 30px 0 11px !important;
+            background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24' stroke='%230B2863' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") no-repeat right 9px center !important;
+            border: 1.5px solid #9DC0EC !important;
             border-radius: 8px !important;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #0e2443;
-            background-color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            cursor: pointer;
         }
 
-        /* Navy Header Data Table */
+        /* Lock PDF Rounded Separated Center Table */
+        .usr-table-wrap { padding: 14px 16px; }
+        .usr-table-outer {
+            border: 1.5px solid #B6D4F6;
+            border-radius: 12px;
+            padding: 6px;
+            background: #FFFFFF;
+            overflow-x: auto;
+        }
         .usr-table {
             width: 100%;
-            border-collapse: collapse;
-            text-align: left;
+            border-collapse: separate;
+            border-spacing: 3px;
+            font-size: 12.5px;
         }
-        .usr-table thead tr {
-            background-color: #0e2443;
-            color: #ffffff;
-        }
-        .usr-table thead th {
-            padding: 12px 14px;
-            font-size: 0.72rem;
+        .usr-table th {
+            background: #D6E7FA;
+            color: #0B2863;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #ffffff;
+            font-size: 12px;
+            text-align: center;
+            padding: 9px 10px;
+            border-radius: 7px;
+            border: 1px solid #BBD6F2;
+            vertical-align: middle;
             white-space: nowrap;
         }
-        .usr-table tbody tr:nth-child(odd) { background: #ffffff; }
-        .usr-table tbody tr:nth-child(even) { background: #f8fafd; }
-        .usr-table tbody tr:hover { background: #f1f6fc; }
-        .usr-table tbody td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #e6edf5;
-            font-size: 0.82rem;
-            color: #1e293b;
+        .usr-table td {
+            background: #FFFFFF;
+            color: #111827;
+            font-weight: 500;
+            text-align: center;
+            padding: 9px 10px;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
             vertical-align: middle;
         }
+        .usr-table tbody tr:hover td { background: #F5F9FF; }
 
         .usr-avatar {
             width: 36px;
             height: 36px;
-            border-radius: 10px;
-            background: #132c52;
-            color: #ffffff;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #0052B4 0%, #1D4ED8 100%);
+            color: #FFFFFF;
             font-weight: 800;
-            font-size: 0.82rem;
-            display: flex;
+            font-size: 14px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
@@ -259,81 +333,80 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 3px 9px;
-            border-radius: 9999px;
-            font-size: 0.72rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
             font-weight: 700;
+            white-space: nowrap;
         }
-        .usr-pill-active { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-        .usr-pill-inactive { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-        .usr-pill-blue { background: #e8f1ff; color: #1f62d6; border: 1px solid #bfdbfe; }
-        .usr-pill-navy { background: #eef2f7; color: #0e2443; border: 1px solid #cbd5e1; }
-        .usr-pill-amber { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .usr-pill-blue   { background: #DBEAFE; color: #1D4ED8; border: 1px solid #93C5FD; }
+        .usr-pill-amber  { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+        .usr-pill-navy   { background: #EEF2F7; color: #0B2863; border: 1px solid #CBD5E1; }
+        .usr-pill-active { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .usr-pill-inactive { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
 
-        /* Compact Icon-Only Actions */
-        .usr-icon-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
-            border: 1px solid #d5e0ec;
-            background: #ffffff;
-            color: #475569;
+        /* Pastel Circular Action Buttons (Lock PDF) */
+        .usr-circle-act {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
+            font-size: 13px;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: transform 0.12s ease, filter 0.12s ease;
         }
-        .usr-icon-btn:hover {
-            border-color: #93c5fd;
-            background: #eff6ff;
-            color: #1f62d6;
-        }
-        .usr-icon-btn-danger:hover {
-            border-color: #fecdd3;
-            background: #fff1f2;
-            color: #be123c;
-        }
+        .usr-circle-act:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .usr-circle-edit { background: #FEF9C3; color: #B45309; }
+        .usr-circle-del  { background: #FEE2E2; color: #DC2626; }
     </style>
 
     <div class="usr-shell">
         <div class="usr-container">
 
-            <!-- Unified Page Header -->
-            <div class="usr-header-row">
-                <div>
-                    <div class="usr-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <span>Master Data Management</span>
-                        <span>/</span>
-                        <span style="color: #0e2443;">Users &amp; Roles</span>
+            <!-- Breadcrumb -->
+            <div class="usr-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house" style="margin-right:4px;"></i>Dashboard</a>
+                <span>/</span>
+                <span>Master Data Management</span>
+                <span>/</span>
+                <span style="color: #0B2863;">Users &amp; Permissions</span>
+            </div>
+
+            <!-- Lock PDF Master Header Banner -->
+            <div class="usr-banner">
+                <svg class="usr-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="usr-banner-left">
+                    <div class="usr-banner-icon" aria-hidden="true">
+                        <i class="fa-solid fa-users"></i>
                     </div>
-                    <h1 class="usr-title">
-                        <svg width="26" height="26" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <span>User Accounts &amp; Role Permissions</span>
-                    </h1>
-                    <p class="usr-subtitle">
-                        Manage team members, assign operational roles, customize fine-grained permissions, and monitor account status.
-                    </p>
+                    <div class="usr-banner-divider" aria-hidden="true"></div>
+                    <div style="min-width: 0;">
+                        <h1 class="usr-title">User Accounts &amp; Role Permissions</h1>
+                        <p class="usr-subtitle">Manage user accounts, assign operational roles, customize access and permissions, and monitor account status.</p>
+                    </div>
                 </div>
 
-                <div class="usr-actions">
+                <div class="usr-banner-actions">
                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('activity_logs.view'))
                         <a href="{{ route('activity-logs.index') }}" class="usr-btn usr-btn-white">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <i class="fa-solid fa-clock-rotate-left" style="color:#0052B4;"></i>
                             <span>View Activity Logs</span>
                         </a>
                     @endif
                     <a href="{{ route('roles.index') }}" class="usr-btn usr-btn-navy">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <i class="fa-solid fa-shield-halved"></i>
                         <span>Role Permissions Matrix</span>
                     </a>
                     <a href="{{ route('users.create') }}" id="btn_add_new_user" class="usr-btn usr-btn-primary">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <i class="fa-solid fa-user-plus"></i>
                         <span>+ Add New User</span>
                     </a>
                 </div>
@@ -341,74 +414,77 @@
 
             <!-- Alerts -->
             @if(session('success'))
-                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
-                    {{ session('success') }}
+                <div class="usr-alert-success">
+                    <span><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>{{ session('success') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#14532D;">&times;</button>
                 </div>
             @endif
             @if(session('error'))
-                <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
-                    {{ session('error') }}
+                <div class="usr-alert-error">
+                    <span><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ session('error') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#991B1B;">&times;</button>
                 </div>
             @endif
 
-            <!-- 4 Dynamic KPI Summary Cards -->
+            <!-- 4 Lock PDF Wave KPI Cards -->
             <div class="usr-stats-grid">
-                <div class="usr-stat-card">
-                    <div>
+                <div class="usr-wave-kpi kpi-blue">
+                    <div class="usr-wave-body">
                         <div class="usr-stat-label">Total Accounts</div>
                         <div class="usr-stat-val">{{ str_pad((string) $totalUsers, 2, '0', STR_PAD_LEFT) }}</div>
                         <div class="usr-stat-sub">Registered system users</div>
                     </div>
-                    <div class="usr-stat-icon">
-                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    </div>
+                    <div class="usr-wave-ico"><i class="fa-solid fa-users"></i></div>
+                    <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
-                <div class="usr-stat-card is-green">
-                    <div>
-                        <div class="usr-stat-label" style="color: #047857;">Active Users</div>
-                        <div class="usr-stat-val" style="color: #059669;">{{ str_pad((string) $activeUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Can authenticate &amp; operate</div>
+                <div class="usr-wave-kpi kpi-green">
+                    <div class="usr-wave-body">
+                        <div class="usr-stat-label" style="color:#15803D;">Active Users</div>
+                        <div class="usr-stat-val" style="color:#15803D;">{{ str_pad((string) $activeUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Currently active &amp; operational</div>
                     </div>
-                    <div class="usr-stat-icon is-green">
-                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
+                    <div class="usr-wave-ico"><i class="fa-solid fa-circle-check"></i></div>
+                    <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
-                <div class="usr-stat-card is-navy">
-                    <div>
-                        <div class="usr-stat-label" style="color: #0e2443;">Admins &amp; Managers</div>
-                        <div class="usr-stat-val">{{ str_pad((string) $adminUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Elevated administrative access</div>
+                <div class="usr-wave-kpi kpi-amber">
+                    <div class="usr-wave-body">
+                        <div class="usr-stat-label" style="color:#C2410C;">Admins &amp; Managers</div>
+                        <div class="usr-stat-val" style="color:#C2410C;">{{ str_pad((string) $adminUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Users with administrative access</div>
                     </div>
-                    <div class="usr-stat-icon is-navy">
-                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </div>
+                    <div class="usr-wave-ico"><i class="fa-solid fa-user-shield"></i></div>
+                    <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
-                <div class="usr-stat-card is-indigo">
-                    <div>
-                        <div class="usr-stat-label" style="color: #4338ca;">Operational Staff</div>
-                        <div class="usr-stat-val" style="color: #4338ca;">{{ str_pad((string) $staffUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Accountants, Operators, Auditors</div>
+                <div class="usr-wave-kpi kpi-purple">
+                    <div class="usr-wave-body">
+                        <div class="usr-stat-label" style="color:#6D28D9;">Operational Staff</div>
+                        <div class="usr-stat-val" style="color:#6D28D9;">{{ str_pad((string) $staffUsers, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="usr-stat-sub">Accountants, operators, auditors</div>
                     </div>
-                    <div class="usr-stat-icon is-indigo">
-                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    </div>
+                    <div class="usr-wave-ico"><i class="fa-solid fa-briefcase"></i></div>
+                    <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
             </div>
 
-            <!-- Users Registry Card -->
-            <div class="usr-card">
-                <div class="usr-card-head">
-                    <div>
-                        <h2 style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin: 0;">Team Members &amp; Assigned Roles</h2>
-                        <p style="font-size: 0.78rem; color: #5b6b82; margin: 2px 0 0;">Filter by operational role, account status, or search user credentials</p>
+            <!-- Lock PDF Curved-Tab Users Registry Card -->
+            <div class="usr-lock-card">
+                <div class="usr-lock-strip">
+                    <div class="usr-tab-group">
+                        <div class="usr-section-tab">
+                            <span class="usr-tab-ico"><i class="fa-solid fa-users-gear"></i></span>
+                            <span>Team Members &amp; Assigned Roles</span>
+                        </div>
+                        <svg class="usr-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                        </svg>
                     </div>
 
-                    <form method="GET" action="{{ route('users.index') }}" class="usr-filter-row">
+                    <form method="GET" action="{{ route('users.index') }}" class="usr-strip-right" style="margin:0;">
                         <div class="usr-search-wrap">
-                            <svg style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #7b8ba1; pointer-events: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#64748B;font-size:12.5px;pointer-events:none;"></i>
                             <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Name, Email, Phone..." class="usr-search-input">
                         </div>
 
@@ -425,141 +501,151 @@
                             <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive Only</option>
                         </select>
 
-                        <button type="submit" class="usr-btn usr-btn-navy" style="height: 36px; padding: 0 13px;">Filter</button>
+                        <button type="submit" class="usr-btn usr-btn-navy" style="height:35px;">
+                            <i class="fa-solid fa-filter"></i><span>Filter</span>
+                        </button>
 
                         @if(request('search') || request('role') || request('status'))
-                            <a href="{{ route('users.index') }}" class="usr-btn usr-btn-white" style="height: 36px; padding: 0 12px; color: #be123c;">Reset</a>
+                            <a href="{{ route('users.index') }}" class="usr-btn usr-btn-white" style="height:35px;color:#DC2626;border-color:#FCA5A5;">
+                                <i class="fa-solid fa-rotate-left"></i><span>Reset</span>
+                            </a>
                         @endif
                     </form>
                 </div>
 
-                <div style="overflow-x: auto;">
-                    <table class="usr-table">
-                        <thead>
-                            <tr>
-                                <th style="text-align: center; width: 48px;">#</th>
-                                <th>User / Contact Details</th>
-                                <th>Assigned Role</th>
-                                <th>Permissions Status</th>
-                                <th style="text-align: center;">Account Status</th>
-                                <th>Last Login</th>
-                                <th style="text-align: center; width: 96px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($users as $index => $u)
-                                @php
-                                    $badge = $u->getRoleBadge();
-                                @endphp
+                <div class="usr-table-wrap">
+                    <div class="usr-table-outer">
+                        <table class="usr-table">
+                            <thead>
                                 <tr>
-                                    <td style="text-align: center; font-weight: 700; color: #64748b;">
-                                        {{ $users->firstItem() + $index }}
-                                    </td>
+                                    <th style="width:52px;">#</th>
+                                    <th>User / Contact Details</th>
+                                    <th>Assigned Role</th>
+                                    <th>Permissions Status</th>
+                                    <th>Account Status</th>
+                                    <th>Last Login</th>
+                                    <th style="width:96px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($users as $index => $u)
+                                    @php
+                                        $badge = $u->getRoleBadge();
+                                        $rowNum = ($users->firstItem() ?? 1) + $index;
+                                    @endphp
+                                    <tr>
+                                        <td style="font-weight:700;color:#475569;">{{ str_pad((string) $rowNum, 2, '0', STR_PAD_LEFT) }}</td>
 
-                                    <td>
-                                        <div style="display: flex; align-items: center; gap: 11px;">
-                                            <div class="usr-avatar">{{ strtoupper(substr($u->name, 0, 1)) }}</div>
-                                            <div>
-                                                <div style="font-weight: 800; color: #0e2443; font-size: 0.86rem; display: flex; align-items: center; gap: 6px;">
-                                                    <span>{{ $u->name }}</span>
-                                                    @if($u->id === Auth::id())
-                                                        <span class="usr-pill usr-pill-blue" style="padding: 1px 7px; font-size: 0.66rem;">You</span>
+                                        <td style="text-align:left;">
+                                            <div style="display:flex;align-items:center;gap:11px;">
+                                                <div class="usr-avatar">{{ strtoupper(substr($u->name, 0, 1)) }}</div>
+                                                <div>
+                                                    <div style="font-weight:800;color:#0B2863;font-size:13.5px;display:flex;align-items:center;gap:6px;">
+                                                        <span>{{ $u->name }}</span>
+                                                        @if($u->id === Auth::id())
+                                                            <span class="usr-pill usr-pill-blue" style="padding:1px 7px;font-size:10px;">You</span>
+                                                        @endif
+                                                    </div>
+                                                    <div style="font-size:11.5px;color:#475569;font-family:ui-monospace,monospace;">{{ $u->email }}</div>
+                                                    @if($u->company_name)
+                                                        <div style="font-size:11.5px;color:#0052B4;font-weight:700;margin-top:1px;">{{ $u->company_name }}</div>
                                                     @endif
                                                 </div>
-                                                <div style="font-size: 0.75rem; color: #5b6b82; font-family: monospace;">{{ $u->email }}</div>
-                                                @if($u->company_name)
-                                                    <div style="font-size: 0.72rem; color: #1f62d6; font-weight: 700; margin-top: 1px;">{{ $u->company_name }}</div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border {{ $badge['badge'] }}">
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
+                                                <span>{{ $badge['name'] }}</span>
+                                            </span>
+                                            <div style="font-size:11px;color:#64748B;margin-top:3px;max-width:240px;margin-inline:auto;">{{ $badge['description'] }}</div>
+                                        </td>
+
+                                        <td>
+                                            @if($u->isAdmin())
+                                                <span class="usr-pill usr-pill-blue">Full System Access</span>
+                                            @elseif(!empty($u->custom_permissions))
+                                                <span class="usr-pill usr-pill-amber" title="{{ implode(', ', $u->custom_permissions) }}">
+                                                    Custom Permissions ({{ count($u->custom_permissions) }})
+                                                </span>
+                                            @else
+                                                <span class="usr-pill usr-pill-navy">Standard Role Defaults</span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if($u->isActive())
+                                                <span class="usr-pill usr-pill-active">
+                                                    <i class="fa-solid fa-circle" style="font-size:7px;"></i>
+                                                    <span>Active</span>
+                                                </span>
+                                            @else
+                                                <span class="usr-pill usr-pill-inactive">
+                                                    <i class="fa-solid fa-circle" style="font-size:7px;"></i>
+                                                    <span>Inactive</span>
+                                                </span>
+                                            @endif
+                                        </td>
+
+                                        <td style="font-family:ui-monospace,monospace;font-size:12px;color:#334155;">
+                                            @if($u->last_login_at)
+                                                <div style="font-weight:700;color:#0B2863;">{{ $u->last_login_at->format('d-M-Y h:i A') }}</div>
+                                                <div style="font-size:11px;color:#64748B;font-family:'Inter',sans-serif;">({{ $u->last_login_ip ?: '127.0.0.1' }} &ndash; Web Login)</div>
+                                            @else
+                                                <span style="color:#94A3B8;font-family:'Inter',sans-serif;">Never logged in</span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            <div style="display:inline-flex;align-items:center;gap:6px;">
+                                                <a href="{{ route('users.edit', $u) }}" class="usr-circle-act usr-circle-edit" title="Edit User">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </a>
+
+                                                @if($u->id !== Auth::id())
+                                                    <form id="del-usr-{{ $u->id }}" method="POST" action="{{ route('users.destroy', $u) }}" style="display:inline;margin:0;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="button"
+                                                                onclick="confirmDeleteUser('del-usr-{{ $u->id }}', '{{ addslashes($u->name) }}')"
+                                                                class="usr-circle-act usr-circle-del"
+                                                                title="Delete User">
+                                                            <i class="fa-solid fa-trash-can"></i>
+                                                        </button>
+                                                    </form>
                                                 @endif
                                             </div>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border {{ $badge['badge'] }}">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
-                                            <span>{{ $badge['name'] }}</span>
-                                        </span>
-                                        <div style="font-size: 0.7rem; color: #64748b; margin-top: 3px; max-width: 240px;">{{ $badge['description'] }}</div>
-                                    </td>
-
-                                    <td>
-                                        @if($u->isAdmin())
-                                            <span class="usr-pill usr-pill-blue">Full System Access</span>
-                                        @elseif(!empty($u->custom_permissions))
-                                            <span class="usr-pill usr-pill-amber" title="{{ implode(', ', $u->custom_permissions) }}">
-                                                Custom Overrides ({{ count($u->custom_permissions) }})
-                                            </span>
-                                        @else
-                                            <span class="usr-pill usr-pill-navy">Standard Role Defaults</span>
-                                        @endif
-                                    </td>
-
-                                    <td style="text-align: center;">
-                                        @if($u->isActive())
-                                            <span class="usr-pill usr-pill-active">
-                                                <span style="width: 6px; height: 6px; border-radius: 9999px; background: #10b981;"></span>
-                                                <span>Active</span>
-                                            </span>
-                                        @else
-                                            <span class="usr-pill usr-pill-inactive">
-                                                <span style="width: 6px; height: 6px; border-radius: 9999px; background: #94a3b8;"></span>
-                                                <span>Inactive</span>
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td style="font-family: monospace; font-size: 0.75rem; color: #475569;">
-                                        @if($u->last_login_at)
-                                            <div style="font-weight: 700; color: #0e2443;">{{ $u->last_login_at->format('d-M-y h:i A') }}</div>
-                                            <div style="font-size: 0.68rem; color: #64748b; font-family: sans-serif;">{{ $u->last_login_ip ?: 'Local' }} &bull; {{ $u->last_login_at->diffForHumans() }}</div>
-                                        @else
-                                            <span style="color: #94a3b8;">Never logged in</span>
-                                        @endif
-                                    </td>
-
-                                    <td style="text-align: center; white-space: nowrap;">
-                                        <div style="display: inline-flex; align-items: center; gap: 6px;">
-                                            <a href="{{ route('users.edit', $u) }}" class="usr-icon-btn" title="Edit User">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                            </a>
-
-                                            @if($u->id !== Auth::id())
-                                                <form method="POST" action="{{ route('users.destroy', $u) }}"
-                                                      onsubmit="return confirm('Are you sure you want to delete user account [{{ $u->name }}]? This action cannot be undone.');"
-                                                      style="display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="usr-icon-btn usr-icon-btn-danger" title="Delete User">
-                                                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" style="padding: 36px 16px; text-align: center; color: #64748b; font-size: 0.85rem;">
-                                        No users matching criteria found. Click "+ Add New User" above to register team members.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if($users->hasPages() || $users->total() > 0)
-                    <div style="padding: 13px 20px; border-top: 1px solid #e2e8f0; background: #f8fafd; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #475569;">
-                            Showing {{ $users->firstItem() ?? 0 }}&ndash;{{ $users->lastItem() ?? 0 }} of {{ number_format($users->total()) }} user account(s)
-                        </div>
-                        <div>
-                            {{ $users->withQueryString()->links() }}
-                        </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" style="padding:36px 16px;color:#64748B;font-size:13.5px;">
+                                            No users matching criteria found. Click "+ Add New User" above to register team members.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-                @endif
-            </div>
 
+                    <div style="margin-top:14px;">
+                        <x-erp-pagination :paginator="$users" label="user account(s)" />
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <script>
+        function confirmDeleteUser(formId, userName) {
+            if (typeof window.openConfirmDeleteModal === 'function') {
+                window.openConfirmDeleteModal('Are you sure you want to delete user account "' + userName + '"?', function () {
+                    document.getElementById(formId)?.submit();
+                });
+            } else if (confirm('Are you sure you want to delete user account [' + userName + ']?')) {
+                document.getElementById(formId)?.submit();
+            }
+        }
+    </script>
 </x-app-layout>

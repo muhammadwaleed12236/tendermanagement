@@ -1,156 +1,337 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
     <style>
-        .usrf-shell { background-color: #ecf2f8; min-height: calc(100vh - 64px); padding: 24px 28px 44px; color: #0e2443; }
-        .usrf-container { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-        .usrf-header-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-        .usrf-breadcrumb { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 700; color: #64748b; margin-bottom: 5px; }
-        .usrf-breadcrumb a { color: #1f62d6; text-decoration: none; }
-        .usrf-title { font-size: 1.6rem; font-weight: 800; color: #0e2443; margin: 0; line-height: 1.2; }
-        .usrf-sub { font-size: 0.875rem; color: #5b6b82; margin: 4px 0 0; }
-        .usrf-card { background: #ffffff; border: 1px solid #d5e0ec; border-radius: 12px; box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05); padding: 20px 22px; }
-        .usrf-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
-        .usrf-num { width: 26px; height: 26px; border-radius: 9999px; background: #e8f1ff; color: #1f62d6; font-size: 0.76rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-        .usrf-label { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #0e2443; margin-bottom: 5px; }
-        .usrf-input, .usrf-select { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.82rem; color: #0e2443; outline: none; background: #ffffff; }
-        .usrf-input:focus, .usrf-select:focus { border-color: #1f62d6; box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14); }
-        .usrf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
-        .usrf-btn-white { background: #ffffff; border-color: #cfd9e6; color: #0e2443; }
-        .usrf-btn-primary { background: #1f62d6; border-color: #1a54bd; color: #ffffff; box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24); }
-        .usrf-btn-primary:hover { background: #1851b5; }
+        .usrf-shell,
+        .usrf-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-style: normal !important;
+            box-sizing: border-box;
+        }
+        .usrf-shell i[class*="fa-"] { box-sizing: border-box; line-height: 1; }
+
+        .usrf-shell {
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
+            min-height: calc(100vh - 64px);
+            padding: 18px 20px 44px;
+            color: #0B2863;
+        }
+        .usrf-container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+        .usrf-breadcrumb { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #475569; }
+        .usrf-breadcrumb a { color: #0052B4; text-decoration: none; }
+        .usrf-breadcrumb a:hover { text-decoration: underline; }
+
+        /* Lock PDF Master Header Banner */
+        .usrf-banner {
+            width: 100%;
+            min-height: 90px;
+            padding: 16px 22px;
+            border-radius: 14px;
+            border: 2px solid #FFFFFF;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .usrf-banner-wave { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 65%; pointer-events: none; z-index: 1; }
+        .usrf-banner-left { display: flex; align-items: center; position: relative; z-index: 3; min-width: 0; flex: 1 1 320px; }
+        .usrf-banner-icon {
+            width: 48px; height: 48px; border-radius: 11px; background: #FF9800; color: #FFFFFF;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .usrf-banner-divider { width: 2px; height: 44px; background: rgba(255,255,255,0.65); margin: 0 15px; flex-shrink: 0; }
+        .usrf-title { margin: 0; font-size: 21px; font-weight: 700; color: #FFFFFF; line-height: 27px; }
+        .usrf-sub { margin: 2px 0 0; font-size: 13px; color: #E3F2FD; }
+
+        /* Lock PDF Curved-Tab Section Card */
+        .usrf-lock-card {
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            background: #FFFFFF;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
+        }
+        .usrf-lock-strip {
+            display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 10px;
+            background: #F5F8FE; border-bottom: 2px solid #1565C0; min-height: 48px; padding-right: 16px;
+        }
+        .usrf-tab-group { display: flex; align-items: stretch; flex: 0 0 auto; }
+        .usrf-section-tab {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF; font-size: 14px; font-weight: 700; padding: 7px 14px; min-width: 280px; white-space: nowrap;
+        }
+        .usrf-tab-ico {
+            width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #0866D9;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; font-weight: 800;
+        }
+        .usrf-curved-cap { width: 34px; min-height: 48px; flex-shrink: 0; display: block; margin-left: -1px; }
+        .usrf-strip-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
+        .usrf-body { padding: 18px 20px; }
+
+        .usrf-label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; color: #0B2863; margin-bottom: 5px; }
+        .usrf-input, .usrf-select {
+            width: 100%; height: 39px; padding: 0 12px; border: 1.5px solid #9DC0EC; border-radius: 9px;
+            font-size: 13px; font-weight: 600; color: #0F172A; outline: none; background: #FFFFFF;
+        }
+        .usrf-input:focus, .usrf-select:focus { border-color: #1565C0; box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14); }
+        .usrf-pwd-wrap { position: relative; }
+        .usrf-pwd-eye {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: #64748B; cursor: pointer; font-size: 14px;
+        }
+        .usrf-pwd-eye:hover { color: #0052B4; }
+
+        .usrf-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 15px;
+            border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+        }
+        .usrf-btn-white { background: #FFFFFF; border-color: #9DC0EC; color: #0B2863; }
+        .usrf-btn-white:hover { background: #EFF6FF; }
+        .usrf-btn-primary { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); border-color: #0052B4; color: #FFFFFF; box-shadow: 0 2px 6px rgba(0,82,180,0.25); }
+        .usrf-btn-primary:hover { filter: brightness(1.06); }
+
+        .usrf-role-card {
+            display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border-radius: 12px;
+            border: 1.5px solid #D5E5F7; background: #F8FBFF; cursor: pointer; transition: all 0.14s ease;
+        }
+        .usrf-role-card:hover { border-color: #1565C0; background: #EFF6FF; }
+        .usrf-role-ico {
+            width: 38px; height: 38px; border-radius: 10px; background: #DBEAFE; color: #0052B4;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+        }
+
+        .usrf-perm-group {
+            padding: 13px 15px; border-radius: 12px; border: 1.5px solid #B6D4F6; background: #F8FBFF;
+        }
+        .usrf-perm-item {
+            display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: 9px;
+            background: #FFFFFF; border: 1.5px solid #D5E5F7; cursor: pointer; transition: border-color 0.14s ease;
+        }
+        .usrf-perm-item:hover { border-color: #1565C0; }
+        .usrf-perm-item.is-sensitive {
+            background: #EFF6FF; border-color: #93C5FD;
+        }
     </style>
+
+    @php
+        $roleIcons = [
+            'admin' => 'fa-user-tie',
+            'manager' => 'fa-gears',
+            'accountant' => 'fa-coins',
+            'operator' => 'fa-desktop',
+            'auditor' => 'fa-file-circle-check',
+            'vendor' => 'fa-handshake',
+        ];
+        $groupIcons = [
+            'Bills & Invoices' => 'fa-file-invoice-dollar',
+            'Cheques & AGPR Deductions' => 'fa-money-check-dollar',
+            'Departments & Budget' => 'fa-building-columns',
+            'Companies & Letterheads' => 'fa-building',
+            'Products Catalog' => 'fa-cubes',
+            'Finance, Expenses & Banks' => 'fa-coins',
+            'User Management' => 'fa-users-gear',
+            'Audit Trail & Activity Log' => 'fa-clipboard-list',
+        ];
+        $sensitiveBankKeys = [
+            'finance.banks.addedit', 'finance.bankvaults.view', 'finance.vaults.addedit',
+            'finance.bankvaults.transactions', 'finance.bankvaults.depositwithdraw',
+            'finance.bankvaults.reports', 'finance.bankvaults.reverse', 'activity_logs.bankvaults',
+        ];
+    @endphp
 
     <div class="usrf-shell">
         <div class="usrf-container">
 
-            <div class="usrf-header-row">
-                <div>
-                    <div class="usrf-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <a href="{{ route('users.index') }}">Users &amp; Roles</a>
-                        <span>/</span>
-                        <span style="color: #0e2443;">Create New User</span>
-                    </div>
-                    <h1 class="usrf-title">Create New User Account</h1>
-                    <p class="usrf-sub">Provision login credentials, assign system role, and configure custom permissions.</p>
-                </div>
-                <a href="{{ route('users.index') }}" class="usrf-btn usrf-btn-white">&larr; Back to Users</a>
+            <div class="usrf-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house" style="margin-right:4px;"></i>Dashboard</a>
+                <span>/</span>
+                <a href="{{ route('users.index') }}">Users &amp; Permissions</a>
+                <span>/</span>
+                <span style="color: #0B2863;">Create New User</span>
             </div>
 
-            <form method="POST" action="{{ route('users.store') }}" style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Master Header Banner -->
+            <div class="usrf-banner">
+                <svg class="usrf-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
+                </svg>
+
+                <div class="usrf-banner-left">
+                    <div class="usrf-banner-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
+                    <div class="usrf-banner-divider" aria-hidden="true"></div>
+                    <div style="min-width:0;">
+                        <h1 class="usrf-title">Create New User Account</h1>
+                        <p class="usrf-sub">Set up a new system user, assign a role, and configure granular module permissions.</p>
+                    </div>
+                </div>
+
+                <div style="position:relative;z-index:3;">
+                    <a href="{{ route('users.index') }}" class="usrf-btn usrf-btn-white">
+                        <i class="fa-solid fa-arrow-left"></i><span>Back to Users</span>
+                    </a>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('users.store') }}" style="display:flex;flex-direction:column;gap:16px;">
                 @csrf
 
-                <!-- Card 1: Identity & Credentials -->
-                <div class="usrf-card">
-                    <div class="usrf-sec-head">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="usrf-num">1</span>
-                            <div>
-                                <div style="font-size: 0.88rem; font-weight: 800; color: #0e2443; text-transform: uppercase;">User Identity &amp; Authentication</div>
-                                <div style="font-size: 0.74rem; color: #5b6b82;">Basic contact information and login credentials</div>
+                <!-- Section 1: Identity & Authentication -->
+                <div class="usrf-lock-card">
+                    <div class="usrf-lock-strip">
+                        <div class="usrf-tab-group">
+                            <div class="usrf-section-tab">
+                                <span class="usrf-tab-ico">1</span>
+                                <span>User Identity &amp; Authentication</span>
                             </div>
+                            <svg class="usrf-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                        <div class="usrf-strip-right" style="font-size:12px;font-weight:600;color:#475569;">
+                            Basic contact information and login credentials
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="usrf-label">Full Name <span style="color: #be123c;">*</span></label>
-                            <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Muhammad Ali" required class="usrf-input">
-                            @error('name')<span style="font-size: 0.74rem; color: #be123c; margin-top: 3px; display: block;">{{ $message }}</span>@enderror
-                        </div>
-                        <div>
-                            <label class="usrf-label">Email Address <span style="color: #be123c;">*</span></label>
-                            <input type="email" name="email" value="{{ old('email') }}" placeholder="e.g. ali@company.com" required class="usrf-input">
-                            @error('email')<span style="font-size: 0.74rem; color: #be123c; margin-top: 3px; display: block;">{{ $message }}</span>@enderror
-                        </div>
-                        <div>
-                            <label class="usrf-label">Account Password <span style="color: #be123c;">*</span></label>
-                            <input type="password" name="password" placeholder="At least 6 characters" required class="usrf-input">
-                            @error('password')<span style="font-size: 0.74rem; color: #be123c; margin-top: 3px; display: block;">{{ $message }}</span>@enderror
-                        </div>
-                        <div>
-                            <label class="usrf-label">Confirm Password <span style="color: #be123c;">*</span></label>
-                            <input type="password" name="password_confirmation" placeholder="Re-type password" required class="usrf-input">
-                        </div>
-                        <div>
-                            <label class="usrf-label">Assigned Company / Organization</label>
-                            <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="e.g. Al-Mehran Enterprises" class="usrf-input">
-                        </div>
-                        <div>
-                            <label class="usrf-label">Mobile / Contact Number</label>
-                            <input type="text" name="phone" value="{{ old('phone') }}" placeholder="e.g. +92 300 1234567" class="usrf-input">
+                    <div class="usrf-body">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="usrf-label">Full Name <span style="color:#DC2626;">*</span></label>
+                                <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Muhammad Ali" required class="usrf-input">
+                                @error('name')<span style="font-size:11.5px;color:#DC2626;margin-top:3px;display:block;font-weight:700;">{{ $message }}</span>@enderror
+                            </div>
+                            <div>
+                                <label class="usrf-label">Email Address <span style="color:#DC2626;">*</span></label>
+                                <input type="email" name="email" value="{{ old('email') }}" placeholder="e.g. ali@almadina-erp.com" required class="usrf-input">
+                                @error('email')<span style="font-size:11.5px;color:#DC2626;margin-top:3px;display:block;font-weight:700;">{{ $message }}</span>@enderror
+                            </div>
+                            <div>
+                                <label class="usrf-label">Account Password <span style="color:#DC2626;">*</span></label>
+                                <div class="usrf-pwd-wrap">
+                                    <input type="password" id="create_pwd" name="password" placeholder="At least 6 characters" required class="usrf-input" style="padding-right:36px;">
+                                    <button type="button" onclick="togglePwd('create_pwd', this)" class="usrf-pwd-eye" title="Show/Hide Password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
+                                @error('password')<span style="font-size:11.5px;color:#DC2626;margin-top:3px;display:block;font-weight:700;">{{ $message }}</span>@enderror
+                            </div>
+                            <div>
+                                <label class="usrf-label">Confirm Password <span style="color:#DC2626;">*</span></label>
+                                <div class="usrf-pwd-wrap">
+                                    <input type="password" id="create_pwd_confirm" name="password_confirmation" placeholder="Re-enter password" required class="usrf-input" style="padding-right:36px;">
+                                    <button type="button" onclick="togglePwd('create_pwd_confirm', this)" class="usrf-pwd-eye" title="Show/Hide Password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="usrf-label">Assigned Company / Organization</label>
+                                <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="e.g. Al-Madina Enterprises" class="usrf-input">
+                            </div>
+                            <div>
+                                <label class="usrf-label">Phone / Contact Number</label>
+                                <input type="text" name="phone" value="{{ old('phone') }}" placeholder="e.g. +92 300 1234567" class="usrf-input">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Card 2: Role & Status -->
-                <div class="usrf-card">
-                    <div class="usrf-sec-head">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="usrf-num">2</span>
-                            <div>
-                                <div style="font-size: 0.88rem; font-weight: 800; color: #0e2443; text-transform: uppercase;">Role &amp; Access Level</div>
-                                <div style="font-size: 0.74rem; color: #5b6b82;">Select system role or customize permissions below</div>
+                <!-- Section 2: Role & Access Level -->
+                <div class="usrf-lock-card">
+                    <div class="usrf-lock-strip">
+                        <div class="usrf-tab-group">
+                            <div class="usrf-section-tab">
+                                <span class="usrf-tab-ico">2</span>
+                                <span>Role &amp; Access Level</span>
                             </div>
+                            <svg class="usrf-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
 
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <label style="font-size: 0.76rem; font-weight: 800; color: #0e2443;">Account Status:</label>
-                            <select name="status" class="usrf-select" style="width: auto; height: 34px;">
+                        <div class="usrf-strip-right">
+                            <label style="font-size:12px;font-weight:800;color:#0B2863;">Account Status:</label>
+                            <select name="status" class="usrf-select" style="width:auto;height:34px;">
                                 <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Active</option>
                                 <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Inactive / Suspended</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        @foreach($roles as $key => $roleData)
-                            <label class="flex items-start p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50/60 hover:bg-blue-50/40 cursor-pointer transition">
-                                <input type="radio" name="role" value="{{ $key }}" {{ old('role', 'operator') === $key ? 'checked' : '' }} onchange="onRoleChanged('{{ $key }}')" class="mt-0.5 text-blue-600 focus:ring-blue-500 border-slate-300">
-                                <div class="ms-3 flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <span style="font-weight: 800; font-size: 0.82rem; color: #0e2443;">{{ $roleData['name'] }}</span>
-                                        <span style="padding: 1px 7px; border-radius: 6px; font-size: 0.66rem; font-weight: 800; background: #e8f1ff; color: #1f62d6;">{{ strtoupper($key) }}</span>
+                    <div class="usrf-body">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            @foreach($roles as $key => $roleData)
+                                <label class="usrf-role-card">
+                                    <input type="radio" name="role" value="{{ $key }}" {{ old('role', 'operator') === $key ? 'checked' : '' }} onchange="onRoleChanged('{{ $key }}')" style="margin-top:4px;accent-color:#1565C0;">
+                                    <span class="usrf-role-ico"><i class="fa-solid {{ $roleIcons[$key] ?? 'fa-user' }}"></i></span>
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                            <span style="font-weight:800;font-size:13.5px;color:#0B2863;">{{ $roleData['name'] }}</span>
+                                            <span style="padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:800;background:#DBEAFE;color:#1D4ED8;">{{ strtoupper($key) }}</span>
+                                        </div>
+                                        <p style="font-size:12px;color:#475569;margin:4px 0 0;line-height:1.4;">{{ $roleData['description'] }}</p>
                                     </div>
-                                    <p style="font-size: 0.74rem; color: #5b6b82; margin: 4px 0 0;">{{ $roleData['description'] }}</p>
-                                </div>
-                            </label>
-                        @endforeach
+                                </label>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
 
-                <!-- Card 3: Module Permissions -->
-                <div class="usrf-card">
-                    <div class="usrf-sec-head">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="usrf-num">3</span>
-                            <div>
-                                <div style="font-size: 0.88rem; font-weight: 800; color: #0e2443; text-transform: uppercase;">Module Permissions</div>
-                                <div style="font-size: 0.74rem; color: #5b6b82;">Customize individual permissions or leave unchecked to inherit role defaults</div>
+                <!-- Section 3: Module Permissions -->
+                <div class="usrf-lock-card">
+                    <div class="usrf-lock-strip">
+                        <div class="usrf-tab-group">
+                            <div class="usrf-section-tab">
+                                <span class="usrf-tab-ico">3</span>
+                                <span>Module Permissions</span>
                             </div>
+                            <svg class="usrf-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
 
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="selectAllPermissions(true)" class="usrf-btn usrf-btn-white" style="height: 30px; padding: 0 10px; font-size: 0.74rem;">Check All</button>
-                            <button type="button" onclick="selectAllPermissions(false)" class="usrf-btn usrf-btn-white" style="height: 30px; padding: 0 10px; font-size: 0.74rem;">Uncheck All</button>
+                        <div class="usrf-strip-right">
+                            <button type="button" onclick="selectAllPermissions(true)" class="usrf-btn usrf-btn-white" style="height:32px;padding:0 11px;font-size:12px;">
+                                <i class="fa-solid fa-square-check" style="color:#1565C0;"></i><span>Check All</span>
+                            </button>
+                            <button type="button" onclick="selectAllPermissions(false)" class="usrf-btn usrf-btn-white" style="height:32px;padding:0 11px;font-size:12px;">
+                                <i class="fa-regular fa-square" style="color:#64748B;"></i><span>Uncheck All</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="usrf-body" style="display:flex;flex-direction:column;gap:12px;">
                         @foreach($permissionGroups as $groupName => $perms)
-                            <div style="padding: 12px 14px; border-radius: 10px; border: 1px solid #d5e0ec; background: #f8fafd;">
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <span style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #0e2443;">{{ $groupName }}</span>
-                                    <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupName) }}')" style="font-size: 0.72rem; font-weight: 700; color: #1f62d6; border: none; background: transparent; cursor: pointer;">Toggle Group</button>
+                            <div class="usrf-perm-group">
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <span style="width:28px;height:28px;border-radius:7px;background:#DBEAFE;color:#0052B4;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">
+                                            <i class="fa-solid {{ $groupIcons[$groupName] ?? 'fa-shield-halved' }}"></i>
+                                        </span>
+                                        <span style="font-size:13px;font-weight:800;text-transform:uppercase;color:#0B2863;">{{ $groupName }}</span>
+                                        @if(str_contains($groupName, 'Finance'))
+                                            <span style="padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;">
+                                                <i class="fa-solid fa-shield-check" style="margin-right:4px;"></i>Bank Accounts &amp; Vaults Security Included
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupName) }}')"
+                                            style="font-size:11.5px;font-weight:700;color:#0052B4;border:1px solid #93C5FD;background:#FFFFFF;padding:3px 10px;border-radius:999px;cursor:pointer;">
+                                        Toggle Group
+                                    </button>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 group-container-{{ Str::slug($groupName) }}">
                                     @foreach($perms as $permKey => $permLabel)
-                                        <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 hover:border-blue-300 cursor-pointer transition">
-                                            <input type="checkbox" name="custom_permissions[]" value="{{ $permKey }}" class="perm-checkbox mt-0.5 text-blue-600 focus:ring-blue-500 border-slate-300 rounded" {{ is_array(old('custom_permissions')) && in_array($permKey, old('custom_permissions')) ? 'checked' : '' }}>
+                                        @php
+                                            $isSens = in_array($permKey, $sensitiveBankKeys, true);
+                                        @endphp
+                                        <label class="usrf-perm-item {{ $isSens ? 'is-sensitive' : '' }}">
+                                            <input type="checkbox" name="custom_permissions[]" value="{{ $permKey }}" class="perm-checkbox mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                                   {{ is_array(old('custom_permissions')) && in_array($permKey, old('custom_permissions')) ? 'checked' : '' }}>
                                             <div class="flex-1 leading-tight">
-                                                <div style="font-size: 0.76rem; font-weight: 700; color: #0e2443;">{{ $permLabel }}</div>
-                                                <div style="font-size: 0.66rem; font-family: monospace; color: #64748b; margin-top: 2px;">{{ $permKey }}</div>
+                                                <div style="font-size:12.5px;font-weight:700;color:#0B2863;">{{ $permLabel }}</div>
+                                                <div style="font-size:11px;font-family:ui-monospace,monospace;color:#64748B;margin-top:2px;">{{ $permKey }}</div>
                                             </div>
                                         </label>
                                     @endforeach
@@ -161,15 +342,26 @@
                 </div>
 
                 <!-- Footer Bar -->
-                <div class="usrf-card" style="padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
-                    <a href="{{ route('users.index') }}" class="usrf-btn usrf-btn-white">Cancel &amp; Return</a>
-                    <button type="submit" class="usrf-btn usrf-btn-primary">Save &amp; Provision User</button>
+                <div style="background:#FFFFFF;border:2px solid #1565C0;border-radius:14px;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                    <a href="{{ route('users.index') }}" class="usrf-btn usrf-btn-white">
+                        <i class="fa-solid fa-xmark"></i><span>Cancel &amp; Return</span>
+                    </a>
+                    <button type="submit" class="usrf-btn usrf-btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i><span>Save &amp; Provision User</span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
+        function togglePwd(id, btn) {
+            const input = document.getElementById(id);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        }
         function selectAllPermissions(check) {
             document.querySelectorAll('.perm-checkbox').forEach(cb => cb.checked = check);
         }

@@ -95,13 +95,21 @@ class PermissionService
             'finance.expenses.freeze' => 'Freeze / unfreeze paid expense records',
             'finance.banks' => 'Add and manage bank accounts & opening balances',
             'finance.transfers' => 'Execute fund transfers between bank accounts',
+            'finance.banks.addedit' => 'Add / Edit Bank Accounts',
+            'finance.bankvaults.view' => 'View Bank Accounts & Vaults',
+            'finance.vaults.addedit' => 'Add / Edit Vaults (Cash Vault)',
+            'finance.bankvaults.transactions' => 'View Bank & Vault Transactions (Register)',
+            'finance.bankvaults.depositwithdraw' => 'Deposit & Withdraw Funds (Bank / Vault)',
+            'finance.bankvaults.reports' => 'Export Bank & Vault Reports',
+            'finance.bankvaults.reverse' => 'Delete / Reverse Transactions (With Authorization)',
         ],
         'User Management' => [
             'users.view' => 'View system user accounts',
             'users.manage' => 'Create, edit, suspend users and assign roles',
         ],
         'Audit Trail & Activity Log' => [
-            'activity_logs.view' => 'View complete system audit trail ("kis ne konsa kaam kiya")',
+            'activity_logs.view' => 'View complete system audit trail',
+            'activity_logs.bankvaults' => 'View Bank & Vault Security Logs (Account, vault, balance view & transaction logs)',
         ],
     ];
 
@@ -131,7 +139,9 @@ class PermissionService
                 'companies.view',
                 'products.view', 'products.manage',
                 'finance.view', 'finance.expenses', 'finance.banks', 'finance.transfers',
-                'activity_logs.view',
+                'finance.banks.addedit', 'finance.bankvaults.view', 'finance.vaults.addedit',
+                'finance.bankvaults.transactions', 'finance.bankvaults.depositwithdraw', 'finance.bankvaults.reports',
+                'activity_logs.view', 'activity_logs.bankvaults',
             ],
             'operator' => [
                 'bills.view', 'bills.create',
