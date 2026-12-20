@@ -1,7 +1,7 @@
 <x-app-layout>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <style>
@@ -21,7 +21,16 @@
         .ds-shell *::before,
         .ds-shell *::after {
             box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-style: normal !important;
+        }
+        .ds-exp-red {
+            color: #DC2626 !important;
+            font-weight: 700 !important;
+        }
+        .ds-exp-muted {
+            color: #64748B !important;
+            font-weight: 700 !important;
         }
         .ds-shell i[class*="fa-"] { line-height: 1; }
         .ds-container {
@@ -161,56 +170,53 @@
         .ds-banner-meta strong { color: #FFFFFF; font-weight: 700; }
         .ds-banner-actions {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             position: relative;
             z-index: 3;
+            flex-shrink: 0;
+        }
+        @media (max-width: 767px) {
+            .ds-banner-actions {
+                flex-wrap: wrap;
+                width: 100%;
+            }
         }
         .ds-banner-pill {
-            min-height: 58px;
-            min-width: 215px;
-            flex: 1 1 215px;
-            padding: 8px 14px;
+            position: relative;
+            width: 168px;
+            min-width: 168px;
+            height: 56px;
+            padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.92);
-            color: #0B2863;
-            font-size: 13px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            color: #000000;
             box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
+            overflow: hidden;
         }
         .ds-banner-pill-body {
-            flex: 1 1 auto;
+            position: relative;
+            width: 100%;
+            height: 100%;
             min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
             text-align: left;
-            line-height: 1.2;
         }
         .ds-banner-pill-lbl {
+            position: absolute;
+            top: 8px;
+            left: 14px;
+            right: 34px;
             display: block;
             font-size: 11.5px;
-            font-weight: 800;
-            color: #000000;
-            letter-spacing: 0.01em;
-        }
-        .ds-banner-pill-valbox {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            height: 28px;
-            padding: 0 9px;
-            background-color: #F8FAFC;
-            border: 1px solid #CBD5E1;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 800;
-            color: #0B2863;
+            font-weight: 500;
+            color: #1E293B;
+            letter-spacing: 0;
+            line-height: 1.2;
+            margin: 0;
+            pointer-events: none;
+            z-index: 2;
         }
         .ds-banner-pill-btn {
             text-decoration: none;
@@ -220,20 +226,31 @@
         .ds-banner-pill-btn:hover { background: #EFF6FF; transform: translateY(-1px); color: #0052B4; }
         .ds-year-inline-sel {
             width: 100% !important;
-            height: 28px !important;
-            padding: 2px 26px 2px 9px !important;
+            height: 56px !important;
+            padding: 25px 34px 7px 14px !important;
             margin: 0 !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 6px !important;
-            background-color: #F8FAFC !important;
-            color: #0052B4 !important;
-            font-size: 13px !important;
+            border: none !important;
+            border-radius: 10px !important;
+            background-color: transparent !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.6' stroke='%230B1E5B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 14px center !important;
+            background-size: 13px 13px !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            color: #000000 !important;
+            font-size: 14.5px !important;
             font-weight: 800 !important;
             line-height: 1.25 !important;
             display: block !important;
             box-shadow: none !important;
             cursor: pointer;
-            outline: none;
+            outline: none !important;
+        }
+        .ds-year-inline-sel:focus {
+            outline: none !important;
+            box-shadow: none !important;
         }
 
         /* Alerts */
@@ -600,6 +617,12 @@
         .ds-foot-gray  { background: #FFFFFF; border: 1px solid #CBD5E1; color: #0F172A; }
 
         [x-cloak] { display: none !important; }
+        @media (max-width: 900px) {
+            .ds-dept-row1, .ds-dept-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+        @media (max-width: 560px) {
+            .ds-dept-row1, .ds-dept-row2 { grid-template-columns: 1fr !important; }
+        }
         .ds-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -894,37 +917,29 @@
                     </div>
                 </div>
 
-                <div class="ds-banner-actions no-print" style="display: grid; grid-template-columns: repeat(2, minmax(215px, 1fr)); gap: 10px;">
+                <div class="ds-banner-actions no-print">
                     <div class="ds-banner-pill">
-                        <span style="width: 34px; height: 34px; border-radius: 8px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
-                            <i class="fa-regular fa-calendar-days"></i>
-                        </span>
                         <div class="ds-banner-pill-body">
                             <span class="ds-banner-pill-lbl">Financial Year</span>
-                            @if($availableYears->count() > 1)
-                                <form method="GET" action="{{ route('departments.show', $department) }}" style="margin: 0; width: 100%;">
-                                    @if(!empty($fromContext))
-                                        <input type="hidden" name="from" value="{{ $fromContext }}">
-                                    @endif
-                                    @if(!empty($backUrl))
-                                        <input type="hidden" name="return_to" value="{{ $backUrl }}">
-                                    @endif
-                                    <select name="year" onchange="this.form.submit()" class="ds-year-inline-sel">
-                                        @foreach($availableYears as $yrOption)
-                                            <option value="{{ $yrOption }}" {{ $selectedYear === $yrOption ? 'selected' : '' }}>{{ $yrOption }}</option>
-                                        @endforeach
-                                    </select>
-                                </form>
-                            @else
-                                <span class="ds-banner-pill-valbox">{{ $selectedYear }}</span>
-                            @endif
+                            <form method="GET" action="{{ route('departments.show', $department) }}" style="margin: 0; width: 100%; height: 100%;">
+                                @if(!empty($fromContext))
+                                    <input type="hidden" name="from" value="{{ $fromContext }}">
+                                @endif
+                                @if(!empty($backUrl))
+                                    <input type="hidden" name="return_to" value="{{ $backUrl }}">
+                                @endif
+                                <select name="year" onchange="this.form.submit()" class="ds-year-inline-sel">
+                                    @forelse($availableYears as $yrOption)
+                                        <option value="{{ $yrOption }}" {{ $selectedYear === $yrOption ? 'selected' : '' }}>{{ $yrOption }}</option>
+                                    @empty
+                                        <option value="{{ $selectedYear }}" selected>{{ $selectedYear }}</option>
+                                    @endforelse
+                                </select>
+                            </form>
                         </div>
                     </div>
 
                     <div class="ds-banner-pill">
-                        <span style="width: 34px; height: 34px; border-radius: 8px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
-                            <i class="fa-solid fa-layer-group"></i>
-                        </span>
                         <div class="ds-banner-pill-body">
                             <span class="ds-banner-pill-lbl">Quarter</span>
                             <select x-model="selectedQuarter" @change="currentPage = 1" class="ds-year-inline-sel">
@@ -1059,60 +1074,66 @@
                     </div>
                 </div>
 
-                <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; background: #FFFFFF;">
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-building-columns"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Cost Center</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $department->code }}</div>
+                <div style="padding: 16px 22px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF;">
+                    {{-- Row 1: Cost Center, Department Name, Total Heads --}}
+                    <div class="ds-dept-row1" style="display: grid; grid-template-columns: 0.75fr 1.65fr 0.75fr; gap: 18px; align-items: center;">
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-building-columns"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Cost Center</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $department->code }}</div>
+                            </div>
+                        </div>
+
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-sitemap"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Department Name</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $department->name }} ({{ $department->code }})</div>
+                            </div>
+                        </div>
+
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-layer-group"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Total Heads</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $budgetHeads->count() }}</div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-sitemap"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Department Name</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $department->name }} ({{ $department->code }})</div>
+                    {{-- Row 2: Original Budget, Released Budget, Expenditure, Released Balance --}}
+                    <div class="ds-dept-row2" style="padding-top: 14px; border-top: 1px solid #E2E8F0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: center;">
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-wallet"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Original Budget</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">PKR {{ number_format($totalAllocated, 2) }}</div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-layer-group"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Total Heads</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $budgetHeads->count() }}</div>
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-coins"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Released Budget</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #0052B4; margin-top: 2px;">PKR {{ number_format($totalReleased, 2) }}</div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-wallet"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Original Budget</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">PKR {{ number_format($totalAllocated, 2) }}</div>
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px; background: #FFF1F2; color: #DC2626; border-color: #FECDD3;"><i class="fa-solid fa-calculator"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Expenditure</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #DC2626; margin-top: 2px;">PKR {{ number_format($totalSpent, 2) }}</div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-coins"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Released Budget</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #0052B4; margin-top: 2px;">PKR {{ number_format($totalReleased, 2) }}</div>
-                        </div>
-                    </div>
-
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px; background: #FFF1F2; color: #DC2626; border-color: #FECDD3;"><i class="fa-solid fa-calculator"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Expenditure</div>
-                            <div style="font-size: 15px; font-weight: 900; color: #DC2626; margin-top: 2px;">PKR {{ number_format($totalSpent, 2) }}</div>
-                        </div>
-                    </div>
-
-                    <div class="ds-info-item" style="gap: 12px;">
-                        <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px; background: #ECFDF5; color: #15803D; border-color: #BBF7D0;"><i class="fa-solid fa-chart-pie"></i></span>
-                        <div>
-                            <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Released Balance</div>
-                            <div style="font-size: 15px; font-weight: 800; color: #15803D; margin-top: 2px;">PKR {{ number_format($availableReleased, 2) }}</div>
+                        <div class="ds-info-item" style="gap: 12px;">
+                            <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px; background: #ECFDF5; color: #15803D; border-color: #BBF7D0;"><i class="fa-solid fa-chart-pie"></i></span>
+                            <div>
+                                <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Released Balance</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #15803D; margin-top: 2px;">PKR {{ number_format($availableReleased, 2) }}</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1255,7 +1276,7 @@
                         <table class="ds-lock-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 58px;">#</th>
+                                    <th style="width: 72px; white-space: nowrap;">Sr. No.</th>
                                     <th style="width: 120px;">Account Head</th>
                                     <th style="min-width: 220px;">Head Description</th>
                                     <th>Original Budget (PKR)</th>
@@ -1277,10 +1298,10 @@
                                 <template x-for="(row, idx) in pagedHeads" :key="row.id">
                                     <tr>
                                         <td style="font-weight: 700; color: #334155;" x-text="String(((currentPage - 1) * pageSize) + idx + 1).padStart(2, '0')"></td>
-                                        <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #0B2863;" x-text="row.head_code"></td>
+                                        <td style="font-weight: 700; color: #0B2863;" x-text="row.head_code"></td>
                                         <td style="font-weight: 700; color: #0B2863; text-align: left !important; padding-left: 14px;" x-text="row.head_name"></td>
                                         <td style="font-weight: 700; color: #111827;" x-text="formatMoney(row.original_budget)"></td>
-                                        <td :style="row.viewExp > 0 ? 'color:#DC2626;font-weight:800;' : 'color:#64748B;font-weight:700;'" x-text="formatMoney(row.viewExp)"></td>
+                                        <td :class="row.viewExp > 0 ? 'ds-exp-red' : 'ds-exp-muted'" x-text="formatMoney(row.viewExp)"></td>
                                         <td style="font-weight: 700; color: #0052B4;" x-text="formatMoney(row.viewRel)"></td>
                                         <td style="font-weight: 700; color: #15803D;" x-text="formatMoney(row.viewBal)"></td>
                                         <td>
@@ -1669,70 +1690,70 @@
          ====================================================================== -->
     <div id="quarterly-update-modal-overlay"
          x-data="departmentQuarterUpdater()"
-         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div :style="wideTable ? 'max-width: 96vw;' : 'max-width: 1120px;'"
-             style="font-family: 'Inter', system-ui, sans-serif; width: 100%; background: #FFFFFF; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.28); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; transition: max-width 0.18s ease;">
+         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div :style="wideTable ? 'max-width: 96vw;' : 'max-width: 1080px;'"
+             style="font-family: 'Inter', system-ui, sans-serif; width: 100%; background: #FFFFFF; border-radius: 14px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.28); overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 24px); margin: auto; transition: max-width 0.18s ease;">
             <!-- Lock PDF Master Header -->
-            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 82px; padding: 14px 22px; flex-shrink: 0;">
+            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 60px; padding: 10px 18px; flex-shrink: 0;">
                 <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
                     <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
                 </svg>
 
                 <div class="ds-banner-left">
-                    <div style="padding: 8px 14px; border-radius: 10px; background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.55); color: #FFFFFF; font-size: 14px; font-weight: 800; letter-spacing: 0.04em; flex-shrink: 0;">
+                    <div style="padding: 6px 12px; border-radius: 9px; background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.55); color: #FFFFFF; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; flex-shrink: 0;">
                         {{ $department->code }}
                     </div>
-                    <div class="ds-banner-divider" style="height: 40px;"></div>
+                    <div class="ds-banner-divider" style="height: 34px; margin: 0 12px;"></div>
                     <div style="min-width: 0;">
-                        <h3 class="ds-banner-title" style="font-size: 18px;">Update Quarterly Budget &mdash; {{ $department->name }}</h3>
-                        <p style="margin: 3px 0 0; font-size: 12px; color: #E3F2FD;">Upload Excel (.xlsx / .csv) or paste rows to update existing matching budget heads cleanly for the next quarter.</p>
+                        <h3 class="ds-banner-title" style="font-size: 16.5px;">Update Quarterly Budget &mdash; {{ $department->name }}</h3>
+                        <p style="margin: 2px 0 0; font-size: 11.5px; color: #E3F2FD;">Upload Excel (.xlsx / .csv) or paste rows to update existing matching budget heads cleanly for the next quarter.</p>
                     </div>
                 </div>
 
-                <button type="button" onclick="closeQuarterlyUpdateModal()" style="position: relative; z-index: 3; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">&times;</button>
+                <button type="button" onclick="closeQuarterlyUpdateModal()" style="position: relative; z-index: 3; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; width: 32px; height: 32px; border-radius: 8px; font-size: 19px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">&times;</button>
             </div>
 
             <!-- Scrollable Body -->
-            <div style="padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; background: #FAFCFF;">
+            <div style="padding: 10px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 0; background: #FAFCFF;">
                 <!-- Locked Target Department Strip -->
-                <div style="padding: 10px 14px; background: #FFFFFF; border: 1.5px solid #B6D4F6; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px;">
+                <div style="padding: 7px 12px; background: #FFFFFF; border: 1.5px solid #B6D4F6; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                        <span style="width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 14px;">
                             <i class="fa-solid fa-building-columns"></i>
                         </span>
                         <div>
-                            <div style="font-size: 11px; font-weight: 600; color: #64748B;">Locked Target Department</div>
-                            <div style="font-size: 14px; font-weight: 800; color: #0B2863;">{{ $department->name }} ({{ $department->code }})</div>
+                            <div style="font-size: 10.5px; font-weight: 600; color: #64748B; line-height: 1.1;">Locked Target Department</div>
+                            <div style="font-size: 13px; font-weight: 800; color: #0B2863; margin-top: 1px;">{{ $department->name }} ({{ $department->code }})</div>
                         </div>
                     </div>
-                    <span class="ds-status-imported">
+                    <span class="ds-status-imported" style="font-size: 11px; padding: 2px 10px;">
                         <i class="fa-solid fa-circle-check"></i> Auto-Verified
                     </span>
                 </div>
 
                 <!-- Financial Year & Target Quarter Selectors -->
-                <div style="padding: 12px 14px; background: #FFFFFF; border: 1.5px solid #B6D4F6; border-radius: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                <div style="padding: 8px 12px; background: #FFFFFF; border: 1.5px solid #B6D4F6; border-radius: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                        <span style="width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
                             <i class="fa-regular fa-calendar"></i>
                         </span>
                         <div style="flex: 1; min-width: 0;">
-                            <label for="qu_financial_year" style="display: block; font-size: 11px; font-weight: 700; color: #0052B4; margin-bottom: 4px;">Financial Year</label>
-                            <select id="qu_financial_year" x-model="financialYear" @change="revalidateAll()" class="ds-cselect-filter" style="width: 100%; height: 36px; font-weight: 600;">
+                            <label for="qu_financial_year" style="display: block; font-size: 10.5px; font-weight: 700; color: #0052B4; margin-bottom: 2px;">Financial Year</label>
+                            <select id="qu_financial_year" x-model="financialYear" @change="revalidateAll()" class="ds-cselect-filter" style="width: 100%; height: 32px; font-weight: 600; font-size: 12.5px;">
                                 @foreach(collect(['2025-2026', '2026-2027', '2027-2028', $selectedYear])->unique()->values() as $yrOpt)
                                     <option value="{{ $yrOpt }}">{{ $yrOpt }}</option>
                                 @endforeach
                             </select>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                        <span style="width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
                             <i class="fa-regular fa-calendar-check"></i>
                         </span>
                         <div style="flex: 1; min-width: 0;">
-                            <label for="qu_quarter" style="display: block; font-size: 11px; font-weight: 700; color: #0052B4; margin-bottom: 4px;">Target Quarter</label>
-                            <select id="qu_quarter" x-model="quarter" @change="revalidateAll()" class="ds-cselect-filter" style="width: 100%; height: 36px; font-weight: 600;">
+                            <label for="qu_quarter" style="display: block; font-size: 10.5px; font-weight: 700; color: #0052B4; margin-bottom: 2px;">Target Quarter</label>
+                            <select id="qu_quarter" x-model="quarter" @change="revalidateAll()" class="ds-cselect-filter" style="width: 100%; height: 32px; font-weight: 600; font-size: 12.5px;">
                                 <option value="1st Qtr">1st Qtr (Q1)</option>
                                 <option value="2nd Qtr">2nd Qtr (Q2)</option>
                                 <option value="3rd Qtr">3rd Qtr (Q3)</option>
@@ -1743,22 +1764,22 @@
                 </div>
 
                 <!-- Upload Excel File (.xlsx / .csv) & Paste Excel Data Buttons -->
-                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                        <label class="ds-btn ds-btn-primary" style="cursor: pointer; margin: 0;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                        <label class="ds-btn ds-btn-primary" style="cursor: pointer; margin: 0; height: 33px; font-size: 12px;">
                             <i class="fa-solid fa-file-arrow-up"></i>
                             <span x-text="uploading ? 'Reading Spreadsheet...' : 'Choose Excel File (.xlsx / .csv)'">Choose Excel File (.xlsx / .csv)</span>
                             <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcel($event)" class="hidden">
                         </label>
-                        <button type="button" @click="activatePasteMode()" class="ds-btn ds-btn-white">
+                        <button type="button" @click="activatePasteMode()" class="ds-btn ds-btn-white" style="height: 33px; font-size: 12px;">
                             <i class="fa-regular fa-paste" style="color: #0052B4;"></i>
                             <span>Paste Excel Data</span>
                         </button>
                     </div>
 
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
                         <span x-show="uploadedFileName !== ''" style="font-size: 12px; font-weight: 700; color: #15803D;" x-text="'Loaded File: ' + uploadedFileName"></span>
-                        <button type="button" @click="wideTable = !wideTable" class="ds-btn ds-btn-white" style="height: 32px; padding: 0 12px; font-size: 11.5px;">
+                        <button type="button" @click="wideTable = !wideTable" class="ds-btn ds-btn-white" style="height: 31px; padding: 0 11px; font-size: 11.5px;">
                             <i class="fa-solid" :class="wideTable ? 'fa-compress' : 'fa-expand'" style="color: #0052B4;"></i>
                             <span x-text="wideTable ? 'Compact Size' : 'Expand Table'">Expand Table</span>
                         </button>
@@ -1770,15 +1791,15 @@
 
                 <!-- Paste Tab-Separated Rows Box -->
                 <div x-show="showPasteBox">
-                    <label style="display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0B2863; margin-bottom: 5px;">
+                    <label style="display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0B2863; margin-bottom: 3px;">
                         OR PASTE TAB-SEPARATED EXCEL ROWS (CTRL+V)
                     </label>
                     <textarea x-ref="pasteInput"
                               x-model="rawText"
                               @input="parsePasted()"
-                              rows="3"
+                              rows="2"
                               placeholder="Paste Excel rows for {{ $department->code }} (Year, Quarter, Cost Center, Department, Account Head, Description, Original Budget, Expenditure, Released Budget, Released Budget Balance)..."
-                              style="width: 100%; padding: 10px 12px; border: 1.5px solid #9DC0EC; border-radius: 10px; background: #FFFFFF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #0F172A; outline: none;"></textarea>
+                              style="width: 100%; padding: 8px 11px; border: 1.5px solid #9DC0EC; border-radius: 9px; background: #FFFFFF; font-size: 12px; color: #0F172A; outline: none; line-height: 1.35;"></textarea>
                 </div>
 
                 <!-- Validation Status Pills -->
@@ -1796,21 +1817,21 @@
 
                 <!-- Lock PDF Curved-Tab Data Preview & Validation Section -->
                 <div class="ds-lock-section">
-                    <div class="ds-section-strip" style="min-height: 44px;">
+                    <div class="ds-section-strip" style="min-height: 38px;">
                         <div class="ds-tab-group">
-                            <div class="ds-section-tab" style="min-width: 240px; font-size: 13.5px; padding: 6px 14px;">
-                                <span class="ds-tab-ico" style="width: 28px; height: 28px; font-size: 13px;"><i class="fa-solid fa-layer-group"></i></span>
+                            <div class="ds-section-tab" style="min-width: 220px; font-size: 13px; padding: 5px 12px;">
+                                <span class="ds-tab-ico" style="width: 26px; height: 26px; font-size: 12px;"><i class="fa-solid fa-layer-group"></i></span>
                                 <span>Data Preview &amp; Validation</span>
                             </div>
-                            <svg class="ds-curved-cap" style="min-height: 44px;" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <svg class="ds-curved-cap" style="min-height: 38px;" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                 <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
                             </svg>
                         </div>
                     </div>
 
-                    <div class="ds-table-body" style="padding: 10px;">
+                    <div class="ds-table-body" style="padding: 8px;">
                         <div class="ds-table-outer">
-                            <table class="ds-lock-table" style="min-width: 920px; font-size: 12px;">
+                            <table class="ds-lock-table" style="min-width: 900px; font-size: 11.5px;">
                                 <thead>
                                     <tr>
                                         <th>YEAR</th>
@@ -1822,15 +1843,15 @@
                                         <th>EXPENDITURE</th>
                                         <th>RELEASED BUDGET</th>
                                         <th>BALANCE</th>
-                                        <th style="width: 74px;">REMOVE</th>
+                                        <th style="width: 68px;">REMOVE</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template x-if="rows.length === 0">
                                         <tr>
-                                            <td colspan="10" style="padding: 26px 14px; color: #64748B;">
-                                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
-                                                    <span style="width: 42px; height: 42px; border-radius: 10px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;">
+                                            <td colspan="10" style="padding: 14px 12px; color: #64748B;">
+                                                <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                                    <span style="width: 34px; height: 34px; border-radius: 9px; background: #EFF6FF; color: #0052B4; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
                                                         <i class="fa-solid fa-file-arrow-up"></i>
                                                     </span>
                                                     <span style="font-weight: 600;">Upload an Excel workbook (.xlsx/.csv) or paste rows above to preview &amp; validate updates before saving.</span>
@@ -1845,7 +1866,7 @@
                                                 <span class="ds-qtr-pill" x-text="row.quarter"></span>
                                             </td>
                                             <td :style="row.error ? 'background:#FFF1F2;font-weight:700;' : 'font-weight:700;'" x-text="row.cost_center"></td>
-                                            <td :style="row.error ? 'background:#FFF1F2;' : ''" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700;" x-text="row.account_head"></td>
+                                            <td :style="row.error ? 'background:#FFF1F2;' : ''" style="font-weight: 700;" x-text="row.account_head"></td>
                                             <td :style="row.error ? 'background:#FFF1F2;' : ''" style="text-align: left !important; padding-left: 12px;">
                                                 <div style="font-weight: 700; color: #0B2863;" x-text="row.head_description"></div>
                                                 <div x-show="row.error" style="color: #DC2626; font-weight: 700; font-size: 11px; margin-top: 2px;" x-text="row.error"></div>

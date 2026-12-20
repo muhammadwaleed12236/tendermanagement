@@ -6,9 +6,12 @@
     <link rel="stylesheet" href="{{ asset('css/expenses-module.css') }}">
 
     @php
-        $queryStr = http_build_query(request()->only(['cost_centre', 'department_id', 'as_of_date', 'sort_by', 'sort_dir']));
-        $printUrl = route('expenses.module.cost-center-summary.print') . ($queryStr ? '?' . $queryStr : '');
-        $exportUrl = route('expenses.module.cost-center-summary.export') . ($queryStr ? '?' . $queryStr : '');
+        $cfReportParams = array_filter([
+            'cost_centre' => $selectedCostCentre,
+            'department_id' => $selectedDepartmentId,
+            'date_to' => $asOfDate,
+        ], fn ($v) => $v !== null && $v !== '');
+        $reportViewUrl = route('expenses.module.cash-flow', $cfReportParams);
 
         $sortLink = function (string $col) use ($sortBy, $sortDir) {
             $nextDir = ($sortBy === $col && $sortDir === 'asc') ? 'desc' : 'asc';
@@ -23,6 +26,7 @@
                 'hubTitle' => 'Dynamic Cost Center Summary',
                 'hubSubtitle' => 'Isolate financial inflows, outflows, and net balances for a specific Cost Center and Department.',
                 'hubIcon' => 'fa-solid fa-chart-column',
+                'showDeptTools' => true,
             ])
 
             {{-- Locked Curved-Tab Container (2px solid #1565C0 Blue Border) --}}
@@ -91,13 +95,9 @@
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>Reset</span>
                         </a>
-                        <a href="{{ $printUrl }}" target="_blank" class="exp-btn-navy">
-                            <i class="fa-solid fa-print"></i>
-                            <span>Print View</span>
-                        </a>
-                        <a href="{{ $exportUrl }}" class="exp-btn-primary" style="background:#087A20;border-color:#066119;">
-                            <i class="fa-solid fa-file-excel"></i>
-                            <span>Export</span>
+                        <a href="{{ $reportViewUrl }}" class="exp-btn-navy">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>Report View</span>
                         </a>
                     </div>
                 </form>

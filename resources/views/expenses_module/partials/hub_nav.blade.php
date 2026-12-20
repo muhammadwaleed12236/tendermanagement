@@ -1,8 +1,6 @@
 @php
-    $user = Auth::user();
-    $remCount = $activeReminderCount ?? 0;
-    $queue = $triggerQueue ?? [];
     $hubIcon = $hubIcon ?? 'fa-solid fa-wallet';
+    $showDeptTools = $showDeptTools ?? false;
 @endphp
 
 <div class="exp-master-banner" x-data="{ drawerOpen: false }">
@@ -49,45 +47,26 @@
         </div>
     </div>
 
-    <div class="exp-master-actions">
-        <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-master-pill-btn" title="Dynamic Cost Center Summary">
-            <i class="fa-solid fa-chart-column"></i>
-            <span>Cost Center Summary</span>
-        </a>
-        <a href="{{ route('expenses.module.cash-flow') }}" class="exp-master-pill-btn" title="Expenditure & Cash Flow Tracker">
-            <i class="fa-solid fa-money-bill-transfer"></i>
-            <span>Cash Flow Tracker</span>
-        </a>
-
-        <button type="button"
-                class="exp-master-bell"
-                title="Active Payment Reminders ({{ $remCount }})"
-                @click="
-                    const q = @js($queue);
-                    if (q.length > 0) {
-                        $dispatch('open-reminder-queue', { queue: q, index: 0 });
-                    } else {
-                        window.location.href = '{{ route('expenses.module.reminders') }}';
-                    }
-                ">
-            <i class="fa-solid fa-bell"></i>
-            @if($remCount > 0)
-                <span class="exp-bell-count">{{ $remCount }}</span>
-            @endif
-        </button>
-
-        @if($user)
-            <div style="display:flex;align-items:center;gap:8px;padding:4px 11px 4px 6px;border-radius:999px;background:rgba(255,255,255,0.16);border:1.5px solid rgba(255,255,255,0.36);color:#FFFFFF;">
-                <span style="width:28px;height:28px;border-radius:999px;background:#FF9800;color:#FFFFFF;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">
-                    {{ strtoupper(substr($user->name, 0, 2)) }}
-                </span>
-                <div style="line-height:1.15;">
-                    <div style="font-size:12px;font-weight:700;color:#FFFFFF;">{{ $user->name }}</div>
-                    <div style="font-size:10px;font-weight:500;color:#E3F2FD;">{{ $user->getRoleDisplayName() }}</div>
-                </div>
-            </div>
-        @endif
-    </div>
+    @if($showDeptTools)
+        <div class="exp-master-actions">
+            <a href="{{ route('expenses.module.category', 'department_daily_expenses') }}" class="exp-master-pill-btn" title="Department Daily Expenses Ledger">
+                <i class="fa-solid fa-list-ul"></i>
+                <span>Department Daily Ledger</span>
+            </a>
+            <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-master-pill-btn" title="Dynamic Cost Center Summary">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Cost Center Summary</span>
+            </a>
+            <a href="{{ route('expenses.module.cash-flow') }}" class="exp-master-pill-btn" title="Expenditure & Cash Flow Tracker">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Cash Flow Tracker</span>
+            </a>
+            <a href="{{ route('expenses.module.dashboard') }}" class="exp-master-ghost-btn" title="Back to Operational Expenses Overview">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    @endif
 
     <!-- Expense Module Slide Drawer (Downward) -->
     <div x-show="drawerOpen"

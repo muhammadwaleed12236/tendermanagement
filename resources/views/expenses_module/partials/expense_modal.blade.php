@@ -44,7 +44,7 @@
          class="exp-modal-overlay"
          @click.self="open = false">
         <div class="exp-modal" :class="'exp-theme-' + activeCategory" style="max-width: 560px;" x-transition>
-            <form :action="formAction" method="POST" @submit="submitting = true">
+            <form :action="formAction" method="POST" enctype="multipart/form-data" @submit="submitting = true">
                 @csrf
                 <input type="hidden" name="_method" :value="isEdit ? 'PUT' : 'POST'">
                 <input type="hidden" name="voucher_no" :value="data.voucher_no">
@@ -105,6 +105,12 @@
                                     <label class="exp-label">Paid Amount:</label>
                                     <input type="number" step="0.01" min="0" name="paid_amount" x-model="data.paid_amount" required class="exp-input" placeholder="50,000">
                                 </div>
+                                <template x-if="Number(data.paid_amount) > Number(data.amount) && Number(data.amount) > 0">
+                                    <div style="padding:8px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12px;font-weight:700;">
+                                        <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i>
+                                        Overpayment Flagged: Remaining balance will show PKR <span x-text="(Number(data.amount) - Number(data.paid_amount)).toFixed(2)"></span>.
+                                    </div>
+                                </template>
                             </div>
                         </template>
 
@@ -144,6 +150,13 @@
                                     <select name="payment_source" x-model="data.payment_source" class="exp-select">
                                         <option value="">Cash / Online</option>
                                         @foreach($paymentSources as $ps)<option value="{{ $ps }}">{{ $ps }}</option>@endforeach
+                                    </select>
+                                </div>
+                                <div class="exp-form-row">
+                                    <label class="exp-label">Transaction Type:</label>
+                                    <select name="entry_type" x-model="data.meta.entry_type" required class="exp-select">
+                                        <option value="debit">Debit</option>
+                                        <option value="credit">Credit</option>
                                     </select>
                                 </div>
                                 <div class="exp-form-row">
@@ -226,6 +239,12 @@
                                     <label class="exp-label">Paid Amount:</label>
                                     <input type="number" step="0.01" min="0" name="paid_amount" x-model="data.paid_amount" required class="exp-input" placeholder="9,000">
                                 </div>
+                                <template x-if="Number(data.paid_amount) > Number(data.amount) && Number(data.amount) > 0">
+                                    <div style="padding:8px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12px;font-weight:700;">
+                                        <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i>
+                                        Overpayment Flagged: Remaining balance will show PKR <span x-text="(Number(data.amount) - Number(data.paid_amount)).toFixed(2)"></span>.
+                                    </div>
+                                </template>
                                 <div class="exp-form-row">
                                     <label class="exp-label">Payment Date:</label>
                                     <input type="date" name="payment_date" x-model="data.payment_date" class="exp-input">
@@ -286,6 +305,24 @@
                         <div style="margin-top:4px;display:flex;flex-direction:column;gap:6px;">
                             <label class="exp-label" style="font-size:0.84rem;">Description &amp; Details:</label>
                             <textarea name="description" x-model="data.description" class="exp-textarea" rows="3" placeholder="Enter details..."></textarea>
+                        </div>
+
+                        {{-- Voucher / Receipt Upload Field (Available across ALL 5 modules) --}}
+                        <div class="exp-form-row" style="margin-top:2px;">
+                            <label class="exp-label">Upload Voucher:</label>
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <input type="file"
+                                       name="receipt_file"
+                                       accept=".pdf,.jpg,.jpeg,.png,.webp"
+                                       class="exp-input"
+                                       style="padding:5px 10px;height:auto;line-height:1.4;">
+                                <template x-if="isEdit && data.attachment_info && data.attachment_info.exists">
+                                    <div style="font-size:11px;color:#047857;font-weight:700;">
+                                        <i class="fa-solid fa-paperclip" style="margin-right:4px;"></i>
+                                        Attached: <span x-text="data.attachment_info.file_name"></span> (upload new file to replace)
+                                    </div>
+                                </template>
+                            </div>
                         </div>
 
                     </div>
@@ -357,7 +394,8 @@
             blank(cat) {
                 const today = new Date().toISOString().substring(0, 10);
                 return {
-                    meta: {},
+                    meta: cat === 'department_daily_expenses' ? { entry_type: 'debit' } : {},
+                    attachment_info: null,
                     status: (cat === 'credit_card_payments' || cat === 'utilities') ? 'pending' : 'paid',
                     paid_amount: (cat === 'credit_card_payments' || cat === 'utilities') ? '0' : '',
                     amount: '',
@@ -398,6 +436,7 @@
                     try { meta = e.meta ? (typeof e.meta === 'string' ? JSON.parse(e.meta) : e.meta) : {}; } catch (err) { meta = {}; }
                     this.data = {
                         meta: meta || {},
+                        attachment_info: e.attachment_info || null,
                         status: e.status || 'paid',
                         paid_amount: e.paid_amount ?? '',
                         amount: e.amount ?? '',
@@ -411,6 +450,9 @@
                         voucher_no: e.voucher_no || '',
                         payee_name: e.payee_name || ''
                     };
+                    if (this.activeCategory === 'department_daily_expenses' && !this.data.meta.entry_type) {
+                        this.data.meta.entry_type = 'debit';
+                    }
                     this.isEdit = true;
                     this.formAction = '{{ url('/expenses-module') }}/' + targetCat + '/' + id;
                     this.open = true;

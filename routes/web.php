@@ -301,6 +301,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{category}/{expense}', [\App\Http\Controllers\ExpenseModuleController::class, 'show'])->name('show');
         Route::get('/{category}/{expense}/edit', [\App\Http\Controllers\ExpenseModuleController::class, 'edit'])->name('edit');
         Route::get('/{category}/{expense}/attachment', [\App\Http\Controllers\ExpenseModuleController::class, 'attachment'])->name('attachment');
+        Route::post('/{category}/{expense}/attachment', [\App\Http\Controllers\ExpenseModuleController::class, 'uploadAttachment'])->name('attachment.upload');
         Route::get('/{category}/{expense}/print', [\App\Http\Controllers\ExpenseModuleController::class, 'printVoucher'])->name('print');
         Route::post('/{category}/{expense}/freeze', [\App\Http\Controllers\ExpenseModuleController::class, 'toggleFreeze'])->name('freeze');
         Route::post('/{category}/{expense}/cancel', [\App\Http\Controllers\ExpenseModuleController::class, 'cancelRecord'])->name('cancel');

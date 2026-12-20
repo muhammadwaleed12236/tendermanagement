@@ -8,6 +8,7 @@
     @php
         $queryStr = http_build_query(request()->only(['search', 'date_from', 'date_to', 'cost_centre', 'department_id', 'entry_type', 'col_sn', 'col_date', 'col_cc', 'col_dept', 'col_desc']));
         $printUrl = route('expenses.module.cash-flow.print') . ($queryStr ? '?' . $queryStr : '');
+        $directPrintUrl = $printUrl . ($queryStr ? '&autoprint=1' : '?autoprint=1');
         $exportUrl = route('expenses.module.cash-flow.export') . ($queryStr ? '?' . $queryStr : '');
     @endphp
 
@@ -25,6 +26,7 @@
                 'hubTitle' => 'Expenditure & Cash Flow Tracker',
                 'hubSubtitle' => 'Detailed Record of Credits, Debits, and Real-Time Balance',
                 'hubIcon' => 'fa-solid fa-money-bill-transfer',
+                'showDeptTools' => true,
             ])
 
             {{-- Locked Curved-Tab Card (2px solid #1565C0 Blue Border) --}}
@@ -48,6 +50,10 @@
                         <a href="{{ $printUrl }}" target="_blank" class="exp-btn-outline" style="height:34px;font-size:12.5px;border-color:#9DC0EC;">
                             <i class="fa-solid fa-print"></i>
                             <span>Print View</span>
+                        </a>
+                        <a href="{{ $directPrintUrl }}" target="_blank" class="exp-btn-primary" style="height:34px;font-size:12.5px;">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Direct Print</span>
                         </a>
                         <a href="{{ $exportUrl }}" class="exp-btn-navy" style="height:34px;font-size:12.5px;">
                             <i class="fa-solid fa-file-excel"></i>

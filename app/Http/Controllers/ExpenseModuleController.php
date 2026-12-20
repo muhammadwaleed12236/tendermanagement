@@ -255,7 +255,7 @@ class ExpenseModuleController extends Controller
         }
         unset($b);
 
-        // Bottom 4 KPI cards (respect selected period or all active totals)
+        // Bottom KPI cards (respect selected period + live Overdue Payment count/amount)
         $kpiQuery = Expense::module()->where('status', '!=', 'cancelled');
         $this->applyPeriod($kpiQuery, $from, $to);
         $totalExpenses = (float) (clone $kpiQuery)->sum('amount');
@@ -264,6 +264,16 @@ class ExpenseModuleController extends Controller
         $totalTransactions = (clone $kpiQuery)->count();
         $paidPct = $totalExpenses > 0 ? round(($paidAmount / $totalExpenses) * 100, 2) : 0.0;
         $pendingPct = $totalExpenses > 0 ? round(($pendingAmount / $totalExpenses) * 100, 2) : 0.0;
+
+        $overdueRows = Expense::module()
+            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', 'paid')
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<', $today)
+            ->get();
+        $overdueCount = $overdueRows->filter(fn ($e) => $e->pending_amount_value > 0)->count();
+        $overdueAmount = round((float) $overdueRows->sum(fn ($e) => $e->pending_amount_value), 2);
+        $overduePct = $totalExpenses > 0 ? round(($overdueAmount / $totalExpenses) * 100, 2) : 0.0;
 
         return view('expenses_module.dashboard', [
             'categories' => $categories,
@@ -283,6 +293,9 @@ class ExpenseModuleController extends Controller
             'totalExpenses' => $totalExpenses,
             'paidAmount' => $paidAmount,
             'pendingAmount' => $pendingAmount,
+            'overdueAmount' => $overdueAmount,
+            'overdueCount' => $overdueCount,
+            'overduePct' => $overduePct,
             'paidPct' => $paidPct,
             'pendingPct' => $pendingPct,
             'totalTransactions' => $totalTransactions,
@@ -1011,6 +1024,7 @@ class ExpenseModuleController extends Controller
             'officeCategories' => $this->mergedOptions($category, 'expense_category', ExpenseModuleSetting::getList('office_expenses', 'expense_categories', ['Maintenance', 'Stationery', 'IT & Computer', 'Utilities', 'Office Supplies'])),
             'canCreate' => $this->canExpense('create'),
             'canEdit' => $this->canExpense('edit'),
+            'canDelete' => $this->canExpense('delete'),
             'canExport' => $this->canExpense('export'),
             'canFreeze' => $this->canExpense('freeze'),
         ]);
@@ -1188,6 +1202,36 @@ class ExpenseModuleController extends Controller
         return response()->file($fullPath);
     }
 
+    public function uploadAttachment(Request $request, string $category, Expense $expense)
+    {
+        $this->authorizeExpense('edit');
+        $this->categoryMeta($category);
+        abort_if($expense->module_category !== $category, 404);
+
+        $request->validate([
+            'receipt_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+        ]);
+
+        $newPath = $this->handleUpload($request);
+        if ($newPath !== null) {
+            $this->deleteStoredAttachment($expense->receipt_file);
+            $expense->update([
+                'receipt_file' => $newPath,
+                'updated_by' => Auth::id(),
+            ]);
+
+            ActivityLog::record(
+                action: 'updated',
+                module: 'Expenses',
+                description: "Uploaded voucher/attachment for [{$expense->voucher_no}].",
+                subject: $expense,
+                properties: ['voucher_no' => $expense->voucher_no, 'receipt_file' => $newPath]
+            );
+        }
+
+        return redirect()->back()->with('success', "Voucher attachment uploaded for [{$expense->voucher_no}].");
+    }
+
     public function printVoucher(string $category, Expense $expense)
     {
         $this->authorizeExpense('view');
@@ -1229,9 +1273,11 @@ class ExpenseModuleController extends Controller
             // Auto-enroll scheduled reminder whenever valid due_date exists
             ExpenseReminder::syncForExpense($created);
 
-            // Record initial payment outflow into Cash Flow & Cost Center ledger (only actual amount paid)
+            // Record initial payment outflow/inflow into Cash Flow & Cost Center ledger (only actual amount paid)
             if ($created->paid_amount_value > 0 && $created->status !== 'cancelled') {
-                ExpenseCashFlow::recordExpensePaymentDebit(
+                $flowType = ($category === 'department_daily_expenses' && (($created->meta['entry_type'] ?? 'debit') === 'credit')) ? 'credit' : 'debit';
+                ExpenseCashFlow::recordExpensePaymentFlow(
+                    $flowType,
                     $created->load('department'),
                     $created->paid_amount_value,
                     $created->meta['payment_date'] ?? $created->expense_date?->toDateString(),
@@ -1291,7 +1337,9 @@ class ExpenseModuleController extends Controller
 
             $deltaPaid = round($fresh->paid_amount_value - $prevPaid, 2);
             if ($deltaPaid > 0 && $fresh->status !== 'cancelled') {
-                ExpenseCashFlow::recordExpensePaymentDebit(
+                $flowType = ($category === 'department_daily_expenses' && (($fresh->meta['entry_type'] ?? 'debit') === 'credit')) ? 'credit' : 'debit';
+                ExpenseCashFlow::recordExpensePaymentFlow(
+                    $flowType,
                     $fresh,
                     $deltaPaid,
                     $fresh->meta['payment_date'] ?? now()->toDateString(),
@@ -1639,6 +1687,7 @@ class ExpenseModuleController extends Controller
                 $rules += [
                     'cost_centre' => ['required', 'string', 'max:100'],
                     'department_id' => ['required', 'exists:departments,id'],
+                    'entry_type' => ['nullable', Rule::in(['credit', 'debit'])],
                     'payee_name' => ['nullable', 'string', 'max:200'],
                     'title' => ['nullable', 'string', 'max:255'],
                 ];
@@ -1745,7 +1794,7 @@ class ExpenseModuleController extends Controller
         $categoryFields = match ($category) {
             'home_expenses' => ['expense_type', 'paid_to_store', 'household_member', 'frequency'],
             'office_expenses' => ['expense_category', 'bill_invoice_number', 'department'],
-            'department_daily_expenses' => [],
+            'department_daily_expenses' => ['entry_type'],
             'credit_card_payments' => ['card_name', 'card_last4', 'minimum_due'],
             'utilities' => ['utility_type', 'consumer_number', 'billing_month'],
             default => [],

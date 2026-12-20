@@ -70,7 +70,7 @@
             position: relative;
             z-index: 3;
             min-width: 0;
-            flex: 1 1 540px;
+            flex: 1 1 360px;
         }
         .bi-banner-icon {
             width: 48px;
@@ -110,28 +110,83 @@
         .bi-banner-actions {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 10px;
             position: relative;
             z-index: 3;
+            flex-shrink: 0;
         }
         .bi-banner-btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
-            height: 38px;
+            height: 44px;
             padding: 0 15px;
             border-radius: 10px;
             background: #FFFFFF;
-            border: 1.5px solid #BFDBFE;
+            border: 1.5px solid rgba(255, 255, 255, 0.96);
             color: #0052B4;
             font-size: 13px;
             font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+            text-decoration: none !important;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
             cursor: pointer;
             transition: background 0.14s ease, transform 0.12s ease;
         }
-        .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); }
+        .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); text-decoration: none !important; }
+        .bi-banner-pill {
+            position: relative;
+            width: 168px;
+            min-width: 168px;
+            height: 56px;
+            padding: 0;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            color: #000000;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
+            overflow: hidden;
+        }
+        .bi-banner-pill-lbl {
+            position: absolute;
+            top: 8px;
+            left: 14px;
+            right: 34px;
+            display: block;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #1E293B;
+            line-height: 1.2;
+            margin: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .bi-banner-pill-sel {
+            width: 100% !important;
+            height: 56px !important;
+            padding: 25px 34px 7px 14px !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 10px !important;
+            background-color: transparent !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.6' stroke='%230B1E5B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 14px center !important;
+            background-size: 13px 13px !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            color: #000000 !important;
+            font-size: 14.5px !important;
+            font-weight: 800 !important;
+            line-height: 1.25 !important;
+            display: block !important;
+            box-shadow: none !important;
+            cursor: pointer;
+            outline: none !important;
+        }
 
         /* 2. TOOLBAR BAR (Breadcrumb + Year/Quarter Selectors) */
         .bi-toolbar-card {
@@ -344,7 +399,6 @@
             background: #F8FBFF;
             border: 1.5px solid #B6D4F6;
             border-radius: 10px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
             font-size: 12.5px;
             line-height: 1.55;
             color: #0F172A;
@@ -542,7 +596,7 @@
     @endphp
 
     <div class="bi-shell"
-         x-data="bulkBudgetImporter({{ Js::from($departments->map(fn($d) => ['code' => strtoupper(trim($d->code)), 'name' => $d->name])) }})">
+         x-data="bulkBudgetImporter({{ Js::from($departments->map(fn($d) => ['id' => $d->id, 'code' => strtoupper(trim($d->code)), 'name' => $d->name])) }})">
         <div class="bi-container">
 
             {{-- TOP BREADCRUMB STRIP --}}
@@ -591,42 +645,35 @@
                     </div>
                 </div>
 
-                <div class="bi-banner-actions" style="flex-wrap: wrap;">
-                    <label class="bi-banner-btn" style="margin: 0; height: 42px;">
+                <div class="bi-banner-actions">
+                    <label class="bi-banner-btn" style="margin: 0;">
                         <i class="fa-solid fa-cloud-arrow-up" style="color: #0052B4;"></i>
-                        <span style="line-height: 1.15; text-align: left;">
-                            <span style="display:block; font-size:12px; font-weight:800;" x-text="uploadingFile ? 'Parsing...' : 'Import Excel File'">Import Excel File</span>
-                            <span style="display:block; font-size:10.5px; color:#475569; font-weight:600;">(.xlsx / .csv)</span>
-                        </span>
+                        <span x-text="uploadingFile ? 'Parsing Excel...' : 'Import Excel File (.xlsx / .csv)'">Import Excel File (.xlsx / .csv)</span>
                         <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcelFile($event)" style="display: none;">
                     </label>
 
-                    <button type="button" @click="$refs.pasteTextarea?.focus()" class="bi-banner-btn" style="height: 42px;">
+                    <button type="button" @click="$refs.pasteTextarea?.focus()" class="bi-banner-btn">
                         <i class="fa-regular fa-paste" style="color: #0052B4;"></i>
                         <span>Paste Excel Data</span>
                     </button>
 
-                    <div class="bi-banner-btn" style="height: 42px; padding: 0 10px; gap: 6px;">
-                        <div style="text-align: left;">
-                            <span style="display:block; font-size:10px; color:#475569; font-weight:700; line-height:1;">Financial Year</span>
-                            <select x-model="financialYear" style="border:none; background:transparent; color:#0B2863; font-size:12.5px; font-weight:800; padding-right:12px; outline:none; cursor:pointer;">
-                                <option value="2025-2026">2025-2026</option>
-                                <option value="2026-2027">2026-2027</option>
-                                <option value="2027-2028">2027-2028</option>
-                            </select>
-                        </div>
+                    <div class="bi-banner-pill">
+                        <span class="bi-banner-pill-lbl">Financial Year</span>
+                        <select x-model="financialYear" @change="onHeaderFilterChange()" class="bi-banner-pill-sel">
+                            <option value="2025-2026">2025-2026</option>
+                            <option value="2026-2027">2026-2027</option>
+                            <option value="2027-2028">2027-2028</option>
+                        </select>
                     </div>
 
-                    <div class="bi-banner-btn" style="height: 42px; padding: 0 10px; gap: 6px;">
-                        <div style="text-align: left;">
-                            <span style="display:block; font-size:10px; color:#475569; font-weight:700; line-height:1;">Quarter</span>
-                            <select x-model="quarter" style="border:none; background:transparent; color:#0B2863; font-size:12.5px; font-weight:800; padding-right:12px; outline:none; cursor:pointer;">
-                                <option value="1st Qtr">1st Qtr</option>
-                                <option value="2nd Qtr">2nd Qtr</option>
-                                <option value="3rd Qtr">3rd Qtr</option>
-                                <option value="4th Qtr">4th Qtr</option>
-                            </select>
-                        </div>
+                    <div class="bi-banner-pill">
+                        <span class="bi-banner-pill-lbl">Quarter</span>
+                        <select x-model="quarter" @change="onHeaderFilterChange()" class="bi-banner-pill-sel">
+                            <option value="1st Qtr">1st Qtr</option>
+                            <option value="2nd Qtr">2nd Qtr</option>
+                            <option value="3rd Qtr">3rd Qtr</option>
+                            <option value="4th Qtr">4th Qtr</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -646,14 +693,14 @@
             @endif
 
             {{-- 2. DEPARTMENT NAME, COST CENTER, BUDGET TYPE & SELECTED BADGE STRIP --}}
-            <div class="bi-toolbar-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: center;">
+            <div class="bi-toolbar-card" style="display: grid; grid-template-columns: 1.25fr 0.85fr 0.9fr 1.35fr; gap: 12px; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                         <i class="fa-solid fa-sitemap"></i>
                     </span>
                     <div style="flex: 1; min-width: 0;">
                         <label style="display: block; font-size: 11px; font-weight: 800; color: #0B2863; margin-bottom: 3px;">Department Name <span style="color:#E11D48;">*</span></label>
-                        <select x-model="selectedDeptCode" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
+                        <select x-model="selectedDeptCode" @change="onDepartmentSelectionChange()" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
                             <option value="">All Departments (Auto from Excel)</option>
                             @foreach($departments as $deptOpt)
                                 <option value="{{ strtoupper(trim($deptOpt->code)) }}">{{ $deptOpt->name }}</option>
@@ -668,7 +715,7 @@
                     </span>
                     <div style="flex: 1; min-width: 0;">
                         <label style="display: block; font-size: 11px; font-weight: 800; color: #0B2863; margin-bottom: 3px;">Cost Center <span style="color:#E11D48;">*</span></label>
-                        <select x-model="selectedDeptCode" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
+                        <select x-model="selectedDeptCode" @change="onDepartmentSelectionChange()" class="bi-cselect-btn" style="width: 100%; height: 36px; font-weight: 600;">
                             <option value="">Auto-Detect from Excel</option>
                             @foreach($departments as $deptOpt)
                                 <option value="{{ strtoupper(trim($deptOpt->code)) }}">{{ strtoupper(trim($deptOpt->code)) }}</option>
@@ -694,11 +741,14 @@
                 <div style="padding: 8px 12px; border-radius: 10px; background: #F0FDF4; border: 1.5px solid #86EFAC; display: flex; align-items: center; gap: 9px; font-size: 11.5px;">
                     <span style="color: #16A34A; font-size: 16px; flex-shrink: 0;"><i class="fa-solid fa-circle-check"></i></span>
                     <div style="min-width: 0; color: #14532D; line-height: 1.35;">
-                        <div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <div style="font-weight: 800;">
                             Selected: <span x-text="selectedDeptCode ? (deptMap[selectedDeptCode] || selectedDeptCode) : 'Multi-Department (Excel Auto)'"></span>
                         </div>
                         <div style="font-weight: 600;">
                             Cost Center: <strong x-text="selectedDeptCode || 'AUTO'"></strong> | Year: <strong x-text="financialYear"></strong> | Quarter: <strong x-text="quarter"></strong>
+                            <span x-show="selectedDeptCode" style="display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:1px 6px;border-radius:999px;background:#DCFCE7;border:1px solid #86EFAC;color:#15803D;font-size:10px;font-weight:800;">
+                                <i class="fa-solid fa-lock"></i> Frozen
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -771,6 +821,10 @@
                     </div>
 
                     <div class="bi-strip-right" style="font-size:12.5px; font-weight:700; color:#0B2863;">
+                        <span x-show="selectedDeptCode" class="bi-badge-success" style="padding: 4px 10px; font-size: 11.5px;">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Locked to <strong x-text="selectedDeptCode"></strong> &mdash; <span x-text="deptMap[selectedDeptCode] || selectedDeptCode"></span></span>
+                        </span>
                         <span x-show="rows.length > 0">
                             Showing <span x-text="pagedRows.length"></span> of <span x-text="rows.length"></span> rows
                         </span>
@@ -779,13 +833,13 @@
 
                 <div class="bi-card-body">
                     <div class="bi-table-outer">
-                        <table class="bi-table">
+                        <table class="bi-table" :style="selectedDeptCode ? 'min-width: 920px;' : ''">
                             <thead>
                                 <tr>
                                     <th style="white-space:nowrap;">Year</th>
                                     <th style="white-space:nowrap;">Quarter</th>
-                                    <th style="white-space:nowrap;">Cost Center</th>
-                                    <th>Department Name</th>
+                                    <th x-show="!selectedDeptCode" style="white-space:nowrap;">Cost Center</th>
+                                    <th x-show="!selectedDeptCode">Department Name</th>
                                     <th style="white-space:nowrap;">Account Head</th>
                                     <th>Head Description</th>
                                     <th>Original Budget<br>(PKR)</th>
@@ -798,7 +852,7 @@
                             <tbody>
                                 <template x-if="rows.length === 0">
                                     <tr>
-                                        <td colspan="11" style="padding: 36px 16px; text-align: center; color: #64748B; font-weight: 600;">
+                                        <td :colspan="selectedDeptCode ? 9 : 11" style="padding: 36px 16px; text-align: center; color: #64748B; font-weight: 600;">
                                             <i class="fa-solid fa-file-import" style="font-size: 24px; color: #94A3B8; display: block; margin-bottom: 8px;"></i>
                                             Paste tab-separated rows from Excel above or upload an Excel file to preview parsed budget heads here.
                                         </td>
@@ -814,17 +868,17 @@
                                             <template x-if="!row.editing"><span x-text="row.quarter"></span></template>
                                             <template x-if="row.editing"><input type="text" x-model="row.quarter" @input="validateRow(row)" style="width: 76px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-align:center;"></template>
                                         </td>
-                                        <td style="white-space: nowrap; font-weight: 700; color: #0B2863;">
+                                        <td x-show="!selectedDeptCode" style="white-space: nowrap; font-weight: 700; color: #0B2863;">
                                             <template x-if="!row.editing">
                                                 <span style="display:inline-flex; padding:3px 9px; border-radius:7px; background:#E8F1FF; color:#1D4ED8; border:1px solid #BFDBFE;" x-text="row.cost_center"></span>
                                             </template>
                                             <template x-if="row.editing"><input type="text" x-model="row.cost_center" @input="validateRow(row)" style="width: 78px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-transform: uppercase; text-align:center;"></template>
                                         </td>
-                                        <td style="font-weight: 600; color: #0F172A;">
+                                        <td x-show="!selectedDeptCode" style="font-weight: 600; color: #0F172A;">
                                             <template x-if="!row.editing"><span x-text="row.department_name"></span></template>
                                             <template x-if="row.editing"><input type="text" x-model="row.department_name" style="width: 140px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px;"></template>
                                         </td>
-                                        <td style="font-family: ui-monospace, monospace !important; font-weight: 700; white-space: nowrap; color:#0B2863;">
+                                        <td style="font-weight: 700; white-space: nowrap; color:#0B2863;">
                                             <template x-if="!row.editing"><span x-text="row.account_head"></span></template>
                                             <template x-if="row.editing"><input type="text" x-model="row.account_head" @input="validateRow(row)" style="width: 92px; padding: 4px 6px; border: 1.5px solid #9DC0EC; border-radius: 6px; font-size: 12px; text-transform: uppercase; text-align:center;"></template>
                                         </td>
@@ -959,6 +1013,36 @@
                     this.departments.forEach(d => { map[d.code] = d.name; });
                     return map;
                 },
+                get deptIdMap() {
+                    const map = {};
+                    this.departments.forEach(d => { map[d.code] = d.id; });
+                    return map;
+                },
+                onDepartmentSelectionChange() {
+                    if (this.rawText.trim() !== '') {
+                        this.parseExcelData();
+                        return;
+                    }
+                    this.rows.forEach(r => {
+                        if (this.selectedDeptCode) {
+                            r.cost_center = this.selectedDeptCode;
+                            r.department_name = this.deptMap[this.selectedDeptCode] || '';
+                        }
+                        this.validateRow(r);
+                    });
+                    this.flagDuplicateHeads();
+                },
+                onHeaderFilterChange() {
+                    if (this.rawText.trim() !== '') {
+                        this.parseExcelData();
+                        return;
+                    }
+                    this.rows.forEach(r => {
+                        if (!r.year) r.year = this.financialYear;
+                        if (!r.quarter) r.quarter = this.quarter;
+                        this.validateRow(r);
+                    });
+                },
                 get validRows() { return this.rows.filter(r => !r.error); },
                 get invalidCount() { return this.rows.filter(r => !!r.error).length; },
                 get totalPages() { return Math.max(1, Math.ceil(this.rows.length / this.pageSize)); },
@@ -990,6 +1074,9 @@
                     formData.append('excel_file', file);
                     formData.append('financial_year', this.financialYear);
                     formData.append('quarter', this.quarter);
+                    if (this.selectedDeptCode && this.deptIdMap[this.selectedDeptCode]) {
+                        formData.append('department_id', this.deptIdMap[this.selectedDeptCode]);
+                    }
 
                     try {
                         const res = await fetch('{{ route("department-budgets.parse-excel") }}', {
@@ -1013,12 +1100,14 @@
                         this.currentPage = 1;
 
                         (data.rows || []).forEach(r => {
+                            const lockedCc = this.selectedDeptCode ? this.selectedDeptCode : (r.cost_center || '').toUpperCase();
+                            const lockedDeptName = this.selectedDeptCode ? (this.deptMap[this.selectedDeptCode] || '') : (r.department_name || '');
                             const row = {
                                 _id: this.nextId++,
                                 year: r.year || this.financialYear,
                                 quarter: r.quarter || this.quarter,
-                                cost_center: (r.cost_center || '').toUpperCase(),
-                                department_name: r.department_name || '',
+                                cost_center: lockedCc,
+                                department_name: lockedDeptName,
                                 account_head: (r.account_head || '').toUpperCase(),
                                 head_description: r.head_description || '',
                                 original_budget: Number(r.original_budget) || 0,
@@ -1070,45 +1159,98 @@
                         const cols = line.split('\t').map(c => c.trim());
 
                         if (idx === 0 && (
-                            /^(year|fy)$/i.test(cols[0] || '') ||
-                            /cost\s*center/i.test(cols[2] || '') ||
-                            /account\s*head/i.test(cols[4] || '')
+                            /^(year|fy|s\.?no\.?|sr\.?)$/i.test(cols[0] || '') ||
+                            /cost\s*center|account\s*head|head\s*desc/i.test(cols.join(' '))
                         )) {
                             return;
                         }
 
                         const joinedFirstCols = cols.slice(0, 6).join(' ').toLowerCase();
-                        if (/\b(total|grand total|sub total)\b/.test(joinedFirstCols) && (!cols[2] || !cols[4])) {
+                        if (/\b(total|grand total|sub total)\b/.test(joinedFirstCols) && !/[a-zA-Z]\d{3,}/.test(cols.join(' '))) {
                             this.ignoredTotalRows++;
                             return;
                         }
 
-                        if (cols.length < 9) {
-                            this.structureError = 'Some pasted rows have fewer than 9 tab-separated columns. Ensure all Excel columns (Year through Released Budget) are copied.';
+                        let yearVal = this.financialYear;
+                        let quarterVal = this.quarter;
+                        let ccVal = '';
+                        let deptNameVal = '';
+                        let headCodeVal = '';
+                        let headDescVal = '';
+                        let origCol = 6;
+                        let expCol = 7;
+                        let relCol = 8;
+                        let balCol = 9;
+                        let effectiveColCount = cols.length;
+
+                        // Flexible parsing when user locked a Department & Cost Center above (or Excel omits CC/Dept)
+                        if (cols.length >= 9) {
+                            yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
+                            quarterVal = cols[1] || this.quarter;
+                            ccVal = (cols[2] || '').toUpperCase();
+                            deptNameVal = cols[3] || '';
+                            headCodeVal = (cols[4] || '').toUpperCase();
+                            headDescVal = cols[5] || '';
+                        } else if (this.selectedDeptCode && cols.length >= 6 && cols.length <= 8) {
+                            effectiveColCount = 10;
+                            ccVal = this.selectedDeptCode;
+                            deptNameVal = this.deptMap[this.selectedDeptCode] || '';
+                            if (cols.length === 8) {
+                                // Year | Quarter | Account Head | Description | Original | Exp | Released | Balance
+                                yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
+                                quarterVal = cols[1] || this.quarter;
+                                headCodeVal = (cols[2] || '').toUpperCase();
+                                headDescVal = cols[3] || '';
+                                origCol = 4; expCol = 5; relCol = 6; balCol = 7;
+                            } else if (cols.length === 7) {
+                                // Year | Account Head | Description | Original | Exp | Released | Balance
+                                yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
+                                headCodeVal = (cols[1] || '').toUpperCase();
+                                headDescVal = cols[2] || '';
+                                origCol = 3; expCol = 4; relCol = 5; balCol = 6;
+                            } else {
+                                // Account Head | Description | Original | Exp | Released | Balance
+                                headCodeVal = (cols[0] || '').toUpperCase();
+                                headDescVal = cols[1] || '';
+                                origCol = 2; expCol = 3; relCol = 4; balCol = 5;
+                            }
+                        } else {
+                            this.structureError = 'Some pasted rows have fewer columns than expected. Select a Department above or paste full columns (Year through Released Budget).';
+                            yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
+                            quarterVal = cols[1] || this.quarter;
+                            ccVal = (cols[2] || '').toUpperCase();
+                            deptNameVal = cols[3] || '';
+                            headCodeVal = (cols[4] || '').toUpperCase();
+                            headDescVal = cols[5] || '';
                         }
 
-                        const orig = this.parseNumber(cols[6]);
-                        const exp = this.parseNumber(cols[7] || '0');
-                        const rel = this.parseNumber(cols[8]);
-                        const hasExplicitBal = cols[9] !== undefined && cols[9].trim() !== '';
-                        const bal = hasExplicitBal ? this.parseNumber(cols[9]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
-                        const cleanYear = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim();
+                        // Always freeze/enforce top selected department when chosen
+                        if (this.selectedDeptCode) {
+                            ccVal = this.selectedDeptCode;
+                            deptNameVal = this.deptMap[this.selectedDeptCode] || deptNameVal;
+                        }
+
+                        const orig = this.parseNumber(cols[origCol]);
+                        const exp = this.parseNumber(cols[expCol] || '0');
+                        const rel = this.parseNumber(cols[relCol]);
+                        const hasExplicitBal = cols[balCol] !== undefined && String(cols[balCol]).trim() !== '';
+                        const bal = hasExplicitBal ? this.parseNumber(cols[balCol]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
 
                         const row = {
                             _id: this.nextId++,
-                            year: cleanYear || this.financialYear,
-                            quarter: cols[1] || this.quarter,
-                            cost_center: (cols[2] || '').toUpperCase(),
-                            department_name: cols[3] || '',
-                            account_head: (cols[4] || '').toUpperCase(),
-                            head_description: cols[5] || '',
+                            year: yearVal,
+                            quarter: quarterVal,
+                            cost_center: ccVal,
+                            department_name: deptNameVal,
+                            account_head: headCodeVal,
+                            head_description: headDescVal,
                             original_budget: Number.isFinite(orig) ? orig : 0,
                             expenditure: Number.isFinite(exp) ? exp : 0,
                             released_budget: Number.isFinite(rel) ? rel : 0,
                             released_budget_balance: Number.isFinite(bal) ? bal : 0,
                             has_explicit_balance: hasExplicitBal,
                             _rawInvalidNum: Number.isNaN(orig) || Number.isNaN(exp) || Number.isNaN(rel) || (hasExplicitBal && Number.isNaN(bal)),
-                            _rawColCount: cols.length,
+                            _rawColCount: effectiveColCount,
                             editing: false,
                             error: '',
                         };

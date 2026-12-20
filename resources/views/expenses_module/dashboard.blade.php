@@ -49,13 +49,12 @@
                 <div class="dcc-alert-error"><span><i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>{{ $errors->first() }}</span></div>
             @endif
 
-            {{-- 1. MASTER HEADER BANNER (Locked PDF Standard + Reference 0 Main Dashboard Actions) --}}
+            {{-- 1. MASTER HEADER BANNER (Clean Operational Expenses Overview Banner) --}}
             @include('expenses_module.partials.hub_nav', [
                 'hubTitle' => 'Operational Expenses',
                 'hubSubtitle' => 'Manage and track all types of operational expenses',
                 'hubIcon' => 'fa-solid fa-wallet',
-                'activeReminderCount' => $activeReminderCount,
-                'triggerQueue' => $triggerQueue,
+                'showDeptTools' => false,
             ])
 
             {{-- 2. FIVE CATEGORY LAUNCHER CARDS CAROUSEL (Centered Large Circle FA Icon Layout) --}}
@@ -86,7 +85,7 @@
                                 <h3 class="exp-launcher-title">{{ $cardTitle }}</h3>
                                 <p class="exp-launcher-desc">{{ $meta['description'] }}</p>
                                 <div class="exp-launcher-actions">
-                                    <a href="{{ route('expenses.module.category', $key) }}" class="exp-btn-view">
+                                    <a href="{{ $key === 'department_daily_expenses' ? route('expenses.module.cost-center-summary') : route('expenses.module.category', $key) }}" class="exp-btn-view">
                                         View
                                     </a>
                                     <button type="button"
@@ -278,8 +277,8 @@
                 </div>
             </div>
 
-            {{-- 4. BOTTOM 4 LOCKED CURVED-WAVE KPI CARDS --}}
-            <div class="exp-stat-grid">
+            {{-- 4. BOTTOM 5 LOCKED CURVED-WAVE KPI CARDS (Including Overdue Payment Box) --}}
+            <div class="exp-stat-grid exp-stat-grid-5">
                 <div class="exp-wave-kpi kpi-purple">
                     <div class="exp-wave-kpi-ico" aria-hidden="true">
                         <i class="fa-solid fa-wallet"></i>
@@ -318,6 +317,21 @@
                         <div class="exp-wave-kpi-lbl">Pending Amount</div>
                         <div class="exp-wave-kpi-val" style="color:#B45309;">PKR {{ number_format($pendingAmount, 0) }}</div>
                         <div class="exp-wave-kpi-sub">{{ $pendingPct }}% of Total</div>
+                    </div>
+                    <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
+                        <path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-wave2)" fill-opacity="0.7"/>
+                    </svg>
+                </div>
+
+                <div class="exp-wave-kpi kpi-maroon">
+                    <div class="exp-wave-kpi-ico" style="background:#DC2626;" aria-hidden="true">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="exp-wave-kpi-body">
+                        <div class="exp-wave-kpi-lbl">Overdue Payment</div>
+                        <div class="exp-wave-kpi-val" style="color:#DC2626;">PKR {{ number_format($overdueAmount ?? 0, 0) }}</div>
+                        <div class="exp-wave-kpi-sub">{{ str_pad((string) ($overdueCount ?? 0), 2, '0', STR_PAD_LEFT) }} overdue {{ ($overdueCount ?? 0) === 1 ? 'record' : 'records' }}</div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>

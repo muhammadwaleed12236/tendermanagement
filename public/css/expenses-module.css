@@ -171,11 +171,18 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
+.exp-stat-grid-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 1280px) {
+    .exp-stat-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 1120px) {
     .exp-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .exp-stat-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-    .exp-stat-grid { grid-template-columns: 1fr; }
+    .exp-stat-grid, .exp-stat-grid-5 { grid-template-columns: 1fr; }
 }
 .dcc-stat-card {
     background: #ffffff;
@@ -838,6 +845,38 @@
 .exp-kv-val.is-money {
     font-size: 1.05rem;
     font-variant-numeric: tabular-nums;
+}
+
+/* Clean Key : Value Payment Information Rows (Matching Client Feedback Page 1 Reference) */
+.exp-kv-colon-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+.exp-kv-colon-row {
+    display: grid;
+    grid-template-columns: 150px 14px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+@media (max-width: 480px) {
+    .exp-kv-colon-row { grid-template-columns: 120px 12px minmax(0, 1fr); font-size: 12.5px; }
+}
+.exp-kv-colon-row .k {
+    font-weight: 700;
+    color: #111827;
+}
+.exp-kv-colon-row .c {
+    font-weight: 700;
+    color: #334155;
+    text-align: center;
+}
+.exp-kv-colon-row .v {
+    font-weight: 700;
+    color: #111827;
+    overflow-wrap: anywhere;
 }
 
 .exp-attachment-box {

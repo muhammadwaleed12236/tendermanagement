@@ -9,7 +9,8 @@
         $m = $expense->meta ?? [];
         $isPartial = $expense->status === 'pending' && $expense->paid_amount_value > 0 && $expense->paid_amount_value < (float) $expense->amount;
         $isOverdue = $expense->due_date && $expense->due_date->lt(\Carbon\Carbon::today()) && $expense->status === 'pending';
-        $isOverpaid = (bool) $expense->is_overpayment_flagged || $expense->overpayment_amount > 0;
+        $remSigned = $expense->remaining_balance_signed;
+        $isOverpaid = (bool) $expense->is_overpayment_flagged || $expense->overpayment_amount > 0 || $remSigned < 0;
         $canMutate = ($canEdit ?? false) && !$expense->is_frozen && $expense->status !== 'cancelled';
 
         $kpiWaveClass = match ($category) {
@@ -23,40 +24,41 @@
         // Exact Top KPI Card Mapping Matching 5 Payment Details Reference PNGs
         $kpiCards = [];
         if ($category === 'credit_card_payments') {
+            $cardTitle = $m['card_name'] ?? $expense->payee_name ?? '-';
             $kpiCards = [
-                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines'],
-                ['label' => 'Payment Date', 'value' => !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-'), 'icon' => 'fa-regular fa-calendar'],
-                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar-check'],
-                ['label' => 'Card Bank Name', 'value' => $m['card_name'] ?? $expense->payee_name ?? '-', 'icon' => 'fa-solid fa-building-columns'],
+                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
+                ['label' => 'Payment Date', 'value' => !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-'), 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar-check', 'bank' => null],
+                ['label' => 'Card Bank Name', 'value' => $cardTitle, 'icon' => 'fa-solid fa-building-columns', 'bank' => $cardTitle],
             ];
         } elseif ($category === 'department_daily_expenses') {
             $kpiCards = [
-                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines'],
-                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar'],
-                ['label' => 'Cost Center', 'value' => $expense->cost_centre ?: '-', 'icon' => 'fa-solid fa-sitemap'],
-                ['label' => 'Department Name', 'value' => $expense->department?->name ?? '-', 'icon' => 'fa-solid fa-building-columns'],
+                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
+                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Cost Center', 'value' => $expense->cost_centre ?: '-', 'icon' => 'fa-solid fa-sitemap', 'bank' => null],
+                ['label' => 'Department Name', 'value' => $expense->department?->name ?? '-', 'icon' => 'fa-solid fa-building-columns', 'bank' => null],
             ];
         } elseif ($category === 'home_expenses') {
             $kpiCards = [
-                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines'],
-                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar'],
-                ['label' => 'Expense Category', 'value' => $m['expense_type'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-cart-shopping'],
-                ['label' => 'Household Member', 'value' => $m['household_member'] ?? 'Family', 'icon' => 'fa-solid fa-users'],
+                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
+                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Expense Category', 'value' => $m['expense_type'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-cart-shopping', 'bank' => null],
+                ['label' => 'Household Member', 'value' => $m['household_member'] ?? 'Family', 'icon' => 'fa-solid fa-users', 'bank' => null],
             ];
         } elseif ($category === 'office_expenses') {
             $kpiCards = [
-                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines'],
-                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar'],
-                ['label' => 'Expense Category', 'value' => $m['expense_category'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-chair'],
-                ['label' => 'Department Name', 'value' => $expense->department?->name ?? ($m['department'] ?? 'Admin'), 'icon' => 'fa-solid fa-users'],
+                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
+                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Expense Category', 'value' => $m['expense_category'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-chair', 'bank' => null],
+                ['label' => 'Department Name', 'value' => $expense->department?->name ?? ($m['department'] ?? 'Admin'), 'icon' => 'fa-solid fa-users', 'bank' => null],
             ];
         } elseif ($category === 'utilities') {
             $kpiCards = [
-                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines'],
-                ['label' => 'Utility Type', 'value' => $m['utility_type'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-fire-flame-curved'],
-                ['label' => 'Consumer / Account #.', 'value' => $m['consumer_number'] ?? '-', 'icon' => 'fa-solid fa-id-card'],
-                ['label' => 'Billing Month', 'value' => $m['billing_month'] ?? '-', 'icon' => 'fa-regular fa-calendar'],
-                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar-check'],
+                ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
+                ['label' => 'Utility Type', 'value' => $m['utility_type'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-fire-flame-curved', 'bank' => null],
+                ['label' => 'Consumer / Account #.', 'value' => $m['consumer_number'] ?? '-', 'icon' => 'fa-solid fa-id-card', 'bank' => null],
+                ['label' => 'Billing Month', 'value' => $m['billing_month'] ?? '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar-check', 'bank' => null],
             ];
         }
 
@@ -65,6 +67,28 @@
             'utilities' => 'Utility Details:',
             default => 'Expense Details:',
         };
+
+        $detailBodyText = trim((string) ($expense->description ?? ''));
+        if ($detailBodyText === '') {
+            if ($category === 'credit_card_payments') {
+                $detailBodyText = 'Payment against Credit Card Bill (' . ($m['card_name'] ?? $expense->payee_name ?? 'Card') . ') for ' . ($expense->expense_date ? $expense->expense_date->format('F Y') : 'billing cycle') . '.';
+            } elseif ($category === 'utilities') {
+                $detailBodyText = ($m['utility_type'] ?? $expense->title) . ' bill settlement' . (!empty($m['billing_month']) ? ' for ' . $m['billing_month'] : '') . '.';
+            } else {
+                $detailBodyText = trim((string) ($expense->title . ($expense->payee_name ? ' — ' . $expense->payee_name : '')));
+            }
+        }
+
+        $remarksText = trim((string) ($m['remarks'] ?? ''));
+        if ($remarksText === '') {
+            if ($isOverpaid) {
+                $remarksText = 'Overpayment flagged: paid amount exceeds bill by PKR ' . number_format(abs($remSigned), 2) . ' (Remaining Balance: PKR ' . number_format($remSigned, 2) . ').';
+            } elseif ($expense->status === 'paid') {
+                $remarksText = 'Full payment recorded under ' . $meta['label'] . ' (' . $expense->voucher_no . ').';
+            } else {
+                $remarksText = 'Recorded under ' . $meta['label'] . ' (' . $expense->voucher_no . ').';
+            }
+        }
     @endphp
 
     <div class="dcc-shell exp-cat-scope exp-theme-{{ $category }}" x-data="{ cancelModalOpen: false }">
@@ -140,7 +164,12 @@
                         </div>
                         <div class="exp-wave-kpi-body">
                             <div class="exp-wave-kpi-lbl" style="font-size:12.5px;color:#475569;">{{ $kc['label'] }}</div>
-                            <div class="exp-wave-kpi-val" style="font-size:16.5px;color:var(--cat-text);margin-top:2px;">{{ $kc['value'] }}</div>
+                            <div class="exp-wave-kpi-val" style="font-size:16.5px;color:var(--cat-text);margin-top:2px;display:flex;align-items:center;gap:7px;">
+                                @if(!empty($kc['bank']))
+                                    @include('expenses_module.partials.bank_logo', ['bankName' => $kc['bank']])
+                                @endif
+                                <span>{{ $kc['value'] }}</span>
+                            </div>
                         </div>
                         <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -167,32 +196,56 @@
                         </div>
                     </div>
                     <div class="dcc-card-body">
-                        <div class="exp-kv-list">
+                        <div class="exp-kv-colon-list">
                             @if($category === 'credit_card_payments')
-                                <div class="exp-kv-item"><div class="exp-kv-label">Total Bill</div><div class="exp-kv-val is-money">PKR {{ number_format($expense->amount, 0) }}</div></div>
-                                <div class="exp-kv-item"><div class="exp-kv-label">Paid Amount</div><div class="exp-kv-val is-money" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 0) }}</div></div>
-                                <div class="exp-kv-item"><div class="exp-kv-label">Payment Source</div><div class="exp-kv-val">{{ $expense->payment_source ?: 'Bank Transfer' }}</div></div>
+                                <div class="exp-kv-colon-row"><span class="k">Total Bill</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
+                                <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
+                                <div class="exp-kv-colon-row">
+                                    <span class="k">Remaining Balance</span><span class="c">:</span>
+                                    <span class="v" style="color:{{ $remSigned < 0 ? '#DC2626' : '#111827' }};">{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
+                                </div>
+                                <div class="exp-kv-colon-row"><span class="k">Payment Source</span><span class="c">:</span><span class="v">{{ $expense->payment_source ?: 'Bank Transfer' }}</span></div>
                             @elseif($category === 'utilities')
-                                <div class="exp-kv-item"><div class="exp-kv-label">Bill Amount</div><div class="exp-kv-val is-money">PKR {{ number_format($expense->amount, 0) }}</div></div>
-                                <div class="exp-kv-item"><div class="exp-kv-label">Paid Amount</div><div class="exp-kv-val is-money" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 0) }}</div></div>
-                                <div class="exp-kv-item"><div class="exp-kv-label">Payment Date</div><div class="exp-kv-val">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->status === 'paid' && $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-') }}</div></div>
-                                <div class="exp-kv-item"><div class="exp-kv-label">Payment Source</div><div class="exp-kv-val">{{ $expense->payment_source ?: '-' }}</div></div>
+                                <div class="exp-kv-colon-row"><span class="k">Bill Amount</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
+                                <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
+                                <div class="exp-kv-colon-row">
+                                    <span class="k">Remaining Balance</span><span class="c">:</span>
+                                    <span class="v" style="color:{{ $remSigned < 0 ? '#DC2626' : '#111827' }};">{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
+                                </div>
+                                <div class="exp-kv-colon-row"><span class="k">Payment Date</span><span class="c">:</span><span class="v">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->status === 'paid' && $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-') }}</span></div>
+                                <div class="exp-kv-colon-row"><span class="k">Payment Source</span><span class="c">:</span><span class="v">{{ $expense->payment_source ?: '-' }}</span></div>
                             @else
                                 @if($category === 'office_expenses')
-                                    <div class="exp-kv-item"><div class="exp-kv-label">Department Name</div><div class="exp-kv-val">{{ $expense->department?->name ?? ($m['department'] ?? 'Admin') }}</div></div>
+                                    <div class="exp-kv-colon-row"><span class="k">Department Name</span><span class="c">:</span><span class="v">{{ $expense->department?->name ?? ($m['department'] ?? 'Admin') }}</span></div>
                                     @if($expense->payee_name)
-                                        <div class="exp-kv-item"><div class="exp-kv-label">Payee / Vendor</div><div class="exp-kv-val">{{ $expense->payee_name }}</div></div>
+                                        <div class="exp-kv-colon-row"><span class="k">Payee / Vendor</span><span class="c">:</span><span class="v">{{ $expense->payee_name }}</span></div>
                                     @endif
                                     @if(!empty($m['bill_invoice_number']))
-                                        <div class="exp-kv-item"><div class="exp-kv-label">Bill / Invoice No.</div><div class="exp-kv-val">{{ $m['bill_invoice_number'] }}</div></div>
+                                        <div class="exp-kv-colon-row"><span class="k">Bill / Invoice No.</span><span class="c">:</span><span class="v">{{ $m['bill_invoice_number'] }}</span></div>
                                     @endif
                                 @endif
-                                <div class="exp-kv-item"><div class="exp-kv-label">Payment Source</div><div class="exp-kv-val">{{ $expense->payment_source ?: 'Cash' }}</div></div>
+                                @if($category === 'department_daily_expenses')
+                                    <div class="exp-kv-colon-row">
+                                        <span class="k">Transaction Type</span><span class="c">:</span>
+                                        <span class="v">
+                                            @php $et = strtolower((string) ($m['entry_type'] ?? 'debit')); @endphp
+                                            <span class="exp-badge {{ $et === 'credit' ? 'exp-badge-paid' : 'exp-badge-blue' }}">{{ ucfirst($et) }}</span>
+                                        </span>
+                                    </div>
+                                @endif
+                                <div class="exp-kv-colon-row"><span class="k">Total Amount</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
+                                <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
+                                <div class="exp-kv-colon-row">
+                                    <span class="k">Remaining Balance</span><span class="c">:</span>
+                                    <span class="v" style="color:{{ $remSigned < 0 ? '#DC2626' : '#111827' }};">{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
+                                </div>
+                                <div class="exp-kv-colon-row"><span class="k">Payment Source</span><span class="c">:</span><span class="v">{{ $expense->payment_source ?: 'Cash' }}</span></div>
+                                <div class="exp-kv-colon-row"><span class="k">Payment Date</span><span class="c">:</span><span class="v">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-') }}</span></div>
                             @endif
 
-                            <div class="exp-kv-item">
-                                <div class="exp-kv-label">Payment Status</div>
-                                <div class="exp-kv-val">
+                            <div class="exp-kv-colon-row">
+                                <span class="k">Payment Status</span><span class="c">:</span>
+                                <span class="v" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
                                     @if($expense->status === 'paid')
                                         <span class="exp-badge exp-badge-paid"><i class="fa-solid fa-circle-check"></i> Paid</span>
                                     @elseif($expense->status === 'cancelled')
@@ -204,36 +257,21 @@
                                     @else
                                         <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> Pending</span>
                                     @endif
-                                </div>
+                                    @if($isOverpaid)
+                                        <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overpaid</span>
+                                    @endif
+                                </span>
                             </div>
 
-                            @if(!in_array($category, ['credit_card_payments', 'utilities'], true))
-                                <div class="exp-kv-item">
-                                    <div class="exp-kv-label">Payment Date</div>
-                                    <div class="exp-kv-val">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-') }}</div>
-                                </div>
-                            @endif
-
-                            <div class="exp-kv-item">
-                                <div class="exp-kv-label">Payment Reference</div>
-                                <div class="exp-kv-val">{{ $m['payment_reference'] ?? ($m['bill_invoice_number'] ?? $expense->voucher_no ?? '-') }}</div>
+                            <div class="exp-kv-colon-row">
+                                <span class="k">Payment Reference</span><span class="c">:</span>
+                                <span class="v">{{ $m['payment_reference'] ?? ($m['bill_invoice_number'] ?? $expense->voucher_no ?? '-') }}</span>
                             </div>
-
-                            @if(!in_array($category, ['credit_card_payments', 'utilities'], true))
-                                <div class="exp-kv-item" style="border-top:1px solid #E2E8F0;padding-top:10px;margin-top:4px;">
-                                    <div class="exp-kv-label">Paid Amount</div>
-                                    <div class="exp-kv-val is-money" style="color:#15803D;font-size:16px;">PKR {{ number_format($expense->paid_amount_value, 0) }}</div>
-                                </div>
-                                <div class="exp-kv-item" style="border-top:1px solid #E2E8F0;padding-top:10px;margin-top:4px;">
-                                    <div class="exp-kv-label">Remaining Balance</div>
-                                    <div class="exp-kv-val is-money">PKR {{ number_format($expense->pending_amount_value, 0) }}</div>
-                                </div>
-                            @endif
                         </div>
 
                         @if($isOverpaid)
-                            <div style="margin-top:12px;padding:10px 12px;border-radius:9px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:12.5px;font-weight:700;">
-                                <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i> Overpayment Flagged (+PKR {{ number_format($expense->overpayment_amount, 2) }})
+                            <div style="margin-top:12px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
+                                <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i> Overpayment Flagged: Paid exceeds bill by PKR {{ number_format(abs($remSigned), 2) }} (Remaining Balance: PKR {{ number_format($remSigned, 2) }})
                             </div>
                         @endif
                     </div>
@@ -254,15 +292,15 @@
                     </div>
                     <div class="dcc-card-body" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;flex:1;">
                         <div>
-                            <div style="font-size:13.5px;font-weight:800;color:var(--cat-text);margin-bottom:6px;">{{ $detailsHeading }}</div>
-                            <div style="font-size:13.5px;color:#0F172A;line-height:1.6;">
-                                {{ $expense->description ?: ($expense->title . ($expense->payee_name ? ' — ' . $expense->payee_name : '')) }}
+                            <div style="font-size:13.5px;font-weight:800;color:var(--cat-accent);margin-bottom:6px;">{{ $detailsHeading }}</div>
+                            <div style="font-size:13.5px;font-weight:600;color:#111827;line-height:1.6;">
+                                {{ $detailBodyText }}
                             </div>
                         </div>
                         <div style="border-top:1px solid #E2E8F0;padding-top:14px;">
-                            <div style="font-size:13.5px;font-weight:800;color:var(--cat-text);margin-bottom:6px;">Remarks:</div>
-                            <div style="font-size:13px;color:#334155;line-height:1.55;">
-                                {{ $m['remarks'] ?? ('Recorded under ' . $meta['label'] . ' (' . $expense->voucher_no . ').') }}
+                            <div style="font-size:13.5px;font-weight:800;color:var(--cat-accent);margin-bottom:6px;">Remarks:</div>
+                            <div style="font-size:13.5px;font-weight:600;color:#111827;line-height:1.55;">
+                                {{ $remarksText }}
                             </div>
                         </div>
                     </div>
@@ -292,10 +330,12 @@
                                     @endif
                                 </div>
                                 <div style="flex:1 1 200px;min-width:0;">
-                                    <div style="font-size:13px;color:#0B2863;overflow-wrap:anywhere;"><strong>File Name :</strong> {{ $attachmentInfo['file_name'] }}</div>
-                                    <div style="font-size:12.5px;color:#334155;margin-top:3px;"><strong>File Type :</strong> {{ strtoupper($attachmentInfo['extension']) }}</div>
-                                    <div style="font-size:12.5px;color:#334155;margin-top:2px;"><strong>File Size :</strong> {{ $attachmentInfo['size_label'] }}</div>
-                                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                                    <div class="exp-kv-colon-list" style="gap:5px;">
+                                        <div class="exp-kv-colon-row" style="grid-template-columns:86px 10px minmax(0,1fr);font-size:13px;"><span class="k">File Name</span><span class="c">:</span><span class="v">{{ $attachmentInfo['file_name'] }}</span></div>
+                                        <div class="exp-kv-colon-row" style="grid-template-columns:86px 10px minmax(0,1fr);font-size:13px;"><span class="k">File Type</span><span class="c">:</span><span class="v">{{ strtoupper($attachmentInfo['extension']) }}</span></div>
+                                        <div class="exp-kv-colon-row" style="grid-template-columns:86px 10px minmax(0,1fr);font-size:13px;"><span class="k">File Size</span><span class="c">:</span><span class="v">{{ $attachmentInfo['size_label'] }}</span></div>
+                                    </div>
+                                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;">
                                         <a href="{{ $attachmentInfo['view_url'] }}" target="_blank" class="exp-btn-primary exp-btn-sm">
                                             <i class="fa-solid fa-eye"></i><span>View File</span>
                                         </a>
@@ -311,17 +351,23 @@
                         @else
                             <div class="exp-attachment-box" style="justify-content:space-between;">
                                 <div class="exp-attachment-thumb">
-                                    <i class="fa-solid fa-file-invoice" style="font-size:32px;color:var(--cat-accent);"></i>
+                                    <i class="fa-solid fa-file-circle-plus" style="font-size:32px;color:var(--cat-accent);"></i>
                                 </div>
                                 <div style="flex:1 1 200px;min-width:0;">
-                                    <div style="font-size:13.5px;font-weight:800;color:#0B2863;">{{ $expense->voucher_no }}_Voucher.pdf</div>
-                                    <div style="font-size:12px;color:#64748B;margin-top:2px;">Printable digital expense voucher ready</div>
-                                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-                                        <a href="{{ route('expenses.module.print', [$category, $expense->id]) }}" target="_blank" class="exp-btn-primary exp-btn-sm">
-                                            <i class="fa-solid fa-eye"></i><span>View File</span>
-                                        </a>
-                                        <a href="{{ route('expenses.module.print', [$category, $expense->id]) }}" target="_blank" class="exp-btn-primary exp-btn-sm">
-                                            <i class="fa-solid fa-print"></i><span>Print</span>
+                                    <div style="font-size:13.5px;font-weight:800;color:#111827;">No file attached yet</div>
+                                    <div style="font-size:12px;color:#475569;margin-top:2px;">Upload a scanned voucher, receipt, or PDF attachment below, or print the system voucher.</div>
+                                    @if($canEdit ?? false)
+                                        <form action="{{ route('expenses.module.attachment.upload', [$category, $expense->id]) }}" method="POST" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px;">
+                                            @csrf
+                                            <input type="file" name="receipt_file" accept=".pdf,.jpg,.jpeg,.png,.webp" required class="exp-input" style="flex:1 1 180px;height:32px;padding:4px 8px;font-size:12px;">
+                                            <button type="submit" class="exp-btn-primary exp-btn-sm">
+                                                <i class="fa-solid fa-upload"></i><span>Upload File</span>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;">
+                                        <a href="{{ route('expenses.module.print', [$category, $expense->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm" style="border-color:var(--cat-border);color:var(--cat-text);">
+                                            <i class="fa-solid fa-print"></i><span>Print System Voucher</span>
                                         </a>
                                     </div>
                                 </div>
@@ -345,31 +391,31 @@
                     </div>
                     <div class="dcc-card-body" style="display:flex;align-items:center;flex:1;">
                         @if($expense->is_frozen || $expense->status === 'paid')
-                            <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border-radius:11px;background:#ECFDF5;border:1.5px solid #86EFAC;">
+                            <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:11px;background:#ECFDF5;border:1.5px solid #86EFAC;">
                                 <div style="display:flex;align-items:center;gap:14px;">
-                                    <div style="width:44px;height:44px;border-radius:999px;background:#16A34A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">
+                                    <div style="width:46px;height:46px;border-radius:999px;background:#16A34A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:21px;">
                                         <i class="fa-solid fa-check"></i>
                                     </div>
                                     <div>
-                                        <div style="font-size:16px;font-weight:800;color:#15803D;">Payment Completed</div>
-                                        <div style="font-size:12.5px;color:#1E293B;margin-top:2px;">This record is marked as Paid and Frozen.</div>
+                                        <div style="font-size:20px;font-weight:800;color:#111827;line-height:1.2;">Payment Completed</div>
+                                        <div style="font-size:13px;font-weight:700;color:#111827;margin-top:4px;">This record is marked as Paid{{ $expense->is_frozen ? ' and Frozen' : '' }}.</div>
                                     </div>
                                 </div>
-                                <div style="border-left:1.5px solid #CBD5E1;padding-left:18px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--cat-text);">
-                                    <i class="fa-solid fa-lock" style="font-size:26px;"></i>
-                                    <span style="font-size:12.5px;font-weight:800;">Frozen</span>
+                                <div style="border-left:1.5px solid #CBD5E1;padding-left:18px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--cat-accent);">
+                                    <i class="fa-solid fa-lock" style="font-size:24px;"></i>
+                                    <span style="font-size:12.5px;font-weight:800;color:#111827;">{{ $expense->is_frozen ? 'Frozen' : 'Paid' }}</span>
                                 </div>
                             </div>
                         @elseif($expense->status === 'cancelled')
-                            <div style="width:100%;padding:14px 16px;border-radius:11px;background:#FFF1F2;border:1.5px solid #FECDD3;">
-                                <div style="font-size:15px;font-weight:800;color:#9F1239;"><i class="fa-solid fa-ban" style="margin-right:6px;"></i>Record Cancelled</div>
-                                <div style="font-size:12.5px;color:#BE123C;margin-top:3px;">Reason: {{ $expense->cancellation_reason ?: 'Cancelled with reversal entry' }}</div>
+                            <div style="width:100%;padding:16px 18px;border-radius:11px;background:#FFF1F2;border:1.5px solid #FECDD3;">
+                                <div style="font-size:19px;font-weight:800;color:#111827;"><i class="fa-solid fa-ban" style="margin-right:6px;color:#BE123C;"></i>Record Cancelled</div>
+                                <div style="font-size:13px;font-weight:700;color:#111827;margin-top:4px;">Reason: {{ $expense->cancellation_reason ?: 'Cancelled with reversal entry' }}</div>
                             </div>
                         @else
-                            <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:11px;background:#FFFBEB;border:1.5px solid #FCD34D;">
+                            <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-radius:11px;background:#FFFBEB;border:1.5px solid #FCD34D;">
                                 <div>
-                                    <div style="font-size:15.5px;font-weight:800;color:#92400E;">{{ $isOverdue ? 'Payment Overdue' : ($isPartial ? 'Partially Paid (' . $expense->settled_percentage . '%)' : 'Payment Pending') }}</div>
-                                    <div style="font-size:12.5px;color:#78350F;margin-top:2px;">Remaining Balance: PKR {{ number_format($expense->pending_amount_value, 2) }}</div>
+                                    <div style="font-size:19px;font-weight:800;color:#111827;">{{ $isOverdue ? 'Payment Overdue' : ($isPartial ? 'Partially Paid (' . $expense->settled_percentage . '%)' : 'Payment Pending') }}</div>
+                                    <div style="font-size:13px;font-weight:700;color:#111827;margin-top:4px;">Remaining Balance: PKR {{ number_format($expense->pending_amount_value, 2) }}</div>
                                 </div>
                                 @if($canEdit ?? false)
                                     <button type="button" class="exp-btn-primary exp-btn-sm" @click="$dispatch('open-reminder-modal', { id: {{ $expense->id }} })">
@@ -400,6 +446,25 @@
                         <i class="fa-solid fa-print"></i>
                         <span>Print Voucher</span>
                     </a>
+                    @if(($canDelete ?? false) && $expense->status !== 'cancelled')
+                        @if($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen)
+                            <button type="button" class="exp-btn-danger-outline" @click="cancelModalOpen = true">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Delete / Reverse</span>
+                            </button>
+                        @else
+                            <form id="del-show-exp-{{ $expense->id }}" action="{{ route('expenses.module.destroy', [$category, $expense->id]) }}" method="POST" style="margin:0;display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="button"
+                                        class="exp-btn-danger-outline"
+                                        onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($expense->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($expense->voucher_no) }}?')) { f.submit(); }">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Delete</span>
+                                </button>
+                            </form>
+                        @endif
+                    @endif
                 </div>
                 <a href="{{ route('expenses.module.category', $category) }}" class="exp-btn-primary">
                     <i class="fa-solid fa-arrow-left"></i>
@@ -407,6 +472,36 @@
                 </a>
             </div>
 
+        </div>
+
+        {{-- Audited Cancellation / Reversal Modal for Paid/Frozen Delete --}}
+        <div x-show="cancelModalOpen" x-cloak x-transition.opacity class="exp-modal-overlay" @click.self="cancelModalOpen = false">
+            <div class="exp-modal exp-modal-sm exp-theme-{{ $category }}" x-transition>
+                <form method="POST" action="{{ route('expenses.module.cancel', [$category, $expense->id]) }}">
+                    @csrf
+                    <div class="exp-modal-head" style="background:linear-gradient(135deg,#7F1D1D 0%,#DC2626 100%);">
+                        <h3 class="exp-modal-title">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Cancel &amp; Reverse Record ({{ $expense->voucher_no }})</span>
+                        </h3>
+                        <button type="button" class="exp-modal-close" @click="cancelModalOpen = false">&times;</button>
+                    </div>
+                    <div class="exp-modal-body">
+                        <p style="margin:0 0 12px;font-size:13px;color:#334155;line-height:1.5;">
+                            This record is settled/frozen. Deleting it records an audited cancellation &amp; reversal entry in Cash Flow. Enter reason:
+                        </p>
+                        <label class="exp-label" style="display:block;margin-bottom:4px;">Reason <span class="req">*</span></label>
+                        <textarea name="cancellation_reason" rows="3" required minlength="3" class="exp-textarea" placeholder="Enter reason for deleting / reversing..."></textarea>
+                    </div>
+                    <div class="exp-modal-foot">
+                        <button type="button" class="exp-btn-outline" @click="cancelModalOpen = false">Cancel</button>
+                        <button type="submit" class="exp-btn-primary" style="background:#DC2626;border-color:#B91C1C;">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Confirm Delete / Reverse</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 

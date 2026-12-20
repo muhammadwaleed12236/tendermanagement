@@ -49,9 +49,10 @@ class ExpenseCashFlow extends Model
     }
 
     /**
-     * Record a Cash Flow debit entry atomically without duplicates for the given payment event.
+     * Record a Cash Flow debit or credit entry atomically without duplicates for the given payment event.
      */
-    public static function recordExpensePaymentDebit(
+    public static function recordExpensePaymentFlow(
+        string $entryType,
         Expense $expense,
         float $paidIncrement,
         ?string $entryDate = null,
@@ -68,8 +69,8 @@ class ExpenseCashFlow extends Model
             return self::where('payment_event_key', $eventKey)->first();
         }
 
+        $type = strtolower($entryType) === 'credit' ? 'credit' : 'debit';
         $meta = $expense->meta ?? [];
-        $deptName = $expense->department?->name;
         $costCentre = $expense->cost_centre ?: ($expense->department?->code ?: null);
 
         $descParts = [];
@@ -81,6 +82,7 @@ class ExpenseCashFlow extends Model
             $descParts[] = $expense->description;
         }
         $description = implode(' — ', array_filter($descParts));
+        $rounded = round($paidIncrement, 2);
 
         return self::create([
             'entry_date' => $entryDate ?: ($meta['payment_date'] ?? $expense->expense_date?->toDateString() ?? now()->toDateString()),
@@ -88,14 +90,38 @@ class ExpenseCashFlow extends Model
             'department_id' => $expense->department_id,
             'expense_id' => $expense->id,
             'payment_event_key' => $eventKey,
-            'entry_type' => 'debit',
+            'entry_type' => $type,
             'description' => $description,
-            'credit_amount' => 0.00,
-            'debit_amount' => round($paidIncrement, 2),
+            'credit_amount' => $type === 'credit' ? $rounded : 0.00,
+            'debit_amount' => $type === 'debit' ? $rounded : 0.00,
             'payment_source' => $paymentSource ?? $expense->payment_source,
             'reference_no' => $referenceNo ?? ($meta['payment_reference'] ?? null),
             'created_by' => $userId,
         ]);
+    }
+
+    /**
+     * Record a Cash Flow debit entry atomically without duplicates for the given payment event.
+     */
+    public static function recordExpensePaymentDebit(
+        Expense $expense,
+        float $paidIncrement,
+        ?string $entryDate = null,
+        ?string $paymentSource = null,
+        ?string $referenceNo = null,
+        ?string $eventKey = null,
+        ?int $userId = null
+    ): ?self {
+        return self::recordExpensePaymentFlow(
+            'debit',
+            $expense,
+            $paidIncrement,
+            $entryDate,
+            $paymentSource,
+            $referenceNo,
+            $eventKey,
+            $userId
+        );
     }
 
     /**

@@ -153,6 +153,18 @@ class Expense extends Model
     }
 
     /**
+     * Signed remaining balance (shows negative value such as -500.00 when overpaid).
+     */
+    public function getRemainingBalanceSignedAttribute(): float
+    {
+        if ($this->status === 'cancelled') {
+            return 0.0;
+        }
+
+        return round((float) $this->amount - $this->getPaidAmountValueAttribute(), 2);
+    }
+
+    /**
      * Scope to Expenses Module rows for a given category key.
      */
     public function scopeModule($query, ?string $category = null)

@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expense Voucher — {{ $expense->voucher_no }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
             margin: 0;
             padding: 24px;
             background: #ecf2f8;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             color: #0e2443;
         }
         .no-print {
@@ -159,7 +161,11 @@
     </style>
 </head>
 <body>
-    @php $m = $expense->meta ?? []; @endphp
+        @php
+            $m = $expense->meta ?? [];
+            $remSigned = $expense->remaining_balance_signed;
+            $isOverpaid = $expense->is_overpayment_flagged || $remSigned < 0;
+        @endphp
 
     <div class="no-print">
         <button type="button" class="btn" onclick="window.close()">Close</button>
@@ -238,8 +244,17 @@
 
         <div class="summary-box">
             <div class="summary-row"><span>Total Amount</span><span>PKR {{ number_format($expense->amount, 2) }}</span></div>
-            <div class="summary-row"><span>Paid Amount</span><span>PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
-            <div class="summary-row"><span>Remaining Balance</span><span>PKR {{ number_format($expense->pending_amount_value, 2) }}</span></div>
+            <div class="summary-row"><span>Paid Amount</span><span style="color:#15803D;font-weight:700;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
+            @if($isOverpaid)
+                <div class="summary-row" style="background:#FEF2F2;color:#B91C1C;font-weight:700;">
+                    <span>Overpayment Excess</span>
+                    <span>+PKR {{ number_format(abs($remSigned), 2) }}</span>
+                </div>
+            @endif
+            <div class="summary-row" @if($remSigned < 0) style="background:#991B1B;color:#FFFFFF;font-weight:800;" @endif>
+                <span>Remaining Balance</span>
+                <span>{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
+            </div>
         </div>
 
         @if(!empty($m['remarks']) || ($attachmentInfo && $attachmentInfo['exists']))

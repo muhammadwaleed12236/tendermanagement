@@ -456,11 +456,46 @@ class QuarterlyBudgetImportService
                 continue;
             }
 
+            // Support compact 6/7/8-column sheets when user locked a Department & Cost Center (no CC/Dept columns in Excel)
+            if (!$hasHeader && $lockedDepartment !== null && count($cols) >= 6 && count($cols) <= 8) {
+                $yearRaw = count($cols) >= 7 ? trim((string) ($cols[0] ?? $defaultYear)) : $defaultYear;
+                $yearClean = DepartmentBudgetHeadQuarter::stripFyPrefix($yearRaw) ?: $defaultYear;
+                $quarterRaw = count($cols) === 8 ? trim((string) ($cols[1] ?? $defaultQuarter)) : $defaultQuarter;
+                $costCenter = strtoupper(trim((string) $lockedDepartment->code));
+                $deptName = trim((string) $lockedDepartment->name);
+                $offset = count($cols) === 8 ? 2 : (count($cols) === 7 ? 1 : 0);
+                $accountHead = strtoupper(trim((string) ($cols[$offset] ?? '')));
+                $headDesc = trim((string) ($cols[$offset + 1] ?? ''));
+                $origNum = $this->parseNumber($cols[$offset + 2] ?? 0);
+                $expNum = $this->parseNumber($cols[$offset + 3] ?? 0);
+                $relNum = $this->parseNumber($cols[$offset + 4] ?? 0);
+                $balCol = $cols[$offset + 5] ?? null;
+                $hasExplicitBal = $balCol !== null && trim((string) $balCol) !== '';
+                $balNum = $hasExplicitBal ? $this->parseNumber($balCol) : (is_numeric($relNum) && is_numeric($expNum) ? max(0, $relNum - $expNum) : NAN);
+
+                $parsedRows[] = [
+                    'year' => $yearClean ?: $defaultYear,
+                    'quarter' => $quarterRaw ?: $defaultQuarter,
+                    'cost_center' => $costCenter,
+                    'department_name' => $deptName,
+                    'account_head' => $accountHead,
+                    'head_description' => $headDesc,
+                    'original_budget' => is_numeric($origNum) ? (float) $origNum : 0,
+                    'expenditure' => is_numeric($expNum) ? (float) $expNum : 0,
+                    'released_budget' => is_numeric($relNum) ? (float) $relNum : 0,
+                    'released_budget_balance' => is_numeric($balNum) ? (float) $balNum : 0,
+                    'has_explicit_balance' => $hasExplicitBal,
+                    '_raw_invalid_num' => is_nan((float) $origNum) || is_nan((float) $expNum) || is_nan((float) $relNum) || ($hasExplicitBal && is_nan((float) $balNum)),
+                    '_raw_col_count' => 10,
+                ];
+                continue;
+            }
+
             $yearRaw = trim((string) ($cols[$colMap['year'] ?? 0] ?? $defaultYear));
             $yearClean = DepartmentBudgetHeadQuarter::stripFyPrefix($yearRaw) ?: $defaultYear;
             $quarterRaw = trim((string) ($cols[$colMap['quarter'] ?? 1] ?? $defaultQuarter));
-            $costCenter = strtoupper(trim((string) ($cols[$colMap['cost_center'] ?? 2] ?? ($lockedDepartment?->code ?? ''))));
-            $deptName = trim((string) ($cols[$colMap['department_name'] ?? 3] ?? ($lockedDepartment?->name ?? '')));
+            $costCenter = $lockedDepartment ? strtoupper(trim((string) $lockedDepartment->code)) : strtoupper(trim((string) ($cols[$colMap['cost_center'] ?? 2] ?? '')));
+            $deptName = $lockedDepartment ? trim((string) $lockedDepartment->name) : trim((string) ($cols[$colMap['department_name'] ?? 3] ?? ''));
             $accountHead = strtoupper(trim((string) ($cols[$colMap['account_head'] ?? 4] ?? '')));
             $headDesc = trim((string) ($cols[$colMap['head_description'] ?? 5] ?? ''));
 

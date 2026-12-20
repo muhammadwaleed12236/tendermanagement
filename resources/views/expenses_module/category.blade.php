@@ -80,6 +80,16 @@
                 </div>
 
                 <div class="exp-master-actions">
+                    @if($category === 'department_daily_expenses')
+                        <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-master-pill-btn" style="color:var(--cat-accent);">
+                            <i class="fa-solid fa-chart-column"></i>
+                            <span>Cost Center Summary</span>
+                        </a>
+                        <a href="{{ route('expenses.module.cash-flow') }}" class="exp-master-pill-btn" style="color:var(--cat-accent);">
+                            <i class="fa-solid fa-money-bill-transfer"></i>
+                            <span>Cash Flow Tracker</span>
+                        </a>
+                    @endif
                     @if(!empty($canExport))
                         <a href="{{ $exportUrl }}" class="exp-master-ghost-btn">
                             <i class="fa-solid fa-file-arrow-down"></i>
@@ -466,12 +476,12 @@
 
                                         @if($category === 'credit_card_payments')
                                             <td>
-                                                <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#0B2863;">
-                                                    <i class="fa-solid fa-building-columns" style="color:var(--cat-accent);"></i>
+                                                <span style="display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:#0B2863;">
+                                                    @include('expenses_module.partials.bank_logo', ['bankName' => $m['card_name'] ?? $e->payee_name ?? ''])
                                                     <span>{{ $m['card_name'] ?? $e->payee_name ?? '-' }}</span>
                                                 </span>
                                                 @if(!empty($m['card_last4']))
-                                                    <span style="font-size:11px;color:#64748B;font-family:monospace !important;">(&bull;&bull;&bull;&bull; {{ $m['card_last4'] }})</span>
+                                                    <span style="font-size:11px;color:#64748B;font-weight:600;">(&bull;&bull;&bull;&bull; {{ $m['card_last4'] }})</span>
                                                 @endif
                                             </td>
                                             <td style="white-space:nowrap;">
@@ -543,8 +553,17 @@
                                             @else
                                                 <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> {{ $isBillLedger ? 'Outstanding' : 'Pending' }}</span>
                                             @endif
-                                            @if($e->is_overpayment_flagged)
+                                            @if($category === 'department_daily_expenses')
+                                                @php $et = strtolower((string) ($m['entry_type'] ?? 'debit')); @endphp
+                                                <span class="exp-badge {{ $et === 'credit' ? 'exp-badge-paid' : 'exp-badge-blue' }}" style="margin-left:3px;">
+                                                    {{ ucfirst($et) }}
+                                                </span>
+                                            @endif
+                                            @if($e->is_overpayment_flagged || $e->overpayment_amount > 0)
                                                 <span class="exp-badge exp-badge-overdue" title="Paid exceeds bill amount — review needed">Overpaid</span>
+                                                <div style="font-size:10.5px;font-weight:700;color:#B91C1C;margin-top:3px;">
+                                                    Paid: PKR {{ number_format($e->paid_amount_value, 0) }} (Bal: -{{ number_format($e->overpayment_amount, 0) }})
+                                                </div>
                                             @endif
                                         </td>
 
@@ -555,20 +574,54 @@
                                         <td style="white-space:nowrap;">
                                             <div class="exp-actions" style="justify-content:center;">
                                                 @if($e->receipt_file)
-                                                    <a href="{{ route('expenses.module.attachment', [$category, $e->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm">
+                                                    <a href="{{ route('expenses.module.attachment', [$category, $e->id]) }}"
+                                                       target="_blank"
+                                                       class="exp-circle-act is-doc"
+                                                       title="View Uploaded Attachment ({{ basename($e->receipt_file) }})">
                                                         <i class="fa-solid fa-paperclip"></i>
-                                                        <span>Voucher</span>
-                                                    </a>
-                                                @else
-                                                    <a href="{{ route('expenses.module.print', [$category, $e->id]) }}" target="_blank" class="exp-btn-outline exp-btn-sm">
-                                                        <i class="fa-solid fa-paperclip"></i>
-                                                        <span>Voucher</span>
                                                     </a>
                                                 @endif
-                                                <a href="{{ $detailUrl }}" class="exp-view-btn-sm">
-                                                    <i class="fa-solid fa-eye"></i>
-                                                    <span>View</span>
+                                                <a href="{{ route('expenses.module.print', [$category, $e->id]) }}"
+                                                   target="_blank"
+                                                   class="exp-circle-act is-print"
+                                                   title="Print Voucher ({{ $e->voucher_no }})">
+                                                    <i class="fa-solid fa-print"></i>
                                                 </a>
+                                                <a href="{{ $detailUrl }}"
+                                                   class="exp-circle-act is-view"
+                                                   title="View Payment Details">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+                                                @if(!empty($canEdit) && !$e->is_frozen && $e->status !== 'cancelled')
+                                                    <button type="button"
+                                                            class="exp-circle-act is-edit"
+                                                            title="Edit Record"
+                                                            x-data
+                                                            @click="$dispatch('open-expense-edit', { category: '{{ $category }}', id: {{ $e->id }} })">
+                                                        <i class="fa-solid fa-pen-to-square"></i>
+                                                    </button>
+                                                @endif
+                                                @if(!empty($canDelete) && $e->status !== 'cancelled')
+                                                    @if($e->status === 'paid' || $e->paid_amount_value > 0 || $e->is_frozen)
+                                                        <button type="button"
+                                                                class="exp-circle-act is-del"
+                                                                title="Reverse / Delete Paid Record"
+                                                                onclick="openExpenseCancelModal('{{ route('expenses.module.cancel', [$category, $e->id]) }}', '{{ addslashes($e->voucher_no) }}')">
+                                                            <i class="fa-solid fa-trash-can"></i>
+                                                        </button>
+                                                    @else
+                                                        <form id="del-exp-{{ $e->id }}" action="{{ route('expenses.module.destroy', [$category, $e->id]) }}" method="POST" style="margin:0;display:inline;">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="button"
+                                                                    class="exp-circle-act is-del"
+                                                                    title="Delete Record"
+                                                                    onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($e->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($e->voucher_no) }}?')) { f.submit(); }">
+                                                                <i class="fa-solid fa-trash-can"></i>
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -656,4 +709,50 @@
         'nextFormId' => $nextFormId,
         'dropdownConfig' => $dropdownConfig,
     ])
+
+    {{-- Audited Cancellation / Reversal Modal for Paid/Frozen Delete --}}
+    <div id="expCancelModalOverlay" class="exp-modal-overlay hidden" style="display:none;" onclick="if (event.target === this) closeExpenseCancelModal()">
+        <div class="exp-modal exp-modal-sm exp-theme-{{ $category }}">
+            <form id="expCancelForm" method="POST" action="">
+                @csrf
+                <div class="exp-modal-head" style="background:linear-gradient(135deg,#7F1D1D 0%,#DC2626 100%);">
+                    <h3 class="exp-modal-title">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Cancel &amp; Reverse Record (<span id="expCancelVoucher"></span>)</span>
+                    </h3>
+                    <button type="button" class="exp-modal-close" onclick="closeExpenseCancelModal()">&times;</button>
+                </div>
+                <div class="exp-modal-body">
+                    <p style="margin:0 0 12px;font-size:13px;color:#334155;line-height:1.5;">
+                        This payment record is settled/frozen. Deleting it uses the audited cancellation &amp; cash-flow reversal workflow. Please enter a reason:
+                    </p>
+                    <label class="exp-label" style="display:block;margin-bottom:4px;">Cancellation / Delete Reason <span class="req">*</span></label>
+                    <textarea name="cancellation_reason" id="expCancelReason" rows="3" required minlength="3" class="exp-textarea" placeholder="Enter reason for deleting / reversing this entry..."></textarea>
+                </div>
+                <div class="exp-modal-foot">
+                    <button type="button" class="exp-btn-outline" onclick="closeExpenseCancelModal()">Cancel</button>
+                    <button type="submit" class="exp-btn-primary" style="background:#DC2626;border-color:#B91C1C;">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Confirm Delete / Reverse</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openExpenseCancelModal(actionUrl, voucherNo) {
+            const ov = document.getElementById('expCancelModalOverlay');
+            document.getElementById('expCancelForm').action = actionUrl;
+            document.getElementById('expCancelVoucher').textContent = voucherNo || '';
+            document.getElementById('expCancelReason').value = '';
+            ov.classList.remove('hidden');
+            ov.style.display = 'flex';
+        }
+        function closeExpenseCancelModal() {
+            const ov = document.getElementById('expCancelModalOverlay');
+            ov.classList.add('hidden');
+            ov.style.display = 'none';
+        }
+    </script>
 </x-app-layout>
