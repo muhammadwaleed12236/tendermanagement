@@ -57,15 +57,8 @@
                 'showDeptTools' => false,
             ])
 
-            {{-- 2. FIVE CATEGORY LAUNCHER CARDS CAROUSEL (Centered Large Circle FA Icon Layout) --}}
+            {{-- 2. FIVE CATEGORY LAUNCHER CARDS (Single Horizontal Row, No Side Arrows) --}}
             <div class="exp-carousel-shell">
-                <button type="button"
-                        class="exp-carousel-arrow is-left"
-                        aria-label="Scroll left"
-                        onclick="document.getElementById('exp-cat-carousel').scrollBy({ left: -260, behavior: 'smooth' })">
-                    <i class="fa-solid fa-chevron-left" style="font-size:13px;"></i>
-                </button>
-
                 <div class="exp-carousel-track" id="exp-cat-carousel">
                     @foreach($categories as $key => $meta)
                         @php
@@ -85,7 +78,7 @@
                                 <h3 class="exp-launcher-title">{{ $cardTitle }}</h3>
                                 <p class="exp-launcher-desc">{{ $meta['description'] }}</p>
                                 <div class="exp-launcher-actions">
-                                    <a href="{{ $key === 'department_daily_expenses' ? route('expenses.module.cost-center-summary') : route('expenses.module.category', $key) }}" class="exp-btn-view">
+                                    <a href="{{ $key === 'department_daily_expenses' ? route('expenses.module.cash-flow', ['scope' => 'department']) : route('expenses.module.category', $key) }}" class="exp-btn-view">
                                         View
                                     </a>
                                     <button type="button"
@@ -101,13 +94,6 @@
                         </div>
                     @endforeach
                 </div>
-
-                <button type="button"
-                        class="exp-carousel-arrow is-right"
-                        aria-label="Scroll right"
-                        onclick="document.getElementById('exp-cat-carousel').scrollBy({ left: 260, behavior: 'smooth' })">
-                    <i class="fa-solid fa-chevron-right" style="font-size:13px;"></i>
-                </button>
             </div>
 
             {{-- 3. MIDDLE GRID: UPCOMING PAYMENT REMINDERS + OPERATIONAL EXPENSES SUMMARY (Locked Curved-Tab Cards) --}}
@@ -328,10 +314,32 @@
                     <div class="exp-wave-kpi-ico" style="background:#DC2626;" aria-hidden="true">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
+                    @php
+                        $ovAmt = (float) ($overdueAmount ?? 0);
+                        $ovCnt = (int) ($overdueCount ?? 0);
+                        $exAmt = (float) ($overpaidAmount ?? 0);
+                        $exCnt = (int) ($overpaidCount ?? 0);
+                        $showExcessAsNeg = ($ovAmt <= 0 && $exAmt > 0);
+                    @endphp
                     <div class="exp-wave-kpi-body">
-                        <div class="exp-wave-kpi-lbl">Overdue Payment</div>
-                        <div class="exp-wave-kpi-val" style="color:#DC2626;">PKR {{ number_format($overdueAmount ?? 0, 0) }}</div>
-                        <div class="exp-wave-kpi-sub">{{ str_pad((string) ($overdueCount ?? 0), 2, '0', STR_PAD_LEFT) }} overdue {{ ($overdueCount ?? 0) === 1 ? 'record' : 'records' }}</div>
+                        <div class="exp-wave-kpi-lbl">{{ $showExcessAsNeg ? 'Overdue / Excess Bal' : 'Overdue Payment' }}</div>
+                        <div class="exp-wave-kpi-val" style="color:#DC2626;">
+                            @if($showExcessAsNeg)
+                                PKR -{{ number_format($exAmt, 0) }}
+                            @else
+                                PKR {{ number_format($ovAmt, 0) }}
+                            @endif
+                        </div>
+                        <div class="exp-wave-kpi-sub">
+                            @if($showExcessAsNeg)
+                                {{ str_pad((string) $exCnt, 2, '0', STR_PAD_LEFT) }} overpaid {{ $exCnt === 1 ? 'record' : 'records' }}
+                            @else
+                                {{ str_pad((string) $ovCnt, 2, '0', STR_PAD_LEFT) }} overdue {{ $ovCnt === 1 ? 'record' : 'records' }}
+                                @if($exCnt > 0)
+                                    &bull; PKR -{{ number_format($exAmt, 0) }} excess
+                                @endif
+                            @endif
+                        </div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>

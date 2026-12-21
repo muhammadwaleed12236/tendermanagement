@@ -321,14 +321,20 @@
             z-index: 2;
             width: 48px;
             height: 48px;
-            border-radius: 13px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 4px solid rgba(0, 0, 0, 0.34);
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 21px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .chq-wave-kpi:hover .chq-wave-kpi-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
 
         /* Lock PDF Wave KPI Grids */

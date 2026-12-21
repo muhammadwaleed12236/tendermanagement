@@ -79,7 +79,13 @@ class UserController extends Controller
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        $validated['custom_permissions'] = $request->input('custom_permissions', null);
+        if ($validated['role'] === 'admin') {
+            $validated['custom_permissions'] = null;
+        } elseif ($request->boolean('custom_permissions_submitted')) {
+            $validated['custom_permissions'] = array_values($request->input('custom_permissions', []));
+        } else {
+            $validated['custom_permissions'] = $request->input('custom_permissions', null);
+        }
 
         $user = User::create($validated);
 
@@ -148,7 +154,13 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
-        $validated['custom_permissions'] = $request->input('custom_permissions', null);
+        if ($validated['role'] === 'admin') {
+            $validated['custom_permissions'] = null;
+        } elseif ($request->boolean('custom_permissions_submitted')) {
+            $validated['custom_permissions'] = array_values($request->input('custom_permissions', []));
+        } else {
+            $validated['custom_permissions'] = $request->input('custom_permissions', null);
+        }
 
         $user->update($validated);
 

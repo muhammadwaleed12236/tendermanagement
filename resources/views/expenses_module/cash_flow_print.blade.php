@@ -150,10 +150,11 @@
         </div>
     </div>
 
+    @php $isDeptMode = !empty($isDepartmentScope); @endphp
     <div class="sheet">
         <div class="banner">
-            <h1><i class="fa-solid fa-chart-simple" style="margin-right:8px;"></i>EXPENDITURE &amp; CASH FLOW TRACKER</h1>
-            <p>{{ $company?->company_name ?? 'Expense Management System' }} &bull; Detailed Record of Credits, Debits, and Real-Time Balance</p>
+            <h1><i class="fa-solid {{ $isDeptMode ? 'fa-building' : 'fa-chart-simple' }}" style="margin-right:8px;"></i>{{ $isDeptMode ? 'DEPARTMENT DAILY EXPENSES' : 'EXPENDITURE & CASH FLOW TRACKER' }}</h1>
+            <p>{{ $company?->company_name ?? 'Al-Madina Enterprises' }} &bull; Detailed Record of Credits, Debits, and Real-Time Balance</p>
         </div>
 
         <div class="body">
@@ -175,7 +176,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="width:52px;">S.No.</th>
+                        <th style="width:76px;">Form ID</th>
                         <th>Date</th>
                         <th>Cost Centre</th>
                         <th>Department</th>
@@ -188,7 +189,7 @@
                 <tbody>
                     @forelse($rows as $row)
                         <tr>
-                            <td style="font-weight:700;">{{ $row['sn'] }}</td>
+                            <td style="font-weight:700;white-space:nowrap;">{{ $row['form_id'] }}</td>
                             <td style="white-space:nowrap;">{{ $row['date_formatted'] }}</td>
                             <td>{{ $row['cost_centre'] }}</td>
                             <td>{{ $row['department_name'] }}</td>

@@ -73,15 +73,11 @@ class ExpenseCashFlow extends Model
         $meta = $expense->meta ?? [];
         $costCentre = $expense->cost_centre ?: ($expense->department?->code ?: null);
 
-        $descParts = [];
-        $descParts[] = "[{$expense->voucher_no}] {$expense->title}";
-        if ($expense->payee_name) {
-            $descParts[] = $expense->payee_name;
+        $cleanDesc = trim((string) ($expense->description ?? ''));
+        if ($cleanDesc === '') {
+            $cleanDesc = trim((string) ($expense->payee_name ?: $expense->title ?: $expense->voucher_no));
         }
-        if ($expense->description) {
-            $descParts[] = $expense->description;
-        }
-        $description = implode(' — ', array_filter($descParts));
+        $description = $cleanDesc;
         $rounded = round($paidIncrement, 2);
 
         return self::create([

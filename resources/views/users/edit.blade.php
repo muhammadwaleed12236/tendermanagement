@@ -111,15 +111,23 @@
             'vendor' => 'fa-handshake',
         ];
         $groupIcons = [
+            'Tender Management System' => 'fa-gavel',
+            'EPADS 2.0 Management' => 'fa-bolt',
             'Bills & Invoices' => 'fa-file-invoice-dollar',
             'Cheques & AGPR Deductions' => 'fa-money-check-dollar',
             'Departments & Budget' => 'fa-building-columns',
             'Companies & Letterheads' => 'fa-building',
             'Products Catalog' => 'fa-cubes',
             'Finance, Expenses & Banks' => 'fa-coins',
+            'Advance Payment Management' => 'fa-hand-holding-dollar',
+            'To-Do List & Tasks' => 'fa-list-check',
             'User Management' => 'fa-users-gear',
             'Audit Trail & Activity Log' => 'fa-clipboard-list',
         ];
+        $rolePermMap = [];
+        foreach (array_keys($roles) as $rKey) {
+            $rolePermMap[$rKey] = \App\Services\PermissionService::getPermissionsForRole($rKey);
+        }
         $sensitiveBankKeys = [
             'finance.banks.addedit', 'finance.bankvaults.view', 'finance.vaults.addedit',
             'finance.bankvaults.transactions', 'finance.bankvaults.depositwithdraw',
@@ -163,6 +171,7 @@
             <form method="POST" action="{{ route('users.update', $user) }}" style="display:flex;flex-direction:column;gap:16px;">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="custom_permissions_submitted" value="1">
 
                 <!-- Section 1 -->
                 <div class="usrf-lock-card">
@@ -362,10 +371,16 @@
                 boxes.forEach(b => b.checked = anyUnchecked);
             }
         }
+        const ROLE_PERM_DEFAULTS = @json($rolePermMap);
         function onRoleChanged(roleKey) {
             if (roleKey === 'admin') {
                 selectAllPermissions(true);
+                return;
             }
+            const allowed = ROLE_PERM_DEFAULTS[roleKey] || [];
+            document.querySelectorAll('.perm-checkbox').forEach(cb => {
+                cb.checked = allowed.includes(cb.value);
+            });
         }
     </script>
 </x-app-layout>

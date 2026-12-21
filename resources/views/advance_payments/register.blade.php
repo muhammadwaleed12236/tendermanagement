@@ -50,8 +50,8 @@
                         </div>
 
                         <div class="adv-panel-body" style="display:flex;flex-direction:column;gap:14px;">
-                            {{-- 6-Parameter Filter Bar --}}
-                            <form method="GET" action="{{ route('advance-payments.register') }}" class="adv-filter-bar">
+                            {{-- 6-Parameter Filter Bar (Cascade-linked) --}}
+                            <form method="GET" action="{{ route('advance-payments.register') }}" class="adv-filter-bar adv-cascade-form">
                                 <div class="adv-filter-col">
                                     <label class="adv-label">Date From</label>
                                     <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
@@ -102,32 +102,30 @@
                                 </div>
                             </form>
 
-                            {{-- Register Table --}}
+                            {{-- Register Table (Zero horizontal scrollbar, dynamic column sizing) --}}
                             <div class="adv-table-wrap">
-                                <table class="adv-table">
+                                <table class="adv-table adv-table-compact">
                                     <thead>
                                         <tr>
-                                            <th>Sr. No.</th>
-                                            <th>Date</th>
+                                            <th style="width:44px;white-space:nowrap;">Sr. No.</th>
+                                            <th style="width:76px;">Date</th>
                                             <th>Contact Person</th>
-                                            <th>Contact No.</th>
-                                            <th>Cost Centre</th>
+                                            <th style="width:94px;">Contact No.</th>
+                                            <th style="width:72px;">Cost Centre</th>
                                             <th>Department Name</th>
                                             <th>Description</th>
-                                            <th>Debit (PKR)</th>
-                                            <th>Credit (PKR)</th>
-                                            <th>Outstanding (PKR)</th>
-                                            <th>Action</th>
+                                            <th style="width:76px;">Debit (PKR)</th>
+                                            <th style="width:76px;">Credit (PKR)</th>
+                                            <th style="width:82px;">Outstanding (PKR)</th>
+                                            <th style="width:90px;">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($transactions as $idx => $tx)
                                             @php $sn = ($transactions->currentPage() - 1) * $transactions->perPage() + $idx + 1; @endphp
                                             <tr>
-                                                <td style="font-weight:700;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
-                                                <td style="white-space:nowrap;">
-                                                    <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}
-                                                </td>
+                                                <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
                                                 <td style="font-weight:700;color:#0B2863;">{{ $tx->display_contact_person }}</td>
                                                 <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
                                                 <td style="font-weight:700;color:#0052B4;">{{ $tx->display_cost_centre }}</td>

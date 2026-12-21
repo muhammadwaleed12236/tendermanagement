@@ -40,31 +40,8 @@
                     </div>
                 </div>
 
-                <div style="padding:16px 18px;" class="bnk-split-reports">
-                    {{-- Left 8-Report Menu --}}
-                    <div class="bnk-lock-card no-print" style="border-width:1.5px;padding:8px;gap:4px;">
-                        @php
-                            $menuItems = [
-                                'bank_vault_overview' => ['Bank & Vault Reports', 'fa-solid fa-file-invoice'],
-                                'account_ledger' => ['Account Ledger (Statement)', 'fa-solid fa-book-open'],
-                                'cash_book' => ['Cash Book (Vault)', 'fa-solid fa-vault'],
-                                'bank_statement' => ['Bank Statement', 'fa-solid fa-building-columns'],
-                                'funds_transfer' => ['Funds Transfer Report', 'fa-solid fa-right-left'],
-                                'daily_transactions' => ['Daily Transactions Report', 'fa-solid fa-calendar-day'],
-                                'monthly_summary' => ['Monthly Summary', 'fa-solid fa-chart-bar'],
-                                'closing_balance' => ['Closing Balance Report', 'fa-solid fa-scale-balanced'],
-                            ];
-                        @endphp
-                        @foreach($menuItems as $rKey => [$rLabel, $rIco])
-                            <a href="{{ route('banks.reports', array_merge($queryArr, ['report_type' => $rKey])) }}"
-                               style="display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:12.5px;font-weight:700;text-decoration:none;{{ $reportType === $rKey ? 'background:linear-gradient(90deg,#0052B4,#0866D9);color:#FFFFFF;' : 'color:#0B2863;background:transparent;' }}">
-                                <i class="{{ $rIco }}" style="width:16px;text-align:center;"></i>
-                                <span>{{ $rLabel }}</span>
-                            </a>
-                        @endforeach
-                    </div>
-
-                    {{-- Right Filters + 5 KPI Cards + Ledger Table --}}
+                <div style="padding:16px 18px;" class="bnk-split-reports is-single">
+                    {{-- Filters + 5 KPI Cards + Ledger Table --}}
                     <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
 
                         {{-- Filters --}}

@@ -156,7 +156,7 @@
                         <table class="exp-lock-table">
                             <thead>
                                 <tr>
-                                    <th style="width:66px;">S.N&deg;</th>
+                                    <th style="width:88px;white-space:nowrap;">Form ID</th>
                                     <th><a href="{{ $sortLink('date_raw') }}" style="color:inherit;text-decoration:none;">Date <i class="fa-solid fa-sort" style="font-size:10px;opacity:0.7;"></i></a></th>
                                     <th><a href="{{ $sortLink('cost_centre') }}" style="color:inherit;text-decoration:none;">Cost Center <i class="fa-solid fa-sort" style="font-size:10px;opacity:0.7;"></i></a></th>
                                     <th><a href="{{ $sortLink('department_name') }}" style="color:inherit;text-decoration:none;">Department <i class="fa-solid fa-sort" style="font-size:10px;opacity:0.7;"></i></a></th>
@@ -169,7 +169,7 @@
                             <tbody>
                                 @forelse($rows as $idx => $row)
                                     <tr>
-                                        <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td style="font-weight:800;color:#0052B4;white-space:nowrap;">{{ $row['form_id'] ?? ('CF-' . str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT)) }}</td>
                                         <td style="white-space:nowrap;">{{ $row['date_formatted'] }}</td>
                                         <td><span class="exp-badge exp-badge-blue">{{ $row['cost_centre'] }}</span></td>
                                         <td><strong>{{ $row['department_name'] }}</strong></td>

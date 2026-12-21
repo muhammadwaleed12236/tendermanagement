@@ -173,10 +173,10 @@
             min-height: 100px;
             box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
         }
-        .usr-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
-        .usr-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
-        .usr-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
-        .usr-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
+        .usr-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
+        .usr-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
+        .usr-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(234, 88, 12, 0.35); --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
+        .usr-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
 
         .usr-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1; }
         .usr-stat-label { font-size: 13px; font-weight: 700; color: #0B2863; line-height: 17px; }
@@ -187,15 +187,21 @@
             z-index: 2;
             width: 46px;
             height: 46px;
-            border-radius: 11px;
+            border-radius: 14px;
             background: var(--kw-icon);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 4px solid var(--kw-icon-bot, #07255E);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 19px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 8px 18px var(--kw-icon-shadow, rgba(29, 78, 216, 0.35));
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .usr-wave-kpi:hover .usr-wave-ico {
+            transform: scale(1.08) rotate(-4deg);
         }
         .usr-wave-svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; pointer-events: none; z-index: 1; }
 

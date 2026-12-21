@@ -208,19 +208,19 @@
         }
 
         .tr-kpi-blue { background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%); border-color: #173870; }
-        .tr-kpi-blue .tr-kpi-icon-box { background: #173870; }
+        .tr-kpi-blue .tr-kpi-icon-box { background: #173870; border-bottom: 4px solid #0b1c3b; box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35); }
         .tr-kpi-blue .tr-kpi-label { color: #173870; }
 
         .tr-kpi-green { background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%); border-color: #315D32; }
-        .tr-kpi-green .tr-kpi-icon-box { background: #315D32; }
+        .tr-kpi-green .tr-kpi-icon-box { background: #315D32; border-bottom: 4px solid #183219; box-shadow: 0 8px 18px rgba(49, 93, 50, 0.35); }
         .tr-kpi-green .tr-kpi-label { color: #315D32; }
 
         .tr-kpi-purple { background: linear-gradient(180deg, #FFFFFF 0%, #F3E8FF 100%); border-color: #5900B8; }
-        .tr-kpi-purple .tr-kpi-icon-box { background: #5900B8; }
+        .tr-kpi-purple .tr-kpi-icon-box { background: #5900B8; border-bottom: 4px solid #300066; box-shadow: 0 8px 18px rgba(89, 0, 184, 0.35); }
         .tr-kpi-purple .tr-kpi-label { color: #5900B8; }
 
         .tr-kpi-sky { background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%); border-color: #0369A1; }
-        .tr-kpi-sky .tr-kpi-icon-box { background: #0369A1; }
+        .tr-kpi-sky .tr-kpi-icon-box { background: #0369A1; border-bottom: 4px solid #0c4a6e; box-shadow: 0 8px 18px rgba(3, 105, 161, 0.35); }
         .tr-kpi-sky .tr-kpi-label { color: #0369A1; }
 
         .tr-kpi-icon-box {
@@ -228,13 +228,18 @@
             z-index: 2;
             width: 48px;
             height: 48px;
-            border-radius: 13px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             color: #FFFFFF;
-            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .tr-kpi-card:hover .tr-kpi-icon-box {
+            transform: scale(1.08) rotate(-4deg);
         }
 
         .tr-kpi-icon-box i { font-size: 22px; color: #FFFFFF; }

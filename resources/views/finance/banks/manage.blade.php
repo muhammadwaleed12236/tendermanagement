@@ -21,35 +21,32 @@
                 'unlockRemaining' => $unlockRemaining,
             ])
 
-            {{-- Section Header Strip matching "Bank Accounts & Cash Vaults Dashboard.png" --}}
+            {{-- Section Switcher & Breadcrumb --}}
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
                 <div style="display:inline-flex;align-items:center;gap:8px;">
-                    <button type="button"
-                            @click="activeSection = 'bank'"
-                            class="bnk-tab-pill"
-                            :class="activeSection === 'bank' ? 'is-active' : ''">
+                    <a href="{{ route('banks.manage', ['section' => 'bank']) }}"
+                       class="bnk-tab-pill {{ $focusSection !== 'vault' ? 'is-active' : '' }}">
                         <i class="fa-solid fa-building-columns"></i>
                         <span>Bank Account</span>
-                    </button>
-                    <button type="button"
-                            @click="activeSection = 'vault'"
-                            class="bnk-tab-pill"
-                            :class="activeSection === 'vault' ? 'is-active' : ''">
+                    </a>
+                    <a href="{{ route('banks.manage', ['section' => 'vault']) }}"
+                       class="bnk-tab-pill {{ $focusSection === 'vault' ? 'is-active' : '' }}">
                         <i class="fa-solid fa-vault"></i>
                         <span>Cash Vault</span>
-                    </button>
+                    </a>
                 </div>
 
                 <div style="font-size:12.5px;font-weight:700;color:#475569;display:flex;align-items:center;gap:7px;">
                     <i class="fa-solid fa-house" style="color:#0052B4;"></i>
                     <a href="{{ route('banks.index') }}" style="color:#0052B4;text-decoration:none;">Bank Accounts &amp; Vaults</a>
                     <span>&rsaquo;</span>
-                    <span style="color:#0B2863;">Add / Manage Accounts &amp; Vaults</span>
+                    <span style="color:#0B2863;">{{ $focusSection === 'vault' ? 'Cash Vaults Management' : 'Add / Manage Bank Accounts' }}</span>
                 </div>
             </div>
 
+            @if($focusSection !== 'vault')
             {{-- ======================================================= --}}
-            {{-- TOP SECTION: BANK ACCOUNT FORM + BANK ACCOUNTS REGISTER --}}
+            {{-- BANK ACCOUNT FORM + BANK ACCOUNTS REGISTER (5 ROWS/PG)  --}}
             {{-- ======================================================= --}}
             <div class="bnk-split-2">
                 {{-- Left: Add / Edit Bank Account --}}
@@ -67,7 +64,7 @@
                     <form method="POST"
                           action="{{ $editingBank ? route('banks.update', $editingBank) : route('banks.store') }}"
                           id="bankAccountForm"
-                          style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+                          style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;">
                         @csrf
                         @if($editingBank) @method('PUT') @endif
                         <input type="hidden" name="entry_kind" value="bank">
@@ -149,7 +146,7 @@
                             </div>
                         </div>
 
-                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #E2E8F0;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;margin-top:auto;border-top:1px solid #E2E8F0;">
                             @if(!$editingBank)
                                 <button type="submit" class="bnk-btn bnk-btn-green">
                                     <i class="fa-solid fa-floppy-disk"></i><span>Save</span>
@@ -208,7 +205,7 @@
                         <a href="{{ route('banks.manage', ['section' => 'bank']) }}" class="bnk-btn bnk-btn-outline" style="height:34px;">Reset</a>
                     </form>
 
-                    <div class="bnk-table-wrap">
+                    <div class="bnk-table-wrap" style="display:flex;flex-direction:column;flex:1;">
                         <div class="bnk-table-outer">
                             <table class="bnk-table">
                                 <thead>
@@ -227,9 +224,14 @@
                                     @forelse($bankAccounts as $idx => $b)
                                         @php $delId = 'del-b-' . $b->id; @endphp
                                         <tr>
-                                            <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                            <td style="font-weight:700;">{{ str_pad((string) ($bankAccounts->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
                                             <td style="font-weight:700;color:#0B2863;">{{ $b->account_title }}</td>
-                                            <td>{{ $b->bank_name }}</td>
+                                            <td>
+                                                <div style="display:inline-flex;align-items:center;gap:7px;justify-content:center;">
+                                                    @include('expenses_module.partials.bank_logo', ['bankName' => $b->bank_name])
+                                                    <span>{{ $b->bank_name }}</span>
+                                                </div>
+                                            </td>
                                             <td style="font-family:monospace !important;font-weight:700;">{{ $b->masked_account_number }}</td>
                                             <td>
                                                 @if($isUnlocked)
@@ -266,12 +268,17 @@
                                 </tbody>
                             </table>
                         </div>
+                        @if($bankAccounts->total() > 0)
+                            <div style="padding:10px 4px 2px;margin-top:auto;">
+                                <x-erp-pagination :paginator="$bankAccounts" label="accounts" />
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
-
+            @else
             {{-- ======================================================= --}}
-            {{-- BOTTOM SECTION: CASH VAULT FORM + CASH VAULT REGISTER   --}}
+            {{-- CASH VAULT FORM + CASH VAULT REGISTER (3 ROWS/PAGE)     --}}
             {{-- ======================================================= --}}
             <div class="bnk-split-2">
                 {{-- Left: Add / Edit Cash Vault --}}
@@ -289,7 +296,7 @@
                     <form method="POST"
                           action="{{ $editingVault ? route('banks.update', $editingVault) : route('banks.store') }}"
                           id="cashVaultForm"
-                          style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+                          style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;">
                         @csrf
                         @if($editingVault) @method('PUT') @endif
                         <input type="hidden" name="entry_kind" value="vault">
@@ -352,7 +359,7 @@
                             </div>
                         </div>
 
-                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #E2E8F0;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;margin-top:auto;border-top:1px solid #E2E8F0;">
                             @if(!$editingVault)
                                 <button type="submit" class="bnk-btn bnk-btn-green">
                                     <i class="fa-solid fa-floppy-disk"></i><span>Save</span>
@@ -411,7 +418,7 @@
                         <a href="{{ route('banks.manage', ['section' => 'vault']) }}" class="bnk-btn bnk-btn-outline" style="height:34px;">Reset</a>
                     </form>
 
-                    <div class="bnk-table-wrap">
+                    <div class="bnk-table-wrap" style="display:flex;flex-direction:column;flex:1;">
                         <div class="bnk-table-outer">
                             <table class="bnk-table">
                                 <thead>
@@ -430,7 +437,7 @@
                                     @forelse($cashVaults as $idx => $v)
                                         @php $delVId = 'del-v-' . $v->id; @endphp
                                         <tr>
-                                            <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                            <td style="font-weight:700;">{{ str_pad((string) ($cashVaults->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
                                             <td style="font-weight:700;color:#0B2863;">{{ $v->account_title }}</td>
                                             <td>{{ $v->branch_name ?: $v->bank_name }}</td>
                                             <td>{{ $v->responsible_person }}</td>
@@ -469,9 +476,15 @@
                                 </tbody>
                             </table>
                         </div>
+                        @if($cashVaults->total() > 0)
+                            <div style="padding:10px 4px 2px;margin-top:auto;">
+                                <x-erp-pagination :paginator="$cashVaults" label="vaults" />
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
+            @endif
 
         </div>
     </div>

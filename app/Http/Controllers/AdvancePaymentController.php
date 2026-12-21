@@ -105,29 +105,18 @@ class AdvancePaymentController extends Controller
 
     private function resolveLedgerCompany(?Department $department, ?int $requestedCompanyId = null): array
     {
-        $company = $requestedCompanyId ? Company::find($requestedCompanyId) : null;
-
-        if (!$company && $department) {
-            $txCompanyId = AdvanceTransaction::where('department_id', $department->id)->whereNotNull('company_id')->latest('transaction_date')->latest('id')->value('company_id');
-            if ($txCompanyId) $company = Company::find($txCompanyId);
-        }
-        if (!$company && $department) {
-            $billCompanyId = Bill::where('department_id', $department->id)->whereNotNull('company_id')->latest('id')->value('company_id');
-            if ($billCompanyId) $company = Company::find($billCompanyId);
-        }
-        if (!$company && $department) {
-            $tenderCompanyId = Tender::where('department_id', $department->id)->whereNotNull('company_id')->latest('id')->value('company_id');
-            if ($tenderCompanyId) $company = Company::find($tenderCompanyId);
-        }
-        if (!$company) {
-            $company = Company::where('is_default', true)->first() ?: Company::first();
-        }
+        // Always display AL-MADINA ENTERPRISES on Advance Payment ledger & exports (never other companies)
+        $company = Company::where('company_name', 'like', '%AL-MADINA%')
+            ->orWhere('company_name', 'like', '%Al Madina%')
+            ->first()
+            ?: Company::where('is_default', true)->first()
+            ?: Company::first();
 
         $stamp = app(CompanyTemplateResolver::class)->resolveStampForCompany($company);
 
         return [
             'company' => $company,
-            'name' => $company?->company_name ?: 'AL-MADINA ENTERPRISES',
+            'name' => 'AL-MADINA ENTERPRISES',
             'tagline' => $company?->tagline ?: 'GENERAL ORDER SUPPLIER & SERVICE PROVIDER',
             'address' => $company?->address ?: 'Karachi, Pakistan',
             'stamp' => $stamp,
@@ -530,18 +519,7 @@ class AdvancePaymentController extends Controller
         $filterContactNo = trim((string) $request->query('filter_contact_no', ''));
         $filterCostCentre = trim((string) $request->query('filter_cost_centre', ''));
 
-        $selectedCustomer = null;
-        if ($customerId) {
-            $selectedCustomer = Department::find($customerId);
-        } elseif ($filterCostCentre !== '') {
-            $selectedCustomer = Department::where('code', $filterCostCentre)->first();
-        } elseif ($filterContactPerson !== '') {
-            $selectedCustomer = Department::where('head_of_department', 'like', "%{$filterContactPerson}%")
-                ->orWhere('name', 'like', "%{$filterContactPerson}%")
-                ->first();
-        } elseif ($filterContactNo !== '') {
-            $selectedCustomer = Department::where('contact_no', 'like', "%{$filterContactNo}%")->first();
-        }
+        $selectedCustomer = $this->resolveSelectedLedgerCustomer($request);
 
         $customerProfile = $selectedCustomer ? AdvanceTransaction::customerProfile($selectedCustomer) : null;
         if ($customerProfile) {
@@ -559,12 +537,26 @@ class AdvancePaymentController extends Controller
 
         $whatsappText = '';
         if ($selectedCustomer && $ledger) {
-            $whatsappText = "*{$companyCtx['name']} - LEDGER ACCOUNT*\n"
-                . "Contact: {$customerProfile['contact_person']} ({$customerProfile['mobile']})\n"
-                . "Cost Centre: {$customerProfile['code']} | Dept: {$selectedCustomer->name}\n"
-                . "Total Debit (Udhar): Rs. " . number_format($ledger['total_debit'], 2) . "\n"
-                . "Total Credit (Payment): Rs. " . number_format($ledger['total_credit'], 2) . "\n"
-                . "*Net Balance: Rs. " . number_format($ledger['net_outstanding'], 2) . '*';
+            $debitRows = collect($ledger['rows'])->filter(fn ($r) => (float) ($r['debit'] ?? 0) > 0)->values();
+            $latestDebitRow = $debitRows->last();
+            $advancePaid = $latestDebitRow ? (float) $latestDebitRow['debit'] : 0.0;
+            $advanceDate = $latestDebitRow ? ($latestDebitRow['date_formatted'] ?: now()->format('d-M-Y')) : now()->format('d-M-Y');
+            $totalAdvanceUptoDate = (float) ($ledger['total_debit'] ?? 0);
+            $previousAdvancePaid = max(0.0, round($totalAdvanceUptoDate - $advancePaid, 2));
+
+            $whatsappText = "*ADVANCE PAYMENT – LEDGER ACCOUNT*\n\n"
+                . "Contact Person   :   {$customerProfile['contact_person']}\n"
+                . "Contact No.      :   {$customerProfile['mobile']}\n"
+                . "Cost Centre      :   {$customerProfile['code']}\n"
+                . "Department Name  :   {$selectedCustomer->name}\n\n"
+                . "Dear Sir,\n\n"
+                . "We have transferred an advance payment of *PKR " . number_format($advancePaid, 2) . "* on *{$advanceDate}*.\n\n"
+                . "• *Advance Paid:* PKR " . number_format($advancePaid, 2) . "\n"
+                . "• *Previous Advance Paid:* PKR " . number_format($previousAdvancePaid, 2) . "\n"
+                . "• *Total Advance Payment upto Date:* PKR " . number_format($totalAdvanceUptoDate, 2) . "\n\n"
+                . "Please acknowledge receipt of this payment.\n\n"
+                . "Regards,\n\n"
+                . "*Al-Madina Enterprises*";
         }
 
         return view('advance_payments.ledger', array_merge($filters, compact(
@@ -616,13 +608,51 @@ class AdvancePaymentController extends Controller
         return redirect()->route('advance-payments.ledger', ['customer_id' => $dept->id])->with('success', "Ledger updated for [{$dept->name}].");
     }
 
+    private function resolveSelectedLedgerCustomer(Request $request): ?Department
+    {
+        $customerId = $request->integer('customer_id') ?: $request->integer('filter_department_id');
+        $filterContactPerson = trim((string) $request->query('filter_contact_person', ''));
+        $filterContactNo = trim((string) $request->query('filter_contact_no', ''));
+        $filterCostCentre = trim((string) $request->query('filter_cost_centre', ''));
+
+        if ($customerId) {
+            return Department::find($customerId);
+        }
+        if ($filterCostCentre !== '') {
+            return Department::where('code', $filterCostCentre)->first()
+                ?: AdvanceTransaction::where('cost_centre', $filterCostCentre)->first()?->department;
+        }
+        if ($filterContactPerson !== '') {
+            return Department::where('head_of_department', 'like', "%{$filterContactPerson}%")
+                ->orWhere('name', 'like', "%{$filterContactPerson}%")
+                ->first()
+                ?: AdvanceTransaction::where('contact_person', 'like', "%{$filterContactPerson}%")->first()?->department;
+        }
+        if ($filterContactNo !== '') {
+            return Department::where('contact_no', 'like', "%{$filterContactNo}%")->first()
+                ?: AdvanceTransaction::where('contact_no', 'like', "%{$filterContactNo}%")->first()?->department;
+        }
+
+        return null;
+    }
+
     public function printLedger(Request $request)
     {
         $this->authorizeModule();
-        $selectedCustomer = Department::findOrFail($request->integer('customer_id'));
+        $selectedCustomer = $this->resolveSelectedLedgerCustomer($request);
+        abort_if(!$selectedCustomer, 404, 'Customer department not found for statement.');
+
+        $filterContactPerson = trim((string) $request->query('filter_contact_person', ''));
+        $filterContactNo = trim((string) $request->query('filter_contact_no', ''));
+        $filterCostCentre = trim((string) $request->query('filter_cost_centre', ''));
+
         $customerProfile = AdvanceTransaction::customerProfile($selectedCustomer);
-        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id);
-        $companyCtx = $this->resolveLedgerCompany($selectedCustomer, $request->filled('company_id') ? $request->integer('company_id') : null);
+        if ($filterContactPerson !== '') $customerProfile['contact_person'] = $filterContactPerson;
+        if ($filterContactNo !== '') $customerProfile['mobile'] = $filterContactNo;
+        if ($filterCostCentre !== '') $customerProfile['code'] = $filterCostCentre;
+
+        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null);
+        $companyCtx = $this->resolveLedgerCompany($selectedCustomer);
         $businessCompany = $companyCtx['company'];
         $businessName = $companyCtx['name'];
         $businessAddress = $companyCtx['address'];
@@ -642,14 +672,27 @@ class AdvancePaymentController extends Controller
     public function exportLedger(Request $request)
     {
         $this->authorizeModule();
-        $selectedCustomer = Department::findOrFail($request->integer('customer_id'));
+        $selectedCustomer = $this->resolveSelectedLedgerCustomer($request);
+        abort_if(!$selectedCustomer, 404, 'Please select a Customer / Department before exporting the ledger.');
+
+        $filterContactPerson = trim((string) $request->query('filter_contact_person', ''));
+        $filterContactNo = trim((string) $request->query('filter_contact_no', ''));
+        $filterCostCentre = trim((string) $request->query('filter_cost_centre', ''));
+
         $customerProfile = AdvanceTransaction::customerProfile($selectedCustomer);
-        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id);
-        $companyCtx = $this->resolveLedgerCompany($selectedCustomer, $request->filled('company_id') ? $request->integer('company_id') : null);
+        if ($filterContactPerson !== '') $customerProfile['contact_person'] = $filterContactPerson;
+        if ($filterContactNo !== '') $customerProfile['mobile'] = $filterContactNo;
+        if ($filterCostCentre !== '') $customerProfile['code'] = $filterCostCentre;
+
+        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null);
+        $companyCtx = $this->resolveLedgerCompany($selectedCustomer);
 
         $filePath = AdvanceLedgerXlsxExporter::generate($companyCtx['name'], $customerProfile, $ledger);
         $safeSlug = Str::slug($selectedCustomer->name) ?: ('customer-' . $selectedCustomer->id);
-        return response()->download($filePath, "customer-statement-{$safeSlug}-" . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
+
+        return response()->download($filePath, "customer-statement-{$safeSlug}-" . now()->format('Y-m-d') . '.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /* ===================================================================== */

@@ -47,6 +47,16 @@
     </div>
 
     <div class="bnk-banner-actions">
+        @if($activeTab === 'overview')
+            <a href="{{ route('banks.reports.export', ['mode' => 'register']) }}" class="bnk-banner-btn">
+                <i class="fa-solid fa-file-arrow-down"></i>
+                <span>Export</span>
+            </a>
+        @endif
+        <a href="{{ route('banks.security') }}" class="bnk-banner-btn">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Security Settings</span>
+        </a>
         @if($isUnlocked)
             <form method="POST" action="{{ route('banks.lock') }}" style="margin:0;">
                 @csrf

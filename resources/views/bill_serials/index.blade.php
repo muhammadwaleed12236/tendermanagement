@@ -166,39 +166,50 @@
         .bsn-wave-kpi {
             position: relative;
             overflow: hidden;
-            background: #FFFFFF;
+            background: #EFF6FF;
             border: 1.5px solid #93C5FD;
-            border-radius: 14px;
-            padding: 14px 15px 18px;
+            border-radius: 16px;
+            padding: 15px 16px 19px;
             display: flex;
             align-items: center;
-            gap: 12px;
-            min-height: 94px;
-            box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
+            gap: 14px;
+            min-height: 98px;
+            box-shadow: 0 6px 16px rgba(15, 41, 74, 0.08);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
         }
-        .bsn-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
-        .bsn-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
-        .bsn-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
-        .bsn-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
+        .bsn-wave-kpi:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(15, 41, 74, 0.12);
+        }
+        .bsn-wave-kpi.kpi-blue   { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-w1: #CFE2FF; --kw-w2: #B6D4FE; }
+        .bsn-wave-kpi.kpi-green  { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: #86EFAC; --kw-icon: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-w1: #C6F6D5; --kw-w2: #A7F3D0; }
+        .bsn-wave-kpi.kpi-purple { background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-w1: #E4DAFE; --kw-w2: #D8CCFE; }
+        .bsn-wave-kpi.kpi-amber  { background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); border-color: #FDBA74; --kw-icon: #EA580C; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(234, 88, 12, 0.35); --kw-w1: #FDE2BE; --kw-w2: #FDD39E; }
 
         .bsn-wave-ico {
             position: relative;
             z-index: 2;
-            width: 46px;
-            height: 46px;
-            border-radius: 11px;
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
             background: var(--kw-icon);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+            border-bottom: 4px solid var(--kw-icon-bot, #07255E);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 19px;
+            font-size: 20px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 8px 18px var(--kw-icon-shadow, rgba(29, 78, 216, 0.35));
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .bsn-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1 1 auto; }
-        .bsn-wave-lbl { font-size: 13px; font-weight: 700; color: #334155; line-height: 17px; }
-        .bsn-wave-val { font-size: 22px; font-weight: 800; color: #0B2863; line-height: 27px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .bsn-wave-kpi:hover .bsn-wave-ico {
+            transform: scale(1.08) rotate(-4deg);
+        }
+        .bsn-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1 1 auto; text-align: center; padding-right: 6px; }
+        .bsn-wave-lbl { font-size: 14px; font-weight: 700; color: #1E293B; line-height: 18px; }
+        .bsn-wave-val { font-size: 25px; font-weight: 800; color: #0B2863; line-height: 30px; margin-top: 3px; font-variant-numeric: tabular-nums; }
         .bsn-wave-svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; pointer-events: none; z-index: 1; }
 
         /* Lock PDF Curved-Tab Section Card */

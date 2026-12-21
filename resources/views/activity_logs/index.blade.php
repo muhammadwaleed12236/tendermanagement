@@ -66,19 +66,25 @@
             padding: 14px 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 100px;
             box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
         }
-        .act-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
-        .act-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
-        .act-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
-        .act-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
+        .act-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
+        .act-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
+        .act-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(234, 88, 12, 0.35); --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
+        .act-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
 
         .act-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1; }
         .act-stat-label { font-size: 12.5px; font-weight: 700; color: #0B2863; line-height: 17px; }
         .act-stat-val { font-size: 22px; font-weight: 800; color: #0B2863; line-height: 27px; margin-top: 2px; font-variant-numeric: tabular-nums; }
         .act-stat-sub { font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 2px; }
         .act-wave-ico {
-            position: relative; z-index: 2; width: 46px; height: 46px; border-radius: 11px; background: var(--kw-icon); color: #FFFFFF;
+            position: relative; z-index: 2; width: 46px; height: 46px; border-radius: 14px; background: var(--kw-icon); color: #FFFFFF;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 4px solid var(--kw-icon-bot, #07255E);
             display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 8px 18px var(--kw-icon-shadow, rgba(29, 78, 216, 0.35));
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .act-wave-kpi:hover .act-wave-ico {
+            transform: scale(1.08) rotate(-4deg);
         }
         .act-wave-svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; pointer-events: none; z-index: 1; }
 
@@ -162,6 +168,9 @@
         .act-modal-backdrop {
             position: fixed; inset: 0; z-index: 60; background: rgba(11, 40, 99, 0.56); backdrop-filter: blur(2px);
             display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .act-modal-backdrop.hidden {
+            display: none !important;
         }
         .act-modal-card {
             width: 100%; max-width: 680px; background: #FFFFFF; border: 2px solid #1565C0; border-radius: 16px;
@@ -624,11 +633,15 @@
                 propsWrap.classList.add('hidden');
             }
 
-            document.getElementById('log-details-modal').classList.remove('hidden');
+            const modalEl = document.getElementById('log-details-modal');
+            modalEl.style.display = 'flex';
+            modalEl.classList.remove('hidden');
         }
 
         function closeLogDetailsModal() {
-            document.getElementById('log-details-modal').classList.add('hidden');
+            const modalEl = document.getElementById('log-details-modal');
+            modalEl.classList.add('hidden');
+            modalEl.style.display = 'none';
         }
 
         document.addEventListener('keydown', function (event) {

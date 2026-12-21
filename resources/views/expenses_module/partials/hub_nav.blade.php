@@ -29,14 +29,6 @@
     </div>
 
     <div class="exp-master-left">
-        <button type="button"
-                class="exp-banner-hamburger"
-                @click="drawerOpen = !drawerOpen"
-                title="Open Operational Expenses Navigation Menu"
-                aria-label="Open Operational Expenses Navigation Menu">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-
         <div class="exp-master-icon" aria-hidden="true">
             <i class="{{ $hubIcon }}"></i>
         </div>
@@ -49,58 +41,10 @@
 
     @if($showDeptTools)
         <div class="exp-master-actions">
-            <a href="{{ route('expenses.module.category', 'department_daily_expenses') }}" class="exp-master-pill-btn" title="Department Daily Expenses Ledger">
-                <i class="fa-solid fa-list-ul"></i>
-                <span>Department Daily Ledger</span>
-            </a>
-            <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-master-pill-btn" title="Dynamic Cost Center Summary">
-                <i class="fa-solid fa-chart-column"></i>
-                <span>Cost Center Summary</span>
-            </a>
-            <a href="{{ route('expenses.module.cash-flow') }}" class="exp-master-pill-btn" title="Expenditure & Cash Flow Tracker">
-                <i class="fa-solid fa-money-bill-transfer"></i>
-                <span>Cash Flow Tracker</span>
-            </a>
             <a href="{{ route('expenses.module.dashboard') }}" class="exp-master-ghost-btn" title="Back to Operational Expenses Overview">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Back to Dashboard</span>
             </a>
         </div>
     @endif
-
-    <!-- Expense Module Slide Drawer (Downward) -->
-    <div x-show="drawerOpen"
-         x-cloak
-         x-transition
-         @click.outside="drawerOpen = false"
-         class="exp-hub-drawer">
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#64748B;padding:4px 10px 6px;">
-            Operational Expenses Hub
-        </div>
-        <a href="{{ route('expenses.module.dashboard') }}" class="exp-drawer-link {{ request()->routeIs('expenses.module.dashboard') ? 'is-active' : '' }}">
-            <i class="fa-solid fa-gauge-high" style="width:16px;text-align:center;"></i>
-            <span>Operational Expenses Overview</span>
-        </a>
-        <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-drawer-link {{ request()->routeIs('expenses.module.cost-center-summary*') ? 'is-active' : '' }}">
-            <i class="fa-solid fa-chart-column" style="width:16px;text-align:center;"></i>
-            <span>Dynamic Cost Center Summary</span>
-        </a>
-        <a href="{{ route('expenses.module.cash-flow') }}" class="exp-drawer-link {{ request()->routeIs('expenses.module.cash-flow*') ? 'is-active' : '' }}">
-            <i class="fa-solid fa-money-bill-transfer" style="width:16px;text-align:center;"></i>
-            <span>Expenditure &amp; Cash Flow Tracker</span>
-        </a>
-        <a href="{{ route('expenses.module.reminders') }}" class="exp-drawer-link {{ request()->routeIs('expenses.module.reminders*') ? 'is-active' : '' }}">
-            <i class="fa-solid fa-bell" style="width:16px;text-align:center;"></i>
-            <span>All Payment Reminders</span>
-        </a>
-        <div style="border-top:1px solid #E2E8F0;margin:6px 0;padding-top:6px;font-size:11px;font-weight:800;text-transform:uppercase;color:#64748B;padding-left:10px;">
-            Five Expense Ledgers
-        </div>
-        @foreach(\App\Http\Controllers\ExpenseModuleController::CATEGORIES as $cKey => $cMeta)
-            <a href="{{ route('expenses.module.category', $cKey) }}" class="exp-drawer-link {{ (request()->route('category') === $cKey) ? 'is-active' : '' }}">
-                <span style="width:10px;height:10px;border-radius:999px;background:{{ $cMeta['color'] }};flex-shrink:0;"></span>
-                <span>{{ $cMeta['label'] }}</span>
-            </a>
-        @endforeach
-    </div>
 </div>

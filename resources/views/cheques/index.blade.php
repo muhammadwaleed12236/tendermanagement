@@ -80,7 +80,7 @@
                     <div class="chq-wave-kpi-val" style="color:#0B2863;">{{ str_pad((string) $kpis['total_batches'], 2, '0', STR_PAD_LEFT) }}</div>
                     <div class="chq-wave-kpi-sub">Registered cheque batches</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#1565C0;">
+                <div class="chq-wave-kpi-icon" style="background:#1565C0;border-bottom-color:#07255e;box-shadow:0 8px 18px rgba(21,101,192,0.35);">
                     <i class="fa-solid fa-layer-group"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -96,7 +96,7 @@
                     <div class="chq-wave-kpi-val" style="color:#0C4A6E;">{{ str_pad((string) $kpis['total_cheques'], 2, '0', STR_PAD_LEFT) }}</div>
                     <div class="chq-wave-kpi-sub">Individual cheque entries</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#0284C7;">
+                <div class="chq-wave-kpi-icon" style="background:#0284C7;border-bottom-color:#0c4a6e;box-shadow:0 8px 18px rgba(2,132,199,0.35);">
                     <i class="fa-solid fa-money-check"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -112,7 +112,7 @@
                     <div class="chq-wave-kpi-val" style="color:#064E3B;">Rs. {{ number_format($kpis['total_bill_amount'], 0) }}</div>
                     <div class="chq-wave-kpi-sub">Gross billed total</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#059669;">
+                <div class="chq-wave-kpi-icon" style="background:#059669;border-bottom-color:#064e3b;box-shadow:0 8px 18px rgba(5,150,105,0.35);">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -128,7 +128,7 @@
                     <div class="chq-wave-kpi-val" style="color:#9A3412;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
                     <div class="chq-wave-kpi-sub">Tax &amp; commission deducted</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#EA580C;">
+                <div class="chq-wave-kpi-icon" style="background:#EA580C;border-bottom-color:#9a3412;box-shadow:0 8px 18px rgba(234,88,12,0.35);">
                     <i class="fa-solid fa-percent"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -146,7 +146,7 @@
                     <div class="chq-wave-kpi-val" style="color:#134E4A;">Rs. {{ number_format($kpis['online_payment'], 0) }}</div>
                     <div class="chq-wave-kpi-sub">Transfer fee across cheques</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#0D9488;">
+                <div class="chq-wave-kpi-icon" style="background:#0D9488;border-bottom-color:#115e59;box-shadow:0 8px 18px rgba(13,148,136,0.35);">
                     <i class="fa-solid fa-building-columns"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -162,7 +162,7 @@
                     <div class="chq-wave-kpi-val" style="color:#4C1D95;">Rs. {{ number_format($kpis['advance_payment'], 0) }}</div>
                     <div class="chq-wave-kpi-sub">Cumulative advance ledger</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#7C3AED;">
+                <div class="chq-wave-kpi-icon" style="background:#7C3AED;border-bottom-color:#4c1d95;box-shadow:0 8px 18px rgba(124,58,237,0.35);">
                     <i class="fa-solid fa-wallet"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
@@ -178,7 +178,7 @@
                     <div class="chq-wave-kpi-val" style="color:#B91C1C;">Rs. {{ number_format($kpis['balance_amount'], 0) }}</div>
                     <div class="chq-wave-kpi-sub">Net payable minus advance</div>
                 </div>
-                <div class="chq-wave-kpi-icon" style="background:#DC2626;">
+                <div class="chq-wave-kpi-icon" style="background:#DC2626;border-bottom-color:#7f1d1d;box-shadow:0 8px 18px rgba(220,38,38,0.35);">
                     <i class="fa-solid fa-scale-balanced"></i>
                 </div>
                 <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">

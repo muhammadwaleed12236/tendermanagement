@@ -42,7 +42,7 @@
         <table class="adv-table adv-stmt-table" style="border:1px solid #d5e2f2;">
             <thead>
                 <tr>
-                    <th style="width:7%;background:#083d91;color:#fff;">S. No.</th>
+                    <th style="width:7%;background:#083d91;color:#fff;white-space:nowrap;">Sr. No.</th>
                     <th style="width:14%;background:#083d91;color:#fff;">Date</th>
                     <th style="width:37%;background:#083d91;color:#fff;">Description / Remarks</th>
                     <th style="width:14%;background:#083d91;color:#fff;text-align:right;">Debit (+)<br><span style="font-size:0.65rem;color:#fca5a5;">Udhar</span></th>
@@ -51,7 +51,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr style="background:#f8fafc;font-style:italic;color:#64748b;">
+                <tr style="background:#f8fafc;color:#64748b;font-weight:600;">
                     <td>-</td>
                     <td>-</td>
                     <td>Opening Balance</td>

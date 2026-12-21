@@ -244,23 +244,31 @@
             z-index: 2;
             width: 50px;
             height: 50px;
-            border-radius: 13px;
+            border-radius: 14px;
             background: #1565C0;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 4px solid #07255e;
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 22px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.22);
+            box-shadow: 0 8px 18px rgba(21, 101, 192, 0.35);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pic-kpi-card:hover .pic-kpi-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
         .pic-kpi-card.is-navy .pic-kpi-icon {
             background: #0B2863;
-            box-shadow: 0 4px 10px rgba(11, 40, 99, 0.22);
+            border-bottom-color: #041333;
+            box-shadow: 0 8px 18px rgba(11, 40, 99, 0.35);
         }
         .pic-kpi-card.is-green .pic-kpi-icon {
             background: #059669;
-            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.22);
+            border-bottom-color: #064e3b;
+            box-shadow: 0 8px 18px rgba(5, 150, 105, 0.35);
         }
 
         /* Lock PDF Curved-Tab Directory Section Card */

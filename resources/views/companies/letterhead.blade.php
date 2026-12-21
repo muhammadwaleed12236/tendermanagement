@@ -12,7 +12,7 @@
             color: #0B2863;
         }
         .lhd-container {
-            max-width: 1560px;
+            max-width: 100%;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -40,7 +40,7 @@
             background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
             box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -54,6 +54,8 @@
             bottom: 0;
             width: 520px;
             max-width: 65%;
+            border-radius: 0 14px 14px 0;
+            overflow: hidden;
             pointer-events: none;
             z-index: 1;
         }
@@ -89,6 +91,7 @@
         .lhd-subtitle { font-size: 12.5px; color: #E3F2FD; margin: 2px 0 0 0; }
         .lhd-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; position: relative; z-index: 3; }
         .lhd-switcher {
+            position: relative;
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -99,17 +102,52 @@
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
         }
-        .lhd-switcher-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
-        .lhd-switcher select {
+        .lhd-switcher-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; white-space: nowrap; }
+        .lhd-switcher-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             border: none;
             background: transparent;
             font-size: 12.5px;
             font-weight: 800;
             color: #0B2863;
-            padding: 0 22px 0 0;
+            padding: 4px 2px;
+            min-width: 145px;
+            max-width: 210px;
             cursor: pointer;
             outline: none;
         }
+        .lhd-switcher-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 270px;
+            max-width: calc(100vw - 48px);
+            max-height: 310px;
+            overflow-y: auto;
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(11, 40, 99, 0.25);
+            z-index: 90;
+            padding: 5px;
+        }
+        .lhd-switcher-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0F172A;
+            text-decoration: none;
+            transition: background 0.12s ease;
+        }
+        .lhd-switcher-item:hover { background: #EFF6FF; color: #0866D9; }
+        .lhd-switcher-item.is-current { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; }
         .lhd-btn {
             display: inline-flex;
             align-items: center;
@@ -138,14 +176,14 @@
         /* 3-Panel Designer Workspace (Left Panel | Wide Center A4 Preview | Right Panel) */
         .lhd-workspace {
             display: grid;
-            grid-template-columns: 320px minmax(0, 1fr) 330px;
-            gap: 20px;
+            grid-template-columns: 275px minmax(520px, 1fr) 290px;
+            gap: 16px;
             align-items: start;
         }
-        @media (max-width: 1320px) {
+        @media (max-width: 1360px) {
             .lhd-workspace {
-                grid-template-columns: 295px minmax(0, 1fr) 300px;
-                gap: 16px;
+                grid-template-columns: 255px minmax(460px, 1fr) 270px;
+                gap: 14px;
             }
         }
         @media (max-width: 1100px) {
@@ -188,48 +226,61 @@
         .lhd-panel-card {
             background: #ffffff;
             border: 2px solid #1565C0;
-            border-radius: 13px;
-            padding: 15px 16px;
-            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.09);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.10);
             min-width: 0;
         }
-        .lhd-panel-head {
+        .lhd-lock-strip {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
             gap: 8px;
-            padding: 8px 12px;
-            margin: -15px -16px 12px -16px;
-            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
-            border-bottom: 1.5px solid #1565C0;
-            color: #FFFFFF;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            min-height: 44px;
+            padding-right: 12px;
         }
-        .lhd-panel-title {
+        .lhd-lock-tab-group { display: flex; align-items: stretch; flex: 0 1 auto; min-width: 0; }
+        .lhd-lock-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
             font-size: 12.5px;
             font-weight: 800;
-            line-height: 1.3;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #FFFFFF;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            margin: 0;
-            min-width: 0;
-            overflow-wrap: anywhere;
+            padding: 6px 12px;
+            white-space: nowrap;
         }
-        .lhd-panel-title > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-        .lhd-dot-blue { width: 8px; height: 8px; border-radius: 9999px; background: #FF9800; display: inline-block; flex-shrink: 0; }
-        .lhd-dot-navy { width: 8px; height: 8px; border-radius: 9999px; background: #FFFFFF; display: inline-block; flex-shrink: 0; }
+        .lhd-lock-ico {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 11px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.18);
+        }
+        .lhd-curved-cap { width: 28px; min-height: 44px; flex-shrink: 0; display: block; margin-left: -1px; }
+        .lhd-strip-right { display: flex; align-items: center; gap: 6px; padding: 6px 0; flex-wrap: wrap; }
+        .lhd-card-body { padding: 14px 15px; }
+        .lhd-panel-head {
+            display: none;
+        }
         .lhd-badge {
             font-size: 10.5px;
             font-weight: 800;
-            padding: 2px 8px;
+            padding: 2px 9px;
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #FFFFFF;
+            background: #DBEAFE;
+            border: 1px solid #93C5FD;
+            color: #0052B4;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -262,23 +313,24 @@
         /* Center Live Preview Stage */
         .lhd-center-card {
             background: #ffffff;
-            border: 1px solid #d5e0ec;
+            border: 2px solid #1565C0;
             border-radius: 14px;
-            box-shadow: 0 4px 16px rgba(14, 36, 67, 0.06);
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.11);
             overflow: hidden;
             display: flex;
             flex-direction: column;
             min-width: 0;
         }
         .lhd-center-bar {
-            background: #f8fafd;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 12px 18px;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
             gap: 10px;
+            min-height: 46px;
+            padding-right: 14px;
         }
         .lhd-tab-group {
             display: inline-flex;
@@ -311,13 +363,15 @@
             color: #0e2443;
         }
         .lhd-preview-stage-wrap {
-            background: #dbe6f2;
-            padding: 20px;
+            background: #E2ECF7;
+            padding: 18px;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            min-height: 320px;
-            overflow: hidden;
+            min-height: 420px;
+            max-height: 820px;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
         .lhd-preview-viewport {
             width: 794px;
@@ -448,15 +502,26 @@
                 </div>
 
                 <div class="lhd-toolbar-actions">
-                    <div class="lhd-switcher">
+                    <div class="lhd-switcher" @click.outside="companyMenuOpen = false">
                         <span class="lhd-switcher-label">Switch Company:</span>
-                        <select onchange="window.location.href='/companies/' + this.value + '/letterhead'">
+                        <button type="button"
+                                @click="companyMenuOpen = !companyMenuOpen"
+                                class="lhd-switcher-trigger"
+                                aria-expanded="false">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $company->company_name }}</span>
+                            <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #0866D9; transition: transform 0.15s;" :style="companyMenuOpen ? 'transform: rotate(180deg);' : ''"></i>
+                        </button>
+                        <div x-show="companyMenuOpen" x-cloak class="lhd-switcher-menu" style="display: none;">
                             @foreach($allCompanies as $c)
-                                <option value="{{ $c->id }}" {{ $c->id === $company->id ? 'selected' : '' }}>
-                                    {{ $c->company_name }}
-                                </option>
+                                <a href="{{ route('companies.letterhead', $c) }}"
+                                   class="lhd-switcher-item {{ $c->id === $company->id ? 'is-current' : '' }}">
+                                    <span>{{ $c->company_name }}</span>
+                                    @if($c->id === $company->id)
+                                        <i class="fa-solid fa-check" style="font-size: 11px;"></i>
+                                    @endif
+                                </a>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
 
                     <a href="{{ route('companies.letterheads') }}" class="lhd-btn lhd-btn-white">
@@ -505,10 +570,17 @@
 
                         <!-- 1. Letterhead Mode -->
                         <div class="lhd-panel-card">
-                            <div class="lhd-panel-head">
-                                <h3 class="lhd-panel-title"><span class="lhd-dot-blue"></span><span>1. Letterhead Mode</span></h3>
-                                <span class="lhd-badge">A4 Format</span>
+                            <div class="lhd-lock-strip">
+                                <div class="lhd-lock-tab-group">
+                                    <div class="lhd-lock-tab">
+                                        <span class="lhd-lock-ico"><i class="fa-solid fa-file-lines"></i></span>
+                                        <span>1. Letterhead Mode</span>
+                                    </div>
+                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
+                                </div>
+                                <div class="lhd-strip-right"><span class="lhd-badge">A4 Format</span></div>
                             </div>
+                            <div class="lhd-card-body">
 
                             <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
                                 <label class="cursor-pointer rounded-lg p-2.5 text-center transition flex flex-col items-center justify-between"
@@ -540,13 +612,21 @@
                                     <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">Official / HTML</div>
                                 </label>
                             </div>
+                            </div>
                         </div>
 
                         <!-- 2. Letterhead File Uploads -->
                         <div class="lhd-panel-card">
-                            <div class="lhd-panel-head">
-                                <h3 class="lhd-panel-title"><span class="lhd-dot-blue"></span><span>2. Letterhead File Uploads</span></h3>
+                            <div class="lhd-lock-strip">
+                                <div class="lhd-lock-tab-group">
+                                    <div class="lhd-lock-tab">
+                                        <span class="lhd-lock-ico"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                                        <span>2. Letterhead File Uploads</span>
+                                    </div>
+                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
+                                </div>
                             </div>
+                            <div class="lhd-card-body">
 
                             <div x-show="form.letterhead_type === 'header_footer' || headerPreview || footerPreview" style="display: flex; flex-direction: column; gap: 14px;">
                                 <div>
@@ -610,13 +690,21 @@
                             <div x-show="form.letterhead_type === 'system_default'" style="padding: 10px 12px; border-radius: 8px; background: #f1f6fb; border: 1px solid #d5e0ec; font-size: 0.76rem; color: #475569; line-height: 1.45;">
                                 Uses {{ $company->company_name }}'s official template plate or clean typographic header with NTN, STRN &amp; Vendor #.
                             </div>
+                            </div>
                         </div>
 
                         <!-- 3. Dimensions & Margins -->
                         <div class="lhd-panel-card">
-                            <div class="lhd-panel-head">
-                                <h3 class="lhd-panel-title"><span class="lhd-dot-navy"></span><span>3. Dimensions &amp; Margins</span></h3>
+                            <div class="lhd-lock-strip">
+                                <div class="lhd-lock-tab-group">
+                                    <div class="lhd-lock-tab">
+                                        <span class="lhd-lock-ico"><i class="fa-solid fa-ruler-combined"></i></span>
+                                        <span>3. Dimensions &amp; Margins</span>
+                                    </div>
+                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
+                                </div>
                             </div>
+                            <div class="lhd-card-body">
 
                             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
                                 <div x-show="form.letterhead_type === 'header_footer'">
@@ -659,13 +747,21 @@
                                     <input type="range" min="15" max="100" step="5" x-model.number="form.body_side_margin" @input="activePreviewSource = 'custom'" name="body_side_margin" style="width: 100%; accent-color: #1f62d6;">
                                 </div>
                             </div>
+                            </div>
                         </div>
 
                         <!-- 5. Inner Body Customization -->
                         <div class="lhd-panel-card">
-                            <div class="lhd-panel-head">
-                                <h3 class="lhd-panel-title"><span class="lhd-dot-blue"></span><span>5. Inner Body Customization</span></h3>
+                            <div class="lhd-lock-strip">
+                                <div class="lhd-lock-tab-group">
+                                    <div class="lhd-lock-tab">
+                                        <span class="lhd-lock-ico"><i class="fa-solid fa-align-left"></i></span>
+                                        <span>5. Inner Body Customization</span>
+                                    </div>
+                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
+                                </div>
                             </div>
+                            <div class="lhd-card-body">
 
                             <div style="display: flex; flex-direction: column; gap: 11px;">
                                 <div>
@@ -697,6 +793,7 @@
                                     </label>
                                 </div>
                             </div>
+                            </div>
                         </div>
 
                     </div>
@@ -706,15 +803,16 @@
                          ================================================================= -->
                     <div class="lhd-center-card">
                         <div class="lhd-center-bar">
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <span style="width: 9px; height: 9px; border-radius: 9999px; background: #10b981; display: inline-block;"></span>
-                                <span style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0e2443;">
-                                    Live Real-Time A4 Preview
-                                </span>
-                                <span class="lhd-badge" style="font-family: monospace;">1:1.414 Standard A4</span>
+                            <div class="lhd-lock-tab-group">
+                                <div class="lhd-lock-tab">
+                                    <span class="lhd-lock-ico"><i class="fa-solid fa-eye"></i></span>
+                                    <span>Live Real-Time A4 Preview</span>
+                                </div>
+                                <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
                             </div>
 
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <div class="lhd-strip-right">
+                                <span class="lhd-badge" style="font-family: monospace;">1:1.414 Standard A4</span>
                                 @if(!empty($resolution['is_original_company_template']))
                                     <div class="lhd-tab-group">
                                         <button type="button" @click="activePreviewSource = 'official'"
@@ -991,10 +1089,17 @@
 
                         <!-- 4. Body Table & Summary Pattern -->
                         <div class="lhd-panel-card">
-                            <div class="lhd-panel-head">
-                                <h3 class="lhd-panel-title"><span class="lhd-dot-blue"></span><span>4. Body Table &amp; Summary</span></h3>
-                                <span class="lhd-badge">7 Styles</span>
+                            <div class="lhd-lock-strip">
+                                <div class="lhd-lock-tab-group">
+                                    <div class="lhd-lock-tab">
+                                        <span class="lhd-lock-ico"><i class="fa-solid fa-table-list"></i></span>
+                                        <span>4. Body Table &amp; Summary</span>
+                                    </div>
+                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
+                                </div>
+                                <div class="lhd-strip-right"><span class="lhd-badge">7 Styles</span></div>
                             </div>
+                            <div class="lhd-card-body">
 
                             <div style="display: flex; flex-direction: column; gap: 7px;">
                                 @if(isset($bodyStyleOptions))
@@ -1044,6 +1149,7 @@
                                 <div style="display: flex; flex-direction: column; gap: 6px;">
                                     @if(isset($totalLayoutOptions))
                                         @foreach($totalLayoutOptions as $tKey => $tOpt)
+                                            @continue($tKey === 'split_banner')
                                             <label class="cursor-pointer rounded-md p-2 transition block"
                                                    style="border: 1.5px solid;"
                                                    :style="form.total_layout === '{{ $tKey }}' ? 'border-color: #1f62d6; background: #ffffff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'"
@@ -1067,10 +1173,64 @@
                                     <div>
                                         <label class="lhd-label">Preview Font</label>
                                         <select x-model="previewFontFamily" @change="activePreviewSource = 'custom'" class="lhd-select" style="padding: 5px 8px;">
-                                            <option value="Arial, Helvetica, sans-serif">Arial / Sans</option>
-                                            <option value="'Inter', system-ui, sans-serif">Modern Sans</option>
-                                            <option value="Georgia, serif">Classic Serif</option>
-                                            <option value="'Courier New', monospace">Accounting Mono</option>
+                                            <optgroup label="Theme Fonts">
+                                                <option value="'Calibri Light', 'Segoe UI', Arial, sans-serif">Calibri Light (Headings)</option>
+                                                <option value="Calibri, 'Segoe UI', Arial, sans-serif">Calibri (Body)</option>
+                                                <option value="'Inter', system-ui, sans-serif">Inter (Modern Default)</option>
+                                            </optgroup>
+                                            <optgroup label="All MS Word Fonts">
+                                                <option value="'Agency FB', Arial, sans-serif">Agency FB</option>
+                                                <option value="Algerian, Georgia, serif">Algerian</option>
+                                                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                                                <option value="'Arial Black', Gadget, sans-serif">Arial Black</option>
+                                                <option value="'Arial Narrow', Arial, sans-serif">Arial Narrow</option>
+                                                <option value="'Arial Rounded MT Bold', Arial, sans-serif">Arial Rounded MT Bold</option>
+                                                <option value="'Arial Unicode MS', Arial, sans-serif">Arial Unicode MS</option>
+                                                <option value="Bahnschrift, 'Segoe UI', sans-serif">Bahnschrift</option>
+                                                <option value="'Bahnschrift Condensed', Bahnschrift, sans-serif">Bahnschrift Condensed</option>
+                                                <option value="'Bahnschrift Light', Bahnschrift, sans-serif">Bahnschrift Light</option>
+                                                <option value="'Bahnschrift SemiBold', Bahnschrift, sans-serif">Bahnschrift SemiBold</option>
+                                                <option value="'Baskerville Old Face', Georgia, serif">Baskerville Old Face</option>
+                                                <option value="'Berlin Sans FB', Arial, sans-serif">Berlin Sans FB</option>
+                                                <option value="'Book Antiqua', Palatino, serif">Book Antiqua</option>
+                                                <option value="'Bookman Old Style', Georgia, serif">Bookman Old Style</option>
+                                                <option value="'Britannic Bold', Impact, sans-serif">Britannic Bold</option>
+                                                <option value="Broadway, Impact, sans-serif">Broadway</option>
+                                                <option value="Cambria, Georgia, serif">Cambria</option>
+                                                <option value="Candara, 'Trebuchet MS', sans-serif">Candara</option>
+                                                <option value="Century, Georgia, serif">Century</option>
+                                                <option value="'Century Gothic', Futura, sans-serif">Century Gothic</option>
+                                                <option value="'Century Schoolbook', Georgia, serif">Century Schoolbook</option>
+                                                <option value="'Comic Sans MS', cursive, sans-serif">Comic Sans MS</option>
+                                                <option value="Consolas, 'Courier New', monospace">Consolas</option>
+                                                <option value="Constantia, Georgia, serif">Constantia</option>
+                                                <option value="Corbel, 'Segoe UI', sans-serif">Corbel</option>
+                                                <option value="'Courier New', Courier, monospace">Courier New</option>
+                                                <option value="Ebrima, 'Segoe UI', sans-serif">Ebrima</option>
+                                                <option value="'Franklin Gothic Medium', Arial, sans-serif">Franklin Gothic Medium</option>
+                                                <option value="Garamond, Georgia, serif">Garamond</option>
+                                                <option value="Georgia, serif">Georgia</option>
+                                                <option value="'Gill Sans MT', 'Gill Sans', sans-serif">Gill Sans MT</option>
+                                                <option value="Impact, Charcoal, sans-serif">Impact</option>
+                                                <option value="'Lucida Bright', Georgia, serif">Lucida Bright</option>
+                                                <option value="'Lucida Calligraphy', cursive">Lucida Calligraphy</option>
+                                                <option value="'Lucida Console', Monaco, monospace">Lucida Console</option>
+                                                <option value="'Lucida Fax', serif">Lucida Fax</option>
+                                                <option value="'Lucida Sans', Arial, sans-serif">Lucida Sans</option>
+                                                <option value="'Microsoft Sans Serif', Arial, sans-serif">Microsoft Sans Serif</option>
+                                                <option value="'Monotype Corsiva', cursive">Monotype Corsiva</option>
+                                                <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino Linotype</option>
+                                                <option value="'Plus Jakarta Sans', 'Inter', sans-serif">Plus Jakarta Sans</option>
+                                                <option value="Roboto, Arial, sans-serif">Roboto</option>
+                                                <option value="Rockwell, 'Courier Bold', serif">Rockwell</option>
+                                                <option value="'Segoe Print', cursive">Segoe Print</option>
+                                                <option value="'Segoe Script', cursive">Segoe Script</option>
+                                                <option value="'Segoe UI', Tahoma, Geneva, sans-serif">Segoe UI</option>
+                                                <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+                                                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                                                <option value="'Trebuchet MS', Helvetica, sans-serif">Trebuchet MS</option>
+                                                <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                                            </optgroup>
                                         </select>
                                     </div>
                                     <div>
@@ -1087,14 +1247,17 @@
                                 </div>
                             </div>
                         </div>
+                        </div>
 
                         <!-- Save Settings Card (Pinned cleanly at bottom of Right Panel) -->
-                        <div class="lhd-panel-card" style="position: sticky; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                            <span style="font-size: 0.73rem; font-weight: 600; color: #5b6b82;">Changes are saved per company.</span>
-                            <button type="submit" class="lhd-btn lhd-btn-primary">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Save Letterhead Settings</span>
-                            </button>
+                        <div class="lhd-panel-card" style="position: sticky; bottom: 16px;">
+                            <div style="padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F8FBFF;">
+                                <span style="font-size: 0.74rem; font-weight: 700; color: #0B2863;">Changes save per company.</span>
+                                <button type="submit" class="lhd-btn" style="background: #16A34A; border: 1.5px solid #15803D; color: #FFFFFF;">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Save Letterhead Settings</span>
+                                </button>
+                            </div>
                         </div>
 
                     </div>
@@ -1110,6 +1273,7 @@
         function letterheadDesigner() {
             const hasOriginalTemplate = {{ !empty($resolution['is_original_company_template']) ? 'true' : 'false' }};
             return {
+                companyMenuOpen: false,
                 previewPaperMode: 'digital',
                 activePreviewSource: hasOriginalTemplate ? 'official' : 'custom',
                 previewFontFamily: 'Arial, Helvetica, sans-serif',
@@ -1150,15 +1314,9 @@
 
                         const stageStyle = window.getComputedStyle(stage);
                         const padX = (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0);
-                        const padY = (parseFloat(stageStyle.paddingTop) || 0) + (parseFloat(stageStyle.paddingBottom) || 0);
-                        const availableWidth = Math.max(260, stage.clientWidth - padX);
-                        const isDesktop = window.matchMedia('(min-width: 1101px)').matches;
-                        const stageTop = stage.getBoundingClientRect().top;
-                        const availableHeight = isDesktop
-                            ? Math.max(320, window.innerHeight - stageTop - padY - 18)
-                            : Math.max(420, window.innerHeight * 0.8);
+                        const availableWidth = Math.max(300, stage.clientWidth - padX);
 
-                        const scale = Math.max(0.28, Math.min(1, availableWidth / 794, availableHeight / 1123));
+                        const scale = Math.max(0.50, Math.min(1, availableWidth / 794));
                         viewport.style.width = Math.round(794 * scale) + 'px';
                         viewport.style.height = Math.round(1123 * scale) + 'px';
                         canvas.style.transform = 'scale(' + scale + ')';

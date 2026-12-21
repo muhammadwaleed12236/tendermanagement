@@ -133,15 +133,24 @@
             'vendor' => 'fa-handshake',
         ];
         $groupIcons = [
+            'Tender Management System' => 'fa-gavel',
+            'EPADS 2.0 Management' => 'fa-bolt',
             'Bills & Invoices' => 'fa-file-invoice-dollar',
             'Cheques & AGPR Deductions' => 'fa-money-check-dollar',
             'Departments & Budget' => 'fa-building-columns',
             'Companies & Letterheads' => 'fa-building',
             'Products Catalog' => 'fa-cubes',
             'Finance, Expenses & Banks' => 'fa-coins',
+            'Advance Payment Management' => 'fa-hand-holding-dollar',
+            'To-Do List & Tasks' => 'fa-list-check',
             'User Management' => 'fa-users-gear',
             'Audit Trail & Activity Log' => 'fa-clipboard-list',
         ];
+        $rolePermMap = [];
+        foreach (array_keys($roles) as $rKey) {
+            $rolePermMap[$rKey] = \App\Services\PermissionService::getPermissionsForRole($rKey);
+        }
+        $defaultCreatePerms = old('custom_permissions', $rolePermMap[old('role', 'operator')] ?? []);
         $sensitiveBankKeys = [
             'finance.banks.addedit', 'finance.bankvaults.view', 'finance.vaults.addedit',
             'finance.bankvaults.transactions', 'finance.bankvaults.depositwithdraw',
@@ -185,6 +194,7 @@
 
             <form method="POST" action="{{ route('users.store') }}" style="display:flex;flex-direction:column;gap:16px;">
                 @csrf
+                <input type="hidden" name="custom_permissions_submitted" value="1">
 
                 <!-- Section 1: Identity & Authentication -->
                 <div class="usrf-lock-card">
@@ -328,7 +338,7 @@
                                         @endphp
                                         <label class="usrf-perm-item {{ $isSens ? 'is-sensitive' : '' }}">
                                             <input type="checkbox" name="custom_permissions[]" value="{{ $permKey }}" class="perm-checkbox mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                                   {{ is_array(old('custom_permissions')) && in_array($permKey, old('custom_permissions')) ? 'checked' : '' }}>
+                                                   {{ is_array($defaultCreatePerms) && in_array($permKey, $defaultCreatePerms, true) ? 'checked' : '' }}>
                                             <div class="flex-1 leading-tight">
                                                 <div style="font-size:12.5px;font-weight:700;color:#0B2863;">{{ $permLabel }}</div>
                                                 <div style="font-size:11px;font-family:ui-monospace,monospace;color:#64748B;margin-top:2px;">{{ $permKey }}</div>
@@ -373,10 +383,16 @@
                 boxes.forEach(b => b.checked = anyUnchecked);
             }
         }
+        const ROLE_PERM_DEFAULTS = @json($rolePermMap);
         function onRoleChanged(roleKey) {
             if (roleKey === 'admin') {
                 selectAllPermissions(true);
+                return;
             }
+            const allowed = ROLE_PERM_DEFAULTS[roleKey] || [];
+            document.querySelectorAll('.perm-checkbox').forEach(cb => {
+                cb.checked = allowed.includes(cb.value);
+            });
         }
     </script>
 </x-app-layout>

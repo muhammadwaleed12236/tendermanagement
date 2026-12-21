@@ -80,16 +80,6 @@
                 </div>
 
                 <div class="exp-master-actions">
-                    @if($category === 'department_daily_expenses')
-                        <a href="{{ route('expenses.module.cost-center-summary') }}" class="exp-master-pill-btn" style="color:var(--cat-accent);">
-                            <i class="fa-solid fa-chart-column"></i>
-                            <span>Cost Center Summary</span>
-                        </a>
-                        <a href="{{ route('expenses.module.cash-flow') }}" class="exp-master-pill-btn" style="color:var(--cat-accent);">
-                            <i class="fa-solid fa-money-bill-transfer"></i>
-                            <span>Cash Flow Tracker</span>
-                        </a>
-                    @endif
                     @if(!empty($canExport))
                         <a href="{{ $exportUrl }}" class="exp-master-ghost-btn">
                             <i class="fa-solid fa-file-arrow-down"></i>
@@ -500,7 +490,8 @@
                                             <td><strong>{{ $e->department?->name ?? '-' }}</strong></td>
                                             <td>{{ $e->payment_source ?: '-' }}</td>
                                             <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
-                                            <td>{{ Str::limit($e->description ?: $e->title, 52) }}</td>
+                                            @php $cleanDailyDesc = preg_replace('/^\[[A-Z]+-\d+\]\s*[^—]*—\s*/u', '', (string) ($e->description ?: $e->title)); @endphp
+                                            <td>{{ Str::limit($cleanDailyDesc, 52) }}</td>
                                         @elseif($category === 'home_expenses')
                                             <td style="white-space:nowrap;">{{ $e->expense_date ? $e->expense_date->format('M d, Y') : '-' }}</td>
                                             <td><strong>{{ $m['expense_type'] ?? $e->title }}</strong>{{ $e->description ? ' — ' . Str::limit($e->description, 32) : '' }}</td>
@@ -546,6 +537,11 @@
                                                 <span class="exp-badge exp-badge-paid"><i class="fa-solid fa-circle-check"></i> Paid{{ $e->is_frozen ? ' & Frozen' : '' }}</span>
                                             @elseif($e->status === 'cancelled')
                                                 <span class="exp-badge exp-badge-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
+                                                @if(!empty($e->cancellation_reason))
+                                                    <div style="font-size:10.5px;color:#B91C1C;font-weight:600;margin-top:3px;max-width:165px;white-space:normal;" title="{{ $e->cancellation_reason }}">
+                                                        Reason: {{ Str::limit($e->cancellation_reason, 36) }}
+                                                    </div>
+                                                @endif
                                             @elseif($isOverdue)
                                                 <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>
                                             @elseif($isPartial)
@@ -601,25 +597,44 @@
                                                         <i class="fa-solid fa-pen-to-square"></i>
                                                     </button>
                                                 @endif
-                                                @if(!empty($canDelete) && $e->status !== 'cancelled')
-                                                    @if($e->status === 'paid' || $e->paid_amount_value > 0 || $e->is_frozen)
-                                                        <button type="button"
-                                                                class="exp-circle-act is-del"
-                                                                title="Reverse / Delete Paid Record"
-                                                                onclick="openExpenseCancelModal('{{ route('expenses.module.cancel', [$category, $e->id]) }}', '{{ addslashes($e->voucher_no) }}')">
-                                                            <i class="fa-solid fa-trash-can"></i>
-                                                        </button>
-                                                    @else
+                                                @if(!empty($canDelete))
+                                                    @if(!empty($isAdmin))
                                                         <form id="del-exp-{{ $e->id }}" action="{{ route('expenses.module.destroy', [$category, $e->id]) }}" method="POST" style="margin:0;display:inline;">
                                                             @csrf
                                                             @method('DELETE')
+                                                            @php
+                                                                $delMsg = 'Are you sure you want to permanently delete ' . addslashes($e->voucher_no) . '?';
+                                                                if (!empty($e->cancellation_reason)) {
+                                                                    $delMsg .= ' User Cancellation Reason: "' . addslashes($e->cancellation_reason) . '"';
+                                                                }
+                                                            @endphp
                                                             <button type="button"
                                                                     class="exp-circle-act is-del"
-                                                                    title="Delete Record"
-                                                                    onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($e->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($e->voucher_no) }}?')) { f.submit(); }">
+                                                                    title="Delete Record Permanently (Admin)"
+                                                                    onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('{{ $delMsg }}', () => f.submit()); } else if (confirm('{{ $delMsg }}')) { f.submit(); }">
                                                                 <i class="fa-solid fa-trash-can"></i>
                                                             </button>
                                                         </form>
+                                                    @elseif($e->status !== 'cancelled')
+                                                        @if($e->status === 'paid' || $e->paid_amount_value > 0 || $e->is_frozen)
+                                                            <button type="button"
+                                                                    class="exp-circle-act is-del"
+                                                                    title="Reverse / Cancel Paid Record"
+                                                                    onclick="openExpenseCancelModal('{{ route('expenses.module.cancel', [$category, $e->id]) }}', '{{ addslashes($e->voucher_no) }}')">
+                                                                <i class="fa-solid fa-trash-can"></i>
+                                                            </button>
+                                                        @else
+                                                            <form id="del-exp-{{ $e->id }}" action="{{ route('expenses.module.destroy', [$category, $e->id]) }}" method="POST" style="margin:0;display:inline;">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="button"
+                                                                        class="exp-circle-act is-del"
+                                                                        title="Delete Record"
+                                                                        onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($e->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($e->voucher_no) }}?')) { f.submit(); }">
+                                                                    <i class="fa-solid fa-trash-can"></i>
+                                                                </button>
+                                                            </form>
+                                                        @endif
                                                     @endif
                                                 @endif
                                             </div>

@@ -110,10 +110,6 @@
                             <span>Show Balance</span>
                         </button>
                     @endif
-                    <a href="{{ route('banks.security') }}" class="bnk-btn bnk-btn-outline">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>Security Settings</span>
-                    </a>
                 </div>
             </div>
 
@@ -130,28 +126,12 @@
 
                     <div class="bnk-strip-right">
                         <form method="GET" action="{{ route('banks.index') }}" style="margin:0;">
-                            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:35px;min-width:165px;font-size:12.5px;">
+                            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:35px;min-width:175px;font-size:12.5px;">
                                 <option value="">All Accounts &amp; Vaults</option>
                                 <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Bank Accounts Only</option>
                                 <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Cash Vaults Only</option>
                             </select>
                         </form>
-                        <a href="{{ route('banks.manage', ['section' => 'bank']) }}" class="bnk-btn bnk-btn-green" style="height:35px;">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Add Bank Account</span>
-                        </a>
-                        <a href="{{ route('banks.manage', ['section' => 'vault']) }}" class="bnk-btn bnk-btn-blue" style="height:35px;">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Add Vault</span>
-                        </a>
-                        <a href="{{ route('banks.transactions') }}" class="bnk-btn bnk-btn-outline" style="height:35px;">
-                            <i class="fa-solid fa-right-left"></i>
-                            <span>Transfer Funds</span>
-                        </a>
-                        <a href="{{ route('banks.reports.export', ['mode' => 'register']) }}" class="bnk-btn bnk-btn-outline" style="height:35px;">
-                            <i class="fa-solid fa-file-arrow-down"></i>
-                            <span>Export</span>
-                        </a>
                     </div>
                 </div>
 
@@ -189,7 +169,16 @@
                                             @endif
                                         </td>
                                         <td style="font-weight:700;color:#0B2863;">{{ $acc->account_title }}</td>
-                                        <td style="font-weight:600;">{{ $acc->bank_name }}</td>
+                                        <td style="font-weight:600;">
+                                            @if(!$acc->is_vault)
+                                                <div style="display:inline-flex;align-items:center;gap:8px;justify-content:center;">
+                                                    @include('expenses_module.partials.bank_logo', ['bankName' => $acc->bank_name])
+                                                    <span>{{ $acc->bank_name }}</span>
+                                                </div>
+                                            @else
+                                                {{ $acc->bank_name }}
+                                            @endif
+                                        </td>
                                         <td style="font-family:monospace !important;font-weight:700;color:#334155;">{{ $acc->masked_account_number }}</td>
                                         <td style="font-weight:700;">
                                             @if($isUnlocked)

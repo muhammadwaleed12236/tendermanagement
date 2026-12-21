@@ -160,8 +160,7 @@ class BankAccountController extends Controller
     {
         $bankQuery = BankAccount::withCount('transactions')
             ->where('account_type', '!=', 'petty_cash')
-            ->orderByDesc('is_default')
-            ->orderBy('bank_name');
+            ->orderByDesc('id');
 
         if ($sb = trim((string) $request->query('search_bank'))) {
             $bankQuery->where(function ($q) use ($sb) {
@@ -177,7 +176,7 @@ class BankAccountController extends Controller
 
         $vaultQuery = BankAccount::withCount('transactions')
             ->where('account_type', 'petty_cash')
-            ->orderBy('account_title');
+            ->orderByDesc('id');
 
         if ($sv = trim((string) $request->query('search_vault'))) {
             $vaultQuery->where(function ($q) use ($sv) {
@@ -191,8 +190,8 @@ class BankAccountController extends Controller
             $vaultQuery->where('status', $stVault);
         }
 
-        $bankAccounts = $bankQuery->get();
-        $cashVaults = $vaultQuery->get();
+        $bankAccounts = $bankQuery->paginate(5, ['*'], 'bank_page')->withQueryString();
+        $cashVaults = $vaultQuery->paginate(3, ['*'], 'vault_page')->withQueryString();
         $departments = Department::orderBy('name')->get();
 
         $editingBank = null;
@@ -286,9 +285,8 @@ class BankAccountController extends Controller
             ActivityLog::record(
                 action: 'created',
                 module: 'Finance',
-                subjectId: $account->id,
-                subjectType: BankAccount::class,
                 description: "Created cash vault [{$account->account_title}] at [{$account->branch_name}].",
+                subject: $account,
             );
 
             return redirect()->route('banks.manage', ['section' => 'vault'])
@@ -354,9 +352,8 @@ class BankAccountController extends Controller
         ActivityLog::record(
             action: 'created',
             module: 'Finance',
-            subjectId: $account->id,
-            subjectType: BankAccount::class,
             description: "Created bank account [{$account->bank_name} - {$account->account_title}] ({$account->masked_account_number}).",
+            subject: $account,
         );
 
         return redirect()->route('banks.manage', ['section' => 'bank'])
@@ -402,9 +399,8 @@ class BankAccountController extends Controller
             ActivityLog::record(
                 action: 'updated',
                 module: 'Finance',
-                subjectId: $bank->id,
-                subjectType: BankAccount::class,
                 description: "Updated cash vault details for [{$bank->account_title}].",
+                subject: $bank,
                 properties: ['old_title' => $old['account_title'] ?? '', 'new_title' => $bank->account_title]
             );
 
@@ -455,9 +451,8 @@ class BankAccountController extends Controller
         ActivityLog::record(
             action: 'updated',
             module: 'Finance',
-            subjectId: $bank->id,
-            subjectType: BankAccount::class,
             description: "Updated bank account details for [{$bank->bank_name} - {$bank->account_title}] ({$bank->masked_account_number}).",
+            subject: $bank,
         );
 
         return redirect()->route('banks.manage', ['section' => 'bank'])
@@ -473,14 +468,14 @@ class BankAccountController extends Controller
             return back()->with('error', 'Only System Administrators can delete accounts or vaults.');
         }
 
-        if ($bank->transactions()->where('category', '!=', 'opening_balance')->exists()) {
-            return back()->with('error', "Cannot delete [{$bank->account_title}] because transactions exist. Mark status as Inactive instead.");
-        }
-
         $label = $bank->account_title;
         $maskedNo = $bank->masked_account_number;
         $section = $bank->account_type === 'petty_cash' ? 'vault' : 'bank';
-        $bank->delete();
+
+        DB::transaction(function () use ($bank) {
+            $bank->transactions()->delete();
+            $bank->delete();
+        });
 
         ActivityLog::record(
             action: 'deleted',
@@ -637,9 +632,8 @@ class BankAccountController extends Controller
         ActivityLog::record(
             action: $validated['txn_type'] === 'deposit' ? 'bank_deposit' : 'bank_withdrawal',
             module: 'Finance',
-            subjectId: $txn->id,
-            subjectType: BankTransaction::class,
             description: ucfirst($validated['txn_type']) . " ({$txn->reference_no}): {$validated['description']}",
+            subject: $txn,
         );
 
         return redirect()->route('banks.transactions')
@@ -724,9 +718,8 @@ class BankAccountController extends Controller
         ActivityLog::record(
             action: 'funds_transfer',
             module: 'Finance',
-            subjectId: $fromAcc->id,
-            subjectType: BankAccount::class,
             description: "Transferred funds ({$trfNo}) from [{$fromAcc->account_title}] to [{$toAcc->account_title}].",
+            subject: $fromAcc,
         );
 
         return redirect()->route('banks.transactions')

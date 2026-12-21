@@ -178,14 +178,19 @@
             z-index: 2;
             width: 48px;
             height: 48px;
-            border-radius: 12px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #FFFFFF;
             flex-shrink: 0;
             font-size: 22px;
-            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .epr-kpi-card:hover .epr-kpi-ico {
+            transform: scale(1.08) rotate(-4deg);
         }
         .epr-kpi-ico i { font-size: 22px; color: #FFFFFF; }
         .epr-kpi-ico svg { width: 25px; height: 25px; display: block; }
@@ -201,19 +206,19 @@
         .epr-kpi-sub { font-size: 10.5px; font-weight: 600; color: #0B2863; margin-top: 2px; }
 
         .epr-pal-navy     { background: #EAF0FA; border-color: #173870; }
-        .epr-pal-navy .epr-kpi-ico { background: #173870; }
+        .epr-pal-navy .epr-kpi-ico { background: #173870; border-bottom: 4px solid #0b1c3b; box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35); }
         .epr-pal-navy .epr-kpi-lbl, .epr-pal-navy .epr-kpi-wave { color: #173870; }
 
         .epr-pal-green    { background: #EDF5E9; border-color: #315D32; }
-        .epr-pal-green .epr-kpi-ico { background: #315D32; }
+        .epr-pal-green .epr-kpi-ico { background: #315D32; border-bottom: 4px solid #183219; box-shadow: 0 8px 18px rgba(49, 93, 50, 0.35); }
         .epr-pal-green .epr-kpi-lbl, .epr-pal-green .epr-kpi-wave { color: #315D32; }
 
         .epr-pal-burgundy { background: #FCEBF0; border-color: #881E3F; }
-        .epr-pal-burgundy .epr-kpi-ico { background: #881E3F; }
+        .epr-pal-burgundy .epr-kpi-ico { background: #881E3F; border-bottom: 4px solid #4c0d21; box-shadow: 0 8px 18px rgba(136, 30, 63, 0.35); }
         .epr-pal-burgundy .epr-kpi-lbl, .epr-pal-burgundy .epr-kpi-wave { color: #881E3F; }
 
         .epr-pal-cyan     { background: #E4F4F8; border-color: #08718A; }
-        .epr-pal-cyan .epr-kpi-ico { background: #08718A; }
+        .epr-pal-cyan .epr-kpi-ico { background: #08718A; border-bottom: 4px solid #044150; box-shadow: 0 8px 18px rgba(8, 113, 138, 0.35); }
         .epr-pal-cyan .epr-kpi-lbl, .epr-pal-cyan .epr-kpi-wave { color: #08718A; }
 
         /* 3. LOCKED CURVED TAB CARD (Equal Width) */

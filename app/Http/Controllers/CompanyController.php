@@ -7,6 +7,7 @@ use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
@@ -305,6 +306,17 @@ class CompanyController extends Controller
      */
     public function update(Request $request, Company $company)
     {
+        if ($company->isOfficialFixedCompany()) {
+            $user = Auth::user();
+            if (!$user || !$user->isAdmin()) {
+                return back()->with('error', "Access Denied: Only Administrators can modify official fixed company '{$company->company_name}'.");
+            }
+            $adminPassword = (string) $request->input('admin_password', '');
+            if ($adminPassword === '' || !Hash::check($adminPassword, (string) $user->password)) {
+                return back()->with('error', "Invalid or missing Admin password. '{$company->company_name}' changes were not saved.");
+            }
+        }
+
         $validated = $request->validate([
             'company_name' => 'required|string|max:255',
             'vendor_no' => 'nullable|string|max:100',
@@ -393,8 +405,19 @@ class CompanyController extends Controller
     /**
      * Delete a company
      */
-    public function destroy(Company $company)
+    public function destroy(Request $request, Company $company)
     {
+        if ($company->isOfficialFixedCompany()) {
+            $user = Auth::user();
+            if (!$user || !$user->isAdmin()) {
+                return back()->with('error', "Access Denied: Only Administrators can delete official fixed company '{$company->company_name}'.");
+            }
+            $adminPassword = (string) $request->input('admin_password', '');
+            if ($adminPassword === '' || !Hash::check($adminPassword, (string) $user->password)) {
+                return back()->with('error', "Invalid or missing Admin password. '{$company->company_name}' was not deleted.");
+            }
+        }
+
         $name = $company->company_name;
         $company->delete();
 
@@ -406,6 +429,43 @@ class CompanyController extends Controller
         );
 
         return redirect()->route('companies.index')->with('success', "Company '{$name}' deleted successfully!");
+    }
+
+    /**
+     * Verify current Admin password via AJAX before editing/deleting an official fixed company.
+     */
+    public function verifyAdminPassword(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Only Administrators can unlock official fixed companies.',
+            ], 403);
+        }
+
+        $password = (string) $request->input('password', '');
+        if ($password === '' || !Hash::check($password, (string) $user->password)) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Incorrect Admin password. Please try again.',
+            ], 422);
+        }
+
+        return response()->json(['valid' => true]);
+    }
+
+    /**
+     * Direct single-company PDF print preview (View button on Company card).
+     */
+    public function pdfPreview(Company $company)
+    {
+        $resolver = app(\App\Services\CompanyTemplateResolver::class);
+        $companyKey = $resolver->resolveCompanyKey($company);
+        $lhMeta = $companyKey ? (\App\Services\CompanyTemplateResolver::OFFICIAL_LETTERHEADS[$companyKey] ?? null) : null;
+        $stampMeta = $companyKey ? (\App\Services\CompanyTemplateResolver::OFFICIAL_STAMPS[$companyKey] ?? null) : null;
+
+        return view('companies.pdf_preview', compact('company', 'companyKey', 'lhMeta', 'stampMeta'));
     }
 
     /**

@@ -176,15 +176,21 @@
             z-index: 2;
             width: 46px;
             height: 46px;
-            border-radius: 12px;
+            border-radius: 14px;
             background: #1D4ED8;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 4px solid #07255e;
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.24);
+            box-shadow: 0 8px 18px rgba(29, 78, 216, 0.35);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .cmp-wave-kpi:hover .cmp-wave-ico {
+            transform: scale(1.08) rotate(-4deg);
         }
         .cmp-wave-body {
             position: relative;
@@ -638,23 +644,70 @@
         }
         .cmp-bank-box {
             background: #FFFFFF;
-            border: 1.5px solid #B6D4F6;
-            border-radius: 12px;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(14, 36, 67, 0.04);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.08);
         }
         .cmp-bank-head {
-            background: #0F294A;
-            border-bottom: 1.5px solid #0B2863;
-            padding: 11px 16px;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
             cursor: pointer;
+            min-height: 44px;
+            padding-right: 16px;
+        }
+        .cmp-bank-tab-group {
+            display: flex;
+            align-items: stretch;
+            flex: 0 0 auto;
+        }
+        .cmp-bank-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
             font-size: 13px;
             font-weight: 800;
-            color: #FFFFFF;
+            padding: 6px 16px;
+            white-space: nowrap;
         }
+        .cmp-bank-tab-ico {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 11.5px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16);
+        }
+        .cmp-bank-cap {
+            width: 30px;
+            min-height: 44px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+        .cmp-bank-chevron {
+            display: inline-flex;
+            align-items: center;
+            color: #0866D9;
+            font-size: 13px;
+        }
+        .cmp-circle-frozen {
+            background: #F1F5F9 !important;
+            color: #94A3B8 !important;
+            opacity: 0.65;
+            cursor: not-allowed !important;
+        }
+        .cmp-circle-frozen:hover { transform: none !important; filter: none !important; }
         .cmp-modal-footer {
             background: #FFFFFF;
             border-top: 1.5px solid #D5E5F7;
@@ -669,6 +722,7 @@
 
     @php
         $initialFormMode = old('_form_mode', '');
+        $isCurrentUserAdmin = Auth::user()?->isAdmin() ?? false;
         $ringRadius = 23;
         $ringCircumference = round(2 * pi() * $ringRadius, 2);
         $ringDashOffset = round($ringCircumference * (1 - ($activeTrackingPct / 100)), 2);
@@ -685,6 +739,17 @@
             editInfoOpen: true,
             editBankOpen: true,
             pdfDownloading: false,
+            isAdminUser: {{ $isCurrentUserAdmin ? 'true' : 'false' }},
+            editAdminPassword: '',
+            pwdModalOpen: false,
+            pwdModalMode: '',
+            pwdModalTitle: '',
+            pwdModalSub: '',
+            pwdTargetCompany: null,
+            pwdFormId: '',
+            pwdInput: '',
+            pwdError: '',
+            pwdChecking: false,
             editCompany: {
                 id: null,
                 company_name: '',
@@ -714,6 +779,9 @@
                 this.createModalOpen = true;
             },
             openEdit(comp) {
+                if (comp.is_official_fixed && !this.isAdminUser) {
+                    return;
+                }
                 this.editCompany = Object.assign({
                     vendor_ag_sindh: '',
                     account_title: '',
@@ -723,13 +791,97 @@
                     iban: '',
                     cnic: '',
                     ddo_code: '',
-                    status: 'active'
+                    status: 'active',
+                    is_official_fixed: false
                 }, comp);
                 if (!this.editCompany.invoice_template) this.editCompany.invoice_template = 'navy_wave';
                 if (!this.editCompany.body_style) this.editCompany.body_style = 'corporate_navy';
                 this.editInfoOpen = true;
                 this.editBankOpen = true;
                 this.editModalOpen = true;
+            },
+            requestProtectedEdit(comp) {
+                if (!comp.is_official_fixed) {
+                    this.editAdminPassword = '';
+                    this.openEdit(comp);
+                    return;
+                }
+                if (!this.isAdminUser) {
+                    return;
+                }
+                this.pwdModalMode = 'edit';
+                this.pwdTargetCompany = comp;
+                this.pwdFormId = '';
+                this.pwdModalTitle = 'Admin Password Required';
+                this.pwdModalSub = 'Enter Administrator password to edit official company &quot;' + comp.company_name + '&quot;.';
+                this.pwdInput = '';
+                this.pwdError = '';
+                this.pwdModalOpen = true;
+            },
+            requestProtectedDelete(formId, name, isOfficial) {
+                if (isOfficial) {
+                    if (!this.isAdminUser) {
+                        return;
+                    }
+                    this.pwdModalMode = 'delete';
+                    this.pwdTargetCompany = null;
+                    this.pwdFormId = formId;
+                    this.pwdModalTitle = 'Admin Password Required to Delete';
+                    this.pwdModalSub = 'Official fixed company &quot;' + name + '&quot; is protected. Enter Administrator password to permanently delete it.';
+                    this.pwdInput = '';
+                    this.pwdError = '';
+                    this.pwdModalOpen = true;
+                    return;
+                }
+                this.confirmDeleteCompany(formId, name);
+            },
+            async submitAdminPasswordCheck() {
+                if (this.pwdChecking) return;
+                if (!this.pwdInput || this.pwdInput.trim() === '') {
+                    this.pwdError = 'Please enter your Admin password.';
+                    return;
+                }
+                this.pwdChecking = true;
+                this.pwdError = '';
+                try {
+                    const res = await fetch('{{ route('companies.verify-admin-password') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ password: this.pwdInput })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.valid) {
+                        this.pwdError = data.message || 'Incorrect Admin password.';
+                        return;
+                    }
+                    const verifiedPass = this.pwdInput;
+                    this.pwdModalOpen = false;
+                    if (this.pwdModalMode === 'edit' && this.pwdTargetCompany) {
+                        this.editAdminPassword = verifiedPass;
+                        this.openEdit(this.pwdTargetCompany);
+                    } else if (this.pwdModalMode === 'delete' && this.pwdFormId) {
+                        const form = document.getElementById(this.pwdFormId);
+                        if (form) {
+                            let passEl = form.querySelector('input[name=admin_password]');
+                            if (!passEl) {
+                                passEl = document.createElement('input');
+                                passEl.type = 'hidden';
+                                passEl.name = 'admin_password';
+                                form.appendChild(passEl);
+                            }
+                            passEl.value = verifiedPass;
+                            form.submit();
+                        }
+                    }
+                } catch (err) {
+                    this.pwdError = 'Could not verify Admin password. Please try again.';
+                } finally {
+                    this.pwdChecking = false;
+                }
             },
             confirmDeleteCompany(formId, name) {
                 if (typeof window.openConfirmDeleteModal === 'function') {
@@ -957,17 +1109,6 @@
                     </div>
 
                     <div class="cmp-strip-right">
-                        <a href="{{ route('companies.letterheads') }}" class="cmp-btn cmp-btn-outline">
-                            <i class="fa-solid fa-file-lines" style="color:#0052B4;"></i>
-                            <span>Letterhead Manager</span>
-                        </a>
-
-                        <a href="{{ route('companies.invoice-gallery') }}" class="cmp-btn cmp-btn-outline">
-                            <i class="fa-solid fa-palette" style="color:#7C3AED;"></i>
-                            <span>Invoice Designs Gallery</span>
-                            <span class="cmp-badge-pill">7 Patterns</span>
-                        </a>
-
                         <button type="button" id="btn_open_add_company" @click="openCreate()" class="cmp-btn cmp-btn-primary">
                             <i class="fa-solid fa-plus"></i>
                             <span>+ Add New Company</span>
@@ -1146,16 +1287,23 @@
                                             @endif
                                         </div>
 
+                                        @php
+                                            $isOfficialComp = $comp->isOfficialFixedCompany();
+                                            $lockedForUser = $isOfficialComp && !$isCurrentUserAdmin;
+                                        @endphp
                                         <div style="display: flex; align-items: center; gap: 6px;">
-                                            <a href="{{ route('companies.letterhead', $comp) }}" class="cmp-circle-act cmp-circle-doc" title="Customize Letterhead">
-                                                <i class="fa-solid fa-file-invoice"></i>
+                                            <a href="{{ route('companies.pdf-preview', $comp) }}"
+                                               target="_blank"
+                                               class="cmp-circle-act cmp-circle-doc"
+                                               title="View PDF Print Preview">
+                                                <i class="fa-solid fa-eye"></i>
                                             </a>
 
                                             <button type="button"
-                                                    @click="openEdit({{ json_encode($comp) }})"
-                                                    class="cmp-circle-act cmp-circle-edit"
-                                                    title="Edit Company Details">
-                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                    @if($lockedForUser) disabled aria-disabled="true" @else @click="requestProtectedEdit({{ json_encode($comp) }})" @endif
+                                                    class="cmp-circle-act cmp-circle-edit {{ $lockedForUser ? 'cmp-circle-frozen' : '' }}"
+                                                    title="{{ $lockedForUser ? 'Frozen: Admin Password Required to Edit Official Company' : ($isOfficialComp ? 'Edit Company Details (Admin Password Required)' : 'Edit Company Details') }}">
+                                                <i class="fa-solid {{ $lockedForUser ? 'fa-lock' : 'fa-pen-to-square' }}"></i>
                                             </button>
 
                                             <form id="del-comp-{{ $comp->id }}"
@@ -1165,10 +1313,10 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="button"
-                                                        @click="confirmDeleteCompany('del-comp-{{ $comp->id }}', '{{ addslashes($comp->company_name) }}')"
-                                                        class="cmp-circle-act cmp-circle-del"
-                                                        title="Delete Company">
-                                                    <i class="fa-solid fa-trash-can"></i>
+                                                        @if($lockedForUser) disabled aria-disabled="true" @else @click="requestProtectedDelete('del-comp-{{ $comp->id }}', '{{ addslashes($comp->company_name) }}', {{ $isOfficialComp ? 'true' : 'false' }})" @endif
+                                                        class="cmp-circle-act cmp-circle-del {{ $lockedForUser ? 'cmp-circle-frozen' : '' }}"
+                                                        title="{{ $lockedForUser ? 'Frozen: Only Admin Can Delete Official Company' : ($isOfficialComp ? 'Delete Official Company (Admin Password Required)' : 'Delete Company') }}">
+                                                    <i class="fa-solid {{ $lockedForUser ? 'fa-lock' : 'fa-trash-can' }}"></i>
                                                 </button>
                                             </form>
                                         </div>
@@ -1217,11 +1365,18 @@
                         <!-- Company Identification & Registration -->
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="infoOpen = !infoOpen">
-                                <span style="display: flex; align-items: center; gap: 8px;">
-                                    <i class="fa-solid fa-id-card"></i>
-                                    <span>Company Identification &amp; Registration</span>
+                                <div class="cmp-bank-tab-group">
+                                    <div class="cmp-bank-tab">
+                                        <span class="cmp-bank-tab-ico"><i class="fa-solid fa-id-card"></i></span>
+                                        <span>Company Identification &amp; Registration</span>
+                                    </div>
+                                    <svg class="cmp-bank-cap" viewBox="0 0 30 44" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,44 C13,44 17,0 30,0 Z" fill="#0866D9"/>
+                                    </svg>
+                                </div>
+                                <span class="cmp-bank-chevron">
+                                    <i class="fa-solid fa-chevron-down" :style="infoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                                 </span>
-                                <i class="fa-solid fa-chevron-down" :style="infoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
                             <div x-show="infoOpen" style="padding: 16px 18px;">
@@ -1304,11 +1459,18 @@
                         <!-- Account & Disbursement Details (Optional) -->
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="bankOpen = !bankOpen">
-                                <span style="display: flex; align-items: center; gap: 8px;">
-                                    <i class="fa-solid fa-building-columns"></i>
-                                    <span>Account &amp; Disbursement Details (Optional)</span>
+                                <div class="cmp-bank-tab-group">
+                                    <div class="cmp-bank-tab">
+                                        <span class="cmp-bank-tab-ico"><i class="fa-solid fa-building-columns"></i></span>
+                                        <span>Account &amp; Disbursement Details (Optional)</span>
+                                    </div>
+                                    <svg class="cmp-bank-cap" viewBox="0 0 30 44" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,44 C13,44 17,0 30,0 Z" fill="#0866D9"/>
+                                    </svg>
+                                </div>
+                                <span class="cmp-bank-chevron">
+                                    <i class="fa-solid fa-chevron-down" :style="bankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                                 </span>
-                                <i class="fa-solid fa-chevron-down" :style="bankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
                             <div x-show="bankOpen" style="padding: 16px 18px;">
@@ -1397,15 +1559,25 @@
                     @csrf
                     @method('PUT')
                     <input type="hidden" name="ddo_code" :value="editCompany.ddo_code">
+                    <input type="hidden" name="admin_password" :value="editAdminPassword">
+                    <input type="hidden" name="invoice_template" :value="editCompany.invoice_template">
+                    <input type="hidden" name="body_style" :value="editCompany.body_style">
 
                     <div class="cmp-modal-body">
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="editInfoOpen = !editInfoOpen">
-                                <span style="display: flex; align-items: center; gap: 8px;">
-                                    <i class="fa-solid fa-id-card"></i>
-                                    <span>Company Identification &amp; Registration</span>
+                                <div class="cmp-bank-tab-group">
+                                    <div class="cmp-bank-tab">
+                                        <span class="cmp-bank-tab-ico"><i class="fa-solid fa-id-card"></i></span>
+                                        <span>Company Identification &amp; Registration</span>
+                                    </div>
+                                    <svg class="cmp-bank-cap" viewBox="0 0 30 44" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,44 C13,44 17,0 30,0 Z" fill="#0866D9"/>
+                                    </svg>
+                                </div>
+                                <span class="cmp-bank-chevron">
+                                    <i class="fa-solid fa-chevron-down" :style="editInfoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                                 </span>
-                                <i class="fa-solid fa-chevron-down" :style="editInfoOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
                             <div x-show="editInfoOpen" style="padding: 16px 18px;">
@@ -1452,22 +1624,6 @@
 
                                 <div class="cmp-form-grid-3" style="margin-top: 15px; padding-top: 15px; border-top: 1.5px dashed #D5E5F7;">
                                     <div>
-                                        <label for="edit_invoice_template" class="cmp-field-label">Sales Tax Invoice Pattern</label>
-                                        <select id="edit_invoice_template" name="invoice_template" x-model="editCompany.invoice_template" class="cmp-field-select">
-                                            @foreach($templateOptions as $tKey => $tOpt)
-                                                <option value="{{ $tKey }}">{{ $tOpt['name'] }} ({{ $tOpt['badge'] }})</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="edit_body_style" class="cmp-field-label">Quotation Body Table Style</label>
-                                        <select id="edit_body_style" name="body_style" x-model="editCompany.body_style" class="cmp-field-select">
-                                            @foreach($bodyStyleOptions as $bKey => $bOpt)
-                                                <option value="{{ $bKey }}">{{ $bOpt['name'] }} ({{ $bOpt['badge'] }})</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div>
                                         <label for="edit_status" class="cmp-field-label">Company Status</label>
                                         <select id="edit_status" name="status" x-model="editCompany.status" class="cmp-field-select">
                                             <option value="active">Active</option>
@@ -1480,11 +1636,18 @@
 
                         <div class="cmp-bank-box">
                             <div class="cmp-bank-head" @click="editBankOpen = !editBankOpen">
-                                <span style="display: flex; align-items: center; gap: 8px;">
-                                    <i class="fa-solid fa-building-columns"></i>
-                                    <span>Account &amp; Disbursement Details (Optional)</span>
+                                <div class="cmp-bank-tab-group">
+                                    <div class="cmp-bank-tab">
+                                        <span class="cmp-bank-tab-ico"><i class="fa-solid fa-building-columns"></i></span>
+                                        <span>Account &amp; Disbursement Details (Optional)</span>
+                                    </div>
+                                    <svg class="cmp-bank-cap" viewBox="0 0 30 44" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,44 C13,44 17,0 30,0 Z" fill="#0866D9"/>
+                                    </svg>
+                                </div>
+                                <span class="cmp-bank-chevron">
+                                    <i class="fa-solid fa-chevron-down" :style="editBankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                                 </span>
-                                <i class="fa-solid fa-chevron-down" :style="editBankOpen ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.15s;"></i>
                             </div>
 
                             <div x-show="editBankOpen" style="padding: 16px 18px;">
@@ -1534,6 +1697,61 @@
                                 <span>Update Company Profile</span>
                             </button>
                         </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ======================================================================
+             ADMIN PASSWORD CONFIRMATION MODAL (OFFICIAL FIXED COMPANIES)
+             ====================================================================== -->
+        <div x-show="pwdModalOpen"
+             x-cloak
+             class="cmp-modal-backdrop"
+             style="display: none;">
+            <div @click.outside="pwdModalOpen = false" class="cmp-modal-dialog" style="max-width: 460px;">
+                <div class="cmp-modal-head">
+                    <div class="cmp-modal-head-left">
+                        <div class="cmp-modal-head-icon">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h3 class="cmp-modal-title" x-text="pwdModalTitle">Admin Password Required</h3>
+                            <p class="cmp-modal-sub">Protected Official Company Verification</p>
+                        </div>
+                    </div>
+                    <button type="button" @click="pwdModalOpen = false"
+                            style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.16); color: #FFFFFF; cursor: pointer; font-size: 18px; line-height: 1; flex-shrink: 0;">
+                        &times;
+                    </button>
+                </div>
+
+                <form @submit.prevent="submitAdminPasswordCheck()" style="padding: 18px 22px; background: #F8FBFF;">
+                    <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #1E293B; line-height: 1.5;" x-html="pwdModalSub"></p>
+                    <div>
+                        <label for="official_admin_password" class="cmp-field-label">Administrator Password <span style="color:#DC2626;">*</span></label>
+                        <input type="password"
+                               id="official_admin_password"
+                               x-model="pwdInput"
+                               placeholder="Enter your Admin login password..."
+                               class="cmp-field-input"
+                               required
+                               autofocus>
+                    </div>
+                    <p x-show="pwdError" x-text="pwdError" style="margin: 8px 0 0; font-size: 12px; font-weight: 700; color: #DC2626;"></p>
+
+                    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+                        <button type="button" @click="pwdModalOpen = false" class="cmp-btn cmp-btn-outline">
+                            <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                        </button>
+                        <button type="submit"
+                                :disabled="pwdChecking"
+                                class="cmp-btn"
+                                :class="pwdModalMode === 'delete' ? 'cmp-btn-navy' : 'cmp-btn-primary'"
+                                :style="pwdModalMode === 'delete' ? 'background:#DC2626;border-color:#B91C1C;' : ''">
+                            <i class="fa-solid fa-unlock-keyhole"></i>
+                            <span x-text="pwdChecking ? 'Verifying...' : (pwdModalMode === 'delete' ? 'Verify &amp; Delete' : 'Verify &amp; Open Edit')"></span>
+                        </button>
                     </div>
                 </form>
             </div>

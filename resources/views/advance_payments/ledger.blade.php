@@ -20,7 +20,7 @@
                                 <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                             </div>
                         </div>
-                        <form method="GET" action="{{ route('advance-payments.ledger') }}" class="adv-panel-body">
+                        <form method="GET" action="{{ route('advance-payments.ledger') }}" class="adv-panel-body adv-cascade-form">
                             <div class="adv-filter-bar" style="background:#fff;border:none;padding:0;">
                                 <div class="adv-filter-col">
                                     <label class="adv-label">Contact Person</label>
@@ -86,13 +86,21 @@
                                     <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                                 </div>
                                 <div class="adv-panel-actions">
+                                    @php
+                                        $ledgerExportParams = array_filter([
+                                            'customer_id' => $selectedCustomer->id,
+                                            'filter_contact_person' => $filterContactPerson,
+                                            'filter_contact_no' => $filterContactNo,
+                                            'filter_cost_centre' => $filterCostCentre,
+                                        ], fn ($v) => $v !== null && $v !== '');
+                                    @endphp
                                     <a href="https://wa.me/?text={{ urlencode($whatsappText) }}" target="_blank" class="adv-btn adv-btn-green adv-btn-sm">
                                         <i class="fa-brands fa-whatsapp"></i><span>Share on WhatsApp</span>
                                     </a>
-                                    <a href="{{ route('advance-payments.ledger.print', ['customer_id' => $selectedCustomer->id]) }}" target="_blank" class="adv-btn adv-btn-white adv-btn-sm">
+                                    <a href="{{ route('advance-payments.ledger.print', $ledgerExportParams) }}" target="_blank" class="adv-btn adv-btn-white adv-btn-sm">
                                         <i class="fa-solid fa-print" style="color:#0052B4;"></i><span>Print Statement</span>
                                     </a>
-                                    <a href="{{ route('advance-payments.ledger.export', ['customer_id' => $selectedCustomer->id]) }}" class="adv-btn adv-btn-blue adv-btn-sm">
+                                    <a href="{{ route('advance-payments.ledger.export', $ledgerExportParams) }}" class="adv-btn adv-btn-blue adv-btn-sm">
                                         <i class="fa-solid fa-file-excel"></i><span>Export to Excel</span>
                                     </a>
                                 </div>
@@ -144,10 +152,8 @@
                                             </tr>
                                             @forelse($ledger['rows'] as $i => $row)
                                                 <tr>
-                                                    <td style="font-weight:700;">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                                    <td style="white-space:nowrap;">
-                                                        <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $row['date_formatted'] }}
-                                                    </td>
+                                                    <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                    <td style="white-space:nowrap;">{{ $row['date_formatted'] }}</td>
                                                     <td style="font-weight:700;text-align:left;">{{ $row['description'] }}</td>
                                                     <td class="adv-num adv-debit">{{ $row['debit'] > 0 ? number_format($row['debit'], 2) : '-' }}</td>
                                                     <td class="adv-num adv-credit">{{ $row['credit'] > 0 ? number_format($row['credit'], 2) : '-' }}</td>

@@ -327,14 +327,19 @@
         .ds-kpi-icon {
             width: 44px;
             height: 44px;
-            border-radius: 12px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 19px;
             color: #FFFFFF;
-            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ds-kpi-card:hover .ds-kpi-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
         .ds-kpi-text { min-width: 0; flex: 1; }
         .ds-kpi-title { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
@@ -345,16 +350,16 @@
         .ds-ring-text { position: absolute; font-size: 11px; font-weight: 800; }
 
         .ds-pal-blue   { background: #EAF3FF; border-color: #60A5FA; color: #0B2863; }
-        .ds-pal-blue   .ds-kpi-icon { background: #1D4ED8; }
+        .ds-pal-blue   .ds-kpi-icon { background: #1D4ED8; border-bottom: 4px solid #07255e; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.35); }
         .ds-pal-blue   .ds-kpi-wave { color: #1D4ED8; }
         .ds-pal-rose   { background: #FFF1F2; border-color: #FDA4AF; color: #9F1239; }
-        .ds-pal-rose   .ds-kpi-icon { background: #E11D48; }
+        .ds-pal-rose   .ds-kpi-icon { background: #E11D48; border-bottom: 4px solid #881337; box-shadow: 0 8px 18px rgba(225, 29, 72, 0.35); }
         .ds-pal-rose   .ds-kpi-wave { color: #E11D48; }
         .ds-pal-royal  { background: #EFF6FF; border-color: #60A5FA; color: #0B2863; }
-        .ds-pal-royal  .ds-kpi-icon { background: #0052B4; }
+        .ds-pal-royal  .ds-kpi-icon { background: #0052B4; border-bottom: 4px solid #07255e; box-shadow: 0 8px 18px rgba(0, 82, 180, 0.35); }
         .ds-pal-royal  .ds-kpi-wave { color: #0052B4; }
         .ds-pal-green  { background: #E9FBF0; border-color: #4ADE80; color: #14532D; }
-        .ds-pal-green  .ds-kpi-icon { background: #16A34A; }
+        .ds-pal-green  .ds-kpi-icon { background: #16A34A; border-bottom: 4px solid #064e3b; box-shadow: 0 8px 18px rgba(22, 163, 74, 0.35); }
         .ds-pal-green  .ds-kpi-wave { color: #16A34A; }
 
         /* Lock PDF Curved-Tab Section Card */
@@ -479,6 +484,17 @@
             padding: 10px 10px;
             border-radius: 7px;
             border: 1.5px solid #BFDBFE;
+        }
+        .ds-lock-table tfoot.ds-total-values td {
+            background: #FFFFFF !important;
+            color: #0F172A;
+            font-weight: 800;
+            font-size: 12.5px;
+            text-align: center;
+            padding: 11px 10px;
+            border-radius: 9px;
+            border: 1.5px solid #CBD5E1;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         }
 
         /* Pills & Action Buttons (Lock PDF) */
@@ -1009,8 +1025,11 @@
                             </div>
                         </div>
 
-                        <!-- 2. Total Expenditure (Lock PDF Wave Card) -->
-                        <div class="ds-kpi-card ds-pal-rose">
+                        <!-- 2. Total Expenditure (Lock PDF Wave Card — Clickable) -->
+                        <div class="ds-kpi-card ds-pal-rose"
+                             style="cursor: pointer;"
+                             title="Click to inspect cleared bills &amp; expenditure breakdown"
+                             onclick="openExpenditureBillsModal()">
                             <svg class="ds-kpi-wave" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
                                 <path d="M0,18 C75,3 145,27 230,11 C275,3 300,12 320,8 L320,26 L0,26 Z" fill="currentColor" fill-opacity="0.16"/>
                                 <path d="M0,22 C95,12 170,28 250,15 C285,10 305,16 320,13 L320,26 L0,26 Z" fill="currentColor" fill-opacity="0.24"/>
@@ -1025,8 +1044,11 @@
                             </div>
                         </div>
 
-                        <!-- 3. Total Released Budget (Lock PDF Wave Card) -->
-                        <div class="ds-kpi-card ds-pal-royal">
+                        <!-- 3. Total Released Budget (Lock PDF Wave Card — Opens Budget Releases Sheet) -->
+                        <div class="ds-kpi-card ds-pal-royal"
+                             style="cursor: pointer;"
+                             title="Click to view department release tranches"
+                             onclick="window.location.href='{{ route('releases.index', ['department_id' => $department->id]) }}'">
                             <svg class="ds-kpi-wave" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
                                 <path d="M0,18 C75,3 145,27 230,11 C275,3 300,12 320,8 L320,26 L0,26 Z" fill="currentColor" fill-opacity="0.16"/>
                                 <path d="M0,22 C95,12 170,28 250,15 C285,10 305,16 320,13 L320,26 L0,26 Z" fill="currentColor" fill-opacity="0.24"/>
@@ -1041,8 +1063,11 @@
                             </div>
                         </div>
 
-                        <!-- 4. Released Budget Balance (Lock PDF Wave Card) -->
-                        <div class="ds-kpi-card ds-pal-green">
+                        <!-- 4. Released Budget Balance (Lock PDF Wave Card — Clickable Summary) -->
+                        <div class="ds-kpi-card ds-pal-green"
+                             style="cursor: pointer;"
+                             title="Click to inspect quarter-wise budget balance summary"
+                             onclick="openPrintPreviewReportModal()">
                             <svg class="ds-kpi-wave" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
                                 <path d="M0,18 C75,3 145,27 230,11 C275,3 300,12 320,8 L320,26 L0,26 Z" fill="currentColor" fill-opacity="0.16"/>
                                 <path d="M0,22 C95,12 170,28 250,15 C285,10 305,16 320,13 L320,26 L0,26 Z" fill="currentColor" fill-opacity="0.24"/>
@@ -1075,8 +1100,8 @@
                 </div>
 
                 <div style="padding: 16px 22px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF;">
-                    {{-- Row 1: Cost Center, Department Name, Total Heads --}}
-                    <div class="ds-dept-row1" style="display: grid; grid-template-columns: 0.75fr 1.65fr 0.75fr; gap: 18px; align-items: center;">
+                    {{-- Row 1: Cost Center (Col 1), Department Name (Col 2-3), Total Heads (Col 4) — Aligned strictly with Row 2 --}}
+                    <div class="ds-dept-row1" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: center;">
                         <div class="ds-info-item" style="gap: 12px;">
                             <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-building-columns"></i></span>
                             <div>
@@ -1085,7 +1110,7 @@
                             </div>
                         </div>
 
-                        <div class="ds-info-item" style="gap: 12px;">
+                        <div class="ds-info-item" style="gap: 12px; grid-column: span 2;">
                             <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-sitemap"></i></span>
                             <div>
                                 <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Department Name</div>
@@ -1169,7 +1194,7 @@
                             onclick="openPrintPreviewReportModal()"
                             class="ds-btn ds-btn-white">
                         <i class="fa-regular fa-file-lines" style="color: #0052B4;"></i>
-                        <span>Report</span>
+                        <span>Summary</span>
                     </button>
                 </div>
             </div>
@@ -1231,13 +1256,16 @@
                                     </tr>
                                 @endforeach
                             </tbody>
-                            <tfoot>
+                            <tbody>
+                                <tr><td colspan="10" style="height: 6px; padding: 0; background: transparent !important; border: none !important;"></td></tr>
+                            </tbody>
+                            <tfoot class="ds-total-values">
                                 <tr>
-                                    <td colspan="5" style="text-align: center;">Total</td>
-                                    <td style="color: #111827; white-space: nowrap;">PKR {{ number_format($totalAllocated, 2) }}</td>
+                                    <td colspan="5" style="text-align: center; font-weight: 800; color: #0F172A;">Total &nbsp; Values</td>
+                                    <td style="color: #111827; font-weight: 800; white-space: nowrap;">PKR {{ number_format($totalAllocated, 2) }}</td>
                                     <td style="color: #DC2626; font-weight: 900; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('expenditure'), 2) }}</td>
-                                    <td style="color: #0052B4; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('released_budget'), 2) }}</td>
-                                    <td style="color: #15803D; white-space: nowrap;">PKR {{ number_format($availableReleased, 2) }}</td>
+                                    <td style="color: #0052B4; font-weight: 800; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('released_budget'), 2) }}</td>
+                                    <td style="color: #15803D; font-weight: 800; white-space: nowrap;">PKR {{ number_format($availableReleased, 2) }}</td>
                                     <td></td>
                                 </tr>
                             </tfoot>
@@ -1247,7 +1275,7 @@
             </div>
 
             <!-- 4. Budget Head Details (Quarterly) (Lock PDF Curved-Tab + Exact Columns + Edit Link -> Page 03 + Pagination) -->
-            <div class="ds-lock-section">
+            <div class="ds-lock-section" id="budget-heads-section">
                 <div class="ds-section-strip">
                     <div class="ds-tab-group">
                         <div class="ds-section-tab">
@@ -1390,13 +1418,13 @@
                     <div class="ds-banner-icon" style="width: 42px; height: 42px; font-size: 18px;"><i class="fa-regular fa-file-lines"></i></div>
                     <div class="ds-banner-divider" style="height: 36px;"></div>
                     <div>
-                        <h3 class="ds-banner-title" style="font-size: 17px;">Budget Report &amp; Print Preview</h3>
-                        <p style="margin: 2px 0 0; font-size: 12px; color: #E3F2FD;">{{ $department->name }} ({{ $department->code }}) &bull; FY {{ $selectedYear }}</p>
+                        <h3 class="ds-banner-title" style="font-size: 17px;">Budget Summary &amp; Print Preview</h3>
+                        <p style="margin: 2px 0 0; font-size: 12px; color: #E3F2FD;">{{ $department->name }} ({{ $department->code }}) &bull; FY {{ $selectedYear }} &mdash; Quarter-Wise Statement</p>
                     </div>
                 </div>
                 <div style="position: relative; z-index: 3; display: flex; align-items: center; gap: 8px;">
                     <button type="button" onclick="window.print()" class="ds-btn ds-btn-white" style="height: 34px;">
-                        <i class="fa-solid fa-print" style="color: #0052B4;"></i> Print Report
+                        <i class="fa-solid fa-print" style="color: #0052B4;"></i> Print Summary
                     </button>
                     <a href="{{ route('departments.report', ['department' => $department, 'year' => $selectedYear]) }}" class="ds-btn ds-btn-white" style="height: 34px;">
                         <i class="fa-solid fa-file-excel" style="color: #16A34A;"></i> Excel
@@ -1405,11 +1433,48 @@
                 </div>
             </div>
 
+            @php
+                $quarterOrder = ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr'];
+                $quarterBuckets = collect($quarterOrder)->mapWithKeys(fn ($ql) => [$ql => []])->all();
+
+                foreach ($budgetHeads as $h) {
+                    $qMapEntry = $headQuartersMap[$h->id]['quarters'] ?? collect();
+                    $addedAnyQuarter = false;
+                    foreach ($qMapEntry as $qm) {
+                        if (!empty($qm['has_data'])) {
+                            $ql = $qm['short_label'];
+                            if (isset($quarterBuckets[$ql])) {
+                                $quarterBuckets[$ql][] = [
+                                    'head_code' => $h->head_code ?: '-',
+                                    'head_name' => $h->head_name,
+                                    'original_budget' => (float) $h->original_budget,
+                                    'expenditure' => (float) ($qm['expenditure'] ?? 0),
+                                    'released_budget' => (float) ($qm['released_budget'] ?? 0),
+                                    'released_balance' => (float) ($qm['released_budget_balance'] ?? 0),
+                                ];
+                                $addedAnyQuarter = true;
+                            }
+                        }
+                    }
+                    if (!$addedAnyQuarter) {
+                        $fallbackQ = in_array($h->quarter, $quarterOrder, true) ? $h->quarter : '1st Qtr';
+                        $quarterBuckets[$fallbackQ][] = [
+                            'head_code' => $h->head_code ?: '-',
+                            'head_name' => $h->head_name,
+                            'original_budget' => (float) $h->original_budget,
+                            'expenditure' => (float) $h->expenditure,
+                            'released_budget' => (float) $h->released_budget,
+                            'released_balance' => (float) $h->released_balance,
+                        ];
+                    }
+                }
+            @endphp
+
             <div style="padding: 20px; overflow-y: auto;">
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0B2863; padding-bottom: 12px; margin-bottom: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0B2863; padding-bottom: 12px; margin-bottom: 16px;">
                     <div>
                         <h4 style="margin: 0; font-size: 18px; font-weight: 800; color: #0B2863;">{{ $department->name }} ({{ $department->code }})</h4>
-                        <div style="font-size: 12px; color: #475569; margin-top: 2px;">Departmental Budget Statement &mdash; Financial Year {{ $selectedYear }}</div>
+                        <div style="font-size: 12px; color: #475569; margin-top: 2px;">Departmental Quarter-Wise Budget Statement &mdash; Financial Year {{ $selectedYear }}</div>
                     </div>
                     <div style="text-align: right; font-size: 12px; color: #334155;">
                         <div>Annual Ceiling: <strong>PKR {{ number_format($totalAllocated, 2) }}</strong></div>
@@ -1417,134 +1482,163 @@
                     </div>
                 </div>
 
-                <table class="ds-lock-table" style="min-width: 100%; font-size: 12px;">
-                    <thead>
-                        <tr>
-                            <th>Sr. No.</th>
-                            <th>Account Head</th>
-                            <th>Head Description</th>
-                            <th>QTR</th>
-                            <th>Original Budget (PKR)</th>
-                            <th>Expenditure (PKR)</th>
-                            <th>Released Budget (PKR)</th>
-                            <th>Released Balance (PKR)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($budgetHeads as $i => $h)
-                            <tr>
-                                <td>{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                <td style="font-weight: 700;">{{ $h->head_code ?: '-' }}</td>
-                                <td style="text-align: left !important; font-weight: 600;">{{ $h->head_name }}</td>
-                                <td><span class="ds-qtr-pill">{{ $h->quarter ?: '-' }}</span></td>
-                                <td style="font-weight: 700;">{{ number_format($h->original_budget, 2) }}</td>
-                                <td style="font-weight: 800; color: #DC2626;">{{ number_format($h->expenditure, 2) }}</td>
-                                <td style="font-weight: 700; color: #0052B4;">{{ number_format($h->released_budget, 2) }}</td>
-                                <td style="font-weight: 700; color: #15803D;">{{ number_format($h->released_balance, 2) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="4">Total</td>
-                            <td>{{ number_format($budgetHeads->sum('original_budget'), 2) }}</td>
-                            <td style="color: #DC2626; font-weight: 900;">{{ number_format($budgetHeads->sum('expenditure'), 2) }}</td>
-                            <td style="color: #0052B4;">{{ number_format($budgetHeads->sum('released_budget'), 2) }}</td>
-                            <td style="color: #15803D;">{{ number_format($budgetHeads->sum(fn($h) => $h->released_balance), 2) }}</td>
-                        </tr>
-                    </tfoot>
-                </table>
+                @foreach($quarterBuckets as $qLabel => $qItems)
+                    @if(!empty($qItems))
+                        @php
+                            $qCol = collect($qItems);
+                        @endphp
+                        <div style="margin-bottom: 18px; border: 1.5px solid #9DC0EC; border-radius: 12px; overflow: hidden;">
+                            <div style="background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px;">
+                                <span><i class="fa-regular fa-calendar-check" style="margin-right:6px;"></i>{{ $qLabel }} ({{ $selectedYear }})</span>
+                                <span style="font-size: 11.5px; opacity: 0.9;">{{ count($qItems) }} Account Head(s)</span>
+                            </div>
+                            <table class="ds-lock-table" style="min-width: 100%; font-size: 12px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 56px;">Sr. No.</th>
+                                        <th style="width: 105px;">Account Head</th>
+                                        <th>Head Description</th>
+                                        <th>Original Budget (PKR)</th>
+                                        <th>Expenditure (PKR)</th>
+                                        <th>Released Budget (PKR)</th>
+                                        <th>Released Balance (PKR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($qItems as $qi => $qr)
+                                        <tr>
+                                            <td style="font-weight: 700;">{{ str_pad((string) ($qi + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                            <td style="font-weight: 700; color: #0B2863;">{{ $qr['head_code'] }}</td>
+                                            <td style="text-align: left !important; font-weight: 600;">{{ $qr['head_name'] }}</td>
+                                            <td style="font-weight: 700;">{{ number_format($qr['original_budget'], 2) }}</td>
+                                            <td style="font-weight: 800; color: {{ $qr['expenditure'] > 0 ? '#DC2626' : '#64748B' }};">{{ number_format($qr['expenditure'], 2) }}</td>
+                                            <td style="font-weight: 700; color: #0052B4;">{{ number_format($qr['released_budget'], 2) }}</td>
+                                            <td style="font-weight: 700; color: #15803D;">{{ number_format($qr['released_balance'], 2) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" style="text-align: right; padding-right: 12px;">{{ $qLabel }} Subtotal</td>
+                                        <td>{{ number_format($qCol->sum('original_budget'), 2) }}</td>
+                                        <td style="color: #DC2626; font-weight: 900;">{{ number_format($qCol->sum('expenditure'), 2) }}</td>
+                                        <td style="color: #0052B4;">{{ number_format($qCol->sum('released_budget'), 2) }}</td>
+                                        <td style="color: #15803D;">{{ number_format($qCol->sum('released_balance'), 2) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    @endif
+                @endforeach
+
+                <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; border-radius: 10px; background: #EEF5FF; border: 1.5px solid #93C5FD; text-align: center;">
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; color: #475569;">Annual Budget</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #0B2863;">PKR {{ number_format($totalAllocated, 2) }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; color: #BE123C;">Total Expenditure</div>
+                        <div style="font-size: 14px; font-weight: 900; color: #DC2626;">PKR {{ number_format($totalSpent, 2) }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; color: #0052B4;">Total Released Budget</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #0052B4;">PKR {{ number_format($totalReleased, 2) }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; color: #15803D;">Available Balance</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #15803D;">PKR {{ number_format($availableReleased, 2) }}</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Budget Detail & Object Heads Allocation Modal (Title Case / Abcd style) -->
-    <div id="budget-detail-modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 flex flex-col max-h-[92vh]">
-            
-            <!-- Modal Header -->
-            <div class="px-6 py-4 text-white flex items-center justify-between shrink-0" style="background: #0e2443;">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span id="modal-head-dept-code" class="ds-cc-badge">{{ $department->code }}</span>
-                        <h3 class="text-base font-bold text-white tracking-wide" id="modal-head-dept-name">{{ $department->name }}</h3>
+    <!-- Lock PDF Budget Detail & Object Heads Allocation Modal (Redesigned — Zero Old Dark Slate) -->
+    <div id="budget-detail-modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="if (event.target === this) closeBudgetDetailModal()">
+        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 980px; background: #FFFFFF; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.28); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
+            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 74px; padding: 12px 20px;">
+                <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                </svg>
+                <div class="ds-banner-left">
+                    <div class="ds-banner-icon" style="width: 42px; height: 42px; font-size: 13px; font-weight: 800; background: #0866D9;">
+                        <span id="modal-head-dept-code">{{ $department->code }}</span>
                     </div>
-                    <p class="text-xs text-slate-300 mt-0.5">Detail Object Desc &amp; Head-wise Budget Allocation (Original &amp; Released Breakdown)</p>
+                    <div class="ds-banner-divider" style="height: 36px;"></div>
+                    <div>
+                        <h3 class="ds-banner-title" style="font-size: 17px;" id="modal-head-dept-name">{{ $department->name }}</h3>
+                        <p style="margin: 2px 0 0; font-size: 11.5px; color: #E3F2FD;">Detail Object Desc &amp; Head-wise Budget Allocation (Original &amp; Released Breakdown)</p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeBudgetDetailModal()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
+                <button type="button" onclick="closeBudgetDetailModal()" style="position: relative; z-index: 3; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer;">&times;</button>
             </div>
 
-            <!-- Department Budget Summary Pill Bar -->
-            <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
-                <div class="p-2.5 bg-white rounded-lg border border-slate-200">
-                    <span class="text-[11px] font-bold text-slate-500 block">Sanctioned Ceiling</span>
-                    <span class="text-sm font-black text-slate-800 font-mono" id="modal-dept-allocated-badge">PKR {{ number_format($totalAllocated) }}</span>
+            <div class="px-5 py-3 bg-[#F4F8FF] border-b border-[#B6D4F6] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
+                <div class="p-2.5 bg-white rounded-xl border border-[#9DC0EC]">
+                    <span class="text-[11px] font-bold text-[#0B2863] block">Sanctioned Ceiling</span>
+                    <span class="text-sm font-extrabold text-slate-900" id="modal-dept-allocated-badge">PKR {{ number_format($totalAllocated) }}</span>
                 </div>
-                <div class="p-2.5 bg-white rounded-lg border border-slate-200">
-                    <span class="text-[11px] font-bold text-indigo-600 block">Allocated in Heads</span>
-                    <span class="text-sm font-black text-indigo-700 font-mono" id="modal-dept-heads-sum">PKR 0.00</span>
+                <div class="p-2.5 bg-white rounded-xl border border-[#93C5FD]">
+                    <span class="text-[11px] font-bold text-[#0052B4] block">Allocated in Heads</span>
+                    <span class="text-sm font-extrabold text-[#0052B4]" id="modal-dept-heads-sum">PKR 0.00</span>
                 </div>
-                <div class="p-2.5 bg-white rounded-lg border border-slate-200">
-                    <span class="text-[11px] font-bold text-amber-600 block">Unallocated Ceiling</span>
-                    <span class="text-sm font-black text-amber-700 font-mono" id="modal-dept-unallocated">PKR 0.00</span>
+                <div class="p-2.5 bg-white rounded-xl border border-[#FDBA74]">
+                    <span class="text-[11px] font-bold text-[#C2410C] block">Unallocated Ceiling</span>
+                    <span class="text-sm font-extrabold text-[#C2410C]" id="modal-dept-unallocated">PKR 0.00</span>
                 </div>
-                <div class="p-2.5 bg-white rounded-lg border border-slate-200">
-                    <span class="text-[11px] font-bold text-emerald-600 block">Total Released in Heads</span>
-                    <span class="text-sm font-black text-emerald-700 font-mono" id="modal-dept-heads-released">PKR 0.00</span>
+                <div class="p-2.5 bg-white rounded-xl border border-[#6EE7B7]">
+                    <span class="text-[11px] font-bold text-[#15803D] block">Total Released in Heads</span>
+                    <span class="text-sm font-extrabold text-[#15803D]" id="modal-dept-heads-released">PKR 0.00</span>
                 </div>
             </div>
 
-            <!-- Modal Body: Scrollable Table of Heads -->
-            <div class="p-6 overflow-y-auto space-y-5 flex-1">
-                
-                <!-- Table (Unified Navy Theme) -->
-                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                    <table class="ds-table" style="font-size: 0.78rem;">
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div class="ds-table-outer">
+                    <table class="ds-lock-table" style="min-width: 100%; font-size: 12px;">
                         <thead>
                             <tr>
-                                <th style="text-align: center; width: 64px;">Year</th>
+                                <th style="width: 76px;">Year</th>
                                 <th>Detail Object Desc</th>
-                                <th style="text-align: right;">Original Budget</th>
-                                <th style="text-align: right;">Expenditure</th>
-                                <th style="text-align: right;">Released Budget</th>
-                                <th style="text-align: right;">Released Budget Balance</th>
-                                <th style="text-align: center; width: 70px;">Action</th>
+                                <th>Original Budget</th>
+                                <th>Expenditure</th>
+                                <th>Released Budget</th>
+                                <th>Released Balance</th>
+                                <th style="width: 82px;">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="modal-heads-tbody" class="divide-y divide-slate-100 font-sans">
+                        <tbody id="modal-heads-tbody">
                             <!-- Populated dynamically via JS -->
                         </tbody>
-                        <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-xs font-mono">
+                        <tfoot>
                             <tr>
-                                <td colspan="2" class="py-3 px-3 text-slate-900 font-sans font-bold">Total:</td>
-                                <td class="py-3 px-3 text-right text-slate-900" id="modal-foot-original">0</td>
-                                <td class="py-3 px-3 text-right text-rose-600" id="modal-foot-expenditure">0</td>
-                                <td class="py-3 px-3 text-right text-indigo-700" id="modal-foot-released">0</td>
-                                <td class="py-3 px-3 text-right text-emerald-700 bg-emerald-50/50" id="modal-foot-balance">0</td>
-                                <td class="py-3 px-3"></td>
+                                <td colspan="2" style="text-align: right; padding-right: 12px;">Total:</td>
+                                <td id="modal-foot-original">0</td>
+                                <td id="modal-foot-expenditure" style="color: #DC2626;">0</td>
+                                <td id="modal-foot-released" style="color: #0052B4;">0</td>
+                                <td id="modal-foot-balance" style="color: #15803D;">0</td>
+                                <td></td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
 
-                <!-- Add New Head Form Card -->
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                        <h4 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px]">+</span>
+                <!-- Add New Head Form Card (Lock PDF) -->
+                <div class="p-4 bg-[#F8FBFF] rounded-xl border border-[#9DC0EC] space-y-3">
+                    <div class="flex items-center justify-between border-b border-[#DCE8F8] pb-2">
+                        <h4 class="font-bold text-xs text-[#0B2863] flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-[#0052B4] flex items-center justify-center font-bold text-[11px]">+</span>
                             Add / Allocate Budget to Object Head
                         </h4>
-                        <span class="text-[10px] text-slate-500">Assign ceiling & released funds</span>
+                        <span class="text-[11px] text-slate-500 font-semibold">Assign ceiling &amp; released funds</span>
                     </div>
 
                     <form id="add-head-form" onsubmit="submitAddHeadForm(event)" class="space-y-3">
                         <input type="hidden" id="form-dept-id" value="{{ $department->id }}">
-                        
+
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <!-- Standard Code Picker -->
                             <div class="sm:col-span-5">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Select Detail Object Desc / Head</label>
-                                <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-medium text-slate-700">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Select Detail Object Desc / Head</label>
+                                <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="ds-cselect-filter w-full">
                                     <option value="">-- Choose Standard Object Head --</option>
                                     <option value="A03302-WATER">A03302-WATER</option>
                                     <option value="A03806-TRANSPORTATION OF GOODS">A03806-TRANSPORTATION OF GOODS</option>
@@ -1563,24 +1657,21 @@
                                     <option value="A12703-I.T. EQUIPMENT">A12703-I.T. EQUIPMENT</option>
                                     <option value="CUSTOM">-- Custom Object Head --</option>
                                 </select>
-                                <input type="text" id="form-head-custom" placeholder="e.g. A03999-SPECIAL PROCUREMENT" class="hidden w-full text-xs rounded-lg border-slate-300 mt-1 py-1.5 font-mono">
+                                <input type="text" id="form-head-custom" placeholder="e.g. A03999-SPECIAL PROCUREMENT" class="hidden w-full text-xs rounded-lg border-slate-300 mt-1 py-1.5 font-bold">
                             </div>
 
-                            <!-- Original Budget Input -->
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Total Original Budget (PKR) <span class="text-rose-500">*</span></label>
-                                <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-mono font-bold text-right text-slate-800">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Total Original Budget (PKR) <span class="text-rose-500">*</span></label>
+                                <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right h-9">
                             </div>
 
-                            <!-- Released Budget Input -->
                             <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Released Budget (PKR)</label>
-                                <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-mono font-bold text-right text-indigo-700">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Released Budget (PKR)</label>
+                                <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#0052B4] h-9">
                             </div>
 
-                            <!-- Submit Button -->
                             <div class="sm:col-span-2">
-                                <button type="submit" id="btn-save-head" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                <button type="submit" id="btn-save-head" class="ds-btn ds-btn-primary w-full" style="background: #087A20; justify-content: center;">
                                     + Add Head
                                 </button>
                             </div>
@@ -1589,12 +1680,77 @@
                 </div>
             </div>
 
-            <!-- Modal Footer -->
-            <div class="px-6 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between shrink-0">
-                <span class="text-[11px] text-slate-500">Changes are saved directly to this department's ledger.</span>
-                <button type="button" onclick="closeBudgetDetailModal()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition">
-                    Done / Close
-                </button>
+            <div class="px-5 py-3 bg-[#F4F8FF] border-t border-[#B6D4F6] flex items-center justify-between shrink-0">
+                <span class="text-[11.5px] text-slate-500 font-semibold">Changes are saved directly to this department's ledger.</span>
+                <button type="button" onclick="closeBudgetDetailModal()" class="ds-btn ds-btn-primary">Done / Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOCK PDF EXPENDITURE & CLEARED BILLS MODAL (Opened by 'Total Expenditure' KPI Box) -->
+    <div id="expenditure-bills-modal"
+         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+         onclick="if (event.target === this) closeExpenditureBillsModal()">
+        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 960px; background: #FFFFFF; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.28); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;">
+            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 74px; padding: 12px 20px;">
+                <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                </svg>
+                <div class="ds-banner-left">
+                    <div class="ds-banner-icon" style="width: 42px; height: 42px; font-size: 18px; background: #E11D48;"><i class="fa-solid fa-calculator"></i></div>
+                    <div class="ds-banner-divider" style="height: 36px;"></div>
+                    <div>
+                        <h3 class="ds-banner-title" style="font-size: 17px;">Department Expenditure &amp; Cleared Bills</h3>
+                        <p style="margin: 2px 0 0; font-size: 12px; color: #E3F2FD;">{{ $department->name }} ({{ $department->code }}) &bull; Total Expenditure: PKR {{ number_format($totalSpent, 2) }}</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeExpenditureBillsModal()" style="position: relative; z-index: 3; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer;">&times;</button>
+            </div>
+
+            <div style="padding: 18px 20px; overflow-y: auto;">
+                <div class="ds-table-outer">
+                    <table class="ds-lock-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Bill #</th>
+                                <th>Date</th>
+                                <th>Vendor</th>
+                                <th>Object Head</th>
+                                <th>Net Amount (PKR)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($department->bills as $bIdx => $bill)
+                                <tr>
+                                    <td style="font-weight: 700;">{{ str_pad((string) ($bIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td style="font-weight: 800; color: #0052B4;">{{ $bill->bill_number ?? ('BILL-' . $bill->id) }}</td>
+                                    <td style="white-space: nowrap;">{{ $bill->bill_date ? \Carbon\Carbon::parse($bill->bill_date)->format('d-M-Y') : '-' }}</td>
+                                    <td style="font-weight: 600;">{{ $bill->vendor?->company_name ?? $bill->vendor?->name ?? '-' }}</td>
+                                    <td>{{ $bill->budgetHead?->head_name ?? ($bill->budget_head_id ? ('Head #' . $bill->budget_head_id) : 'General') }}</td>
+                                    <td style="font-weight: 800; color: #DC2626;">PKR {{ number_format((float) $bill->net_amount, 2) }}</td>
+                                    <td>
+                                        <span class="{{ $bill->status === 'paid' ? 'ds-status-imported' : 'ds-status-pending' }}">
+                                            {{ ucfirst($bill->status ?? 'pending') }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" style="padding: 24px; color: #64748B; font-weight: 600;">
+                                        No billing invoices linked yet. Head-level expenditures imported via Excel total PKR {{ number_format($totalSpent, 2) }}.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-[#F4F8FF] border-t border-[#B6D4F6] flex items-center justify-between">
+                <span class="text-xs font-bold text-[#DC2626]">Total Cleared Bills: {{ $department->bills->where('status', 'paid')->count() }}</span>
+                <button type="button" onclick="closeExpenditureBillsModal()" class="ds-btn ds-btn-primary">Close</button>
             </div>
         </div>
     </div>
@@ -1945,6 +2101,18 @@
                     const selQtr = this.selectedQuarter;
 
                     return this.allHeads
+                        .filter(h => {
+                            if (selQtr !== 'all') {
+                                const hasQMap = Boolean(h.quarters_map && h.quarters_map[selQtr]);
+                                const matchesLabel = (h.quarter || '').toLowerCase() === selQtr.toLowerCase();
+                                if (!hasQMap && !matchesLabel) return false;
+                            }
+                            if (q !== '') {
+                                const hay = `${h.head_code} ${h.head_name}`.toLowerCase();
+                                if (!hay.includes(q)) return false;
+                            }
+                            return true;
+                        })
                         .map(h => {
                             let viewRel = Number(h.released_budget) || 0;
                             let viewExp = Number(h.expenditure) || 0;
@@ -1957,24 +2125,9 @@
                                 viewExp = Number(qData.expenditure) || 0;
                                 viewBal = Number(qData.released_balance) || 0;
                                 viewUtil = Number(qData.utilization_pct) || 0;
-                            } else if (selQtr !== 'all') {
-                                const matchesLabel = (h.quarter || '').toLowerCase() === selQtr.toLowerCase();
-                                if (!matchesLabel) {
-                                    viewRel = 0;
-                                    viewExp = 0;
-                                    viewBal = 0;
-                                    viewUtil = 0;
-                                }
                             }
 
                             return { ...h, viewRel, viewExp, viewBal, viewUtil };
-                        })
-                        .filter(h => {
-                            if (q !== '') {
-                                const hay = `${h.head_code} ${h.head_name}`.toLowerCase();
-                                if (!hay.includes(q)) return false;
-                            }
-                            return true;
                         });
                 },
 
@@ -2005,6 +2158,12 @@
         }
         function closePrintPreviewReportModal() {
             document.getElementById('budget-print-preview-modal')?.classList.add('hidden');
+        }
+        function openExpenditureBillsModal() {
+            document.getElementById('expenditure-bills-modal')?.classList.remove('hidden');
+        }
+        function closeExpenditureBillsModal() {
+            document.getElementById('expenditure-bills-modal')?.classList.add('hidden');
         }
 
         const DEPARTMENT_HEAD_QUARTERS_MAP = @js($headQuartersMap);
@@ -2141,20 +2300,20 @@
             heads.forEach(h => {
                 const balance = Math.max(0, (parseFloat(h.released_budget) || 0) - (parseFloat(h.expenditure) || 0));
                 html += `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 px-3 text-center font-mono text-slate-600 font-bold">${String(h.year || '2026-2027').replace(/^\s*FY\s+/i, '')}</td>
-                        <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHtml(h.head_name)}</td>
-                        <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${Number(h.original_budget).toLocaleString()}</td>
-                        <td class="py-2.5 px-3 text-right font-mono font-bold ${h.expenditure > 0 ? 'text-rose-600' : 'text-slate-400'}">${Number(h.expenditure).toLocaleString()}</td>
-                        <td class="py-2.5 px-3 text-right font-mono font-bold text-indigo-700">${Number(h.released_budget).toLocaleString()}</td>
-                        <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700 bg-emerald-50/40">${Number(balance).toLocaleString()}</td>
-                        <td class="py-2.5 px-3 text-center">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" onclick="editBudgetHead(${h.id})" class="text-slate-400 hover:text-indigo-600 transition" title="Edit head amounts">
-                                    <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <tr>
+                        <td style="font-weight: 700; color: #475569;">${String(h.year || '2026-2027').replace(/^\s*FY\s+/i, '')}</td>
+                        <td style="text-align: left !important; font-weight: 700; color: #0B2863;">${escapeHtml(h.head_name)}</td>
+                        <td style="font-weight: 700;">${Number(h.original_budget).toLocaleString()}</td>
+                        <td style="font-weight: 800; color: ${h.expenditure > 0 ? '#DC2626' : '#64748B'};">${Number(h.expenditure).toLocaleString()}</td>
+                        <td style="font-weight: 700; color: #0052B4;">${Number(h.released_budget).toLocaleString()}</td>
+                        <td style="font-weight: 700; color: #15803D;">${Number(balance).toLocaleString()}</td>
+                        <td>
+                            <div style="display: inline-flex; align-items: center; gap: 6px; justify-content: center;">
+                                <button type="button" onclick="editBudgetHead(${h.id})" class="ds-act-btn" style="background:#DBEAFE;color:#0052B4;border:1px solid #93C5FD;" title="Edit head amounts">
+                                    <i class="fa-solid fa-pen"></i>
                                 </button>
-                                <button type="button" onclick="deleteBudgetHead(${h.id})" class="text-slate-400 hover:text-rose-600 transition" title="Delete head">
-                                    <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <button type="button" onclick="deleteBudgetHead(${h.id})" class="ds-act-btn" style="background:#FFE4E6;color:#DC2626;border:1px solid #FDA4AF;" title="Delete head">
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
                         </td>

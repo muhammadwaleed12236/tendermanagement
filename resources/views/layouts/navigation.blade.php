@@ -354,11 +354,50 @@
                 </span>
 
                 @auth
+                    @php
+                        $navUser = Auth::user();
+                        $canBillsView = $navUser->hasAnyPermission(['bills.view', 'bills.create', 'bills.edit', 'bills.status', 'bills.delete']);
+                        $canBillsCreate = $navUser->hasPermission('bills.create');
+                        $canPolCreate = $navUser->hasAnyPermission(['bills.create', 'bills.fuel_rates']);
+                        $canFuelRates = $navUser->hasPermission('bills.fuel_rates');
+                        $canBillingLedger = $navUser->hasAnyPermission(['bills.ledger', 'bills.view']);
+                        $canCheques = $navUser->hasAnyPermission(['cheques.view', 'cheques.create', 'cheques.delete']);
+                        $canDepts = $navUser->hasAnyPermission(['departments.view', 'departments.manage']);
+                        $canProducts = $navUser->hasAnyPermission(['products.view', 'products.manage']);
+
+                        $canTendersCreate = $navUser->hasAnyPermission(['tenders.create', 'tenders.manage']);
+                        $canTendersView = $navUser->hasAnyPermission(['tenders.view', 'tenders.create', 'tenders.manage']);
+                        $canTsp = $navUser->hasPermission('tsp.manage');
+                        $canTendersAny = $canTendersView || $canTsp;
+
+                        $canEpadsView = $navUser->hasAnyPermission(['epads.view', 'epads.manage']);
+                        $canEpadsManage = $navUser->hasPermission('epads.manage');
+
+                        $canBillingCol1 = $canBillsCreate || $canPolCreate || $canBillsView || $canFuelRates;
+                        $canBillingCol2 = $canCheques || $canDepts || $canProducts || $canBillingLedger;
+                        $canBillingAny = $canBillingCol1 || $canBillingCol2;
+
+                        $canExpenses = $navUser->hasAnyPermission(['finance.expenses', 'finance.expenses.view', 'finance.view']);
+                        $canBanks = $navUser->hasAnyPermission(['finance.banks', 'finance.banks.addedit', 'finance.bankvaults.view', 'finance.vaults.addedit', 'finance.bankvaults.transactions', 'finance.view']);
+                        $canBudgetAny = $canDepts || $canExpenses || $canBanks;
+
+                        $canCompanies = $navUser->hasAnyPermission(['companies.view', 'companies.manage']);
+                        $canLetterheads = $navUser->hasAnyPermission(['letterheads.manage', 'companies.manage']);
+                        $canBillSerials = $navUser->hasPermission('bill_serials.manage');
+                        $canUsers = $navUser->hasAnyPermission(['users.view', 'users.manage']);
+                        $canActivityLogs = $navUser->hasPermission('activity_logs.view');
+                        $canMasterAny = $canCompanies || $canLetterheads || $canBillSerials || $canUsers || $canActivityLogs;
+
+                        $canAdvance = !$navUser->isVendor() && $navUser->hasAnyPermission(['advance_payments.view', 'advance_payments.manage']);
+                        $canTodos = $navUser->hasAnyPermission(['todos.view', 'todos.manage']);
+                    @endphp
+                    @if($canBillsCreate)
                     <!-- Quick Bill CTA Button (Vibrant 3D Gradient) -->
                     <a href="{{ route('bills.create') }}" class="nav-btn-quick-bill hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] whitespace-nowrap">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         <span>Generate Bill</span>
                     </a>
+                    @endif
 
                     <!-- Notification Bell Icon with Dropdown -->
                     @php
@@ -569,6 +608,7 @@
                         </a>
 
                         <!-- 2. Tenders Management (Independent Option) -->
+                        @if($canTendersAny)
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
                                     class="nav-pill-item inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-2 sm:py-2.5 rounded-xl text-[13px] xl:text-[13.5px] font-black tracking-tight whitespace-nowrap {{ (request()->routeIs('tenders.*') && request('tender_type') !== 'epad' && request('type') !== 'epad') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
@@ -595,6 +635,7 @@
                                         <span>Tenders Operations</span>
                                     </div>
 
+                                    @if($canTendersCreate)
                                     <!-- 1. Create Tender -->
                                     <a href="{{ route('tenders.create') }}" @click="open = false" 
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('tenders.create') && request('type') !== 'epad' ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -606,7 +647,9 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Entry & publishing wizard</div>
                                         </div>
                                     </a>
+                                    @endif
 
+                                    @if($canTendersView)
                                     <!-- 2. Tender Register -->
                                     <a href="{{ route('tenders.index') }}" @click="open = false" 
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('tenders.index') && request('tender_type') !== 'epad' ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -630,7 +673,9 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Won contracts, CDR security & fees</div>
                                         </div>
                                     </a>
+                                    @endif
 
+                                    @if($canTsp)
                                     <!-- 4. Tender Sales & Purchase -->
                                     <a href="{{ route('tsp.dashboard') }}" @click="open = false" 
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('tsp.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -642,11 +687,14 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Vendor purchases, supply & profit</div>
                                         </div>
                                     </a>
+                                    @endif
                                 </div>
                             </div>
                         </div>
+                        @endif
 
                         <!-- 3. EPADS 2.0 (Independent Option) -->
+                        @if($canEpadsView)
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
                                     class="nav-pill-item inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-2 sm:py-2.5 rounded-xl text-[13px] xl:text-[13.5px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('epads.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#881337]' }}">
@@ -675,6 +723,7 @@
                                         <span class="text-[10px] font-bold text-slate-500 normal-case tracking-normal pl-5">EPAD 2.0 E-Procurement</span>
                                     </div>
 
+                                    @if($canEpadsManage)
                                     <!-- 1. Create EPADS -->
                                     <a href="{{ route('epads.create') }}" @click="open = false" 
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('epads.create') ? 'bg-rose-50 text-[#881337] font-black' : 'text-slate-700 hover:text-[#881337]' }}">
@@ -688,6 +737,7 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Quick e-procurement creation</div>
                                         </div>
                                     </a>
+                                    @endif
 
                                     <!-- 2. EPADS Records & Reports -->
                                     <a href="{{ route('epads.index') }}" @click="open = false" 
@@ -703,8 +753,10 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
 
                         <!-- 3. Billing & Cheques (All 9 Modules Mega Dropdown) -->
+                        @if($canBillingAny)
                         @php
                             $billingMenuActive = request()->routeIs('bills.*')
                                 || request()->routeIs('fuel-rates.*')
@@ -712,6 +764,7 @@
                                 || request()->routeIs('departments.*')
                                 || request()->routeIs('products.*')
                                 || request()->routeIs('department-billing-ledger.*');
+                            $bothBillingCols = $canBillingCol1 && $canBillingCol2;
                         @endphp
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
@@ -730,17 +783,19 @@
                                  x-transition:leave="transition ease-in duration-120"
                                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                                  x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
-                                 class="absolute left-0 mt-2 w-[600px] sm:w-[630px] mega-dropdown-panel rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 shadow-2xl shadow-slate-900/15 p-3.5 z-50 nav-dropdown-enter"
-                                 style="display: none; width: 620px; min-width: 560px; max-width: calc(100vw - 2rem);">
+                                 class="absolute left-0 mt-2 mega-dropdown-panel rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 shadow-2xl shadow-slate-900/15 p-3.5 z-50 nav-dropdown-enter"
+                                 style="display: none; width: {{ $bothBillingCols ? '620px' : '340px' }}; min-width: {{ $bothBillingCols ? '560px' : '310px' }}; max-width: calc(100vw - 2rem);">
                                 
-                                <div class="grid grid-cols-2 mega-dropdown-grid divide-x divide-slate-100 gap-x-2">
+                                <div class="grid {{ $bothBillingCols ? 'grid-cols-2 divide-x divide-slate-100 gap-x-2' : 'grid-cols-1' }} mega-dropdown-grid">
+                                    @if($canBillingCol1)
                                     <!-- Column 1: Billing, Queue & Fuel Rates (Modules 1-5) -->
-                                    <div class="pr-2 space-y-1 mega-dropdown-col">
+                                    <div class="{{ $bothBillingCols ? 'pr-2' : '' }} space-y-1 mega-dropdown-col">
                                         <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#0056d2] border-b border-blue-50 flex items-center gap-1.5">
                                             <i class="fa-solid fa-file-invoice-dollar text-[#0056d2]"></i>
                                             <span>Billing &amp; Fuel Modules</span>
                                         </div>
 
+                                        @if($canBillsCreate)
                                         <!-- 1. Create New Bill -->
                                         <a href="{{ route('bills.create') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.create') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
@@ -752,7 +807,9 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Standard purchase invoice &amp; taxes</div>
                                             </div>
                                         </a>
+                                        @endif
 
+                                        @if($canPolCreate)
                                         <!-- 2. Create New POL Bill -->
                                         <a href="{{ route('bills.create-pol') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.create-pol') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -764,7 +821,9 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">POL billing engine &amp; fuel invoice</div>
                                             </div>
                                         </a>
+                                        @endif
 
+                                        @if($canBillsView)
                                         <!-- 3. Daily Billing Report -->
                                         <a href="{{ route('bills.daily-report') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.daily-report*') ? 'bg-amber-50 text-[#ea580c] font-black' : 'text-slate-700 hover:text-[#ea580c]' }}">
@@ -788,7 +847,9 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Batch invoice printing &amp; queue</div>
                                             </div>
                                         </a>
+                                        @endif
 
+                                        @if($canFuelRates)
                                         <!-- 5. Daily Fuel Rates -->
                                         <a href="{{ route('fuel-rates.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-700 font-black' : 'text-slate-700 hover:text-cyan-700' }}">
@@ -800,15 +861,19 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Al-Mahran Petrol / Diesel &amp; holidays</div>
                                             </div>
                                         </a>
+                                        @endif
                                     </div>
+                                    @endif
 
+                                    @if($canBillingCol2)
                                     <!-- Column 2: Cheques, Cost Centres, Catalog & Ledger (Modules 6-9) -->
-                                    <div class="pl-2 space-y-1 mega-dropdown-col">
+                                    <div class="{{ $bothBillingCols ? 'pl-2' : '' }} space-y-1 mega-dropdown-col">
                                         <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#cd3805] border-b border-orange-50 flex items-center gap-1.5">
                                             <i class="fa-solid fa-money-check-dollar text-[#cd3805]"></i>
                                             <span>Cheques, Masters &amp; Ledger</span>
                                         </div>
 
+                                        @if($canCheques)
                                         <!-- 6. Cheque Details -->
                                         <a href="{{ route('cheques.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('cheques.*') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
@@ -820,7 +885,9 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">AGPR cheques, GST/SST &amp; reports</div>
                                             </div>
                                         </a>
+                                        @endif
 
+                                        @if($canDepts)
                                         <!-- 7. Create Departments & Cost Centre -->
                                         <a href="{{ route('departments.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('departments.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -832,7 +899,9 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Departments, cost centers &amp; details</div>
                                             </div>
                                         </a>
+                                        @endif
 
+                                        @if($canProducts)
                                         <!-- 8. Product & Item Catalog -->
                                         <a href="{{ route('products.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('products.*') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
@@ -844,7 +913,9 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Catalog items, unit rates &amp; import</div>
                                             </div>
                                         </a>
+                                        @endif
 
+                                        @if($canBillingLedger)
                                         <!-- 9. Department Billing Ledger -->
                                         <a href="{{ route('department-billing-ledger.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('department-billing-ledger.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -856,12 +927,16 @@
                                                 <div class="text-[11px] font-medium text-slate-500 truncate">Billing ledger report &amp; Excel export</div>
                                             </div>
                                         </a>
+                                        @endif
                                     </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
+                        @endif
 
                         <!-- 4. Budget & Finance (Single-Column Dropdown matching Tender Management) -->
+                        @if($canBudgetAny)
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
                                     class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('department-budgets.*') || request()->routeIs('expenses.module.*') || request()->routeIs('banks.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
@@ -888,6 +963,7 @@
                                         <span>Budget &amp; Finance</span>
                                     </div>
 
+                                    @if($canDepts)
                                     <!-- 1. Department Budget Allocations -->
                                     <a href="{{ route('department-budgets.index') }}" @click="open = false"
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('department-budgets.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
@@ -899,9 +975,10 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Original budgets, releases &amp; imports</div>
                                         </div>
                                     </a>
+                                    @endif
 
                                     <!-- 2. Operational Expenses -->
-                                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
+                                    @if($canExpenses)
                                     <a href="{{ route('expenses.module.dashboard') }}" @click="open = false"
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
                                         <div class="item-icon-box w-8 h-8 rounded-lg bg-emerald-100 text-[#0d9467] border-b-2 border-emerald-300 flex items-center justify-center shrink-0 shadow-2xs">
@@ -914,6 +991,7 @@
                                     </a>
                                     @endif
 
+                                    @if($canBanks)
                                     <!-- 3. Bank Accounts Details -->
                                     <a href="{{ route('banks.index') }}" @click="open = false"
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('banks.*') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
@@ -925,11 +1003,14 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Accounts, vaults, transfers &amp; reports</div>
                                         </div>
                                     </a>
+                                    @endif
                                 </div>
                             </div>
                         </div>
+                        @endif
 
                         <!-- 5. Master Data Management (Single-Column Dropdown matching 5 Folder Modules) -->
+                        @if($canMasterAny)
                         @php
                             $mdmMenuActive = request()->routeIs('companies.*')
                                 || request()->routeIs('bill-serials.*')
@@ -964,6 +1045,7 @@
                                         <span>Master Data Management</span>
                                     </div>
 
+                                    @if($canCompanies)
                                     <!-- 1. Bidding Companies -->
                                     <a href="{{ route('companies.index') }}" @click="open = false"
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('companies.index') || request()->routeIs('companies.invoice-gallery') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
@@ -975,7 +1057,9 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Companies, FBR &amp; bank disbursement setup</div>
                                         </div>
                                     </a>
+                                    @endif
 
+                                    @if($canLetterheads)
                                     <!-- 2. Official Letterheads -->
                                     <a href="{{ route('companies.letterheads') }}" @click="open = false"
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('companies.letterhead*') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
@@ -987,7 +1071,9 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Letterhead &amp; inner body designer</div>
                                         </div>
                                     </a>
+                                    @endif
 
+                                    @if($canBillSerials)
                                     <!-- 3. Invoice Number Management -->
                                     <a href="{{ route('bill-serials.index') }}" @click="open = false"
                                        class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bill-serials.*') ? 'bg-indigo-50 text-[#1d4ed8] font-black' : 'text-slate-700 hover:text-[#1d4ed8]' }}">
@@ -999,9 +1085,10 @@
                                             <div class="text-[11px] font-medium text-slate-500 truncate">Bill &amp; serial numbers import, lock &amp; stock</div>
                                         </div>
                                     </a>
+                                    @endif
 
                                     <!-- 4. Users & Permissions -->
-                                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('users.view'))
+                                    @if($canUsers)
                                         <a href="{{ route('users.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('users.*') || request()->routeIs('roles.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
                                             <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#0056d2] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
@@ -1018,7 +1105,7 @@
                                     @endif
 
                                     <!-- 5. Users Activity Logs -->
-                                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('activity_logs.view'))
+                                    @if($canActivityLogs)
                                         <a href="{{ route('activity-logs.index') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('activity-logs.*') ? 'bg-rose-50 text-[#881337] font-black' : 'text-slate-700 hover:text-[#881337]' }}">
                                             <div class="item-icon-box w-8 h-8 rounded-lg bg-rose-100 text-[#881337] border-b-2 border-rose-300 flex items-center justify-center shrink-0 shadow-2xs">
@@ -1036,9 +1123,10 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
 
                         <!-- 5.5 Advance Payment Management (Direct Link to Dashboard; no dropdown) -->
-                        @if(!Auth::user()->isVendor())
+                        @if($canAdvance)
                             <a href="{{ route('advance-payments.dashboard') }}"
                                class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('advance-payments.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
                                 <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('advance-payments.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1049,6 +1137,7 @@
                         @endif
 
                         <!-- 6. To-Do List & Tasks -->
+                        @if($canTodos)
                         <a href="{{ route('todos.index') }}" 
                            class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('todos.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
                             <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('todos.*') ? 'text-white' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1064,21 +1153,28 @@
                                 </span>
                             @endif
                         </a>
+                        @endif
                     @endauth
                 </div>
 
                 <!-- Right Quick CTA Action Buttons (Solid 3D Tactile Buttons) -->
+                @auth
                 <div class="nav-tier2-actions hidden lg:flex items-center gap-2 shrink-0">
+                    @if($canTendersCreate)
                     <a href="{{ route('tenders.create') }}" class="nav-btn-tender px-3.5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-[13px] font-black tracking-tight inline-flex items-center gap-1.5 whitespace-nowrap">
                         <svg width="16" height="16" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         <span>New Tender</span>
                     </a>
+                    @endif
 
+                    @if($canBillsCreate)
                     <a href="{{ route('bills.create') }}" class="nav-btn-bill px-3.5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-[13px] font-black tracking-tight inline-flex items-center gap-1.5 whitespace-nowrap">
                         <svg width="16" height="16" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         <span>New Bill</span>
                     </a>
+                    @endif
                 </div>
+                @endauth
             </div>
         </div>
 
@@ -1096,7 +1192,7 @@
                     <span>{{ __('Dashboard') }}</span>
                 </a>
 
-                @if(!Auth::user()->isVendor())
+                @if($canAdvance)
                     <!-- Advance Payment (Direct link to Dashboard; no dropdown) -->
                     <a href="{{ route('advance-payments.dashboard') }}"
                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('advance-payments.*') ? 'bg-blue-50 text-[#0056d2] border border-blue-200' : 'text-slate-700 hover:bg-slate-100' }}">
@@ -1107,6 +1203,7 @@
                     </a>
                 @endif
 
+                @if($canTodos)
                 <!-- To-Do List -->
                 <a href="{{ route('todos.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold {{ request()->routeIs('todos.*') ? 'bg-blue-50 text-[#0056d2] border border-blue-200' : 'text-slate-700 hover:bg-slate-100' }}">
                     <div class="flex items-center gap-2.5">
@@ -1119,14 +1216,19 @@
                         </span>
                     @endif
                 </a>
+                @endif
 
+                @if($canTendersAny)
                 <!-- Tender Management System Section -->
                 <div class="space-y-1">
                     <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Tender Management System</div>
+                    @if($canTendersCreate)
                     <a href="{{ route('tenders.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>+ Create New Tender</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800">Wizard</span>
                     </a>
+                    @endif
+                    @if($canTendersView)
                     <a href="{{ route('tenders.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Tender Register</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">Register</span>
@@ -1135,95 +1237,135 @@
                         <span>Tender & Contract Management</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Contracts</span>
                     </a>
+                    @endif
+                    @if($canTsp)
                     <a href="{{ route('tsp.dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
                         <span>Tender Sales & Purchase</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">S&amp;P</span>
                     </a>
+                    @endif
                 </div>
+                @endif
 
+                @if($canEpadsView)
                 <!-- EPADS 2.0 Section (Independent) -->
                 <div class="space-y-1">
                     <div class="px-3 text-[10px] font-black uppercase tracking-wider text-rose-800">EPADS 2.0 Management</div>
+                    @if($canEpadsManage)
                     <a href="{{ route('epads.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-rose-50">
                         <span>Create EPADS</span>
                     </a>
+                    @endif
                     <a href="{{ route('epads.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-rose-50">
                         <span>EPADS Records &amp; Reports</span>
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 border border-rose-200">EPAD</span>
                     </a>
                 </div>
+                @endif
 
+                @if($canBillingAny)
                 <!-- Billing & Cheques Section (All 9 Modules) -->
                 <div class="space-y-1">
                     <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Billing &amp; Cheques</div>
+                    @if($canBillsCreate)
                     <a href="{{ route('bills.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.create') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Create New Bill</span>
                     </a>
+                    @endif
+                    @if($canPolCreate)
                     <a href="{{ route('bills.create-pol') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.create-pol') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Create New POL Bill</span>
                     </a>
+                    @endif
+                    @if($canBillsView)
                     <a href="{{ route('bills.daily-report') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.daily-report*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Daily Billing Report</span>
                     </a>
                     <a href="{{ route('bills.ready-to-print') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.ready-to-print*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Ready To Print Invoice &amp; Bill Queue</span>
                     </a>
+                    @endif
+                    @if($canFuelRates)
                     <a href="{{ route('fuel-rates.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-800' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Daily Fuel Rates</span>
                     </a>
+                    @endif
+                    @if($canCheques)
                     <a href="{{ route('cheques.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('cheques.*') ? 'bg-orange-50 text-[#cd3805]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Cheque Details</span>
                     </a>
+                    @endif
+                    @if($canDepts)
                     <a href="{{ route('departments.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('departments.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Create Departments &amp; Cost Centre</span>
                     </a>
+                    @endif
+                    @if($canProducts)
                     <a href="{{ route('products.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('products.*') ? 'bg-emerald-50 text-[#0d9467]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Product &amp; Item Catalog</span>
                     </a>
+                    @endif
+                    @if($canBillingLedger)
                     <a href="{{ route('department-billing-ledger.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('department-billing-ledger.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Department Billing Ledger</span>
                     </a>
+                    @endif
                 </div>
+                @endif
 
+                @if($canBudgetAny)
                 <!-- Budget & Finance Section -->
                 <div class="space-y-1">
                     <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Budget &amp; Finance</div>
+                    @if($canDepts)
                     <a href="{{ route('department-budgets.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('department-budgets.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Department Budget Allocations</span>
                     </a>
-                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('finance.expenses') || Auth::user()->hasPermission('finance.view'))
+                    @endif
+                    @if($canExpenses)
                     <a href="{{ route('expenses.module.dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('expenses.module.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Operational Expenses</span>
                     </a>
                     @endif
+                    @if($canBanks)
                     <a href="{{ route('banks.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('banks.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Bank Accounts Details</span>
                     </a>
+                    @endif
                 </div>
+                @endif
 
+                @if($canMasterAny)
                 <!-- Master Data Management Section -->
                 <div class="space-y-1">
                     <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Master Data Management</div>
+                    @if($canCompanies)
                     <a href="{{ route('companies.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('companies.index') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Bidding Companies</span>
                     </a>
+                    @endif
+                    @if($canLetterheads)
                     <a href="{{ route('companies.letterheads') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('companies.letterhead*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Official Letterheads</span>
                     </a>
+                    @endif
+                    @if($canBillSerials)
                     <a href="{{ route('bill-serials.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bill-serials.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                         <span>Invoice Number Management</span>
                     </a>
-                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('users.view'))
+                    @endif
+                    @if($canUsers)
                         <a href="{{ route('users.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('users.*') || request()->routeIs('roles.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                             <span>Users &amp; Permissions</span>
                         </a>
                     @endif
-                    @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('activity_logs.view'))
+                    @if($canActivityLogs)
                         <a href="{{ route('activity-logs.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('activity-logs.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
                             <span>Users Activity Logs</span>
                         </a>
                     @endif
                 </div>
+                @endif
 
                 <!-- Actions -->
                 <div class="pt-3 border-t border-slate-200 space-y-2">
@@ -1234,9 +1376,13 @@
                         @endif
                     </a>
                     <div class="flex items-center justify-between pt-1">
+                        @if($canBillsCreate)
                         <a href="{{ route('bills.create') }}" class="text-xs font-bold text-[#0056d2] hover:text-[#0b327b]">
                             + {{ __('Generate New Bill') }}
                         </a>
+                        @else
+                        <span></span>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="text-xs font-bold text-rose-600 hover:text-rose-700">

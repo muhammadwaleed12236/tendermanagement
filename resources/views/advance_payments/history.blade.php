@@ -32,73 +32,77 @@
                         </div>
 
                         <div class="adv-panel-body" style="display:flex;flex-direction:column;gap:14px;">
-                            {{-- 9-Filter Panel --}}
-                            <form method="GET" action="{{ route('advance-payments.history') }}" class="adv-filter-bar no-print">
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Date From</label>
-                                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
+                            {{-- 9-Filter Panel: Row 1 (Date From .. Contact No.) | Row 2 (Cost Centre .. Reset) --}}
+                            <form method="GET" action="{{ route('advance-payments.history') }}" class="adv-filter-bar adv-cascade-form no-print" style="flex-direction:column;align-items:stretch;gap:10px;">
+                                <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;">
+                                    <div>
+                                        <label class="adv-label">Date From</label>
+                                        <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
+                                    </div>
+                                    <div>
+                                        <label class="adv-label">Date To</label>
+                                        <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input">
+                                    </div>
+                                    <div>
+                                        <label class="adv-label">Contact Person</label>
+                                        <select name="filter_contact_person" class="adv-select">
+                                            <option value="">-- All Contact Persons --</option>
+                                            @foreach($contactPersons as $cp)
+                                                <option value="{{ $cp }}" {{ request('filter_contact_person') === $cp ? 'selected' : '' }}>{{ $cp }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="adv-label">Contact No.</label>
+                                        <select name="filter_contact_no" class="adv-select">
+                                            <option value="">-- All Contact Nos. --</option>
+                                            @foreach($contactNos as $cn)
+                                                <option value="{{ $cn }}" {{ request('filter_contact_no') === $cn ? 'selected' : '' }}>{{ $cn }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Date To</label>
-                                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input">
-                                </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Contact Person</label>
-                                    <select name="filter_contact_person" class="adv-select">
-                                        <option value="">-- All Contact Persons --</option>
-                                        @foreach($contactPersons as $cp)
-                                            <option value="{{ $cp }}" {{ request('filter_contact_person') === $cp ? 'selected' : '' }}>{{ $cp }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Contact No.</label>
-                                    <select name="filter_contact_no" class="adv-select">
-                                        <option value="">-- All Contact Nos. --</option>
-                                        @foreach($contactNos as $cn)
-                                            <option value="{{ $cn }}" {{ request('filter_contact_no') === $cn ? 'selected' : '' }}>{{ $cn }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Cost Centre</label>
-                                    <select name="filter_cost_centre" class="adv-select">
-                                        <option value="">-- All Cost Centres --</option>
-                                        @foreach($costCentres as $cc)
-                                            <option value="{{ $cc }}" {{ request('filter_cost_centre') === $cc ? 'selected' : '' }}>{{ $cc }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Department Name</label>
-                                    <select name="filter_department_id" class="adv-select">
-                                        <option value="">-- All Departments --</option>
-                                        @foreach($departments as $dept)
-                                            <option value="{{ $dept->id }}" {{ (string) request('filter_department_id') === (string) $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Transaction Type</label>
-                                    <select name="filter_type" class="adv-select">
-                                        <option value="">-- All Types --</option>
-                                        <option value="debit" {{ request('filter_type') === 'debit' ? 'selected' : '' }}>Advance (Debit)</option>
-                                        <option value="credit" {{ request('filter_type') === 'credit' ? 'selected' : '' }}>Payment (Credit)</option>
-                                    </select>
-                                </div>
-                                <div class="adv-filter-col">
-                                    <label class="adv-label">Payment Mode</label>
-                                    <select name="filter_payment_mode" class="adv-select">
-                                        <option value="">-- All Payment Modes --</option>
-                                        @foreach(\App\Http\Controllers\AdvancePaymentController::PAYMENT_MODES as $pm)
-                                            <option value="{{ $pm }}" {{ request('filter_payment_mode') === $pm ? 'selected' : '' }}>{{ $pm }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div style="display:flex;gap:8px;align-items:center;">
-                                    <button type="submit" class="adv-btn adv-btn-blue"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
-                                    <a href="{{ route('advance-payments.history', request()->query()) }}" class="adv-btn adv-btn-white"><i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span></a>
-                                    <a href="{{ route('advance-payments.history') }}" class="adv-btn adv-btn-white"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></a>
+                                <div style="display:grid;grid-template-columns:minmax(100px,0.85fr) minmax(130px,1.2fr) minmax(105px,0.9fr) minmax(105px,0.9fr) auto;gap:10px;align-items:end;width:100%;">
+                                    <div>
+                                        <label class="adv-label">Cost Centre</label>
+                                        <select name="filter_cost_centre" class="adv-select">
+                                            <option value="">-- All Cost Centres --</option>
+                                            @foreach($costCentres as $cc)
+                                                <option value="{{ $cc }}" {{ request('filter_cost_centre') === $cc ? 'selected' : '' }}>{{ $cc }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="adv-label">Department Name</label>
+                                        <select name="filter_department_id" class="adv-select">
+                                            <option value="">-- All Departments --</option>
+                                            @foreach($departments as $dept)
+                                                <option value="{{ $dept->id }}" {{ (string) request('filter_department_id') === (string) $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="adv-label">Transaction Type</label>
+                                        <select name="filter_type" class="adv-select">
+                                            <option value="">-- All Types --</option>
+                                            <option value="debit" {{ request('filter_type') === 'debit' ? 'selected' : '' }}>Advance (Debit)</option>
+                                            <option value="credit" {{ request('filter_type') === 'credit' ? 'selected' : '' }}>Payment (Credit)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="adv-label">Payment Mode</label>
+                                        <select name="filter_payment_mode" class="adv-select">
+                                            <option value="">-- All Payment Modes --</option>
+                                            @foreach(\App\Http\Controllers\AdvancePaymentController::PAYMENT_MODES as $pm)
+                                                <option value="{{ $pm }}" {{ request('filter_payment_mode') === $pm ? 'selected' : '' }}>{{ $pm }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div style="display:flex;gap:6px;align-items:center;white-space:nowrap;">
+                                        <button type="submit" class="adv-btn adv-btn-blue adv-btn-sm"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
+                                        <a href="{{ route('advance-payments.history', request()->query()) }}" class="adv-btn adv-btn-white adv-btn-sm"><i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span></a>
+                                        <a href="{{ route('advance-payments.history') }}" class="adv-btn adv-btn-white adv-btn-sm"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></a>
+                                    </div>
                                 </div>
                             </form>
 
@@ -126,24 +130,24 @@
                                 </div>
                             </div>
 
-                            {{-- Full Chronological History Data Grid --}}
+                            {{-- Full Chronological History Data Grid (Fits cleanly with zero horizontal scrollbar) --}}
                             <div class="adv-table-wrap">
-                                <table class="adv-table">
+                                <table class="adv-table adv-table-compact adv-table-history">
                                     <thead>
                                         <tr>
-                                            <th>Sr. No.</th>
-                                            <th>Trans. Date</th>
-                                            <th>Trans. No.</th>
-                                            <th>Transaction Type</th>
+                                            <th style="width:42px;white-space:nowrap;">Sr. No.</th>
+                                            <th style="width:74px;">Trans. Date</th>
+                                            <th style="width:82px;">Trans. No.</th>
+                                            <th style="width:94px;">Transaction Type</th>
                                             <th>Contact Person</th>
-                                            <th>Contact No.</th>
-                                            <th>Cost Centre</th>
+                                            <th style="width:88px;">Contact No.</th>
+                                            <th style="width:66px;">Cost Centre</th>
                                             <th>Department Name</th>
                                             <th>Description</th>
-                                            <th>Debit (PKR)</th>
-                                            <th>Credit (PKR)</th>
-                                            <th>Balance (PKR)</th>
-                                            <th class="no-print">Action</th>
+                                            <th style="width:70px;">Debit (PKR)</th>
+                                            <th style="width:70px;">Credit (PKR)</th>
+                                            <th style="width:72px;">Balance (PKR)</th>
+                                            <th style="width:64px;" class="no-print">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -153,10 +157,8 @@
                                                 $isCreditType = $tx->entry_source === \App\Models\AdvanceTransaction::SOURCE_RECEIVE_PAYMENT || $tx->credit_value > 0 && $tx->debit_value <= 0;
                                             @endphp
                                             <tr>
-                                                <td style="font-weight:700;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
-                                                <td style="white-space:nowrap;">
-                                                    <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $tx->transaction_date?->format('d-M-Y') ?? '-' }}
-                                                </td>
+                                                <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td style="white-space:nowrap;">{{ $tx->transaction_date?->format('d-M-Y') ?? '-' }}</td>
                                                 <td style="font-weight:800;white-space:nowrap;color:#0052B4;">{{ $tx->advance_no }}</td>
                                                 <td>
                                                     @if($isCreditType)

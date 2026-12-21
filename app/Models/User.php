@@ -116,19 +116,30 @@ class User extends Authenticatable
             return true;
         }
 
-        // Custom permissions explicit grant / deny
+        // Explicit custom permissions strictly govern access when configured
         if (is_array($this->custom_permissions)) {
             if (in_array("!{$permission}", $this->custom_permissions, true)) {
                 return false; // explicitly denied
             }
-            if (in_array($permission, $this->custom_permissions, true)) {
-                return true; // explicitly granted
-            }
+            return in_array($permission, $this->custom_permissions, true);
         }
 
-        // Fall back to role permissions
+        // Fall back to role permissions only when custom_permissions is null (role default)
         $rolePermissions = \App\Services\PermissionService::getPermissionsForRole($this->role ?? 'vendor');
         return in_array($permission, $rolePermissions, true);
+    }
+
+    /**
+     * Check if user has any of the specified permissions
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission((string) $permission)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -48,21 +48,21 @@
     .adv-breadcrumb a { color: #0052B4; text-decoration: none; font-weight: 700; }
     .adv-breadcrumb a:hover { text-decoration: underline; }
 
-    /* Top Master Header Banner using uploaded Coins Banner Artwork */
+    /* Top Master Header Banner matching Software Lock PDF Royal Blue Pattern + Uploaded Coins Artwork */
     .adv-masthead {
         width: 100%;
         min-height: 94px;
         padding: 16px 24px;
         border-radius: 14px;
         border: 2px solid #FFFFFF;
-        background-color: #d6ebff;
+        background-color: #0052B4;
         background-image:
-            linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 247, 255, 0.90) 42%, rgba(239, 247, 255, 0.28) 63%, rgba(255, 255, 255, 0) 82%),
+            linear-gradient(90deg, #00449E 0%, #0866D9 46%, rgba(8, 102, 217, 0.72) 68%, rgba(8, 102, 217, 0.16) 100%),
             url("{{ asset('images/advance-payment-coins.jpg') }}");
         background-position: right center;
         background-repeat: no-repeat;
         background-size: auto 100%;
-        box-shadow: 0 6px 18px rgba(0, 65, 130, 0.14);
+        box-shadow: 0 8px 22px rgba(0, 65, 130, 0.20);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -73,42 +73,45 @@
     .adv-masthead-left {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 15px;
         position: relative;
         z-index: 2;
-        max-width: 68%;
+        max-width: 70%;
     }
     .adv-masthead-icon {
         width: 52px;
         height: 52px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0866D9 0%, #00449E 100%);
-        color: #FFFFFF;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);
+        color: #0866D9;
+        border: 1.5px solid #BFDBFE;
+        border-bottom: 3px solid #93C5FD;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
-        box-shadow: 0 4px 12px rgba(0, 82, 180, 0.30);
+        font-size: 25px;
+        box-shadow: 0 6px 14px rgba(0, 29, 74, 0.28);
         flex-shrink: 0;
     }
     .adv-masthead-divider {
         width: 2px;
         height: 44px;
-        background: rgba(0, 82, 180, 0.25);
+        background: rgba(255, 255, 255, 0.55);
         flex-shrink: 0;
     }
     .adv-masthead-title {
         margin: 0;
         font-size: 22px;
         font-weight: 800;
-        color: #0B2863;
+        color: #FFFFFF;
         line-height: 1.2;
         letter-spacing: -0.01em;
+        text-shadow: 0 1px 3px rgba(0, 29, 74, 0.25);
     }
     .adv-masthead-sub {
         margin: 3px 0 0;
         font-size: 13px;
-        color: #334155;
+        color: #E3F2FD;
         font-weight: 600;
     }
 
@@ -179,7 +182,6 @@
     .adv-side-pill.tone-cyan .adv-side-pill-ico    { background: #E0F2FE; color: #0284C7; }
     .adv-side-pill.tone-indigo .adv-side-pill-ico  { background: #EDE9FE; color: #5B21B6; }
     .adv-side-pill.tone-green .adv-side-pill-ico   { background: #DCFCE7; color: #15803D; }
-    .adv-side-pill.tone-red { background: #FFF1F2; border-color: #FDA4AF; color: #B91C1C; }
     .adv-side-pill.tone-red .adv-side-pill-ico     { background: #FEE2E2; color: #DC2626; }
 
     .adv-side-pill:hover {
@@ -296,16 +298,16 @@
         z-index: 1;
     }
     .adv-kpi-blue   { background: #EAF3FF; border-color: #60A5FA; color: #0B2863; }
-    .adv-kpi-blue   .adv-kpi-icon { background: #1D4ED8; }
+    .adv-kpi-blue   .adv-kpi-icon { background: #1D4ED8; border-bottom: 4px solid #07255e; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.35); }
     .adv-kpi-blue   .adv-kpi-wave { color: #1D4ED8; }
     .adv-kpi-green  { background: #E9FBF0; border-color: #4ADE80; color: #14532D; }
-    .adv-kpi-green  .adv-kpi-icon { background: #16A34A; }
+    .adv-kpi-green  .adv-kpi-icon { background: #16A34A; border-bottom: 4px solid #064e3b; box-shadow: 0 8px 18px rgba(22, 163, 74, 0.35); }
     .adv-kpi-green  .adv-kpi-wave { color: #16A34A; }
     .adv-kpi-purple { background: #F4ECFF; border-color: #A855F7; color: #4C1D95; }
-    .adv-kpi-purple .adv-kpi-icon { background: #7C3AED; }
+    .adv-kpi-purple .adv-kpi-icon { background: #7C3AED; border-bottom: 4px solid #4c1d95; box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35); }
     .adv-kpi-purple .adv-kpi-wave { color: #7C3AED; }
     .adv-kpi-amber  { background: #FFF7ED; border-color: #FB923C; color: #9A3412; }
-    .adv-kpi-amber  .adv-kpi-icon { background: #EA580C; }
+    .adv-kpi-amber  .adv-kpi-icon { background: #EA580C; border-bottom: 4px solid #9a3412; box-shadow: 0 8px 18px rgba(234, 88, 12, 0.35); }
     .adv-kpi-amber  .adv-kpi-wave { color: #EA580C; }
 
     .adv-kpi-icon {
@@ -313,20 +315,26 @@
         z-index: 2;
         width: 50px;
         height: 50px;
-        border-radius: 13px;
+        border-radius: 14px;
+        border-top: 1.5px solid rgba(255, 255, 255, 0.4);
         color: #FFFFFF;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 22px;
         flex-shrink: 0;
-        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .adv-kpi-card:hover .adv-kpi-icon {
+        transform: scale(1.08) rotate(-4deg);
     }
     .adv-kpi-body {
         position: relative;
         z-index: 2;
         min-width: 0;
         flex: 1;
+        text-align: center;
     }
     .adv-kpi-lbl { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
     .adv-kpi-val { font-size: clamp(16px, 1.32vw, 20px); font-weight: 800; line-height: 1.2; margin-top: 3px; font-variant-numeric: tabular-nums; }
@@ -340,8 +348,9 @@
     .adv-filter-col { flex: 1 1 140px; min-width: 125px; }
     .adv-label { display: block; font-size: 12px; font-weight: 700; color: #0B2863; margin-bottom: 5px; }
     .adv-label .req { color: #DC2626; }
+    .adv-filter-bar > div { min-width: 0; }
     .adv-input, .adv-select, .adv-textarea {
-        width: 100%; background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
+        width: 100%; min-width: 0; background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
         font-size: 13px; font-weight: 600; color: #0F172A; padding: 7px 11px; height: 38px; outline: none;
     }
     .adv-input:focus, .adv-select:focus, .adv-textarea:focus {
@@ -383,43 +392,72 @@
     .adv-btn-white:hover { background: #EFF6FF; border-color: #1565C0; }
     .adv-btn-sm { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
 
-    /* Lock PDF Rounded Separated Center Table */
+    /* Lock PDF Rounded Separated Center Table — Zero Horizontal Scrollbar */
     .adv-table-wrap {
         width: 100%;
         border: 1.5px solid #B6D4F6;
         border-radius: 12px;
-        padding: 6px;
+        padding: 5px;
         background: #FFFFFF;
-        overflow-x: auto;
+        overflow-x: hidden;
     }
     .adv-table {
         width: 100%;
         border-collapse: separate;
-        border-spacing: 3px;
-        min-width: 780px;
+        border-spacing: 2px;
+        table-layout: auto;
     }
     .adv-table thead th {
         background: #D6E7FA;
         color: #0B2863;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 700;
-        padding: 9px 10px;
+        padding: 7px 6px;
         text-align: center;
-        white-space: nowrap;
+        white-space: normal;
+        line-height: 1.2;
         border-radius: 7px;
         border: 1px solid #BBD6F2;
         vertical-align: middle;
     }
     .adv-table tbody td {
         background: #FFFFFF;
-        padding: 9px 10px;
+        padding: 7px 6px;
         border: 1px solid #E3F2FD;
         border-radius: 7px;
-        font-size: 12.5px;
+        font-size: 11.5px;
+        line-height: 1.28;
         font-weight: 500;
         color: #111827;
         text-align: center;
         vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+    .adv-table-compact thead th {
+        font-size: 11px;
+        padding: 6px 4px;
+    }
+    .adv-table-compact tbody td {
+        font-size: 11px;
+        padding: 6px 4px;
+    }
+    .adv-table-history thead th {
+        font-size: 10.5px;
+        padding: 6px 3px;
+    }
+    .adv-table-history tbody td {
+        font-size: 10.5px;
+        padding: 6px 3px;
+    }
+    .adv-table-history .adv-pill-credit,
+    .adv-table-history .adv-pill-debit {
+        font-size: 10px;
+        padding: 2px 7px;
+    }
+    .adv-table-history .adv-icon-action {
+        width: 26px;
+        height: 26px;
+        font-size: 11.5px;
     }
     .adv-table tbody tr:hover td { background: #F4F9FF; }
     .adv-num { text-align: center !important; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
@@ -521,3 +559,90 @@
         @endforeach
     </div>
 @endif
+
+@php
+    $advDeptDir = \App\Models\Department::orderBy('name')
+        ->get(['id', 'name', 'code', 'head_of_department', 'contact_no'])
+        ->map(fn ($d) => [
+            'department_id' => (string) $d->id,
+            'department_name' => (string) $d->name,
+            'cost_centre' => (string) ($d->code ?? ''),
+            'contact_person' => (string) ($d->head_of_department ?: $d->name),
+            'contact_no' => (string) ($d->contact_no ?? ''),
+        ]);
+
+    $advTxDir = \App\Models\AdvanceTransaction::with('department:id,name,code,head_of_department,contact_no')
+        ->latest('id')
+        ->limit(200)
+        ->get()
+        ->map(fn ($t) => [
+            'department_id' => (string) ($t->department_id ?? ''),
+            'department_name' => (string) ($t->department?->name ?? ''),
+            'cost_centre' => (string) ($t->cost_centre ?: ($t->department?->code ?? '')),
+            'contact_person' => (string) ($t->contact_person ?: ($t->department?->head_of_department ?: ($t->department?->name ?? ''))),
+            'contact_no' => (string) ($t->contact_no ?: ($t->department?->contact_no ?? '')),
+        ]);
+
+    $advCascadeDirectory = $advTxDir->concat($advDeptDir)->values();
+@endphp
+
+<script>
+    (function () {
+        if (window.__advCascadeInit) return;
+        window.__advCascadeInit = true;
+        const ADV_DIRECTORY = @json($advCascadeDirectory);
+
+        function setFieldValue(el, val) {
+            if (!el || !val) return;
+            const target = String(val).trim();
+            if (!target) return;
+
+            if (el.tagName === 'SELECT') {
+                const lower = target.toLowerCase();
+                let found = Array.from(el.options).find(o => o.value.trim().toLowerCase() === lower);
+                if (!found) {
+                    const opt = document.createElement('option');
+                    opt.value = target;
+                    opt.textContent = target;
+                    el.appendChild(opt);
+                } else {
+                    el.value = found.value;
+                    return;
+                }
+            }
+            el.value = target;
+        }
+
+        function attachCascade(form) {
+            const cpEl = form.querySelector('[name="filter_contact_person"]');
+            const cnEl = form.querySelector('[name="filter_contact_no"]');
+            const ccEl = form.querySelector('[name="filter_cost_centre"]');
+            const dpEl = form.querySelector('[name="customer_id"], [name="filter_department_id"]');
+            if (!cpEl && !cnEl && !ccEl && !dpEl) return;
+
+            function findMatch(field, val) {
+                const v = String(val || '').trim().toLowerCase();
+                if (!v) return null;
+                return ADV_DIRECTORY.find(r => String(r[field] || '').trim().toLowerCase() === v)
+                    || ADV_DIRECTORY.find(r => String(r[field] || '').trim().toLowerCase().includes(v));
+            }
+
+            function applyRec(rec, except) {
+                if (!rec) return;
+                if (except !== 'cp' && cpEl && rec.contact_person) setFieldValue(cpEl, rec.contact_person);
+                if (except !== 'cn' && cnEl && rec.contact_no) setFieldValue(cnEl, rec.contact_no);
+                if (except !== 'cc' && ccEl && rec.cost_centre) setFieldValue(ccEl, rec.cost_centre);
+                if (except !== 'dp' && dpEl && rec.department_id) setFieldValue(dpEl, rec.department_id);
+            }
+
+            cpEl?.addEventListener('change', () => applyRec(findMatch('contact_person', cpEl.value), 'cp'));
+            ccEl?.addEventListener('change', () => applyRec(findMatch('cost_centre', ccEl.value), 'cc'));
+            dpEl?.addEventListener('change', () => applyRec(findMatch('department_id', dpEl.value), 'dp'));
+            cnEl?.addEventListener('change', () => applyRec(findMatch('contact_no', cnEl.value), 'cn'));
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form.adv-cascade-form').forEach(attachCascade);
+        });
+    })();
+</script>

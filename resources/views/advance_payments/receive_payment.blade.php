@@ -24,21 +24,24 @@
                                         <i class="fa-solid fa-plus"></i><span>New Payment</span>
                                     </a>
                                 @endif
+                                <a href="{{ route('advance-payments.receive-payment.export', request()->query()) }}" class="adv-btn adv-btn-green">
+                                    <i class="fa-solid fa-file-excel"></i><span>Export to Excel</span>
+                                </a>
                             </div>
                         </div>
 
                         <div class="adv-panel-body" style="display:flex;flex-direction:column;gap:14px;">
-                            {{-- 6-Parameter Filter Bar --}}
-                            <form method="GET" action="{{ route('advance-payments.receive-payment') }}" class="adv-filter-bar">
-                                <div class="adv-filter-col">
+                            {{-- Filter Bar with Contact No. after Contact Person & inline Search / Refresh buttons --}}
+                            <form method="GET" action="{{ route('advance-payments.receive-payment') }}" class="adv-filter-bar adv-cascade-form" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:8px;align-items:end;">
+                                <div>
                                     <label class="adv-label">Date From</label>
                                     <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
                                 </div>
-                                <div class="adv-filter-col">
+                                <div>
                                     <label class="adv-label">Date To</label>
                                     <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input">
                                 </div>
-                                <div class="adv-filter-col">
+                                <div>
                                     <label class="adv-label">Contact Person</label>
                                     <select name="filter_contact_person" class="adv-select">
                                         <option value="">-- All Contact Persons --</option>
@@ -47,7 +50,16 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="adv-filter-col">
+                                <div>
+                                    <label class="adv-label">Contact No.</label>
+                                    <select name="filter_contact_no" class="adv-select">
+                                        <option value="">-- All Contact Nos. --</option>
+                                        @foreach($contactNos as $cn)
+                                            <option value="{{ $cn }}" {{ request('filter_contact_no') === $cn ? 'selected' : '' }}>{{ $cn }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
                                     <label class="adv-label">Cost Centre</label>
                                     <select name="filter_cost_centre" class="adv-select">
                                         <option value="">-- All Cost Centres --</option>
@@ -56,7 +68,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="adv-filter-col">
+                                <div>
                                     <label class="adv-label">Department Name</label>
                                     <select name="filter_department_id" class="adv-select">
                                         <option value="">-- All Departments --</option>
@@ -65,7 +77,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="adv-filter-col">
+                                <div>
                                     <label class="adv-label">Payment Mode</label>
                                     <select name="filter_payment_mode" class="adv-select">
                                         <option value="">-- All Payment Modes --</option>
@@ -74,10 +86,9 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                                    <button type="submit" class="adv-btn adv-btn-blue"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
-                                    <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white"><i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span></a>
-                                    <a href="{{ route('advance-payments.receive-payment.export', request()->query()) }}" class="adv-btn adv-btn-green"><i class="fa-solid fa-file-excel"></i><span>Export to Excel</span></a>
+                                <div style="display:flex;gap:6px;align-items:center;white-space:nowrap;">
+                                    <button type="submit" class="adv-btn adv-btn-blue adv-btn-sm"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
+                                    <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white adv-btn-sm"><i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span></a>
                                 </div>
                             </form>
 
@@ -105,34 +116,32 @@
                                 </div>
                             </div>
 
-                            {{-- Payment Register Data Grid --}}
+                            {{-- Payment Register Data Grid (Fits cleanly with zero horizontal scrollbar) --}}
                             <div class="adv-table-wrap">
-                                <table class="adv-table">
+                                <table class="adv-table adv-table-history">
                                     <thead>
                                         <tr>
-                                            <th>Sr. No.</th>
-                                            <th>Receipt No.</th>
-                                            <th>Payment Date</th>
+                                            <th style="width:42px;white-space:nowrap;">Sr. No.</th>
+                                            <th style="width:76px;">Receipt No.</th>
+                                            <th style="width:72px;">Payment Date</th>
                                             <th>Contact Person</th>
-                                            <th>Contact No.</th>
-                                            <th>Cost Centre</th>
+                                            <th style="width:86px;">Contact No.</th>
+                                            <th style="width:66px;">Cost Centre</th>
                                             <th>Department Name</th>
-                                            <th>Payment Mode</th>
-                                            <th>Reference No.</th>
+                                            <th style="width:68px;">Payment Mode</th>
+                                            <th style="width:70px;">Reference No.</th>
                                             <th>Description</th>
-                                            <th>Payment Amount (PKR)</th>
-                                            <th>Action</th>
+                                            <th style="width:84px;">Payment Amount (PKR)</th>
+                                            <th style="width:90px;">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($payments as $i => $p)
                                             @php $sn = ($payments->currentPage() - 1) * $payments->perPage() + $i + 1; @endphp
                                             <tr>
-                                                <td style="font-weight:700;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td style="font-weight:800;color:#0052B4;white-space:nowrap;">{{ $p->advance_no }}</td>
-                                                <td style="white-space:nowrap;">
-                                                    <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $p->transaction_date?->format('d-M-Y') ?? '-' }}
-                                                </td>
+                                                <td style="white-space:nowrap;">{{ $p->transaction_date?->format('d-M-Y') ?? '-' }}</td>
                                                 <td style="font-weight:700;color:#0B2863;">{{ $p->display_contact_person }}</td>
                                                 <td style="white-space:nowrap;">{{ $p->display_contact_no }}</td>
                                                 <td style="font-weight:700;color:#0052B4;">{{ $p->display_cost_centre }}</td>

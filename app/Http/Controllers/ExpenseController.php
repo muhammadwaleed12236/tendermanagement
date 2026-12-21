@@ -184,9 +184,8 @@ class ExpenseController extends Controller
         ActivityLog::record(
             action: 'created',
             module: 'Finance',
-            subjectId: $expense->id,
-            subjectType: Expense::class,
             description: "Recorded expense voucher [{$expense->voucher_no}] '{$expense->title}' of PKR " . number_format($amount, 2) . " under [{$catName}].",
+            subject: $expense,
             properties: $expense->toArray()
         );
 

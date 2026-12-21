@@ -11,6 +11,24 @@ class Company extends Model
 {
     use HasFactory;
 
+    /**
+     * Canonical keys for the 10 pre-configured official companies whose invoice/letterhead patterns are protected.
+     */
+    public const OFFICIAL_FIXED_KEYS = [
+        'al_madina',
+        'shaheen',
+        'comzon',
+        'asra_traders',
+        'al_noor',
+        'hayah',
+        'rizwan_autoes',
+        'al_mehran_gasoline',
+        'al_mehran_enterprises',
+        'noble_traders',
+    ];
+
+    protected $appends = ['is_official_fixed'];
+
     protected $fillable = [
         'company_name',
         'vendor_no',
@@ -242,6 +260,27 @@ class Company extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Determine whether this company is one of the pre-configured official fixed-pattern companies.
+     */
+    public function isOfficialFixedCompany(): bool
+    {
+        if (in_array((string) $this->original_template_key, self::OFFICIAL_FIXED_KEYS, true)) {
+            return true;
+        }
+        if (in_array((string) $this->invoice_template, self::OFFICIAL_FIXED_KEYS, true)) {
+            return true;
+        }
+
+        $resolvedKey = app(\App\Services\CompanyTemplateResolver::class)->resolveCompanyKey($this);
+        return $resolvedKey !== null && in_array($resolvedKey, self::OFFICIAL_FIXED_KEYS, true);
+    }
+
+    public function getIsOfficialFixedAttribute(): bool
+    {
+        return $this->isOfficialFixedCompany();
     }
 
     public function bills(): HasMany

@@ -195,23 +195,28 @@
             z-index: 2;
             width: 46px;
             height: 46px;
-            border-radius: 12px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #FFFFFF;
             flex-shrink: 0;
             font-size: 22px;
-            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ep-kpi-card:hover .ep-kpi-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
         .ep-kpi-icon i { font-size: 22px; color: #FFFFFF; }
         .ep-kpi-icon svg { width: 25px; height: 25px; display: block; }
-        .ep-kpi-blue .ep-kpi-icon   { background: #173870; }
-        .ep-kpi-green .ep-kpi-icon  { background: #315D32; }
-        .ep-kpi-amber .ep-kpi-icon  { background: #B94E00; }
-        .ep-kpi-red .ep-kpi-icon    { background: #881E3F; }
-        .ep-kpi-purple .ep-kpi-icon { background: #5900B8; }
-        .ep-kpi-teal .ep-kpi-icon   { background: #08718A; }
+        .ep-kpi-blue .ep-kpi-icon   { background: #173870; border-bottom: 4px solid #0b1c3b; box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35); }
+        .ep-kpi-green .ep-kpi-icon  { background: #315D32; border-bottom: 4px solid #183219; box-shadow: 0 8px 18px rgba(49, 93, 50, 0.35); }
+        .ep-kpi-amber .ep-kpi-icon  { background: #B94E00; border-bottom: 4px solid #6b2b00; box-shadow: 0 8px 18px rgba(185, 78, 0, 0.35); }
+        .ep-kpi-red .ep-kpi-icon    { background: #881E3F; border-bottom: 4px solid #4c0d21; box-shadow: 0 8px 18px rgba(136, 30, 63, 0.35); }
+        .ep-kpi-purple .ep-kpi-icon { background: #5900B8; border-bottom: 4px solid #300066; box-shadow: 0 8px 18px rgba(89, 0, 184, 0.35); }
+        .ep-kpi-teal .ep-kpi-icon   { background: #08718A; border-bottom: 4px solid #044150; box-shadow: 0 8px 18px rgba(8, 113, 138, 0.35); }
 
         .ep-kpi-content {
             position: relative;

@@ -275,6 +275,14 @@ class ExpenseModuleController extends Controller
         $overdueAmount = round((float) $overdueRows->sum(fn ($e) => $e->pending_amount_value), 2);
         $overduePct = $totalExpenses > 0 ? round(($overdueAmount / $totalExpenses) * 100, 2) : 0.0;
 
+        $overpaidRows = Expense::module()
+            ->where('status', '!=', 'cancelled')
+            ->whereNotNull('paid_amount')
+            ->whereColumn('paid_amount', '>', 'amount')
+            ->get();
+        $overpaidCount = $overpaidRows->count();
+        $overpaidAmount = round((float) $overpaidRows->sum(fn ($e) => max(0.0, (float) $e->paid_amount - (float) $e->amount)), 2);
+
         return view('expenses_module.dashboard', [
             'categories' => $categories,
             'categoryStats' => $categoryStats,
@@ -296,6 +304,8 @@ class ExpenseModuleController extends Controller
             'overdueAmount' => $overdueAmount,
             'overdueCount' => $overdueCount,
             'overduePct' => $overduePct,
+            'overpaidAmount' => $overpaidAmount,
+            'overpaidCount' => $overpaidCount,
             'paidPct' => $paidPct,
             'pendingPct' => $pendingPct,
             'totalTransactions' => $totalTransactions,
@@ -739,22 +749,31 @@ class ExpenseModuleController extends Controller
             }
         }
 
-        $entries = $query->get();
+        $entries = $query->with('expense')->get();
 
         // Compute chronological running balance
         $running = 0.0;
         $rows = [];
+        $cfSeq = 0;
         foreach ($entries as $item) {
             $cr = (float) $item->credit_amount;
             $db = (float) $item->debit_amount;
             $running += ($cr - $db);
+            $formId = $item->expense?->voucher_no;
+            if (!$formId) {
+                $cfSeq++;
+                $formId = 'CF-' . str_pad((string) $cfSeq, 3, '0', STR_PAD_LEFT);
+            }
+            $rawDesc = (string) ($item->description ?? '');
+            $cleanDesc = $this->cleanLedgerDescription($rawDesc, $item->expense);
             $rows[] = [
                 'id' => $item->id,
+                'form_id' => $formId,
                 'date_raw' => $item->entry_date ? $item->entry_date->toDateString() : '',
                 'date_formatted' => $item->entry_date ? $item->entry_date->format('d-m-Y') : '-',
                 'cost_centre' => $item->cost_centre ?: ($item->department?->code ?: '-'),
                 'department_name' => $item->department?->name ?: '-',
-                'description' => $item->description,
+                'description' => $cleanDesc,
                 'credit' => $cr,
                 'debit' => $db,
                 'balance' => round($running, 2),
@@ -800,6 +819,17 @@ class ExpenseModuleController extends Controller
     {
         $this->authorizeExpense('view');
         $data = $this->buildCashFlowLedgerData($request);
+        $user = Auth::user();
+        $data['categories'] = self::CATEGORIES;
+        $data['nextFormIds'] = [
+            'department_daily_expenses' => $this->nextFormId('department_daily_expenses'),
+        ];
+        $data['paymentSources'] = self::PAYMENT_SOURCES;
+        $data['dropdownConfig'] = $this->dropdownConfig();
+        $data['isAdmin'] = $user?->isAdmin() ?? false;
+        $data['canCreate'] = $user?->hasPermission('finance.expenses', 'create') ?? false;
+        $data['canEdit'] = $user?->hasPermission('finance.expenses', 'edit') ?? false;
+        $data['canDelete'] = $user?->hasPermission('finance.expenses', 'delete') ?? false;
 
         return view('expenses_module.cash_flow', $data);
     }
@@ -817,25 +847,12 @@ class ExpenseModuleController extends Controller
     {
         $this->authorizeExpense('export');
         $data = $this->buildCashFlowLedgerData($request);
+        $data['companyName'] = Company::first()?->company_name ?: 'Al-Madina Enterprises';
 
-        $headers = ['S.No.', 'Date', 'Cost Center', 'Department', 'Description / Particulars', 'Credit (Inflow) (+)', 'Debit (Outflow) (-)', 'Balance (PKR)'];
-        $rows = [];
-        foreach ($data['rows'] as $row) {
-            $rows[] = [
-                $row['sn'],
-                $row['date_formatted'],
-                $row['cost_centre'] ?: '-',
-                $row['department_name'] ?: '-',
-                $row['description'],
-                $row['credit'],
-                $row['debit'],
-                $row['balance'],
-            ];
-        }
-        $rows[] = ['', '', '', '', 'TOTAL', $data['totalCredit'], $data['totalDebit'], $data['currentBalance']];
-
-        $tmpFile = XlsxExporter::generate($headers, $rows, 'Cash Flow Tracker');
-        return response()->download($tmpFile, 'expenditure-cash-flow-' . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
+        $isDeptScope = !empty($data['isDepartmentScope']);
+        $tmpFile = \App\Services\CashFlowXlsxExporter::generate($data, $isDeptScope);
+        $prefix = $isDeptScope ? 'department-daily-expenses-' : 'expenditure-cash-flow-';
+        return response()->download($tmpFile, $prefix . now()->format('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
     }
 
     public function storeCashFlowCredit(Request $request)
@@ -865,33 +882,92 @@ class ExpenseModuleController extends Controller
         return redirect()->back()->with('success', 'Cash Flow Credit (Inflow) of PKR ' . number_format($entry->credit_amount, 2) . ' recorded.');
     }
 
+    public function destroyCashFlow(ExpenseCashFlow $cashFlow)
+    {
+        $this->authorizeExpense('delete');
+        $isAdmin = Auth::user()?->isAdmin() ?? false;
+        if (!$isAdmin && $cashFlow->expense_id) {
+            return redirect()->back()->with('error', 'Linked expense ledger entries can only be deleted by System Administrators.');
+        }
+
+        $desc = $cashFlow->description;
+        $id = $cashFlow->id;
+        DB::transaction(function () use ($cashFlow) {
+            $cashFlow->delete();
+        });
+
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'Expenses',
+            description: "Deleted Cash Flow entry #{$id} ({$desc}).",
+            properties: ['cash_flow_id' => $id]
+        );
+
+        return redirect()->back()->with('success', 'Cash Flow entry removed cleanly.');
+    }
+
+    protected function cleanLedgerDescription(string $rawDesc, ?Expense $expense = null): string
+    {
+        if ($expense && trim((string) ($expense->description ?? '')) !== '' && !str_starts_with(strtoupper(trim($rawDesc)), '[REVERSAL')) {
+            return trim((string) $expense->description);
+        }
+        $cleaned = preg_replace('/^\[[A-Z]+-\d+\]\s*[^—]*—\s*/u', '', $rawDesc) ?? $rawDesc;
+        $cleaned = trim($cleaned);
+        if ($cleaned === '' && $expense) {
+            $cleaned = trim((string) ($expense->payee_name ?: $expense->title ?: $expense->voucher_no));
+        }
+        return $cleaned !== '' ? $cleaned : $rawDesc;
+    }
+
     protected function buildCashFlowLedgerData(Request $request): array
     {
         $departments = $this->departments();
         $costCentres = $this->costCentres();
+        $isDepartmentScope = $request->query('scope') === 'department';
 
-        $allEntries = ExpenseCashFlow::with('department')
+        $allEntries = ExpenseCashFlow::with(['department', 'expense'])
             ->orderBy('entry_date')
             ->orderBy('id')
             ->get();
 
-        // Compute true chronological running balance across the master cashbook: Balance(n) = Balance(n-1) + Credit(n) - Debit(n)
+        if ($isDepartmentScope) {
+            $allEntries = $allEntries->filter(function ($e) {
+                return $e->entry_type === 'credit'
+                    || !$e->expense_id
+                    || $e->expense?->module_category === 'department_daily_expenses';
+            })->values();
+        }
+
+        // Compute true chronological running balance across the ledger: Balance(n) = Balance(n-1) + Credit(n) - Debit(n)
         $running = 0.0;
         $chronological = [];
+        $cfSeq = 0;
         foreach ($allEntries as $idx => $e) {
             $cr = (float) $e->credit_amount;
             $db = (float) $e->debit_amount;
             $running += ($cr - $db);
+            $formId = $e->expense?->voucher_no;
+            if (!$formId) {
+                $cfSeq++;
+                $formId = 'CF-' . str_pad((string) $cfSeq, 3, '0', STR_PAD_LEFT);
+            }
             $chronological[] = [
                 'sn' => $idx + 1,
+                'form_id' => $formId,
                 'id' => $e->id,
+                'expense_id' => $e->expense_id,
+                'expense_category' => $e->expense?->module_category ?: 'department_daily_expenses',
+                'expense_status' => $e->expense?->status,
+                'expense_frozen' => (bool) ($e->expense?->is_frozen ?? false),
+                'expense_paid' => (float) ($e->expense?->paid_amount_value ?? 0),
+                'cancellation_reason' => $e->expense?->cancellation_reason,
                 'entry_type' => $e->entry_type,
                 'date_raw' => $e->entry_date ? $e->entry_date->toDateString() : '',
                 'date_formatted' => $e->entry_date ? $e->entry_date->format('d-m-y') : '-',
                 'cost_centre' => $e->cost_centre ?: ($e->department?->code ?: '-'),
                 'department_id' => $e->department_id,
                 'department_name' => $e->department?->name ?: '-',
-                'description' => $e->description,
+                'description' => $this->cleanLedgerDescription((string) ($e->description ?? ''), $e->expense),
                 'credit' => $cr,
                 'debit' => $db,
                 'balance' => round($running, 2),
@@ -900,14 +976,14 @@ class ExpenseModuleController extends Controller
             ];
         }
 
-        // Apply Global Search & Toolbar / Column-Level Filters
+        // Apply Global Search & Toolbar Filters
         $search = strtolower(trim((string) $request->query('search', '')));
         $dateFrom = $request->query('date_from', '');
         $dateTo = $request->query('date_to', '');
         $costCentreFilter = strtolower(trim((string) $request->query('cost_centre', '')));
         $deptFilter = $request->query('department_id', '');
         $typeFilter = $request->query('entry_type', '');
-        $colSn = trim((string) $request->query('col_sn', ''));
+        $colSn = strtolower(trim((string) $request->query('col_sn', '')));
         $colDate = strtolower(trim((string) $request->query('col_date', '')));
         $colCc = strtolower(trim((string) $request->query('col_cc', '')));
         $colDept = strtolower(trim((string) $request->query('col_dept', '')));
@@ -918,7 +994,7 @@ class ExpenseModuleController extends Controller
             $colSn, $colDate, $colCc, $colDept, $colDesc
         ) {
             if ($search !== '') {
-                $hay = strtolower($row['cost_centre'] . ' ' . $row['department_name'] . ' ' . $row['description'] . ' ' . ($row['reference_no'] ?? '') . ' ' . $row['date_formatted']);
+                $hay = strtolower($row['form_id'] . ' ' . $row['cost_centre'] . ' ' . $row['department_name'] . ' ' . $row['description'] . ' ' . ($row['reference_no'] ?? '') . ' ' . $row['date_formatted']);
                 if (!str_contains($hay, $search)) {
                     return false;
                 }
@@ -938,7 +1014,7 @@ class ExpenseModuleController extends Controller
             if ($typeFilter !== '' && $row['entry_type'] !== $typeFilter) {
                 return false;
             }
-            if ($colSn !== '' && (string) $row['sn'] !== $colSn) {
+            if ($colSn !== '' && !str_contains(strtolower($row['form_id']), $colSn) && (string) $row['sn'] !== $colSn) {
                 return false;
             }
             if ($colDate !== '' && !str_contains(strtolower($row['date_formatted'] . ' ' . $row['date_raw']), $colDate)) {
@@ -967,6 +1043,7 @@ class ExpenseModuleController extends Controller
             'currentBalance' => $currentBalance,
             'departments' => $departments,
             'costCentres' => $costCentres,
+            'isDepartmentScope' => $isDepartmentScope,
         ];
     }
 
@@ -1437,25 +1514,31 @@ class ExpenseModuleController extends Controller
         $this->authorizeExpense('delete');
         abort_if($expense->module_category !== $category, 404);
 
-        // Strict Financial Integrity: Paid or Frozen records must NOT be silently deleted
-        if ($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen) {
+        $isAdmin = Auth::user()?->isAdmin() ?? false;
+
+        // Non-admin users must use audited Cancellation / Reversal workflow on Paid or Frozen records
+        if (!$isAdmin && ($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen)) {
             return redirect()->back()->with('error', "Paid or Frozen record [{$expense->voucher_no}] cannot be deleted directly. Use the audited Cancellation / Reversal workflow instead.");
         }
 
         $meta = $this->categoryMeta($category);
         $voucher = $expense->voucher_no;
 
-        $this->deleteStoredAttachment($expense->receipt_file);
-        $expense->delete();
+        DB::transaction(function () use ($expense) {
+            ExpenseCashFlow::where('expense_id', $expense->id)->delete();
+            ExpenseReminder::where('expense_id', $expense->id)->delete();
+            $this->deleteStoredAttachment($expense->receipt_file);
+            $expense->delete();
+        });
 
         ActivityLog::record(
             action: 'deleted',
             module: 'Expenses',
-            description: "Deleted unpaid {$meta['label']} [{$voucher}].",
-            properties: ['voucher_no' => $voucher]
+            description: "Permanently deleted {$meta['label']} [{$voucher}].",
+            properties: ['voucher_no' => $voucher, 'admin_override' => $isAdmin]
         );
 
-        return redirect()->route('expenses.module.category', $category)->with('success', "{$meta['label']} [{$voucher}] deleted successfully.");
+        return redirect()->back()->with('success', "{$meta['label']} [{$voucher}] permanently deleted.");
     }
 
     /* --------------------------------------------------------------------- */

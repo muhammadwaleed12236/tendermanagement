@@ -264,14 +264,21 @@
             z-index: 2;
             width: 44px;
             height: 44px;
-            border-radius: 12px;
+            border-radius: 14px;
             background: #173870;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-bottom: 4px solid #0b1c3b;
+            box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35);
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
             flex-shrink: 0;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .dcc-summary-card:hover .dcc-summary-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
 
         /* Carousel Cards */

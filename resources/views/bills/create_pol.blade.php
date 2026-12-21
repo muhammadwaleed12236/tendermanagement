@@ -335,38 +335,44 @@
             z-index: 2;
             width: 26px;
             height: 26px;
-            border-radius: 8px;
+            border-radius: 9px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             color: #FFFFFF;
             font-size: 12px;
             margin-bottom: 4px;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bill-comp-tile:hover .bill-comp-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
 
         .bill-comp-blue {
             background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
             border: 2px solid #173870;
         }
-        .bill-comp-blue .bill-comp-icon { background: #173870; }
+        .bill-comp-blue .bill-comp-icon { background: #173870; border-bottom: 3px solid #0b1c3b; box-shadow: 0 6px 14px rgba(23, 56, 112, 0.35); }
 
         .bill-comp-amber {
             background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%);
             border: 2px solid #B94E00;
         }
-        .bill-comp-amber .bill-comp-icon { background: #B94E00; }
+        .bill-comp-amber .bill-comp-icon { background: #B94E00; border-bottom: 3px solid #6b2b00; box-shadow: 0 6px 14px rgba(185, 78, 0, 0.35); }
 
         .bill-comp-green {
             background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%);
             border: 2px solid #315D32;
         }
-        .bill-comp-green .bill-comp-icon { background: #315D32; }
+        .bill-comp-green .bill-comp-icon { background: #315D32; border-bottom: 3px solid #183219; box-shadow: 0 6px 14px rgba(49, 93, 50, 0.35); }
 
         .bill-comp-red {
             background: linear-gradient(180deg, #FFFFFF 0%, #FCEBF0 100%);
             border: 2px solid #881E3F;
         }
-        .bill-comp-red .bill-comp-icon { background: #881E3F; }
+        .bill-comp-red .bill-comp-icon { background: #881E3F; border-bottom: 3px solid #4c0d21; box-shadow: 0 6px 14px rgba(136, 30, 63, 0.35); }
 
         .bill-comp-k {
             position: relative;

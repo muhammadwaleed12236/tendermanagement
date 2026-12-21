@@ -179,24 +179,23 @@
                 @endforeach
             </div>
 
-            {{-- 3. MIDDLE 2x2 LOCKED CURVED-TAB DETAIL CARDS --}}
-            <div class="exp-detail-grid">
-
-                {{-- Card 1: Payment Information --}}
-                <div class="exp-lock-card">
-                    <div class="exp-lock-strip">
-                        <div class="exp-lock-tab-group">
-                            <div class="exp-lock-tab is-themed" style="min-width:220px;">
-                                <span class="exp-lock-tab-ico" aria-hidden="true">
-                                    <i class="fa-solid fa-credit-card"></i>
-                                </span>
-                                <span>Payment Information</span>
-                            </div>
-                            <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+            {{-- 3. UNIFIED PAYMENT INFORMATION & DETAILS CARD (2 Balanced Columns, Clean Colon Spacing, Zero Wasted Whitespace) --}}
+            <div class="exp-lock-card" style="margin-bottom:18px;">
+                <div class="exp-lock-strip">
+                    <div class="exp-lock-tab-group">
+                        <div class="exp-lock-tab is-themed" style="min-width:250px;">
+                            <span class="exp-lock-tab-ico" aria-hidden="true">
+                                <i class="fa-solid fa-credit-card"></i>
+                            </span>
+                            <span>Payment Information &amp; Details</span>
                         </div>
+                        <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
-                    <div class="dcc-card-body">
-                        <div class="exp-kv-colon-list">
+                </div>
+                <div class="dcc-card-body">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;align-items:start;">
+                        {{-- Left Column: Payment Breakdown --}}
+                        <div class="exp-kv-colon-list" style="padding-right:10px;border-right:1px solid #E2E8F0;">
                             @if($category === 'credit_card_payments')
                                 <div class="exp-kv-colon-row"><span class="k">Total Bill</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
                                 <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
@@ -267,44 +266,32 @@
                                 <span class="k">Payment Reference</span><span class="c">:</span>
                                 <span class="v">{{ $m['payment_reference'] ?? ($m['bill_invoice_number'] ?? $expense->voucher_no ?? '-') }}</span>
                             </div>
+
+                            @if($isOverpaid)
+                                <div style="margin-top:8px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
+                                    <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i> Overpayment Flagged: Paid exceeds bill by PKR {{ number_format(abs($remSigned), 2) }} (Remaining Balance: PKR {{ number_format($remSigned, 2) }})
+                                </div>
+                            @endif
                         </div>
 
-                        @if($isOverpaid)
-                            <div style="margin-top:12px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
-                                <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i> Overpayment Flagged: Paid exceeds bill by PKR {{ number_format(abs($remSigned), 2) }} (Remaining Balance: PKR {{ number_format($remSigned, 2) }})
+                        {{-- Right Column: Payment Details & Remarks --}}
+                        <div class="exp-kv-colon-list">
+                            <div class="exp-kv-colon-row" style="align-items:flex-start;">
+                                <span class="k" style="color:var(--cat-accent);">{{ rtrim($detailsHeading, ':') }}</span>
+                                <span class="c">:</span>
+                                <span class="v" style="font-weight:600;line-height:1.55;">{{ $detailBodyText }}</span>
                             </div>
-                        @endif
-                    </div>
-                </div>
-
-                {{-- Card 2: Description & Details --}}
-                <div class="exp-lock-card">
-                    <div class="exp-lock-strip">
-                        <div class="exp-lock-tab-group">
-                            <div class="exp-lock-tab is-themed" style="min-width:220px;">
-                                <span class="exp-lock-tab-ico" aria-hidden="true">
-                                    <i class="fa-solid fa-comment-dots"></i>
-                                </span>
-                                <span>Description &amp; Details</span>
-                            </div>
-                            <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
-                        </div>
-                    </div>
-                    <div class="dcc-card-body" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;flex:1;">
-                        <div>
-                            <div style="font-size:13.5px;font-weight:800;color:var(--cat-accent);margin-bottom:6px;">{{ $detailsHeading }}</div>
-                            <div style="font-size:13.5px;font-weight:600;color:#111827;line-height:1.6;">
-                                {{ $detailBodyText }}
-                            </div>
-                        </div>
-                        <div style="border-top:1px solid #E2E8F0;padding-top:14px;">
-                            <div style="font-size:13.5px;font-weight:800;color:var(--cat-accent);margin-bottom:6px;">Remarks:</div>
-                            <div style="font-size:13.5px;font-weight:600;color:#111827;line-height:1.55;">
-                                {{ $remarksText }}
+                            <div class="exp-kv-colon-row" style="align-items:flex-start;border-top:1px solid #E2E8F0;padding-top:11px;">
+                                <span class="k" style="color:var(--cat-accent);">Remarks</span>
+                                <span class="c">:</span>
+                                <span class="v" style="font-weight:600;line-height:1.55;">{{ $remarksText }}</span>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="exp-detail-grid">
 
                 {{-- Card 3: Voucher / Attachment --}}
                 <div class="exp-lock-card">

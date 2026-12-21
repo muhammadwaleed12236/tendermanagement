@@ -44,7 +44,7 @@
     <table>
         <thead>
             <tr>
-                <th style="width:42px;text-align:center;">S.N&deg;</th>
+                <th style="width:74px;text-align:center;">Form ID</th>
                 <th>Date</th>
                 <th>Cost Center</th>
                 <th>Department</th>
@@ -57,7 +57,7 @@
         <tbody>
             @forelse($rows as $i => $row)
                 <tr>
-                    <td style="text-align:center;">{{ $i + 1 }}</td>
+                    <td style="text-align:center;font-weight:700;white-space:nowrap;">{{ $row['form_id'] ?? ('CF-' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT)) }}</td>
                     <td>{{ $row['date_formatted'] }}</td>
                     <td>{{ $row['cost_centre'] }}</td>
                     <td>{{ $row['department_name'] }}</td>

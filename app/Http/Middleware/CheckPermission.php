@@ -23,7 +23,9 @@ class CheckPermission
             abort(403, 'Your account has been deactivated. Please contact the administrator.');
         }
 
-        if (!$user->hasPermission($permission)) {
+        $allowedPermissions = array_values(array_filter(array_map('trim', explode('|', $permission))));
+
+        if (empty($allowedPermissions) || !$user->hasAnyPermission($allowedPermissions)) {
             abort(403, "You do not have permission [{$permission}] to access this section.");
         }
 

@@ -365,13 +365,18 @@
         z-index: 2;
         width: 44px;
         height: 44px;
-        border-radius: 12px;
+        border-radius: 14px;
+        border-top: 1.5px solid rgba(255, 255, 255, 0.4);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
         color: #FFFFFF;
-        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tsp-kpi-box:hover .tsp-kpi-ico {
+        transform: scale(1.08) rotate(-4deg);
     }
     .tsp-kpi-ico i { font-size: 22px; color: #FFFFFF; }
     .tsp-kpi-ico svg { width: 24px; height: 24px; display: block; }
@@ -387,27 +392,27 @@
 
     /* Lock PDF KPI Card Palettes */
     .tsp-kpi-1 { background: #EAF0FA; border-color: #173870; }
-    .tsp-kpi-1 .tsp-kpi-ico { background: #173870; }
+    .tsp-kpi-1 .tsp-kpi-ico { background: #173870; border-bottom: 4px solid #0b1c3b; box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35); }
     .tsp-kpi-1 .tsp-kpi-label, .tsp-kpi-1 .tsp-kpi-wave { color: #173870; }
 
     .tsp-kpi-2 { background: #EDF5E9; border-color: #315D32; }
-    .tsp-kpi-2 .tsp-kpi-ico { background: #315D32; }
+    .tsp-kpi-2 .tsp-kpi-ico { background: #315D32; border-bottom: 4px solid #183219; box-shadow: 0 8px 18px rgba(49, 93, 50, 0.35); }
     .tsp-kpi-2 .tsp-kpi-label, .tsp-kpi-2 .tsp-kpi-wave { color: #315D32; }
 
     .tsp-kpi-3 { background: #F3E8FF; border-color: #5900B8; }
-    .tsp-kpi-3 .tsp-kpi-ico { background: #5900B8; }
+    .tsp-kpi-3 .tsp-kpi-ico { background: #5900B8; border-bottom: 4px solid #300066; box-shadow: 0 8px 18px rgba(89, 0, 184, 0.35); }
     .tsp-kpi-3 .tsp-kpi-label, .tsp-kpi-3 .tsp-kpi-wave { color: #5900B8; }
 
     .tsp-kpi-4 { background: #FFF0DF; border-color: #B94E00; }
-    .tsp-kpi-4 .tsp-kpi-ico { background: #B94E00; }
+    .tsp-kpi-4 .tsp-kpi-ico { background: #B94E00; border-bottom: 4px solid #6b2b00; box-shadow: 0 8px 18px rgba(185, 78, 0, 0.35); }
     .tsp-kpi-4 .tsp-kpi-label, .tsp-kpi-4 .tsp-kpi-wave { color: #B94E00; }
 
     .tsp-kpi-5 { background: #E4F4F8; border-color: #08718A; }
-    .tsp-kpi-5 .tsp-kpi-ico { background: #08718A; }
+    .tsp-kpi-5 .tsp-kpi-ico { background: #08718A; border-bottom: 4px solid #044150; box-shadow: 0 8px 18px rgba(8, 113, 138, 0.35); }
     .tsp-kpi-5 .tsp-kpi-label, .tsp-kpi-5 .tsp-kpi-wave { color: #08718A; }
 
     .tsp-kpi-6 { background: #FCEBF0; border-color: #881E3F; }
-    .tsp-kpi-6 .tsp-kpi-ico { background: #881E3F; }
+    .tsp-kpi-6 .tsp-kpi-ico { background: #881E3F; border-bottom: 4px solid #4c0d21; box-shadow: 0 8px 18px rgba(136, 30, 63, 0.35); }
     .tsp-kpi-6 .tsp-kpi-label, .tsp-kpi-6 .tsp-kpi-wave { color: #881E3F; }
 
     /* 3. LOCKED CURVED TAB CARD (Equal Width Per Page via --tsp-tab-w) */

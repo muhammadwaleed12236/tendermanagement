@@ -209,19 +209,24 @@
             z-index: 2;
             width: 60px;
             height: 60px;
-            border-radius: 15px;
+            border-radius: 16px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 30px;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .tdl-card-blue   .tdl-stat-icon { background: #CFE2FF; color: #1D4ED8; }
-        .tdl-card-green  .tdl-stat-icon { background: #22C55E; color: #FFFFFF; }
-        .tdl-card-amber  .tdl-stat-icon { background: #F59E0B; color: #FFFFFF; }
-        .tdl-card-purple .tdl-stat-icon { background: #7C3AED; color: #FFFFFF; }
-        .tdl-card-red    .tdl-stat-icon { background: #EF4444; color: #FFFFFF; }
+        .tdl-stat-card:hover .tdl-stat-icon {
+            transform: scale(1.08) rotate(-4deg);
+        }
+        .tdl-card-blue   .tdl-stat-icon { background: #CFE2FF; color: #1D4ED8; border-bottom: 4px solid #60A5FA; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28); }
+        .tdl-card-green  .tdl-stat-icon { background: #22C55E; color: #FFFFFF; border-bottom: 4px solid #15803D; box-shadow: 0 8px 18px rgba(22, 163, 74, 0.35); }
+        .tdl-card-amber  .tdl-stat-icon { background: #F59E0B; color: #FFFFFF; border-bottom: 4px solid #B45309; box-shadow: 0 8px 18px rgba(217, 119, 6, 0.35); }
+        .tdl-card-purple .tdl-stat-icon { background: #7C3AED; color: #FFFFFF; border-bottom: 4px solid #4C1D95; box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35); }
+        .tdl-card-red    .tdl-stat-icon { background: #EF4444; color: #FFFFFF; border-bottom: 4px solid #991B1B; box-shadow: 0 8px 18px rgba(220, 38, 38, 0.35); }
 
         .tdl-stat-body {
             position: relative;

@@ -71,13 +71,13 @@
                                 </div>
                                 <div>
                                     <label class="adv-label">Contact Person <span class="req">*</span></label>
-                                    <input type="text" name="contact_person" list="rcpContactsList" x-model="contactPerson" @change="onContactChange()" required class="adv-input" placeholder="Select or enter person">
+                                    <input type="text" name="contact_person" list="rcpContactsList" x-model="contactPerson" @input="onContactChange()" @change="onContactChange()" required class="adv-input" placeholder="Select or enter person">
                                 </div>
                                 <div>
                                     <label class="adv-label">Contact No.</label>
                                     <div class="adv-input-ico-wrap">
                                         <i class="fa-solid fa-phone"></i>
-                                        <input type="text" name="contact_no" x-model="contactNo" class="adv-input" placeholder="0333-2972224">
+                                        <input type="text" name="contact_no" x-model="contactNo" @change="onPhoneChange()" class="adv-input" placeholder="0333-2972224">
                                     </div>
                                 </div>
                             </div>
@@ -217,12 +217,25 @@
                     }
                 },
                 onContactChange() {
-                    const needle = (this.contactPerson || '').toLowerCase();
+                    const needle = (this.contactPerson || '').trim().toLowerCase();
+                    if (!needle) return;
                     for (const [id, info] of Object.entries(this.deptMap)) {
                         if ((info.contact_person || '').toLowerCase() === needle || (info.name || '').toLowerCase() === needle) {
                             this.departmentId = id;
                             if (info.code) this.costCentre = info.code;
                             this.contactNo = info.contact_no || '';
+                            break;
+                        }
+                    }
+                },
+                onPhoneChange() {
+                    const phone = (this.contactNo || '').trim().toLowerCase();
+                    if (!phone) return;
+                    for (const [id, info] of Object.entries(this.deptMap)) {
+                        if ((info.contact_no || '').toLowerCase() === phone) {
+                            this.departmentId = id;
+                            if (info.code) this.costCentre = info.code;
+                            this.contactPerson = info.contact_person || info.name;
                             break;
                         }
                     }

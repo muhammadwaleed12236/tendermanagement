@@ -821,6 +821,12 @@
 
         $userName = auth()->check() ? auth()->user()->name : 'Finance Admin';
         $userRole = auth()->check() ? (auth()->user()->role ?? 'Administrator') : 'Admin';
+        $dashUser = auth()->user();
+        $dashCanBills = $dashUser && $dashUser->hasAnyPermission(['bills.view', 'bills.create', 'bills.edit']);
+        $dashCanTendersView = $dashUser && $dashUser->hasAnyPermission(['tenders.view', 'tenders.create', 'tenders.manage']);
+        $dashCanTendersCreate = $dashUser && $dashUser->hasAnyPermission(['tenders.create', 'tenders.manage']);
+        $dashCanEpads = $dashUser && $dashUser->hasAnyPermission(['epads.view', 'epads.manage']);
+        $dashCanTodos = $dashUser && $dashUser->hasAnyPermission(['todos.view', 'todos.manage']);
     @endphp
 
     <div class="dashboard-canvas py-6 px-3 sm:px-6 lg:px-8 xl:px-10">
@@ -1278,7 +1284,9 @@
                             </span>
                             <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Recent Activities</h2>
                         </div>
+                        @if($dashCanBills)
                         <a href="{{ route('bills.index') }}" class="text-xs font-black text-[#cd3805] hover:text-[#9a3412] shrink-0 whitespace-nowrap">View All ›</a>
+                        @endif
                     </div>
 
                     <!-- Activities List (Dynamic with Smooth Fallback) -->
@@ -1356,6 +1364,7 @@
 
             </div>
 
+            @if($dashCanTendersView || $dashCanEpads)
             <!-- 3.5 ACTIVE TENDERS & PROCUREMENT CENTRAL BOARD -->
             <div class="glass-panel p-4 sm:p-6 min-w-0">
 
@@ -1393,21 +1402,27 @@
                                 <span>{{ $stats['total_bids'] ?? 3 }} Bids Filed</span>
                             </span>
                         </div>
+                        @if($dashCanEpads)
                         <!-- 1. EPADS 2.0 Independent Option -->
-                        <a href="{{ route('tenders.index') }}?tender_type=epad" class="px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-black text-[#881337] bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
+                        <a href="{{ route('epads.index') }}" class="px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-black text-[#881337] bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
                             <span>EPADS 2.0</span>
                         </a>
+                        @endif
+                        @if($dashCanTendersView)
                         <!-- 2. Tenders Management Independent Option -->
                         <a href="{{ route('tenders.index') }}" class="px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-black text-[#0056d2] bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
                             <svg class="w-3.5 h-3.5 text-[#0056d2] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                             <span>Tenders Management</span>
                         </a>
+                        @endif
+                        @if($dashCanTendersCreate)
                         <!-- New Tender -->
                         <a href="{{ route('tenders.create') }}" class="btn-funky-tender px-3.5 py-2 text-[11px] sm:text-xs flex items-center gap-1.5 shadow-sm whitespace-nowrap">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                             <span>Float Tender</span>
                         </a>
+                        @endif
                     </div>
                 </div>
 
@@ -1440,9 +1455,15 @@
                                 </div>
 
                                 <!-- Tender Title -->
+                                @if($dashCanTendersView)
                                 <a href="{{ route('tenders.show', $tender->id) }}" class="text-xs sm:text-sm font-extrabold text-slate-800 hover:text-[#0056d2] transition-colors line-clamp-2 block mb-1">
                                     {{ $tender->title }}
                                 </a>
+                                @else
+                                <div class="text-xs sm:text-sm font-extrabold text-slate-800 line-clamp-2 block mb-1">
+                                    {{ $tender->title }}
+                                </div>
+                                @endif
 
                                 <!-- Reference & Category -->
                                 <div class="flex items-center gap-2 text-[10px] text-slate-400 font-semibold mb-3">
@@ -1468,9 +1489,11 @@
                                     </span>
                                 </div>
 
+                                @if($dashCanTendersView)
                                 <a href="{{ route('tenders.show', $tender->id) }}" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0056d2] transition-colors shadow-2xs" title="View Tender">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                                 </a>
+                                @endif
                             </div>
                         </div>
                     @empty
@@ -1481,6 +1504,7 @@
                     @endforelse
                 </div>
             </div>
+            @endif
 
             <!-- 4. ROW 3: 4 CARDS (Rock-Solid 4-Column Grid with Vibrant 3D Color Themes) -->
             <div class="row3-grid">
@@ -1656,6 +1680,7 @@
                     </div>
                 </div>
 
+                @if($dashCanTodos)
                 <!-- CARD 4: Upcoming Tasks (Electric Blue Theme - Dynamic from Todos) -->
                 <div class="card-theme-tasks p-4 sm:p-5 flex flex-col justify-between min-w-0">
 
@@ -1707,6 +1732,7 @@
                         @endif
                     </div>
                 </div>
+                @endif
 
             </div>
 
@@ -1806,7 +1832,9 @@
                             </span>
                             <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Recent Invoices</h2>
                         </div>
+                        @if($dashCanBills)
                         <a href="{{ route('bills.index') }}" class="text-xs font-black text-[#881337] hover:text-[#4c0519] shrink-0 whitespace-nowrap">View All →</a>
+                        @endif
                     </div>
 
                     <!-- Invoices List -->
@@ -1905,10 +1933,12 @@
                             <p class="text-xs font-medium text-white/90 leading-relaxed">
                                 Your sales have increased by <span class="text-cyan-300 font-black" data-counter-target="12.5" data-counter-float data-counter-suffix="%">+12.5%</span> this month compared to last month. Keep up the great work!
                             </p>
+                            @if($dashCanBills)
                             <a href="{{ route('bills.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black text-white bg-white/20 hover:bg-white/30 border border-white/40 shadow-md backdrop-blur-md transition-all mt-3 whitespace-nowrap">
                                 <span>View Details</span>
                                 <span class="text-cyan-300">›</span>
                             </a>
+                            @endif
                         </div>
 
                         <!-- Right: Cute 3D Floating AI Robot Mascot -->

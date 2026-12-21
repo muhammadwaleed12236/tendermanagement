@@ -138,9 +138,9 @@
         .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); text-decoration: none !important; }
         .bi-banner-pill {
             position: relative;
-            width: 168px;
-            min-width: 168px;
-            height: 56px;
+            width: 144px;
+            min-width: 144px;
+            height: 46px;
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
@@ -151,37 +151,37 @@
         }
         .bi-banner-pill-lbl {
             position: absolute;
-            top: 8px;
-            left: 14px;
-            right: 34px;
+            top: 6px;
+            left: 12px;
+            right: 28px;
             display: block;
-            font-size: 11.5px;
-            font-weight: 500;
+            font-size: 10.5px;
+            font-weight: 600;
             color: #1E293B;
-            line-height: 1.2;
+            line-height: 1.15;
             margin: 0;
             pointer-events: none;
             z-index: 2;
         }
         .bi-banner-pill-sel {
             width: 100% !important;
-            height: 56px !important;
-            padding: 25px 34px 7px 14px !important;
+            height: 46px !important;
+            padding: 20px 28px 5px 12px !important;
             margin: 0 !important;
             border: none !important;
             border-radius: 10px !important;
             background-color: transparent !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.6' stroke='%230B1E5B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
             background-repeat: no-repeat !important;
-            background-position: right 14px center !important;
-            background-size: 13px 13px !important;
+            background-position: right 10px center !important;
+            background-size: 12px 12px !important;
             appearance: none !important;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             color: #000000 !important;
-            font-size: 14.5px !important;
+            font-size: 13.5px !important;
             font-weight: 800 !important;
-            line-height: 1.25 !important;
+            line-height: 1.2 !important;
             display: block !important;
             box-shadow: none !important;
             cursor: pointer;

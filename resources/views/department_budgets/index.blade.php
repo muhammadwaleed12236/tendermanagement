@@ -410,14 +410,19 @@
             z-index: 2;
             width: 52px;
             height: 52px;
-            border-radius: 14px;
+            border-radius: 15px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 24px;
             color: #FFFFFF;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .dba-kpi-card:hover .dba-kpi-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
         .dba-kpi-body {
             position: relative;
@@ -452,23 +457,23 @@
         }
 
         .dba-pal-green  { background: #E9FBF0; border-color: #4ADE80; color: #14532D; }
-        .dba-pal-green  .dba-kpi-icon { background: #22C55E; }
+        .dba-pal-green  .dba-kpi-icon { background: #22C55E; border-bottom: 4px solid #15803D; box-shadow: 0 8px 18px rgba(34, 197, 94, 0.35); }
         .dba-pal-green  .dba-kpi-wave { color: #16A34A; }
 
         .dba-pal-blue   { background: #EAF3FF; border-color: #60A5FA; color: #0B2863; }
-        .dba-pal-blue   .dba-kpi-icon { background: #1D4ED8; }
+        .dba-pal-blue   .dba-kpi-icon { background: #1D4ED8; border-bottom: 4px solid #07255e; box-shadow: 0 8px 18px rgba(29, 78, 216, 0.35); }
         .dba-pal-blue   .dba-kpi-wave { color: #1D4ED8; }
 
         .dba-pal-purple { background: #F4ECFF; border-color: #A855F7; color: #4C1D95; }
-        .dba-pal-purple .dba-kpi-icon { background: #7C3AED; }
+        .dba-pal-purple .dba-kpi-icon { background: #7C3AED; border-bottom: 4px solid #4c1d95; box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35); }
         .dba-pal-purple .dba-kpi-wave { color: #7C3AED; }
 
         .dba-pal-navy   { background: #EDF2FF; border-color: #6366F1; color: #1E3A8A; }
-        .dba-pal-navy   .dba-kpi-icon { background: #1E40AF; }
+        .dba-pal-navy   .dba-kpi-icon { background: #1E40AF; border-bottom: 4px solid #0f215e; box-shadow: 0 8px 18px rgba(30, 64, 175, 0.35); }
         .dba-pal-navy   .dba-kpi-wave { color: #1E40AF; }
 
         .dba-pal-teal   { background: #E6FAF8; border-color: #2DD4BF; color: #115E59; }
-        .dba-pal-teal   .dba-kpi-icon { background: #0D9488; }
+        .dba-pal-teal   .dba-kpi-icon { background: #0D9488; border-bottom: 4px solid #064e3b; box-shadow: 0 8px 18px rgba(13, 148, 136, 0.35); }
         .dba-pal-teal   .dba-kpi-wave { color: #0D9488; }
 
         /* 4. DEPARTMENT BUDGET SUMMARY CAROUSEL CARDS */
