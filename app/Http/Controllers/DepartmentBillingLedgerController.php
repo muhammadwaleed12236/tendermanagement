@@ -25,11 +25,16 @@ class DepartmentBillingLedgerController extends Controller
     public function index(Request $request)
     {
         $allRows = $this->buildUnifiedLedgerRows();
+        $selectedCostCenter = trim((string) $request->query('cost_center', ''));
+
+        $deptOptionsSource = $selectedCostCenter !== ''
+            ? $allRows->where('cost_center', $selectedCostCenter)
+            : $allRows;
 
         $distinctOptions = [
             'financial_year' => $allRows->pluck('financial_year')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
             'cost_center' => $allRows->pluck('cost_center')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
-            'short_name' => $allRows->pluck('short_name')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
+            'short_name' => $deptOptionsSource->pluck('short_name')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
             'head_of_account' => $allRows->pluck('head_of_account')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
             'head_description' => $allRows->pluck('head_description')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
             'organization' => $allRows->pluck('organization')->filter(fn ($v) => $v !== '' && $v !== '-')->unique()->sort()->values(),
@@ -41,15 +46,16 @@ class DepartmentBillingLedgerController extends Controller
 
         $filteredRows = $this->applyFiltersAndSort($allRows, $request);
 
-        // Summary metrics (all dynamic)
-        $totalBilledEntries = $allRows->count();
-        $activeCostCenters = $allRows->pluck('cost_center')
+        // Dynamic Summary Metrics matching filtered results (PDF Specification 3.2 & 4)
+        $totalBilledEntries = $filteredRows->count();
+        $activeCostCenters = $filteredRows->pluck('cost_center')
             ->filter(fn ($v) => $v !== '' && $v !== '-')
             ->unique()
             ->count();
-        if ($activeCostCenters === 0) {
-            $activeCostCenters = Department::where('status', 'active')->count();
-        }
+        $financialYearsCount = $filteredRows->pluck('financial_year')
+            ->filter(fn ($v) => $v !== '' && $v !== '-')
+            ->unique()
+            ->count();
 
         $lastImportLog = ActivityLog::where('module', 'Billing Ledger')
             ->where('action', 'imported')
@@ -65,7 +71,10 @@ class DepartmentBillingLedgerController extends Controller
             ? (($lastImportLog->properties['count'] ?? 0) . ' items imported via bulk batch')
             : ($totalBilledEntries > 0 ? ($totalBilledEntries . ' active ledger rows synced') : 'No ledger records imported yet');
 
-        $perPage = 15;
+        $perPage = (int) $request->query('per_page', 10);
+        if (!in_array($perPage, [10, 15, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
         $page = max(1, (int) $request->query('page', 1));
         $sliced = $filteredRows->forPage($page, $perPage)->values();
         $ledgerRows = new LengthAwarePaginator(
@@ -84,15 +93,19 @@ class DepartmentBillingLedgerController extends Controller
 
         return view('department_billing_ledger.index', [
             'ledgerRows' => $ledgerRows,
+            'perPage' => $perPage,
             'totalBilledEntries' => $totalBilledEntries,
             'activeCostCenters' => $activeCostCenters,
+            'financialYearsCount' => $financialYearsCount,
             'lastImportDate' => $lastImportDate,
             'lastImportSub' => $lastImportSub,
             'distinctOptions' => $distinctOptions,
             'departments' => $departments,
             'companies' => $companies,
             'search' => trim((string) $request->query('search', '')),
-            'selectedCostCenter' => trim((string) $request->query('cost_center', '')),
+            'selectedFinancialYear' => trim((string) $request->query('financial_year', '')),
+            'selectedCostCenter' => $selectedCostCenter,
+            'selectedDepartmentName' => trim((string) $request->query('department_name', '')),
             'selectedQuarter' => trim((string) $request->query('quarter', '')),
             'selectedVendor' => trim((string) $request->query('vendor', '')),
             'sortBy' => (string) $request->query('sort_by', ''),
@@ -108,13 +121,12 @@ class DepartmentBillingLedgerController extends Controller
 
         $headers = [
             'Years',
-            'Cost Center',
-            'Short Name',
+            'Quarter',
+            'Cost Centre',
+            'Department Name',
             'Head of Account',
             'Head Description',
-            'Organization',
-            'Quarter',
-            'Description',
+            'Item Description',
             'Qty',
             'Rate',
             'Vendor Name',
@@ -125,23 +137,22 @@ class DepartmentBillingLedgerController extends Controller
         foreach ($filtered as $r) {
             $rows[] = [
                 $r['financial_year'] ?: '-',
+                $r['quarter'] ?: '-',
                 $r['cost_center'] ?: '-',
                 $r['short_name'] ?: '-',
                 $r['head_of_account'] ?: '-',
                 $r['head_description'] ?: '-',
-                $r['organization'] ?: '-',
-                $r['quarter'] ?: '-',
                 $r['description'] ?: '-',
-                (float) $r['quantity'],
-                (float) $r['rate'],
+                round((float) $r['quantity'], 2),
+                round((float) $r['rate'], 2),
                 $r['vendor_name'] ?: '-',
-                $r['tax_info'] ?: '-',
+                $r['tax_info'] ?: 'No Tax',
             ];
         }
 
-        $tmpFile = XlsxExporter::generate($headers, $rows, 'Department Billing Ledger');
+        $tmpFile = XlsxExporter::generate($headers, $rows, 'Department Billing Ledger', [7]);
 
-        return response()->download($tmpFile, 'Department_Billing_Ledger.xlsx', [
+        return response()->download($tmpFile, 'Department_Billing_Ledger_' . date('Y-m-d') . '.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
@@ -447,12 +458,14 @@ class DepartmentBillingLedgerController extends Controller
     private function applyFiltersAndSort(Collection $rows, Request $request): Collection
     {
         $search = mb_strtolower(trim((string) $request->query('search', '')));
+        $financialYear = trim((string) $request->query('financial_year', ''));
         $costCenter = trim((string) $request->query('cost_center', ''));
+        $departmentName = trim((string) $request->query('department_name', ''));
         $quarter = trim((string) $request->query('quarter', ''));
         $vendor = trim((string) $request->query('vendor', ''));
         $colFilters = $request->query('col_filter', []);
 
-        $filtered = $rows->filter(function (array $row) use ($search, $costCenter, $quarter, $vendor, $colFilters) {
+        $filtered = $rows->filter(function (array $row) use ($search, $financialYear, $costCenter, $departmentName, $quarter, $vendor, $colFilters) {
             if ($search !== '') {
                 $haystack = mb_strtolower(implode(' ', [
                     $row['financial_year'],
@@ -471,7 +484,13 @@ class DepartmentBillingLedgerController extends Controller
                 }
             }
 
+            if ($financialYear !== '' && $row['financial_year'] !== $financialYear) {
+                return false;
+            }
             if ($costCenter !== '' && $row['cost_center'] !== $costCenter) {
+                return false;
+            }
+            if ($departmentName !== '' && $row['short_name'] !== $departmentName) {
                 return false;
             }
             if ($quarter !== '' && $row['quarter'] !== $quarter) {

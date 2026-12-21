@@ -77,6 +77,162 @@ class BillController extends Controller
         return view('bills.index', compact('bills', 'departments', 'stats', 'companies', 'billSlotCompanies'));
     }
 
+    /**
+     * Screen 1: Ready-to-Print Invoice & Bill Queue Dashboard
+     */
+    public function readyToPrint(Request $request)
+    {
+        $user = Auth::user();
+        $companies = \App\Models\Company::selectable()
+            ->orderByDesc('is_default')
+            ->orderBy('company_name')
+            ->get();
+
+        $billQuery = Bill::with(['department', 'company', 'vendor', 'items', 'budgetHead'])
+            ->whereNotIn('status', ['cancelled', 'rejected'])
+            ->orderByDesc('invoice_date')
+            ->orderByDesc('id');
+
+        if ($user && $user->isVendor()) {
+            $billQuery->where('vendor_id', $user->id);
+        }
+
+        $allQueueBills = $billQuery->get();
+        $selectedCompanyId = $request->query('company_id', 'all');
+
+        $companyCards = $companies->map(function ($co) use ($allQueueBills) {
+            $coBills = $allQueueBills->where('company_id', $co->id)->values();
+            $readyBills = $coBills->filter(fn ($b) => !in_array(strtolower((string) $b->status), ['printed', 'paid'], true))->values();
+            $printedBills = $coBills->filter(fn ($b) => in_array(strtolower((string) $b->status), ['printed', 'paid'], true))->values();
+
+            // Order: ready bills first (newest first), then printed bills (newest first)
+            $displayBills = $readyBills->concat($printedBills)->values();
+
+            return [
+                'company' => $co,
+                'bills' => $displayBills,
+                'ready_count' => $readyBills->count(),
+                'printed_count' => $printedBills->count(),
+                'total_count' => $coBills->count(),
+            ];
+        })->filter(fn ($card) => $card['total_count'] > 0 || $card['company']->is_default)->values();
+
+        // Include any bills without a company under an Unassigned card if present
+        $unassignedBills = $allQueueBills->whereNull('company_id')->values();
+        $totalPrintReadyCount = $companyCards->sum('ready_count') + $unassignedBills->filter(fn ($b) => !in_array(strtolower((string) $b->status), ['printed', 'paid'], true))->count();
+
+        return view('bills.ready_to_print', compact(
+            'companyCards',
+            'unassignedBills',
+            'selectedCompanyId',
+            'totalPrintReadyCount'
+        ));
+    }
+
+    /**
+     * Mark single bill as Printed or log Reprint with reason.
+     */
+    public function markPrinted(Request $request, Bill $bill)
+    {
+        $user = Auth::user();
+        if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $isAlreadyPrinted = in_array(strtolower((string) $bill->status), ['printed', 'paid'], true);
+        if ($isAlreadyPrinted) {
+            $request->validate([
+                'reprint_reason' => 'required|string|min:3|max:255',
+            ], [
+                'reprint_reason.required' => 'Reprint reason is required for already printed invoices.',
+            ]);
+        }
+
+        $oldStatus = $bill->status;
+        if (!$isAlreadyPrinted) {
+            $bill->update(['status' => 'printed']);
+        }
+
+        \App\Models\ActivityLog::record(
+            action: $isAlreadyPrinted ? 'reprinted' : 'printed',
+            module: 'Bills',
+            description: ($isAlreadyPrinted ? 'Reprinted' : 'Printed') . " Bill #{$bill->bill_number}" . ($isAlreadyPrinted ? " (Reason: {$request->input('reprint_reason')})" : '') . '.',
+            subject: $bill,
+            properties: [
+                'bill_number' => $bill->bill_number,
+                'old_status' => $oldStatus,
+                'new_status' => $bill->status,
+                'doc_type' => $request->input('doc_type', 'invoice'),
+                'copies' => (int) $request->input('copies', 1),
+                'reprint_reason' => $request->input('reprint_reason'),
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'status' => $bill->status,
+            'is_duplicate' => $isAlreadyPrinted,
+        ]);
+    }
+
+    /**
+     * Save per-company Print Studio margins & dimensions.
+     */
+    public function saveStudioSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'company_id' => 'required|exists:companies,id',
+            'header_height' => 'required|integer|min:0|max:250',
+            'footer_height' => 'required|integer|min:0|max:200',
+            'body_top_margin' => 'required|integer|min:0|max:300',
+            'body_bottom_margin' => 'required|integer|min:0|max:250',
+            'body_side_margin' => 'required|integer|min:0|max:120',
+        ]);
+
+        $company = \App\Models\Company::findOrFail($validated['company_id']);
+        $company->update([
+            'header_height' => $validated['header_height'],
+            'footer_height' => $validated['footer_height'],
+            'body_top_margin' => $validated['body_top_margin'],
+            'body_bottom_margin' => $validated['body_bottom_margin'],
+            'body_side_margin' => $validated['body_side_margin'],
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Company print margins saved.']);
+    }
+
+    /**
+     * Bulk Print view (each selected invoice starts on its own page).
+     */
+    public function bulkPrint(Request $request)
+    {
+        $ids = collect(explode(',', (string) $request->query('ids', '')))
+            ->map(fn ($id) => (int) trim($id))
+            ->filter(fn ($id) => $id > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return redirect()->route('bills.ready-to-print')->with('error', 'Please select at least one bill to bulk print.');
+        }
+
+        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $showStamp = $request->boolean('stamp');
+        $bills = Bill::with(['tender', 'vendor', 'company', 'department', 'creator', 'items'])
+            ->whereIn('id', $ids)
+            ->orderByDesc('invoice_date')
+            ->get();
+
+        $allCompanies = Company::selectable()->get();
+        $preparedDocs = $bills->map(function ($bill) use ($allCompanies) {
+            $company = $bill->company ?: $allCompanies->first();
+            $ctx = $this->prepareDocumentContext($bill, $company, 0, 'invoice', null, null);
+            return array_merge($ctx, compact('bill', 'company'));
+        });
+
+        return view('bills.bulk_print', compact('preparedDocs', 'printMode', 'showStamp'));
+    }
+
     public function create(Request $request)
     {
         $user = Auth::user();
@@ -111,6 +267,33 @@ class BillController extends Controller
         $defaultCompany = $companies->firstWhere('is_default', true) ?: $companies->first();
 
         return view('bills.create', compact('departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany'));
+    }
+
+    public function createPol(Request $request)
+    {
+        $user = Auth::user();
+        $vendors = $user->isVendor() ? collect([$user]) : User::where('role', 'vendor')->get();
+        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads'])->get();
+        $selectedDeptId = $request->get('department_id');
+
+        $nextFreeSerialNo = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
+        $latestNumeric = Bill::all()->filter(fn ($b) => is_numeric($b->bill_number))->max(fn ($b) => (int) $b->bill_number);
+        $suggestedBillNumber = $nextFreeSerialNo ?: ($latestNumeric ? ((string) ($latestNumeric + 1)) : '11710');
+
+        $companies = \App\Models\Company::selectable()->get();
+        $resolver = app(\App\Services\CompanyTemplateResolver::class);
+        $polCompany = $companies->first(fn ($c) => $resolver->isAlMehranGasoline($c))
+            ?: $companies->first(fn ($c) => str_contains(strtolower($c->company_name ?? ''), 'mehran'))
+            ?: $companies->first();
+
+        return view('bills.create_pol', compact(
+            'departments',
+            'vendors',
+            'selectedDeptId',
+            'suggestedBillNumber',
+            'companies',
+            'polCompany'
+        ));
     }
 
     public function store(Request $request)
@@ -386,6 +569,10 @@ class BillController extends Controller
         );
 
         \App\Services\NotificationService::billCreated($bill);
+
+        if ($request->input('after_action') === 'print_studio' && $bill->status === 'approved') {
+            return redirect()->route('bills.invoice-design', $bill)->with('success', 'POL Bill #' . $billNumber . ' approved and ready for Print Preview Studio.');
+        }
 
         return redirect()->route('bills.show', $bill)->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!');
     }
@@ -1565,6 +1752,7 @@ class BillController extends Controller
         }
 
         $allBills = (clone $query)->orderBy('invoice_date', 'desc')->orderBy('id', 'desc')->get();
+        $bills = (clone $query)->orderBy('invoice_date', 'desc')->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         $stats = [
             'total_count' => $allBills->count(),
@@ -1577,7 +1765,7 @@ class BillController extends Controller
         $companies = \App\Models\Company::selectable()->get();
         $quarters = ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr'];
 
-        return view('bills.daily_report', compact('allBills', 'stats', 'departments', 'companies', 'quarters', 'selectedDate', 'dateFrom', 'dateTo'));
+        return view('bills.daily_report', compact('bills', 'allBills', 'stats', 'departments', 'companies', 'quarters', 'selectedDate', 'dateFrom', 'dateTo'));
     }
 
     /**
@@ -1715,14 +1903,46 @@ class BillController extends Controller
     public function quickUpdateDispatch(Request $request, Bill $bill)
     {
         $validated = $request->validate([
-            'dispatch_date' => 'nullable|date',
+            'dispatch_date' => 'nullable|date|before_or_equal:today',
             'remarks' => 'nullable|string|max:255',
             'quarter' => 'nullable|string|max:50',
             'head_code' => 'nullable|string|max:50',
             'head_description' => 'nullable|string|max:255',
+        ], [
+            'dispatch_date.before_or_equal' => 'Dispatch date cannot be in the future.',
         ]);
 
+        if (!empty($validated['dispatch_date']) && $bill->invoice_date) {
+            $dDate = \Carbon\Carbon::parse($validated['dispatch_date'])->startOfDay();
+            $cDate = \Carbon\Carbon::parse($bill->invoice_date)->startOfDay();
+            if ($dDate->lt($cDate)) {
+                $err = 'Dispatch date cannot be earlier than the Bill Create Date (' . $cDate->format('d-M-Y') . ').';
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => $err], 422);
+                }
+                return back()->withErrors(['dispatch_date' => $err])->with('error', $err);
+            }
+        }
+
+        $oldValues = [
+            'dispatch_date' => $bill->dispatch_date?->format('Y-m-d'),
+            'remarks' => $bill->remarks,
+            'quarter' => $bill->quarter,
+        ];
+
         $bill->update($validated);
+
+        \App\Models\ActivityLog::record(
+            action: 'dispatch_updated',
+            module: 'Bills',
+            description: "Updated dispatch details for Bill #{$bill->bill_number}.",
+            subject: $bill,
+            properties: [
+                'bill_number' => $bill->bill_number,
+                'old' => $oldValues,
+                'new' => $validated,
+            ]
+        );
 
         if ($request->wantsJson()) {
             return response()->json([

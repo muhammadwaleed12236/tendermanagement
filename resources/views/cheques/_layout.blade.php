@@ -8,60 +8,107 @@
 
 <x-app-layout>
     <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + CHEQUE DETAILS MODULE
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
         .chq-page-wrap {
-            background: #eef4fb;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 16px 20px 36px;
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            color: #0f172a;
+            padding: 18px 18px 36px;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #0b2863;
+            overflow-x: clip;
+        }
+        .chq-page-wrap *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            font-style: normal !important;
         }
         .chq-container {
-            max-width: 1440px;
+            max-width: 1460px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 15px;
         }
+
+        /* Lock PDF Master Header Banner */
         .chq-topbar {
-            background: linear-gradient(90deg, #093270 0%, #154ca0 60%, #1d5ec2 100%);
-            color: #ffffff;
-            border-radius: 10px;
-            padding: 12px 18px;
-            box-shadow: 0 6px 16px rgba(9, 50, 112, 0.16);
+            width: 100%;
+            min-height: 82px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 14px;
+            color: #ffffff;
+        }
+        .chq-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .chq-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+        @media (min-width: 768px) {
+            .chq-banner-secretariat { display: block; }
         }
         .chq-topbar-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
+            position: relative;
+            z-index: 3;
         }
         .chq-topbar-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 9px;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #FF9800;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+        .chq-topbar-divider {
+            width: 2px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.55);
+            flex-shrink: 0;
         }
         .chq-topbar-title {
-            font-size: 17px;
+            font-size: 20px;
             font-weight: 800;
-            letter-spacing: -0.01em;
-            line-height: 1.25;
+            letter-spacing: -0.015em;
+            line-height: 1.2;
             color: #ffffff;
             margin: 0;
         }
         .chq-topbar-sub {
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 500;
-            color: #cfe1ff;
+            color: #DCEEFF;
             margin: 2px 0 0;
         }
         .chq-topbar-right {
@@ -69,139 +116,242 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
+            position: relative;
+            z-index: 3;
         }
         .chq-top-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 13px;
-            border-radius: 7px;
+            padding: 7px 14px;
+            border-radius: 9px;
             font-size: 12px;
             font-weight: 700;
-            color: #0f172a;
+            color: #0b2863;
             background: #ffffff;
-            border: 1px solid #dbe6f4;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
             text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
-            transition: background .15s ease;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
         }
-        .chq-top-pill:hover {
-            background: #f1f5f9;
-        }
+        .chq-top-pill:hover { background: #eff6ff; }
         .chq-top-pill-glass {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 13px;
-            border-radius: 7px;
+            padding: 7px 14px;
+            border-radius: 9px;
             font-size: 12px;
             font-weight: 700;
             color: #ffffff;
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.18);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
             text-decoration: none;
             white-space: nowrap;
-            transition: background .15s ease;
         }
-        .chq-top-pill-glass:hover {
-            background: rgba(255, 255, 255, 0.24);
-        }
+        .chq-top-pill-glass:hover { background: rgba(255, 255, 255, 0.28); }
+
+        /* Lock PDF Curved Tab Cards */
         .chq-section-card {
             background: #ffffff;
-            border: 1px solid #c9dcf5;
-            border-radius: 11px;
-            box-shadow: 0 2px 10px rgba(15, 41, 74, 0.05);
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
             overflow: hidden;
         }
-        .chq-section-bar {
-            background: linear-gradient(90deg, #0d62d9 0%, #2f7ef2 100%);
-            color: #ffffff;
-            padding: 8px 14px;
-            font-size: 13px;
+        .chq-section-card.is-purple {
+            border-color: #7C3AED;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.10);
+        }
+        .chq-section-bar,
+        .chq-section-bar-purple,
+        .chq-section-bar-navy {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            padding: 0 14px 0 0;
+            font-size: 13.5px;
             font-weight: 800;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
+            min-height: 44px;
         }
         .chq-section-bar-purple {
-            background: linear-gradient(90deg, #6d28d9 0%, #8b5cf6 100%);
-            color: #ffffff;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
+            background: #FAF5FF;
+            border-bottom-color: #7C3AED;
         }
-        .chq-section-bar-navy {
-            background: linear-gradient(90deg, #093270 0%, #14499b 100%);
-            color: #ffffff;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: 800;
+        .chq-tab-wrap {
             display: flex;
+            align-items: stretch;
+        }
+        .chq-tab-pill {
+            display: inline-flex;
             align-items: center;
-            justify-content: space-between;
+            gap: 9px;
+            padding: 8px 18px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .chq-tab-pill.is-blue { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); }
+        .chq-tab-pill.is-purple { background: linear-gradient(90deg, #5900B8 0%, #7C3AED 100%); }
+        .chq-tab-pill.is-navy { background: linear-gradient(90deg, #0B2863 0%, #1565C0 100%); }
+        .chq-section-bar > .chq-legacy-tab,
+        .chq-section-bar > div:first-child:not(.chq-tab-wrap) {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #ffffff;
+            padding: 8px 22px 8px 16px;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
             gap: 8px;
+            clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+        }
+        .chq-section-bar-purple > div:first-child:not(.chq-tab-wrap) {
+            background: linear-gradient(90deg, #5900B8 0%, #7C3AED 100%);
+            color: #ffffff;
+            padding: 8px 22px 8px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+        }
+        .chq-section-bar-navy > div:first-child:not(.chq-tab-wrap) {
+            background: linear-gradient(90deg, #0B2863 0%, #1565C0 100%);
+            color: #ffffff;
+            padding: 8px 22px 8px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+        }
+        .chq-section-bar > *:not(:first-child),
+        .chq-section-bar-purple > *:not(:first-child),
+        .chq-section-bar-navy > *:not(:first-child) {
+            display: inline-flex;
+            align-items: center;
+            color: #0b2863;
+            margin: 6px 0;
         }
         .chq-step-num {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 20px;
-            height: 20px;
-            border-radius: 9999px;
-            background: #ffffff;
-            color: #0d62d9;
-            font-size: 11.5px;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+            font-size: 12px;
             font-weight: 900;
             flex-shrink: 0;
         }
         .chq-card-body {
             padding: 14px 16px;
         }
-        .chq-kpi-grid-7 {
+
+        /* Lock PDF Gradient-Wave KPI Cards */
+        .chq-kpi-row-4 {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 14px;
         }
-        @media (min-width: 768px) {
-            .chq-kpi-grid-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        }
-        @media (min-width: 1200px) {
-            .chq-kpi-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-        }
-        .chq-kpi-grid-6 {
+        @media (min-width: 640px) { .chq-kpi-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1120px) { .chq-kpi-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+        .chq-kpi-row-3 {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 14px;
         }
-        @media (min-width: 768px) {
-            .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        @media (min-width: 1150px) {
-            .chq-kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-        }
-        .chq-kpi-grid-5 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        @media (min-width: 768px) { .chq-kpi-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+        .chq-wave-kpi {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 2px solid #1565C0;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF2FD 100%);
+            padding: 15px 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             gap: 12px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
         }
-        @media (min-width: 768px) {
-            .chq-kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .chq-wave-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 22px;
+            pointer-events: none;
+            z-index: 1;
         }
-        @media (min-width: 1100px) {
-            .chq-kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .chq-wave-kpi-body {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
         }
+        .chq-wave-kpi-label {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            line-height: 1.25;
+        }
+        .chq-wave-kpi-val {
+            font-size: 23px;
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 4px 0 2px;
+        }
+        .chq-wave-kpi-sub {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .chq-wave-kpi-icon {
+            position: relative;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+        }
+
+        /* Lock PDF Wave KPI Grids */
+        .chq-kpi-grid-7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (min-width: 768px) { .chq-kpi-grid-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (min-width: 1220px) { .chq-kpi-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+        .chq-kpi-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (min-width: 768px) { .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1150px) { .chq-kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+        .chq-kpi-grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (min-width: 768px) { .chq-kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1100px) { .chq-kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
         .chq-kpi-box {
-            border-radius: 10px;
-            padding: 12px 12px;
-            border: 1px solid #dbe6f4;
+            border-radius: 18px;
+            padding: 13px 12px;
+            border: 2px solid #9DC0EC;
             background: #ffffff;
-            box-shadow: 0 2px 6px rgba(15, 41, 74, 0.04);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            position: relative;
+            overflow: hidden;
         }
         .chq-page-wrap select {
             appearance: auto !important;
@@ -211,9 +361,9 @@
         }
         .chq-input {
             width: 100%;
-            height: 35px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            height: 36px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 8px;
             padding: 0 10px;
             font-size: 12.5px;
             font-weight: 600;
@@ -222,14 +372,14 @@
         }
         .chq-input:focus {
             outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
         .chq-label {
             display: block;
             font-size: 11.5px;
-            font-weight: 700;
-            color: #1e293b;
+            font-weight: 800;
+            color: #0b2863;
             margin-bottom: 4px;
         }
         .chq-btn {
@@ -238,7 +388,7 @@
             justify-content: center;
             gap: 6px;
             padding: 8px 15px;
-            border-radius: 7px;
+            border-radius: 9px;
             font-size: 12.5px;
             font-weight: 700;
             color: #ffffff !important;
@@ -246,93 +396,124 @@
             border: none;
             cursor: pointer;
             white-space: nowrap;
-            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
             transition: filter .15s ease, transform .1s ease;
         }
-        .chq-btn:hover { filter: brightness(0.93); }
-        .chq-btn-green { background: #16a34a !important; }
-        .chq-btn-emerald { background: #0f766e !important; }
-        .chq-btn-blue { background: #0d62d9 !important; }
-        .chq-btn-purple { background: #7c3aed !important; }
-        .chq-btn-orange { background: #ea580c !important; }
+        .chq-btn:hover { filter: brightness(0.94); transform: translateY(-1px); }
+        .chq-btn-green { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important; }
+        .chq-btn-emerald { background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important; }
+        .chq-btn-blue { background: linear-gradient(180deg, #1e7be5 0%, #0866d9 100%) !important; }
+        .chq-btn-purple { background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%) !important; }
+        .chq-btn-orange { background: linear-gradient(180deg, #ff9800 0%, #ea580c 100%) !important; }
         .chq-btn-amber { background: #f59e0b !important; color: #ffffff !important; }
-        .chq-btn-navy { background: #0a3678 !important; }
-        .chq-btn-red { background: #dc2626 !important; }
+        .chq-btn-navy { background: linear-gradient(180deg, #173870 0%, #0b2863 100%) !important; }
+        .chq-btn-red { background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important; }
         .chq-btn-gray { background: #64748b !important; }
         .chq-btn-light {
-            background: #f1f5f9 !important;
-            color: #1e293b !important;
-            border: 1px solid #cbd5e1 !important;
+            background: #EFF5FD !important;
+            color: #0b2863 !important;
+            border: 1.5px solid #9DC0EC !important;
             box-shadow: none;
+        }
+
+        /* Lock PDF Separated Rounded Table Styling (Center Aligned Content) */
+        .tr-table-wrap {
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            overflow-x: auto;
+            background: #FFFFFF;
         }
         .chq-table-navy {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            background: #FFFFFF;
+            padding: 2px;
+            text-align: center;
         }
         .chq-table-navy thead th {
-            background: #0a3678;
-            color: #ffffff;
-            font-size: 11.5px;
+            background: #E3F2FD;
+            color: #111827;
+            font-size: 12px;
             font-weight: 700;
-            padding: 9px 10px;
-            border-right: 1px solid rgba(255, 255, 255, 0.14);
-            border-bottom: 1px solid #072656;
+            padding: 9px 8px;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
             white-space: nowrap;
+            text-align: center !important;
         }
-        .chq-table-navy thead th:last-child {
-            border-right: none;
-        }
-        .chq-table-navy tbody tr {
-            background: #ffffff;
-        }
-        .chq-table-navy tbody tr:nth-child(even) {
-            background: #f8fbff;
-        }
-        .chq-table-navy tbody tr:hover {
-            background: #eef5ff;
+        .chq-table-navy tbody tr:hover td {
+            background: #F5F9FF;
         }
         .chq-table-navy tbody td {
-            padding: 8px 10px;
+            background: #FFFFFF;
+            padding: 7px 8px;
             font-size: 12px;
-            border-bottom: 1px solid #e2e8f0;
-            border-right: 1px solid #e8eef6;
+            font-weight: 500;
+            color: #111827;
+            border: 1px solid #D7E8FC;
+            border-radius: 6px;
             vertical-align: middle;
+            text-align: center !important;
         }
         .chq-table-navy tfoot td {
-            background: #eef4fb;
+            background: #DBEAFE;
             font-weight: 800;
-            padding: 9px 10px;
+            padding: 8px 8px;
             font-size: 12px;
-            border-top: 2px solid #94a3b8;
-            border-right: 1px solid #dce6f2;
+            color: #0b2863;
+            border: 1px solid #93C5FD;
+            border-radius: 7px;
+            text-align: center !important;
         }
         .chq-net-cell {
             background: #fef9c3 !important;
             color: #713f12 !important;
-            font-weight: 800;
+            font-weight: 800 !important;
         }
         .chq-grid-input {
             width: 100%;
             border: 1px solid #cbd5e1;
-            border-radius: 5px;
+            border-radius: 6px;
             padding: 4px 6px;
             font-size: 12px;
+            font-weight: 600;
+            text-align: center;
             background: #ffffff;
         }
         .chq-grid-input:focus {
             outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+            border-color: #1565C0;
+            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.14);
         }
+
+        /* Lock PDF Circular Pastel Actions */
+        .tr-act-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .tr-act-btn:hover { transform: scale(1.08); filter: brightness(0.95); }
+        .tr-act-view { background: #DCFCE7; color: #15803D; }
+        .tr-act-edit { background: #FEF9C3; color: #B45309; }
+        .tr-act-print { background: #DBEAFE; color: #1D4ED8; }
+        .tr-act-delete { background: #FEE2E2; color: #DC2626; }
+
         .chq-bottom-5 {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
         }
         @media (min-width: 900px) {
-            .chq-bottom-5 {
-                grid-template-columns: repeat(5, minmax(0, 1fr));
-            }
+            .chq-bottom-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
         @media print {
             .no-print, nav, header { display: none !important; }
@@ -352,18 +533,34 @@
 
     <div class="chq-page-wrap">
         <div class="chq-container">
-            <!-- Top Reference Header Bar (No 6-pill sub-navigation strip; exact per-screen controls) -->
+            <!-- Lock PDF Master Header Banner -->
             <div class="chq-topbar no-print">
+                <svg class="chq-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
+                <div class="chq-banner-secretariat" aria-hidden="true">
+                    <svg width="200" height="74" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
                 <div class="chq-topbar-left">
                     <div class="chq-topbar-icon">
                         @if(isset($icon))
                             {{ $icon }}
                         @else
-                            <svg style="width:20px;height:20px;color:#fff;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
-                            </svg>
+                            <i class="fa-solid fa-money-check-dollar text-white text-lg"></i>
                         @endif
                     </div>
+                    <div class="chq-topbar-divider"></div>
                     <div>
                         <h1 class="chq-topbar-title">{{ $title }}</h1>
                         @if($subtitle)
@@ -379,26 +576,35 @@
 
                     @if($periodLabel)
                         <span class="chq-top-pill">
-                            <svg style="width:14px;height:14px;color:#0d62d9;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <i class="fa-regular fa-calendar text-blue-700"></i>
                             <span>Period: {{ $periodLabel }}</span>
                         </span>
                     @endif
 
                     @if($backUrl && $backLabel)
-                        <a href="{{ $backUrl }}" class="chq-top-pill-glass">&larr; {{ $backLabel }}</a>
+                        <a href="{{ $backUrl }}" class="chq-top-pill-glass">
+                            <i class="fa-solid fa-arrow-left"></i> {{ $backLabel }}
+                        </a>
                     @endif
                 </div>
             </div>
 
             @if(session('success'))
-                <div class="no-print" style="padding:10px 14px;border-radius:9px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;">
-                    <svg style="width:18px;height:18px;color:#059669;flex-shrink:0;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                <div class="no-print" style="padding:10px 14px;border-radius:10px;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="no-print" style="padding:10px 14px;border-radius:10px;background:#fff1f2;border:1.5px solid #fda4af;color:#9f1239;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;">
+                    <i class="fa-solid fa-circle-exclamation text-red-600"></i>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
             @if($errors->any())
-                <div class="no-print" style="padding:10px 14px;border-radius:9px;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;font-size:13px;font-weight:600;">
+                <div class="no-print" style="padding:10px 14px;border-radius:10px;background:#fff1f2;border:1.5px solid #fda4af;color:#9f1239;font-size:13px;font-weight:600;">
                     <ul style="margin:0;padding-left:18px;">
                         @foreach($errors->all() as $err)
                             <li>{{ $err }}</li>

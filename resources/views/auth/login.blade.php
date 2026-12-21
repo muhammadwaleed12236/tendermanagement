@@ -1,57 +1,56 @@
 <x-guest-layout>
-    <!-- Brand Header & 4 Theme Identifiers -->
-    <div class="mb-5">
-        <div class="flex items-center justify-between mb-3.5">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-[#0056d2] border border-sky-300/40 border-b-3 border-[#07255e] flex items-center justify-center font-black text-white text-sm shadow-md shadow-blue-500/30">
-                    PW
-                </div>
-                <div>
-                    <div class="text-sm font-black tracking-tight text-white flex items-center gap-1.5">
-                        PROWAVE <span class="text-sky-400 font-extrabold">ERP</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
-                        Al-Madina Enterprises
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4-Color Dashboard Theme Indicators (Blue, Green, Orange, Maroon) -->
-            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 shadow-2xs" title="ERP 4-Pillar System">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0056d2] shadow-xs" title="Tenders (Deep Blue)"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0d9467] shadow-xs" title="Billing (Emerald Green)"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#cd3805] shadow-xs" title="Cheques (Warm Orange)"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#881337] shadow-xs" title="Budget (Deep Maroon)"></span>
-            </div>
-        </div>
-
-        <!-- 4-Color Accent Line -->
-        <div class="h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#0056d2] via-[#0d9467] via-[#cd3805] to-[#881337] mb-4 opacity-90"></div>
-
-        <h2 class="text-2xl sm:text-[27px] font-black text-white tracking-tight">
-            Portal Sign In
-        </h2>
-        <p class="text-xs sm:text-[13px] font-semibold text-slate-400 mt-1">
-            Enter your credentials to access tenders, billing & treasury
-        </p>
+    <!-- Card Brand Header: Official AME Logo Badge | Al-Madina Enterprises (No ERP badge inside card) -->
+    <div style="display:flex; align-items:center; gap:15px; padding-bottom:16px;">
+        <span class="ame-logo-badge" style="height:46px; padding:6px 14px; border-radius:11px; flex-shrink:0;">
+            <img src="{{ asset('images/ame-logo.png') }}" alt="AME Logo" style="height:33px; width:auto; display:block; object-fit:contain;">
+        </span>
+        <span style="width:1.5px; height:36px; background:rgba(255,255,255,0.68); border-radius:2px; flex-shrink:0;"></span>
+        <span style="font-size:23px; font-weight:700; color:#ffffff; letter-spacing:-0.015em; line-height:1.15;">
+            Al-Madina Enterprises
+        </span>
     </div>
 
-    <!-- Session Status Banner (Green Theme) -->
+    <!-- Luminous Thin Horizontal Divider -->
+    <div style="height:1.5px; width:100%; background:linear-gradient(90deg, transparent 0%, rgba(186,230,253,0.78) 22%, rgba(255,255,255,0.92) 50%, rgba(186,230,253,0.78) 78%, transparent 100%); margin-bottom:20px;"></div>
+
+    <!-- Portal Sign In Heading Row (White Padlock + Title + Subtitle) -->
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+        <!-- Crisp White Padlock Icon -->
+        <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+            <svg width="36" height="38" viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 2px 6px rgba(0,12,42,0.5));">
+                <path d="M7.5 11V7.8C7.5 5.15 9.5 3 12 3C14.5 3 16.5 5.15 16.5 7.8V11" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                <rect x="4.5" y="10.5" width="15" height="12.5" rx="3" fill="#ffffff"/>
+                <circle cx="12" cy="15.8" r="1.4" fill="#07225c"/>
+                <rect x="11.2" y="16.2" width="1.6" height="3" rx="0.8" fill="#07225c"/>
+            </svg>
+        </div>
+
+        <div>
+            <h1 style="font-size:26px; font-weight:700; color:#ffffff; letter-spacing:-0.015em; line-height:1.15; margin:0;">
+                Portal Sign In
+            </h1>
+            <p style="font-size:13px; font-weight:400; color:#e0ecff; margin-top:4px; line-height:1.35;">
+                Enter your credentials to access system, billing &amp; reports.
+            </p>
+        </div>
+    </div>
+
+    <!-- Session Status Banner -->
     @if (session('status'))
-        <div class="mb-4 p-3 rounded-xl bg-[#0d9467]/15 border border-[#0d9467]/40 text-xs font-bold text-emerald-300 flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        <div style="margin-bottom:14px; padding:10px 12px; border-radius:10px; background:rgba(13,148,103,0.22); border:1px solid rgba(52,211,153,0.55); font-size:12px; font-weight:600; color:#a7f3d0; display:flex; align-items:center; gap:8px;">
+            <svg width="16" height="16" fill="none" stroke="#34d399" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
             <span>{{ session('status') }}</span>
         </div>
     @endif
 
-    <!-- Validation Errors Banner (Maroon Theme) -->
+    <!-- Validation Errors Banner -->
     @if ($errors->any())
-        <div class="mb-4 p-3 rounded-xl bg-[#881337]/20 border border-[#881337]/50 text-xs text-rose-300 space-y-1">
-            <div class="font-extrabold flex items-center gap-1.5 text-rose-300 text-xs">
-                <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div style="margin-bottom:14px; padding:10px 12px; border-radius:10px; background:rgba(190,18,60,0.26); border:1px solid rgba(251,113,133,0.55); font-size:12px; color:#fecdd3;">
+            <div style="font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                <svg width="16" height="16" fill="none" stroke="#fda4af" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>Please check your credentials:</span>
             </div>
-            <ul class="list-disc list-inside text-[11px] text-rose-200 pl-1">
+            <ul style="list-style:disc; padding-left:18px; margin:0; font-size:11.5px; color:#ffe4e6;">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -59,107 +58,122 @@
         </div>
     @endif
 
-    <!-- Login Form -->
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <!-- Existing Functional Authentication Form -->
+    <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Username or Email Field -->
-        <div>
-            <label for="email" class="block text-xs font-extrabold text-slate-300 uppercase tracking-wider mb-1.5">
-                Username or Email
+        <!-- Field 1: USERNAME OR EMAIL -->
+        <div style="margin-bottom:14px;">
+            <label for="email" style="display:block; font-size:12px; font-weight:700; color:#ffffff; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:7px;">
+                USERNAME OR EMAIL
             </label>
-            <div class="relative w-full">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400 pointer-events-none flex items-center">
-                    <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            <div style="position:relative; width:100%;">
+                <!-- Blue User Silhouette Icon -->
+                <span style="position:absolute; left:13px; top:50%; transform:translateY(-50%); pointer-events:none; display:flex; align-items:center; color:#0b3b96;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2.2c-3.87 0-8 1.94-8 4.8V20c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.86-4.13-4.8-8-4.8z"/>
                     </svg>
                 </span>
-                <input id="email" 
-                       type="email" 
-                       name="email" 
-                       value="{{ old('email') }}" 
-                       required 
-                       autofocus 
+                <input id="email"
+                       type="email"
+                       name="email"
+                       value="{{ old('email') }}"
+                       required
+                       autofocus
                        autocomplete="username"
-                       placeholder="admin@prowave.com"
-                       class="luxury-input">
+                       placeholder="Enter username or email"
+                       class="erp-login-input">
             </div>
         </div>
 
-        <!-- Password Field -->
-        <div>
-            <div class="flex items-center justify-between mb-1.5">
-                <label for="password" class="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
-                    Password
+        <!-- Field 2: PASSWORD -->
+        <div style="margin-bottom:15px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;">
+                <label for="password" style="font-size:12px; font-weight:700; color:#ffffff; text-transform:uppercase; letter-spacing:0.03em;">
+                    PASSWORD
                 </label>
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-xs font-bold text-sky-400 hover:text-sky-300 transition">
+                    <a href="{{ route('password.request') }}" style="font-size:13px; font-weight:600; color:#38d2ff; text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#99ebff'" onmouseout="this.style.color='#38d2ff'">
                         Forgot Password?
                     </a>
                 @endif
             </div>
-            <div class="relative w-full">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400 pointer-events-none flex items-center">
-                    <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+
+            <div style="position:relative; width:100%;">
+                <!-- Blue Diagonal Key Icon -->
+                <span style="position:absolute; left:13px; top:50%; transform:translateY(-50%); pointer-events:none; display:flex; align-items:center; color:#0b3b96;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.6 3.5a4.9 4.9 0 0 0-4.65 6.45L3.8 17.1V20.5h3.4v-2h2.1v-2.1h2l1.8-1.8A4.9 4.9 0 1 0 15.6 3.5zm1.35 4.85a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/>
                     </svg>
                 </span>
-                <input id="password" 
-                       type="password" 
-                       name="password" 
-                       required 
+
+                <input id="password"
+                       type="password"
+                       name="password"
+                       required
                        autocomplete="current-password"
-                       placeholder="••••••••••••"
-                       class="luxury-input" 
-                       style="padding-right: 2.85rem;">
-                
-                <!-- Eye Toggle -->
-                <button type="button" 
-                        onclick="togglePasswordVisibility()" 
-                        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition flex items-center p-1"
-                        title="Toggle password view">
-                    <svg id="eyeIconOpen" width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                       placeholder="Enter password"
+                       class="erp-login-input">
+
+                <!-- Eye Visibility Toggle -->
+                <button type="button"
+                        id="passwordToggleBtn"
+                        onclick="togglePasswordVisibility()"
+                        aria-label="Show or hide password"
+                        title="Toggle password view"
+                        style="position:absolute; right:11px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:4px; cursor:pointer; color:#0b3b96; display:flex; align-items:center;">
+                    <svg id="eyeIconOpen" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1.8 12s3.8-6.8 10.2-6.8S22.2 12 22.2 12s-3.8 6.8-10.2 6.8S1.8 12 1.8 12z"></path>
+                        <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
                     </svg>
-                    <svg id="eyeIconClosed" width="20" height="20" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                    <svg id="eyeIconClosed" width="21" height="21" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19.6c-6.4 0-10.2-6.8-10.2-6.8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.54A9.12 9.12 0 0 1 12 4.4c6.4 0 10.2 6.8 10.2 6.8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="2" y1="2" x2="22" y2="22"></line>
                     </svg>
                 </button>
             </div>
         </div>
 
-        <!-- Remember Me Checkbox & Security Badge -->
-        <div class="flex items-center justify-between pt-1 pb-1">
-            <label for="remember_me" class="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input id="remember_me" 
-                       type="checkbox" 
-                       name="remember" 
-                       style="accent-color: #0056d2;"
-                       class="w-4 h-4 rounded border-slate-700 bg-slate-900 cursor-pointer">
-                <span class="text-xs font-bold text-slate-300">Remember me</span>
+        <!-- Additional Options: Remember Me (White Checkbox) + Safe & Secure Access (Golden Lock) -->
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+            <label for="remember_me" style="display:inline-flex; align-items:center; gap:9px; cursor:pointer; user-select:none;">
+                <input id="remember_me"
+                       type="checkbox"
+                       name="remember"
+                       class="erp-remember-checkbox">
+                <span style="font-size:13px; font-weight:500; color:#ffffff;">Remember me</span>
             </label>
 
-            <span class="text-[11px] font-bold text-slate-400">
-                🔒 256-Bit SSL Secured
+            <span style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; color:#ffffff;">
+                <!-- Golden Lock Icon -->
+                <svg width="16" height="17" viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.5 11V7.8C7.5 5.15 9.5 3 12 3C14.5 3 16.5 5.15 16.5 7.8V11" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="4.5" y="10.5" width="15" height="12.5" rx="3" fill="#f59e0b"/>
+                    <circle cx="12" cy="16" r="1.4" fill="#78350f"/>
+                    <rect x="11.2" y="16.4" width="1.6" height="2.6" rx="0.8" fill="#78350f"/>
+                </svg>
+                <span>Safe &amp; Secure Access</span>
             </span>
         </div>
 
-        <!-- Submit Button (Solid 3D Tactile Deep Blue Button) -->
-        <div class="pt-2">
-            <button type="submit" class="login-btn-primary">
-                <span>Sign In to Portal &rarr;</span>
-            </button>
-        </div>
+        <!-- Submit Button: 3D Royal Blue Glossy Bevel -->
+        <button type="submit" class="erp-signin-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <rect x="4" y="6" width="12" height="12" rx="2.5" fill="#ffffff" fill-opacity="0.18"/>
+                <path d="M11 8l4 4-4 4M4 12h11" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Sign In to Portal</span>
+        </button>
     </form>
 
-    <!-- Password Visibility Script -->
     <script>
         function togglePasswordVisibility() {
             const pwdInput = document.getElementById('password');
             const eyeOpen = document.getElementById('eyeIconOpen');
             const eyeClosed = document.getElementById('eyeIconClosed');
-            
+            if (!pwdInput) return;
+
             if (pwdInput.type === 'password') {
                 pwdInput.type = 'text';
                 eyeOpen.classList.add('hidden');

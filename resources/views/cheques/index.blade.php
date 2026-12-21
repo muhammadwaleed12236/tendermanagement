@@ -32,16 +32,16 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            min-height: 102px;
-            border-radius: 9px;
+            gap: 9px;
+            min-height: 104px;
+            border-radius: 12px;
             color: #ffffff !important;
             text-decoration: none;
             font-size: 13.5px;
             font-weight: 800;
             text-align: center;
             padding: 14px 12px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
             transition: transform .12s ease, filter .12s ease;
         }
         .chq-qa-tile:hover {
@@ -49,81 +49,143 @@
             filter: brightness(0.95);
         }
         .chq-qa-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 17px;
         }
         .chq-adv-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 12px 14px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 13px;
-            border: 1px solid transparent;
+            border: 1.5px solid transparent;
         }
     </style>
 
-    <!-- Row 1: 7 Pastel KPI Cards with Top Icons -->
-    <div class="chq-kpi-grid-7">
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+    <!-- Lock PDF Gradient-Wave KPI Cards (Font Awesome Icons, 14px Labels, 2-Digit Numbers) -->
+    <div class="space-y-3.5">
+        <div class="chq-kpi-row-4">
+            <!-- 1. Total Batches -->
+            <div class="chq-wave-kpi" style="border-color:#1565C0;background:linear-gradient(180deg,#FFFFFF 0%,#EAF2FD 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#173870;">Total Batches</div>
+                    <div class="chq-wave-kpi-val" style="color:#0B2863;">{{ str_pad((string) $kpis['total_batches'], 2, '0', STR_PAD_LEFT) }}</div>
+                    <div class="chq-wave-kpi-sub">Registered cheque batches</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#1565C0;">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.95"/>
+                </svg>
             </div>
-            <div style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;">Total Batches</div>
-            <div style="font-size:21px;font-weight:900;color:#0f172a;margin-top:3px;">{{ number_format($kpis['total_batches']) }}</div>
+
+            <!-- 2. Total Cheques -->
+            <div class="chq-wave-kpi" style="border-color:#0284C7;background:linear-gradient(180deg,#FFFFFF 0%,#E8F6FE 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#0369A1;">Total Cheques</div>
+                    <div class="chq-wave-kpi-val" style="color:#0C4A6E;">{{ str_pad((string) $kpis['total_cheques'], 2, '0', STR_PAD_LEFT) }}</div>
+                    <div class="chq-wave-kpi-sub">Individual cheque entries</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#0284C7;">
+                    <i class="fa-solid fa-money-check"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.95"/>
+                </svg>
+            </div>
+
+            <!-- 3. Total Bill Amount -->
+            <div class="chq-wave-kpi" style="border-color:#059669;background:linear-gradient(180deg,#FFFFFF 0%,#E8F9F1 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#065F46;">Total Bill Amount</div>
+                    <div class="chq-wave-kpi-val" style="color:#064E3B;">Rs. {{ number_format($kpis['total_bill_amount'], 0) }}</div>
+                    <div class="chq-wave-kpi-sub">Gross billed total</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#059669;">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.95"/>
+                </svg>
+            </div>
+
+            <!-- 4. Total Deduction -->
+            <div class="chq-wave-kpi" style="border-color:#EA580C;background:linear-gradient(180deg,#FFFFFF 0%,#FFF2E8 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#9A3412;">Total Deduction</div>
+                    <div class="chq-wave-kpi-val" style="color:#9A3412;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
+                    <div class="chq-wave-kpi-sub">Tax &amp; commission deducted</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#EA580C;">
+                    <i class="fa-solid fa-percent"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#FED7AA" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#FED7AA" fill-opacity="0.95"/>
+                </svg>
+            </div>
         </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#e0f2fe 0%,#ffffff 100%);border-color:#bae6fd;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#bae6fd;color:#0369a1;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <div class="chq-kpi-row-3">
+            <!-- 5. Online Payment -->
+            <div class="chq-wave-kpi" style="border-color:#0D9488;background:linear-gradient(180deg,#FFFFFF 0%,#E6F7F5 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#115E59;">Online Payment</div>
+                    <div class="chq-wave-kpi-val" style="color:#134E4A;">Rs. {{ number_format($kpis['online_payment'], 0) }}</div>
+                    <div class="chq-wave-kpi-sub">Transfer fee across cheques</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#0D9488;">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#99F6E4" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#99F6E4" fill-opacity="0.95"/>
+                </svg>
             </div>
-            <div style="font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;">Total Cheques</div>
-            <div style="font-size:21px;font-weight:900;color:#0f172a;margin-top:3px;">{{ number_format($kpis['total_cheques']) }}</div>
-        </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 100%);border-color:#a7f3d0;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#d1fae5;color:#047857;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <!-- 6. Advance Payment -->
+            <div class="chq-wave-kpi" style="border-color:#7C3AED;background:linear-gradient(180deg,#FFFFFF 0%,#F3EEFF 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#5B21B6;">Advance Payment</div>
+                    <div class="chq-wave-kpi-val" style="color:#4C1D95;">Rs. {{ number_format($kpis['advance_payment'], 0) }}</div>
+                    <div class="chq-wave-kpi-sub">Cumulative advance ledger</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#7C3AED;">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#DDD6FE" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#DDD6FE" fill-opacity="0.95"/>
+                </svg>
             </div>
-            <div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;">Total Bill Amount</div>
-            <div style="font-size:16px;font-weight:900;color:#0f172a;margin-top:5px;">Rs. {{ number_format($kpis['total_bill_amount'], 0) }}</div>
-        </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#fff7ed 0%,#ffffff 100%);border-color:#fed7aa;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#ffedd5;color:#c2410c;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <!-- 7. Balance Amount -->
+            <div class="chq-wave-kpi" style="border-color:#DC2626;background:linear-gradient(180deg,#FFFFFF 0%,#FEF0F0 100%);">
+                <div class="chq-wave-kpi-body">
+                    <div class="chq-wave-kpi-label" style="color:#991B1B;">Balance Amount</div>
+                    <div class="chq-wave-kpi-val" style="color:#B91C1C;">Rs. {{ number_format($kpis['balance_amount'], 0) }}</div>
+                    <div class="chq-wave-kpi-sub">Net payable minus advance</div>
+                </div>
+                <div class="chq-wave-kpi-icon" style="background:#DC2626;">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#FECACA" fill-opacity="0.65"/>
+                    <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#FECACA" fill-opacity="0.95"/>
+                </svg>
             </div>
-            <div style="font-size:11px;font-weight:700;color:#c2410c;text-transform:uppercase;">Total Deduction</div>
-            <div style="font-size:16px;font-weight:900;color:#9a3412;margin-top:5px;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
-        </div>
-
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#f0fdfa 0%,#ffffff 100%);border-color:#99f6e4;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#ccfbf1;color:#0f766e;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-            </div>
-            <div style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;">Online Payment</div>
-            <div style="font-size:16px;font-weight:900;color:#0f172a;margin-top:5px;">Rs. {{ number_format($kpis['online_payment'], 0) }}</div>
-        </div>
-
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 100%);border-color:#ddd6fe;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#ede9fe;color:#6d28d9;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-            </div>
-            <div style="font-size:11px;font-weight:700;color:#6d28d9;text-transform:uppercase;">Advance Payment</div>
-            <div style="font-size:16px;font-weight:900;color:#4c1d95;margin-top:5px;">Rs. {{ number_format($kpis['advance_payment'], 0) }}</div>
-        </div>
-
-        <div class="chq-kpi-box" style="background:linear-gradient(180deg,#fefce8 0%,#ffffff 100%);border-color:#fde047;text-align:center;">
-            <div style="width:30px;height:30px;margin:0 auto 6px;border-radius:8px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;">Balance Amount</div>
-            <div style="font-size:16px;font-weight:900;color:#dc2626;margin-top:5px;">Rs. {{ number_format($kpis['balance_amount'], 0) }}</div>
         </div>
     </div>
 
@@ -132,38 +194,35 @@
         <!-- Quick Actions -->
         <div class="chq-section-card">
             <div class="chq-section-bar">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="chq-step-num">+</span>
-                    <span>Quick Actions</span>
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-blue">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>Quick Actions</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                    </svg>
                 </div>
             </div>
             <div class="chq-card-body">
                 <div class="chq-qa-grid">
                     <a href="{{ route('cheques.create') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);">
-                        <span class="chq-qa-icon">
-                            <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        </span>
+                        <span class="chq-qa-icon"><i class="fa-solid fa-plus"></i></span>
                         <span>New Cheque Entry</span>
                     </a>
 
                     <a href="{{ route('cheques.edit') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#0d62d9 0%,#1e40af 100%);">
-                        <span class="chq-qa-icon">
-                            <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                        </span>
+                        <span class="chq-qa-icon"><i class="fa-solid fa-pen-to-square"></i></span>
                         <span>Edit Cheque Entry</span>
                     </a>
 
                     <a href="{{ route('cheques.list') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 100%);">
-                        <span class="chq-qa-icon">
-                            <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                        </span>
+                        <span class="chq-qa-icon"><i class="fa-solid fa-list-ul"></i></span>
                         <span>Cheque List</span>
                     </a>
 
                     <a href="{{ route('cheques.reports.details') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#ea580c 0%,#c2410c 100%);">
-                        <span class="chq-qa-icon">
-                            <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </span>
+                        <span class="chq-qa-icon"><i class="fa-solid fa-file-lines"></i></span>
                         <span>Cheque Details Report</span>
                     </a>
                 </div>
@@ -173,9 +232,14 @@
         <!-- Payment Trend (Bill Amount vs Net Payable) -->
         <div class="chq-section-card">
             <div class="chq-section-bar">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span>Payment Trend (Bill Amount)</span>
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-blue">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>Payment Trend (Bill Amount)</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                    </svg>
                 </div>
             </div>
             <div class="chq-card-body">
@@ -256,68 +320,86 @@
         </div>
     </div>
 
-    <!-- Row 3: Recent Cheque Entries (8 Columns) + Advance Payment Summary (Purple Header) -->
+    <!-- Row 3: Recent Cheque Entries (Lock PDF Separated Table) + Advance Payment Summary (Purple Curved Tab) -->
     <div class="chq-dash-split-75">
         <!-- Recent Cheque Entries -->
         <div class="chq-section-card">
             <div class="chq-section-bar">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                    <span>Recent Cheque Entries</span>
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-blue">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Recent Cheque Entries</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                    </svg>
                 </div>
-                <a href="{{ route('cheques.list') }}" style="background:#ffffff;color:#0d62d9;font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:6px;text-decoration:none;">View All</a>
+                <a href="{{ route('cheques.list') }}" style="background:#FFFFFF;border:1.5px solid #9DC0EC;color:#0866D9;font-size:12px;font-weight:800;padding:4px 12px;border-radius:8px;text-decoration:none;">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] mr-1"></i>View All
+                </a>
             </div>
-            <div style="overflow-x:auto;">
-                <table class="chq-table-navy">
-                    <thead>
-                        <tr>
-                            <th style="text-align:center;width:44px;">S.#</th>
-                            <th style="text-align:left;">Batch No.</th>
-                            <th style="text-align:left;">Cost Centre</th>
-                            <th style="text-align:left;">Department Name</th>
-                            <th style="text-align:center;">Entry Date</th>
-                            <th style="text-align:center;">Cheques</th>
-                            <th style="text-align:right;">Net Payable</th>
-                            <th style="text-align:center;">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($recentBatches as $idx => $b)
-                            @php $s = $b->sheetSummary('department_copy'); @endphp
+            <div class="chq-card-body">
+                <div class="tr-table-wrap">
+                    <table class="chq-table-navy">
+                        <thead>
                             <tr>
-                                <td style="text-align:center;font-weight:700;color:#475569;">{{ $idx + 1 }}</td>
-                                <td style="font-weight:800;">
-                                    <a href="{{ route('cheques.batch.edit', $b) }}" style="color:#0d62d9;text-decoration:none;">{{ $b->batch_no }}</a>
-                                </td>
-                                <td style="font-weight:600;color:#334155;">{{ $b->cost_center ?: '-' }}</td>
-                                <td style="font-weight:700;color:#0f172a;">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
-                                <td style="text-align:center;color:#475569;">{{ $b->entry_date?->format('d-m-Y') }}</td>
-                                <td style="text-align:center;font-weight:800;">{{ $s['count'] }}</td>
-                                <td class="chq-net-cell" style="text-align:right;">Rs. {{ number_format($s['netPayable'], 0) }}</td>
-                                <td style="text-align:center;">
-                                    @if(in_array($b->status, ['saved', 'completed', null], true))
-                                        <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:9999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">&#10003; Completed</span>
-                                    @else
-                                        <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:9999px;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:800;">In Process</span>
-                                    @endif
-                                </td>
+                                <th style="width:66px;white-space:nowrap;">Sr. No.</th>
+                                <th>Batch No.</th>
+                                <th>Cost Centre</th>
+                                <th>Department Name</th>
+                                <th>Entry Date</th>
+                                <th>Cheques</th>
+                                <th>Net Payable</th>
+                                <th>Status</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" style="padding:26px;text-align:center;color:#94a3b8;font-weight:600;">No cheque batches created yet. Click <strong>New Cheque Entry</strong> to begin.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @forelse($recentBatches as $idx => $b)
+                                @php $s = $b->sheetSummary('department_copy'); @endphp
+                                <tr>
+                                    <td class="font-bold text-slate-600">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="font-extrabold">
+                                        <a href="{{ route('cheques.batch.edit', $b) }}" style="color:#0866D9;text-decoration:none;">{{ $b->batch_no }}</a>
+                                    </td>
+                                    <td class="font-semibold text-slate-700">{{ $b->cost_center ?: '-' }}</td>
+                                    <td class="font-bold text-[#0B2863]">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
+                                    <td class="text-slate-600">{{ $b->entry_date?->format('d-m-Y') }}</td>
+                                    <td class="font-extrabold">{{ str_pad((string) $s['count'], 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="chq-net-cell">Rs. {{ number_format($s['netPayable'], 0) }}</td>
+                                    <td>
+                                        @if(in_array($b->status, ['saved', 'completed', null], true))
+                                            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">
+                                                <i class="fa-solid fa-check"></i> Completed
+                                            </span>
+                                        @else
+                                            <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:800;">
+                                                <i class="fa-solid fa-spinner"></i> In Process
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" style="padding:28px;color:#64748b;font-weight:600;">No cheque batches created yet. Click <strong>New Cheque Entry</strong> to begin.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- Advance Payment Summary (Purple Header) -->
-        <div class="chq-section-card" style="display:flex;flex-direction:column;">
+        <!-- Advance Payment Summary (Purple Curved Tab) -->
+        <div class="chq-section-card is-purple" style="display:flex;flex-direction:column;">
             <div class="chq-section-bar-purple">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                    <span>Advance Payment Summary</span>
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-purple">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Advance Payment Summary</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                    </svg>
                 </div>
             </div>
             <div class="chq-card-body" style="display:flex;flex-direction:column;gap:10px;justify-content:center;flex:1;">
@@ -342,83 +424,97 @@
         <!-- Department Wise Summary -->
         <div class="chq-section-card">
             <div class="chq-section-bar">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                    <span>Department Wise Summary (Net Payable)</span>
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-blue">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span>Department Wise Summary (Net Payable)</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                    </svg>
                 </div>
-                <a href="{{ route('cheques.reports.summary') }}" style="background:#ffffff;color:#0d62d9;font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:6px;text-decoration:none;">Summary Report</a>
+                <a href="{{ route('cheques.reports.summary') }}" style="background:#FFFFFF;border:1.5px solid #9DC0EC;color:#0866D9;font-size:12px;font-weight:800;padding:4px 12px;border-radius:8px;text-decoration:none;">
+                    <i class="fa-solid fa-chart-pie text-[10px] mr-1"></i>Summary Report
+                </a>
             </div>
-            <div style="overflow-x:auto;">
-                <table class="chq-table-navy">
-                    <thead>
-                        <tr>
-                            <th style="text-align:center;width:44px;">S.#</th>
-                            <th style="text-align:left;">Cost Centre</th>
-                            <th style="text-align:left;">Department Name</th>
-                            <th style="text-align:center;">Batches</th>
-                            <th style="text-align:center;">Cheques</th>
-                            <th style="text-align:right;">Net Payable (Rs.)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php $totBat = 0; $totChq = 0; $totNet = 0; @endphp
-                        @forelse($departmentSummary as $idx => $ds)
-                            @php
-                                $totBat += $ds['batch_count'];
-                                $totChq += $ds['cheques_count'];
-                                $totNet += $ds['net'];
-                            @endphp
+            <div class="chq-card-body">
+                <div class="tr-table-wrap">
+                    <table class="chq-table-navy">
+                        <thead>
                             <tr>
-                                <td style="text-align:center;font-weight:700;color:#475569;">{{ $idx + 1 }}</td>
-                                <td style="font-weight:700;color:#334155;">{{ $ds['cost_center'] }}</td>
-                                <td style="font-weight:800;color:#0f172a;">{{ $ds['department_name'] }}</td>
-                                <td style="text-align:center;font-weight:700;">{{ $ds['batch_count'] }}</td>
-                                <td style="text-align:center;font-weight:700;">{{ $ds['cheques_count'] }}</td>
-                                <td class="chq-net-cell" style="text-align:right;">Rs. {{ number_format($ds['net'], 0) }}</td>
+                                <th style="width:66px;white-space:nowrap;">Sr. No.</th>
+                                <th>Cost Centre</th>
+                                <th>Department Name</th>
+                                <th>Batches</th>
+                                <th>Cheques</th>
+                                <th>Net Payable (Rs.)</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" style="padding:24px;text-align:center;color:#94a3b8;font-weight:600;">No department cheque summaries recorded yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                    @if(count($departmentSummary) > 0)
-                        <tfoot>
-                            <tr>
-                                <td colspan="3" style="text-align:right;background:#0a3678;color:#ffffff;">Total</td>
-                                <td style="text-align:center;background:#0a3678;color:#ffffff;">{{ number_format($totBat) }}</td>
-                                <td style="text-align:center;background:#0a3678;color:#ffffff;">{{ number_format($totChq) }}</td>
-                                <td style="text-align:right;background:#0a3678;color:#fef08a;">Rs. {{ number_format($totNet, 0) }}</td>
-                            </tr>
-                        </tfoot>
-                    @endif
-                </table>
+                        </thead>
+                        <tbody>
+                            @php $totBat = 0; $totChq = 0; $totNet = 0; @endphp
+                            @forelse($departmentSummary as $idx => $ds)
+                                @php
+                                    $totBat += $ds['batch_count'];
+                                    $totChq += $ds['cheques_count'];
+                                    $totNet += $ds['net'];
+                                @endphp
+                                <tr>
+                                    <td class="font-bold text-slate-600">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="font-bold text-slate-700">{{ $ds['cost_center'] }}</td>
+                                    <td class="font-extrabold text-[#0B2863]">{{ $ds['department_name'] }}</td>
+                                    <td class="font-bold">{{ str_pad((string) $ds['batch_count'], 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="font-bold">{{ str_pad((string) $ds['cheques_count'], 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="chq-net-cell">Rs. {{ number_format($ds['net'], 0) }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" style="padding:26px;color:#64748b;font-weight:600;">No department cheque summaries recorded yet.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                        @if(count($departmentSummary) > 0)
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3">Total</td>
+                                    <td>{{ str_pad((string) $totBat, 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td>{{ str_pad((string) $totChq, 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td>Rs. {{ number_format($totNet, 0) }}</td>
+                                </tr>
+                            </tfoot>
+                        @endif
+                    </table>
+                </div>
             </div>
         </div>
 
         <!-- Key Information -->
         <div class="chq-section-card">
             <div class="chq-section-bar">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="chq-step-num">i</span>
-                    <span>Key Information</span>
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-blue">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Key Information</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                    </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:11px;font-size:12.5px;color:#334155;">
+            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:12px;font-size:12.5px;color:#334155;">
                 <div style="display:flex;align-items:flex-start;gap:9px;">
-                    <span style="color:#16a34a;font-weight:900;font-size:14px;line-height:1.2;">&#10004;</span>
+                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
                     <span><strong>Two-Sheet System:</strong> Sheet-1 tracks <strong>Department Copy</strong> and Sheet-2 tracks <strong>Office Record</strong> independently.</span>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:9px;">
-                    <span style="color:#16a34a;font-weight:900;font-size:14px;line-height:1.2;">&#10004;</span>
+                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
                     <span><strong>Auto Deductions:</strong> 18% GST, 5.5% &amp; 15% I.Tax, 15% SST, and Contractor Commission sum automatically.</span>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:9px;">
-                    <span style="color:#16a34a;font-weight:900;font-size:14px;line-height:1.2;">&#10004;</span>
+                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
                     <span><strong>Online Transfer Fee:</strong> Calculated as <strong>Rs. 100 &times; Total Cheques</strong> in the batch.</span>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:9px;">
-                    <span style="color:#16a34a;font-weight:900;font-size:14px;line-height:1.2;">&#10004;</span>
+                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
                     <span><strong>Advance Reconciliation:</strong> Remaining advance balance updates dynamically from the Advance Payment ledger.</span>
                 </div>
             </div>

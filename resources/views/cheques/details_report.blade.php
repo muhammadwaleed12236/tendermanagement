@@ -98,67 +98,69 @@
     <!-- Main Split: Detailed Table (Left) + Report Information Card (Right) -->
     <div class="chq-det-main-split">
         <div class="chq-section-card">
-            <div style="overflow-x:auto;">
-                <table class="chq-table-navy">
-                    <thead>
-                        <tr>
-                            <th style="text-align:center;">S.#</th>
-                            <th style="text-align:left;">Company Name</th>
-                            <th style="text-align:left;">Token #</th>
-                            <th style="text-align:left;">Cheque #</th>
-                            <th style="text-align:center;">Cheque Date</th>
-                            <th style="text-align:right;">Cheque Amount</th>
-                            <th style="text-align:right;">Bill Amount</th>
-                            <th style="text-align:right;">18% GST</th>
-                            <th style="text-align:right;">5.5% I.Tax</th>
-                            <th style="text-align:right;">15% I.Tax</th>
-                            <th style="text-align:right;">15% SST</th>
-                            <th style="text-align:right;">Contractor Comm.</th>
-                            <th style="text-align:right;">Total Deduction</th>
-                            <th style="text-align:right;">Amount to be Paid</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($items as $idx => $c)
+            <div class="chq-card-body">
+                <div class="tr-table-wrap">
+                    <table class="chq-table-navy">
+                        <thead>
                             <tr>
-                                <td style="text-align:center;font-weight:700;">{{ $idx + 1 }}</td>
-                                <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
-                                <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
-                                <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
-                                <td style="text-align:center;">{{ $c->cheque_date?->format('d-m-Y') }}</td>
-                                <td style="text-align:right;">{{ number_format((float)$c->cheque_amount, 2) }}</td>
-                                <td style="text-align:right;font-weight:700;">{{ number_format((float)$c->bill_amount, 2) }}</td>
-                                <td style="text-align:right;">{{ number_format((float)$c->gst_amount, 2) }}</td>
-                                <td style="text-align:right;">{{ number_format((float)$c->itax_5_5_amount, 2) }}</td>
-                                <td style="text-align:right;">{{ number_format((float)$c->itax_15_amount, 2) }}</td>
-                                <td style="text-align:right;">{{ number_format((float)$c->sst_amount, 2) }}</td>
-                                <td style="text-align:right;">{{ number_format((float)$c->xyz_commission, 2) }}</td>
-                                <td style="text-align:right;font-weight:700;color:#be123c;">{{ number_format((float)$c->total_deduction, 2) }}</td>
-                                <td class="chq-net-cell" style="text-align:right;">{{ number_format((float)$c->amount_to_paid_department, 2) }}</td>
+                                <th style="white-space:nowrap;width:66px;">Sr. No.</th>
+                                <th>Company Name</th>
+                                <th>Token #</th>
+                                <th>Cheque #</th>
+                                <th>Cheque<br>Date</th>
+                                <th>Cheque<br>Amount</th>
+                                <th>Bill<br>Amount</th>
+                                <th>18% GST</th>
+                                <th>5.5% I.Tax</th>
+                                <th>15% I.Tax</th>
+                                <th>15% SST</th>
+                                <th>Contractor<br>Comm.</th>
+                                <th>Total<br>Deduction</th>
+                                <th>Amount to<br>be Paid</th>
                             </tr>
-                        @empty
+                        </thead>
+                        <tbody>
+                            @forelse($items as $idx => $c)
+                                <tr>
+                                    <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
+                                    <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
+                                    <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
+                                    <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
+                                    <td>{{ number_format((float)$c->cheque_amount, 2) }}</td>
+                                    <td style="font-weight:700;">{{ number_format((float)$c->bill_amount, 2) }}</td>
+                                    <td>{{ number_format((float)$c->gst_amount, 2) }}</td>
+                                    <td>{{ number_format((float)$c->itax_5_5_amount, 2) }}</td>
+                                    <td>{{ number_format((float)$c->itax_15_amount, 2) }}</td>
+                                    <td>{{ number_format((float)$c->sst_amount, 2) }}</td>
+                                    <td>{{ number_format((float)$c->xyz_commission, 2) }}</td>
+                                    <td style="font-weight:700;color:#be123c;">{{ number_format((float)$c->total_deduction, 2) }}</td>
+                                    <td class="chq-net-cell">{{ number_format((float)$c->amount_to_paid_department, 2) }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="14" style="padding:28px;color:#94a3b8;font-weight:600;">
+                                        No cheque records found in {{ $reportType === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)' }} for this filter.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                        <tfoot>
                             <tr>
-                                <td colspan="14" style="padding:28px;text-align:center;color:#94a3b8;font-weight:600;">
-                                    No cheque records found in {{ $reportType === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)' }} for this filter.
-                                </td>
+                                <td colspan="5">TOTAL ({{ $summary['count'] }} Cheques)</td>
+                                <td>{{ number_format($summary['cheque_amount'], 2) }}</td>
+                                <td>{{ number_format($summary['bill_amount'], 2) }}</td>
+                                <td>{{ number_format($summary['gst_amount'], 2) }}</td>
+                                <td>{{ number_format($summary['itax_5_5_amount'], 2) }}</td>
+                                <td>{{ number_format($summary['itax_15_amount'], 2) }}</td>
+                                <td>{{ number_format($summary['sst_amount'], 2) }}</td>
+                                <td>{{ number_format($summary['xyz_commission'], 2) }}</td>
+                                <td style="color:#be123c;">{{ number_format($summary['total_deduction'], 2) }}</td>
+                                <td class="chq-net-cell">{{ number_format($summary['amount_to_paid_department'], 2) }}</td>
                             </tr>
-                        @endforelse
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="5" style="text-align:left;background:#0a3678;color:#ffffff;">TOTAL ({{ $summary['count'] }} Cheques)</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['cheque_amount'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['bill_amount'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['gst_amount'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['itax_5_5_amount'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['itax_15_amount'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['sst_amount'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#ffffff;">{{ number_format($summary['xyz_commission'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#fecdd3;">{{ number_format($summary['total_deduction'], 2) }}</td>
-                            <td style="text-align:right;background:#0a3678;color:#fef08a;">{{ number_format($summary['amount_to_paid_department'], 2) }}</td>
-                        </tr>
-                    </tfoot>
-                </table>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </div>
 

@@ -170,7 +170,7 @@
                         <table class="exp-lock-table">
                             <thead>
                                 <tr>
-                                    <th style="width:66px;">S.No.</th>
+                                    <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>Date</th>
                                     <th>Cost Centre</th>
                                     <th>Department</th>

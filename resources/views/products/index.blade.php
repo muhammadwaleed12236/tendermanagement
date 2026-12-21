@@ -1,308 +1,546 @@
 <x-app-layout>
     <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + PRODUCT & ITEM CATALOG MODULE
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
         .pic-shell {
-            background-color: #ecf2f8;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 44px;
-            color: #0e2443;
+            padding: 18px 18px 40px;
+            color: #0b2863;
+            overflow-x: clip;
+        }
+        .pic-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+        .pic-shell *::before,
+        .pic-shell *::after {
+            box-sizing: border-box;
+            font-style: normal !important;
         }
         .pic-container {
-            max-width: 1480px;
+            max-width: 1440px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
-        .pic-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px;
-        }
+
+        /* Breadcrumb Bar */
         .pic-breadcrumb {
             display: flex;
             align-items: center;
-            gap: 7px;
-            font-size: 0.78rem;
+            gap: 8px;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 5px;
+            color: #475569;
+            padding-left: 2px;
         }
         .pic-breadcrumb a {
-            color: #1f62d6;
+            color: #0866D9;
             text-decoration: none;
-        }
-        .pic-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .pic-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 4px 0 0;
-        }
-        .pic-btn {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 15px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
-            white-space: nowrap;
+            gap: 5px;
         }
-        .pic-btn-white {
-            background: #ffffff;
-            border-color: #cfd9e6;
-            color: #0e2443;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-        .pic-btn-white:hover {
-            background: #f8fafd;
-            border-color: #93c5fd;
-            color: #1f62d6;
-        }
-        .pic-btn-primary {
-            background: #1f62d6;
-            border-color: #1a54bd;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24);
-        }
-        .pic-btn-primary:hover {
-            background: #1851b5;
-        }
-        .pic-btn-navy {
-            background: #132c52;
-            border-color: #0e2443;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
-        }
-        .pic-btn-navy:hover {
-            background: #0e2443;
-        }
+        .pic-breadcrumb a:hover { text-decoration: underline; }
 
-        /* 3 Summary Cards */
-        .pic-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-        }
-        @media (max-width: 960px) {
-            .pic-stats-grid { grid-template-columns: 1fr; }
-        }
-        .pic-stat-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-bottom: 3.5px solid #1f62d6;
-            border-radius: 12px;
-            padding: 18px 22px;
-            min-height: 124px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.06);
+        /* Lock PDF Master Header Banner */
+        .pic-master-banner {
+            width: 100%;
+            min-height: 86px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 14px;
         }
-        .pic-stat-card.is-navy { border-bottom-color: #0e2443; }
-        .pic-stat-card.is-teal { border-bottom-color: #059669; }
-        .pic-stat-label {
-            font-size: 0.84rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #0e2443;
+        .pic-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
         }
-        .pic-stat-val {
-            font-size: 1.9rem;
-            font-weight: 800;
-            color: #0e2443;
-            line-height: 1.1;
-            margin: 5px 0 3px;
+        .pic-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
         }
-        .pic-stat-sub {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #475569;
+        @media (min-width: 768px) {
+            .pic-banner-secretariat { display: block; }
         }
-        .pic-stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #e8f1ff;
-            border: 1px solid #bfdbfe;
-            color: #1f62d6;
+        .pic-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 3;
+        }
+        .pic-header-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            background: #FF9800;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            color: #ffffff;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
-        .pic-stat-icon.is-navy {
-            background: #eef2f7;
-            border-color: #cbd5e1;
-            color: #0e2443;
+        .pic-banner-divider {
+            width: 2px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.55);
+            flex-shrink: 0;
         }
-        .pic-stat-icon.is-teal {
-            background: #ecfdf5;
-            border-color: #a7f3d0;
-            color: #059669;
+        .pic-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.2;
+        }
+        .pic-subtitle {
+            font-size: 12px;
+            font-weight: 500;
+            color: #DCEEFF;
+            margin: 2px 0 0;
+        }
+        .pic-header-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .pic-banner-btn {
+            height: 39px;
+            padding: 0 15px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+        .pic-banner-btn:hover { transform: translateY(-1px); }
+        .pic-btn-add {
+            background: linear-gradient(180deg, #FF9800 0%, #F57C00 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 35, 85, 0.22);
+        }
+        .pic-btn-import {
+            background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 35, 85, 0.20);
+        }
+        .pic-btn-export {
+            background: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            color: #0b2863;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
         }
 
-        /* 2-Column Main Grid: Left Quick Add + Bulk Import | Right Catalog Directory */
-        .pic-workspace {
+        /* Lock PDF Gradient-Wave KPI Cards (14px Labels, 2-Digit Numbers, FA Icons) */
+        .pic-stats-grid {
             display: grid;
-            grid-template-columns: 360px minmax(0, 1fr);
-            gap: 20px;
-            align-items: start;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
         }
-        @media (max-width: 1080px) {
-            .pic-workspace { grid-template-columns: 1fr; }
+        @media (max-width: 960px) {
+            .pic-stats-grid { grid-template-columns: 1fr; }
         }
-        .pic-left-col {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-        .pic-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05);
-            overflow: visible;
-        }
-        .pic-card-head {
-            background: #f8fafd;
-            border-bottom: 1px solid #e2e8f0;
-            border-radius: 12px 12px 0 0;
-            padding: 14px 18px;
+        .pic-kpi-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 2px solid #1565C0;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF2FD 100%);
+            padding: 16px 20px 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
         }
-        .pic-label {
-            display: block;
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: #0e2443;
-            margin-bottom: 4px;
+        .pic-kpi-card.is-navy {
+            border-color: #0B2863;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAEFF7 100%);
         }
-        .pic-input, .pic-select, .pic-textarea {
+        .pic-kpi-card.is-green {
+            border-color: #059669;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E7F8F1 100%);
+        }
+        .pic-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
             width: 100%;
-            background: #ffffff;
-            border: 1px solid #cfd9e6;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            color: #0e2443;
-            padding: 7px 10px;
-            outline: none;
+            height: 22px;
+            pointer-events: none;
+            z-index: 1;
         }
-        .pic-input:focus, .pic-select:focus, .pic-textarea:focus {
-            border-color: #1f62d6;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+        .pic-kpi-body {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+        }
+        .pic-kpi-label {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #173870;
+            line-height: 1.25;
+        }
+        .pic-kpi-card.is-green .pic-kpi-label { color: #065F46; }
+        .pic-kpi-val {
+            font-size: 27px;
+            font-weight: 900;
+            color: #0B2863;
+            line-height: 1.15;
+            margin: 4px 0 3px;
+        }
+        .pic-kpi-card.is-green .pic-kpi-val {
+            font-size: 22px;
+            color: #064E3B;
+        }
+        .pic-kpi-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .pic-kpi-icon {
+            position: relative;
+            z-index: 2;
+            width: 50px;
+            height: 50px;
+            border-radius: 13px;
+            background: #1565C0;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.22);
+        }
+        .pic-kpi-card.is-navy .pic-kpi-icon {
+            background: #0B2863;
+            box-shadow: 0 4px 10px rgba(11, 40, 99, 0.22);
+        }
+        .pic-kpi-card.is-green .pic-kpi-icon {
+            background: #059669;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.22);
         }
 
-        /* Table Styling */
-        .pic-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
+        /* Lock PDF Curved-Tab Directory Section Card */
+        .pic-directory-card {
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.11);
+            overflow: visible;
         }
-        .pic-table thead tr {
-            background-color: #0e2443;
-            color: #ffffff;
+        .pic-section-bar {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 44px;
         }
-        .pic-table thead th {
-            padding: 11px 12px;
-            font-size: 0.71rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #ffffff;
+        .pic-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 18px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 800;
             white-space: nowrap;
         }
+        .pic-section-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 12px;
+            padding: 6px 16px;
+            flex-wrap: wrap;
+        }
+        .pic-section-help {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .pic-showing-pill {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0052B4;
+            background: #E3F2FD;
+            border: 1px solid #BFD9F8;
+            border-radius: 999px;
+            padding: 4px 12px;
+            white-space: nowrap;
+        }
+
+        /* Filter Toolbar */
+        .pic-controls-bar {
+            padding: 13px 16px;
+            border-bottom: 1.5px solid #E3F2FD;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            background: #FFFFFF;
+        }
+        .pic-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+        .pic-search-input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px 0 36px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background: #FFFFFF;
+            outline: none;
+        }
+        .pic-search-input:focus {
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
+        }
+        .pic-select {
+            height: 38px;
+            padding: 0 28px 0 11px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0B2863;
+            background: #FFFFFF;
+            outline: none;
+        }
+        .pic-select:focus {
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
+        }
+        .pic-btn-search {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 9px;
+            background: #0866D9;
+            border: 1.5px solid #0052B4;
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .pic-btn-search:hover { background: #0052B4; }
+        .pic-btn-reset-top {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: #FFF1F2;
+            border: 1.5px solid #FECDD3;
+            color: #BE123C;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        /* Lock PDF Separated #E3F2FD Rounded Table (Centered Content) */
+        .pic-table-outer {
+            padding: 12px 14px 14px;
+        }
+        .tr-table-wrap {
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            overflow-x: auto;
+            background: #FFFFFF;
+        }
+        .pic-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            text-align: center;
+            min-width: 980px;
+        }
+        .pic-table th {
+            background: #E3F2FD;
+            padding: 9px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111827;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
+            white-space: nowrap;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .pic-table td {
+            background: #FFFFFF;
+            padding: 9px 8px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #111827;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+            text-align: center;
+        }
+        .pic-table tbody tr:hover td { background: #F5F9FF; }
         .pic-th-inner {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
+        }
+        .pic-col-sort-link {
+            color: #475569;
+            background: transparent;
+            border: none;
+            padding: 2px;
+            cursor: pointer;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .pic-col-sort-link:hover,
+        .pic-col-sort-link.is-active {
+            color: #0866D9;
         }
         .pic-col-filter-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 18px;
-            height: 18px;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.08);
-            color: #cbd5e1;
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            border: 1px solid #BFD9F8;
+            background: #FFFFFF;
+            color: #475569;
             cursor: pointer;
+            font-size: 10px;
             transition: all 0.15s ease;
         }
         .pic-col-filter-btn:hover,
         .pic-col-filter-btn.is-filtered {
-            background: #1f62d6;
-            border-color: #60a5fa;
-            color: #ffffff;
+            background: #0866D9;
+            border-color: #0052B4;
+            color: #FFFFFF;
         }
-        .pic-table tbody tr:nth-child(odd) { background: #ffffff; }
-        .pic-table tbody tr:nth-child(even) { background: #f8fafd; }
-        .pic-table tbody tr:hover { background: #f1f6fc; }
-        .pic-table tbody td {
-            padding: 11px 12px;
-            border-bottom: 1px solid #e6edf5;
-            font-size: 0.8rem;
-            color: #1e293b;
-            vertical-align: middle;
-        }
-        .pic-icon-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
-            border: 1px solid #d5e0ec;
-            background: #ffffff;
-            color: #475569;
+
+        /* Pastel Circular Action Icons */
+        .tr-act-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            border: none;
             cursor: pointer;
-            transition: all 0.15s ease;
+            text-decoration: none;
+            transition: transform 0.12s ease;
         }
-        .pic-icon-btn:hover {
-            border-color: #93c5fd;
-            background: #eff6ff;
-            color: #1f62d6;
-        }
-        .pic-icon-btn-danger:hover {
-            border-color: #fecdd3;
-            background: #fff1f2;
-            color: #be123c;
-        }
+        .tr-act-btn:hover { transform: scale(1.09); }
+        .tr-act-copy { background: #E0E7FF; color: #4338CA; }
+        .tr-act-edit { background: #FEF9C3; color: #B45309; }
+        .tr-act-delete { background: #FEE2E2; color: #DC2626; }
 
-        /* Excel-style Column Filter Popover */
+        /* Lock PDF Pagination Footer */
+        .pic-table-footer {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #F8FBFF;
+            border: 1.5px solid #E3F2FD;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
+        }
+        .tr-pg-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #C5DDF7;
+            background: #FFFFFF;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .tr-pg-btn.active { background: #0866D9; border-color: #0052B4; color: #FFFFFF; }
+        .tr-pg-btn.disabled { opacity: 0.45; pointer-events: none; }
+
+        /* Column Filter Popover */
         .pic-filter-popover {
             position: fixed;
-            z-index: 80;
-            width: 255px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            box-shadow: 0 14px 32px rgba(14, 36, 67, 0.22);
-            color: #0e2443;
-            padding: 10px;
+            z-index: 90;
+            width: 260px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(11, 40, 99, 0.22);
+            color: #0B2863;
+            padding: 11px;
         }
         .pic-sort-btn {
             width: 100%;
@@ -310,81 +548,217 @@
             align-items: center;
             gap: 8px;
             padding: 6px 8px;
-            border-radius: 6px;
+            border-radius: 7px;
             border: none;
             background: transparent;
-            color: #0e2443;
-            font-size: 0.77rem;
-            font-weight: 600;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
             text-align: left;
         }
-        .pic-sort-btn:hover { background: #eff6ff; color: #1f62d6; }
+        .pic-sort-btn:hover { background: #EFF6FF; color: #0866D9; }
         .pic-pop-list {
             max-height: 175px;
             overflow-y: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 7px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
             padding: 6px;
             margin: 8px 0;
             display: flex;
             flex-direction: column;
             gap: 4px;
-            background: #f8fafd;
+            background: #F8FAFD;
         }
         .pic-pop-item {
             display: flex;
             align-items: center;
             gap: 7px;
-            font-size: 0.76rem;
-            color: #1e293b;
+            font-size: 12px;
+            color: #1E293B;
             padding: 3px 4px;
             border-radius: 5px;
             cursor: pointer;
         }
-        .pic-pop-item:hover { background: #e8f1ff; }
+        .pic-pop-item:hover { background: #E3F2FD; }
 
-        /* Modals & Toast */
+        /* Modals */
         .pic-modal-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 75;
-            background: rgba(14, 36, 67, 0.56);
-            backdrop-filter: blur(2px);
+            z-index: 80;
+            background: rgba(11, 40, 99, 0.56);
+            backdrop-filter: blur(2.5px);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 16px;
         }
         .pic-modal-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 14px;
-            box-shadow: 0 22px 45px rgba(14, 36, 67, 0.25);
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 24px 50px rgba(11, 40, 99, 0.28);
             width: 100%;
             overflow: hidden;
+            border: 2px solid #FFFFFF;
         }
+        .pic-modal-head-blue {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            padding: 16px 22px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .pic-modal-head-green {
+            background: linear-gradient(90deg, #065F46 0%, #059669 100%);
+            padding: 16px 22px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .pic-modal-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .pic-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .pic-modal-close:hover { background: rgba(255, 255, 255, 0.24); }
+        .pic-form-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #0B2863;
+            margin-bottom: 5px;
+        }
+        .pic-form-control,
+        .pic-form-select,
+        .pic-form-textarea {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1.5px solid #C5DDF7;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0F172A;
+            padding: 8px 12px;
+            outline: none;
+        }
+        .pic-form-control,
+        .pic-form-select { height: 40px; }
+        .pic-form-control:focus,
+        .pic-form-select:focus,
+        .pic-form-textarea:focus {
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
+        }
+        .pic-modal-footer {
+            background: #F8FBFF;
+            border-top: 1.5px solid #E3F2FD;
+            padding: 14px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* Bulk Import Dropzone & Tabs */
+        .pic-import-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            background: #EFF5FD;
+            border: 1px solid #C5DDF7;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        .pic-import-tab-btn {
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pic-import-tab-btn.is-active {
+            background: #D1FAE5;
+            color: #065F46;
+            box-shadow: 0 1px 4px rgba(5, 150, 105, 0.16);
+        }
+        .pic-import-tab-btn:not(.is-active) {
+            background: transparent;
+            color: #475569;
+        }
+        .pic-dropzone {
+            border: 1.5px dashed #34D399;
+            border-radius: 12px;
+            background: #FAFFFD;
+            padding: 24px 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: all 0.15s ease;
+        }
+        .pic-dropzone.is-dragover {
+            border-color: #059669;
+            background: #ECFDF5;
+        }
+
         .pic-toast {
             position: fixed;
             bottom: 24px;
             right: 24px;
-            z-index: 95;
-            background: #0e2443;
-            color: #ffffff;
-            padding: 10px 16px;
+            z-index: 98;
+            background: #0B2863;
+            color: #FFFFFF;
+            padding: 11px 18px;
             border-radius: 10px;
-            font-size: 0.82rem;
+            border: 1.5px solid #9DC0EC;
+            font-size: 12.5px;
             font-weight: 700;
             display: flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 10px 25px rgba(14, 36, 67, 0.25);
+            box-shadow: 0 12px 26px rgba(11, 40, 99, 0.28);
         }
         [x-cloak] { display: none !important; }
     </style>
 
     @php
         $exportCatalogUrl = route('products.export', request()->query());
+        $canManageCatalog = Auth::user()->isAdmin() || Auth::user()->hasPermission('products.manage') || Auth::user()->hasPermission('billing.manage');
     @endphp
 
     <div class="pic-shell"
@@ -393,408 +767,335 @@
              activeColFilters: @js($colFilters),
              sortBy: @js($sortBy),
              sortDir: @js($sortDir),
-             headAccounts: @js($headAccountMap)
+             headAccounts: @js($headAccountMap),
+             allAccountHeads: @js($allAccountHeads->values()),
+             allHeadDescriptions: @js($allHeadDescriptions->values())
          })">
         <div class="pic-container">
 
-            <!-- Page Header -->
-            <div class="pic-header-row">
-                <div>
-                    <div class="pic-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <span>Master Data Management</span>
-                        <span>/</span>
-                        <span style="color: #0e2443;">Product Catalog</span>
-                    </div>
-                    <h1 class="pic-title">
-                        <svg width="26" height="26" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                        <span>Product &amp; Item Catalog</span>
-                    </h1>
-                    <p class="pic-subtitle">
-                        Manage standardized procurement products, categories, account heads, and unit rates.
-                    </p>
+            <!-- Breadcrumb Navigation -->
+            <div class="pic-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a>
+                <span class="text-slate-400">/</span>
+                <span>Master Data Management</span>
+                <span class="text-slate-400">/</span>
+                <span class="text-[#0B2863]">Product Catalog</span>
+            </div>
+
+            <!-- Lock PDF Master Header Banner -->
+            <div class="pic-master-banner">
+                <svg class="pic-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
+                <div class="pic-banner-secretariat" aria-hidden="true">
+                    <svg width="200" height="74" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                    </svg>
                 </div>
 
-                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                    <a href="{{ $exportCatalogUrl }}" id="btn_export_catalog_excel" class="pic-btn pic-btn-white">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <div class="pic-header-left">
+                    <div class="pic-header-icon"><i class="fa-solid fa-cubes"></i></div>
+                    <div class="pic-banner-divider"></div>
+                    <div>
+                        <h1 class="pic-title">Product &amp; Item Catalog</h1>
+                        <p class="pic-subtitle">Manage standardized procurement products, categories, account heads, and unit rates.</p>
+                    </div>
+                </div>
+
+                <div class="pic-header-right">
+                    <button type="button" @click="openAddModal()" class="pic-banner-btn pic-btn-add">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Product</span>
+                    </button>
+                    <button type="button" @click="openBulkImportModal()" class="pic-banner-btn pic-btn-import">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>Bulk Import</span>
+                    </button>
+                    <a href="{{ $exportCatalogUrl }}" id="btn_export_catalog_excel" class="pic-banner-btn pic-btn-export">
+                        <i class="fa-solid fa-file-excel text-emerald-700"></i>
                         <span>Export Catalog (Excel)</span>
                     </a>
-
                 </div>
             </div>
 
-            <!-- Alerts -->
+            <!-- Flash Messages & Validation Alerts -->
             @if(session('success'))
-                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
-                    {{ session('success') }}
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+                    <span>{{ session('success') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
-                    {{ session('error') }}
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-red-600 text-sm"></i>
+                    <span>{{ session('error') }}</span>
                 </div>
             @endif
             @if($errors->any())
-                <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 12px 16px; font-weight: 600; font-size: 0.84rem;">
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 space-y-1">
                     @foreach($errors->all() as $err)
-                        <div>{{ $err }}</div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+                            <span>{{ $err }}</span>
+                        </div>
                     @endforeach
                 </div>
             @endif
 
-            <!-- 3 Dynamic Summary Cards -->
+            <!-- 3 Lock PDF Gradient-Wave KPI Cards (14px Labels, 2-Digit Counts, FA Icons) -->
             <div class="pic-stats-grid">
-                <div class="pic-stat-card">
-                    <div>
-                        <div class="pic-stat-label">Total Catalog Items</div>
-                        <div class="pic-stat-val">{{ number_format($totalCount) }}</div>
-                        <div class="pic-stat-sub">Active standardized products &amp; rates</div>
+                <!-- Card 1: Total Catalog Items -->
+                <div class="pic-kpi-card">
+                    <div class="pic-kpi-body">
+                        <div class="pic-kpi-label">Total Catalog Items</div>
+                        <div class="pic-kpi-val">{{ str_pad((string) $totalCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="pic-kpi-sub">Active standardized products &amp; rates</div>
                     </div>
-                    <div class="pic-stat-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                    <div class="pic-kpi-icon">
+                        <i class="fa-solid fa-cube"></i>
                     </div>
+                    <svg class="pic-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.95"/>
+                    </svg>
                 </div>
 
-                <div class="pic-stat-card is-navy">
-                    <div>
-                        <div class="pic-stat-label">Active Account Heads</div>
-                        <div class="pic-stat-val">{{ number_format($activeHeadsCount) }}</div>
-                        <div class="pic-stat-sub">Mapped object heads &amp; {{ $categories->count() }} categories</div>
+                <!-- Card 2: Active Account Heads -->
+                <div class="pic-kpi-card is-navy">
+                    <div class="pic-kpi-body">
+                        <div class="pic-kpi-label">Active Account Heads</div>
+                        <div class="pic-kpi-val">{{ str_pad((string) $activeHeadsCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="pic-kpi-sub">Mapped object heads &amp; {{ str_pad((string) $categories->count(), 2, '0', STR_PAD_LEFT) }} categories</div>
                     </div>
-                    <div class="pic-stat-icon is-navy">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                    <div class="pic-kpi-icon">
+                        <i class="fa-solid fa-tags"></i>
                     </div>
+                    <svg class="pic-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#CBD5E1" fill-opacity="0.55"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#CBD5E1" fill-opacity="0.85"/>
+                    </svg>
                 </div>
 
-                <div class="pic-stat-card is-teal">
-                    <div>
-                        <div class="pic-stat-label">Last Bulk Import</div>
-                        <div class="pic-stat-val" style="font-size: 1.45rem;">
-                            {{ $lastImportDate ? $lastImportDate->format('M d, Y') : 'Not Imported Yet' }}
-                        </div>
-                        <div class="pic-stat-sub">{{ $lastImportSub }}</div>
+                <!-- Card 3: Last Bulk Import -->
+                <div class="pic-kpi-card is-green">
+                    <div class="pic-kpi-body">
+                        <div class="pic-kpi-label">Last Bulk Import</div>
+                        <div class="pic-kpi-val">{{ $lastImportDate ? $lastImportDate->format('M d, Y') : 'Not Imported' }}</div>
+                        <div class="pic-kpi-sub">{{ $lastImportSub }}</div>
                     </div>
-                    <div class="pic-stat-icon is-teal">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                    <div class="pic-kpi-icon">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
                     </div>
+                    <svg class="pic-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.95"/>
+                    </svg>
                 </div>
             </div>
 
-            <!-- Main Workspace: Left Quick Add + Bulk Import | Right Catalog Directory -->
-            <div class="pic-workspace">
-
-                <!-- LEFT COLUMN -->
-                <div class="pic-left-col">
-
-                    <!-- 1. Quick Add Product -->
-                    <div class="pic-card">
-                        <div class="pic-card-head">
-                            <div>
-                                <div style="font-size: 0.82rem; font-weight: 800; color: #0e2443; text-transform: uppercase; letter-spacing: 0.04em;">Quick Add Product</div>
-                                <div style="font-size: 0.72rem; color: #5b6b82;">Head of Account, Desc, Product, Qty &amp; Rate</div>
-                            </div>
+            <!-- S-01: Catalog Items Directory Card (Lock PDF Curved-Tab + Separated Rounded Table) -->
+            <div class="pic-directory-card">
+                <div class="pic-section-bar">
+                    <div class="flex items-stretch">
+                        <div class="pic-curved-tab">
+                            <i class="fa-solid fa-list-check text-sm"></i>
+                            <span>Catalog Items Directory</span>
                         </div>
-
-                        <form method="POST" action="{{ route('products.store') }}" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;">
-                            @csrf
-
-                            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
-                                <div>
-                                    <label for="head_of_account" class="pic-label">Head of Account</label>
-                                    <input type="text" name="head_of_account" id="head_of_account" list="catalog-head-list" value="{{ old('head_of_account') }}"
-                                           placeholder="e.g. A03901" class="pic-input" style="font-family: monospace;"
-                                           @input="applyHeadAccount()" @change="applyHeadAccount()">
-                                    <datalist id="catalog-head-list">
-                                        @foreach($allAccountHeads as $hCode)
-                                            <option value="{{ $hCode }}">
-                                        @endforeach
-                                    </datalist>
-                                </div>
-
-                                <div>
-                                    <label for="head_description" class="pic-label">Head Description</label>
-                                    <input type="text" name="head_description" id="head_description" value="{{ old('head_description') }}"
-                                           placeholder="e.g. Stationery" class="pic-input">
-                                </div>
-                            </div>
-
-                            @if($categories->isNotEmpty())
-                                <div>
-                                    <label for="category_id" class="pic-label">Category (Optional)</label>
-                                    <select name="category_id" id="category_id" class="pic-select">
-                                        <option value="">Select Category (Optional)</option>
-                                        @foreach($categories as $cat)
-                                            <option value="{{ $cat->id }}" {{ (string) old('category_id') === (string) $cat->id ? 'selected' : '' }}>
-                                                {{ $cat->name }}{{ $cat->head_of_account ? ' (' . $cat->head_of_account . ')' : '' }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @endif
-
-                            <div>
-                                <label for="description" class="pic-label">Product Description <span style="color: #be123c;">*</span></label>
-                                <textarea name="description" id="description" rows="2" required
-                                          placeholder="e.g. A4 Offset Printing Paper 80gsm - Ream"
-                                          class="pic-textarea">{{ old('description') }}</textarea>
-                            </div>
-
-                            <div style="display: grid; grid-template-columns: 80px 1fr 95px; gap: 8px;">
-                                <div>
-                                    <label for="quantity" class="pic-label">Qty</label>
-                                    <input type="number" step="0.01" min="0.01" name="quantity" id="quantity" value="{{ old('quantity', 1) }}" class="pic-input" style="text-align: center;">
-                                </div>
-                                <div>
-                                    <label for="default_price" class="pic-label">Rate (PKR)</label>
-                                    <input type="number" step="0.01" min="0" name="default_price" id="default_price" value="{{ old('default_price', '0.00') }}" class="pic-input" style="font-family: monospace; text-align: right; font-weight: 700;">
-                                </div>
-                                <div>
-                                    <label for="unit" class="pic-label">Unit</label>
-                                    <select name="unit" id="unit" class="pic-select">
-                                        @foreach(['Nos', 'Units', 'Pcs', 'Box', 'Pack', 'Ream', 'Roll', 'Kg', 'Meters', 'Set', 'LumpSum'] as $uOpt)
-                                            <option value="{{ $uOpt }}">{{ $uOpt }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="pic-btn pic-btn-primary" style="width: 100%; margin-top: 4px;">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Save Product</span>
-                            </button>
-                        </form>
+                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                        </svg>
                     </div>
 
-                    <!-- 2. Bulk Import -->
-                    <div class="pic-card" x-data="{ importTab: 'file' }">
-                        <div class="pic-card-head">
-                            <div>
-                                <div style="font-size: 0.82rem; font-weight: 800; color: #0e2443; text-transform: uppercase; letter-spacing: 0.04em;">Bulk Import</div>
-                                <div style="font-size: 0.72rem; color: #5b6b82;">Upload CSV / Excel or paste rows</div>
-                            </div>
-                        </div>
-
-                        <div style="padding: 16px 18px;">
-                            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; background: #ecf2f8; border-radius: 8px; margin-bottom: 12px;">
-                                <button type="button" @click="importTab = 'file'"
-                                        :style="importTab === 'file' ? 'background: #ffffff; color: #0e2443; font-weight: 800;' : 'background: transparent; color: #5b6b82; font-weight: 600;'"
-                                        style="padding: 6px; border: none; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
-                                    File Upload
-                                </button>
-                                <button type="button" @click="importTab = 'paste'"
-                                        :style="importTab === 'paste' ? 'background: #ffffff; color: #0e2443; font-weight: 800;' : 'background: transparent; color: #5b6b82; font-weight: 600;'"
-                                        style="padding: 6px; border: none; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
-                                    Paste Text
-                                </button>
-                            </div>
-
-                            <form method="POST" action="{{ route('products.import') }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 11px;">
-                                @csrf
-
-                                <div x-show="importTab === 'file'">
-                                    <label class="pic-label">Choose File (.csv, .xlsx, .txt)</label>
-                                    <input type="file" name="file" accept=".csv,.xlsx,.xls,.txt" class="pic-input" style="padding: 6px;">
-                                    <div style="font-size: 0.68rem; color: #5b6b82; margin-top: 4px;">Cols: Description, Head of Account, Head Description, Qty, Rate, Unit</div>
-                                </div>
-
-                                <div x-show="importTab === 'paste'" style="display: none;">
-                                    <label for="paste_text" class="pic-label">Paste from Excel (Desc, Head, Head Desc, Qty, Rate, Unit)</label>
-                                    <textarea name="paste_text" id="paste_text" rows="4"
-                                              placeholder="A4 Offset Paper&#9;A03901&#9;Stationery&#9;1&#9;1450&#9;Nos"
-                                              class="pic-textarea" style="font-family: monospace; font-size: 0.74rem;"></textarea>
-                                </div>
-
-                                <div>
-                                    <label for="default_unit" class="pic-label">Default Unit</label>
-                                    <select name="default_unit" id="default_unit" class="pic-select">
-                                        @foreach(['Nos', 'Units', 'Pcs', 'Box', 'Pack', 'Ream', 'Roll', 'Kg', 'Meters', 'Set', 'LumpSum'] as $uOpt)
-                                            <option value="{{ $uOpt }}">{{ $uOpt }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <button type="submit" class="pic-btn pic-btn-navy" style="width: 100%;">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                    <span>Import Products</span>
-                                </button>
-                            </form>
-                        </div>
+                    <div class="pic-section-meta">
+                        <span class="pic-section-help">Search, filter by column, or copy complete catalog rows.</span>
+                        <span class="pic-showing-pill">
+                            Showing {{ $products->firstItem() ?? 0 }}&ndash;{{ $products->lastItem() ?? 0 }} of {{ number_format($products->total()) }} items
+                        </span>
                     </div>
-
                 </div>
 
-                <!-- RIGHT COLUMN: CATALOG ITEMS DIRECTORY -->
-                <div class="pic-card">
-                    <div class="pic-card-head" style="flex-wrap: wrap;">
+                <!-- Search & Toolbar Filters -->
+                <form id="catalog-filter-form" method="GET" action="{{ route('products.index') }}" class="pic-controls-bar">
+                    <input type="hidden" name="per_page" value="{{ $perPage }}">
+                    <input type="hidden" name="sort_by" :value="sortBy">
+                    <input type="hidden" name="sort_dir" :value="sortDir">
+
+                    <template x-for="(vals, field) in activeColFilters" :key="field">
                         <div>
-                            <h2 style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin: 0;">Catalog Items Directory</h2>
-                            <p style="font-size: 0.78rem; color: #5b6b82; margin: 2px 0 0;">Search, filter by column, or copy complete catalog rows</p>
+                            <template x-for="val in vals" :key="val">
+                                <input type="hidden" :name="'col_filter[' + field + '][]'" :value="val">
+                            </template>
                         </div>
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #1f62d6;">
-                            Showing {{ $products->firstItem() ?? 0 }}&ndash;{{ $products->lastItem() ?? 0 }} of {{ number_format($products->total()) }} items
-                        </div>
+                    </template>
+
+                    <div class="pic-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text"
+                               name="search"
+                               value="{{ $search }}"
+                               placeholder="Search product, account head, description..."
+                               class="pic-search-input">
                     </div>
 
-                    <!-- Search & Toolbar Filters -->
-                    <form id="catalog-filter-form" method="GET" action="{{ route('products.index') }}"
-                          style="padding: 13px 18px; border-bottom: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                        <input type="hidden" name="sort_by" :value="sortBy">
-                        <input type="hidden" name="sort_dir" :value="sortDir">
+                    <select name="head_of_account" onchange="this.form.submit()" class="pic-select">
+                        <option value="">All Account Heads</option>
+                        @foreach($allAccountHeads as $pHead)
+                            <option value="{{ $pHead }}" {{ $selectedHead === $pHead ? 'selected' : '' }}>{{ $pHead }}</option>
+                        @endforeach
+                    </select>
 
-                        <template x-for="(vals, field) in activeColFilters" :key="field">
-                            <div>
-                                <template x-for="val in vals" :key="val">
-                                    <input type="hidden" :name="'col_filter[' + field + '][]'" :value="val">
-                                </template>
-                            </div>
-                        </template>
-
-                        <div style="position: relative; width: 250px; max-width: 100%;">
-                            <svg style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #7b8ba1; pointer-events: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input type="text" name="search" value="{{ $search }}" placeholder="Search product, account head, desc..."
-                                   class="pic-input" style="height: 36px; padding-left: 32px;">
-                        </div>
-
-                        <select name="head_of_account" onchange="this.form.submit()" class="pic-select" style="width: auto; height: 36px;">
-                            <option value="">All Account Heads</option>
-                            @foreach($productHeads as $pHead)
-                                <option value="{{ $pHead }}" {{ $selectedHead === $pHead ? 'selected' : '' }}>{{ $pHead }}</option>
+                    @if($categories->isNotEmpty())
+                        <select name="category_id" onchange="this.form.submit()" class="pic-select">
+                            <option value="">All Categories</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}" {{ (string) $selectedCategory === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                             @endforeach
                         </select>
+                    @endif
 
-                        @if($categories->isNotEmpty())
-                            <select name="category_id" onchange="this.form.submit()" class="pic-select" style="width: auto; height: 36px;">
-                                <option value="">All Categories</option>
-                                @foreach($categories as $cat)
-                                    <option value="{{ $cat->id }}" {{ (string) $selectedCategory === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                                @endforeach
-                            </select>
-                        @endif
+                    <select name="unit" onchange="this.form.submit()" class="pic-select">
+                        <option value="">Unit: All</option>
+                        @foreach($allUnits as $uVal)
+                            <option value="{{ $uVal }}" {{ $selectedUnit === $uVal ? 'selected' : '' }}>{{ $uVal }}</option>
+                        @endforeach
+                    </select>
 
-                        <select name="unit" onchange="this.form.submit()" class="pic-select" style="width: auto; height: 36px;">
-                            <option value="">Unit: All</option>
-                            @foreach($allUnits as $uVal)
-                                <option value="{{ $uVal }}" {{ $selectedUnit === $uVal ? 'selected' : '' }}>{{ $uVal }}</option>
-                            @endforeach
-                        </select>
+                    <button type="submit" class="pic-btn-search">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        <span>Search</span>
+                    </button>
 
-                        <button type="submit" class="pic-btn pic-btn-white" style="height: 36px; padding: 0 12px;">Search</button>
+                    @if($search !== '' || $selectedHead !== '' || $selectedCategory !== '' || $selectedUnit !== '' || !empty($colFilters) || $sortBy !== '')
+                        <a href="{{ route('products.index') }}" class="pic-btn-reset-top">
+                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                            <span>Clear</span>
+                        </a>
+                    @endif
+                </form>
 
-                        @if($search !== '' || $selectedHead !== '' || $selectedCategory !== '' || $selectedUnit !== '' || !empty($colFilters) || $sortBy !== '')
-                            <a href="{{ route('products.index') }}" class="pic-btn pic-btn-white" style="height: 36px; padding: 0 12px; color: #be123c;">Clear</a>
-                        @endif
-                    </form>
-
-                    <!-- Catalog Data Table -->
-                    <div style="overflow-x: auto;">
+                <!-- Separated Rounded Catalog Table -->
+                <div class="pic-table-outer">
+                    <div class="tr-table-wrap">
                         <table class="pic-table">
                             <thead>
                                 <tr>
+                                    <th style="width: 72px; white-space: nowrap;">Sr. No.</th>
                                     @php
                                         $catCols = [
                                             ['key' => 'head_of_account', 'label' => 'Head of Account'],
                                             ['key' => 'head_description', 'label' => 'Head Description'],
                                             ['key' => 'description', 'label' => 'Product Description'],
-                                            ['key' => 'quantity', 'label' => 'Qty', 'align' => 'right'],
-                                            ['key' => 'default_price', 'label' => 'Rate (PKR)', 'align' => 'right'],
-                                            ['key' => 'unit', 'label' => 'Unit', 'align' => 'center'],
+                                            ['key' => 'quantity', 'label' => 'Qty'],
+                                            ['key' => 'default_price', 'label' => 'Rate (PKR)'],
+                                            ['key' => 'unit', 'label' => 'Unit'],
                                         ];
                                     @endphp
-
                                     @foreach($catCols as $col)
-                                        <th style="{{ ($col['align'] ?? '') === 'right' ? 'text-align: right;' : (($col['align'] ?? '') === 'center' ? 'text-align: center;' : '') }}">
+                                        <th>
                                             <span class="pic-th-inner">
-                                                <span>{{ $col['label'] }}</span>
+                                                <button type="button"
+                                                        @click="toggleColumnSort('{{ $col['key'] }}')"
+                                                        class="inline-flex items-center gap-1 bg-transparent border-none p-0 text-inherit font-bold cursor-pointer"
+                                                        title="Sort by {{ $col['label'] }}">
+                                                    <span>{{ $col['label'] }}</span>
+                                                    <i class="fa-solid {{ $sortBy === $col['key'] ? ($sortDir === 'desc' ? 'fa-arrow-down-wide-short text-[#0866D9]' : 'fa-arrow-up-short-wide text-[#0866D9]') : 'fa-arrows-up-down text-slate-400' }} text-[10px]"></i>
+                                                </button>
                                                 <button type="button"
                                                         @click.stop="openColumnFilter('{{ $col['key'] }}', '{{ $col['label'] }}', $event)"
                                                         :class="isColFiltered('{{ $col['key'] }}') ? 'is-filtered' : ''"
                                                         class="pic-col-filter-btn"
-                                                        title="Filter / Sort {{ $col['label'] }}">
-                                                    <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                                                        title="Filter {{ $col['label'] }}">
+                                                    <i class="fa-solid fa-filter"></i>
                                                 </button>
                                             </span>
                                         </th>
                                     @endforeach
-                                    <th style="text-align: center; width: 108px;">Action</th>
+                                    <th style="width: 122px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($products as $prod)
+                                @forelse($products as $idx => $prod)
                                     @php
-                                        $qtyFormatted = number_format((float) ($prod->quantity ?? 1), 0, '.', '');
-                                        $rateFormatted = number_format((float) ($prod->default_price ?? 0), 0, '.', '');
+                                        $sno = ($products->currentPage() - 1) * $products->perPage() + $idx + 1;
+                                        $qtyRaw = (float) ($prod->quantity ?? 1);
+                                        $qtyFormatted = fmod($qtyRaw, 1) != 0 ? number_format($qtyRaw, 2, '.', '') : number_format($qtyRaw, 0, '.', '');
+                                        $rateRaw = (float) ($prod->default_price ?? 0);
+                                        $rateFormatted = fmod($rateRaw, 1) != 0 ? number_format($rateRaw, 2) : number_format($rateRaw, 0);
                                         $unitFormatted = $prod->unit ?: 'Nos';
                                     @endphp
                                     <tr>
-                                        <!-- NO Copy Icons beside normal data columns -->
-                                        <td style="white-space: nowrap; font-family: monospace; font-weight: 700; color: #0e2443;">
+                                        <td class="font-bold text-slate-600 whitespace-nowrap">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
+
+                                        <td>
                                             @if($prod->head_of_account)
-                                                <span style="padding: 2px 7px; border-radius: 5px; background: #e8f1ff; color: #1f62d6; font-weight: 800; font-size: 0.74rem;">{{ $prod->head_of_account }}</span>
+                                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0866D9] font-extrabold text-[11.5px]">
+                                                    {{ $prod->head_of_account }}
+                                                </span>
                                             @else
-                                                <span style="color: #94a3b8;">-</span>
+                                                <span class="text-slate-400 font-bold">-</span>
                                             @endif
                                         </td>
 
-                                        <td style="font-weight: 600; color: #334155;">
+                                        <td class="text-slate-700">
                                             {{ $prod->head_description ?: ($prod->category?->name ?: '-') }}
                                         </td>
 
-                                        <td style="font-weight: 600; color: #0e2443;">
+                                        <td class="font-bold text-[#0B2863]">
                                             {{ $prod->description }}
                                         </td>
 
-                                        <td style="text-align: right; font-family: monospace; font-weight: 700; color: #0e2443;">
+                                        <td class="font-bold text-[#0B2863]">
                                             {{ $qtyFormatted }}
                                         </td>
 
-                                        <td style="text-align: right; font-family: monospace; font-weight: 700; color: #0e2443;">
+                                        <td class="font-extrabold text-[#0B2863]">
                                             {{ $rateFormatted }}
                                         </td>
 
-                                        <td style="text-align: center; font-weight: 600; color: #475569;">
+                                        <td class="font-semibold text-slate-700">
                                             {{ $unitFormatted }}
                                         </td>
 
-                                        <!-- Compact Icon-Based Action Column -->
-                                        <td style="text-align: center; white-space: nowrap;">
-                                            <div style="display: inline-flex; align-items: center; gap: 5px;">
-                                                <!-- Copy ENTIRE Product Row Icon -->
+                                        <td>
+                                            <div class="inline-flex items-center justify-center gap-1.5">
                                                 <button type="button"
                                                         @click="copyEntireProductRow({{ Js::from([
                                                             'head_of_account' => $prod->head_of_account ?: '-',
                                                             'head_description' => $prod->head_description ?: ($prod->category?->name ?: '-'),
                                                             'description' => $prod->description,
                                                             'quantity' => $qtyFormatted,
-                                                            'rate' => number_format((float) ($prod->default_price ?? 0), 0, '.', ''),
+                                                            'rate' => number_format($rateRaw, 2, '.', ''),
                                                             'unit' => $unitFormatted,
                                                         ]) }})"
-                                                        class="pic-icon-btn"
+                                                        class="tr-act-btn tr-act-copy"
                                                         data-action="copy-product-row"
                                                         title="Copy Complete Row">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                                    <i class="fa-regular fa-copy text-[12px]"></i>
                                                 </button>
 
-                                                <!-- Edit Icon -->
                                                 <button type="button"
                                                         @click="openEditModal({{ Js::from($prod) }})"
-                                                        class="pic-icon-btn"
+                                                        class="tr-act-btn tr-act-edit"
                                                         title="Edit Product">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                    <i class="fa-solid fa-pen text-[11px]"></i>
                                                 </button>
 
-                                                <!-- Delete Icon -->
                                                 <form method="POST"
                                                       action="{{ route('products.destroy', $prod) }}"
-                                                      onsubmit="return confirm('Delete this product item?');"
-                                                      style="display: inline;">
+                                                      onsubmit="return window.confirmDelete(this, 'Are you sure you want to delete {{ addslashes($prod->description) }}?')"
+                                                      class="inline">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="pic-icon-btn pic-icon-btn-danger" title="Delete Product">
-                                                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    <button type="submit" class="tr-act-btn tr-act-delete" title="Delete Product">
+                                                        <i class="fa-regular fa-trash-can text-[12px]"></i>
                                                     </button>
                                                 </form>
                                             </div>
@@ -802,8 +1103,10 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" style="padding: 36px 16px; text-align: center; color: #64748b; font-size: 0.85rem;">
-                                            No catalog products found. Use Quick Add Product or Bulk Import on the left to add items.
+                                        <td colspan="8" style="padding: 36px 16px; color: #64748b;">
+                                            <i class="fa-solid fa-box-open text-2xl text-slate-300 mb-2 block"></i>
+                                            <div class="font-bold text-slate-600">No catalog products found.</div>
+                                            <div class="text-xs text-slate-500 mt-1">Click "+ Add Product" or "Bulk Import" above to populate the catalog.</div>
                                         </td>
                                     </tr>
                                 @endforelse
@@ -811,51 +1114,48 @@
                         </table>
                     </div>
 
-                    <!-- Pagination Bar -->
-                    @if($products->hasPages() || $products->total() > 0)
-                        <div style="padding: 13px 18px; border-top: 1px solid #e2e8f0; background: #f8fafd; border-radius: 0 0 12px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-                            <div style="font-size: 0.78rem; font-weight: 700; color: #475569;">
-                                Showing {{ $products->firstItem() ?? 0 }}&ndash;{{ $products->lastItem() ?? 0 }} of {{ number_format($products->total()) }} products
-                            </div>
-                            <div>
-                                {{ $products->links() }}
-                            </div>
-                        </div>
-                    @endif
+                    <!-- Lock PDF Pagination Footer (Exact Tender Register Match) -->
+                    <div class="mt-3">
+                        <x-erp-pagination :paginator="$products" label="entries" />
+                    </div>
                 </div>
-
             </div>
+
         </div>
 
-        <!-- Column Filter Dropdown Popover (image2.jpeg Structure + Dept Theme) -->
+        <!-- Excel-Style Column Filter Dropdown Popover -->
         <div x-show="filterPopover.open"
              x-cloak
              @click.outside="filterPopover.open = false"
              class="pic-filter-popover"
              :style="{ top: filterPopover.top + 'px', left: filterPopover.left + 'px' }">
-            <div style="font-size: 0.74rem; font-weight: 800; color: #0e2443; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0;"
-                 x-text="'Filter & Sort: ' + filterPopover.label"></div>
+            <div class="text-[12px] font-extrabold text-[#0B2863] pb-1.5 mb-1.5 border-b border-slate-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-filter text-[#0866D9]"></i>
+                <span x-text="'Filter & Sort: ' + filterPopover.label"></span>
+            </div>
 
             <button type="button" class="pic-sort-btn" @click="applySort(filterPopover.field, 'asc')">
-                <span>&uarr;&darr; Sort A to Z</span>
+                <i class="fa-solid fa-arrow-up-a-z text-[#0866D9]"></i>
+                <span>Sort Ascending (A &rarr; Z)</span>
             </button>
             <button type="button" class="pic-sort-btn" @click="applySort(filterPopover.field, 'desc')">
-                <span>&darr;&uarr; Sort Z to A</span>
+                <i class="fa-solid fa-arrow-down-z-a text-[#0866D9]"></i>
+                <span>Sort Descending (Z &rarr; A)</span>
             </button>
 
-            <div style="margin-top: 6px;">
+            <div class="mt-1.5">
                 <input type="text"
                        x-model="filterPopover.search"
                        placeholder="Search values..."
-                       style="width: 100%; height: 30px; padding: 0 9px; border: 1px solid #cfd9e6; border-radius: 6px; font-size: 0.76rem; outline: none;">
+                       class="w-full h-8 px-2.5 border border-[#C5DDF7] rounded-lg text-xs font-semibold outline-none focus:border-[#0866D9]">
             </div>
 
             <div class="pic-pop-list">
-                <label class="pic-pop-item" style="font-weight: 800; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">
+                <label class="pic-pop-item font-extrabold border-b border-slate-200 pb-1">
                     <input type="checkbox"
                            :checked="allPopoverSelected"
                            @change="togglePopoverSelectAll($event.target.checked)"
-                           style="accent-color: #1f62d6;">
+                           class="accent-[#0866D9]">
                     <span>(Select All)</span>
                 </label>
 
@@ -864,109 +1164,207 @@
                         <input type="checkbox"
                                :value="opt"
                                x-model="filterPopover.selected"
-                               style="accent-color: #1f62d6;">
-                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="opt"></span>
+                               class="accent-[#0866D9]">
+                        <span class="truncate" x-text="opt"></span>
                     </label>
                 </template>
             </div>
 
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px;">
-                <button type="button" @click="clearColumnFilter()" style="border: none; background: transparent; color: #be123c; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" @click="clearColumnFilter()" class="text-xs font-bold text-rose-600 bg-transparent border-none cursor-pointer">
                     Clear Filter
                 </button>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <button type="button" @click="filterPopover.open = false" class="pic-btn pic-btn-white" style="height: 28px; padding: 0 10px; font-size: 0.74rem;">Cancel</button>
-                    <button type="button" @click="applyColumnFilter()" class="pic-btn pic-btn-primary" style="height: 28px; padding: 0 10px; font-size: 0.74rem;">Apply</button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" @click="filterPopover.open = false" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
+                    <button type="button" @click="applyColumnFilter()" class="px-3 py-1 rounded-lg border border-[#0052B4] bg-[#0866D9] text-xs font-bold text-white cursor-pointer">Apply</button>
                 </div>
             </div>
         </div>
 
-        <!-- Add New Category Modal -->
-        <div x-show="categoryModalOpen" x-cloak class="pic-modal-backdrop" style="display: none;">
-            <div @click.outside="categoryModalOpen = false" class="pic-modal-card" style="max-width: 460px;">
-                <div style="background: #f8fafd; border-bottom: 1px solid #d5e0ec; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
-                    <h3 style="font-size: 1rem; font-weight: 800; color: #0e2443; margin: 0;">Add New Product Category</h3>
-                    <button type="button" @click="categoryModalOpen = false" style="width: 28px; height: 28px; border-radius: 7px; border: 1px solid #d5e0ec; background: #fff; cursor: pointer;">&times;</button>
-                </div>
-
-                <form method="POST" action="{{ route('product-categories.store') }}">
-                    @csrf
-                    <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;">
-                        <div>
-                            <label class="pic-label">Category Name <span style="color: #be123c;">*</span></label>
-                            <input type="text" name="name" required placeholder="e.g. Stationery & Office Supplies" class="pic-input">
+        <!-- ================================================================
+             S-02: ADD / EDIT PRODUCT MODAL (Image 2 Layout + Spec Rules)
+             ================================================================ -->
+        <div x-show="productModalOpen" x-cloak class="pic-modal-backdrop">
+            <div @click.outside="closeProductModal()" class="pic-modal-card" style="max-width: 640px;">
+                <div class="pic-modal-head-blue">
+                    <div class="flex items-center gap-3">
+                        <div class="pic-modal-icon-box">
+                            <i class="fa-solid fa-cube"></i>
                         </div>
                         <div>
-                            <label class="pic-label">Mapped Head of Account (Optional)</label>
-                            <input type="text" name="head_of_account" placeholder="e.g. A03901" class="pic-input" style="font-family: monospace;">
-                        </div>
-                        <div>
-                            <label class="pic-label">Description (Optional)</label>
-                            <input type="text" name="description" placeholder="Short category notes" class="pic-input">
+                            <h3 class="text-[17px] font-extrabold m-0 leading-tight"
+                                x-text="productModalMode === 'edit' ? 'Edit Product' : 'Add Product'"></h3>
+                            <p class="text-[12px] text-[#DCEEFF] m-0 mt-0.5 font-medium"
+                               x-text="productModalMode === 'edit' ? 'Update catalog item account head, description, quantity and rate.' : 'Create a new catalog item with account head, description, quantity and rate.'"></p>
                         </div>
                     </div>
-
-                    <div style="background: #f8fafd; border-top: 1px solid #d5e0ec; padding: 12px 20px; display: flex; justify-content: flex-end; gap: 8px;">
-                        <button type="button" @click="categoryModalOpen = false" class="pic-btn pic-btn-white">Cancel</button>
-                        <button type="submit" class="pic-btn pic-btn-primary">Save Category</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Edit Product Modal -->
-        <div x-show="editModalOpen" x-cloak class="pic-modal-backdrop" style="display: none;">
-            <div @click.outside="editModalOpen = false" class="pic-modal-card" style="max-width: 520px;">
-                <div style="background: #f8fafd; border-bottom: 1px solid #d5e0ec; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
-                    <h3 style="font-size: 1rem; font-weight: 800; color: #0e2443; margin: 0;">Edit Catalog Product</h3>
-                    <button type="button" @click="editModalOpen = false" style="width: 28px; height: 28px; border-radius: 7px; border: 1px solid #d5e0ec; background: #fff; cursor: pointer;">&times;</button>
+                    <button type="button" @click="closeProductModal()" class="pic-modal-close" title="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
 
-                <form :action="'{{ url('/products') }}/' + editProd.id" method="POST">
+                <form :action="productModalMode === 'edit' ? ('{{ url('/products') }}/' + formProd.id) : '{{ route('products.store') }}'"
+                      method="POST">
                     @csrf
-                    @method('PUT')
-                    <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 11px;">
-                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+                    <template x-if="productModalMode === 'edit'">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Row 1: Head of Account + Head Description -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="pic-label">Head of Account</label>
-                                <input type="text" name="head_of_account" x-model="editProd.head_of_account" class="pic-input" style="font-family: monospace;">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="modal_head_of_account" class="pic-form-label !mb-0">
+                                        Head of Account <span class="text-rose-600">*</span>
+                                    </label>
+                                    <button type="button"
+                                            x-show="customHeadMode && allAccountHeads.length > 0"
+                                            @click="customHeadMode = false; formProd.head_of_account = ''"
+                                            class="text-[11px] font-bold text-[#0866D9] bg-transparent border-none cursor-pointer">
+                                        Use List
+                                    </button>
+                                </div>
+
+                                <template x-if="!customHeadMode && allAccountHeads.length > 0">
+                                    <select id="modal_head_of_account"
+                                            name="head_of_account"
+                                            required
+                                            class="pic-form-select"
+                                            @change="handleHeadAccountSelect($event.target.value)"
+                                            x-model="formProd.head_of_account">
+                                        <option value="">Select Head of Account</option>
+                                        <template x-for="hCode in allAccountHeads" :key="hCode">
+                                            <option :value="hCode" x-text="hCode"></option>
+                                        </template>
+                                        <option value="__CUSTOM__">+ Enter Custom Head of Account...</option>
+                                    </select>
+                                </template>
+
+                                <template x-if="customHeadMode || allAccountHeads.length === 0">
+                                    <input type="text"
+                                           id="modal_head_of_account_custom"
+                                           name="head_of_account"
+                                           required
+                                           x-model="formProd.head_of_account"
+                                           @input="formDirty = true; autoFillDescFromCode($event.target.value)"
+                                           placeholder="e.g. A03901"
+                                           class="pic-form-control uppercase">
+                                </template>
                             </div>
+
                             <div>
-                                <label class="pic-label">Head Description</label>
-                                <input type="text" name="head_description" x-model="editProd.head_description" class="pic-input">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="modal_head_description" class="pic-form-label !mb-0">
+                                        Head Description <span class="text-rose-600">*</span>
+                                    </label>
+                                    <button type="button"
+                                            x-show="customDescMode && allHeadDescriptions.length > 0"
+                                            @click="customDescMode = false; formProd.head_description = ''"
+                                            class="text-[11px] font-bold text-[#0866D9] bg-transparent border-none cursor-pointer">
+                                        Use List
+                                    </button>
+                                </div>
+
+                                <template x-if="!customDescMode && allHeadDescriptions.length > 0">
+                                    <select id="modal_head_description"
+                                            name="head_description"
+                                            required
+                                            class="pic-form-select"
+                                            @change="handleHeadDescriptionSelect($event.target.value)"
+                                            x-model="formProd.head_description">
+                                        <option value="">Select Head Description</option>
+                                        <template x-for="hDesc in allHeadDescriptions" :key="hDesc">
+                                            <option :value="hDesc" x-text="hDesc"></option>
+                                        </template>
+                                        <option value="__CUSTOM__">+ Enter Custom Description...</option>
+                                    </select>
+                                </template>
+
+                                <template x-if="customDescMode || allHeadDescriptions.length === 0">
+                                    <input type="text"
+                                           id="modal_head_description_custom"
+                                           name="head_description"
+                                           required
+                                           x-model="formProd.head_description"
+                                           @input="formDirty = true"
+                                           placeholder="e.g. Stationery"
+                                           class="pic-form-control">
+                                </template>
                             </div>
                         </div>
 
                         @if($categories->isNotEmpty())
                             <div>
-                                <label class="pic-label">Category</label>
-                                <select name="category_id" x-model="editProd.category_id" class="pic-select">
-                                    <option value="">None</option>
+                                <label for="modal_category_id" class="pic-form-label">Category (Optional)</label>
+                                <select id="modal_category_id" name="category_id" x-model="formProd.category_id" @change="formDirty = true" class="pic-form-select">
+                                    <option value="">Select Category (Optional)</option>
                                     @foreach($categories as $cat)
-                                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                        <option value="{{ $cat->id }}">{{ $cat->name }}{{ $cat->head_of_account ? ' (' . $cat->head_of_account . ')' : '' }}</option>
                                     @endforeach
                                 </select>
                             </div>
                         @endif
 
+                        <!-- Row 2: Product Description -->
                         <div>
-                            <label class="pic-label">Product Description <span style="color: #be123c;">*</span></label>
-                            <textarea name="description" x-model="editProd.description" rows="2" required class="pic-textarea"></textarea>
+                            <label for="modal_product_description" class="pic-form-label">
+                                Product Description <span class="text-rose-600">*</span>
+                            </label>
+                            <textarea id="modal_product_description"
+                                      name="description"
+                                      rows="3"
+                                      required
+                                      x-model="formProd.description"
+                                      @input="formDirty = true"
+                                      placeholder="Enter item / product description&#10;(e.g. A4 Offset Printing Paper 80gsm - Ream)"
+                                      class="pic-form-textarea resize-y"></textarea>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 90px 1fr 110px; gap: 10px;">
+                        <!-- Row 3: Qty | Rate (PKR) | Unit -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <label class="pic-label">Qty</label>
-                                <input type="number" step="0.01" min="0.01" name="quantity" x-model="editProd.quantity" class="pic-input" style="text-align: center;">
+                                <label for="modal_quantity" class="pic-form-label">
+                                    Qty <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="number"
+                                       id="modal_quantity"
+                                       name="quantity"
+                                       step="0.01"
+                                       min="0.01"
+                                       required
+                                       x-model="formProd.quantity"
+                                       @input="formDirty = true"
+                                       class="pic-form-control text-center">
                             </div>
+
                             <div>
-                                <label class="pic-label">Rate (PKR)</label>
-                                <input type="number" step="0.01" min="0" name="default_price" x-model="editProd.default_price" class="pic-input" style="font-family: monospace; text-align: right;">
+                                <label for="modal_rate" class="pic-form-label">
+                                    Rate (PKR) <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="number"
+                                       id="modal_rate"
+                                       name="default_price"
+                                       step="0.01"
+                                       min="0"
+                                       required
+                                       x-model="formProd.default_price"
+                                       @input="formDirty = true"
+                                       class="pic-form-control text-right font-bold">
                             </div>
+
                             <div>
-                                <label class="pic-label">Unit</label>
-                                <select name="unit" x-model="editProd.unit" class="pic-select">
-                                    @foreach(['Nos', 'Units', 'Pcs', 'Box', 'Pack', 'Ream', 'Roll', 'Kg', 'Meters', 'Set', 'LumpSum'] as $uOpt)
+                                <label for="modal_unit" class="pic-form-label">
+                                    Unit <span class="text-rose-600">*</span>
+                                </label>
+                                <select id="modal_unit"
+                                        name="unit"
+                                        required
+                                        x-model="formProd.unit"
+                                        @change="formDirty = true"
+                                        class="pic-form-select">
+                                    <option value="">Select Unit</option>
+                                    @foreach($standardUnits as $uOpt)
                                         <option value="{{ $uOpt }}">{{ $uOpt }}</option>
                                     @endforeach
                                 </select>
@@ -974,9 +1372,206 @@
                         </div>
                     </div>
 
-                    <div style="background: #f8fafd; border-top: 1px solid #d5e0ec; padding: 12px 20px; display: flex; justify-content: flex-end; gap: 8px;">
-                        <button type="button" @click="editModalOpen = false" class="pic-btn pic-btn-white">Cancel</button>
-                        <button type="submit" class="pic-btn pic-btn-primary">Update Product</button>
+                    <div class="pic-modal-footer">
+                        <button type="button"
+                                @click="resetProductForm()"
+                                class="h-10 px-4 rounded-xl border border-[#C5DDF7] bg-white text-[#0B2863] text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer hover:bg-slate-50">
+                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                            <span>Reset</span>
+                        </button>
+
+                        <button type="submit"
+                                class="h-10 px-6 rounded-xl border border-[#0052B4] bg-[#0866D9] text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer shadow-md hover:bg-[#0052B4]">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span x-text="productModalMode === 'edit' ? 'Update Product' : 'Save Product'"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             S-03: BULK IMPORT PRODUCTS MODAL (Image 3 Layout + Spec Rules)
+             ================================================================ -->
+        <div x-show="bulkModalOpen" x-cloak class="pic-modal-backdrop">
+            <div @click.outside="bulkModalOpen = false" class="pic-modal-card" style="max-width: 780px;">
+                <div class="pic-modal-head-green">
+                    <div class="flex items-center gap-3">
+                        <div class="pic-modal-icon-box">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-[17px] font-extrabold m-0 leading-tight">Bulk Import Products</h3>
+                            <p class="text-[12px] text-emerald-100 m-0 mt-0.5 font-medium">Upload catalog items in bulk using CSV / Excel or paste data.</p>
+                        </div>
+                    </div>
+                    <button type="button" @click="bulkModalOpen = false" class="pic-modal-close" title="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form method="POST"
+                      action="{{ route('products.import') }}"
+                      enctype="multipart/form-data"
+                      @submit="return validateBulkSubmit($event)">
+                    @csrf
+
+                    <div class="p-5">
+                        <!-- Segmented Tabs: File Upload | Paste Text -->
+                        <div class="pic-import-tabs">
+                            <button type="button"
+                                    @click="importTab = 'file'"
+                                    :class="importTab === 'file' ? 'is-active' : ''"
+                                    class="pic-import-tab-btn">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                                <span>File Upload</span>
+                            </button>
+                            <button type="button"
+                                    @click="importTab = 'paste'"
+                                    :class="importTab === 'paste' ? 'is-active' : ''"
+                                    class="pic-import-tab-btn">
+                                <i class="fa-solid fa-bars-staggered"></i>
+                                <span>Paste Text</span>
+                            </button>
+                        </div>
+
+                        <!-- Tab 1: File Upload (2-Column Grid matching Image 3) -->
+                        <div x-show="importTab === 'file'" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                            <!-- Left: Drop Zone -->
+                            <div class="pic-dropzone"
+                                 :class="isDraggingFile ? 'is-dragover' : ''"
+                                 @dragover.prevent="isDraggingFile = true"
+                                 @dragleave.prevent="isDraggingFile = false"
+                                 @drop.prevent="handleFileDrop($event)">
+                                <div class="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600 text-2xl">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+
+                                <div class="text-[15px] font-extrabold text-[#0B2863]"
+                                     x-text="selectedFileName ? selectedFileName : 'Choose File to Upload'"></div>
+                                <div class="text-[12px] font-medium text-slate-600"
+                                     x-text="selectedFileSizeLabel ? ('Ready to upload (' + selectedFileSizeLabel + ')') : 'Drag & drop your file here, or click to browse'"></div>
+
+                                <input type="file"
+                                       x-ref="bulkFileInput"
+                                       name="file"
+                                       accept=".csv,.xls,.xlsx,.txt"
+                                       class="hidden"
+                                       @change="handleFileChosen($event)">
+
+                                <button type="button"
+                                        @click="$refs.bulkFileInput.click()"
+                                        class="mt-1 h-9 px-4 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-[12.5px] font-bold inline-flex items-center gap-2 cursor-pointer hover:bg-emerald-100">
+                                    <i class="fa-regular fa-folder-open"></i>
+                                    <span>Choose File</span>
+                                </button>
+
+                                <div class="text-[11px] font-semibold text-slate-500 mt-1">
+                                    Supported formats: CSV, XLS, XLSX &nbsp;|&nbsp; Max file size: 5 MB
+                                </div>
+
+                                <div x-show="fileError" class="text-[11.5px] font-bold text-rose-600" x-text="fileError"></div>
+                            </div>
+
+                            <!-- Right: File Format & Guidelines -->
+                            <div class="rounded-xl border border-slate-300 bg-white p-4 flex flex-col justify-between gap-3">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center gap-2 text-[14px] font-extrabold text-[#0B2863]">
+                                        <i class="fa-solid fa-circle-info text-emerald-600 text-base"></i>
+                                        <span>File Format &amp; Guidelines</span>
+                                    </div>
+
+                                    <ul class="space-y-2 text-[12px] font-medium text-slate-700 list-none p-0 m-0">
+                                        <li class="flex items-start gap-2">
+                                            <i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+                                            <span>Upload CSV, XLS or XLSX file.</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+                                            <div class="space-y-1.5">
+                                                <span>File must contain the following columns:</span>
+                                                <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-2 text-[11px] font-bold text-emerald-900 leading-relaxed">
+                                                    Head of Account | Head Description | Product Description | Qty | Rate (PKR) | Unit
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+                                            <span>First row should be column headers.</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+                                            <span>Use correct data format (e.g. numbers for Qty &amp; Rate).</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <a href="{{ route('products.sample-excel') }}"
+                                   class="w-full h-9 rounded-lg border-2 border-emerald-600 bg-white text-emerald-800 text-[12.5px] font-bold inline-flex items-center justify-center gap-2 no-underline hover:bg-emerald-50">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>Download Sample Template (Excel)</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Paste Text -->
+                        <div x-show="importTab === 'paste'" class="space-y-3">
+                            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12px] font-semibold text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+                                <span>
+                                    <i class="fa-solid fa-circle-info text-emerald-700 mr-1"></i>
+                                    Paste rows separated by <strong>Tab</strong>, <strong>Comma (,)</strong> or <strong>Pipe (|)</strong> in order:
+                                    <code class="font-bold">Head of Account | Head Description | Product Description | Qty | Rate (PKR) | Unit</code>
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800 font-extrabold text-[11px]"
+                                      x-text="pastedLineCount + ' row(s) detected'"></span>
+                            </div>
+
+                            <div>
+                                <label for="bulk_paste_text" class="pic-form-label">Paste Product Rows</label>
+                                <textarea id="bulk_paste_text"
+                                          name="paste_text"
+                                          rows="6"
+                                          x-model="pasteText"
+                                          placeholder="A03901&#9;Stationery&#9;A4 Offset Printing Paper 80gsm - Ream&#9;1&#9;1450&#9;Ream&#10;A03919&#9;IT Equipment&#9;HP LaserJet Toner 26A&#9;1&#9;2400&#9;Nos"
+                                          class="pic-form-textarea font-mono text-[12px]"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="bulk_default_unit" class="pic-form-label">Default Unit (if omitted)</label>
+                                    <select id="bulk_default_unit" name="default_unit" class="pic-form-select">
+                                        @foreach($standardUnits as $uOpt)
+                                            <option value="{{ $uOpt }}">{{ $uOpt }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pic-modal-footer">
+                        <button type="button"
+                                @click="resetBulkImport()"
+                                class="h-10 px-4 rounded-xl border border-[#C5DDF7] bg-white text-[#0B2863] text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer hover:bg-slate-50">
+                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                            <span>Reset</span>
+                        </button>
+
+                        <div class="flex items-center gap-2.5">
+                            <button type="button"
+                                    @click="bulkModalOpen = false"
+                                    class="h-10 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 text-[13px] font-bold cursor-pointer hover:bg-slate-50">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                    :disabled="!canSubmitBulk"
+                                    :class="canSubmitBulk ? 'bg-[#059669] hover:bg-[#047857] border-[#065F46] cursor-pointer shadow-md' : 'bg-emerald-300 border-emerald-300 cursor-not-allowed opacity-70'"
+                                    class="h-10 px-5 rounded-xl border text-white text-[13px] font-bold inline-flex items-center gap-2">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                                <span>Import Products</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -984,7 +1579,7 @@
 
         <!-- Copy Row Toast -->
         <div x-show="toastMessage !== ''" x-cloak x-transition class="pic-toast" id="catalog-copy-toast">
-            <svg width="16" height="16" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
             <span x-text="toastMessage"></span>
         </div>
     </div>
@@ -997,12 +1592,38 @@
                 sortBy: config.sortBy || '',
                 sortDir: config.sortDir || 'asc',
                 headAccounts: config.headAccounts || {},
-                lastHeadAccount: '',
+                allAccountHeads: config.allAccountHeads || [],
+                allHeadDescriptions: config.allHeadDescriptions || [],
 
-                categoryModalOpen: false,
-                editModalOpen: false,
-                editProd: { id: null, head_of_account: '', head_description: '', category_id: '', description: '', quantity: 1, default_price: 0, unit: 'Nos' },
+                /* S-02 Add / Edit Product Modal State */
+                productModalOpen: false,
+                productModalMode: 'create',
+                customHeadMode: false,
+                customDescMode: false,
+                formDirty: false,
+                editSnapshot: null,
+                formProd: {
+                    id: null,
+                    head_of_account: '',
+                    head_description: '',
+                    category_id: '',
+                    description: '',
+                    quantity: 1,
+                    default_price: '0.00',
+                    unit: 'Nos'
+                },
 
+                /* S-03 Bulk Import Modal State */
+                bulkModalOpen: false,
+                importTab: 'file',
+                isDraggingFile: false,
+                selectedFileName: '',
+                selectedFileSizeLabel: '',
+                hasChosenFile: false,
+                fileError: '',
+                pasteText: '',
+
+                /* Column Filter Popover */
                 filterPopover: {
                     open: false,
                     field: '',
@@ -1017,40 +1638,18 @@
                 toastMessage: '',
                 toastTimer: null,
 
-                applyHeadAccount() {
-                    const input = document.getElementById('head_of_account');
-                    if (!input) return;
+                get pastedLineCount() {
+                    return (this.pasteText || '')
+                        .split(/\r\n|\r|\n/)
+                        .map(l => l.trim())
+                        .filter(l => l !== '').length;
+                },
 
-                    const key = (input.value || '').trim().toUpperCase();
-                    const data = key ? this.headAccounts[key] : null;
-                    const previousKey = (this.lastHeadAccount || '').toUpperCase();
-
-                    if (!data) {
-                        if (previousKey !== '' && previousKey !== key) {
-                            this.lastHeadAccount = '';
-                        }
-                        return;
+                get canSubmitBulk() {
+                    if (this.importTab === 'file') {
+                        return this.hasChosenFile && !this.fileError;
                     }
-
-                    const isDifferent = key !== previousKey;
-                    const headDesc = document.getElementById('head_description');
-                    const categorySelect = document.getElementById('category_id');
-
-                    if (headDesc && data.head_description) {
-                        const canFill = headDesc.value.trim() === '' || headDesc.dataset.autoHead === 'true' || isDifferent;
-                        if (canFill) {
-                            headDesc.value = data.head_description;
-                            headDesc.dataset.autoHead = 'true';
-                        }
-                    }
-
-                    if (categorySelect && data.category_id) {
-                        if (categorySelect.value === '' || isDifferent) {
-                            categorySelect.value = String(data.category_id);
-                        }
-                    }
-
-                    this.lastHeadAccount = key;
+                    return this.pastedLineCount > 0;
                 },
 
                 get filteredPopoverValues() {
@@ -1062,6 +1661,189 @@
                 get allPopoverSelected() {
                     const visible = this.filteredPopoverValues;
                     return visible.length > 0 && visible.every(v => this.filterPopover.selected.includes(v));
+                },
+
+                openAddModal() {
+                    this.productModalMode = 'create';
+                    this.customHeadMode = this.allAccountHeads.length === 0;
+                    this.customDescMode = this.allHeadDescriptions.length === 0;
+                    this.formDirty = false;
+                    this.editSnapshot = null;
+                    this.formProd = {
+                        id: null,
+                        head_of_account: '',
+                        head_description: '',
+                        category_id: '',
+                        description: '',
+                        quantity: 1,
+                        default_price: '0.00',
+                        unit: ''
+                    };
+                    this.productModalOpen = true;
+                },
+
+                openEditModal(prod) {
+                    this.productModalMode = 'edit';
+                    const headVal = (prod.head_of_account || '').trim();
+                    const descVal = (prod.head_description || '').trim();
+                    this.customHeadMode = headVal !== '' ? !this.allAccountHeads.includes(headVal) : (this.allAccountHeads.length === 0);
+                    this.customDescMode = descVal !== '' ? !this.allHeadDescriptions.includes(descVal) : (this.allHeadDescriptions.length === 0);
+                    this.formDirty = false;
+
+                    const initial = {
+                        id: prod.id,
+                        head_of_account: headVal,
+                        head_description: descVal,
+                        category_id: prod.category_id ? String(prod.category_id) : '',
+                        description: prod.description || '',
+                        quantity: prod.quantity || 1,
+                        default_price: prod.default_price !== undefined && prod.default_price !== null ? Number(prod.default_price).toFixed(2) : '0.00',
+                        unit: prod.unit || 'Nos'
+                    };
+                    this.editSnapshot = { ...initial };
+                    this.formProd = { ...initial };
+                    this.productModalOpen = true;
+                },
+
+                closeProductModal() {
+                    if (this.formDirty && !confirm('Discard unsaved product changes?')) {
+                        return;
+                    }
+                    this.productModalOpen = false;
+                },
+
+                resetProductForm() {
+                    if (this.productModalMode === 'edit' && this.editSnapshot) {
+                        this.formProd = { ...this.editSnapshot };
+                    } else {
+                        this.formProd = {
+                            id: null,
+                            head_of_account: '',
+                            head_description: '',
+                            category_id: '',
+                            description: '',
+                            quantity: 1,
+                            default_price: '0.00',
+                            unit: ''
+                        };
+                    }
+                    this.formDirty = false;
+                },
+
+                handleHeadAccountSelect(val) {
+                    this.formDirty = true;
+                    if (val === '__CUSTOM__') {
+                        this.customHeadMode = true;
+                        this.formProd.head_of_account = '';
+                        return;
+                    }
+                    this.autoFillDescFromCode(val);
+                },
+
+                handleHeadDescriptionSelect(val) {
+                    this.formDirty = true;
+                    if (val === '__CUSTOM__') {
+                        this.customDescMode = true;
+                        this.formProd.head_description = '';
+                    }
+                },
+
+                autoFillDescFromCode(codeVal) {
+                    const key = (codeVal || '').trim().toUpperCase();
+                    const mapped = key ? this.headAccounts[key] : null;
+                    if (!mapped) return;
+                    if (mapped.head_description) {
+                        this.formProd.head_description = mapped.head_description;
+                        if (!this.allHeadDescriptions.includes(mapped.head_description)) {
+                            this.customDescMode = true;
+                        }
+                    }
+                    if (mapped.category_id) {
+                        this.formProd.category_id = String(mapped.category_id);
+                    }
+                },
+
+                openBulkImportModal() {
+                    this.resetBulkImport();
+                    this.importTab = 'file';
+                    this.bulkModalOpen = true;
+                },
+
+                handleFileChosen(event) {
+                    const file = event.target.files && event.target.files[0];
+                    this.setSelectedFile(file);
+                },
+
+                handleFileDrop(event) {
+                    this.isDraggingFile = false;
+                    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+                    if (!file || !this.$refs.bulkFileInput) return;
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        this.$refs.bulkFileInput.files = dt.files;
+                    } catch (e) {}
+                    this.setSelectedFile(file);
+                },
+
+                setSelectedFile(file) {
+                    this.fileError = '';
+                    if (!file) {
+                        this.selectedFileName = '';
+                        this.selectedFileSizeLabel = '';
+                        this.hasChosenFile = false;
+                        return;
+                    }
+                    const ext = (file.name.split('.').pop() || '').toLowerCase();
+                    if (!['csv', 'xls', 'xlsx', 'txt'].includes(ext)) {
+                        this.fileError = 'Unsupported format. Please select CSV, XLS or XLSX.';
+                        this.hasChosenFile = false;
+                        return;
+                    }
+                    if (file.size > 5 * 1024 * 1024) {
+                        this.fileError = 'File exceeds 5 MB limit.';
+                        this.hasChosenFile = false;
+                        return;
+                    }
+                    this.selectedFileName = file.name;
+                    this.selectedFileSizeLabel = file.size >= 1024 * 1024
+                        ? (file.size / (1024 * 1024)).toFixed(2) + ' MB'
+                        : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+                    this.hasChosenFile = true;
+                },
+
+                resetBulkImport() {
+                    this.selectedFileName = '';
+                    this.selectedFileSizeLabel = '';
+                    this.hasChosenFile = false;
+                    this.fileError = '';
+                    this.pasteText = '';
+                    if (this.$refs.bulkFileInput) {
+                        this.$refs.bulkFileInput.value = '';
+                    }
+                },
+
+                validateBulkSubmit(event) {
+                    if (!this.canSubmitBulk) {
+                        event.preventDefault();
+                        return false;
+                    }
+                    if (this.importTab === 'file') {
+                        this.pasteText = '';
+                    } else if (this.$refs.bulkFileInput) {
+                        this.$refs.bulkFileInput.value = '';
+                    }
+                    return true;
+                },
+
+                toggleColumnSort(field) {
+                    if (this.sortBy === field) {
+                        this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        this.sortBy = field;
+                        this.sortDir = 'asc';
+                    }
+                    this.$nextTick(() => document.getElementById('catalog-filter-form').submit());
                 },
 
                 isColFiltered(field) {
@@ -1079,7 +1861,7 @@
                     this.filterPopover.selected = (Array.isArray(current) && current.length > 0) ? [...current] : [...values];
                     this.filterPopover.search = '';
                     this.filterPopover.top = Math.min(window.innerHeight - 360, rect.bottom + 6);
-                    this.filterPopover.left = Math.min(window.innerWidth - 270, Math.max(12, rect.left - 120));
+                    this.filterPopover.left = Math.min(window.innerWidth - 275, Math.max(12, rect.left - 110));
                     this.filterPopover.open = true;
                 },
 
@@ -1119,20 +1901,6 @@
                     }
                     this.filterPopover.open = false;
                     this.$nextTick(() => document.getElementById('catalog-filter-form').submit());
-                },
-
-                openEditModal(prod) {
-                    this.editProd = {
-                        id: prod.id,
-                        head_of_account: prod.head_of_account || '',
-                        head_description: prod.head_description || '',
-                        category_id: prod.category_id ? String(prod.category_id) : '',
-                        description: prod.description || '',
-                        quantity: prod.quantity || 1,
-                        default_price: prod.default_price || 0,
-                        unit: prod.unit || 'Nos'
-                    };
-                    this.editModalOpen = true;
                 },
 
                 copyEntireProductRow(row) {

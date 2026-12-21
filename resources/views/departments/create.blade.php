@@ -6,242 +6,190 @@
 
 <x-app-layout>
     <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + CREATE/EDIT DEPARTMENT & COST CENTER
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
         .dcf-shell {
-            background-color: #ecf2f8;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 44px;
-            color: #0e2443;
+            padding: 18px 18px 42px;
+            color: #0b2863;
+        }
+        .dcf-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            box-sizing: border-box;
+            font-style: normal !important;
         }
         .dcf-container {
-            max-width: 1120px;
+            max-width: 1180px;
             margin: 0 auto;
-        }
-        .dcf-breadcrumb {
             display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Lock PDF Master Header Banner */
+        .dcf-master-banner {
+            width: 100%;
+            min-height: 84px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #64748b;
-            margin-bottom: 6px;
+            justify-content: space-between;
+            gap: 14px;
         }
-        .dcf-back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #0e2443;
-            text-decoration: none;
-            font-weight: 700;
-        }
-        .dcf-back-link:hover { color: #1f62d6; }
-        .dcf-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
-        }
-        .dcf-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 4px 0 18px 0;
+        .dcf-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
         }
         .dcf-card {
             background: #ffffff;
-            border: 1px solid #d5e0ec;
+            border: 2px solid #1565C0;
             border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(14, 36, 67, 0.06);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
             overflow: hidden;
         }
-        .dcf-card-body {
-            padding: 28px 32px;
+        .dcf-section-bar {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
             display: flex;
-            flex-direction: column;
-            gap: 20px;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 44px;
         }
-        .dcf-section-title {
-            font-size: 0.92rem;
+        .dcf-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 16px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 13.5px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #0e2443;
-            margin: 0;
+            white-space: nowrap;
         }
-        .dcf-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 22px;
+        .dcf-input-wrap {
+            position: relative;
         }
-        .dcf-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
+        .dcf-input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #1565C0;
+            font-size: 13px;
+            pointer-events: none;
         }
-        @media (max-width: 768px) {
-            .dcf-grid-2, .dcf-grid-3 { grid-template-columns: 1fr; }
-        }
-        .dcf-label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #0e2443;
-            margin-bottom: 6px;
-        }
-        .dcf-req { color: #e11d48; margin-left: 2px; }
         .dcf-input, .dcf-select {
             width: 100%;
             height: 40px;
-            line-height: 40px;
-            padding: 0 14px;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            color: #0f172a;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-            outline: none;
-        }
-        .dcf-select {
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
-            appearance: none !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
-            background-position: right 0.65rem center !important;
-            background-repeat: no-repeat !important;
-            background-size: 1.15em 1.15em !important;
-            padding-right: 2.2rem !important;
+            padding: 0 12px 0 36px;
+            background: #ffffff;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0F172A;
         }
         .dcf-input:focus, .dcf-select:focus {
-            border-color: #1f62d6;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
         }
-        .dcf-status-wrap {
-            position: relative;
-        }
-        .dcf-status-icon {
-            position: absolute;
-            left: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 18px;
-            height: 18px;
-            pointer-events: none;
-        }
-        .dcf-select-status {
-            padding-left: 36px !important;
-            font-weight: 600;
+        .dcf-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #0b2863;
+            margin-bottom: 5px;
         }
         .dcf-help {
-            font-size: 0.76rem;
-            color: #5b6b82;
-            margin: 5px 0 0 0;
+            margin: 4px 0 0;
+            font-size: 11px;
+            font-weight: 500;
+            color: #64748B;
         }
-        .dcf-note-box {
-            background-color: #e6f2ff;
-            border: 1px solid #b6d6fb;
-            border-radius: 10px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.85rem;
-            color: #0e2443;
-        }
-        .dcf-note-icon {
-            width: 20px;
-            height: 20px;
-            border-radius: 9999px;
-            background-color: #1f62d6;
-            color: #ffffff;
-            font-size: 0.75rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .dcf-card-footer {
-            background-color: #f1f6fb;
-            border-top: 1px solid #dce5f0;
-            padding: 16px 32px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 12px;
-        }
-        .dcf-btn-cancel {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 40px;
-            padding: 0 20px;
-            background-color: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 8px;
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #1e293b !important;
-            text-decoration: none;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-            cursor: pointer;
-        }
-        .dcf-btn-cancel:hover { background-color: #f8fafc !important; }
-        .dcf-btn-save {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            height: 40px;
-            padding: 0 22px;
-            background-color: #132c52 !important;
-            border: 1px solid #0e2443 !important;
-            border-radius: 8px;
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #ffffff !important;
-            box-shadow: 0 3px 8px rgba(14, 36, 67, 0.22);
-            cursor: pointer;
-        }
-        .dcf-btn-save:hover { background-color: #0e2443 !important; }
     </style>
 
-    <div class="dcf-shell" x-data="{ selectedStatus: '{{ old('status', $isEdit ? $department->status : 'active') }}' }">
+    <div class="dcf-shell" x-data="{ selectedStatus: '{{ old('status', $isEdit ? $department->status : 'active') }}', dirty: false }">
         <div class="dcf-container">
+            <!-- Lock PDF Master Header Banner -->
+            <div class="dcf-master-banner">
+                <svg class="dcf-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
 
-            <!-- Breadcrumb & Title -->
-            <div class="dcf-breadcrumb">
-                <a href="{{ $backUrl }}" class="dcf-back-link">
-                    <span>&larr;</span>
-                    <span>Back to Departments &amp; Cost Centres Details</span>
+                <div class="flex items-center gap-3.5 relative z-10">
+                    <div class="w-11 h-11 rounded-xl bg-[#FF9800] border border-white/80 flex items-center justify-center text-white text-xl shadow">
+                        <i class="fa-solid fa-building-user"></i>
+                    </div>
+                    <div class="w-0.5 h-9 bg-white/55"></div>
+                    <div>
+                        <h1 class="text-xl font-extrabold text-white m-0">Department Management</h1>
+                        <p class="text-xs text-[#DCEEFF] m-0">
+                            {{ $isEdit ? 'Update existing Department & Cost Center master details' : 'Register a department master identity; budget releases are managed separately by head.' }}
+                        </p>
+                    </div>
+                </div>
+
+                <a href="{{ $backUrl }}" class="relative z-10 px-4 py-2 rounded-lg bg-white text-[#0B2863] text-xs font-bold no-underline inline-flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Departments &amp; Cost Centers</span>
                 </a>
-                <span>&bull;</span>
-                <span style="text-transform: uppercase; letter-spacing: 0.05em;">{{ $isEdit ? 'EDIT RECORD' : 'NEW RECORD' }}</span>
             </div>
 
-            <h1 class="dcf-title">
-                {{ $isEdit ? 'Edit Department & Cost Center' : 'Create New Department & Cost Center' }}
-            </h1>
-            <p class="dcf-subtitle">
-                Register a department master identity; budget releases are managed separately by head.
-            </p>
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-xs font-bold text-blue-900">
+                <a href="{{ $backUrl }}" class="hover:underline text-blue-700 no-underline inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Departments &amp; Cost Centers Details
+                </a>
+                <span class="text-slate-400">/</span>
+                <span class="uppercase">{{ $isEdit ? 'EDIT RECORD' : 'NEW RECORD' }}</span>
+            </div>
 
-            <!-- Form Container Card -->
+            <!-- Lock PDF Curved-Tab Form Card -->
             <div class="dcf-card">
-                <form method="POST" action="{{ $formAction }}">
+                <div class="dcf-section-bar">
+                    <div class="flex items-stretch">
+                        <div class="dcf-curved-tab">
+                            <span class="w-6 h-6 rounded-md bg-white/20 border border-white/50 flex items-center justify-center text-xs font-black">1</span>
+                            <span>{{ $isEdit ? 'Edit Department / Cost Center Identity' : 'Create New Department / Cost Center' }}</span>
+                        </div>
+                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                    </div>
+                    <div class="px-4 flex items-center text-[11px] font-extrabold uppercase text-blue-800">
+                        1. DEPARTMENT &amp; COST CENTER IDENTITY
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ $formAction }}" @input="dirty = true">
                     @csrf
                     <input type="hidden" name="return_to" value="{{ $backUrl }}">
                     @if($isEdit)
                         @method('PUT')
                     @endif
 
-                    <div class="dcf-card-body">
-                        <h2 class="dcf-section-title">1. DEPARTMENT &amp; COST CENTER IDENTITY</h2>
-
+                    <div class="p-6 space-y-5">
                         @if($errors->any())
-                            <div style="padding: 12px 16px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">
+                            <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 space-y-1">
                                 @foreach($errors->all() as $err)
                                     <div>&bull; {{ $err }}</div>
                                 @endforeach
@@ -249,87 +197,84 @@
                         @endif
 
                         <!-- Row 1 -->
-                        <div class="dcf-grid-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="dcf-label">DEPARTMENT NAME <span class="dcf-req">*</span></label>
-                                <input type="text"
-                                       name="name"
-                                       value="{{ old('name', $isEdit ? $department->name : '') }}"
-                                       placeholder="Water & Sanitation Wing"
-                                       required
-                                       class="dcf-input">
+                                <label class="dcf-label" for="dept_name_in">DEPARTMENT NAME <span class="text-red-600">*</span></label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-building dcf-input-icon"></i>
+                                    <input type="text" name="name" id="dept_name_in"
+                                           value="{{ old('name', $isEdit ? $department->name : '') }}"
+                                           placeholder="Water &amp; Sanitation Wing" required class="dcf-input">
+                                </div>
                                 <p class="dcf-help">Enter the full official name of the department</p>
                             </div>
 
                             <div>
-                                <label class="dcf-label">COST CENTER <span class="dcf-req">*</span></label>
-                                <input type="text"
-                                       name="code"
-                                       value="{{ old('code', $isEdit ? $department->code : '') }}"
-                                       placeholder="WSW"
-                                       required
-                                       style="text-transform: uppercase;"
-                                       class="dcf-input">
+                                <label class="dcf-label" for="dept_code_in">COST CENTER <span class="text-red-600">*</span></label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-tag dcf-input-icon"></i>
+                                    <input type="text" name="code" id="dept_code_in"
+                                           value="{{ old('code', $isEdit ? $department->code : '') }}"
+                                           placeholder="WSW" required style="text-transform:uppercase;" class="dcf-input">
+                                </div>
                                 <p class="dcf-help">Enter the unique 3-4 letter cost center identifier</p>
                             </div>
                         </div>
 
                         <!-- Row 2 -->
-                        <div class="dcf-grid-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="dcf-label">DEPARTMENT NAME (BILL 'TO' SECTION) <span class="dcf-req">*</span></label>
-                                <input type="text"
-                                       name="cost_center_description"
-                                       value="{{ old('cost_center_description', $isEdit ? $department->cost_center_description : '') }}"
-                                       placeholder="Office of the Executive Engineer (Water Supply)"
-                                       required
-                                       class="dcf-input">
+                                <label class="dcf-label" for="dept_bill_to_in">DEPARTMENT NAME (BILL 'TO' SECTION) <span class="text-red-600">*</span></label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-file-invoice dcf-input-icon"></i>
+                                    <input type="text" name="cost_center_description" id="dept_bill_to_in"
+                                           value="{{ old('cost_center_description', $isEdit ? $department->cost_center_description : '') }}"
+                                           placeholder="Office of the Executive Engineer (Water Supply)" required class="dcf-input">
+                                </div>
                                 <p class="dcf-help">The designation that will be printed on the 'TO' section of generated bills.</p>
                             </div>
 
                             <div>
-                                <label class="dcf-label">OFFICE LOCATION</label>
-                                <input type="text"
-                                       name="city"
-                                       value="{{ old('city', $isEdit ? $department->city : '') }}"
-                                       placeholder="Karachi"
-                                       class="dcf-input">
+                                <label class="dcf-label" for="dept_loc_in">OFFICE LOCATION</label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-location-dot dcf-input-icon"></i>
+                                    <input type="text" name="city" id="dept_loc_in"
+                                           value="{{ old('city', $isEdit ? $department->city : '') }}"
+                                           placeholder="Karachi" class="dcf-input">
+                                </div>
                                 <p class="dcf-help">The primary base or city of the department</p>
                             </div>
                         </div>
 
                         <!-- Row 3 -->
-                        <div class="dcf-grid-3">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                             <div>
-                                <label class="dcf-label">CONTACT PERSON</label>
-                                <input type="text"
-                                       name="head_of_department"
-                                       value="{{ old('head_of_department', $isEdit ? $department->head_of_department : '') }}"
-                                       placeholder="Engr. Tariq Mahmood"
-                                       class="dcf-input">
+                                <label class="dcf-label" for="dept_head_in">CONTACT PERSON</label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-user-tie dcf-input-icon"></i>
+                                    <input type="text" name="head_of_department" id="dept_head_in"
+                                           value="{{ old('head_of_department', $isEdit ? $department->head_of_department : '') }}"
+                                           placeholder="Engr. Tariq Mahmood" class="dcf-input">
+                                </div>
                                 <p class="dcf-help">The primary departmental head or point of contact</p>
                             </div>
 
                             <div>
-                                <label class="dcf-label">CONTACT NO</label>
-                                <input type="text"
-                                       name="contact_no"
-                                       value="{{ old('contact_no', $isEdit ? $department->contact_no : '') }}"
-                                       placeholder="021-34567890"
-                                       class="dcf-input">
+                                <label class="dcf-label" for="dept_phone_in">CONTACT NO</label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-phone dcf-input-icon"></i>
+                                    <input type="text" name="contact_no" id="dept_phone_in"
+                                           value="{{ old('contact_no', $isEdit ? $department->contact_no : '') }}"
+                                           placeholder="021-34567890" class="dcf-input">
+                                </div>
                                 <p class="dcf-help">Primary contact number for the department</p>
                             </div>
 
                             <div>
-                                <label class="dcf-label">STATUS <span class="dcf-req">*</span></label>
-                                <div class="dcf-status-wrap">
-                                    <svg x-show="selectedStatus === 'active'" class="dcf-status-icon" style="color: #16a34a;" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <svg x-show="selectedStatus !== 'active'" class="dcf-status-icon" style="color: #dc2626;" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <select name="status" x-model="selectedStatus" required class="dcf-select dcf-select-status">
+                                <label class="dcf-label" for="dept_status_in">STATUS <span class="text-red-600">*</span></label>
+                                <div class="dcf-input-wrap">
+                                    <i class="fa-solid fa-circle-check dcf-input-icon" :style="selectedStatus === 'active' ? 'color:#16a34a' : 'color:#dc2626'"></i>
+                                    <select name="status" id="dept_status_in" x-model="selectedStatus" required class="dcf-select">
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </select>
@@ -338,18 +283,24 @@
                             </div>
                         </div>
 
-                        <!-- Blue Informational Note -->
-                        <div class="dcf-note-box">
-                            <span class="dcf-note-icon">i</span>
+                        <!-- Informational Note -->
+                        <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-950 flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-black inline-flex items-center justify-center shrink-0">i</span>
                             <span><strong>Note:</strong> Funds and head-wise budgets can be released after creating the department.</span>
                         </div>
                     </div>
 
                     <!-- Footer Strip -->
-                    <div class="dcf-card-footer">
-                        <a href="{{ $backUrl }}" class="dcf-btn-cancel">Cancel</a>
-                        <button type="submit" class="dcf-btn-save">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                    <div class="px-6 py-4 bg-[#F5F8FE] border-t border-blue-200 flex items-center justify-end gap-3">
+                        <a href="{{ $backUrl }}"
+                           @click="if (dirty && !confirm('Discard unsaved department changes?')) $event.preventDefault()"
+                           style="height:40px;padding:0 20px;border-radius:9px;background:#FFFFFF;border:1.5px solid #9DC0EC;color:#0B2863;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;text-decoration:none;">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Cancel</span>
+                        </a>
+                        <button type="submit"
+                                style="height:40px;padding:0 22px;border-radius:9px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);border:1px solid #0052B4;color:#FFFFFF;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 3px 10px rgba(8,102,217,0.25);">
+                            <i class="fa-solid fa-floppy-disk"></i>
                             <span>{{ $isEdit ? 'Update Department' : 'Save Department' }}</span>
                         </button>
                     </div>

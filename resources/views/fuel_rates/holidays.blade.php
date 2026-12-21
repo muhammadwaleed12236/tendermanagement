@@ -1,0 +1,271 @@
+<x-app-layout>
+    <style>
+        .hl-page {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
+            min-height: calc(100vh - 64px);
+            padding: 16px 16px 34px;
+            color: #0b2863;
+            overflow-x: clip;
+        }
+        .hl-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) { font-style: normal !important; }
+        .hl-shell { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .hl-master-banner {
+            width: 100%; min-height: 82px; padding: 14px 22px; border-radius: 14px; border: 2px solid #fff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16); position: relative; overflow: hidden;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+        }
+        .hl-card { background: #fff; border: 2px solid #1565C0; border-radius: 14px; box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10); overflow: hidden; }
+        .hl-section-bar { background: #F5F8FE; border-bottom: 2px solid #1565C0; display: flex; align-items: stretch; justify-content: space-between; min-height: 42px; }
+        .hl-curved-tab {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #fff;
+            font-size: 13px; font-weight: 800; white-space: nowrap;
+        }
+        .hl-input {
+            width: 100%; height: 36px; border: 1.5px solid #9DC0EC; border-radius: 9px;
+            padding: 0 10px; font-size: 12.5px; font-weight: 600; color: #0F172A; background: #fff;
+        }
+        .tr-table-wrap { border: 1.5px solid #5B9BD5; border-radius: 14px; padding: 5px; overflow-x: auto; background: #fff; }
+        .tr-table { width: 100%; border-collapse: separate; border-spacing: 3px 3px; text-align: center; }
+        .tr-table th { background: #E3F2FD; padding: 8px 8px; font-size: 12px; font-weight: 700; color: #111827; border: 1px solid #C5DDF7; border-radius: 7px; }
+        .tr-table td { background: #FFFFFF; padding: 7px 8px; font-size: 12px; font-weight: 500; color: #111827; border: 1px solid #E3F2FD; border-radius: 6px; vertical-align: middle; }
+        .tr-act-btn { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+        .tr-act-edit { background: #FEF9C3; color: #B45309; }
+        .tr-act-delete { background: #FEE2E2; color: #DC2626; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
+        .cal-cell { height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+        .cal-sat { background: #DBEAFE; color: #1D4ED8; }
+        .cal-sun { background: #FEF3C7; color: #B45309; }
+        .cal-hol { background: #DC2626; color: #FFFFFF; box-shadow: 0 2px 6px rgba(220,38,38,0.3); }
+    </style>
+
+    <div class="hl-page">
+        <div class="hl-shell">
+            @if(session('success'))
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i> <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            <div class="flex items-center gap-2 text-xs font-bold text-blue-800">
+                <a href="{{ route('dashboard') }}" class="hover:underline">Home</a>
+                <span class="text-slate-400">/</span>
+                <a href="{{ route('fuel-rates.index') }}" class="hover:underline">Fuel Management</a>
+                <span class="text-slate-400">/</span>
+                <span class="text-[#0B2863]">Manage Holidays</span>
+            </div>
+
+            <div class="hl-master-banner">
+                <div class="flex items-center gap-3.5 relative z-10">
+                    <div class="w-11 h-11 rounded-xl bg-[#FF9800] border border-white/80 flex items-center justify-center text-white text-lg shadow">
+                        <i class="fa-solid fa-umbrella-beach"></i>
+                    </div>
+                    <div class="w-0.5 h-9 bg-white/55"></div>
+                    <div>
+                        <h1 class="text-xl font-extrabold text-white m-0">Manage Holidays</h1>
+                        <p class="text-xs text-[#DCEEFF] m-0">Add and manage holidays, weekends and leave for fuel rate/transaction settings.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 relative z-10">
+                    <a href="{{ route('fuel-rates.index') }}" class="px-3.5 py-2 rounded-lg bg-white text-[#0B2863] text-xs font-bold no-underline inline-flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-arrow-left"></i> Daily Fuel Rates
+                    </a>
+                    <a href="{{ route('fuel-rates.settings') }}" class="px-3.5 py-2 rounded-lg bg-[#FF9800] border border-white text-white text-xs font-bold no-underline inline-flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Left Column: Add Form + Holiday List -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="hl-card">
+                        <div class="hl-section-bar">
+                            <div class="flex items-stretch">
+                                <div class="hl-curved-tab"><i class="fa-solid fa-calendar-plus"></i> <span>Add Holiday / Leave</span></div>
+                                <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                            </div>
+                        </div>
+                        <form action="{{ route('fuel-rates.holidays.store') }}" method="POST" class="p-4 space-y-3">
+                            @csrf
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase text-[#0B2863] mb-1">Date <span class="text-red-600">*</span></label>
+                                    <input type="date" name="holiday_date" id="hl_date" required value="{{ old('holiday_date', date('Y-m-d')) }}" class="hl-input">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase text-[#0B2863] mb-1">Holiday Name <span class="text-red-600">*</span></label>
+                                    <input type="text" name="holiday_name" id="hl_name" required placeholder="e.g. Christmas Holiday" class="hl-input">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase text-[#0B2863] mb-1">Remarks</label>
+                                    <input type="text" name="remarks" id="hl_remarks" placeholder="Optional note" class="hl-input">
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-center gap-3 pt-1">
+                                <button type="submit" style="height:36px;padding:0 18px;border-radius:9px;background:#0866D9;color:#FFF;font-size:12.5px;font-weight:700;border:none;cursor:pointer;">
+                                    <i class="fa-solid fa-plus mr-1"></i> Add Holiday
+                                </button>
+                                <button type="reset" style="height:36px;padding:0 16px;border-radius:9px;background:#EFF5FD;border:1.5px solid #C7D9F2;color:#0B2863;font-size:12.5px;font-weight:700;cursor:pointer;">
+                                    <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="hl-card">
+                        <div class="hl-section-bar">
+                            <div class="flex items-stretch">
+                                <div class="hl-curved-tab"><i class="fa-solid fa-list-ul"></i> <span>Holiday List</span></div>
+                                <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                            </div>
+                            <form method="GET" action="{{ route('fuel-rates.holidays') }}" class="px-3 flex items-center">
+                                <input type="text" name="search" value="{{ $search }}" placeholder="Search..." class="h-7 rounded-lg border border-blue-200 px-2.5 text-xs font-semibold">
+                            </form>
+                        </div>
+                        <div class="p-3.5 space-y-3">
+                            <div class="tr-table-wrap">
+                                <table class="tr-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:68px;white-space:nowrap;">Sr. No.</th>
+                                            <th>Date</th>
+                                            <th>Day / Type</th>
+                                            <th>Remarks</th>
+                                            <th>Added On</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @php $srStart = $holidays->firstItem() ? ($holidays->firstItem() - 1) : 0; @endphp
+                                        @forelse($holidays as $idx => $h)
+                                            @php
+                                                $dayName = $h->rate_date->format('l');
+                                                $badgeClass = $dayName === 'Saturday'
+                                                    ? 'bg-blue-100 text-blue-700 border-blue-200'
+                                                    : ($dayName === 'Sunday' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-red-100 text-red-700 border-red-200');
+                                            @endphp
+                                            <tr>
+                                                <td class="font-semibold">{{ str_pad((string) ($srStart + $idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td class="font-semibold whitespace-nowrap">{{ $h->rate_date->format('d-m-Y') }}</td>
+                                                <td>
+                                                    <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold {{ $badgeClass }}">
+                                                        {{ in_array($dayName, ['Saturday', 'Sunday'], true) ? $dayName : 'Holiday' }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ $h->remarks ?: '-' }}</td>
+                                                <td class="whitespace-nowrap text-[11px]">{{ $h->created_at?->format('d-m-Y h:i A') }}</td>
+                                                <td>
+                                                    <div class="inline-flex items-center gap-1.5">
+                                                        <button type="button" onclick="editHolidayForm('{{ $h->rate_date->toDateString() }}', @js($h->remarks ?? ''))" class="tr-act-btn tr-act-edit" title="Edit">
+                                                            <i class="fa-solid fa-pen text-[11px]"></i>
+                                                        </button>
+                                                        <form action="{{ route('fuel-rates.holidays.destroy', $h) }}" method="POST"
+                                                              onsubmit="return window.confirmDelete(this, 'Remove this holiday date?')">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="tr-act-btn tr-act-delete" title="Delete">
+                                                                <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr><td colspan="6" class="py-6 text-slate-500">No holidays added yet.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                            <x-erp-pagination :paginator="$holidays" label="entries" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Live Accurate Holiday Calendar & Note -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="hl-card">
+                        <div class="hl-section-bar">
+                            <div class="flex items-stretch">
+                                <div class="hl-curved-tab"><i class="fa-regular fa-calendar"></i> <span>Holiday Calendar</span></div>
+                                <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                            </div>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <button type="button" onclick="shiftHlCal(-1)" class="w-8 h-8 rounded-lg border border-blue-200 bg-blue-50 font-black cursor-pointer">&lsaquo;</button>
+                                <span id="hl_cal_title" class="text-sm font-extrabold text-[#0B2863]"></span>
+                                <button type="button" onclick="shiftHlCal(1)" class="w-8 h-8 rounded-lg border border-blue-200 bg-blue-50 font-black cursor-pointer">&rsaquo;</button>
+                            </div>
+                            <div class="cal-grid text-[11px] font-extrabold text-slate-600 pb-1 border-b border-slate-100">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div id="hl_cal_grid" class="cal-grid"></div>
+                            <div class="flex items-center justify-center gap-5 pt-2 border-t border-slate-100 text-xs font-bold">
+                                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span> Saturday</span>
+                                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Sunday</span>
+                                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600"></span> Holiday</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-card">
+                        <div class="hl-section-bar">
+                            <div class="flex items-stretch">
+                                <div class="hl-curved-tab"><i class="fa-solid fa-circle-info"></i> <span>Important Note</span></div>
+                                <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                            </div>
+                        </div>
+                        <div class="p-4 flex items-start gap-3 text-xs font-semibold text-slate-700 leading-relaxed">
+                            <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-info"></i></span>
+                            <p class="m-0">On selected holidays and weekends (Saturday &amp; Sunday), fuel rates will not be added in bills or transactions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const holidayMap = @json($allHolidayDates);
+        let hlCalYear = new Date().getFullYear();
+        let hlCalMonth = new Date().getMonth();
+
+        function editHolidayForm(isoDate, remarks) {
+            document.getElementById('hl_date').value = isoDate;
+            document.getElementById('hl_name').value = remarks;
+            document.getElementById('hl_remarks').value = remarks;
+            document.getElementById('hl_name').focus();
+        }
+
+        function shiftHlCal(d) {
+            hlCalMonth += d;
+            if (hlCalMonth < 0) { hlCalMonth = 11; hlCalYear--; }
+            if (hlCalMonth > 11) { hlCalMonth = 0; hlCalYear++; }
+            renderHlCal();
+        }
+
+        function renderHlCal() {
+            const first = new Date(hlCalYear, hlCalMonth, 1);
+            document.getElementById('hl_cal_title').textContent = first.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            const startDow = first.getDay();
+            const daysInMonth = new Date(hlCalYear, hlCalMonth + 1, 0).getDate();
+            let html = '';
+            for (let i = 0; i < startDow; i++) html += `<div class="cal-cell"></div>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${hlCalYear}-${String(hlCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dow = new Date(hlCalYear, hlCalMonth, d).getDay();
+                const hol = holidayMap[iso];
+                let cls = 'cal-cell text-slate-800 bg-slate-50';
+                if (hol) cls = 'cal-cell cal-hol';
+                else if (dow === 6) cls = 'cal-cell cal-sat';
+                else if (dow === 0) cls = 'cal-cell cal-sun';
+                html += `<div class="${cls}" title="${hol ? hol.remarks : ''}">${d}</div>`;
+            }
+            document.getElementById('hl_cal_grid').innerHTML = html;
+        }
+        document.addEventListener('DOMContentLoaded', renderHlCal);
+    </script>
+</x-app-layout>

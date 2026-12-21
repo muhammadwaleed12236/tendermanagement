@@ -381,7 +381,7 @@
                         <table class="act-table">
                             <thead>
                                 <tr>
-                                    <th style="width:52px;">#</th>
+                                    <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th style="width:130px;">Timestamp</th>
                                     <th style="width:190px;">User / Actor</th>
                                     <th style="width:105px;">Action</th>

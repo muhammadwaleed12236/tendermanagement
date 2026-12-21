@@ -142,7 +142,12 @@ Route::middleware(['auth'])->group(function () {
 
     // Billing & Invoice Generation System
     Route::get('/bills', [BillController::class, 'index'])->name('bills.index');
+    Route::get('/bills/ready-to-print', [BillController::class, 'readyToPrint'])->name('bills.ready-to-print');
+    Route::get('/bills/bulk-print', [BillController::class, 'bulkPrint'])->name('bills.bulk-print');
+    Route::post('/bills/save-studio-settings', [BillController::class, 'saveStudioSettings'])->name('bills.save-studio-settings');
+    Route::post('/bills/{bill}/mark-printed', [BillController::class, 'markPrinted'])->name('bills.mark-printed');
     Route::get('/bills/create', [BillController::class, 'create'])->name('bills.create');
+    Route::get('/bills/create-pol', [BillController::class, 'createPol'])->name('bills.create-pol');
     Route::post('/bills', [BillController::class, 'store'])->name('bills.store');
     Route::get('/bills/daily-report', [BillController::class, 'dailyReport'])->name('bills.daily-report');
     Route::get('/bills/daily-report/export', [BillController::class, 'exportDailyReport'])->name('bills.daily-report.export');
@@ -165,6 +170,14 @@ Route::middleware(['auth'])->group(function () {
 
     // Al-Mahran Daily Fuel Rates & Excel/CSV Importer
     Route::get('/fuel-rates', [\App\Http\Controllers\FuelRateController::class, 'index'])->name('fuel-rates.index');
+    Route::get('/fuel-rates/holidays', [\App\Http\Controllers\FuelRateController::class, 'holidays'])->name('fuel-rates.holidays');
+    Route::post('/fuel-rates/holidays', [\App\Http\Controllers\FuelRateController::class, 'storeHoliday'])->name('fuel-rates.holidays.store');
+    Route::delete('/fuel-rates/holidays/{fuelRate}', [\App\Http\Controllers\FuelRateController::class, 'destroyHoliday'])->name('fuel-rates.holidays.destroy');
+    Route::get('/fuel-rates/settings', [\App\Http\Controllers\FuelRateController::class, 'settings'])->name('fuel-rates.settings');
+    Route::post('/fuel-rates/settings', [\App\Http\Controllers\FuelRateController::class, 'saveSettings'])->name('fuel-rates.settings.save');
+    Route::get('/fuel-rates/export', [\App\Http\Controllers\FuelRateController::class, 'exportRates'])->name('fuel-rates.export');
+    Route::get('/fuel-rates/reports', [\App\Http\Controllers\FuelRateController::class, 'reportsJson'])->name('fuel-rates.reports');
+    Route::post('/fuel-rates/import/undo', [\App\Http\Controllers\FuelRateController::class, 'undoImport'])->name('fuel-rates.import.undo');
     Route::get('/fuel-rates/lookup', [\App\Http\Controllers\FuelRateController::class, 'lookup'])->name('fuel-rates.lookup');
     Route::get('/fuel-rates/sample', [\App\Http\Controllers\FuelRateController::class, 'sampleDownload'])->name('fuel-rates.sample');
     Route::post('/fuel-rates', [\App\Http\Controllers\FuelRateController::class, 'store'])->name('fuel-rates.store');
@@ -182,6 +195,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/cheques/list', [\App\Http\Controllers\ChequeController::class, 'recordsList'])->name('cheques.list');
     Route::get('/cheques/list/export', [\App\Http\Controllers\ChequeController::class, 'exportList'])->name('cheques.list.export');
     Route::get('/cheques/backup', [\App\Http\Controllers\ChequeController::class, 'backupData'])->name('cheques.backup');
+    Route::post('/cheques/backup/create', [\App\Http\Controllers\ChequeController::class, 'createBackup'])->name('cheques.backup.create');
+    Route::get('/cheques/backup/download/{filename}', [\App\Http\Controllers\ChequeController::class, 'downloadBackup'])->name('cheques.backup.download');
+    Route::post('/cheques/backup/restore', [\App\Http\Controllers\ChequeController::class, 'restoreBackup'])->name('cheques.backup.restore');
+    Route::post('/cheques/backup/settings', [\App\Http\Controllers\ChequeController::class, 'saveBackupSettings'])->name('cheques.backup.settings');
+    Route::delete('/cheques/backup/{filename}', [\App\Http\Controllers\ChequeController::class, 'deleteBackup'])->name('cheques.backup.destroy');
     Route::get('/cheques/template', [\App\Http\Controllers\ChequeController::class, 'downloadTemplate'])->name('cheques.template');
     Route::post('/cheques/import-sheet', [\App\Http\Controllers\ChequeController::class, 'parseImportSheet'])->name('cheques.import-sheet');
     Route::get('/cheques/advance-summary', [\App\Http\Controllers\ChequeController::class, 'advanceByDeptJson'])->name('cheques.advance-summary');
@@ -201,6 +219,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('products.update');
     Route::post('/products/import', [\App\Http\Controllers\ProductController::class, 'import'])->name('products.import');
     Route::get('/products/sample-csv', [\App\Http\Controllers\ProductController::class, 'sampleCsv'])->name('products.sample-csv');
+    Route::get('/products/sample-excel', [\App\Http\Controllers\ProductController::class, 'sampleExcel'])->name('products.sample-excel');
     Route::delete('/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('products.destroy');
     Route::post('/product-categories', [\App\Http\Controllers\ProductController::class, 'storeCategory'])->name('product-categories.store');
 

@@ -1,0 +1,823 @@
+<x-app-layout>
+    @php
+        $selectedCompanyId = old('company_id', $polCompany?->id ?? '');
+        $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $polCompany;
+        $initialVendorType = old('vendor_type', $selectedCompany?->vendor_type ?? (!empty($selectedCompany?->vendor_no) ? 'AGPR' : 'ASPR'));
+        $initialVendorNo = old('vendor_number', $selectedCompany?->vendor_no ?? ($selectedCompany?->vendor_ag_sindh ?? ''));
+        $initialNtn = old('ntn_number', $selectedCompany?->ntn ?? '');
+        $initialStrn = old('strn_number', $selectedCompany?->gst ?? '');
+        $initialSst = old('sst_number', $selectedCompany?->sst ?? '');
+
+        $initialInvoiceDate = old('invoice_date', date('Y-m-d'));
+        $initMonth = (int) date('n', strtotime($initialInvoiceDate));
+        $autoQuarter = match (true) {
+            $initMonth >= 7 && $initMonth <= 9 => '1st Qtr',
+            $initMonth >= 10 && $initMonth <= 12 => '2nd Qtr',
+            $initMonth >= 1 && $initMonth <= 3 => '3rd Qtr',
+            default => '4th Qtr',
+        };
+        $initialQuarter = old('quarter', $autoQuarter);
+    @endphp
+
+    <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + CREATE NEW POL BILL
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
+        .pol-page {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
+            min-height: calc(100vh - 64px);
+            padding: 18px 16px 34px;
+            color: #0b2863;
+            overflow-x: clip;
+            box-sizing: border-box;
+        }
+
+        .pol-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+        .pol-page *::before,
+        .pol-page *::after {
+            box-sizing: border-box;
+            font-style: normal !important;
+        }
+
+        .pol-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
+        }
+
+        .pol-shell {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Lock PDF Master Header Banner */
+        .pol-master-banner {
+            width: 100%;
+            min-height: 82px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .pol-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .pol-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+
+        @media (min-width: 768px) {
+            .pol-banner-secretariat {
+                display: block;
+            }
+        }
+
+        .pol-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .pol-header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #FF9800;
+            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #ffffff;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .pol-banner-divider {
+            width: 2px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.55);
+            flex-shrink: 0;
+        }
+
+        .pol-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .pol-subtitle {
+            font-size: 12px;
+            font-weight: 500;
+            color: #DCEEFF;
+            margin: 2px 0 0;
+        }
+
+        .pol-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .pol-hbtn-white {
+            background: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            color: #0b2863;
+            border-radius: 9px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
+        }
+
+        .pol-hbtn-orange {
+            background: linear-gradient(180deg, #FF9800 0%, #F57C00 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 8px 15px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(0, 35, 85, 0.22);
+        }
+
+        /* Lock PDF Cards */
+        .pol-card {
+            background: #ffffff;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .pol-section-bar {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 40px;
+            overflow: hidden;
+        }
+
+        .pol-tab-left {
+            display: flex;
+            align-items: stretch;
+            flex-shrink: 0;
+        }
+
+        .pol-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.015em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .pol-tab-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 12px;
+        }
+
+        .pol-curved-tab-cap {
+            width: 24px;
+            height: 40px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+
+        .pol-card-body {
+            padding: 13px 15px 14px;
+            background: #ffffff;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pol-field-label {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .pol-input,
+        .pol-select {
+            width: 100%;
+            height: 36px;
+            background: #ffffff;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0F172A;
+        }
+
+        .pol-input:focus,
+        .pol-select:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.13);
+        }
+
+        /* Lock PDF Wave Compliance Cards */
+        .bill-comp-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 520px) {
+            .bill-comp-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .bill-comp-tile {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            padding: 10px 8px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 82px;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .bill-comp-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 18px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bill-comp-icon {
+            position: relative;
+            z-index: 2;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .bill-comp-blue {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
+            border: 2px solid #173870;
+        }
+        .bill-comp-blue .bill-comp-icon { background: #173870; }
+
+        .bill-comp-amber {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%);
+            border: 2px solid #B94E00;
+        }
+        .bill-comp-amber .bill-comp-icon { background: #B94E00; }
+
+        .bill-comp-green {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%);
+            border: 2px solid #315D32;
+        }
+        .bill-comp-green .bill-comp-icon { background: #315D32; }
+
+        .bill-comp-red {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FCEBF0 100%);
+            border: 2px solid #881E3F;
+        }
+        .bill-comp-red .bill-comp-icon { background: #881E3F; }
+
+        .bill-comp-k {
+            position: relative;
+            z-index: 2;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .bill-comp-v {
+            position: relative;
+            z-index: 2;
+            font-size: 12.5px;
+            font-weight: 800;
+            margin-top: 2px;
+            white-space: nowrap;
+        }
+
+        .tr-act-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .tr-act-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .tr-act-delete { background: #FEE2E2; color: #DC2626; }
+    </style>
+
+    <div class="pol-page">
+        <div class="pol-shell">
+            @if ($errors->any())
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 shadow-sm">
+                    <div class="flex items-center gap-2 font-bold text-red-900 mb-1">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Please fix the following before submitting:</span>
+                    </div>
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            <!-- Lock PDF Master Header Banner -->
+            <div class="pol-master-banner">
+                <svg class="pol-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
+                <div class="pol-banner-secretariat" aria-hidden="true">
+                    <svg width="200" height="74" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="pol-header-left">
+                    <div class="pol-header-icon" aria-hidden="true">
+                        <i class="fa-solid fa-gas-pump"></i>
+                    </div>
+                    <div class="pol-banner-divider"></div>
+                    <div>
+                        <h1 class="pol-title">Create New POL Bill</h1>
+                        <p class="pol-subtitle">POL Billing System &bull; Fuel consumption billing for departments / organizations</p>
+                    </div>
+                </div>
+
+                <div class="pol-header-actions">
+                    <a href="{{ route('fuel-rates.index') }}" class="pol-hbtn-white">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Daily Fuel Rates</span>
+                    </a>
+                    <a href="{{ route('bills.index') }}" class="pol-hbtn-orange">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Bills Directory</span>
+                    </a>
+                </div>
+            </div>
+
+            <form action="{{ route('bills.store') }}" method="POST" enctype="multipart/form-data" id="bill-form" onsubmit="return validateAndSubmitPol(event)">
+                @csrf
+
+                <span id="organization_resolved_text" class="hidden"></span>
+                <input type="hidden" name="status" id="bill_status_input" value="{{ old('status', 'approved') }}">
+                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account', 'POL (Petrol, Oil & Lubricants)') }}">
+                <input type="hidden" name="head_code" id="head_code_input" value="{{ old('head_code') }}">
+                <input type="hidden" name="head_description" value="POL (Petrol, Oil & Lubricants)">
+                <input type="hidden" name="tax_type" id="tax_type_select" value="without_tax">
+                <input type="hidden" name="gst_rate" id="gst_rate" value="0">
+                <input type="hidden" name="gst_amount" id="gst_amount" value="0.00">
+                <input type="hidden" id="deduction_rate" value="0">
+                <input type="hidden" name="tax_deduction" id="tax_deduction" value="0">
+                <input type="hidden" id="company_vendor_type" name="vendor_type" value="{{ $initialVendorType }}">
+                <input type="hidden" id="company_vendor_no" name="vendor_number" value="{{ $initialVendorNo }}">
+                <input type="hidden" id="company_agpr_no" name="agpr_vendor_no" value="{{ $initialVendorNo }}">
+                <input type="hidden" id="company_ntn" name="ntn_number" value="{{ $initialNtn }}">
+                <input type="hidden" id="company_strn" name="strn_number" value="{{ $initialStrn }}">
+                <input type="hidden" id="company_sst" name="sst_number" value="{{ $initialSst }}">
+
+                <!-- Top Context & Budget Compliance Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 mb-3.5">
+                    <!-- Left: Department & Vendor Context -->
+                    <div class="lg:col-span-7 pol-card">
+                        <div class="pol-section-bar">
+                            <div class="pol-tab-left">
+                                <div class="pol-curved-tab">
+                                    <span class="pol-tab-circle"><i class="fa-solid fa-building"></i></span>
+                                    <span>1 &nbsp;DEPARTMENT, VENDOR &amp; BILL CONTEXT</span>
+                                </div>
+                                <svg class="pol-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="pol-card-body">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="pol-field-label" for="department_select">ORGANIZATION / DEPT <span class="text-red-600">*</span></label>
+                                    <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
+                                        <option value="">-- Select Organization --</option>
+                                        @foreach($departments as $dept)
+                                            <option value="{{ $dept->id }}"
+                                                    data-name="{{ $dept->name }}"
+                                                    data-code="{{ $dept->code }}"
+                                                    data-cost-center="{{ $dept->cost_center ?? '' }}"
+                                                    data-available="{{ $dept->available_budget }}"
+                                                    data-heads='@json($dept->budgetHeads)'
+                                                    {{ (string) old('department_id', $selectedDeptId) === (string) $dept->id ? 'selected' : '' }}>
+                                                {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="pol-field-label" for="budget_head_select">POL ACCOUNT HEAD</label>
+                                    <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="pol-select">
+                                        <option value="">-- Optional Head --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="pol-field-label" for="company_select">POL SUPPLIER / COMPANY</label>
+                                    <select name="company_id" id="company_select" onchange="updatePolCompanyContext()" class="pol-select">
+                                        @foreach($companies as $company)
+                                            <option value="{{ $company->id }}"
+                                                    data-name="{{ $company->name }}"
+                                                    data-template-key="{{ $company->original_template_key ?? ($company->invoice_template ?? '') }}"
+                                                    data-vendor-type="{{ $company->vendor_type ?? (!empty($company->vendor_no) ? 'AGPR' : (!empty($company->vendor_ag_sindh) ? 'AG Sindh' : 'ASPR')) }}"
+                                                    data-vendor-no="{{ $company->vendor_no ?? ($company->vendor_ag_sindh ?? '') }}"
+                                                    data-ntn="{{ $company->ntn ?? '' }}"
+                                                    data-strn="{{ $company->gst ?? '' }}"
+                                                    data-sst="{{ $company->sst ?? '' }}"
+                                                    {{ (string) $selectedCompanyId === (string) $company->id ? 'selected' : '' }}>
+                                                {{ $company->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="pol-field-label" for="cost_center_input">COST CENTRE</label>
+                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center') }}"
+                                           placeholder="e.g. KA-6914" class="pol-input">
+                                </div>
+                                <div>
+                                    <label class="pol-field-label" for="bill_number_input">BILL # <span class="text-red-600">*</span></label>
+                                    <input type="text" name="bill_number" id="bill_number_input" required
+                                           value="{{ old('bill_number', $suggestedBillNumber ?? '') }}" class="pol-input">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="pol-field-label" for="invoice_date_input">BILL DATE <span class="text-red-600">*</span></label>
+                                        <input type="date" name="invoice_date" id="invoice_date_input" required
+                                               value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
+                                               style="font-size:12px;padding:0 6px;" class="pol-input">
+                                    </div>
+                                    <div>
+                                        <label class="pol-field-label" for="quarter_select">QUARTER</label>
+                                        <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;">
+                                            <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
+                                            <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
+                                            <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
+                                            <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Lock PDF Budget Compliance Cards -->
+                    <div class="lg:col-span-5 pol-card" id="budget-alert-box">
+                        <div class="pol-section-bar">
+                            <div class="pol-tab-left">
+                                <div class="pol-curved-tab">
+                                    <span class="pol-tab-circle"><i class="fa-solid fa-layer-group"></i></span>
+                                    <span>BUDGET COMPLIANCE</span>
+                                </div>
+                                <svg class="pol-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="pol-card-body flex flex-col justify-between">
+                            <div id="budget-alert-banner" class="rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug">
+                                <span id="budget-alert-text">Please select a target organization to verify available Released Budget.</span>
+                            </div>
+
+                            <div class="bill-comp-grid">
+                                <div class="bill-comp-tile bill-comp-blue">
+                                    <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></div>
+                                    <span class="bill-comp-k text-[#173870]">Released Budget</span>
+                                    <span id="comp-avail" class="bill-comp-v text-[#0b2863] tabular-nums">PKR 0.00</span>
+                                    <svg class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.65"/>
+                                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.95"/>
+                                    </svg>
+                                </div>
+                                <div class="bill-comp-tile bill-comp-amber">
+                                    <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-gas-pump"></i></div>
+                                    <span class="bill-comp-k text-[#B94E00]">This POL Bill</span>
+                                    <span id="comp-bill" class="bill-comp-v text-[#7C2D12] tabular-nums">PKR 0.00</span>
+                                    <svg class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
+                                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
+                                    </svg>
+                                </div>
+                                <div id="comp-rem-tile" class="bill-comp-tile bill-comp-green">
+                                    <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></div>
+                                    <span id="comp-rem-label" class="bill-comp-k text-[#315D32]">Remaining Budget</span>
+                                    <span id="comp-rem" class="bill-comp-v text-[#1B4332] tabular-nums">PKR 0.00</span>
+                                    <svg id="comp-rem-wave" class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
+                                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Standalone POL Sheet Card -->
+                <div class="mb-4">
+                    @include('bills.partials.pol_invoice_sheet', ['standalonePolMode' => true])
+                </div>
+
+                <!-- Bottom Action Bar (Save Draft / Approve & Submit / Print) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <a href="{{ route('bills.index') }}"
+                       style="background:#ffffff;border:1.5px solid #9DC0EC;color:#0B2863;border-radius:10px;padding:10px 18px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 2px 6px rgba(11,40,99,0.08);">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Cancel &amp; Return</span>
+                    </a>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="submitPolWithStatus('pending')"
+                                style="background:#FFFFFF;border:1.5px solid #F59E0B;color:#B45309;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>Save Draft</span>
+                        </button>
+                        <button type="button" onclick="submitPolWithStatus('approved')" id="pol_approve_btn"
+                                style="background:linear-gradient(180deg,#16A34A 0%,#15803D 100%);border:1.5px solid #166534;color:#FFFFFF;border-radius:10px;padding:10px 22px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 12px rgba(21,128,61,0.28);">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Approve &amp; Submit POL Bill</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentGross = 0;
+        let lastGstSource = 'rate';
+        let lastDeductionSource = 'amount';
+        let activeHeadBalance = null;
+
+        function fmtMoney(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function handlePolBillDateChange(dateStr) {
+            if (!dateStr) return;
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return;
+            const m = d.getMonth() + 1;
+            let q = '4th Qtr';
+            if (m >= 7 && m <= 9) q = '1st Qtr';
+            else if (m >= 10 && m <= 12) q = '2nd Qtr';
+            else if (m >= 1 && m <= 3) q = '3rd Qtr';
+            const qSel = document.getElementById('quarter_select');
+            if (qSel) qSel.value = q;
+        }
+
+        function updateDepartmentDetails() {
+            const deptSel = document.getElementById('department_select');
+            const headSel = document.getElementById('budget_head_select');
+            const ccInput = document.getElementById('cost_center_input');
+            if (!deptSel || !headSel) return;
+
+            const opt = deptSel.options[deptSel.selectedIndex];
+            headSel.innerHTML = '<option value="">-- Optional Head --</option>';
+            activeHeadBalance = null;
+
+            if (opt && opt.value) {
+                const cc = opt.getAttribute('data-cost-center') || opt.getAttribute('data-code') || '';
+                if (ccInput && cc) ccInput.value = cc;
+                let heads = [];
+                try { heads = JSON.parse(opt.getAttribute('data-heads') || '[]'); } catch (e) { heads = []; }
+                heads.forEach(h => {
+                    const o = document.createElement('option');
+                    o.value = h.id;
+                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head');
+                    o.setAttribute('data-code', h.code || '');
+                    o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
+                    o.setAttribute('data-spent', h.spent ?? 0);
+                    headSel.appendChild(o);
+                });
+            }
+            if (typeof syncOrganizationBadgeFromDept === 'function') syncOrganizationBadgeFromDept();
+            if (typeof calcTotals === 'function') calcTotals();
+        }
+
+        function handleBudgetHeadChange() {
+            const headSel = document.getElementById('budget_head_select');
+            const opt = headSel?.options[headSel.selectedIndex];
+            if (opt && opt.value) {
+                const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
+                const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
+                activeHeadBalance = Math.max(0, rel - spent);
+                const hc = opt.getAttribute('data-code') || '';
+                if (hc) document.getElementById('head_code_input').value = hc;
+            } else {
+                activeHeadBalance = null;
+            }
+            if (typeof calcTotals === 'function') calcTotals();
+        }
+
+        function updatePolCompanyContext() {
+            const sel = document.getElementById('company_select');
+            const opt = sel?.options[sel.selectedIndex];
+            if (!opt) return;
+            const vNo = opt.getAttribute('data-vendor-no') || '';
+            const vType = opt.getAttribute('data-vendor-type') || 'AGPR';
+            document.getElementById('company_vendor_type').value = vType;
+            document.getElementById('company_vendor_no').value = vNo;
+            document.getElementById('company_agpr_no').value = vNo;
+            document.getElementById('company_ntn').value = opt.getAttribute('data-ntn') || '';
+            document.getElementById('company_strn').value = opt.getAttribute('data-strn') || '';
+            document.getElementById('company_sst').value = opt.getAttribute('data-sst') || '';
+            if (typeof syncPolHeaderMirrors === 'function') syncPolHeaderMirrors();
+        }
+
+        function checkBudgetCompliance(netBill) {
+            const deptSel = document.getElementById('department_select');
+            const opt = deptSel?.options[deptSel.selectedIndex];
+            const availEl = document.getElementById('comp-avail');
+            const billEl = document.getElementById('comp-bill');
+            const remEl = document.getElementById('comp-rem');
+            const remTile = document.getElementById('comp-rem-tile');
+            const remLabel = document.getElementById('comp-rem-label');
+            const remWave = document.getElementById('comp-rem-wave');
+            const alertBanner = document.getElementById('budget-alert-banner');
+            const alertText = document.getElementById('budget-alert-text');
+
+            if (billEl) billEl.textContent = 'PKR ' + fmtMoney(netBill);
+
+            if (!opt || !opt.value) {
+                if (availEl) availEl.textContent = 'PKR 0.00';
+                if (remEl) remEl.textContent = 'PKR 0.00';
+                if (alertBanner) alertBanner.className = 'rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug';
+                if (alertText) alertText.textContent = 'Please select a target organization to verify available Released Budget.';
+                return;
+            }
+
+            const deptAvail = parseFloat(opt.getAttribute('data-available') || '0') || 0;
+            const releasedPool = activeHeadBalance !== null ? activeHeadBalance : deptAvail;
+            const remaining = releasedPool - netBill;
+
+            if (availEl) availEl.textContent = 'PKR ' + fmtMoney(releasedPool);
+            if (remEl) remEl.textContent = (remaining < 0 ? '-PKR ' : 'PKR ') + fmtMoney(Math.abs(remaining));
+
+            if (remaining < 0) {
+                remTile.className = 'bill-comp-tile bill-comp-red';
+                remLabel.className = 'bill-comp-k text-[#881E3F]';
+                remEl.className = 'bill-comp-v text-[#881E3F] tabular-nums';
+                if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.95"/>';
+                alertBanner.className = 'rounded-lg border border-red-300 bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-800 leading-snug';
+                alertText.textContent = 'Budget Exceeded: POL bill total exceeds available Released Budget.';
+            } else {
+                remTile.className = 'bill-comp-tile bill-comp-green';
+                remLabel.className = 'bill-comp-k text-[#315D32]';
+                remEl.className = 'bill-comp-v text-[#1B4332] tabular-nums';
+                if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
+                alertBanner.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900 leading-snug';
+                alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this POL invoice.';
+            }
+        }
+
+        function submitPolWithStatus(statusVal) {
+            const statusInput = document.getElementById('bill_status_input');
+            if (statusInput) statusInput.value = statusVal;
+            const afterInput = document.getElementById('after_action_input');
+            if (afterInput) afterInput.value = '';
+            document.getElementById('bill-form')?.requestSubmit();
+        }
+
+        function validateAndSubmitPol(e) {
+            const missingRateRow = Array.from(document.querySelectorAll('#pol-items-body tr.pol-item-row')).some(tr => {
+                const dt = tr.querySelector('.pol-date-iso')?.value;
+                const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value) || 0;
+                const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value) || 0;
+                return dt && qty > 0 && rate <= 0;
+            });
+            if (missingRateRow) {
+                e.preventDefault();
+                alert('Is date ka rate maujood nahi. Please pick a date with a configured fuel rate or enter the rate before submitting.');
+                return false;
+            }
+            const btn = document.getElementById('pol_approve_btn');
+            if (btn) btn.disabled = true;
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePolCompanyContext();
+            updateDepartmentDetails();
+        });
+    </script>
+
+    @include('bills.partials.pol_billing_engine')
+</x-app-layout>

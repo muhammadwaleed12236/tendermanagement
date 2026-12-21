@@ -497,21 +497,155 @@ class ChequeController extends Controller
         ])->deleteFileAfterSend(true);
     }
 
+    private function getBackupDir(): string
+    {
+        $dir = storage_path('app/cheque_backups');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        return $dir;
+    }
+
+    private function getBackupSettings(): array
+    {
+        $path = storage_path('app/cheque_backup_settings.json');
+        $defaults = [
+            'auto_enabled' => true,
+            'frequency' => 'Daily',
+            'backup_time' => '23:00',
+            'retention_days' => '30 Days',
+        ];
+        if (!file_exists($path)) {
+            return $defaults;
+        }
+        $decoded = json_decode((string) file_get_contents($path), true);
+        return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
+    }
+
     /**
-     * Download JSON Data Backup of all Cheque Batches and Cheque Sheets
+     * Screen S-08: Data Backup & Restore Dashboard
      */
     public function backupData()
     {
+        $dir = $this->getBackupDir();
+        $files = collect(glob($dir . DIRECTORY_SEPARATOR . '*.json') ?: [])
+            ->map(function ($path) {
+                $name = basename($path);
+                $size = @filesize($path) ?: 0;
+                $mtime = @filemtime($path) ?: time();
+                return [
+                    'name' => $name,
+                    'size_bytes' => $size,
+                    'size_human' => $size >= 1048576 ? number_format($size / 1048576, 2) . ' MB' : number_format(max(1, $size / 1024), 1) . ' KB',
+                    'datetime' => Carbon::createFromTimestamp($mtime)->format('d-M-Y h:i A'),
+                    'timestamp' => $mtime,
+                    'type' => str_contains($name, '_auto_') ? 'Auto' : 'Manual',
+                ];
+            })
+            ->sortByDesc('timestamp')
+            ->values();
+
+        $totalBytes = $files->sum('size_bytes');
+        $summary = [
+            'total_backups' => $files->count(),
+            'last_backup' => $files->first()['datetime'] ?? 'Never',
+            'latest_size' => $files->first()['size_human'] ?? '0 KB',
+            'total_size' => $totalBytes >= 1048576 ? number_format($totalBytes / 1048576, 2) . ' MB' : number_format($totalBytes / 1024, 1) . ' KB',
+        ];
+
+        $settings = $this->getBackupSettings();
+
+        return view('cheques.backup', compact('files', 'summary', 'settings'));
+    }
+
+    public function createBackup()
+    {
+        $dir = $this->getBackupDir();
+        $fileName = 'ChequeERP_Backup_' . Carbon::now()->format('Y-m-d_His') . '.json';
         $payload = [
             'exported_at' => Carbon::now()->toIso8601String(),
+            'created_by' => Auth::user()?->name ?? 'System',
             'batches' => ChequeBatch::with(['departmentCopyItems', 'officeRecordItems'])->get()->toArray(),
         ];
 
-        return response()->streamDownload(function () use ($payload) {
-            echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        }, 'cheque-management-backup-' . Carbon::now()->format('Ymd-His') . '.json', [
-            'Content-Type' => 'application/json',
-        ]);
+        file_put_contents($dir . DIRECTORY_SEPARATOR . $fileName, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        return back()->with('success', "Backup '{$fileName}' created successfully.");
+    }
+
+    public function downloadBackup(string $filename)
+    {
+        $safe = basename($filename);
+        $path = $this->getBackupDir() . DIRECTORY_SEPARATOR . $safe;
+        if (!file_exists($path)) {
+            return back()->with('error', 'Backup file not found.');
+        }
+
+        return response()->download($path, $safe, ['Content-Type' => 'application/json']);
+    }
+
+    public function restoreBackup(Request $request)
+    {
+        $safe = basename((string) $request->input('backup_file', ''));
+        $path = $this->getBackupDir() . DIRECTORY_SEPARATOR . $safe;
+        if (!$safe || !file_exists($path)) {
+            return back()->with('error', 'Please select a valid backup file to restore.');
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+        if (!is_array($decoded) || !isset($decoded['batches']) || !is_array($decoded['batches'])) {
+            return back()->with('error', 'Invalid backup format.');
+        }
+
+        $restored = 0;
+        DB::transaction(function () use ($decoded, &$restored) {
+            foreach ($decoded['batches'] as $bData) {
+                if (empty($bData['batch_no'])) {
+                    continue;
+                }
+                $batch = ChequeBatch::updateOrCreate(
+                    ['batch_no' => $bData['batch_no']],
+                    [
+                        'cost_center' => $bData['cost_center'] ?? null,
+                        'department_id' => $bData['department_id'] ?? null,
+                        'department_name' => $bData['department_name'] ?? null,
+                        'entry_date' => $bData['entry_date'] ?? now()->toDateString(),
+                        'remarks' => $bData['remarks'] ?? null,
+                    ]
+                );
+                $batch->cheques()->delete();
+                foreach (array_merge($bData['department_copy_items'] ?? [], $bData['office_record_items'] ?? []) as $item) {
+                    $batch->cheques()->create(collect($item)->except(['id', 'cheque_batch_id', 'created_at', 'updated_at'])->toArray());
+                }
+                $restored++;
+            }
+        });
+
+        return back()->with('success', "Restored {$restored} cheque batch(es) from backup '{$safe}'.");
+    }
+
+    public function saveBackupSettings(Request $request)
+    {
+        $settings = [
+            'auto_enabled' => $request->boolean('auto_enabled'),
+            'frequency' => $request->input('frequency', 'Daily'),
+            'backup_time' => $request->input('backup_time', '23:00'),
+            'retention_days' => $request->input('retention_days', '30 Days'),
+        ];
+        file_put_contents(storage_path('app/cheque_backup_settings.json'), json_encode($settings, JSON_PRETTY_PRINT));
+
+        return back()->with('success', 'Automatic backup settings saved successfully.');
+    }
+
+    public function deleteBackup(string $filename)
+    {
+        $safe = basename($filename);
+        $path = $this->getBackupDir() . DIRECTORY_SEPARATOR . $safe;
+        if (file_exists($path)) {
+            @unlink($path);
+        }
+
+        return back()->with('success', "Backup file '{$safe}' deleted.");
     }
 
     /**

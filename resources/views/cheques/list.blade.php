@@ -126,57 +126,59 @@
             </span>
         </div>
 
-        <div style="overflow-x:auto;">
-            <table class="chq-table-navy">
-                <thead>
-                    <tr>
-                        <th style="text-align:center;width:44px;">S.#</th>
-                        <th style="text-align:left;">Batch No.</th>
-                        <th style="text-align:center;">Entry Date</th>
-                        <th style="text-align:left;">Cost Centre</th>
-                        <th style="text-align:left;">Department</th>
-                        <th style="text-align:center;">Total Cheques</th>
-                        <th style="text-align:right;">Bill Amount</th>
-                        <th style="text-align:right;">Total Deduction</th>
-                        <th style="text-align:right;">Amount to be Paid</th>
-                        <th style="text-align:center;">Status</th>
-                        <th class="no-print" style="text-align:center;width:130px;">Action</th>
-                    </tr>
-                </thead>
+        <div class="chq-card-body">
+            <div class="tr-table-wrap">
+                <table class="chq-table-navy">
+                    <thead>
+                        <tr>
+                            <th style="width:68px;white-space:nowrap;">Sr. No.</th>
+                            <th>Batch No.</th>
+                            <th>Entry Date</th>
+                            <th>Cost Centre</th>
+                            <th>Department</th>
+                            <th>Total<br>Cheques</th>
+                            <th>Bill<br>Amount</th>
+                            <th>Total<br>Deduction</th>
+                            <th>Amount to<br>be Paid</th>
+                            <th>Status</th>
+                            <th class="no-print" style="width:140px;">Action</th>
+                        </tr>
+                    </thead>
                 <tbody>
                     @forelse($batches as $idx => $b)
                         @php $s = $b->sheetSummary('department_copy'); @endphp
                         <tr>
-                            <td style="text-align:center;font-weight:700;color:#475569;">{{ $batches->firstItem() + $idx }}</td>
+                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($batches->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
                             <td style="font-weight:800;">
-                                <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id]) }}" style="color:#0d62d9;text-decoration:none;">{{ $b->batch_no }}</a>
+                                <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id]) }}" style="color:#0866d9;text-decoration:underline;">{{ $b->batch_no }}</a>
                             </td>
-                            <td style="text-align:center;color:#475569;">{{ $b->entry_date?->format('d-m-Y') }}</td>
+                            <td style="color:#475569;white-space:nowrap;">{{ $b->entry_date?->format('d-m-Y') }}</td>
                             <td style="font-weight:700;color:#334155;">{{ $b->cost_center ?: '-' }}</td>
-                            <td style="font-weight:800;color:#0f172a;">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
-                            <td style="text-align:center;font-weight:800;">{{ $s['count'] }}</td>
-                            <td style="text-align:right;font-weight:700;">Rs. {{ number_format($s['billAmt'], 2) }}</td>
-                            <td style="text-align:right;font-weight:700;color:#be123c;">Rs. {{ number_format($s['deduction'], 2) }}</td>
-                            <td class="chq-net-cell" style="text-align:right;">Rs. {{ number_format($s['netPayable'], 2) }}</td>
-                            <td style="text-align:center;">
-                                <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:9999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">&#10003; Saved</span>
+                            <td style="font-weight:700;color:#0f172a;">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
+                            <td style="font-weight:800;">{{ $s['count'] }}</td>
+                            <td style="font-weight:700;">Rs. {{ number_format($s['billAmt'], 2) }}</td>
+                            <td style="font-weight:700;color:#be123c;">Rs. {{ number_format($s['deduction'], 2) }}</td>
+                            <td class="chq-net-cell">Rs. {{ number_format($s['netPayable'], 2) }}</td>
+                            <td>
+                                <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">&#10003; Saved</span>
                             </td>
-                            <td class="no-print" style="text-align:center;white-space:nowrap;">
-                                <div style="display:inline-flex;align-items:center;gap:4px;">
-                                    <a href="{{ route('cheques.batch.edit', $b) }}" title="Edit Batch" style="width:26px;height:26px;border-radius:6px;background:#dbeafe;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
-                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <td class="no-print" style="white-space:nowrap;">
+                                <div style="display:inline-flex;align-items:center;justify-content:center;gap:5px;">
+                                    <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id]) }}" title="View Details" class="tr-act-btn tr-act-view">
+                                        <i class="fa-regular fa-eye text-[12px]"></i>
                                     </a>
-                                    <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id, 'print' => 1]) }}" title="Print Batch" style="width:26px;height:26px;border-radius:6px;background:#f1f5f9;color:#334155;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
-                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                    <a href="{{ route('cheques.batch.edit', $b) }}" title="Edit Batch" class="tr-act-btn tr-act-edit">
+                                        <i class="fa-solid fa-pen text-[11px]"></i>
                                     </a>
-                                    <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id]) }}" title="View Details" style="width:26px;height:26px;border-radius:6px;background:#d1fae5;color:#047857;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
-                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id, 'print' => 1]) }}" title="Print Batch" class="tr-act-btn tr-act-print">
+                                        <i class="fa-solid fa-print text-[11px]"></i>
                                     </a>
-                                    <form method="POST" action="{{ route('cheques.batch.destroy', $b) }}" onsubmit="return confirm('Delete Batch {{ $b->batch_no }} permanently?')" style="display:inline;">
+                                    <form method="POST" action="{{ route('cheques.batch.destroy', $b) }}"
+                                          onsubmit="return window.confirmDelete(this, 'Delete Batch {{ $b->batch_no }} permanently?')" style="display:inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Delete Batch" style="width:26px;height:26px;border-radius:6px;border:none;background:#fee2e2;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
-                                            <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <button type="submit" title="Delete Batch" class="tr-act-btn tr-act-delete">
+                                            <i class="fa-regular fa-trash-can text-[12px]"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -184,28 +186,27 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" style="padding:28px;text-align:center;color:#94a3b8;font-weight:600;">No cheque batch records found matching the active filters.</td>
+                            <td colspan="11" style="padding:28px;color:#94a3b8;font-weight:600;">No cheque batch records found matching the active filters.</td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="5" style="text-align:right;background:#0a3678;color:#ffffff;">Grand Total</td>
-                        <td style="text-align:center;background:#0a3678;color:#ffffff;">{{ number_format($kpis['total_cheques']) }}</td>
-                        <td style="text-align:right;background:#0a3678;color:#ffffff;">Rs. {{ number_format($kpis['total_bill'], 2) }}</td>
-                        <td style="text-align:right;background:#0a3678;color:#fecdd3;">Rs. {{ number_format($kpis['total_deduction'], 2) }}</td>
-                        <td style="text-align:right;background:#0a3678;color:#fef08a;">Rs. {{ number_format($kpis['total_net_payable'], 2) }}</td>
-                        <td colspan="2" style="background:#0a3678;"></td>
+                        <td colspan="5">Grand Total</td>
+                        <td>{{ number_format($kpis['total_cheques']) }}</td>
+                        <td>Rs. {{ number_format($kpis['total_bill'], 2) }}</td>
+                        <td style="color:#be123c;">Rs. {{ number_format($kpis['total_deduction'], 2) }}</td>
+                        <td class="chq-net-cell">Rs. {{ number_format($kpis['total_net_payable'], 2) }}</td>
+                        <td colspan="2"></td>
                     </tr>
                 </tfoot>
-            </table>
-        </div>
-
-        @if($batches->hasPages())
-            <div class="no-print" style="padding:12px 16px;border-top:1px solid #e2e8f0;background:#f8fbff;">
-                {{ $batches->links() }}
+                </table>
             </div>
-        @endif
+
+            <div class="no-print mt-3">
+                <x-erp-pagination :paginator="$batches" label="entries" />
+            </div>
+        </div>
     </div>
 
     <!-- Bottom 5 Even Buttons -->

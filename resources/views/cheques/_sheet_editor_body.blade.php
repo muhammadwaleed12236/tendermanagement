@@ -277,27 +277,28 @@
                 @endif
             </div>
 
-            <div style="overflow-x:auto;">
-                <table class="chq-table-navy">
-                    <thead>
-                        <tr>
-                            <th style="text-align:center;width:40px;">S.#</th>
-                            <th style="text-align:left;min-width:155px;">Company Name *</th>
-                            <th style="text-align:left;min-width:92px;">Token #</th>
-                            <th style="text-align:left;min-width:120px;">Cheque / Doc #</th>
-                            <th style="text-align:left;min-width:122px;">Cheque Date</th>
-                            <th style="text-align:right;min-width:102px;">Cheque Amount</th>
-                            <th style="text-align:right;min-width:102px;">Bill Amount</th>
-                            <th style="text-align:right;min-width:85px;">18% GST</th>
-                            <th style="text-align:right;min-width:85px;">5.5% I.Tax</th>
-                            <th style="text-align:right;min-width:85px;">15% I.Tax</th>
-                            <th style="text-align:right;min-width:80px;">15% SST</th>
-                            <th style="text-align:right;min-width:102px;">Contractor Comm.</th>
-                            <th style="text-align:right;min-width:105px;">Total Deduction</th>
-                            <th style="text-align:right;min-width:130px;">Amount to be Paid Department</th>
-                            <th style="text-align:center;width:72px;">Action</th>
-                        </tr>
-                    </thead>
+            <div class="p-3">
+                <div class="tr-table-wrap">
+                    <table class="chq-table-navy">
+                        <thead>
+                            <tr>
+                                <th style="width:66px;white-space:nowrap;">Sr. No.</th>
+                                <th style="min-width:155px;white-space:nowrap;">Company Name *</th>
+                                <th style="min-width:92px;white-space:nowrap;">Token #</th>
+                                <th style="min-width:120px;white-space:nowrap;">Cheque / Doc #</th>
+                                <th style="min-width:122px;white-space:nowrap;">Cheque Date</th>
+                                <th style="min-width:102px;white-space:nowrap;">Cheque<br>Amount</th>
+                                <th style="min-width:102px;white-space:nowrap;">Bill<br>Amount</th>
+                                <th style="min-width:85px;white-space:nowrap;">18% GST</th>
+                                <th style="min-width:85px;white-space:nowrap;">5.5% I.Tax</th>
+                                <th style="min-width:85px;white-space:nowrap;">15% I.Tax</th>
+                                <th style="min-width:80px;white-space:nowrap;">15% SST</th>
+                                <th style="min-width:102px;white-space:nowrap;">Contractor<br>Comm.</th>
+                                <th style="min-width:105px;white-space:nowrap;">Total<br>Deduction</th>
+                                <th style="min-width:136px;white-space:nowrap;">Amount to be Paid<br>Department</th>
+                                <th style="width:82px;white-space:nowrap;">Action</th>
+                            </tr>
+                        </thead>
                     <tbody>
                         <template x-for="(row, idx) in currentRows" :key="activeSheet + '-' + idx">
                             <tr>
@@ -319,13 +320,15 @@
                                 <td class="chq-net-cell">
                                     <input type="number" step="0.01" min="0" x-model.number="row.amount_to_paid_department" class="chq-grid-input" style="text-align:right;font-weight:900;color:#713f12;background:transparent;border-color:#f59e0b;">
                                 </td>
-                                <td style="text-align:center;white-space:nowrap;">
-                                    <button type="button" @click="focusRowInput(idx)" title="Edit Row" style="width:26px;height:26px;border-radius:5px;border:none;background:#dbeafe;color:#1d4ed8;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-right:3px;">
-                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                    </button>
-                                    <button type="button" @click="removeRow(idx)" title="Delete Row" style="width:26px;height:26px;border-radius:5px;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
-                                        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    </button>
+                                <td style="white-space:nowrap;">
+                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                        <button type="button" @click="focusRowInput(idx)" title="Edit Row" class="tr-act-btn tr-act-edit">
+                                            <i class="fa-solid fa-pen text-[11px]"></i>
+                                        </button>
+                                        <button type="button" @click="removeRow(idx)" title="Delete Row" class="tr-act-btn tr-act-delete">
+                                            <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         </template>
@@ -351,6 +354,7 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
             </div>
 
             <!-- Grid Toolbar Below Table -->

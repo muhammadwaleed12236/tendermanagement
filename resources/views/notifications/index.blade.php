@@ -212,7 +212,7 @@
 
                 <!-- Pagination -->
                 <div class="pt-4">
-                    {{ $notifications->links() }}
+                    <x-erp-pagination :paginator="$notifications" label="notifications" />
                 </div>
             @else
                 <!-- Empty State -->

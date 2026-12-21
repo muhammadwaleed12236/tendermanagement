@@ -655,7 +655,7 @@
                         <table class="bsn-table">
                             <thead>
                                 <tr>
-                                    <th style="width:55px;">#</th>
+                                    <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>Company</th>
                                     <th>Bill No.</th>
                                     <th>Serial No.</th>
@@ -890,7 +890,7 @@
                                     <table class="bsn-table" style="font-size:12px;">
                                         <thead>
                                             <tr>
-                                                <th style="width:45px;">#</th>
+                                                <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                                 <th>Bill No.</th>
                                                 <th>Serial No.</th>
                                                 <th>Status</th>
@@ -970,7 +970,7 @@
                         <table class="bsn-table">
                             <thead>
                                 <tr>
-                                    <th>#</th>
+                                    <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>Bill No.</th>
                                     <th>Serial No.</th>
                                     <th>Status</th>

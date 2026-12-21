@@ -407,7 +407,7 @@
                 </div>
 
                 <div class="p-4 border-t border-slate-100">
-                    {{ $bills->links() }}
+                    <x-erp-pagination :paginator="$bills" label="entries" />
                 </div>
             </div>
 

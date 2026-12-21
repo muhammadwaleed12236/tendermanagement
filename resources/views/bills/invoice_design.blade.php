@@ -3,282 +3,582 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $resolution['template_name'] ?? ($templateOptions[$activeTemplate]['name'] ?? 'Commercial Invoice') }} - Bill # {{ $bill->bill_number }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ ($company?->company_name ?: 'Invoice') . '_' . $bill->bill_number . '_' . ($resolution['document_type'] ?? 'invoice') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@500;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    
-    <style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
+
+    @php
+        $initHeaderH = (int) ($company?->header_height ?? 138);
+        $initFooterH = (int) ($company?->footer_height ?? 88);
+        $initTopM = (int) ($company?->body_top_margin ?? 170);
+        $initBotM = (int) ($company?->body_bottom_margin ?? 98);
+        $initSideM = (int) ($company?->body_side_margin ?? 45);
+        $docType = $resolution['document_type'] ?? 'invoice';
+        $isDuplicate = request()->boolean('duplicate');
+        $autoPrint = request()->boolean('auto_print');
+        $isPrinted = in_array(strtolower((string) $bill->status), ['printed', 'paid'], true);
+        $hasItems = $bill->items->count() > 0;
+        $hasVendorNo = !empty($bill->vendor_number ?: $company?->vendor_no ?: $company?->vendor_ag_sindh);
+        $hasNtn = !empty($bill->ntn_number ?: $company?->ntn);
+        $printBlocked = !$hasItems || !$hasVendorNo || !$hasNtn;
+    @endphp
+
+    <style id="studio-page-style">
         @page { size: A4 portrait; margin: 6mm 8mm; }
+    </style>
+
+    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #ecf2f8;
-            color: #0e2443;
-            padding: 20px;
-            font-size: 13px;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 55%, #dcebfa 100%);
+            color: #0b2863;
+            min-height: 100vh;
+            padding: 14px;
         }
 
-        /* Top Action Bar */
-        .no-print {
-            max-width: 900px;
-            margin: 0 auto 18px auto;
-            background: #ffffff;
-            padding: 12px 18px;
+        /* Lock PDF Top Studio Header */
+        .studio-topbar {
+            max-width: 1460px;
+            margin: 0 auto 14px;
             border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(14, 36, 67, 0.05);
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 14px rgba(0, 65, 130, 0.18);
+            padding: 12px 20px;
+            color: #ffffff;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            border: 1px solid #d5e0ec;
         }
-        .btn-group {
+
+        .studio-workspace {
+            max-width: 1460px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        @media (min-width: 1080px) {
+            .studio-workspace {
+                grid-template-columns: 278px minmax(0, 1fr) 256px;
+            }
+        }
+
+        .studio-card {
+            background: #ffffff;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
+        }
+
+        .studio-card-head {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #ffffff;
+            padding: 8px 12px;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
+            justify-content: space-between;
             gap: 6px;
-            padding: 7px 14px;
-            font-size: 12px;
-            font-weight: 700;
-            border-radius: 9px;
-            text-decoration: none;
-            cursor: pointer;
-            border: none;
-            transition: all 0.15s;
         }
-        .btn-primary { background: #1f62d6; color: #fff; box-shadow: 0 4px 12px rgba(31, 98, 214, 0.25); }
-        .btn-primary:hover { background: #1851b4; }
-        .btn-navy { background: #0e2443; color: #fff; }
-        .btn-navy:hover { background: #163661; }
-        .btn-outline { background: #fff; color: #334155; border: 1px solid #d5e0ec; }
-        .btn-outline:hover { background: #f8fafc; border-color: #b7c9dd; }
-        .select-pill {
-            padding: 6px 10px;
+
+        .studio-card-body {
+            padding: 11px 12px;
             font-size: 12px;
-            font-weight: 700;
+        }
+
+        .studio-doc-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
             border-radius: 8px;
-            border: 1px solid #d5e0ec;
-            background: #fff;
-            color: #0e2443;
+            border: 1.5px solid #E2E8F0;
+            background: #ffffff;
+            color: #1E293B;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            outline: none;
+            text-align: left;
+            transition: all 0.14s ease;
         }
-        .mode-toggle {
-            display: inline-flex;
-            background: #f4f7fb;
+
+        .studio-doc-btn:hover { background: #F8FAFC; border-color: #93C5FD; }
+        .studio-doc-btn.active {
+            border-color: #1565C0;
+            background: #EFF6FF;
+            color: #0B2863;
+            box-shadow: 0 2px 6px rgba(21, 101, 192, 0.12);
+        }
+
+        .studio-input, .studio-select {
+            width: 100%;
+            height: 32px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 7px;
+            padding: 0 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0F172A;
+            background: #ffffff;
+        }
+
+        .studio-mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: #F1F5F9;
             padding: 3px;
-            border-radius: 9px;
-            border: 1px solid #d5e0ec;
-            gap: 3px;
+            border-radius: 8px;
+            border: 1px solid #CBD5E1;
         }
-        .mode-pill {
+
+        .studio-mode-pill {
             border: none;
             background: transparent;
             color: #475569;
             font-size: 11px;
             font-weight: 800;
-            padding: 5px 10px;
-            border-radius: 7px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .mode-pill.active {
-            background: #0e2443;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
-        }
-        .stamp-checkbox-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            height: 30px;
-            padding: 0 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #ffffff;
-            font-size: 11px;
-            font-weight: 800;
-            color: #0e2443;
-            cursor: pointer;
-            user-select: none;
-            transition: all 0.15s;
-        }
-        .stamp-checkbox-pill:hover {
-            border-color: #93c5fd;
-            background: #f8fafc;
-        }
-        .stamp-checkbox-pill.is-checked {
-            background: #eef4ff;
-            border-color: #1f62d6;
-            color: #0e2443;
-        }
-        .stamp-checkbox-pill input[type="checkbox"] {
-            width: 14px;
-            height: 14px;
-            margin: 0;
-            accent-color: #1f62d6;
+            padding: 6px 4px;
+            border-radius: 6px;
             cursor: pointer;
         }
 
-        /* Invoice Paper Standard Container */
-        .invoice-sheet {
-            max-width: 860px;
-            margin: 0 auto;
-            background: #fff;
-            box-shadow: 0 10px 25px -5px rgba(14, 36, 67, 0.12), 0 8px 10px -6px rgba(14, 36, 67, 0.06);
-            border: 1px solid #d5e0ec;
+        .studio-mode-pill.active {
+            background: #0866D9;
+            color: #ffffff;
+        }
+
+        .studio-size-pill {
+            padding: 4px 8px;
             border-radius: 6px;
+            border: 1.5px solid #CBD5E1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .studio-size-pill.active {
+            background: #0866D9;
+            border-color: #0052B4;
+            color: #ffffff;
+        }
+
+        /* Center Live Preview Frame */
+        .studio-preview-shell {
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+            overflow: hidden;
+        }
+
+        .studio-preview-meta {
+            background: #F5F8FE;
+            border-bottom: 1.5px solid #BFDBFE;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            color: #0B2863;
+        }
+
+        .studio-preview-scroll {
+            padding: 16px;
+            background: #E2E8F0;
+            overflow-x: auto;
+        }
+
+        .invoice-sheet {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
             overflow: hidden;
             position: relative;
-            min-height: 1100px;
+            min-height: 1080px;
+            font-size: var(--studio-font-size, 13px);
+            font-family: var(--studio-font-family, 'Inter', Arial, sans-serif);
         }
+
+        .invoice-sheet.is-landscape {
+            max-width: 1080px;
+        }
+
         body.body-only-mode .invoice-sheet {
             min-height: auto;
+            padding-top: var(--studio-top-m, 170px) !important;
+            padding-bottom: var(--studio-bot-m, 98px) !important;
+            padding-left: var(--studio-side-m, 45px) !important;
+            padding-right: var(--studio-side-m, 45px) !important;
+        }
+
+        body.body-only-mode .lh-plate-img,
+        body.body-only-mode .inv-letterhead-banner,
+        body.body-only-mode .inv-letterhead-footer {
+            display: none !important;
+        }
+
+        .studio-dup-watermark {
+            position: absolute;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-32deg);
+            font-size: 74px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            color: rgba(220, 38, 38, 0.13);
+            border: 6px solid rgba(220, 38, 38, 0.13);
+            padding: 8px 28px;
+            border-radius: 14px;
+            pointer-events: none;
+            z-index: 25;
+            user-select: none;
         }
 
         @include('bills.partials.invoice_templates_css')
         @include('bills.partials.company_original_templates_css')
+
+        /* Ensure Studio Font Settings & Header/Footer Heights apply cleanly */
+        #studio_invoice_sheet .orig-doc-wrap,
+        #studio_invoice_sheet .orig-doc-wrap td,
+        #studio_invoice_sheet .orig-doc-wrap th,
+        #studio_invoice_sheet .orig-doc-wrap p,
+        #studio_invoice_sheet .orig-doc-wrap div {
+            font-family: var(--studio-font-family, inherit);
+            font-size: var(--studio-font-size, inherit);
+        }
+
+        #studio_invoice_sheet .lh-official-header .lh-plate-img {
+            max-height: var(--studio-header-h, 138px);
+            object-fit: cover;
+        }
+        #studio_invoice_sheet .lh-official-footer .lh-plate-img {
+            max-height: var(--studio-footer-h, 88px);
+            object-fit: cover;
+        }
+
         @media print {
-            body { background: #fff; padding: 0; }
+            body { background: #ffffff !important; padding: 0 !important; }
             .no-print { display: none !important; }
+            .studio-workspace { display: block !important; max-width: 100% !important; }
+            .studio-preview-shell { border: none !important; box-shadow: none !important; border-radius: 0 !important; }
+            .studio-preview-scroll { padding: 0 !important; background: #ffffff !important; }
             .invoice-sheet {
-                box-shadow: none;
-                border: none;
-                width: 100%;
-                max-width: 100%;
-                min-height: auto;
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
             }
         }
     </style>
 </head>
 <body class="{{ ($printMode ?? 'letterhead') === 'body_only' ? 'body-only-mode' : '' }} {{ !empty($showStamp) ? 'show-stamp-mode' : '' }}">
 
-    <!-- Top Action Bar (Live Controls for Company, Document Type, Tax Variant & Fallback) -->
-    <div class="no-print">
-        <div class="btn-group">
-            <a href="{{ route('bills.show', $bill) }}" class="btn btn-outline">&larr; Back to Bill</a>
-            <button onclick="window.print()" class="btn btn-primary">
-                🖨️ Print Invoice
-            </button>
-            <div class="mode-toggle" title="Switch between With Letterhead and Without Letterhead">
-                <button type="button" id="mode-btn-letterhead" onclick="setPrintMode('letterhead')" class="mode-pill {{ ($printMode ?? 'letterhead') === 'letterhead' ? 'active' : '' }}">
-                    With Letterhead
-                </button>
-                <button type="button" id="mode-btn-body_only" onclick="setPrintMode('body_only')" class="mode-pill {{ ($printMode ?? 'letterhead') === 'body_only' ? 'active' : '' }}">
-                    Without Letterhead
-                </button>
+    <!-- Top Action Bar -->
+    <div class="studio-topbar no-print">
+        <div>
+            <div style="font-size:11px;font-weight:700;color:#DCEEFF;margin-bottom:3px;display:flex;align-items:center;gap:6px;">
+                <a href="{{ route('dashboard') }}" style="color:#FFFFFF;text-decoration:none;"><i class="fa-solid fa-house mr-1"></i>Dashboard</a>
+                <span>&rsaquo;</span>
+                <a href="{{ route('bills.index') }}" style="color:#FFFFFF;text-decoration:none;">Billing</a>
+                <span>&rsaquo;</span>
+                <a href="{{ route('bills.ready-to-print') }}" style="color:#FFFFFF;text-decoration:none;">Ready-to-Print Queue</a>
+                <span>&rsaquo;</span>
+                <span>Print Preview Studio</span>
             </div>
-            @if(!empty($resolution['stamp']['available']))
-                <label class="stamp-checkbox-pill {{ !empty($showStamp) ? 'is-checked' : '' }}"
-                       id="stamp_checkbox_label"
-                       for="toggle_stamp_checkbox"
-                       title="Show or hide official company stamp and signature">
-                    <input type="checkbox"
-                           id="toggle_stamp_checkbox"
-                           onchange="toggleStampMode(this.checked)"
-                           {{ !empty($showStamp) ? 'checked' : '' }}>
-                    <span>Add Stamp &amp; Signature</span>
-                </label>
-            @endif
-            @if($company)
-                <span style="font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: {{ !empty($resolution['is_original_company_template']) ? '#ecfdf5' : '#eff6ff' }}; color: {{ !empty($resolution['is_original_company_template']) ? '#065f46' : '#1e40af' }}; border: 1px solid {{ !empty($resolution['is_original_company_template']) ? '#a7f3d0' : '#bfdbfe' }};">
-                    {{ $resolution['template_name'] }} &bull; {{ $resolution['tax']['label'] }}
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:34px;height:34px;border-radius:9px;background:#FF9800;display:inline-flex;align-items:center;justify-content:center;font-size:16px;">
+                    <i class="fa-solid fa-file-invoice"></i>
                 </span>
-            @endif
+                <h1 style="font-size:19px;font-weight:800;margin:0;">
+                    Invoice #{{ $bill->bill_number }} &mdash; Print &amp; Export View
+                </h1>
+                @if($isDuplicate)
+                    <span style="padding:3px 10px;border-radius:9999px;background:#DC2626;color:#FFF;font-size:11px;font-weight:800;">DUPLICATE COPY</span>
+                @elseif($isPrinted)
+                    <span style="padding:3px 10px;border-radius:9999px;background:#16A34A;color:#FFF;font-size:11px;font-weight:800;">PRINTED</span>
+                @endif
+            </div>
         </div>
 
-        <!-- Live Interactive Selectors -->
-        <div class="btn-group">
-            @if(!empty($resolution['is_original_company_template']) && count($resolution['available_documents'] ?? []) > 1)
-                <div style="display: flex; align-items: center; gap: 5px;">
-                    <span style="font-size: 11px; font-weight: 800; color: #475569;">DOC:</span>
-                    <select onchange="changeDocType(this.value)" class="select-pill" style="border-color: #0d9488; color: #0f766e; background: #f0fdfa;">
-                        <option value="invoice" {{ ($resolution['document_type'] ?? 'invoice') === 'invoice' ? 'selected' : '' }}>Invoice / Bill</option>
-                        @if(in_array('sales_tax_invoice', $resolution['available_documents'], true))
-                            <option value="sales_tax_invoice" {{ ($resolution['document_type'] ?? '') === 'sales_tax_invoice' ? 'selected' : '' }}>Sales Tax Invoice</option>
-                        @endif
-                        @if(in_array('delivery_challan', $resolution['available_documents'], true))
-                            <option value="delivery_challan" {{ ($resolution['document_type'] ?? '') === 'delivery_challan' ? 'selected' : '' }}>Delivery Challan / Completion</option>
-                        @endif
-                    </select>
-                </div>
-            @endif
-
-            <!-- Company Selector -->
-            <div style="display: flex; align-items: center; gap: 5px;">
-                <span style="font-size: 11px; font-weight: 800; color: #475569;">COMPANY:</span>
-                <select onchange="changeCompany(this.value)" class="select-pill">
-                    @foreach($allCompanies as $c)
-                        <option value="{{ $c->id }}" {{ $company && $company->id == $c->id ? 'selected' : '' }}>
-                            {{ $c->company_name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Fallback Gallery Override (useful for newly added unmapped companies or custom override) -->
-            <div style="display: flex; align-items: center; gap: 5px;">
-                <span style="font-size: 11px; font-weight: 800; color: #475569;">{{ !empty($resolution['is_original_company_template']) ? 'THEME OVERRIDE:' : 'FALLBACK THEME:' }}</span>
-                <select onchange="changeTemplate(this.value)" class="select-pill" style="border-color: #6366f1; color: #4338ca; background: #eef2ff;">
-                    @if(!empty($resolution['is_original_company_template']))
-                        <option value="" selected>Company Original Design</option>
-                    @endif
-                    @foreach($templateOptions as $k => $opt)
-                        <option value="{{ $k }}" {{ empty($resolution['is_original_company_template']) && $activeTemplate === $k ? 'selected' : '' }}>
-                            {{ $opt['name'] }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Rate Markup Selector -->
-            <div style="display: flex; align-items: center; gap: 5px;">
-                <span style="font-size: 11px; font-weight: 800; color: #475569;">RATE:</span>
-                <select onchange="changeMarkup(this.value)" class="select-pill">
-                    <option value="0" {{ $markupPercent == 0 ? 'selected' : '' }}>Original (0%)</option>
-                    <option value="5" {{ $markupPercent == 5 ? 'selected' : '' }}>+5% Rate (Q2)</option>
-                    <option value="8" {{ $markupPercent == 8 ? 'selected' : '' }}>+8% Rate (Q3)</option>
-                </select>
-            </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <a href="{{ route('bills.ready-to-print') }}"
+               style="padding:8px 13px;border-radius:9px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.45);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
+                &larr; Queue
+            </a>
+            <a href="{{ route('bills.show', $bill) }}"
+               style="padding:8px 13px;border-radius:9px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.45);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
+                Bill Details
+            </a>
+            <button type="button" onclick="studioPrintNow()" {{ $printBlocked ? 'disabled' : '' }}
+                    style="padding:8px 16px;border-radius:9px;background:#0F2F6B;border:1.5px solid #FFFFFF;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:{{ $printBlocked ? 'not-allowed' : 'pointer' }};opacity:{{ $printBlocked ? '0.55' : '1' }};display:inline-flex;align-items:center;gap:7px;">
+                <i class="fa-solid fa-print"></i> Print Now
+            </button>
+            <button type="button" onclick="studioDownloadPdf()" {{ $printBlocked ? 'disabled' : '' }}
+                    style="padding:8px 16px;border-radius:9px;background:#FFFFFF;border:1.5px solid #FFFFFF;color:#0B2863;font-size:12.5px;font-weight:800;cursor:{{ $printBlocked ? 'not-allowed' : 'pointer' }};opacity:{{ $printBlocked ? '0.55' : '1' }};display:inline-flex;align-items:center;gap:7px;">
+                <i class="fa-solid fa-download"></i> Download PDF
+            </button>
         </div>
     </div>
 
-    @if(!empty($resolution['tax_warning']))
-        <div class="no-print" style="background: #fffbeb; border-color: #fcd34d; color: #92400e; font-size: 12px; font-weight: 600;">
-            <div>⚠️ {{ $resolution['tax_warning'] }}</div>
+    @if($printBlocked)
+        <div class="no-print" style="max-width:1460px;margin:0 auto 12px;background:#FEF2F2;border:1.5px solid #FECACA;color:#991B1B;border-radius:10px;padding:10px 16px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px;">
+            <i class="fa-solid fa-ban"></i>
+            <span>Print Blocked (Validation): Ensure the bill has line items ({{ $hasItems ? 'OK' : 'Missing' }}), Vendor # ({{ $hasVendorNo ? 'OK' : 'Missing' }}), and NTN # ({{ $hasNtn ? 'OK' : 'Missing' }}) before printing.</span>
         </div>
     @endif
 
-    <!-- ========================================================
-         INVOICE SHEET (FIXED COMPANY ORIGINAL DESIGN OR FALLBACK)
-         ======================================================== -->
-    <div class="invoice-sheet">
-        @if(!empty($resolution['is_original_company_template']))
-            @include('bills.partials.company_original_templates')
-        @else
-            @include('bills.partials.invoice_template_body')
-        @endif
+    <!-- 3-Column Print Preview Studio Workspace -->
+    <div class="studio-workspace">
+        <!-- LEFT SIDEBAR -->
+        <div class="no-print space-y-3">
+            <!-- 1. DOCUMENT TYPE -->
+            <div class="studio-card">
+                <div class="studio-card-head">
+                    <span><i class="fa-solid fa-file-lines mr-1.5"></i>Document Type</span>
+                </div>
+                <div class="studio-card-body space-y-1.5">
+                    <button type="button" onclick="changeDocType('invoice')" class="studio-doc-btn {{ $docType === 'invoice' ? 'active' : '' }}">
+                        <span><i class="fa-regular fa-file-lines mr-1.5 text-blue-600"></i>Invoice Bill</span>
+                        @if($docType === 'invoice') <i class="fa-solid fa-circle-check text-blue-600"></i> @endif
+                    </button>
+                    <button type="button" onclick="changeDocType('sales_tax_invoice')" class="studio-doc-btn {{ $docType === 'sales_tax_invoice' ? 'active' : '' }}">
+                        <span><i class="fa-solid fa-receipt mr-1.5 text-emerald-600"></i>Sales Tax Invoice</span>
+                        @if($docType === 'sales_tax_invoice') <i class="fa-solid fa-circle-check text-blue-600"></i> @endif
+                    </button>
+                    <button type="button" onclick="changeDocType('delivery_challan')" class="studio-doc-btn {{ $docType === 'delivery_challan' ? 'active' : '' }}">
+                        <span><i class="fa-solid fa-truck mr-1.5 text-amber-600"></i>Delivery Challan</span>
+                        @if($docType === 'delivery_challan') <i class="fa-solid fa-circle-check text-blue-600"></i> @endif
+                    </button>
+                    <a href="{{ route('bills.comparative-statement', $bill) }}" class="studio-doc-btn no-underline">
+                        <span><i class="fa-solid fa-scale-balanced mr-1.5 text-indigo-600"></i>Comparative Statement</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 2. PRINT SETTINGS -->
+            <div class="studio-card">
+                <div class="studio-card-head">
+                    <span><i class="fa-solid fa-gear mr-1.5"></i>Print Settings</span>
+                </div>
+                <div class="studio-card-body space-y-2.5">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Copies (1-5)</label>
+                            <select id="studio_copies" class="studio-select">
+                                @for($c = 1; $c <= 5; $c++)
+                                    <option value="{{ $c }}">{{ $c }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Page Size</label>
+                            <select id="studio_page_size" onchange="updatePageLayout()" class="studio-select">
+                                <option value="A4" selected>A4</option>
+                                <option value="Letter">Letter</option>
+                                <option value="Legal">Legal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Orientation</label>
+                        <select id="studio_orientation" onchange="updatePageLayout()" class="studio-select">
+                            <option value="portrait" selected>Auto (Portrait)</option>
+                            <option value="portrait_strict">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:4px;">Letterhead Mode</label>
+                        <div class="studio-mode-grid">
+                            <button type="button" id="mode-btn-letterhead" onclick="setPrintMode('letterhead')"
+                                    class="studio-mode-pill {{ ($printMode ?? 'letterhead') === 'letterhead' ? 'active' : '' }}">
+                                With Letterhead
+                            </button>
+                            <button type="button" id="mode-btn-body_only" onclick="setPrintMode('body_only')"
+                                    class="studio-mode-pill {{ ($printMode ?? 'letterhead') === 'body_only' ? 'active' : '' }}">
+                                Body Only
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Single Official Stamp & Signature Checkbox (Spec 3.2) -->
+                    <label for="toggle_stamp_checkbox"
+                           style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;border:1.5px solid #CBD5E1;background:#F8FAFC;cursor:pointer;font-size:11.5px;font-weight:800;">
+                        <input type="checkbox" id="toggle_stamp_checkbox"
+                               onchange="toggleStampMode(this.checked)"
+                               {{ !empty($showStamp) ? 'checked' : '' }}
+                               style="width:15px;height:15px;accent-color:#0866D9;">
+                        <span>Add Stamp &amp; Signature</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. DIMENSIONS & MARGINS -->
+            <div class="studio-card">
+                <div class="studio-card-head">
+                    <span><i class="fa-solid fa-ruler-combined mr-1.5"></i>Dimensions &amp; Margins</span>
+                </div>
+                <div class="studio-card-body space-y-2">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                            <span>Header Height</span><span id="val_header_h" style="color:#0866D9;">{{ $initHeaderH }}px</span>
+                        </div>
+                        <input type="range" id="sl_header_h" min="0" max="250" value="{{ $initHeaderH }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                            <span>Footer Height</span><span id="val_footer_h" style="color:#0866D9;">{{ $initFooterH }}px</span>
+                        </div>
+                        <input type="range" id="sl_footer_h" min="0" max="200" value="{{ $initFooterH }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                            <span>Top Margin (Body)</span><span id="val_top_m" style="color:#0866D9;">{{ $initTopM }}px</span>
+                        </div>
+                        <input type="range" id="sl_top_m" min="0" max="300" value="{{ $initTopM }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                            <span>Bottom Margin</span><span id="val_bot_m" style="color:#0866D9;">{{ $initBotM }}px</span>
+                        </div>
+                        <input type="range" id="sl_bot_m" min="0" max="250" value="{{ $initBotM }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                            <span>Left &amp; Right Margin</span><span id="val_side_m" style="color:#0866D9;">{{ $initSideM }}px</span>
+                        </div>
+                        <input type="range" id="sl_side_m" min="0" max="120" value="{{ $initSideM }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                    </div>
+
+                    <div style="display:flex;gap:6px;padding-top:4px;">
+                        <button type="button" onclick="resetMarginSliders()" style="flex:1;padding:5px;border-radius:7px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11px;font-weight:700;cursor:pointer;">Reset Default</button>
+                        @if($company)
+                            <button type="button" onclick="saveStudioMargins({{ $company->id }})" style="flex:1;padding:5px;border-radius:7px;border:none;background:#0866D9;color:#FFF;font-size:11px;font-weight:700;cursor:pointer;">Save Template</button>
+                        @endif
+                    </div>
+                    <div id="studio_save_msg" style="display:none;font-size:10.5px;font-weight:700;color:#15803D;text-align:center;"></div>
+                </div>
+            </div>
+
+            <!-- 4. FONT SETTINGS -->
+            <div class="studio-card">
+                <div class="studio-card-head">
+                    <span><i class="fa-solid fa-font mr-1.5"></i>Font Settings</span>
+                </div>
+                <div class="studio-card-body space-y-2.5">
+                    <div>
+                        <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Preview Font</label>
+                        <select id="studio_font_family" onchange="applyFontSettings()" class="studio-select">
+                            <option value="Arial, 'Helvetica Neue', sans-serif" selected>Arial / Sans</option>
+                            <option value="'Inter', Arial, sans-serif">Inter / Modern</option>
+                            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                            <option value="'Courier New', monospace">Courier New</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <span style="font-size:10.5px;font-weight:800;">Size:</span>
+                        <div style="display:flex;gap:4px;">
+                            <button type="button" onclick="setFontSizePx('11px', this)" class="studio-size-pill">11px</button>
+                            <button type="button" onclick="setFontSizePx('12px', this)" class="studio-size-pill">12px</button>
+                            <button type="button" onclick="setFontSizePx('13px', this)" class="studio-size-pill active">13px</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER LIVE PREVIEW SHEET -->
+        <div class="studio-preview-shell">
+            <div class="studio-preview-meta no-print">
+                <span>Template: <strong style="color:#0866D9;">{{ $resolution['template_name'] ?? ($company?->company_name ?: 'Standard') }}</strong></span>
+                <span id="studio_page_badge">A4 &bull; Portrait</span>
+            </div>
+            <div class="studio-preview-scroll">
+                <div class="invoice-sheet" id="studio_invoice_sheet">
+                    @if($isDuplicate)
+                        <div class="studio-dup-watermark">DUPLICATE</div>
+                    @endif
+                    @if(!empty($resolution['is_original_company_template']))
+                        @include('bills.partials.company_original_templates')
+                    @else
+                        @include('bills.partials.invoice_template_body')
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: COMPANY TEMPLATE SWITCHER & VALIDATION -->
+        <div class="no-print space-y-3">
+            <div class="studio-card">
+                <div class="studio-card-head">
+                    <span><i class="fa-solid fa-building mr-1.5"></i>Company Template</span>
+                </div>
+                <div class="studio-card-body space-y-1.5" style="max-height:360px;overflow-y:auto;">
+                    @foreach($allCompanies as $c)
+                        @php $isCur = $company && (int) $company->id === (int) $c->id; @endphp
+                        <button type="button" onclick="changeCompany({{ $c->id }})" class="studio-doc-btn {{ $isCur ? 'active' : '' }}">
+                            <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+                                <span style="width:8px;height:8px;border-radius:50%;background:{{ $isCur ? '#16A34A' : '#CBD5E1' }};flex-shrink:0;"></span>
+                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $c->company_name }}</span>
+                            </span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="studio-card">
+                <div class="studio-card-head">
+                    <span><i class="fa-solid fa-shield-check mr-1.5"></i>Print Audit Check</span>
+                </div>
+                <div class="studio-card-body space-y-2 text-[11.5px]">
+                    <div style="display:flex;justify-content:space-between;font-weight:700;">
+                        <span>Line Items ({{ $bill->items->count() }})</span>
+                        <span style="color:{{ $hasItems ? '#15803D' : '#DC2626' }};">{{ $hasItems ? 'Ready' : 'Missing' }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-weight:700;">
+                        <span>Vendor #</span>
+                        <span style="color:{{ $hasVendorNo ? '#15803D' : '#DC2626' }};">{{ $hasVendorNo ? ($bill->vendor_number ?: $company?->vendor_no) : 'Missing' }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-weight:700;">
+                        <span>NTN #</span>
+                        <span style="color:{{ $hasNtn ? '#15803D' : '#DC2626' }};">{{ $hasNtn ? ($bill->ntn_number ?: $company?->ntn) : 'Missing' }}</span>
+                    </div>
+                    <div style="padding-top:6px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;font-weight:800;color:#0B2863;">
+                        <span>Grand Total</span>
+                        <span>PKR {{ number_format((float) ($bill->net_amount ?: $bill->gross_amount), 2) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Live Switching JavaScript -->
     <script>
-        function changeTemplate(tpl) {
-            const url = new URL(window.location.href);
-            if (tpl) {
-                url.searchParams.set('template', tpl);
-            } else {
-                url.searchParams.delete('template');
-            }
-            window.location.href = url.toString();
-        }
-
         function changeDocType(docType) {
             const url = new URL(window.location.href);
             url.searchParams.set('doc_type', docType);
@@ -293,44 +593,148 @@
             window.location.href = url.toString();
         }
 
-        function changeMarkup(m) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('markup', m);
-            window.location.href = url.toString();
-        }
-
         function setPrintMode(mode) {
             const isBodyOnly = mode === 'body_only';
             document.body.classList.toggle('body-only-mode', isBodyOnly);
-            const lhBtn = document.getElementById('mode-btn-letterhead');
-            const boBtn = document.getElementById('mode-btn-body_only');
-            if (lhBtn) lhBtn.classList.toggle('active', !isBodyOnly);
-            if (boBtn) boBtn.classList.toggle('active', isBodyOnly);
-
+            document.getElementById('mode-btn-letterhead')?.classList.toggle('active', !isBodyOnly);
+            document.getElementById('mode-btn-body_only')?.classList.toggle('active', isBodyOnly);
             const url = new URL(window.location.href);
-            if (isBodyOnly) {
-                url.searchParams.set('print_mode', 'body_only');
-            } else {
-                url.searchParams.delete('print_mode');
-            }
+            if (isBodyOnly) url.searchParams.set('print_mode', 'body_only');
+            else url.searchParams.delete('print_mode');
             window.history.replaceState({}, '', url.toString());
         }
 
         function toggleStampMode(checked) {
-            const isEnabled = Boolean(checked);
-            document.body.classList.toggle('show-stamp-mode', isEnabled);
-            const labelEl = document.getElementById('stamp_checkbox_label');
-            if (labelEl) {
-                labelEl.classList.toggle('is-checked', isEnabled);
-            }
+            const on = Boolean(checked);
+            document.body.classList.toggle('show-stamp-mode', on);
             const url = new URL(window.location.href);
-            if (isEnabled) {
-                url.searchParams.set('stamp', '1');
-            } else {
-                url.searchParams.delete('stamp');
-            }
+            if (on) url.searchParams.set('stamp', '1');
+            else url.searchParams.delete('stamp');
             window.history.replaceState({}, '', url.toString());
         }
+
+        function updatePageLayout() {
+            const size = document.getElementById('studio_page_size')?.value || 'A4';
+            const orientRaw = document.getElementById('studio_orientation')?.value || 'portrait';
+            const orient = orientRaw === 'landscape' ? 'landscape' : 'portrait';
+            document.getElementById('studio_page_badge').textContent = `${size} • ${orient.charAt(0).toUpperCase() + orient.slice(1)}`;
+            document.getElementById('studio_invoice_sheet')?.classList.toggle('is-landscape', orient === 'landscape');
+            const st = document.getElementById('studio-page-style');
+            if (st) st.textContent = `@page { size: ${size} ${orient}; margin: 6mm 8mm; }`;
+        }
+
+        function applyMarginSliders() {
+            const hh = document.getElementById('sl_header_h')?.value || 138;
+            const fh = document.getElementById('sl_footer_h')?.value || 88;
+            const tm = document.getElementById('sl_top_m')?.value || 170;
+            const bm = document.getElementById('sl_bot_m')?.value || 98;
+            const sm = document.getElementById('sl_side_m')?.value || 45;
+
+            document.getElementById('val_header_h').textContent = `${hh}px`;
+            document.getElementById('val_footer_h').textContent = `${fh}px`;
+            document.getElementById('val_top_m').textContent = `${tm}px`;
+            document.getElementById('val_bot_m').textContent = `${bm}px`;
+            document.getElementById('val_side_m').textContent = `${sm}px`;
+
+            const sheet = document.getElementById('studio_invoice_sheet');
+            if (sheet) {
+                sheet.style.setProperty('--studio-header-h', `${hh}px`);
+                sheet.style.setProperty('--studio-footer-h', `${fh}px`);
+                sheet.style.setProperty('--studio-top-m', `${tm}px`);
+                sheet.style.setProperty('--studio-bot-m', `${bm}px`);
+                sheet.style.setProperty('--studio-side-m', `${sm}px`);
+            }
+        }
+
+        function resetMarginSliders() {
+            document.getElementById('sl_header_h').value = 138;
+            document.getElementById('sl_footer_h').value = 88;
+            document.getElementById('sl_top_m').value = 170;
+            document.getElementById('sl_bot_m').value = 98;
+            document.getElementById('sl_side_m').value = 45;
+            applyMarginSliders();
+        }
+
+        async function saveStudioMargins(companyId) {
+            const msg = document.getElementById('studio_save_msg');
+            try {
+                const res = await fetch(`{{ route('bills.save-studio-settings') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({
+                        company_id: companyId,
+                        header_height: document.getElementById('sl_header_h').value,
+                        footer_height: document.getElementById('sl_footer_h').value,
+                        body_top_margin: document.getElementById('sl_top_m').value,
+                        body_bottom_margin: document.getElementById('sl_bot_m').value,
+                        body_side_margin: document.getElementById('sl_side_m').value,
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Save failed');
+                msg.textContent = 'Margins saved to company template.';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2500);
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        function applyFontSettings() {
+            const sheet = document.getElementById('studio_invoice_sheet');
+            const fam = document.getElementById('studio_font_family')?.value;
+            if (sheet && fam) sheet.style.setProperty('--studio-font-family', fam);
+        }
+
+        function setFontSizePx(sz, btn) {
+            document.querySelectorAll('.studio-size-pill').forEach(b => b.classList.remove('active'));
+            btn?.classList.add('active');
+            document.getElementById('studio_invoice_sheet')?.style.setProperty('--studio-font-size', sz);
+        }
+
+        async function studioMarkPrintedIfReady() {
+            const alreadyPrinted = @json($isPrinted);
+            if (alreadyPrinted) return;
+            try {
+                await fetch(`{{ route('bills.mark-printed', $bill) }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({
+                        doc_type: @json($docType),
+                        copies: document.getElementById('studio_copies')?.value || 1,
+                    })
+                });
+            } catch (e) { console.warn('Could not mark printed', e); }
+        }
+
+        function studioPrintNow() {
+            window.print();
+            studioMarkPrintedIfReady();
+        }
+
+        function studioDownloadPdf() {
+            const origTitle = document.title;
+            document.title = @json(preg_replace('/[^A-Za-z0-9_-]+/', '_', ($company?->company_name ?: 'Company')) . '_' . $bill->bill_number . '_' . $docType);
+            window.print();
+            document.title = origTitle;
+            studioMarkPrintedIfReady();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            applyMarginSliders();
+            applyFontSettings();
+            if (@json($autoPrint) && !@json($printBlocked)) {
+                setTimeout(() => studioPrintNow(), 350);
+            }
+        });
     </script>
 </body>
 </html>

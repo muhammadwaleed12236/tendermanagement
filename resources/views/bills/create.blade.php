@@ -1,2144 +1,2279 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center gap-2 mb-1">
-            <a href="{{ route('bills.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Back to Bills Registry</a>
-        </div>
-        <h2 class="font-extrabold text-2xl text-slate-900 leading-tight">
-            {{ __('+ Create New Bill POL') }}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">Create POL fuel bills with auto-fetched DB rates and date-freeze calendar, or standard departmental bills.</p>
-    </x-slot>
+    @php
+        $selectedCompanyId = old('company_id', $defaultCompany?->id ?? '');
+        $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $defaultCompany;
+        $initialVendorType = old('vendor_type', $selectedCompany?->vendor_type ?? 'AGPR');
+        $initialVendorNo = old('vendor_number', $selectedCompany?->vendor_no ?? '');
+        $initialNtn = old('ntn_number', $selectedCompany?->ntn ?? '');
+        $initialStrn = old('strn_number', $selectedCompany?->gst ?? '');
+        $initialSst = old('sst_number', $selectedCompany?->sst ?? '');
+        $initialBillStatus = old('status', 'approved');
+        $initialTaxType = old('tax_type', 'gst_18');
+        $initialGstRate = old('gst_rate', '18');
+        $initialGstAmount = old('gst_amount', '0.00');
+        $initialTaxDeduction = old('tax_deduction', '0');
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        $initialInvoiceDate = old('invoice_date', date('Y-m-d'));
+        $initMonth = (int) date('n', strtotime($initialInvoiceDate));
+        $autoQuarter = match (true) {
+            $initMonth >= 7 && $initMonth <= 9 => '1st Qtr',
+            $initMonth >= 10 && $initMonth <= 12 => '2nd Qtr',
+            $initMonth >= 1 && $initMonth <= 3 => '3rd Qtr',
+            default => '4th Qtr',
+        };
+        $initialQuarter = old('quarter', $autoQuarter);
 
-            <!-- Flash Error -->
-            @if(session('error'))
-                <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm font-semibold flex items-center gap-2">
-                    <svg class="w-5 h-5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                    <span>{{ session('error') }}</span>
-                </div>
-            @endif
+        $defaultDescriptions = collect([
+            'Others',
+            'Transportation of Goods',
+            'Stationery',
+            'Printing and Publication',
+            'Newspapers, Periodicals and Books',
+            'POL (Petrol, Oil & Lubricants)',
+            'Repair & Maintenance of Machinery',
+            'IT & Computer Equipment',
+            'Office Furniture & Fixture',
+            'Utilities & Communications',
+        ]);
+        $dbHeadDescs = $departments->flatMap(fn($d) => $d->budgetHeads->pluck('name'))->filter()->unique();
+        $headDescriptions = $defaultDescriptions->merge($dbHeadDescs)->unique()->values();
 
-            @if($errors->any())
-                <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm space-y-1.5 shadow-xs">
-                    <div class="flex items-center gap-2 font-bold text-rose-900">
-                        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Please correct the following fields before saving:</span>
+        $oldItems = old('items', [
+            ['item_name' => '', 'quantity' => 1, 'unit' => 'Nos', 'unit_price' => 0],
+        ]);
+    @endphp
+
+    <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + CREATE PURCHASE BILL & INVOICE
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
+        .bill-page {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
+            min-height: calc(100vh - 64px);
+            padding: 18px 16px 34px;
+            color: #0b2863;
+            overflow-x: clip;
+            box-sizing: border-box;
+        }
+
+        .bill-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+        .bill-page *::before,
+        .bill-page *::after {
+            box-sizing: border-box;
+            font-style: normal !important;
+        }
+
+        .bill-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
+        }
+
+        .bill-shell {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Master Header Banner (Lock PDF Standard) */
+        .bill-master-banner {
+            width: 100%;
+            min-height: 82px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .bill-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bill-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.22;
+            pointer-events: none;
+            line-height: 0;
+        }
+
+        @media (min-width: 768px) {
+            .bill-banner-secretariat {
+                display: block;
+            }
+        }
+
+        .bill-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .bill-header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #FF9800;
+            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #ffffff;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .bill-banner-divider {
+            width: 2px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.55);
+            flex-shrink: 0;
+        }
+
+        .bill-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.2;
+            letter-spacing: -0.015em;
+        }
+
+        .bill-subtitle {
+            font-size: 12px;
+            font-weight: 500;
+            color: #DCEEFF;
+            margin: 2px 0 0;
+        }
+
+        /* Lock PDF Curved Tab Cards */
+        .bill-card {
+            background: #ffffff;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bill-section-bar {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 40px;
+            overflow: hidden;
+        }
+
+        .bill-tab-left {
+            display: flex;
+            align-items: stretch;
+            flex-shrink: 0;
+        }
+
+        .bill-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px 6px 12px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 11.8px;
+            font-weight: 800;
+            letter-spacing: 0.015em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .bill-tab-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 12px;
+        }
+
+        .bill-curved-tab-cap {
+            width: 24px;
+            height: 40px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+
+        .bill-bar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 4px 12px 4px 6px;
+            flex-wrap: nowrap;
+            min-width: 0;
+        }
+
+        .bill-card-body {
+            padding: 13px 15px 14px;
+            background: #ffffff;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            flex: 1;
+        }
+
+        /* Upper 3-Column Layout */
+        .bill-top-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        @media (min-width: 1120px) {
+            .bill-top-grid {
+                grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.0fr) minmax(0, 0.96fr);
+            }
+        }
+
+        .bill-card,
+        .bill-col-stack,
+        .bill-card-body,
+        .bill-card-body > *,
+        .bill-card-body .grid > *,
+        .bill-row-c-grid > div {
+            min-width: 0;
+        }
+
+        /* Lock Row C spacing inside Department & Invoice Details */
+        .bill-row-c-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .bill-row-c-grid {
+                grid-template-columns: 82px minmax(146px, 1.05fr) minmax(168px, 1.15fr);
+            }
+        }
+
+        .bill-col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            height: 100%;
+        }
+
+        .bill-col-stack > .bill-card:last-child {
+            flex: 1;
+        }
+
+        /* Form Typography & Inputs */
+        .bill-field-label {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .bill-req {
+            color: #DC2626;
+            font-weight: 800;
+        }
+
+        .bill-input,
+        .bill-select {
+            width: 100%;
+            height: 36px;
+            background: #ffffff;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0F172A;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .bill-select {
+            cursor: pointer;
+            padding-right: 24px;
+        }
+
+        .bill-input::placeholder {
+            color: #94A3B8;
+            font-weight: 500;
+        }
+
+        .bill-input:focus,
+        .bill-select:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.13);
+        }
+
+        .bill-help {
+            margin-top: 3px;
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #64748B;
+            line-height: 1.25;
+        }
+
+        .bill-inline-meta {
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .bill-pill-auto {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 8px;
+            border-radius: 9999px;
+            background: #DCFCE7;
+            color: #15803D;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1px solid #BBF7D0;
+        }
+
+        .bill-pill-help {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 1px 8px;
+            border-radius: 9999px;
+            background: #EFF6FF;
+            color: #1D4ED8;
+            font-size: 10px;
+            font-weight: 700;
+            border: 1px solid #BFDBFE;
+            cursor: pointer;
+            transition: background 0.14s ease;
+        }
+
+        .bill-pill-help:hover {
+            background: #DBEAFE;
+        }
+
+        .bill-text-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 11px;
+            font-weight: 700;
+            color: #1565C0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .bill-text-link:hover {
+            color: #0B2863;
+            text-decoration: underline;
+        }
+
+        /* Status Toggle Pill (Generated / Pending) */
+        .bill-status-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #F1F5F9;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 3px;
+            height: 36px;
+            width: 100%;
+        }
+
+        .bill-status-btn {
+            flex: 1;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            background: transparent;
+            color: #64748B;
+        }
+
+        .bill-status-btn.active-generated {
+            background: #16A34A;
+            color: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25);
+        }
+
+        .bill-status-btn.active-pending {
+            background: #F59E0B;
+            color: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Clear X inside Tax Rate */
+        .bill-input-wrap {
+            position: relative;
+        }
+
+        .bill-input-clear {
+            position: absolute;
+            right: 7px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: none;
+            background: #E2E8F0;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .bill-input-clear:hover {
+            background: #CBD5E1;
+            color: #0F172A;
+        }
+
+        /* Lock PDF Wave Summary Cards (Budget Compliance) */
+        .bill-comp-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 520px) {
+            .bill-comp-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .bill-comp-tile {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            padding: 10px 8px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 82px;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .bill-comp-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 18px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bill-comp-icon {
+            position: relative;
+            z-index: 2;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 12px;
+            margin-bottom: 4px;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+        }
+
+        .bill-comp-blue {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
+            border: 2px solid #173870;
+        }
+        .bill-comp-blue .bill-comp-icon { background: #173870; }
+
+        .bill-comp-amber {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%);
+            border: 2px solid #B94E00;
+        }
+        .bill-comp-amber .bill-comp-icon { background: #B94E00; }
+
+        .bill-comp-green {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%);
+            border: 2px solid #315D32;
+        }
+        .bill-comp-green .bill-comp-icon { background: #315D32; }
+
+        .bill-comp-red {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FCEBF0 100%);
+            border: 2px solid #881E3F;
+        }
+        .bill-comp-red .bill-comp-icon { background: #881E3F; }
+
+        .bill-comp-k {
+            position: relative;
+            z-index: 2;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .bill-comp-v {
+            position: relative;
+            z-index: 2;
+            font-size: 12.5px;
+            font-weight: 800;
+            margin-top: 2px;
+            white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Lock PDF Items Table (#E3F2FD Rounded Header Pills + White Separated Cells + All Center Align) */
+        .bill-table-frame {
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #EAF2FD;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
+        }
+
+        .bill-items-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            min-width: 800px;
+            text-align: center;
+            background: #FFFFFF;
+        }
+
+        .bill-items-table thead th {
+            background: #E3F2FD;
+            color: #111827;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 9px 8px;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
+            text-align: center;
+            white-space: nowrap;
+            line-height: 1.25;
+        }
+
+        .bill-items-table tbody tr {
+            background: transparent;
+            transition: background-color 0.12s ease;
+        }
+
+        .bill-items-table tbody tr:hover td {
+            background: #F5F9FF;
+        }
+
+        .bill-items-table tbody td {
+            background: #FFFFFF;
+            padding: 6px 7px;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #111111;
+            text-align: center;
+        }
+
+        .bill-cell-input {
+            width: 100%;
+            height: 34px;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            padding: 0 8px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #0F172A;
+            background: #ffffff;
+            text-align: center;
+            transition: border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .bill-cell-input:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 2.5px rgba(21, 101, 192, 0.12);
+        }
+
+        /* Lock PDF Circular Pastel Action Button */
+        .tr-act-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+
+        .tr-act-btn:hover {
+            transform: scale(1.07);
+            filter: brightness(0.95);
+        }
+
+        .tr-act-delete {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        /* Header Pill Buttons on Section 2 */
+        .bill-hbtn-count {
+            background: #0F2F6B;
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .bill-hbtn-primary {
+            background: linear-gradient(180deg, #1E7BE5 0%, #1565C0 100%);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1px solid #0E4EA0;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(21, 101, 192, 0.22);
+        }
+
+        .bill-hbtn-primary:hover {
+            filter: brightness(1.06);
+        }
+
+        .bill-hbtn-outline {
+            background: #ffffff;
+            color: #0B2863;
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #9DC0EC;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .bill-hbtn-outline:hover {
+            background: #EFF6FF;
+            border-color: #1565C0;
+        }
+
+        /* Bottom Bar Buttons */
+        .bill-btn-cancel {
+            background: #ffffff;
+            border: 1.5px solid #9DC0EC;
+            color: #0B2863;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(11, 40, 99, 0.08);
+            text-decoration: none;
+        }
+
+        .bill-btn-cancel:hover {
+            background: #EFF6FF;
+        }
+
+        .bill-btn-submit {
+            background: linear-gradient(180deg, #16A34A 0%, #15803D 100%);
+            border: 1.5px solid #166534;
+            color: #FFFFFF;
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-size: 13.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+
+        .bill-btn-submit:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .bill-btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Hide default browser number spinners for cleaner alignment */
+        .bill-no-spin::-webkit-outer-spin-button,
+        .bill-no-spin::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .bill-no-spin {
+            -moz-appearance: textfield;
+        }
+    </style>
+
+    <div class="bill-page">
+        <div class="bill-shell">
+            <!-- Validation / Flash Errors -->
+            @if ($errors->any())
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 shadow-sm">
+                    <div class="flex items-center gap-2 font-bold text-red-900 mb-1">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Please fix the following before submitting:</span>
                     </div>
-                    <ul class="list-disc list-inside text-xs font-semibold text-rose-700 pl-2 space-y-0.5">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('bills.store') }}" enctype="multipart/form-data" id="bill-form" class="space-y-6">
+            @if (session('error'))
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            @if (session('success'))
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            <!-- 1. Lock PDF Master Header Banner -->
+            <div class="bill-master-banner">
+                <svg class="bill-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
+
+                <div class="bill-banner-secretariat" aria-hidden="true">
+                    <svg width="200" height="74" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="91" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="101" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="111" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="124" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="bill-header-left">
+                    <div class="bill-header-icon" aria-hidden="true">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="bill-banner-divider"></div>
+                    <div>
+                        <h1 class="bill-title">Create Purchase Bill &amp; Invoice</h1>
+                        <p class="bill-subtitle">Departmental Procurement Billing, AGPR/ASPR Tax Mapping &amp; Released Budget Verification</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Form -->
+            <form action="{{ route('bills.store') }}" method="POST" enctype="multipart/form-data" id="bill-form" onsubmit="return handleFormSubmitLock(event)">
                 @csrf
 
-                <!-- CARD 1: Department & Invoice Information (Clean 1-Line Layout) -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
-                            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Department & Invoice Details</h3>
-                        </div>
-                        <span class="text-xs text-slate-400">All fields marked with <span class="text-rose-500">*</span> are mandatory</span>
-                    </div>
+                <!-- Hidden compatibility fields required by BillController & POL Engine -->
+                <span id="organization_resolved_text" class="hidden"></span>
+                <input type="hidden" name="status" id="bill_status_input" value="{{ $initialBillStatus }}">
+                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account') }}">
+                <input type="hidden" name="agpr_vendor_no" id="company_agpr_no" value="{{ old('agpr_vendor_no', $initialVendorNo) }}">
+                <input type="hidden" id="deduction_rate" value="0">
+                <input type="hidden" name="tax_deduction" id="tax_deduction" value="{{ $initialTaxDeduction }}">
+                <input type="hidden" id="tender_select" name="tender_id" value="{{ $selectedTenderId ?? '' }}">
 
-                    <div class="space-y-4">
-
-                        <!-- FIRST ROW: 4 Equal Width Fields -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
-
-        <!-- 1. Cost Center -->
-        <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                Cost Center
-            </label>
-            <input type="text" name="cost_center" id="cost_center_input"
-                value="{{ old('cost_center') }}"
-                placeholder="e.g. KA-8914"
-                class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
-
-            <div class="mt-1.5 text-[11px] text-slate-500 truncate">
-                Org: <strong id="organization_resolved_text" class="text-slate-700">Select department or enter Cost Centre</strong>
-            </div>
-        </div>
-
-        <!-- 2. Department Name -->
-        <div>
-            <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-bold text-slate-700 uppercase">
-                    Department Name <span class="text-rose-500">*</span>
-                </label>
-            </div>
-
-            <select name="department_id" id="department_select" required
-                class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 py-2.5">
-                <option value="">-- Select Department --</option>
-                @foreach($departments as $dept)
-                    @php
-                        $avail = $dept->availableReleasedBudget();
-                    @endphp
-                    <option value="{{ $dept->id }}"
-                        data-available="{{ $avail }}"
-                        data-code="{{ $dept->code }}"
-                        data-name="{{ $dept->name }}"
-                        data-cost-center="{{ $dept->cost_center_description ?: ('Office of the ' . $dept->name) }}"
-                        data-city="{{ $dept->city ?: 'Karachi.' }}"
-                        {{ (old('department_id', $selectedDeptId ?? null) == $dept->id) ? 'selected' : '' }}>
-                        [{{ $dept->code }}] {{ $dept->name }}
-                    </option>
-                @endforeach
-            </select>
-
-            <div class="mt-1.5 flex items-center justify-between text-[11px]">
-                <span class="text-slate-500 font-medium">Released Funds:</span>
-                <span id="budget-badge-val"
-                    class="font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    Avail: PKR 0.00
-                </span>
-            </div>
-
-            @error('department_id')
-                <span class="text-[11px] text-rose-500 block mt-1">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <!-- 3. Department Budget Head -->
-        <div>
-            <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-bold text-slate-700 uppercase flex items-center gap-1">
-                    <span>Head / Product</span>
-                    <span class="text-indigo-600 font-extrabold text-[10px] bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">
-                        Dept Budget
-                    </span>
-                </label>
-
-                <button type="button" onclick="openNewHeadModal()"
-                    class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex items-center gap-0.5">
-                    <span>+ New Head</span>
-                </button>
-            </div>
-
-            <select name="budget_head_id" id="budget_head_select"
-                onchange="handleBudgetHeadChange()"
-                class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5 text-slate-800 bg-white">
-                <option value="">-- Select Product / Head --</option>
-            </select>
-
-            <div class="mt-1.5 flex items-center justify-between text-[11px]">
-                <span class="text-slate-500 font-medium">Head Balance:</span>
-                <span id="head-badge-val"
-                    class="font-mono font-bold text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                    Select Dept
-                </span>
-            </div>
-        </div>
-
-        <!-- 4. Quarter -->
-        <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                Quarter
-            </label>
-
-            <select name="quarter" id="quarter_select"
-                class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5 bg-white">
-                <option value="1st Qtr" {{ old('quarter', '1st Qtr') == '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
-                <option value="2nd Qtr" {{ old('quarter') == '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
-                <option value="3rd Qtr" {{ old('quarter') == '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
-                <option value="4th Qtr" {{ old('quarter') == '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
-            </select>
-
-            <div class="mt-1.5 text-[11px] text-slate-400">
-                Financial quarter
-            </div>
-        </div>
-
-    </div>
-
-    <!-- SECOND ROW: Bill # and Bill Date (50% / 50%) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-
-        <!-- Bill Number -->
-        <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                Bill # <span class="text-rose-500">*</span>
-            </label>
-
-            <input type="text" name="bill_number"
-                value="{{ old('bill_number', $suggestedBillNumber ?? '11710') }}"
-                placeholder="e.g. 10885" required
-                class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-mono py-2.5 @error('bill_number') border-rose-500 @enderror">
-
-            @error('bill_number')
-                <span class="text-[11px] text-rose-600 font-semibold block mt-1">{{ $message }}</span>
-            @else
-                <div class="mt-1 text-[11px] text-slate-400">
-                    Voucher number
-                </div>
-            @enderror
-        </div>
-
-        <!-- Bill Date -->
-        <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                Bill Date <span class="text-rose-500">*</span>
-            </label>
-
-            <input type="date" name="invoice_date"
-                value="{{ date('Y-m-d') }}" required
-                class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
-
-            <div class="mt-1 text-[11px] text-slate-400">
-                Invoice creation date
-            </div>
-        </div>
-
-    </div>
-
-    <!-- BILL STATUS -->
-    <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-3">
-        <span class="text-[11px] font-bold text-slate-700 uppercase">
-            Bill Status:
-        </span>
-
-        <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-[11px] font-bold">
-            <label class="cursor-pointer px-2.5 py-1 rounded-md flex items-center gap-1 text-emerald-800 has-[:checked]:bg-emerald-600 has-[:checked]:text-white transition">
-                <input type="radio" name="status" value="approved" class="sr-only" checked>
-                <span>✓ Generated</span>
-            </label>
-
-            <label class="cursor-pointer px-2.5 py-1 rounded-md flex items-center gap-1 text-slate-600 has-[:checked]:bg-amber-500 has-[:checked]:text-white transition">
-                <input type="radio" name="status" value="pending" class="sr-only">
-                <span>Pending</span>
-            </label>
-        </div>
-    </div>
-
-</div>
-
-
-                    <!-- Active Head of Account & 1-Click Auto-Fill Bar -->
-                    <div id="head-active-banner" class="hidden p-3.5 bg-gradient-to-r from-blue-50/90 via-indigo-50/70 to-emerald-50/80 rounded-xl border-2 border-blue-200 mt-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-[#0056d2] text-white flex items-center justify-center shrink-0 shadow-md ring-2 ring-blue-100">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9h18M16 14h2"/>
+                <!-- 3-Column Upper Workspace -->
+                <div class="bill-top-grid mb-3.5">
+                    <!-- COLUMN 1: 1 DEPARTMENT & INVOICE DETAILS -->
+                    <div class="bill-card">
+                        <div class="bill-section-bar">
+                            <div class="bill-tab-left">
+                                <div class="bill-curved-tab">
+                                    <span class="bill-tab-circle"><i class="fa-solid fa-building-columns"></i></span>
+                                    <span>1 &nbsp;DEPARTMENT &amp; INVOICE DETAILS</span>
+                                </div>
+                                <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                                 </svg>
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-xs font-black text-slate-900" id="banner-head-name">Transport</span>
-                                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-200" id="banner-head-code">A03806</span>
-                                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300" id="banner-head-balance-pill">Available: PKR 20,000</span>
-                                </div>
-                                <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2.5 flex-wrap">
-                                    <span>Sanctioned / Released: <strong class="text-slate-800 font-mono" id="banner-head-released">PKR 20,000</strong></span>
-                                    <span>•</span>
-                                    <span>Already Spent: <strong class="text-slate-800 font-mono" id="banner-head-spent">PKR 0.00</strong></span>
-                                    <span>•</span>
-                                    <span class="text-emerald-700 font-bold">You can create bill up to this sanctioned amount</span>
-                                </div>
-                            </div>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0 self-start md:self-auto">
-                            <button type="button" onclick="autoFillBillFromHead()" class="px-4 py-2 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                <span>⚡ 1-Click: Create Bill for this Head (<span id="btn-head-amount">PKR 20,000</span>)</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Head Details Inputs (Code & Description - Auto-Synced with dropdown, editable) -->
-                    <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Head of Account <span class="text-slate-400 font-normal">(e.g. A03806)</span></label>
-                            <input type="text" name="head_code" id="head_code" value="{{ old('head_code', 'A03970') }}" placeholder="e.g. A03806" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2 bg-white">
-                        </div>
-                        <div class="sm:col-span-1 lg:col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Account Head Description <span class="text-slate-400 font-normal">(e.g. Transportation of Goods)</span></label>
-                            <input type="text" name="head_description" id="head_description" value="{{ old('head_description', 'Others') }}" placeholder="e.g. Transportation of Goods" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2 bg-white">
-                        </div>
-                        <input type="hidden" name="head_of_account" id="head_of_account" value="{{ old('head_of_account') }}">
-                    </div>
-
-                    <!-- Company / Supplier Setup Selection -->
-                    <div class="pt-4 border-t border-slate-100 space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                                </span>
+                        <div class="bill-card-body space-y-2.5">
+                            <!-- Row A: Cost Center & Department Name -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <div>
-                                    <label class="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                                        Billing Company / Vendor Details <span class="text-rose-500">*</span>
-                                    </label>
-                                    <span class="text-[11px] text-slate-400 font-medium">Select company to auto-fill Vendor #, NTN, GST, & SST</span>
+                                    <label class="bill-field-label" for="cost_center_input">COST CENTER <span class="bill-req">*</span></label>
+                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center') }}"
+                                           placeholder="e.g. KA-6914" class="bill-input">
+                                    <div class="bill-help">Org. Head / department or other Deal Center</div>
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="department_select">DEPARTMENT NAME <span class="bill-req">*</span></label>
+                                    <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="bill-select">
+                                        <option value="">-- Select Department --</option>
+                                        @foreach($departments as $dept)
+                                            <option value="{{ $dept->id }}"
+                                                    data-name="{{ $dept->name }}"
+                                                    data-code="{{ $dept->code }}"
+                                                    data-cost-center="{{ $dept->cost_center ?? '' }}"
+                                                    data-released="{{ $dept->total_released_budget ?? 0 }}"
+                                                    data-total-spent="{{ $dept->total_spent ?? 0 }}"
+                                                    data-available="{{ $dept->available_budget }}"
+                                                    data-heads='@json($dept->budgetHeads)'
+                                                    {{ (string) old('department_id', $selectedDeptId) === (string) $dept->id ? 'selected' : '' }}>
+                                                {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <div class="bill-inline-meta">
+                                        <span>Financial Period:</span>
+                                        <span id="fy_period_badge" class="bill-pill-auto">Auto</span>
+                                        <button type="button" onclick="openFyHelpModal()" class="bill-pill-help">
+                                            <i class="fa-solid fa-circle-info"></i> Help &amp; Info
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="openNewCompanyModal()" class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition shadow-2xs">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                    <span>New Company</span>
+                            <!-- Row B: Head / Product & Quarter -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="bill-field-label" for="budget_head_select">HEAD / PRODUCT <span class="bill-req">*</span></label>
+                                    <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="bill-select">
+                                        <option value="">-- Select Product / Head --</option>
+                                    </select>
+                                    <div class="bill-inline-meta whitespace-nowrap">
+                                        <button type="button" onclick="openNewHeadModal()" class="bill-text-link">+ Add New Head</button>
+                                        <span class="text-slate-300">|</span>
+                                        <button type="button" onclick="openCatalogModal()" class="bill-text-link">+ New Item/Head</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="quarter_select">QUARTER</label>
+                                    <select name="quarter" id="quarter_select" onchange="window.quarterManuallyChanged = true;" class="bill-select">
+                                        <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
+                                        <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
+                                        <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
+                                        <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
+                                    </select>
+                                    <div class="bill-help">Financial quarter</div>
+                                </div>
+                            </div>
+
+                            <!-- Row C: Bill #, Bill Date & Bill Status -->
+                            <div class="bill-row-c-grid">
+                                <div>
+                                    <label class="bill-field-label" for="bill_number_input">BILL # <span class="bill-req">*</span></label>
+                                    <input type="text" name="bill_number" id="bill_number_input" required
+                                           value="{{ old('bill_number', $suggestedBillNumber ?? '') }}"
+                                           placeholder="1176" class="bill-input text-center">
+                                    <div class="bill-help whitespace-nowrap">Invoice No.</div>
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="invoice_date_input">BILL DATE <span class="bill-req">*</span></label>
+                                    <input type="date" name="invoice_date" id="invoice_date_input" required
+                                           value="{{ $initialInvoiceDate }}"
+                                           onchange="handleBillDateChange(this.value)"
+                                           style="padding: 0 7px; font-size: 12px;" class="bill-input">
+                                    <div class="bill-help whitespace-nowrap">Bill date (dd-mm-yyyy)</div>
+                                </div>
+                                <div>
+                                    <label class="bill-field-label">BILL STATUS</label>
+                                    <div class="bill-status-wrap" role="group" aria-label="Bill Status">
+                                        <button type="button" id="status_btn_approved"
+                                                onclick="setBillStatus('approved')"
+                                                class="bill-status-btn {{ $initialBillStatus === 'approved' ? 'active-generated' : '' }}">
+                                            <i class="fa-solid fa-check"></i>
+                                            <span>Generated</span>
+                                        </button>
+                                        <button type="button" id="status_btn_pending"
+                                                onclick="setBillStatus('pending')"
+                                                class="bill-status-btn {{ $initialBillStatus === 'pending' ? 'active-pending' : '' }}">
+                                            <i class="fa-regular fa-clock"></i>
+                                            <span>Pending</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row D: Head of Account & Account Head Description -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+                                <div>
+                                    <label class="bill-field-label" for="head_code_input">HEAD OF ACCOUNT</label>
+                                    <input type="text" name="head_code" id="head_code_input" value="{{ old('head_code') }}"
+                                           placeholder="e.g. A217870" oninput="syncHeadOfAccountHidden()" class="bill-input">
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="head_desc_select">ACCOUNT HEAD DESCRIPTION</label>
+                                    <select name="head_description" id="head_desc_select" class="bill-select">
+                                        @foreach($headDescriptions as $descOpt)
+                                            <option value="{{ $descOpt }}" {{ old('head_description', 'Others') === $descOpt ? 'selected' : '' }}>
+                                                {{ $descOpt }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Subtle Dynamic Head Released Balance Bar (shown only when head selected) -->
+                            <div id="head-active-banner" class="hidden rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-2 flex items-center justify-between gap-2">
+                                <div class="text-[11px] font-semibold text-blue-900">
+                                    <span class="font-extrabold">Active Head:</span> <span id="banner-head-name">—</span>
+                                    <span class="mx-1 text-blue-300">|</span>
+                                    <span>Balance: <strong id="banner-head-rem" class="text-emerald-700">PKR 0.00</strong></span>
+                                </div>
+                                <button type="button" onclick="quickFillHeadBill()"
+                                        class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[10.5px] font-bold hover:bg-blue-700 cursor-pointer shrink-0">
+                                    Auto-Fill Head
                                 </button>
-                                <a href="{{ route('companies.index') }}" target="_blank" class="text-[11px] text-slate-500 hover:text-blue-600 font-semibold underline">
-                                    Manage Companies &rarr;
-                                </a>
                             </div>
-                        </div>
-
-                        <!-- Dropdown & Direct Fields Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 items-end bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
-                            <!-- Company Selector (Vendor Name) -->
-                            <div class="col-span-1 sm:col-span-2 lg:col-span-1">
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vendor Name</label>
-                                <select name="company_id" id="company_select" onchange="updateCompanyDetails()" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 bg-white shadow-2xs">
-                                    @foreach($companies as $comp)
-                                        <option value="{{ $comp->id }}" 
-                                                data-name="{{ $comp->company_name }}"
-                                                data-template-key="{{ $comp->original_template_key }}"
-                                                data-vendor-no="{{ $comp->vendor_no }}"
-                                                data-ntn="{{ $comp->ntn }}"
-                                                data-gst="{{ $comp->gst }}"
-                                                data-sst="{{ $comp->sst }}"
-                                                data-address="{{ $comp->address }}"
-                                                data-phone="{{ $comp->contact_number }}"
-                                                data-is-default="{{ $comp->is_default ? '1' : '0' }}"
-                                                {{ (old('company_id', $defaultCompany?->id) == $comp->id) ? 'selected' : '' }}>
-                                            {{ $comp->company_name }} {{ $comp->is_default ? '(Default)' : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Vendor Type Dropdown (AGPR or AG Sindh) -->
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vendor Type</label>
-                                <select name="vendor_type" id="company_vendor_type" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 bg-white shadow-2xs">
-                                    <option value="AGPR" {{ old('vendor_type', 'AGPR') == 'AGPR' ? 'selected' : '' }}>AGPR</option>
-                                    <option value="AG Sindh" {{ old('vendor_type') == 'AG Sindh' ? 'selected' : '' }}>AG Sindh</option>
-                                </select>
-                            </div>
-
-                            <!-- Vendor Number (separate field) -->
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vendor Number</label>
-                                <input type="text" name="vendor_number" id="company_vendor_no" value="{{ old('vendor_number', $defaultCompany?->vendor_no ?? '30368984') }}" oninput="if(document.getElementById('company_agpr_vendor_no_hidden')) document.getElementById('company_agpr_vendor_no_hidden').value = this.value" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white" placeholder="e.g. 30368984">
-                                <input type="hidden" name="agpr_vendor_no" id="company_agpr_vendor_no_hidden" value="{{ old('vendor_number', $defaultCompany?->vendor_no ?? '30368984') }}">
-                            </div>
-
-                            <!-- NTN # -->
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">NTN #</label>
-                                <input type="text" name="ntn_number" id="company_ntn" value="{{ old('ntn_number', $defaultCompany?->ntn ?? '3437101-0') }}" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white" placeholder="e.g. 3437101-0">
-                            </div>
-
-                            <!-- GST / STRN # -->
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">GST / STRN #</label>
-                                <input type="text" name="strn_number" id="company_gst" value="{{ old('strn_number', $defaultCompany?->gst ?? '3277876289057') }}" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white" placeholder="e.g. 3277876289057">
-                            </div>
-
-                            <!-- SST / SRB # -->
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">SST #</label>
-                                <input type="text" name="sst_number" id="company_sst" value="{{ old('sst_number', $defaultCompany?->sst ?? 'S3437101-2') }}" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white" placeholder="e.g. S3437101-2">
-                            </div>
-                        </div>
-
-                        <!-- Company Meta Quick Details Strip -->
-                        <div id="company_meta_strip" class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1 px-1">
-                            <span><strong class="text-slate-700">Address:</strong> <span id="company_address_text">{{ $defaultCompany?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi' }}</span></span>
-                            <span>•</span>
-                            <span><strong class="text-slate-700">Phone:</strong> <span id="company_phone_text">{{ $defaultCompany?->contact_number ?: '0331-2449892' }}</span></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CARD 2: Products & Line Items (Scrollable Systematic Table) -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                    <div id="non-pol-card2-head" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">2</span>
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Invoice Items & Details</h3>
-                                <p class="text-[11px] text-slate-400">Add multiple items, optional units, quantities, and rates for this bill</p>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="items-counter" class="text-xs font-semibold text-slate-500 px-2.5 py-1 bg-slate-100 rounded-lg">
-                                1 Item
-                            </span>
-                            <button type="button" onclick="togglePastePanel()" id="toggle-paste-btn" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-300 shadow-2xs transition flex items-center gap-1.5" title="Copy Excel rows (description, qty, price) and paste directly into invoice">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                                <span>Paste from Excel / Text</span>
-                            </button>
-                            <button type="button" onclick="openCatalogModal()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 shadow-2xs transition flex items-center gap-1.5" title="Browse and multi-select from imported products">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
-                                <span>Pick from Catalog</span>
-                                @if(isset($products) && $products->count() > 0)
-                                    <span class="bg-blue-600 text-white rounded-full text-[10px] px-1.5 py-0.2">{{ $products->count() }}</span>
-                                @endif
-                            </button>
-                            <button type="button" onclick="addProductRow()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                Add Item
-                            </button>
                         </div>
                     </div>
 
-                    <!-- Dedicated POL Billing System Invoice Sheet (Active when Al-Mehran Gasoline is selected) -->
-                    @include('bills.partials.pol_invoice_sheet')
-
-                    <!-- Quick Excel / Multi-Line Text Paste Panel -->
-                    <div id="quick-paste-panel" class="p-4 bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border-2 border-dashed border-emerald-300 rounded-2xl space-y-3 transition-all duration-200">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                </span>
-                                <div>
-                                    <h4 class="text-xs font-bold text-emerald-950 flex items-center gap-2">
-                                        <span>Quick Paste from Excel (Description, Qty, Price)</span>
-                                        <span class="text-[10px] bg-emerald-200/70 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">Live Table Auto-Populate</span>
-                                    </h4>
-                                    <p class="text-[11px] text-emerald-700">Excel sheet se cells copy karke yahan paste kar dyn (Ctrl+V), ye foran invoice table me populate kar dega.</p>
+                    <!-- COLUMN 2: VENDOR DETAILS + TAXES & DEDUCTIONS -->
+                    <div class="bill-col-stack">
+                        <!-- Card: BILLING COMPANY / VENDOR DETAILS -->
+                        <div class="bill-card">
+                            <div class="bill-section-bar">
+                                <div class="bill-tab-left">
+                                    <div class="bill-curved-tab">
+                                        <span class="bill-tab-circle"><i class="fa-solid fa-users"></i></span>
+                                        <span>BILLING COMPANY / VENDOR DETAILS</span>
+                                    </div>
+                                    <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                    </svg>
                                 </div>
-                            </div>
-
-                            <button type="button" onclick="togglePastePanel()" class="text-xs text-slate-400 hover:text-slate-700 font-bold px-2 py-1 rounded hover:bg-slate-100 transition">✕ Hide</button>
-                        </div>
-
-                        <div class="space-y-2">
-                            <textarea id="excel-paste-input" rows="3" 
-                                      placeholder="Paste Excel cells here... Example:&#10;Cat6 Shielded Ethernet Cable 305m Roll&#9;12&#9;18500&#10;A4 Photocopy Paper 80gsm 500 Sheets&#9;&#9;1450&#10;Heavy Duty Office Executive Chair&#9;&#9;24000&#10;Ballpoint Pens Blue Box of 10&#9;&#9;450"
-                                      class="w-full text-xs font-mono rounded-xl border-emerald-300 focus:border-emerald-600 focus:ring-emerald-600 placeholder-slate-400 bg-white shadow-inner"
-                                      oninput="handleExcelPasteInput()"></textarea>
-
-                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <div class="flex flex-wrap items-center gap-4 text-xs">
-                                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-semibold text-[11px]">
-                                        <input type="radio" name="paste_mode" value="append" checked class="text-emerald-600 focus:ring-emerald-500">
-                                        <span>Append to Table</span>
-                                    </label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-semibold text-[11px]">
-                                        <input type="radio" name="paste_mode" value="replace" class="text-emerald-600 focus:ring-emerald-500">
-                                        <span>Replace Existing Rows</span>
-                                    </label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer text-emerald-800 font-semibold text-[11px]">
-                                        <input type="checkbox" id="save-to-catalog-check" checked class="rounded text-emerald-600 focus:ring-emerald-500">
-                                        <span>Save to Products Catalog too</span>
-                                    </label>
-                                </div>
-
-                                <div class="flex items-center gap-2">
-                                    <span id="paste-live-status" class="text-xs font-bold text-emerald-800 font-mono"></span>
-                                    <button type="button" onclick="clearPasteInput()" class="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-800 font-bold">Clear</button>
-                                    <button type="button" onclick="applyExcelPasteToInvoice()" id="apply-paste-btn" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                        <span>Insert into Invoice</span>
+                                <div class="bill-bar-right">
+                                    <button type="button" onclick="openNewCompanyModal()" class="bill-text-link">
+                                        <i class="fa-solid fa-plus"></i> New
                                     </button>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Datalist for Instant Autocomplete from Products Catalog -->
-                    <datalist id="products-catalog-list">
-                        @if(isset($products))
-                            @foreach($products as $p)
-                                <option value="{{ $p->description }}"></option>
-                            @endforeach
-                        @endif
-                    </datalist>
-
-                    <!-- Datalist for Units Selection -->
-                    <datalist id="unit-options-list">
-                        <option value="Box">
-                        <option value="Packet">
-                        <option value="Piece">
-                        <option value="Dozen">
-                        <option value="Nos">
-                        <option value="Units">
-                        <option value="Pcs">
-                        <option value="Kg">
-                        <option value="Meters">
-                        <option value="Set">
-                        <option value="Roll">
-                        <option value="Carton">
-                        <option value="LumpSum">
-                    </datalist>
-
-                    <!-- Scrollable Table Container (Non-POL Standard Items) -->
-                    <div id="non-pol-items-wrap" class="space-y-2">
-                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm" style="overflow-x: auto; max-height: 400px; overflow-y: auto;">
-                        <table class="w-full text-left border-collapse text-xs" id="items-table" style="min-width: 780px;">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-bold sticky top-0 z-10 shadow-sm text-[11px]">
-                                <tr>
-                                    <th class="p-3 w-10 text-center bg-slate-50">#</th>
-                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Date (Rate Lookup)</th>
-                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Vehicle / Type</th>
-                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Fuel &amp; Daily Rates</th>
-                                    <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Oil / Brake / Acc.</th>
-                                    <th class="p-3 bg-slate-50" style="min-width: 220px;">Item Description <span class="text-rose-500">*</span></th>
-                                    <th class="p-3 w-28 bg-slate-50">Qty <span class="text-rose-500">*</span></th>
-                                    <th class="p-3 w-28 bg-slate-50">Unit</th>
-                                    <th class="p-3 w-36 bg-slate-50">Unit Price (PKR) <span class="text-rose-500">*</span></th>
-                                    <th class="p-3 w-36 text-right bg-slate-50">Total (PKR)</th>
-                                    <th class="p-3 w-12 text-center bg-slate-50"></th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100" id="items-body">
-                                <!-- Row 1 -->
-                                <tr class="item-row hover:bg-slate-50/50 transition">
-                                    <td class="p-3 text-center font-bold text-slate-400 row-num">1</td>
-                                    <td class="p-2.5 pol-col min-w-[140px]">
-                                        <input type="date" name="items[0][item_date]" class="w-full text-[11px] rounded-lg border-slate-200 pol-date-input font-mono" onchange="lookupFuelRateForRow(this)">
-                                        <div class="pol-rate-status"></div>
-                                    </td>
-                                    <td class="p-2.5 pol-col min-w-[160px]">
-                                        <div class="flex flex-col gap-1">
-                                            <select name="items[0][vehicle_type]" class="w-full text-[11px] rounded-lg border-slate-200 pol-vehicle-type font-semibold" onchange="syncPolItemDescription(this.closest('tr'))">
-                                                <option value="Vehicle #.">Vehicle #.</option>
-                                                <option value="Generator">Generator</option>
-                                                <option value="Motor Cycle">Motor Cycle</option>
-                                                <option value="CNG">CNG</option>
-                                                <option value="Different">Different</option>
-                                            </select>
-                                            <input type="text" name="items[0][vehicle_no]" placeholder="Vehicle # / Label" class="w-full text-[11px] rounded-lg border-slate-200 pol-vehicle-no font-mono" oninput="syncPolItemDescription(this.closest('tr'))">
-                                        </div>
-                                    </td>
-                                    <td class="p-2.5 pol-col min-w-[170px]">
-                                        <div class="flex flex-col gap-1">
-                                            <select name="items[0][fuel_type]" class="w-full text-[11px] rounded-lg border-slate-200 pol-fuel-select font-bold" onchange="applyFuelTypeRateToRow(this.closest('tr'))">
-                                                <option value="Premier">Premier</option>
-                                                <option value="Diesel">Diesel</option>
-                                            </select>
-                                            <div class="grid grid-cols-2 gap-1">
-                                                <input type="number" step="0.01" min="0" name="items[0][premier_rate]" placeholder="Prem." class="w-full text-[10px] rounded border-slate-200 pol-premier-rate font-mono" oninput="applyFuelTypeRateToRow(this.closest('tr'))">
-                                                <input type="number" step="0.01" min="0" name="items[0][diesel_rate]" placeholder="Dies." class="w-full text-[10px] rounded border-slate-200 pol-diesel-rate font-mono" oninput="applyFuelTypeRateToRow(this.closest('tr'))">
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-2.5 pol-col min-w-[210px]">
-                                        <div class="pol-extras-grid">
-                                            <input type="number" step="0.01" min="0" name="items[0][oil_amount]" placeholder="Oil" class="w-full text-[10px] rounded border-slate-200 pol-oil-amt font-mono" oninput="calcRow(this)">
-                                            <input type="number" step="0.01" min="0" name="items[0][brake_oil_amount]" placeholder="Brake" class="w-full text-[10px] rounded border-slate-200 pol-brake-amt font-mono" oninput="calcRow(this)">
-                                            <input type="number" step="0.01" min="0" name="items[0][accessories_amount]" placeholder="Acc." class="w-full text-[10px] rounded border-slate-200 pol-acc-amt font-mono" oninput="calcRow(this)">
-                                        </div>
-                                    </td>
-                                    <td class="p-3">
-                                        <input type="text" name="items[0][item_name]" list="products-catalog-list" oninput="this.dataset.manualPolEdit='1'; handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
-                                    </td>
-                                    <td class="p-3 w-28">
-                                        <input type="number" step="0.001" min="0.001" name="items[0][quantity]" value="1" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
-                                    </td>
-                                    <td class="p-3 w-28">
-                                        <input type="text" name="items[0][unit]" list="unit-options-list" value="Nos" placeholder="e.g. Box" class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-unit font-semibold">
-                                    </td>
-                                    <td class="p-3 w-36">
-                                        <input type="number" step="0.01" min="0" name="items[0][unit_price]" value="0" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-price font-bold" oninput="calcRow(this)">
-                                    </td>
-                                    <td class="p-3 w-36 text-right">
-                                        <span class="font-extrabold text-slate-800 row-total font-mono text-xs">0.00</span>
-                                    </td>
-                                    <td class="p-3 text-center">
-                                        <button type="button" onclick="removeRow(this)" class="text-slate-300 hover:text-rose-500 transition remove-btn" title="Remove item">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-400 gap-2 pt-1">
-                        <div class="flex items-center gap-3">
-                            <span>💡 Start typing to see suggestions from catalog, or click <strong>Pick from Catalog</strong>.</span>
-                            <a href="{{ route('products.index') }}" target="_blank" class="text-blue-600 font-bold hover:underline flex items-center gap-1" title="Create or import more products">
-                                <span>Manage / Import Catalog</span>
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                            </a>
-                        </div>
-                        <button type="button" onclick="addProductRow()" class="text-indigo-600 font-bold hover:underline">+ Add Another Line Item</button>
-                    </div>
-                    </div>
-                </div>
-
-                <!-- Catalog Multi-Select Modal -->
-                <div id="catalog-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display: none;">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
-                        <!-- Modal Header -->
-                        <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-                                    <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
-                                </span>
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Select Products from Catalog</h4>
-                                    <p class="text-[11px] text-slate-500">Pick one or more products to insert into this bill</p>
-                                </div>
-                            </div>
-                            <button type="button" onclick="closeCatalogModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            </button>
-                        </div>
-
-                        <!-- Modal Search & Selection Controls -->
-                        <div class="p-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3">
-                            <div class="relative flex-1">
-                                <input type="text" id="catalog-search" oninput="filterCatalogModal()" placeholder="Search product description..." class="w-full text-xs rounded-xl border-slate-300 pl-8 py-2">
-                                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="toggleSelectAllCatalog(true)" class="text-[11px] font-bold text-blue-600 hover:underline">Select All</button>
-                                <span class="text-slate-300">|</span>
-                                <button type="button" onclick="toggleSelectAllCatalog(false)" class="text-[11px] font-bold text-slate-500 hover:underline">Clear</button>
-                            </div>
-                        </div>
-
-                        <!-- Modal Products List -->
-                        <div class="p-2 overflow-y-auto flex-1 divide-y divide-slate-100" id="catalog-list">
-                            @if(isset($products) && $products->isNotEmpty())
-                                @foreach($products as $p)
-                                    <label class="catalog-item flex items-center justify-between p-3 rounded-xl hover:bg-blue-50/50 cursor-pointer transition select-none" data-search="{{ strtolower($p->description . ' ' . $p->head_of_account) }}">
-                                        <div class="flex items-center gap-3">
-                                            <input type="checkbox" class="catalog-check rounded text-blue-600 focus:ring-blue-500" 
-                                                   data-description="{{ $p->description }}" 
-                                                   data-head="{{ $p->head_of_account }}"
-                                                   data-unit="{{ $p->unit ?: 'Nos' }}" 
-                                                   data-price="{{ $p->default_price ?: 0 }}">
-                                            <div>
-                                                <p class="text-xs font-semibold text-slate-800">{{ $p->description }}</p>
-                                                <div class="flex items-center gap-2 mt-0.5">
-                                                    <span class="text-[10px] text-slate-400">Unit: {{ $p->unit ?: 'Nos' }}</span>
-                                                    @if($p->head_of_account)
-                                                        <span class="text-[9px] font-mono font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                                                            {{ $p->head_of_account }}
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                        @if($p->default_price > 0)
-                                            <span class="text-xs font-mono font-bold text-slate-600">PKR {{ number_format($p->default_price, 2) }}</span>
-                                        @endif
-                                    </label>
-                                @endforeach
-                            @else
-                                <div class="p-8 text-center text-slate-400">
-                                    <p class="text-xs font-semibold">No products saved in catalog yet.</p>
-                                    <a href="{{ route('products.index') }}" target="_blank" class="text-blue-600 text-xs font-bold hover:underline mt-1 inline-block">+ Create or import products now</a>
-                                </div>
-                            @endif
-                        </div>
-
-                        <!-- Modal Footer -->
-                        <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                            <span class="text-xs text-slate-500" id="catalog-selected-count">0 items selected</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="closeCatalogModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition">Cancel</button>
-                                <button type="button" onclick="insertSelectedProducts()" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                    <span>Insert Selected Items</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CARD 3: Taxes, Deductions & Compact Budget Compliance (Matched to Image 3) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                    
-                    <!-- Left Column: TAXES & DEDUCTIONS + MILESTONE DESCRIPTION (50% Column) -->
-                    <div id="taxes-deductions-card" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">3</span>
-                                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">TAXES & DEDUCTIONS</h3>
-                                </div>
-                                <span id="pol-tax-lock-badge" class="hidden text-[10px] font-extrabold text-cyan-800 bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-300">Locked 0% (Al-Mehran POL)</span>
-                            </div>
-
-                            <!-- 1. Sales Tax (GST / SST) Dual-Linked % & PKR -->
-                            <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-slate-800">
-                                        SALES TAX (GST / SST) <span class="text-[10px] text-slate-400 font-normal">DUAL-LINKED % & PKR</span>
-                                    </span>
-                                    <span class="text-xs font-extrabold text-indigo-700 font-mono bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" id="gst_badge_val">+ PKR 0.00</span>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                            <div class="bill-card-body">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-2.5 gap-y-2">
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Mode:</label>
-                                        <select name="tax_type" id="tax_type_select"
-                                                onchange="const r = document.getElementById('gst_rate'); if(this.value==='without_tax'){r.value='0';}else if(this.value==='sst_15'){r.value='15';}else if(this.value==='gst_18'){r.value='18';} if(typeof handleGstRateChange==='function'){handleGstRateChange(r.value);}"
-                                                class="w-full text-xs font-bold rounded-lg border-slate-300 py-2 bg-white text-slate-800 focus:border-indigo-500 focus:ring-indigo-500">
-                                            <option value="gst_18" {{ old('tax_type', 'gst_18') === 'gst_18' ? 'selected' : '' }}>18% GST</option>
-                                            <option value="sst_15" {{ old('tax_type') === 'sst_15' ? 'selected' : '' }}>15% SST</option>
-                                            <option value="without_tax" {{ old('tax_type') === 'without_tax' ? 'selected' : '' }}>Without Tax (0%)</option>
-                                            <option value="custom" {{ old('tax_type') === 'custom' ? 'selected' : '' }}>Custom Rate</option>
+                                        <label class="bill-field-label" for="company_select">VENDOR NAME</label>
+                                        <select name="company_id" id="company_select" onchange="updateCompanyDetails()" class="bill-select">
+                                            <option value="">-- Select Vendor --</option>
+                                            @foreach($companies as $company)
+                                                <option value="{{ $company->id }}"
+                                                        data-name="{{ $company->name }}"
+                                                        data-template-key="{{ $company->original_template_key ?? ($company->invoice_template ?? '') }}"
+                                                        data-vendor-type="{{ $company->vendor_type ?? (!empty($company->vendor_no) ? 'AGPR' : (!empty($company->vendor_ag_sindh) ? 'AG Sindh' : 'ASPR')) }}"
+                                                        data-vendor-no="{{ $company->vendor_no ?? ($company->vendor_ag_sindh ?? '') }}"
+                                                        data-ntn="{{ $company->ntn ?? '' }}"
+                                                        data-strn="{{ $company->gst ?? '' }}"
+                                                        data-sst="{{ $company->sst ?? '' }}"
+                                                        {{ (string) $selectedCompanyId === (string) $company->id ? 'selected' : '' }}>
+                                                    {{ $company->name }}{{ $company->is_default ? ' (Default)' : '' }}
+                                                </option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Rate (%):</label>
-                                        <div class="relative">
-                                            <input type="number" step="0.01" name="gst_rate" id="gst_rate" value="{{ old('gst_rate', '18') }}" 
-                                                   class="w-full text-xs font-bold rounded-lg border-slate-300 pr-8 py-2 text-right font-mono focus:border-indigo-500 focus:ring-indigo-500" 
-                                                   placeholder="18"
-                                                   oninput="const t=document.getElementById('tax_type_select'); if(t){if(Number(this.value)===0)t.value='without_tax';else if(Number(this.value)===15)t.value='sst_15';else if(Number(this.value)===18)t.value='gst_18';else t.value='custom';} handleGstRateChange(this.value)">
-                                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
-                                        </div>
+                                        <label class="bill-field-label" for="company_vendor_type">VENDOR TYPE</label>
+                                        <select name="vendor_type" id="company_vendor_type" class="bill-select">
+                                            <option value="ASPR" {{ $initialVendorType === 'ASPR' ? 'selected' : '' }}>ASPR</option>
+                                            <option value="AGPR" {{ $initialVendorType === 'AGPR' ? 'selected' : '' }}>AGPR</option>
+                                            <option value="AG Sindh" {{ $initialVendorType === 'AG Sindh' ? 'selected' : '' }}>AG Sindh</option>
+                                        </select>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Amount (PKR):</label>
-                                        <div class="relative">
-                                            <input type="number" step="0.01" name="gst_amount" id="gst_amount" value="{{ old('gst_amount', '0.00') }}" 
-                                                   class="w-full text-xs font-black rounded-lg border-slate-300 pr-10 py-2 text-right font-mono text-indigo-700 focus:border-indigo-500 focus:ring-indigo-500" 
-                                                   placeholder="0.00"
-                                                   oninput="handleGstAmountChange(this.value)">
-                                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 pointer-events-none">PKR</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <p class="text-[10.5px] text-slate-400">Set to 0 if this product head has 0% GST (e.g. non-GST items)</p>
-                            </div>
-
-                            <!-- 2. Withholding / Income Tax Deduction Dual-Linked % & PKR -->
-                            <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-slate-800">
-                                        WITHHOLDING / INCOME TAX DEDUCTION <span class="text-[10px] text-slate-400 font-normal">DUAL-LINKED % & PKR</span>
-                                    </span>
-                                    <span class="text-xs font-extrabold text-rose-600 font-mono bg-rose-50 px-2 py-0.5 rounded border border-rose-100" id="deduction_badge_val">- PKR 0.00</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-3 items-center">
-                                    <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Deduction Rate (%):</label>
-                                        <div class="relative">
-                                            <input type="number" step="0.01" id="deduction_rate" value="0" 
-                                                   class="w-full text-xs font-bold rounded-lg border-slate-300 pr-8 py-2 text-right font-mono text-rose-600 focus:border-rose-500 focus:ring-rose-500" 
-                                                   placeholder="0"
-                                                   oninput="handleDeductionRateChange(this.value)">
-                                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
-                                        </div>
+                                        <label class="bill-field-label" for="company_vendor_no">VENDOR NUMBER</label>
+                                        <input type="text" name="vendor_number" id="company_vendor_no" value="{{ $initialVendorNo }}"
+                                               oninput="document.getElementById('company_agpr_no').value = this.value"
+                                               placeholder="e.g. 33036984" class="bill-input">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Deduction Amount (PKR):</label>
-                                        <div class="relative">
-                                            <input type="number" step="0.01" name="tax_deduction" id="tax_deduction" value="0" 
-                                                   class="w-full text-xs font-black rounded-lg border-slate-300 pr-10 py-2 text-right font-mono text-rose-600 focus:border-rose-500 focus:ring-rose-500" 
-                                                   placeholder="0.00"
-                                                   oninput="handleDeductionAmountChange(this.value)">
-                                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 pointer-events-none">PKR</span>
-                                        </div>
+                                        <label class="bill-field-label" for="company_ntn">NTN #</label>
+                                        <input type="text" name="ntn_number" id="company_ntn" value="{{ $initialNtn }}"
+                                               placeholder="e.g. 3437101-0" class="bill-input">
+                                    </div>
+                                    <div>
+                                        <label class="bill-field-label" for="company_strn">GST / STRN #</label>
+                                        <input type="text" name="strn_number" id="company_strn" value="{{ $initialStrn }}"
+                                               placeholder="e.g. 3777878239067" class="bill-input">
+                                    </div>
+                                    <div>
+                                        <label class="bill-field-label" for="company_sst">SST #</label>
+                                        <input type="text" name="sst_number" id="company_sst" value="{{ $initialSst }}"
+                                               placeholder="e.g. 5347701-2" class="bill-input">
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 3. Milestone / Scope of Work Description -->
-                        <div class="pt-2">
-                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">MILESTONE / SCOPE OF WORK DESCRIPTION</label>
-                            <textarea name="milestone_description" rows="3" placeholder="Procurement of goods / store items as per bill" class="w-full text-xs rounded-xl border-slate-300 focus:border-indigo-500 text-slate-800">{{ old('milestone_description', 'Procurement of goods / store items as per bill') }}</textarea>
+                        <!-- Card: TAXES & DEDUCTIONS -->
+                        <div class="bill-card" id="taxes-deductions-card">
+                            <div class="bill-section-bar">
+                                <div class="bill-tab-left">
+                                    <div class="bill-curved-tab">
+                                        <span class="bill-tab-circle"><i class="fa-solid fa-calculator"></i></span>
+                                        <span>TAXES &amp; DEDUCTIONS</span>
+                                    </div>
+                                    <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="bill-card-body">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
+                                        SALES TAX (GST / SST) DUAL-LINKED % &amp; PKR
+                                    </span>
+                                    <span id="gst_badge_val" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-extrabold">
+                                        + PKR 0.00
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="bill-field-label" for="tax_type_select">TAX MODE</label>
+                                        <select name="tax_type" id="tax_type_select" onchange="handleTaxModeChange()" class="bill-select">
+                                            <option value="gst_18" {{ $initialTaxType === 'gst_18' ? 'selected' : '' }}>18% GST</option>
+                                            <option value="sst_15" {{ $initialTaxType === 'sst_15' ? 'selected' : '' }}>15% SST</option>
+                                            <option value="without_tax" {{ $initialTaxType === 'without_tax' ? 'selected' : '' }}>Without Tax (0%)</option>
+                                            <option value="custom" {{ $initialTaxType === 'custom' ? 'selected' : '' }}>Custom Rate</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="bill-field-label" for="gst_rate">TAX RATE (%)</label>
+                                        <div class="bill-input-wrap">
+                                            <input type="number" step="0.01" min="0" max="100" name="gst_rate" id="gst_rate"
+                                                   value="{{ $initialGstRate }}" oninput="handleGstRateChange()"
+                                                   class="bill-input bill-no-spin pr-7">
+                                            <button type="button" onclick="clearGstRate()" title="Set 0% Tax" class="bill-input-clear">&times;</button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="bill-field-label" for="gst_amount">TAX AMOUNT (PKR)</label>
+                                        <input type="number" step="0.01" min="0" name="gst_amount" id="gst_amount"
+                                               value="{{ $initialGstAmount }}" oninput="handleGstAmountChange()"
+                                               class="bill-input bill-no-spin text-right">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 mt-2">
+                                    <span class="bill-help mt-0">Set to 0 if this product/head has 0% GST (e.g. non-GST items)</span>
+                                    <button type="button" onclick="toggleWhtDrawer()" class="text-[10.5px] font-bold text-slate-500 hover:text-blue-700 shrink-0 cursor-pointer">
+                                        + WHT
+                                    </button>
+                                </div>
+
+                                <div id="wht-optional-drawer" class="hidden mt-2 pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="bill-field-label">WHT RATE (%)</label>
+                                        <input type="number" step="0.01" min="0" max="100" id="deduction_rate_vis" value="0"
+                                               oninput="syncWhtFromRate(this.value)" class="bill-input bill-no-spin h-8 text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="bill-field-label">WHT AMOUNT (PKR)</label>
+                                        <input type="number" step="0.01" min="0" id="deduction_amount_vis" value="{{ $initialTaxDeduction }}"
+                                               oninput="syncWhtFromAmount(this.value)" class="bill-input bill-no-spin h-8 text-xs text-right">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Right Column: INVOICE FINANCIAL SUMMARY + COMPACT BUDGET COMPLIANCE (50% Column) -->
-                    <div class="flex flex-col gap-5 h-full">
-                        
-                        <!-- Top: INVOICE FINANCIAL SUMMARY -->
-                        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                            <div class="text-xs font-bold text-slate-800 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center justify-between">
-                                <span>INVOICE FINANCIAL SUMMARY</span>
-                                <span class="text-[10px] text-slate-400 font-medium">Editable in % or PKR</span>
+                    <!-- COLUMN 3: INVOICE FINANCIAL SUMMARY + BUDGET COMPLIANCE -->
+                    <div class="bill-col-stack">
+                        <!-- Card: INVOICE FINANCIAL SUMMARY -->
+                        <div class="bill-card">
+                            <div class="bill-section-bar">
+                                <div class="bill-tab-left">
+                                    <div class="bill-curved-tab">
+                                        <span class="bill-tab-circle"><i class="fa-solid fa-coins"></i></span>
+                                        <span>INVOICE FINANCIAL SUMMARY</span>
+                                    </div>
+                                    <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                    </svg>
+                                </div>
+                                <div class="bill-bar-right">
+                                    <span class="text-[9.5px] font-extrabold uppercase tracking-tight text-blue-800 whitespace-nowrap">% / PKR</span>
+                                </div>
                             </div>
 
-                            <div class="space-y-2.5 text-xs">
-                                <div class="flex justify-between items-center text-slate-600">
-                                    <span class="font-medium">Subtotal (Gross Items):</span>
-                                    <span class="font-bold text-slate-900 font-mono" id="subtotal_display">PKR 0.00</span>
+                            <div class="bill-card-body flex flex-col justify-between gap-2.5">
+                                <div class="flex items-center justify-end">
+                                    <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-extrabold uppercase tracking-wider text-blue-700">Editable in % or PKR</span>
                                 </div>
-                                <div class="flex justify-between items-center text-slate-600">
-                                    <span class="font-medium">Sales Tax (GST):</span>
-                                    <span class="font-bold text-indigo-700 font-mono" id="summary_gst_display">+ PKR 0.00</span>
+                                <div class="space-y-2 text-[13px]">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-semibold text-slate-600">Subtotal (Gross Items)</span>
+                                        <span id="subtotal_display" class="font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-semibold text-slate-600">Sales Tax (GST)</span>
+                                        <span id="summary_gst_display" class="font-extrabold text-red-600 tabular-nums">+ PKR 0.00</span>
+                                    </div>
+                                    <div id="summary_ded_row" class="hidden flex items-center justify-between">
+                                        <span class="font-semibold text-slate-600">Withholding Tax (WHT)</span>
+                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR 0.00</span>
+                                    </div>
                                 </div>
-                                <div class="flex justify-between items-center text-slate-600">
-                                    <span class="font-medium">Withholding Deduction:</span>
-                                    <span class="font-bold text-rose-600 font-mono" id="summary_deduction_display">- PKR 0.00</span>
-                                </div>
-                                
-                                <div class="border-t-2 border-slate-800 pt-3 mt-1 flex justify-between items-center">
-                                    <span class="font-black text-slate-900 uppercase tracking-wider text-xs">NET PAYABLE:</span>
-                                    <span class="text-xl font-black text-emerald-700 font-mono" id="net_display">PKR 0.00</span>
+
+                                <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between">
+                                    <span class="text-[13px] font-extrabold uppercase tracking-wide text-slate-900">NET PAYABLE:</span>
+                                    <span id="net_display" class="text-[18px] font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Bottom: Selected Compact BUDGET COMPLIANCE Card (Matched to Image 3) -->
-                        <div id="budget-alert-box" class="bg-emerald-50/60 p-5 sm:p-6 rounded-2xl border border-emerald-300 shadow-xs flex-1 flex flex-col space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-5 h-5 rounded-full bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.749.749 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+                        <!-- Card: BUDGET COMPLIANCE -->
+                        <div class="bill-card" id="budget-alert-box">
+                            <div class="bill-section-bar">
+                                <div class="bill-tab-left">
+                                    <div class="bill-curved-tab">
+                                        <span class="bill-tab-circle"><i class="fa-solid fa-layer-group"></i></span>
+                                        <span>BUDGET COMPLIANCE</span>
+                                    </div>
+                                    <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="bill-card-body flex flex-col justify-between">
+                                <div id="budget-alert-banner" class="rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug">
+                                    <span id="budget-alert-text">Please select a target department to verify available (Released) Budget Balance.</span>
+                                </div>
+
+                                <div class="bill-comp-grid">
+                                    <div class="bill-comp-tile bill-comp-blue">
+                                        <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></div>
+                                        <span class="bill-comp-k text-[#173870]">Released Budget</span>
+                                        <span id="comp-avail" class="bill-comp-v text-[#0b2863] tabular-nums">PKR 0.00</span>
+                                        <svg class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.65"/>
+                                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.95"/>
                                         </svg>
+                                    </div>
+                                    <div class="bill-comp-tile bill-comp-amber">
+                                        <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                                        <span class="bill-comp-k text-[#B94E00]">This Bill</span>
+                                        <span id="comp-bill" class="bill-comp-v text-[#7C2D12] tabular-nums">PKR 0.00</span>
+                                        <svg class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
+                                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
+                                        </svg>
+                                    </div>
+                                    <div id="comp-rem-tile" class="bill-comp-tile bill-comp-green">
+                                        <div id="comp-rem-icon" class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></div>
+                                        <span id="comp-rem-label" class="bill-comp-k text-[#315D32]">Remaining Budget</span>
+                                        <span id="comp-rem" class="bill-comp-v text-[#1B4332] tabular-nums">PKR 0.00</span>
+                                        <svg id="comp-rem-wave" class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
+                                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Full-Width Card: 2 INVOICE ITEMS & DETAILS -->
+                <div class="bill-card mb-3.5">
+                    <div class="bill-section-bar">
+                        <div class="bill-tab-left">
+                            <div class="bill-curved-tab">
+                                <span class="bill-tab-circle"><i class="fa-solid fa-cart-shopping"></i></span>
+                                <span>2 &nbsp;INVOICE ITEMS &amp; DETAILS</span>
+                            </div>
+                            <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                            </svg>
+                        </div>
+
+                        <div id="non-pol-card2-head" class="bill-bar-right">
+                            <span id="items-counter" class="bill-hbtn-count">1 Row</span>
+                            <button type="button" onclick="addProductRow()" class="bill-hbtn-primary">
+                                <i class="fa-solid fa-plus"></i> Add Item
+                            </button>
+                            <button type="button" id="toggle-paste-btn" onclick="togglePastePanel()" class="bill-hbtn-outline">
+                                <i class="fa-solid fa-table-cells"></i> Paste from Excel / Text
+                            </button>
+                            <button type="button" onclick="openCatalogModal()" class="bill-hbtn-outline">
+                                <i class="fa-solid fa-layer-group"></i> Pick from Catalog
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bill-card-body">
+                        <!-- Quick Paste Control Strip (Auto-Hidden in POL Mode by pol_billing_engine CSS) -->
+                        <div id="quick-paste-panel" class="mb-2.5 pb-2 border-b border-slate-100">
+                            <div class="flex flex-wrap items-center gap-3 mb-1.5">
+                                <label class="inline-flex items-center gap-2 text-[12px] font-bold text-slate-900 cursor-pointer" onclick="focusPasteTextarea()">
+                                    <input type="radio" checked readonly class="accent-blue-600 w-3.5 h-3.5">
+                                    <span>Quick Paste from Excel (Description, Qty, Price)</span>
+                                </label>
+                                <button type="button" onclick="triggerAutoPopulatePaste()"
+                                        class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center gap-1 hover:bg-emerald-100 cursor-pointer">
+                                    <i class="fa-solid fa-rotate"></i> Auto-populate
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] font-semibold text-slate-700 leading-normal">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <input type="radio" name="paste_mode" value="append" class="accent-blue-600 w-3.5 h-3.5">
+                                    <span>Append to Table</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <input type="radio" name="paste_mode" value="replace" checked class="accent-blue-600 w-3.5 h-3.5">
+                                    <span>Replace Existing Rows</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <input type="checkbox" id="paste_save_catalog" checked class="accent-blue-600 rounded w-3.5 h-3.5">
+                                    <span>Save to Products Catalog too</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <input type="checkbox" id="paste_insert_invoice" checked class="accent-blue-600 rounded w-3.5 h-3.5">
+                                    <span>Insert into Invoice</span>
+                                </label>
+                            </div>
+
+                            <!-- Expandable Excel Paste Box -->
+                            <div id="excel-paste-box" class="hidden mt-2.5 rounded-xl border border-blue-200 bg-blue-50/60 p-2.5">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[11px] font-bold text-blue-900">
+                                        Paste rows copied from Excel / CSV (`Description`, `Qty`, `Unit`, `Unit Price` or `Description | Qty | Price`):
                                     </span>
-                                    <span class="text-xs font-black text-slate-800 tracking-wider uppercase">BUDGET COMPLIANCE</span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="applyExcelPasteToInvoice()"
+                                                class="px-3 py-1 rounded-md bg-blue-600 text-white text-[11px] font-bold hover:bg-blue-700 cursor-pointer">
+                                            Populate Rows
+                                        </button>
+                                        <button type="button" onclick="togglePastePanel(false)"
+                                                class="px-2 py-1 rounded-md bg-white border border-slate-300 text-slate-600 text-[11px] font-bold hover:bg-slate-50 cursor-pointer">
+                                            Close
+                                        </button>
+                                    </div>
                                 </div>
-                                <span id="budget-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                                    ✓ Budget Compliant
-                                </span>
-                            </div>
-
-                            <p id="budget-alert-text" class="text-[11.5px] text-slate-600 leading-relaxed">
-                                Please select a target department to verify available released budget balance.
-                            </p>
-
-                            <!-- 3-Pill Stat Boxes from Image 3 (Soft Tinted Colors & Updated Labels) -->
-                            <div class="grid grid-cols-3 gap-2.5 pt-1">
-                                
-<div class="bg-blue-100 rounded-xl p-3 border border-blue-300 shadow-sm text-center transition">
-    <span class="block text-[10px] font-bold text-blue-800 uppercase tracking-wider">Released Budget</span>
-    <span id="comp-avail" class="block text-xs font-black text-blue-950 font-mono mt-0.5 truncate">PKR 0.00</span>
-</div>
-
-                                <div class="bg-amber-50/80 rounded-xl p-3 border border-amber-200/90 shadow-2xs text-center transition">
-                                    <span class="block text-[10px] font-bold text-amber-700 uppercase tracking-wider">This Bill</span>
-                                    <span id="comp-bill" class="block text-xs font-black text-amber-950 font-mono mt-0.5 truncate">PKR 0.00</span>
-                                </div>
-                                <div class="bg-emerald-50/80 rounded-xl p-3 border border-emerald-200/90 shadow-2xs text-center transition">
-                                    <span class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Remaining Budget</span>
-                                    <span id="comp-rem" class="block text-xs font-black text-emerald-950 font-mono mt-0.5 truncate">PKR 0.00</span>
-                                </div>
+                                <textarea id="excel_paste_input" rows="3"
+                                          placeholder="Example:&#10;Cat6 Shielded Ethernet Cable 305m Roll&#9;12&#9;Nos&#9;18500&#10;A4 Photocopy Paper 80gsm 500 Sheets&#9;10&#9;Reams&#9;1450"
+                                          class="w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500"></textarea>
                             </div>
                         </div>
 
+                        <!-- Dynamic Al-Mehran POL Daily Log Engine Partial (Required for POL Vendors) -->
+                        @include('bills.partials.pol_invoice_sheet')
+
+                        <!-- Standard Items Table -->
+                        <div id="non-pol-items-wrap">
+                            <div class="bill-table-frame">
+                                <table class="bill-items-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 72px;">Sr. No.</th>
+                                            <th>Item Description</th>
+                                            <th style="width: 110px;">Qty <span class="bill-req">*</span></th>
+                                            <th style="width: 120px;">Unit</th>
+                                            <th style="width: 175px;">Unit Price (PKR) <span class="bill-req">*</span></th>
+                                            <th style="width: 155px;">Total (PKR)</th>
+                                            <th style="width: 72px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="items-body">
+                                        @foreach($oldItems as $idx => $item)
+                                            @php
+                                                $qVal = (float) ($item['quantity'] ?? 1);
+                                                $pVal = (float) ($item['unit_price'] ?? 0);
+                                                $rowTot = $qVal * $pVal;
+                                            @endphp
+                                            <tr class="item-row">
+                                                <td class="row-sr text-center text-slate-700 font-semibold">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td>
+                                                    <input type="text" name="items[{{ $idx }}][item_name]"
+                                                           value="{{ $item['item_name'] ?? '' }}" required
+                                                           placeholder="Type description or pick from catalog..."
+                                                           class="bill-cell-input item-name-input text-center">
+                                                </td>
+                                                <td>
+                                                    <input type="number" step="0.01" min="0.01" name="items[{{ $idx }}][quantity]"
+                                                           value="{{ $item['quantity'] ?? 1 }}" required
+                                                           oninput="onItemCellInput(this)"
+                                                           class="bill-cell-input item-qty text-center bill-no-spin">
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="items[{{ $idx }}][unit]"
+                                                           value="{{ $item['unit'] ?? 'Nos' }}"
+                                                           placeholder="Nos"
+                                                           class="bill-cell-input item-unit text-center">
+                                                </td>
+                                                <td>
+                                                    <input type="number" step="0.01" min="0" name="items[{{ $idx }}][unit_price]"
+                                                           value="{{ $item['unit_price'] ?? 0 }}" required
+                                                           oninput="onItemCellInput(this)"
+                                                           class="bill-cell-input item-price text-center bill-no-spin">
+                                                </td>
+                                                <td class="row-total text-center font-bold text-slate-900 tabular-nums">
+                                                    {{ number_format($rowTot, 2) }}
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" onclick="removeItemRow(this)" class="tr-act-btn tr-act-delete" title="Remove Item">
+                                                        <i class="fa-regular fa-trash-can text-[13px]"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Table Footer Links & Optional Attachment Trigger -->
+                            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                                <div class="flex flex-wrap items-center gap-3 text-[12px] font-bold">
+                                    <button type="button" onclick="addProductRow()" class="text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-plus"></i> Add Another Line Item
+                                    </button>
+                                    <span class="text-slate-300">|</span>
+                                    <a href="{{ route('products.index') }}" class="text-blue-700 hover:text-blue-900 inline-flex items-center gap-1.5 no-underline">
+                                        <i class="fa-solid fa-gear"></i> Manage / Import Catalog
+                                    </a>
+                                </div>
+
+                                <button type="button" onclick="toggleExtraOptions()" class="text-[11.5px] font-bold text-slate-500 hover:text-blue-700 inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-paperclip"></i>
+                                    <span>Dispatch Date &amp; Attachment (Optional)</span>
+                                </button>
+                            </div>
+
+                            <!-- Collapsible Optional Dispatch & Attachment Drawer -->
+                            <div id="extra-dispatch-drawer" class="hidden mt-3 rounded-xl border border-blue-200 bg-slate-50 p-3 grid grid-cols-1 md:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="bill-field-label" for="milestone_description">MILESTONE / SUMMARY</label>
+                                    <input type="text" name="milestone_description" id="milestone_description" value="{{ old('milestone_description') }}"
+                                           placeholder="Optional delivery note" class="bill-input">
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="dispatch_date">DISPATCH DATE</label>
+                                    <input type="date" name="dispatch_date" id="dispatch_date" value="{{ old('dispatch_date') }}" class="bill-input">
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="remarks">REMARKS</label>
+                                    <input type="text" name="remarks" id="remarks" value="{{ old('remarks') }}"
+                                           placeholder="Optional internal note" class="bill-input">
+                                </div>
+                                <div>
+                                    <label class="bill-field-label" for="attachment">SUPPORTING DOCUMENT</label>
+                                    <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png"
+                                           class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- CARD 4: Supporting Document & Daily Dispatch Register -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-                        <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">4</span>
-                        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Supporting Document & Dispatch Details</h3>
-                    </div>
+                <!-- 3. Bottom Action Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button type="button" onclick="confirmCancelReturn('{{ route('bills.index') }}')" class="bill-btn-cancel">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Cancel &amp; Return</span>
+                    </button>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Supporting Document / Invoice Scan (PDF / Image)</label>
-                            <input type="file" name="attachment" accept=".pdf,.docx,.zip,.jpg,.png" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-lg p-1">
-                            <p class="text-[11px] text-slate-400 mt-1">Upload verified delivery challan, vendor bill, or inspection memo.</p>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bill Dispatch Date <span class="text-slate-400 font-normal">(Daily Report)</span></label>
-                            <input type="date" name="dispatch_date" value="{{ old('dispatch_date') }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
-                            <p class="text-[11px] text-slate-400 mt-1">Date when bill voucher was dispatched to the department.</p>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Dispatch Remarks / Mode <span class="text-slate-400 font-normal">(e.g. Rider By Hand)</span></label>
-                            <input type="text" name="remarks" value="{{ old('remarks', 'Rider By Hand') }}" placeholder="e.g. Rider By Hand, TCS, Hand Delivery" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
-                            <p class="text-[11px] text-slate-400 mt-1">Carrier method or special delivery remarks.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Systematic Submit Bar -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <a href="{{ route('bills.index') }}" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-                        &larr; Cancel & Return
-                    </a>
-                    <button type="submit" id="submit-btn" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-2">
-                        <span>Confirm & Submit Bill</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    <button type="submit" id="submit_bill_btn" class="bill-btn-submit">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Confirm &amp; Submit Bill</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal: Quick Add New Budget Head / Product (Placed cleanly outside main bill-form) -->
-    <div id="new-head-modal" style="display: none;" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-            <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    
-<span class="w-9 h-9 rounded-xl bg-indigo-600 from-indigo-500 via-indigo-600 to-blue-700 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
-    <svg xmlns="http://www.w3.org/2000/svg"
-         width="20" height="20" viewBox="0 0 24 24"
-         fill="none" stroke="currentColor"
-         stroke-width="1.8" stroke-linecap="round"
-         stroke-linejoin="round">
-        <rect x="3" y="5" width="18" height="15" rx="2"/>
-        <path d="M3 9h18"/>
-        <path d="M16 14h.01"/>
-        <path d="M7 5V3h10v2"/>
-    </svg>
-</span>
-
-                    <div>
-                        <h3 class="text-sm font-bold tracking-tight">Account Head & Budget Management</h3>
-                    </div>
+    <!-- Modal 1: Financial Period Help & Info -->
+    <div id="fy-help-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Financial Period &amp; Quarter Rules</span>
                 </div>
-                <button type="button" onclick="closeNewHeadModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+                <button type="button" onclick="closeModalById('fy-help-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
             </div>
-
-            <form id="quick-head-form" onsubmit="handleNewHeadSubmit(event)" class="p-5 space-y-3.5">
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="col-span-1">
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Head of Account</label>
-                        <input type="text" id="quick_head_code" placeholder="e.g. A03806" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Head Description <span class="text-rose-500">*</span></label>
-                        <input type="text" id="quick_head_name" required placeholder="e.g. Transportation of Goods" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
-                    </div>
+            <div class="p-5 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+                <p>Pakistan Government Fiscal Year runs from <strong>1st July to 30th June</strong>:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>1st Qtr:</strong> July – September</li>
+                    <li><strong>2nd Qtr:</strong> October – December</li>
+                    <li><strong>3rd Qtr:</strong> January – March</li>
+                    <li><strong>4th Qtr:</strong> April – June</li>
+                </ul>
+                <p class="text-slate-500">Changing the <strong>Bill Date</strong> automatically updates the Quarter unless you manually select another quarter.</p>
+                <div class="pt-2 text-right">
+                    <button type="button" onclick="closeModalById('fy-help-modal')" class="px-4 py-1.5 rounded-lg bg-[#1565C0] text-white font-bold cursor-pointer">Got It</button>
                 </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- 1. Total Original Budget (PKR) -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                            Total Original Budget (PKR)
-                        </label>
-                        <input type="number" step="0.01" min="0"
-                            id="quick_head_original"
-                            placeholder="e.g. 50000"
-                            class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
-                        <p class="text-[10px] text-slate-400 mt-1">
-                            Full financial year original budget allocation
-                        </p>
-                    </div>
-
-                    <!-- 2. Released Budget -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                            Released Budget <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="number" step="0.01" min="0"
-                            id="quick_head_released"
-                            required
-                            placeholder="e.g. 20000"
-                            class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
-                        <p class="text-[10px] text-slate-400 mt-1">
-                            Released / sanctioned budget amount
-                        </p>
-                    </div>
-                </div>
-
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Financial Year</label>
-                        <input type="text" id="quick_head_year" value="2026" placeholder="2026" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Notes / Remarks</label>
-                        <input type="text" id="quick_head_notes" placeholder="e.g. Sanctioned grant for transport" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
-                    </div>
-                </div>
-
-                <div id="quick-head-error" class="text-xs text-rose-600 font-semibold hidden"></div>
-
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeNewHeadModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
-                    <button type="submit" id="quick-head-btn" class="px-5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-sm flex items-center gap-1.5">
-                        <span>Save & Use Head</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Quick Add New Company (Placed cleanly outside main bill-form) -->
-    <div id="new-company-modal" style="display: none;" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-            <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                    </span>
-                    <div>
-                        <h3 class="text-sm font-bold tracking-tight">Register New Company / Supplier</h3>
-                        <p class="text-[10px] text-slate-300">Add company details for instant bill selection</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeNewCompanyModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
             </div>
-
-            <form id="quick-company-form" onsubmit="handleQuickCompanySubmit(event)" class="p-5 space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Company Name <span class="text-rose-500">*</span></label>
-                    <input type="text" id="quick_comp_name" required placeholder="e.g. M/S. Apex Tech Solutions" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Vendor No (AGPR)</label>
-                        <input type="text" id="quick_comp_vendor_no" placeholder="e.g. 30368984" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">NTN Number</label>
-                        <input type="text" id="quick_comp_ntn" placeholder="e.g. 3437101-0" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">GST / STRN Number</label>
-                        <input type="text" id="quick_comp_gst" placeholder="e.g. 3277876289057" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">SST / SRB Number</label>
-                        <input type="text" id="quick_comp_sst" placeholder="e.g. S3437101-2" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contact Phone</label>
-                        <input type="text" id="quick_comp_phone" placeholder="e.g. 0331-2449892" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email</label>
-                        <input type="email" id="quick_comp_email" placeholder="e.g. info@company.com" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Company Address</label>
-                    <input type="text" id="quick_comp_address" placeholder="e.g. Office # 1/2 Block # 6, PECHS Karachi" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                </div>
-
-                <div id="quick-comp-error" class="text-xs text-rose-600 font-semibold hidden"></div>
-
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeNewCompanyModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
-                    <button type="submit" id="quick-comp-btn" class="px-5 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-sm flex items-center gap-1.5">
-                        <span>Save & Use Company</span>
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 
-    <!-- Interactive JavaScript for Dynamic Rows, Multi-Products & Budget Guard -->
+    <!-- Modal 2: Add New Budget Head -->
+    <div id="new-head-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                    <i class="fa-solid fa-folder-plus"></i>
+                    <span>Add New Budget Head</span>
+                </div>
+                <button type="button" onclick="closeModalById('new-head-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <div>
+                    <label class="bill-field-label">HEAD NAME / DESCRIPTION <span class="bill-req">*</span></label>
+                    <input type="text" id="modal_head_name" placeholder="e.g. Computer Hardware / Stationery" class="bill-input">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="bill-field-label">HEAD CODE</label>
+                        <input type="text" id="modal_head_code" placeholder="e.g. A03901" class="bill-input">
+                    </div>
+                    <div>
+                        <label class="bill-field-label">ALLOCATED BUDGET (PKR)</label>
+                        <input type="number" step="0.01" min="0" id="modal_head_budget" placeholder="0.00" class="bill-input bill-no-spin">
+                    </div>
+                </div>
+                <div id="new-head-msg" class="hidden text-xs font-bold"></div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalById('new-head-modal')" class="bill-hbtn-outline px-4 py-2">Cancel</button>
+                    <button type="button" onclick="submitNewHead()" class="bill-hbtn-primary px-4 py-2">Save Budget Head</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add New Vendor / Billing Company -->
+    <div id="new-company-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Add New Vendor / Billing Company</span>
+                </div>
+                <button type="button" onclick="closeModalById('new-company-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="bill-field-label">COMPANY / VENDOR NAME <span class="bill-req">*</span></label>
+                        <input type="text" id="mc_name" placeholder="e.g. Alpha Traders Pvt Ltd" class="bill-input">
+                    </div>
+                    <div>
+                        <label class="bill-field-label">VENDOR TYPE</label>
+                        <select id="mc_vendor_type" class="bill-select">
+                            <option value="ASPR">ASPR</option>
+                            <option value="AGPR">AGPR</option>
+                            <option value="AG Sindh">AG Sindh</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="bill-field-label">VENDOR NUMBER</label>
+                        <input type="text" id="mc_vendor_no" placeholder="e.g. 33036984" class="bill-input">
+                    </div>
+                    <div>
+                        <label class="bill-field-label">NTN #</label>
+                        <input type="text" id="mc_ntn" placeholder="e.g. 3437101-0" class="bill-input">
+                    </div>
+                    <div>
+                        <label class="bill-field-label">GST / STRN #</label>
+                        <input type="text" id="mc_strn" placeholder="e.g. 3777878239067" class="bill-input">
+                    </div>
+                    <div>
+                        <label class="bill-field-label">SST #</label>
+                        <input type="text" id="mc_sst" placeholder="e.g. 5347701-2" class="bill-input">
+                    </div>
+                </div>
+                <div id="new-company-msg" class="hidden text-xs font-bold"></div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalById('new-company-modal')" class="bill-hbtn-outline px-4 py-2">Cancel</button>
+                    <button type="button" onclick="submitNewCompany()" class="bill-hbtn-primary px-4 py-2">Save Vendor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Pick Products from Catalog -->
+    <div id="catalog-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Pick Items from Catalog</span>
+                </div>
+                <button type="button" onclick="closeModalById('catalog-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <input type="text" id="catalog_search_input" oninput="filterCatalogList(this.value)"
+                       placeholder="Search product catalog by name or unit..." class="bill-input">
+                <div class="max-h-72 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100" id="catalog-items-list">
+                    @forelse($products as $prod)
+                        <div class="catalog-pick-row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-blue-50/70"
+                             data-search="{{ strtolower(($prod->name ?? '') . ' ' . ($prod->unit ?? '')) }}">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-900 truncate">{{ $prod->name }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500">
+                                    Unit: {{ $prod->unit ?? 'Nos' }} &bull; Default Rate: PKR {{ number_format((float) ($prod->unit_price ?? 0), 2) }}
+                                </div>
+                            </div>
+                            <button type="button"
+                                    onclick='pickCatalogProduct(@json($prod->name), @json($prod->unit ?? "Nos"), {{ (float) ($prod->unit_price ?? 0) }})'
+                                    class="bill-hbtn-primary shrink-0">
+                                <i class="fa-solid fa-plus"></i> Insert
+                            </button>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs font-semibold text-slate-500">
+                            No catalog items found yet. You can import or add items via Manage / Import Catalog.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        let rowCount = 1;
-        const catalogProducts = @json(isset($products) ? $products : []);
-
-        // Department Budget Heads mapped by Department ID
-        const departmentBudgetHeads = {
-            @foreach($departments as $dept)
-                "{{ $dept->id }}": [
-                    @foreach($dept->budgetHeads as $head)
-                    {
-                        id: {{ $head->id }},
-                        code: @json($head->head_code ?? ''),
-                        name: @json($head->head_name ?? ''),
-                        original: {{ (float) $head->original_budget }},
-                        released: {{ (float) $head->released_budget }},
-                        expenditure: {{ (float) $head->expenditure }},
-                        balance: {{ (float) $head->released_balance }}
-                    },
-                    @endforeach
-                ],
-            @endforeach
-        };
-
-        function handleProductSelect(input) {
-            const val = (input.value || '').trim().toLowerCase();
-            if (!val) return;
-            const match = catalogProducts.find(p => (p.description || '').toLowerCase() === val);
-            if (match) {
-                const tr = input.closest('tr');
-                if (match.unit) {
-                    const unitInput = tr.querySelector('input[name*="[unit]"]');
-                    if (unitInput) {
-                        unitInput.value = match.unit;
-                    }
-                }
-                const priceInput = tr.querySelector('.item-price');
-                if (priceInput && match.default_price && parseFloat(match.default_price) > 0) {
-                    if (!priceInput.value || parseFloat(priceInput.value) === 0) {
-                        priceInput.value = match.default_price;
-                        calcRow(priceInput);
-                    }
-                }
-                if (match.head_of_account) {
-                    const headInput = document.getElementById('head_of_account');
-                    if (headInput && !headInput.dataset.manualEdit) {
-                        headInput.value = match.head_of_account;
-                    }
-                }
-                if (match.head_description) {
-                    const headDescInput = document.getElementById('head_description');
-                    if (headDescInput && (!headDescInput.value || headDescInput.value === 'Others')) {
-                        headDescInput.value = match.head_description;
-                    }
-                } else if (match.head_of_account) {
-                    const headDescInput = document.getElementById('head_description');
-                    if (headDescInput && (!headDescInput.value || headDescInput.value === 'Others')) {
-                        headDescInput.value = match.head_of_account;
-                    }
-                }
-            }
-        }
-
-        let unitColumnForced = true;
-
-        function showUnitColumn() {
-            // Unit column is now permanent
-        }
-
-        function checkUnitColumnVisibility() {
-            // Unit column is now permanently displayed beside Quantity
-        }
-
-        function addProductRow(desc = '', unit = 'Nos', price = 0, qty = 1) {
-            const tbody = document.getElementById('items-body');
-            const newIndex = rowCount++;
-            
-            const tr = document.createElement('tr');
-            tr.className = 'item-row hover:bg-slate-50/50 transition';
-
-            const polQtyStep = (typeof isAlMehranCompanySelected === 'function' && isAlMehranCompanySelected()) ? '0.001' : '0.01';
-            tr.innerHTML = `
-                <td class="p-3 text-center font-bold text-slate-400 row-num">` + (tbody.children.length + 1) + `</td>
-                ` + (typeof buildPolCellsHtml === 'function' ? buildPolCellsHtml(newIndex) : '') + `
-                <td class="p-3">
-                    <input type="text" name="items[` + newIndex + `][item_name]" value="${escapeHtml(desc)}" list="products-catalog-list" oninput="this.dataset.manualPolEdit='1'; handleProductSelect(this)" required placeholder="Type description or pick from catalog..." class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 focus:ring-indigo-500">
-                </td>
-                <td class="p-3 w-28">
-                    <input type="number" step="${polQtyStep}" min="${polQtyStep}" name="items[` + newIndex + `][quantity]" value="${qty}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-qty font-bold" oninput="calcRow(this)">
-                </td>
-                <td class="p-3 w-28">
-                    <input type="text" name="items[` + newIndex + `][unit]" value="${escapeHtml(unit || 'Nos')}" list="unit-options-list" placeholder="e.g. Box" class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-unit font-semibold">
-                </td>
-                <td class="p-3 w-36">
-                    <input type="number" step="0.01" min="0" name="items[` + newIndex + `][unit_price]" value="${price}" required class="w-full text-xs rounded-lg border-slate-200 focus:border-indigo-500 item-price font-bold" oninput="calcRow(this)">
-                </td>
-                <td class="p-3 w-36 text-right">
-                    <span class="font-extrabold text-slate-800 row-total font-mono text-xs">` + (parseFloat(qty) * parseFloat(price)).toFixed(2) + `</span>
-                </td>
-                <td class="p-3 w-12 text-center">
-                    <button type="button" onclick="removeRow(this)" class="text-slate-300 hover:text-rose-500 transition remove-btn" title="Remove item">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    </button>
-                </td>
-            `;
-            tbody.appendChild(tr);
-            updateCounters();
-            calcTotals();
-        }
-
-        function escapeHtml(text) {
-            if (!text) return '';
-            return String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#039;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        /* Catalog Modal Functions */
-        function openCatalogModal() {
-            const modal = document.getElementById('catalog-modal');
-            if (modal) {
-                modal.style.display = 'flex';
-                document.getElementById('catalog-search').value = '';
-                filterCatalogModal();
-                updateCatalogSelectedCount();
-            }
-        }
-
-        function closeCatalogModal() {
-            const modal = document.getElementById('catalog-modal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-        }
-
-        function filterCatalogModal() {
-            const q = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
-            const items = document.querySelectorAll('#catalog-list .catalog-item');
-            items.forEach(el => {
-                const text = el.getAttribute('data-search') || '';
-                if (!q || text.includes(q)) {
-                    el.style.display = 'flex';
-                } else {
-                    el.style.display = 'none';
-                }
-            });
-        }
-
-        function toggleSelectAllCatalog(checked) {
-            const visibleItems = document.querySelectorAll('#catalog-list .catalog-item');
-            visibleItems.forEach(item => {
-                if (item.style.display !== 'none') {
-                    const cb = item.querySelector('.catalog-check');
-                    if (cb) cb.checked = checked;
-                }
-            });
-            updateCatalogSelectedCount();
-        }
-
-        function updateCatalogSelectedCount() {
-            const checked = document.querySelectorAll('#catalog-list .catalog-check:checked');
-            const countEl = document.getElementById('catalog-selected-count');
-            if (countEl) {
-                countEl.textContent = checked.length + ' item' + (checked.length === 1 ? '' : 's') + ' selected';
-            }
-        }
-
-        // Attach change listener to checkboxes
-        document.addEventListener('change', function(e) {
-            if (e.target && e.target.classList.contains('catalog-check')) {
-                updateCatalogSelectedCount();
-            }
-        });
-
-        function insertSelectedProducts() {
-            const checkedBoxes = Array.from(document.querySelectorAll('#catalog-list .catalog-check:checked'));
-            if (checkedBoxes.length === 0) {
-                alert('Please select at least one product from the list.');
-                return;
-            }
-
-            const tbody = document.getElementById('items-body');
-            const rows = tbody.querySelectorAll('.item-row');
-
-            // Check if first row is completely empty
-            let firstRowHandled = false;
-            if (rows.length === 1) {
-                const firstInput = rows[0].querySelector('input[name*="[item_name]"]');
-                if (firstInput && (!firstInput.value || firstInput.value.trim() === '')) {
-                    const firstCb = checkedBoxes[0];
-                    const desc = firstCb.getAttribute('data-description');
-                    const unit = firstCb.getAttribute('data-unit') || '';
-                    const price = parseFloat(firstCb.getAttribute('data-price')) || 0;
-
-                    firstInput.value = desc;
-                    const unitInput = rows[0].querySelector('input[name*="[unit]"]');
-                    if (unitInput && unit) {
-                        unitInput.value = unit;
-                    }
-                    const priceInput = rows[0].querySelector('.item-price');
-                    if (priceInput) priceInput.value = price;
-                    calcRow(priceInput || firstInput);
-
-                    checkedBoxes.shift(); // Remove first since it filled the existing row
-                    firstRowHandled = true;
-                }
-            }
-
-            // Append additional rows for the remaining checked items
-            checkedBoxes.forEach(cb => {
-                const desc = cb.getAttribute('data-description');
-                const unit = cb.getAttribute('data-unit') || '';
-                const price = parseFloat(cb.getAttribute('data-price')) || 0;
-                addProductRow(desc, unit, price, 1);
-            });
-
-            // Uncheck all checkboxes in modal for next time
-            document.querySelectorAll('#catalog-list .catalog-check').forEach(cb => cb.checked = false);
-            updateCatalogSelectedCount();
-            closeCatalogModal();
-            calcTotals();
-            checkUnitColumnVisibility();
-        }
-
-        /* Quick Paste from Excel / Multi-Line Text Functions */
-        function togglePastePanel() {
-            const panel = document.getElementById('quick-paste-panel');
-            if (!panel) return;
-            if (panel.style.display === 'none' || panel.classList.contains('hidden')) {
-                panel.style.display = 'block';
-                panel.classList.remove('hidden');
-                document.getElementById('excel-paste-input').focus();
-            } else {
-                panel.style.display = 'none';
-                panel.classList.add('hidden');
-            }
-        }
-
-        function clearPasteInput() {
-            const input = document.getElementById('excel-paste-input');
-            if (input) input.value = '';
-            const status = document.getElementById('paste-live-status');
-            if (status) status.textContent = '';
-        }
-
-        function parseExcelLines(text) {
-            if (!text) return [];
-            const rawLines = text.split(/\r\n|\r|\n/);
-            const items = [];
-
-            rawLines.forEach((rawLine, idx) => {
-                const line = rawLine.trim();
-                if (!line) return;
-
-                // Check header
-                const lower = line.toLowerCase();
-                if (idx === 0 && lower.includes('description') && (lower.includes('qty') || lower.includes('price'))) {
-                    return; // Skip header row
-                }
-
-                // Delimiter: tab (\t) or comma (,) or pipe (|)
-                let delimiter = null;
-                if (rawLine.includes('\t')) delimiter = '\t';
-                else if (rawLine.includes('|')) delimiter = '|';
-                else if (rawLine.includes(',')) delimiter = ',';
-
-                let desc = '';
-                let unit = '';
-                let qty = 1;
-                let price = 0;
-
-                if (delimiter) {
-                    const parts = rawLine.split(delimiter).map(p => p.trim());
-                    desc = parts[0] || '';
-                    if (!desc) return;
-
-                    if (parts.length >= 4) {
-                        // Format: [Desc, Unit, Qty, Price] or [Desc, Qty, Unit, Price]
-                        const p1Num = parseFloat(parts[1]);
-                        if (isNaN(p1Num)) {
-                            unit = parts[1];
-                            const qVal = parseFloat(parts[2]);
-                            qty = (!isNaN(qVal) && qVal > 0) ? qVal : 1;
-                            const pStr = (parts[3] || '').replace(/[^\d.]/g, '');
-                            const pVal = parseFloat(pStr);
-                            price = (!isNaN(pVal) && pVal >= 0) ? pVal : 0;
-                        } else {
-                            qty = p1Num > 0 ? p1Num : 1;
-                            unit = parts[2];
-                            const pStr = (parts[3] || '').replace(/[^\d.]/g, '');
-                            const pVal = parseFloat(pStr);
-                            price = (!isNaN(pVal) && pVal >= 0) ? pVal : 0;
-                        }
-                    } else if (parts.length === 3) {
-                        // Col 0: description | Col 1: qty | Col 2: default_price (unit is empty/optional)
-                        const qVal = parseFloat(parts[1]);
-                        qty = (!isNaN(qVal) && qVal > 0) ? qVal : 1;
-
-                        const pStr = (parts[2] || '').replace(/[^\d.]/g, '');
-                        const pVal = parseFloat(pStr);
-                        price = (!isNaN(pVal) && pVal >= 0) ? pVal : 0;
-                        unit = '';
-                    } else if (parts.length === 2) {
-                        // Col 0: description | Col 1: qty or price
-                        const valStr = (parts[1] || '').replace(/[^\d.]/g, '');
-                        const val = parseFloat(valStr) || 0;
-                        price = val;
-                        qty = 1;
-                        unit = '';
-                    }
-                } else {
-                    desc = line;
-                    qty = 1;
-                    price = 0;
-                    unit = '';
-                }
-
-                if (desc) {
-                    items.push({
-                        description: desc,
-                        quantity: qty,
-                        unit_price: price,
-                        unit: unit
-                    });
-                }
-            });
-
-            return items;
-        }
-
-        function handleExcelPasteInput() {
-            const text = document.getElementById('excel-paste-input').value;
-            const items = parseExcelLines(text);
-            const status = document.getElementById('paste-live-status');
-            if (status) {
-                if (items.length > 0) {
-                    const totalEst = items.reduce((sum, it) => sum + (it.quantity * it.unit_price), 0);
-                    status.textContent = `${items.length} items parsed (Total: PKR ${totalEst.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
-                    status.className = 'text-xs font-bold text-emerald-800 font-mono';
-                } else {
-                    status.textContent = '';
-                }
-            }
-        }
-
-        function applyExcelPasteToInvoice() {
-            const text = (document.getElementById('excel-paste-input').value || '').trim();
-            const items = parseExcelLines(text);
-
-            if (items.length === 0) {
-                alert('Please paste rows copied from Excel first (e.g. description, qty, price).');
-                return;
-            }
-
-            const tbody = document.getElementById('items-body');
-            const mode = document.querySelector('input[name="paste_mode"]:checked')?.value || 'append';
-
-            if (mode === 'replace') {
-                tbody.innerHTML = '';
-                rowCount = 0;
-            }
-
-            // If append mode and first row is completely empty, populate it
-            let startIndex = 0;
-            if (mode === 'append') {
-                const rows = tbody.querySelectorAll('.item-row');
-                if (rows.length === 1) {
-                    const firstInput = rows[0].querySelector('input[name*="[item_name]"]');
-                    if (firstInput && (!firstInput.value || firstInput.value.trim() === '')) {
-                        const firstItem = items[0];
-                        firstInput.value = firstItem.description;
-                        if (firstItem.unit) {
-                            const unitInput = rows[0].querySelector('input[name*="[unit]"]');
-                            if (unitInput) unitInput.value = firstItem.unit;
-                        }
-                        const qtyInput = rows[0].querySelector('.item-qty');
-                        if (qtyInput) qtyInput.value = firstItem.quantity;
-                        const priceInput = rows[0].querySelector('.item-price');
-                        if (priceInput) priceInput.value = firstItem.unit_price;
-                        calcRow(priceInput || firstInput);
-                        startIndex = 1;
-                    }
-                }
-            }
-
-            // Add all remaining items
-            for (let i = startIndex; i < items.length; i++) {
-                const it = items[i];
-                addProductRow(it.description, it.unit, it.unit_price, it.quantity);
-            }
-
-            // Also save to products catalog if checkbox checked
-            const saveToCatalog = document.getElementById('save-to-catalog-check')?.checked;
-            if (saveToCatalog) {
-                fetch("{{ route('products.import') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ paste_text: text })
-                }).then(res => res.json()).then(data => {
-                    console.log('Saved to catalog:', data);
-                }).catch(err => {
-                    console.error('Catalog save error:', err);
-                });
-            }
-
-            // Feedback
-            const status = document.getElementById('paste-live-status');
-            if (status) {
-                status.textContent = `✓ ${items.length} items added to invoice!`;
-                status.className = 'text-xs font-bold text-emerald-900 font-mono';
-            }
-
-            document.getElementById('excel-paste-input').value = '';
-            calcTotals();
-            checkUnitColumnVisibility();
-        }
-
-        function removeRow(btn) {
-            const tbody = document.getElementById('items-body');
-            if (tbody.children.length <= 1) {
-                alert('At least one item is required for an invoice.');
-                return;
-            }
-            btn.closest('tr').remove();
-            updateCounters();
-            calcTotals();
-            checkUnitColumnVisibility();
-        }
-
-        function updateCounters() {
-            const tbody = document.getElementById('items-body');
-            const rows = tbody.querySelectorAll('.item-row');
-            rows.forEach((row, idx) => {
-                const numEl = row.querySelector('.row-num');
-                if (numEl) numEl.textContent = idx + 1;
-            });
-            const counter = document.getElementById('items-counter');
-            if (counter) {
-                counter.textContent = rows.length + ' Item' + (rows.length > 1 ? 's' : '');
-            }
-        }
-
-        function calcRow(input) {
-            const tr = input.closest('tr');
-            const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
-            const price = parseFloat(tr.querySelector('.item-price').value) || 0;
-            const total = qty * price;
-            tr.querySelector('.row-total').textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            calcTotals();
-        }
-
         let currentGross = 0;
-        let lastGstSource = 'rate'; // 'rate' or 'amount'
-        let lastDeductionSource = 'amount'; // 'rate' or 'amount'
+        let lastGstSource = 'rate';
+        let lastDeductionSource = 'amount';
+        let rowSeq = {{ count($oldItems) }};
+        let activeHeadBalance = null;
+        let formDirty = false;
+        window.quarterManuallyChanged = false;
 
-        function handleGstRateChange(val) {
-            lastGstSource = 'rate';
-            const rate = parseFloat(val) || 0;
-            const amount = (currentGross * rate) / 100;
-            document.getElementById('gst_amount').value = amount.toFixed(2);
-            calcTotals();
+        function fmtMoney(n) {
+            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function handleGstAmountChange(val) {
-            lastGstSource = 'amount';
-            const amount = parseFloat(val) || 0;
-            const rate = currentGross > 0 ? ((amount / currentGross) * 100) : 0;
-            document.getElementById('gst_rate').value = rate.toFixed(2);
-            calcTotals();
+        function setBillStatus(status) {
+            const input = document.getElementById('bill_status_input');
+            const btnGen = document.getElementById('status_btn_approved');
+            const btnPen = document.getElementById('status_btn_pending');
+            if (input) input.value = status;
+            if (btnGen) btnGen.classList.toggle('active-generated', status === 'approved');
+            if (btnPen) btnPen.classList.toggle('active-pending', status === 'pending');
+            formDirty = true;
         }
 
-        function handleDeductionRateChange(val) {
-            lastDeductionSource = 'rate';
-            const rate = parseFloat(val) || 0;
-            const amount = (currentGross * rate) / 100;
-            document.getElementById('tax_deduction').value = amount.toFixed(2);
-            calcTotals();
+        function handleBillDateChange(dateStr) {
+            if (!dateStr) return;
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return;
+            const m = d.getMonth() + 1;
+            const y = d.getFullYear();
+
+            const fyStart = m >= 7 ? y : y - 1;
+            const fyEl = document.getElementById('fy_period_badge');
+            if (fyEl) {
+                fyEl.textContent = `${fyStart}-${fyStart + 1}`;
+            }
+
+            if (!window.quarterManuallyChanged) {
+                let q = '4th Qtr';
+                if (m >= 7 && m <= 9) q = '1st Qtr';
+                else if (m >= 10 && m <= 12) q = '2nd Qtr';
+                else if (m >= 1 && m <= 3) q = '3rd Qtr';
+                const qSel = document.getElementById('quarter_select');
+                if (qSel) qSel.value = q;
+            }
+            formDirty = true;
         }
 
-        function handleDeductionAmountChange(val) {
-            lastDeductionSource = 'amount';
-            const amount = parseFloat(val) || 0;
-            const rate = currentGross > 0 ? ((amount / currentGross) * 100) : 0;
-            document.getElementById('deduction_rate').value = rate.toFixed(2);
-            calcTotals();
-        }
-
-        function calcTotals() {
-            let gross = 0;
-            document.querySelectorAll('.item-row').forEach(tr => {
-                const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
-                const price = parseFloat(tr.querySelector('.item-price').value) || 0;
-                gross += (qty * price);
-            });
-            currentGross = gross;
-
-            // 1. GST calculation (linked dual % and PKR)
-            let gstAmount = 0;
-            const gstRateInput = document.getElementById('gst_rate');
-            const gstAmountInput = document.getElementById('gst_amount');
-
-            if (lastGstSource === 'amount') {
-                gstAmount = parseFloat(gstAmountInput.value) || 0;
-                if (gross > 0 && document.activeElement === gstAmountInput) {
-                    gstRateInput.value = ((gstAmount / gross) * 100).toFixed(2);
-                }
-            } else {
-                const gstRate = parseFloat(gstRateInput.value) || 0;
-                gstAmount = (gross * gstRate) / 100;
-                if (document.activeElement !== gstAmountInput) {
-                    gstAmountInput.value = gstAmount.toFixed(2);
-                }
-            }
-
-            // 2. Deduction calculation (linked dual % and PKR)
-            let deduction = 0;
-            const dedRateInput = document.getElementById('deduction_rate');
-            const dedAmountInput = document.getElementById('tax_deduction');
-
-            if (lastDeductionSource === 'rate') {
-                const dedRate = parseFloat(dedRateInput.value) || 0;
-                deduction = (gross * dedRate) / 100;
-                if (document.activeElement !== dedAmountInput) {
-                    dedAmountInput.value = deduction.toFixed(2);
-                }
-            } else {
-                deduction = parseFloat(dedAmountInput.value) || 0;
-                if (gross > 0 && document.activeElement === dedAmountInput) {
-                    dedRateInput.value = ((deduction / gross) * 100).toFixed(2);
-                }
-            }
-
-            const net = Math.max(0, gross + gstAmount - deduction);
-
-            const gstBadge = document.getElementById('gst_badge_val');
-            if (gstBadge) {
-                gstBadge.textContent = '+ PKR ' + gstAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-            const summaryGst = document.getElementById('summary_gst_display');
-            if (summaryGst) {
-                summaryGst.textContent = '+ PKR ' + gstAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-            const dedBadge = document.getElementById('deduction_badge_val');
-            if (dedBadge) {
-                dedBadge.textContent = '- PKR ' + deduction.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-            const summaryDed = document.getElementById('summary_deduction_display');
-            if (summaryDed) {
-                summaryDed.textContent = '- PKR ' + deduction.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-            document.getElementById('subtotal_display').textContent = 'PKR ' + gross.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('net_display').textContent = 'PKR ' + net.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-            checkBudgetCompliance(net);
-        }
-
-        function checkBudgetCompliance(netPayable) {
-            const deptSelect = document.getElementById('department_select');
-            const selectedOpt = deptSelect ? deptSelect.options[deptSelect.selectedIndex] : null;
-            const headSelect = document.getElementById('budget_head_select');
-            const selectedHeadOpt = headSelect ? headSelect.options[headSelect.selectedIndex] : null;
-
-            const alertBox = document.getElementById('budget-alert-box');
-            const alertText = document.getElementById('budget-alert-text');
-            const statusPill = document.getElementById('budget-status-pill');
-            const submitBtn = document.getElementById('submit-btn');
-
-            const compAvail = document.getElementById('comp-avail');
-            const compBill = document.getElementById('comp-bill');
-            const compRem = document.getElementById('comp-rem');
-
-            if (compBill) {
-                compBill.textContent = 'PKR ' + netPayable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-            if (!deptSelect || !deptSelect.value) {
-                if (compAvail) compAvail.textContent = 'PKR 0.00';
-                if (compRem) compRem.textContent = 'PKR 0.00';
-                if (statusPill) {
-                    statusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-                    statusPill.textContent = 'Pending Selection';
-                }
-                if (alertText) {
-                    alertText.innerHTML = 'Please select a target department to verify available Released Budget Balance.';
-                }
-                return;
-            }
-
-            const avail = parseFloat(selectedOpt.getAttribute('data-available')) || 0;
-            const remaining = avail - netPayable;
-
-            // Head budget compliance check
-            let isHeadExceeded = false;
-            let headBalance = 0;
-            let headName = '';
-            if (headSelect && headSelect.value && selectedHeadOpt && selectedHeadOpt.value) {
-                headBalance = parseFloat(selectedHeadOpt.getAttribute('data-balance')) || 0;
-                headName = selectedHeadOpt.getAttribute('data-name') || 'Selected Head';
-                if (netPayable > headBalance) {
-                    isHeadExceeded = true;
-                }
-            }
-
-            if (compAvail) {
-                compAvail.textContent = 'PKR ' + avail.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-            if (compRem) {
-                compRem.textContent = 'PKR ' + Math.max(0, remaining).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-            if (isHeadExceeded) {
-                if (alertBox) alertBox.className = 'bg-rose-50/70 p-5 sm:p-6 rounded-2xl border-2 border-rose-300 shadow-xs flex-1 flex flex-col justify-between space-y-3';
-                if (statusPill) {
-                    statusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
-                    statusPill.textContent = 'Account Head Budget Exceeded';
-                }
-                if (alertText) {
-                    alertText.innerHTML = `<strong class="text-rose-700">Account Head Budget Warning:</strong> Bill payable (PKR ${netPayable.toLocaleString('en-US', { minimumFractionDigits: 2 })}) exceeds available Released Budget Balance in head <strong class="text-indigo-800 font-bold">${escapeHtml(headName)}</strong> (PKR ${headBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}) by <strong class="text-rose-700 font-mono">PKR ${(netPayable - headBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>.`;
-                }
-            } else if (netPayable > avail) {
-                if (alertBox) alertBox.className = 'bg-rose-50/70 p-5 sm:p-6 rounded-2xl border-2 border-rose-300 shadow-xs flex-1 flex flex-col justify-between space-y-3';
-                if (statusPill) {
-                    statusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
-                    statusPill.textContent = 'Account Head Budget Exceeded';
-                }
-                if (alertText) {
-                    alertText.innerHTML = `<strong class="text-rose-700">Account Head Budget Warning:</strong> Bill payable exceeds currently released department Released Budget Balance by <strong class="text-rose-700 font-mono">PKR ${(netPayable - avail).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>.`;
-                }
-            } else {
-                if (alertBox) alertBox.className = 'bg-emerald-50/60 p-5 sm:p-6 rounded-2xl border border-emerald-300 shadow-xs flex-1 flex flex-col justify-between space-y-3';
-                if (statusPill) {
-                    statusPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                    statusPill.textContent = '✓ Budget Compliant';
-                }
-                const headNote = headSelect && headSelect.value ? ` and head <strong class="text-indigo-800">${escapeHtml(headName)}</strong> (PKR ${(headBalance - netPayable).toLocaleString('en-US', { minimumFractionDigits: 2 })} remaining)` : '';
-                if (alertText) {
-                    alertText.innerHTML = `<strong class="text-emerald-700">Budget Verified!</strong> Invoice amount is fully covered by authorized released funds${headNote}. PKR ` + remaining.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' will remain available in this department.';
-                }
-            }
+        function syncHeadOfAccountHidden() {
+            const hc = document.getElementById('head_code_input')?.value || '';
+            const hd = document.getElementById('head_desc_select')?.value || '';
+            const hidden = document.getElementById('head_of_account_hidden');
+            if (hidden) hidden.value = hc ? `${hc}${hd ? ' - ' + hd : ''}` : hd;
         }
 
         function updateDepartmentDetails() {
-            const deptSelect = document.getElementById('department_select');
-            const selectedOpt = deptSelect.options[deptSelect.selectedIndex];
-            const badgeVal = document.getElementById('budget-badge-val');
-            const headInput = document.getElementById('head_of_account');
-            const headSelect = document.getElementById('budget_head_select');
+            const deptSel = document.getElementById('department_select');
+            const headSel = document.getElementById('budget_head_select');
+            const ccInput = document.getElementById('cost_center_input');
+            if (!deptSel || !headSel) return;
 
-            const deptId = deptSelect.value;
+            const opt = deptSel.options[deptSel.selectedIndex];
+            headSel.innerHTML = '<option value="">-- Select Product / Head --</option>';
+            activeHeadBalance = null;
+            document.getElementById('head-active-banner')?.classList.add('hidden');
 
-            if (deptId && selectedOpt) {
-                const avail = parseFloat(selectedOpt.getAttribute('data-available')) || 0;
-                const costCenter = selectedOpt.getAttribute('data-cost-center') || selectedOpt.getAttribute('data-name') || '';
-
-                if (badgeVal) {
-                    badgeVal.textContent = 'Avail: PKR ' + avail.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            if (opt && opt.value) {
+                const cc = opt.getAttribute('data-cost-center') || opt.getAttribute('data-code') || '';
+                if (ccInput && !ccInput.value.trim() && cc) {
+                    ccInput.value = cc;
                 }
-
-                // Auto-fill Bill Head / Cost Center Title if not manually typed by user
-                if (!headInput.dataset.manualEdit || headInput.value.trim() === '') {
-                    headInput.value = costCenter;
-                }
-
-                const costCenterInput = document.getElementById('cost_center_input');
-                const deptCode = selectedOpt.getAttribute('data-code') || '';
-                if (costCenterInput && (!costCenterInput.value || costCenterInput.dataset.autoFilled)) {
-                    costCenterInput.value = deptCode;
-                    costCenterInput.dataset.autoFilled = "true";
-                }
-
-                const headDescInput = document.getElementById('head_description');
-                if (headDescInput && !headDescInput.value) {
-                    headDescInput.value = 'Others';
-                }
-
-                // Populate budget heads dropdown for this department
-                const heads = departmentBudgetHeads[deptId] || [];
-                const previousSelectedHeadId = headSelect.value || "{{ old('budget_head_id', '') }}";
-                
-                headSelect.innerHTML = '';
-                const defaultOpt = document.createElement('option');
-                defaultOpt.value = '';
-                defaultOpt.textContent = heads.length > 0 ? `-- Select Product / Head (${heads.length} Available) --` : '-- No heads defined (+ Click "+ New Head") --';
-                headSelect.appendChild(defaultOpt);
+                let heads = [];
+                try {
+                    heads = JSON.parse(opt.getAttribute('data-heads') || '[]');
+                } catch (e) { heads = []; }
 
                 heads.forEach(h => {
-                    const opt = document.createElement('option');
-                    opt.value = h.id;
-                    opt.setAttribute('data-code', h.code || '');
-                    opt.setAttribute('data-name', h.name || '');
-                    opt.setAttribute('data-released', h.released || 0);
-                    opt.setAttribute('data-spent', h.expenditure || 0);
-                    opt.setAttribute('data-balance', h.balance || 0);
-                    const codeLabel = h.code ? `[${h.code}] ` : '';
-                    opt.textContent = `${codeLabel}${h.name} — Avail: PKR ${parseFloat(h.balance).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-                    if (String(h.id) === String(previousSelectedHeadId)) {
-                        opt.selected = true;
-                    }
-                    headSelect.appendChild(opt);
+                    const o = document.createElement('option');
+                    o.value = h.id;
+                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head');
+                    o.setAttribute('data-code', h.code || '');
+                    o.setAttribute('data-name', h.name || '');
+                    o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
+                    o.setAttribute('data-spent', h.spent ?? 0);
+                    headSel.appendChild(o);
                 });
-
-                // Trigger head change to update banner
-                handleBudgetHeadChange();
-            } else {
-                if (badgeVal) {
-                    badgeVal.textContent = 'Avail: PKR 0.00';
-                }
-                headSelect.innerHTML = '<option value="">-- Select Product / Head --</option>';
-                handleBudgetHeadChange();
             }
+
+            if (typeof syncOrganizationBadgeFromDept === 'function') syncOrganizationBadgeFromDept();
+            calcTotals();
+            formDirty = true;
         }
 
         function handleBudgetHeadChange() {
-            const headSelect = document.getElementById('budget_head_select');
-            if (!headSelect) return;
-            const selectedOpt = headSelect.options[headSelect.selectedIndex];
+            const headSel = document.getElementById('budget_head_select');
+            const codeInput = document.getElementById('head_code_input');
+            const descSelect = document.getElementById('head_desc_select');
             const banner = document.getElementById('head-active-banner');
-            const headBadgeVal = document.getElementById('head-badge-val');
+            const opt = headSel?.options[headSel.selectedIndex];
 
-            if (headSelect.value && selectedOpt && selectedOpt.value) {
-                const code = selectedOpt.getAttribute('data-code') || '';
-                const name = selectedOpt.getAttribute('data-name') || '';
-                const released = parseFloat(selectedOpt.getAttribute('data-released')) || 0;
-                const spent = parseFloat(selectedOpt.getAttribute('data-spent')) || 0;
-                const balance = parseFloat(selectedOpt.getAttribute('data-balance')) || 0;
+            if (opt && opt.value) {
+                const hCode = opt.getAttribute('data-code') || '';
+                const hName = opt.getAttribute('data-name') || '';
+                const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
+                const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
+                activeHeadBalance = Math.max(0, rel - spent);
 
-                // Update banner
-                document.getElementById('banner-head-name').textContent = name || 'Selected Head';
-                document.getElementById('banner-head-code').textContent = code || 'HEAD';
-                document.getElementById('banner-head-released').textContent = 'PKR ' + released.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                document.getElementById('banner-head-spent').textContent = 'PKR ' + spent.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                document.getElementById('banner-head-balance-pill').textContent = 'Available: PKR ' + balance.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                document.getElementById('btn-head-amount').textContent = 'PKR ' + balance.toLocaleString('en-US', { minimumFractionDigits: 2 });
-
-                if (headBadgeVal) {
-                    headBadgeVal.textContent = 'Avail: PKR ' + balance.toLocaleString('en-US', { minimumFractionDigits: 0 });
-                    headBadgeVal.className = 'font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200';
+                if (codeInput && hCode) codeInput.value = hCode;
+                if (descSelect && hName) {
+                    let exists = Array.from(descSelect.options).some(o => o.value === hName);
+                    if (!exists) {
+                        const newOpt = new Option(hName, hName);
+                        descSelect.add(newOpt);
+                    }
+                    descSelect.value = hName;
                 }
-
-                // Auto-fill head code & description
-                const headCodeInput = document.getElementById('head_code');
-                if (headCodeInput && code) headCodeInput.value = code;
-
-                const headDescInput = document.getElementById('head_description');
-                if (headDescInput && name) headDescInput.value = name;
-
-                const headOfAccountInput = document.getElementById('head_of_account');
-                if (headOfAccountInput) {
-                    headOfAccountInput.value = code ? (code + ' - ' + name) : name;
+                if (banner) {
+                    document.getElementById('banner-head-name').textContent = (hCode ? hCode + ' - ' : '') + hName;
+                    document.getElementById('banner-head-rem').textContent = 'PKR ' + fmtMoney(activeHeadBalance);
+                    banner.classList.remove('hidden');
                 }
-
-                if (banner) banner.classList.remove('hidden');
             } else {
-                if (banner) banner.classList.add('hidden');
-                if (headBadgeVal) {
-                    headBadgeVal.textContent = 'None selected';
-                    headBadgeVal.className = 'font-mono font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200';
-                }
+                activeHeadBalance = null;
+                banner?.classList.add('hidden');
+            }
+            syncHeadOfAccountHidden();
+            calcTotals();
+        }
+
+        function quickFillHeadBill() {
+            const headSel = document.getElementById('budget_head_select');
+            const opt = headSel?.options[headSel.selectedIndex];
+            if (!opt || !opt.value) return;
+            const firstName = document.querySelector('#items-body .item-row .item-name-input');
+            if (firstName && !firstName.value.trim()) {
+                firstName.value = opt.getAttribute('data-name') || 'Departmental Procurement';
             }
             calcTotals();
         }
 
-        function autoFillBillFromHead() {
-            const headSelect = document.getElementById('budget_head_select');
-            const selectedOpt = headSelect ? headSelect.options[headSelect.selectedIndex] : null;
-            if (!headSelect || !headSelect.value || !selectedOpt) {
-                alert('Please select a Head / Product first.');
-                return;
-            }
-
-            const balance = parseFloat(selectedOpt.getAttribute('data-balance')) || parseFloat(selectedOpt.getAttribute('data-released')) || 0;
-            const headName = selectedOpt.getAttribute('data-name') || 'Sanctioned Budget Services';
-            const headCode = selectedOpt.getAttribute('data-code') || '';
-
-            if (balance <= 0) {
-                alert('This head currently has PKR 0.00 available balance.');
-                return;
-            }
-
-            // Current GST rate and Deduction rate
-            const gstRate = parseFloat(document.getElementById('gst_rate').value) || 0;
-            const deductionRate = parseFloat(document.getElementById('deduction_rate').value) || 0;
-
-            // Target Net Amount = balance (e.g. 20,000)
-            // Net = Gross + (Gross * gstRate / 100) - (Gross * deductionRate / 100)
-            // Net = Gross * (1 + gstRate/100 - deductionRate/100)
-            const factor = 1 + (gstRate / 100) - (deductionRate / 100);
-            const unitPrice = factor > 0 ? (balance / factor) : balance;
-
-            // Populate Item Row 0
-            const tbody = document.getElementById('items-body');
-            tbody.innerHTML = ''; // reset so ONLY this head's bill is generated
-            rowCount = 0;
-
-            // Clean item description
-            let cleanDesc = headName.replace(/^[A-Z0-9]+\s*[-:]\s*/i, '').trim();
-            if (!cleanDesc) cleanDesc = headName;
-
-            addProductRow(cleanDesc, 'LumpSum', unitPrice.toFixed(2), 1);
-
-            // Also set milestone description
-            const milestoneInput = document.querySelector('textarea[name="milestone_description"]');
-            if (milestoneInput && (!milestoneInput.value || milestoneInput.value.includes('Procurement of goods'))) {
-                milestoneInput.value = `Execution of services / delivery under head [${headCode}] ${headName} as per sanctioned grant.`;
-            }
-
-            calcTotals();
-
-            // Flash visual confirmation
-            const banner = document.getElementById('head-active-banner');
-            if (banner) {
-                banner.classList.add('ring-4', 'ring-emerald-400');
-                setTimeout(() => banner.classList.remove('ring-4', 'ring-emerald-400'), 1500);
-            }
-        }
-
-        /* Quick Add Budget Head Modal Functions */
-        function openNewHeadModal() {
-            const deptSelect = document.getElementById('department_select');
-            if (!deptSelect || !deptSelect.value) {
-                alert('Please select a Target Department first.');
-                deptSelect.focus();
-                return;
-            }
-            const deptName = deptSelect.options[deptSelect.selectedIndex].text.split('(')[0].trim();
-            const deptNameEl = document.getElementById('quick-head-dept-name');
-            if (deptNameEl) deptNameEl.textContent = 'Department: ' + deptName;
-
-            const modal = document.getElementById('new-head-modal');
-            if (modal) {
-                modal.style.display = 'flex';
-                document.getElementById('quick_head_name').focus();
-            }
-        }
-
-        function closeNewHeadModal() {
-            const modal = document.getElementById('new-head-modal');
-            if (modal) modal.style.display = 'none';
-            const err = document.getElementById('quick-head-error');
-            if (err) {
-                err.textContent = '';
-                err.classList.add('hidden');
-            }
-        }
-
-        async function handleNewHeadSubmit(e) {
-            e.preventDefault();
-            const deptSelect = document.getElementById('department_select');
-            const deptId = deptSelect.value;
-            if (!deptId) {
-                alert('Please select a Target Department.');
-                return;
-            }
-
-            const btn = document.getElementById('quick-head-btn');
-            const errEl = document.getElementById('quick-head-error');
-            errEl.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerHTML = '<span>Saving...</span>';
-
-            const original = parseFloat(document.getElementById('quick_head_original').value) || 0;
-            const released = parseFloat(document.getElementById('quick_head_released').value) || 0;
-
-            const payload = {
-                head_code: document.getElementById('quick_head_code').value.trim(),
-                head_name: document.getElementById('quick_head_name').value.trim(),
-                original_budget: original,
-                released_budget: released,
-                year: document.getElementById('quick_head_year').value.trim() || '2026',
-                notes: document.getElementById('quick_head_notes').value.trim(),
-            };
-
-            try {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
-                    || document.querySelector('input[name="_token"]')?.value;
-
-                const url = `/departments/${deptId}/budget-heads`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await res.json();
-                if (!res.ok || !data.success) {
-                    throw new Error(data.message || 'Failed to save budget head.');
-                }
-
-                const head = data.head;
-                // Add to client-side data
-                if (!departmentBudgetHeads[deptId]) {
-                    departmentBudgetHeads[deptId] = [];
-                }
-                const newHeadObj = {
-                    id: head.id,
-                    code: head.head_code || '',
-                    name: head.head_name || '',
-                    original: parseFloat(head.original_budget) || 0,
-                    released: parseFloat(head.released_budget) || 0,
-                    expenditure: parseFloat(head.expenditure) || 0,
-                    balance: Math.max(0, (parseFloat(head.released_budget) || 0) - (parseFloat(head.expenditure) || 0)),
-                };
-                departmentBudgetHeads[deptId].push(newHeadObj);
-
-                // Add to dropdown and select it
-                const headSelect = document.getElementById('budget_head_select');
-                const opt = document.createElement('option');
-                opt.value = head.id;
-                opt.setAttribute('data-code', newHeadObj.code);
-                opt.setAttribute('data-name', newHeadObj.name);
-                opt.setAttribute('data-released', newHeadObj.released);
-                opt.setAttribute('data-spent', newHeadObj.expenditure);
-                opt.setAttribute('data-balance', newHeadObj.balance);
-                const codeLabel = newHeadObj.code ? `[${newHeadObj.code}] ` : '';
-                opt.textContent = `${codeLabel}${newHeadObj.name} — Avail: PKR ${newHeadObj.balance.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-                opt.selected = true;
-                headSelect.appendChild(opt);
-
-                handleBudgetHeadChange();
-                closeNewHeadModal();
-                document.getElementById('quick-head-form').reset();
-            } catch (err) {
-                errEl.textContent = err.message || 'An error occurred while saving the budget head.';
-                errEl.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<span>Save & Use Head</span>';
-            }
-        }
-
-        document.getElementById('head_of_account').addEventListener('input', function() {
-            this.dataset.manualEdit = "true";
-        });
-
-        document.getElementById('department_select').addEventListener('change', function() {
-            delete document.getElementById('head_of_account').dataset.manualEdit;
-            updateDepartmentDetails();
-            calcTotals();
-        });
-
-        /* Company / Supplier Interactive Functions */
         function updateCompanyDetails() {
-            const select = document.getElementById('company_select');
-            if (!select) return;
-            const opt = select.options[select.selectedIndex];
-            if (!opt) return;
-
-            const vendorNo = opt.getAttribute('data-vendor-no') || '';
-            const ntn = opt.getAttribute('data-ntn') || '';
-            const gst = opt.getAttribute('data-gst') || '';
-            const sst = opt.getAttribute('data-sst') || '';
-            const address = opt.getAttribute('data-address') || '';
-            const phone = opt.getAttribute('data-phone') || '';
-
-            const vendorInput = document.getElementById('company_vendor_no');
-            if (vendorInput) vendorInput.value = vendorNo;
-            const hiddenVendor = document.getElementById('company_agpr_vendor_no_hidden');
-            if (hiddenVendor) hiddenVendor.value = vendorNo;
-
-            const ntnInput = document.getElementById('company_ntn');
-            if (ntnInput) ntnInput.value = ntn;
-
-            const gstInput = document.getElementById('company_gst');
-            if (gstInput) gstInput.value = gst;
-
-            const sstInput = document.getElementById('company_sst');
-            if (sstInput) sstInput.value = sst;
-
-            const addrEl = document.getElementById('company_address_text');
-            if (addrEl) addrEl.textContent = address || '-';
-            const phoneEl = document.getElementById('company_phone_text');
-            if (phoneEl) phoneEl.textContent = phone || '-';
-        }
-
-        function openNewCompanyModal() {
-            const modal = document.getElementById('new-company-modal');
-            if (modal) {
-                modal.style.display = 'flex';
-                const nameInput = document.getElementById('quick_comp_name');
-                if (nameInput) nameInput.focus();
-            }
-        }
-
-        function closeNewCompanyModal() {
-            const modal = document.getElementById('new-company-modal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            const err = document.getElementById('quick-comp-error');
-            if (err) {
-                err.textContent = '';
-                err.classList.add('hidden');
-            }
-        }
-
-        async function handleQuickCompanySubmit(e) {
-            e.preventDefault();
-            const btn = document.getElementById('quick-comp-btn');
-            const errEl = document.getElementById('quick-comp-error');
-            errEl.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerHTML = '<span>Saving...</span>';
-
-            const payload = {
-                company_name: document.getElementById('quick_comp_name').value.trim(),
-                vendor_no: document.getElementById('quick_comp_vendor_no').value.trim(),
-                ntn: document.getElementById('quick_comp_ntn').value.trim(),
-                gst: document.getElementById('quick_comp_gst').value.trim(),
-                sst: document.getElementById('quick_comp_sst').value.trim(),
-                contact_number: document.getElementById('quick_comp_phone').value.trim(),
-                email: document.getElementById('quick_comp_email').value.trim(),
-                address: document.getElementById('quick_comp_address').value.trim(),
-            };
-
-            try {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
-                    || document.querySelector('input[name="_token"]')?.value;
-
-                const res = await fetch("{{ route('companies.store') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await res.json();
-                if (!res.ok || !data.success) {
-                    throw new Error(data.message || 'Failed to save company.');
+            const sel = document.getElementById('company_select');
+            const opt = sel?.options[sel.selectedIndex];
+            if (opt && opt.value) {
+                const vType = opt.getAttribute('data-vendor-type') || 'ASPR';
+                const vTypeSel = document.getElementById('company_vendor_type');
+                if (vTypeSel) {
+                    if (!Array.from(vTypeSel.options).some(o => o.value === vType)) {
+                        vTypeSel.add(new Option(vType, vType));
+                    }
+                    vTypeSel.value = vType;
                 }
+                const vNo = opt.getAttribute('data-vendor-no') || '';
+                document.getElementById('company_vendor_no').value = vNo;
+                document.getElementById('company_agpr_no').value = vNo;
+                document.getElementById('company_ntn').value = opt.getAttribute('data-ntn') || '';
+                document.getElementById('company_strn').value = opt.getAttribute('data-strn') || '';
+                document.getElementById('company_sst').value = opt.getAttribute('data-sst') || '';
+            }
+            formDirty = true;
+        }
 
-                const comp = data.company;
-                const select = document.getElementById('company_select');
-                const newOpt = document.createElement('option');
-                newOpt.value = comp.id;
-                newOpt.setAttribute('data-name', comp.company_name);
-                newOpt.setAttribute('data-vendor-no', comp.vendor_no || '');
-                newOpt.setAttribute('data-ntn', comp.ntn || '');
-                newOpt.setAttribute('data-gst', comp.gst || '');
-                newOpt.setAttribute('data-sst', comp.sst || '');
-                newOpt.setAttribute('data-address', comp.address || '');
-                newOpt.setAttribute('data-phone', comp.contact_number || '');
-                newOpt.textContent = comp.company_name;
-                newOpt.selected = true;
+        function handleTaxModeChange() {
+            const mode = document.getElementById('tax_type_select')?.value;
+            const rateEl = document.getElementById('gst_rate');
+            if (!rateEl) return;
+            lastGstSource = 'rate';
+            if (mode === 'gst_18') rateEl.value = '18';
+            else if (mode === 'sst_15') rateEl.value = '15';
+            else if (mode === 'without_tax') rateEl.value = '0';
+            calcTotals();
+            formDirty = true;
+        }
 
-                select.appendChild(newOpt);
-                updateCompanyDetails();
-                closeNewCompanyModal();
-                document.getElementById('quick-company-form').reset();
-            } catch (err) {
-                errEl.textContent = err.message || 'An error occurred while saving the company.';
-                errEl.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<span>Save & Use Company</span>';
+        function clearGstRate() {
+            const modeEl = document.getElementById('tax_type_select');
+            const rateEl = document.getElementById('gst_rate');
+            const amtEl = document.getElementById('gst_amount');
+            if (modeEl) modeEl.value = 'without_tax';
+            if (rateEl) rateEl.value = '0';
+            if (amtEl) amtEl.value = '0.00';
+            lastGstSource = 'rate';
+            calcTotals();
+            formDirty = true;
+        }
+
+        function handleGstRateChange() {
+            const rateVal = parseFloat(document.getElementById('gst_rate')?.value) || 0;
+            const modeEl = document.getElementById('tax_type_select');
+            if (modeEl) {
+                if (rateVal === 0) modeEl.value = 'without_tax';
+                else if (rateVal === 18) modeEl.value = 'gst_18';
+                else if (rateVal === 15) modeEl.value = 'sst_15';
+                else modeEl.value = 'custom';
+            }
+            lastGstSource = 'rate';
+            calcTotals();
+            formDirty = true;
+        }
+
+        function handleGstAmountChange() {
+            lastGstSource = 'amount';
+            const modeEl = document.getElementById('tax_type_select');
+            const amt = parseFloat(document.getElementById('gst_amount')?.value) || 0;
+            if (modeEl && amt === 0) modeEl.value = 'without_tax';
+            else if (modeEl && currentGross > 0) modeEl.value = 'custom';
+            calcTotals();
+            formDirty = true;
+        }
+
+        function toggleWhtDrawer() {
+            document.getElementById('wht-optional-drawer')?.classList.toggle('hidden');
+        }
+
+        function syncWhtFromRate(val) {
+            lastDeductionSource = 'rate';
+            document.getElementById('deduction_rate').value = val || '0';
+            const g = currentGross || 0;
+            const dedAmt = (g * (parseFloat(val) || 0)) / 100;
+            document.getElementById('tax_deduction').value = dedAmt.toFixed(2);
+            document.getElementById('deduction_amount_vis').value = dedAmt.toFixed(2);
+            document.getElementById('summary_ded_row')?.classList.toggle('hidden', dedAmt <= 0);
+            calcTotals();
+        }
+
+        function syncWhtFromAmount(val) {
+            lastDeductionSource = 'amount';
+            const amt = parseFloat(val) || 0;
+            document.getElementById('tax_deduction').value = amt.toFixed(2);
+            document.getElementById('summary_ded_row')?.classList.toggle('hidden', amt <= 0);
+            calcTotals();
+        }
+
+        function checkBudgetCompliance(netBill) {
+            const deptSel = document.getElementById('department_select');
+            const opt = deptSel?.options[deptSel.selectedIndex];
+            const availEl = document.getElementById('comp-avail');
+            const billEl = document.getElementById('comp-bill');
+            const remEl = document.getElementById('comp-rem');
+            const remTile = document.getElementById('comp-rem-tile');
+            const remLabel = document.getElementById('comp-rem-label');
+            const alertBanner = document.getElementById('budget-alert-banner');
+            const alertText = document.getElementById('budget-alert-text');
+
+            if (billEl) billEl.textContent = 'PKR ' + fmtMoney(netBill);
+
+            if (!opt || !opt.value) {
+                if (availEl) availEl.textContent = 'PKR 0.00';
+                if (remEl) remEl.textContent = 'PKR 0.00';
+                if (alertBanner) alertBanner.className = 'rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug';
+                if (alertText) alertText.textContent = 'Please select a target department to verify available (Released) Budget Balance.';
+                return;
+            }
+
+            const deptAvail = parseFloat(opt.getAttribute('data-available') || '0') || 0;
+            const releasedPool = activeHeadBalance !== null ? activeHeadBalance : deptAvail;
+            const remaining = releasedPool - netBill;
+
+            if (availEl) availEl.textContent = 'PKR ' + fmtMoney(releasedPool);
+            if (remEl) remEl.textContent = (remaining < 0 ? '-PKR ' : 'PKR ') + fmtMoney(Math.abs(remaining));
+
+            const remWave = document.getElementById('comp-rem-wave');
+            if (remaining < 0) {
+                remTile.className = 'bill-comp-tile bill-comp-red';
+                remLabel.className = 'bill-comp-k text-[#881E3F]';
+                remEl.className = 'bill-comp-v text-[#881E3F] tabular-nums';
+                if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.95"/>';
+                alertBanner.className = 'rounded-lg border border-red-300 bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-800 leading-snug';
+                alertText.textContent = 'Budget Exceeded: Net Payable exceeds available Released Budget. Reduce items or release more budget.';
+            } else {
+                remTile.className = 'bill-comp-tile bill-comp-green';
+                remLabel.className = 'bill-comp-k text-[#315D32]';
+                remEl.className = 'bill-comp-v text-[#1B4332] tabular-nums';
+                if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
+                alertBanner.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900 leading-snug';
+                alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this invoice.';
             }
         }
 
-        // Form Submission Validation Guard
-        document.getElementById('bill-form').addEventListener('submit', function(e) {
-            const deptSelect = document.getElementById('department_select');
-            if (!deptSelect || !deptSelect.value) {
-                e.preventDefault();
-                alert('Please select a Target Department before submitting.');
-                deptSelect.focus();
-                return false;
+        function updateItemsRowMeta() {
+            const rows = document.querySelectorAll('#items-body tr.item-row');
+            rows.forEach((tr, i) => {
+                const sr = tr.querySelector('.row-sr');
+                if (sr) sr.textContent = String(i + 1).padStart(2, '0');
+            });
+            const counter = document.getElementById('items-counter');
+            if (counter) {
+                counter.textContent = rows.length === 1 ? '1 Row' : `${rows.length} Rows`;
             }
+        }
 
-            const itemRows = document.querySelectorAll('.item-row');
-            let hasValidItem = false;
-            itemRows.forEach(row => {
-                const name = row.querySelector('input[name*="[item_name]"]')?.value.trim();
-                const qty = parseFloat(row.querySelector('.item-qty')?.value) || 0;
-                if (name && qty > 0) hasValidItem = true;
+        function onItemCellInput(el) {
+            const tr = el.closest('tr.item-row');
+            if (tr) {
+                const q = parseFloat(tr.querySelector('.item-qty')?.value) || 0;
+                const p = parseFloat(tr.querySelector('.item-price')?.value) || 0;
+                const totCell = tr.querySelector('.row-total');
+                if (totCell) totCell.textContent = fmtMoney(q * p);
+            }
+            calcTotals();
+            formDirty = true;
+        }
+
+        function addProductRow(name = '', qty = 1, unit = 'Nos', price = 0) {
+            const tbody = document.getElementById('items-body');
+            if (!tbody) return;
+            const i = rowSeq++;
+            const rowTotal = (parseFloat(qty) || 0) * (parseFloat(price) || 0);
+            const tr = document.createElement('tr');
+            tr.className = 'item-row';
+            tr.innerHTML = `
+                <td class="row-sr text-center text-slate-700 font-semibold"></td>
+                <td>
+                    <input type="text" name="items[${i}][item_name]" required
+                           placeholder="Type description or pick from catalog..."
+                           class="bill-cell-input item-name-input text-center">
+                </td>
+                <td>
+                    <input type="number" step="0.01" min="0.01" name="items[${i}][quantity]" required
+                           oninput="onItemCellInput(this)"
+                           class="bill-cell-input item-qty text-center bill-no-spin">
+                </td>
+                <td>
+                    <input type="text" name="items[${i}][unit]" placeholder="Nos"
+                           class="bill-cell-input item-unit text-center">
+                </td>
+                <td>
+                    <input type="number" step="0.01" min="0" name="items[${i}][unit_price]" required
+                           oninput="onItemCellInput(this)"
+                           class="bill-cell-input item-price text-center bill-no-spin">
+                </td>
+                <td class="row-total text-center font-bold text-slate-900 tabular-nums">${fmtMoney(rowTotal)}</td>
+                <td class="text-center">
+                    <button type="button" onclick="removeItemRow(this)" class="tr-act-btn tr-act-delete" title="Remove Item">
+                        <i class="fa-regular fa-trash-can text-[13px]"></i>
+                    </button>
+                </td>
+            `;
+            tr.querySelector('.item-name-input').value = name;
+            tr.querySelector('.item-qty').value = qty;
+            tr.querySelector('.item-unit').value = unit;
+            tr.querySelector('.item-price').value = price;
+            tbody.appendChild(tr);
+            updateItemsRowMeta();
+            calcTotals();
+            formDirty = true;
+        }
+
+        function removeItemRow(btn) {
+            const tbody = document.getElementById('items-body');
+            if (!tbody) return;
+            const rows = tbody.querySelectorAll('tr.item-row');
+            if (rows.length <= 1) {
+                const tr = btn.closest('tr.item-row');
+                tr.querySelector('.item-name-input').value = '';
+                tr.querySelector('.item-qty').value = '1';
+                tr.querySelector('.item-unit').value = 'Nos';
+                tr.querySelector('.item-price').value = '0';
+                tr.querySelector('.row-total').textContent = '0.00';
+            } else {
+                btn.closest('tr.item-row')?.remove();
+            }
+            updateItemsRowMeta();
+            calcTotals();
+            formDirty = true;
+        }
+
+        function togglePastePanel(forceOpen = null) {
+            const box = document.getElementById('excel-paste-box');
+            if (!box) return;
+            if (forceOpen === true) box.classList.remove('hidden');
+            else if (forceOpen === false) box.classList.add('hidden');
+            else box.classList.toggle('hidden');
+
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('excel_paste_input')?.focus();
+            }
+        }
+
+        function focusPasteTextarea() {
+            togglePastePanel(true);
+        }
+
+        function triggerAutoPopulatePaste() {
+            const ta = document.getElementById('excel_paste_input');
+            if (!ta || !ta.value.trim()) {
+                togglePastePanel(true);
+                return;
+            }
+            applyExcelPasteToInvoice();
+        }
+
+        async function applyExcelPasteToInvoice() {
+            const ta = document.getElementById('excel_paste_input');
+            const raw = ta?.value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return;
+
+            const mode = document.querySelector('input[name="paste_mode"]:checked')?.value || 'replace';
+            const insertInvoice = document.getElementById('paste_insert_invoice')?.checked ?? true;
+            const saveCatalog = document.getElementById('paste_save_catalog')?.checked ?? false;
+
+            const parsed = [];
+            lines.forEach(line => {
+                const parts = line.includes('\t')
+                    ? line.split('\t')
+                    : (line.includes('|') ? line.split('|') : line.split(','));
+                const clean = parts.map(p => p.trim());
+                if (!clean[0]) return;
+                let desc = clean[0];
+                let qty = 1, unit = 'Nos', price = 0;
+
+                if (clean.length === 2) {
+                    price = parseFloat(clean[1].replace(/,/g, '')) || 0;
+                } else if (clean.length === 3) {
+                    qty = parseFloat(clean[1].replace(/,/g, '')) || 1;
+                    price = parseFloat(clean[2].replace(/,/g, '')) || 0;
+                } else if (clean.length >= 4) {
+                    qty = parseFloat(clean[1].replace(/,/g, '')) || 1;
+                    if (!isNaN(parseFloat(clean[2].replace(/,/g, ''))) && isNaN(parseFloat(clean[3].replace(/,/g, '')))) {
+                        price = parseFloat(clean[2].replace(/,/g, '')) || 0;
+                    } else {
+                        unit = clean[2] || 'Nos';
+                        price = parseFloat(clean[3].replace(/,/g, '')) || 0;
+                    }
+                }
+                parsed.push({ name: desc, qty, unit, price });
             });
 
-            if (!hasValidItem) {
+            if (insertInvoice && parsed.length) {
+                const tbody = document.getElementById('items-body');
+                if (mode === 'replace' && tbody) {
+                    tbody.innerHTML = '';
+                }
+                parsed.forEach(item => addProductRow(item.name, item.qty, item.unit, item.price));
+            }
+
+            if (saveCatalog && parsed.length) {
+                try {
+                    await fetch(@json(route('products.import')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                        body: JSON.stringify({
+                            items: parsed.map(p => ({ name: p.name, unit: p.unit, unit_price: p.price }))
+                        })
+                    });
+                } catch (e) { console.warn('Catalog sync skipped', e); }
+            }
+        }
+
+        function toggleExtraOptions() {
+            document.getElementById('extra-dispatch-drawer')?.classList.toggle('hidden');
+        }
+
+        function openModalById(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+        }
+
+        function closeModalById(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        function openFyHelpModal() { openModalById('fy-help-modal'); }
+        function openCatalogModal() { openModalById('catalog-modal'); document.getElementById('catalog_search_input')?.focus(); }
+        function openNewCompanyModal() { openModalById('new-company-modal'); document.getElementById('mc_name')?.focus(); }
+
+        function openNewHeadModal() {
+            const deptId = document.getElementById('department_select')?.value;
+            if (!deptId) {
+                alert('Please select a Department first before adding a new Budget Head.');
+                document.getElementById('department_select')?.focus();
+                return;
+            }
+            openModalById('new-head-modal');
+            document.getElementById('modal_head_name')?.focus();
+        }
+
+        async function submitNewHead() {
+            const deptId = document.getElementById('department_select')?.value;
+            const name = document.getElementById('modal_head_name')?.value.trim();
+            const code = document.getElementById('modal_head_code')?.value.trim();
+            const allocated_budget = parseFloat(document.getElementById('modal_head_budget')?.value) || 0;
+            const msg = document.getElementById('new-head-msg');
+
+            if (!deptId || !name) {
+                msg.textContent = 'Department and Head Name are required.';
+                msg.className = 'text-xs font-bold text-red-600';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/departments/${deptId}/budget-heads`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ name, code, allocated_budget })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.id) {
+                    throw new Error(data.message || 'Unable to create budget head.');
+                }
+                const headSel = document.getElementById('budget_head_select');
+                const opt = new Option((data.code ? `[${data.code}] ` : '') + data.name, data.id, true, true);
+                opt.setAttribute('data-code', data.code || '');
+                opt.setAttribute('data-name', data.name || '');
+                opt.setAttribute('data-released', data.allocated_budget ?? 0);
+                opt.setAttribute('data-spent', '0');
+                headSel.add(opt);
+                handleBudgetHeadChange();
+                document.getElementById('modal_head_name').value = '';
+                document.getElementById('modal_head_code').value = '';
+                document.getElementById('modal_head_budget').value = '';
+                msg.classList.add('hidden');
+                closeModalById('new-head-modal');
+            } catch (err) {
+                msg.textContent = err.message;
+                msg.className = 'text-xs font-bold text-red-600';
+                msg.classList.remove('hidden');
+            }
+        }
+
+        async function submitNewCompany() {
+            const name = document.getElementById('mc_name')?.value.trim();
+            const vendor_type = document.getElementById('mc_vendor_type')?.value || 'ASPR';
+            const vendor_number = document.getElementById('mc_vendor_no')?.value.trim();
+            const ntn_number = document.getElementById('mc_ntn')?.value.trim();
+            const strn_number = document.getElementById('mc_strn')?.value.trim();
+            const sst_number = document.getElementById('mc_sst')?.value.trim();
+            const msg = document.getElementById('new-company-msg');
+
+            if (!name) {
+                msg.textContent = 'Company / Vendor Name is required.';
+                msg.className = 'text-xs font-bold text-red-600';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch(@json(route('companies.store')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ name, vendor_type, vendor_number, agpr_vendor_no: vendor_number, ntn_number, strn_number, sst_number })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Unable to save vendor.');
+
+                const co = data.company || data;
+                const sel = document.getElementById('company_select');
+                const opt = new Option(co.name || name, co.id || '', true, true);
+                opt.setAttribute('data-name', co.name || name);
+                opt.setAttribute('data-template-key', co.template_key || '');
+                opt.setAttribute('data-vendor-type', co.vendor_type || vendor_type);
+                opt.setAttribute('data-vendor-no', co.vendor_number || vendor_number);
+                opt.setAttribute('data-ntn', co.ntn_number || ntn_number);
+                opt.setAttribute('data-strn', co.strn_number || strn_number);
+                opt.setAttribute('data-sst', co.sst_number || sst_number);
+                sel.add(opt);
+                updateCompanyDetails();
+                if (typeof syncPolMode === 'function') syncPolMode();
+                msg.classList.add('hidden');
+                closeModalById('new-company-modal');
+            } catch (err) {
+                msg.textContent = err.message;
+                msg.className = 'text-xs font-bold text-red-600';
+                msg.classList.remove('hidden');
+            }
+        }
+
+        function filterCatalogList(q) {
+            const term = (q || '').trim().toLowerCase();
+            document.querySelectorAll('#catalog-items-list .catalog-pick-row').forEach(el => {
+                el.style.display = !term || el.dataset.search.includes(term) ? 'flex' : 'none';
+            });
+        }
+
+        function pickCatalogProduct(name, unit, price) {
+            const rows = document.querySelectorAll('#items-body tr.item-row');
+            const emptyRow = Array.from(rows).find(r => !r.querySelector('.item-name-input')?.value.trim());
+            if (emptyRow) {
+                emptyRow.querySelector('.item-name-input').value = name;
+                emptyRow.querySelector('.item-unit').value = unit || 'Nos';
+                emptyRow.querySelector('.item-price').value = price || 0;
+                onItemCellInput(emptyRow.querySelector('.item-price'));
+            } else {
+                addProductRow(name, 1, unit || 'Nos', price || 0);
+            }
+            closeModalById('catalog-modal');
+        }
+
+        function confirmCancelReturn(url) {
+            if (!formDirty || confirm('You have unsaved changes. Are you sure you want to leave?')) {
+                window.location.href = url;
+            }
+        }
+
+        function handleFormSubmitLock(e) {
+            const btn = document.getElementById('submit_bill_btn');
+            if (btn && btn.disabled) {
                 e.preventDefault();
-                alert('Please enter at least one product item with a valid description and quantity.');
                 return false;
             }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting Bill...</span>';
+            }
+            return true;
+        }
 
-            const submitBtn = document.getElementById('submit-btn');
-            if (submitBtn) {
-                submitBtn.innerHTML = '<span>Saving Bill...</span>';
+        document.addEventListener('DOMContentLoaded', function() {
+            const invDateEl = document.getElementById('invoice_date_input');
+            if (invDateEl) handleBillDateChange(invDateEl.value);
+
+            updateDepartmentDetails();
+            updateCompanyDetails();
+            updateItemsRowMeta();
+            syncHeadOfAccountHidden();
+
+            const excelTa = document.getElementById('excel_paste_input');
+            if (excelTa) {
+                excelTa.addEventListener('paste', () => setTimeout(() => applyExcelPasteToInvoice(), 40));
             }
         });
-
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', function() {
-            updateCompanyDetails();
-            updateDepartmentDetails();
-            calcTotals();
-            checkUnitColumnVisibility();
-        });
     </script>
+
     @include('bills.partials.pol_billing_engine')
 </x-app-layout>

@@ -424,7 +424,7 @@
                         <table class="w-full text-left border-collapse text-xs" id="items-table">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider">
-                                    <th class="p-3 w-12 text-center">#</th>
+                                    <th class="p-3 text-center" style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Date (Rate Lookup)</th>
                                     <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Vehicle / Type</th>
                                     <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Fuel &amp; Daily Rates</th>

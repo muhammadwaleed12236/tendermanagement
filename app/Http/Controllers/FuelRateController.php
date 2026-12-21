@@ -13,13 +13,30 @@ use ZipArchive;
 
 class FuelRateController extends Controller
 {
+    private function getFuelSettings(): array
+    {
+        $path = storage_path('app/fuel_settings.json');
+        $defaults = [
+            'weekly_off_days' => ['Saturday', 'Sunday'],
+            'exclude_holidays_from_billing' => true,
+            'auto_mark_off_days' => true,
+            'default_fuel_type' => 'Petrol',
+        ];
+        if (!file_exists($path)) {
+            return $defaults;
+        }
+        $decoded = json_decode((string) file_get_contents($path), true);
+        return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
+    }
+
     public function index(Request $request)
     {
         $month = $request->query('month', '');
-        $year = $request->query('year', '2026');
+        $year = $request->query('year', '');
         $search = trim((string) $request->query('search', ''));
+        $perPage = in_array((int) $request->query('per_page', 10), [5, 10, 25, 50], true) ? (int) $request->query('per_page', 10) : 10;
 
-        $query = FuelRate::query()->orderBy('rate_date');
+        $query = FuelRate::query()->orderByDesc('rate_date');
 
         if ($year !== '') {
             $query->whereYear('rate_date', (int) $year);
@@ -34,26 +51,42 @@ class FuelRateController extends Controller
             });
         }
 
-        $rates = $query->paginate(31)->withQueryString();
+        $rates = $query->paginate($perPage)->withQueryString();
         $totalDays = FuelRate::count();
-        $latestRate = FuelRate::whereNotNull('premier_rate')->orderByDesc('rate_date')->first();
+        $latestRate = FuelRate::where(function ($q) {
+            $q->whereNotNull('premier_rate')->orWhereNotNull('diesel_rate');
+        })->orderByDesc('rate_date')->first();
+        $previousRate = $latestRate
+            ? FuelRate::whereDate('rate_date', '<', $latestRate->rate_date->toDateString())
+                ->where(function ($q) {
+                    $q->whereNotNull('premier_rate')->orWhereNotNull('diesel_rate');
+                })
+                ->orderByDesc('rate_date')
+                ->first()
+            : null;
         $holidayCount = FuelRate::where('is_holiday', true)->count();
 
         $previewRows = session('fuel_rate_import_preview');
         $previewErrors = session('fuel_rate_import_errors', []);
         $previewStats = session('fuel_rate_import_stats');
+        $canUndoImport = session()->has('last_fuel_import_undo');
+        $fuelSettings = $this->getFuelSettings();
 
         return view('fuel_rates.index', compact(
             'rates',
             'month',
             'year',
             'search',
+            'perPage',
             'totalDays',
             'latestRate',
+            'previousRate',
             'holidayCount',
             'previewRows',
             'previewErrors',
-            'previewStats'
+            'previewStats',
+            'canUndoImport',
+            'fuelSettings'
         ));
     }
 
@@ -104,28 +137,27 @@ class FuelRateController extends Controller
 
         $date = Carbon::parse($validated['rate_date'])->toDateString();
         $existing = FuelRate::whereDate('rate_date', $date)->first();
-        if ($existing) {
-            return back()->withInput()->with('error', "Rate for {$date} already exists. Please use Edit or confirm an explicit update.");
-        }
 
-        $rate = FuelRate::create([
-            'rate_date' => $date,
-            'premier_rate' => $validated['premier_rate'] !== '' ? $validated['premier_rate'] : null,
-            'diesel_rate' => $validated['diesel_rate'] !== '' ? $validated['diesel_rate'] : null,
-            'is_holiday' => $request->boolean('is_holiday'),
-            'remarks' => $validated['remarks'] ?? null,
-            'source' => 'manual',
-            'updated_by' => Auth::id(),
-        ]);
+        $rate = FuelRate::updateOrCreate(
+            ['rate_date' => $date],
+            [
+                'premier_rate' => ($validated['premier_rate'] ?? '') !== '' ? $validated['premier_rate'] : $existing?->premier_rate,
+                'diesel_rate' => ($validated['diesel_rate'] ?? '') !== '' ? $validated['diesel_rate'] : $existing?->diesel_rate,
+                'is_holiday' => $request->boolean('is_holiday'),
+                'remarks' => $validated['remarks'] ?? $existing?->remarks,
+                'source' => 'manual',
+                'updated_by' => Auth::id(),
+            ]
+        );
 
         ActivityLog::record(
-            action: 'created',
+            action: $existing ? 'updated' : 'created',
             module: 'FuelRates',
-            description: "Added fuel rate for {$date} (Premier: {$rate->premier_rate}, Diesel: {$rate->diesel_rate}).",
+            description: ($existing ? 'Updated' : 'Added') . " fuel rate for {$date} (Premier: {$rate->premier_rate}, Diesel: {$rate->diesel_rate}).",
             subject: $rate
         );
 
-        return back()->with('success', "Fuel rate for {$date} saved successfully.");
+        return back()->with('success', "Fuel rate for " . Carbon::parse($date)->format('d-M-Y') . ($existing ? ' updated' : ' saved') . " successfully.");
     }
 
     public function update(Request $request, FuelRate $fuelRate)
@@ -250,8 +282,9 @@ class FuelRateController extends Controller
         $updated = 0;
         $skipped = 0;
         $userId = Auth::id();
+        $undoPayload = ['created_ids' => [], 'updated_snapshots' => []];
 
-        DB::transaction(function () use ($rows, $updateExisting, $userId, &$inserted, &$updated, &$skipped) {
+        DB::transaction(function () use ($rows, $updateExisting, $userId, &$inserted, &$updated, &$skipped, &$undoPayload) {
             foreach ($rows as $row) {
                 $existing = FuelRate::whereDate('rate_date', $row['rate_date'])->first();
                 if ($existing) {
@@ -259,6 +292,14 @@ class FuelRateController extends Controller
                         $skipped++;
                         continue;
                     }
+                    $undoPayload['updated_snapshots'][] = [
+                        'id' => $existing->id,
+                        'premier_rate' => $existing->premier_rate,
+                        'diesel_rate' => $existing->diesel_rate,
+                        'is_holiday' => $existing->is_holiday,
+                        'remarks' => $existing->remarks,
+                        'source' => $existing->source,
+                    ];
                     $existing->update([
                         'premier_rate' => $row['premier_rate'],
                         'diesel_rate' => $row['diesel_rate'],
@@ -268,7 +309,7 @@ class FuelRateController extends Controller
                     ]);
                     $updated++;
                 } else {
-                    FuelRate::create([
+                    $created = FuelRate::create([
                         'rate_date' => $row['rate_date'],
                         'premier_rate' => $row['premier_rate'],
                         'diesel_rate' => $row['diesel_rate'],
@@ -276,12 +317,14 @@ class FuelRateController extends Controller
                         'source' => 'excel_import',
                         'updated_by' => $userId,
                     ]);
+                    $undoPayload['created_ids'][] = $created->id;
                     $inserted++;
                 }
             }
         });
 
         session()->forget(['fuel_rate_import_preview', 'fuel_rate_import_errors', 'fuel_rate_import_stats']);
+        session(['last_fuel_import_undo' => $undoPayload]);
 
         ActivityLog::record(
             action: 'imported',
@@ -291,8 +334,199 @@ class FuelRateController extends Controller
 
         return redirect()->route('fuel-rates.index')->with(
             'success',
-            "Fuel rate import complete: {$inserted} added, {$updated} updated, {$skipped} historical duplicates preserved."
+            "Fuel rate import complete: {$inserted} added, {$updated} updated, {$skipped} duplicates skipped."
         );
+    }
+
+    public function undoImport()
+    {
+        $undo = session('last_fuel_import_undo');
+        if (empty($undo)) {
+            return redirect()->route('fuel-rates.index')->with('error', 'No recent import available to undo.');
+        }
+
+        DB::transaction(function () use ($undo) {
+            if (!empty($undo['created_ids'])) {
+                FuelRate::whereIn('id', $undo['created_ids'])->delete();
+            }
+            if (!empty($undo['updated_snapshots'])) {
+                foreach ($undo['updated_snapshots'] as $snap) {
+                    FuelRate::where('id', $snap['id'])->update([
+                        'premier_rate' => $snap['premier_rate'],
+                        'diesel_rate' => $snap['diesel_rate'],
+                        'is_holiday' => $snap['is_holiday'],
+                        'remarks' => $snap['remarks'],
+                        'source' => $snap['source'],
+                    ]);
+                }
+            }
+        });
+
+        session()->forget('last_fuel_import_undo');
+        ActivityLog::record(action: 'reverted', module: 'FuelRates', description: 'Rolled back the last fuel rate Excel import.');
+
+        return redirect()->route('fuel-rates.index')->with('success', 'Last Excel import rolled back successfully.');
+    }
+
+    public function exportRates(Request $request)
+    {
+        $query = FuelRate::query()->orderByDesc('rate_date');
+        if ($request->filled('from_date')) {
+            $query->whereDate('rate_date', '>=', $request->query('from_date'));
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('rate_date', '<=', $request->query('to_date'));
+        }
+        if ($request->filled('search')) {
+            $s = trim((string) $request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('rate_date', 'like', "%{$s}%")->orWhere('remarks', 'like', "%{$s}%");
+            });
+        }
+
+        $rows = $query->get()->map(function (FuelRate $r, int $i) {
+            return [
+                str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT),
+                $r->rate_date->format('d-m-Y'),
+                $r->rate_date->format('l'),
+                $r->premier_rate !== null ? (float) $r->premier_rate : '-',
+                $r->diesel_rate !== null ? (float) $r->diesel_rate : '-',
+                $r->is_holiday ? 'Holiday' : 'Working',
+                $r->remarks ?: '-',
+            ];
+        })->all();
+
+        $tmpFile = XlsxExporter::generate(
+            ['Sr. No.', 'Date', 'Day', 'Petrol Rate (Rs.)', 'Diesel Rate (Rs.)', 'Status', 'Remarks'],
+            $rows,
+            'Daily Fuel Rates'
+        );
+
+        return response()->download($tmpFile, 'Daily_Fuel_Rates_' . date('Y-m-d') . '.xlsx')->deleteFileAfterSend(true);
+    }
+
+    public function reportsJson(Request $request)
+    {
+        $query = FuelRate::query()->orderBy('rate_date');
+        if ($request->filled('from_date')) {
+            $query->whereDate('rate_date', '>=', $request->query('from_date'));
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('rate_date', '<=', $request->query('to_date'));
+        }
+        $rows = $query->get()->map(function (FuelRate $r, int $idx) {
+            return [
+                'sr' => str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT),
+                'date' => $r->rate_date->format('d-m-Y'),
+                'day' => $r->rate_date->format('l'),
+                'premier_rate' => $r->premier_rate !== null ? number_format((float) $r->premier_rate, 2) : '-',
+                'diesel_rate' => $r->diesel_rate !== null ? number_format((float) $r->diesel_rate, 2) : '-',
+                'status' => $r->is_holiday ? 'Holiday' : 'Working',
+                'remarks' => $r->remarks ?: '-',
+            ];
+        })->values();
+
+        return response()->json(['rows' => $rows]);
+    }
+
+    public function holidays(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $query = FuelRate::where('is_holiday', true)->orderByDesc('rate_date');
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('rate_date', 'like', "%{$search}%")->orWhere('remarks', 'like', "%{$search}%");
+            });
+        }
+        $holidays = $query->paginate(10)->withQueryString();
+        $allHolidayDates = FuelRate::where('is_holiday', true)->get()->mapWithKeys(fn ($h) => [
+            $h->rate_date->toDateString() => [
+                'day' => $h->rate_date->format('l'),
+                'remarks' => $h->remarks ?: 'Holiday',
+            ],
+        ]);
+        $fuelSettings = $this->getFuelSettings();
+
+        return view('fuel_rates.holidays', compact('holidays', 'allHolidayDates', 'search', 'fuelSettings'));
+    }
+
+    public function storeHoliday(Request $request)
+    {
+        $validated = $request->validate([
+            'holiday_date' => ['required', 'date'],
+            'holiday_name' => ['nullable', 'string', 'max:120'],
+            'remarks' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $date = Carbon::parse($validated['holiday_date'])->toDateString();
+        $existing = FuelRate::whereDate('rate_date', $date)->first();
+        $label = trim(($validated['holiday_name'] ?? '') . (($validated['holiday_name'] ?? '') && ($validated['remarks'] ?? '') ? ' — ' : '') . ($validated['remarks'] ?? '')) ?: 'Holiday';
+
+        FuelRate::updateOrCreate(
+            ['rate_date' => $date],
+            [
+                'is_holiday' => true,
+                'remarks' => $label,
+                'premier_rate' => $existing?->premier_rate,
+                'diesel_rate' => $existing?->diesel_rate,
+                'source' => 'holiday_manager',
+                'updated_by' => Auth::id(),
+            ]
+        );
+
+        ActivityLog::record(action: 'created', module: 'FuelRates', description: "Marked {$date} as Holiday ({$label}).");
+
+        return back()->with('success', 'Holiday saved for ' . Carbon::parse($date)->format('d-M-Y') . ' and synced with Fuel Rates.');
+    }
+
+    public function destroyHoliday(FuelRate $fuelRate)
+    {
+        $date = $fuelRate->rate_date->format('d-M-Y');
+        if ($fuelRate->premier_rate === null && $fuelRate->diesel_rate === null) {
+            $fuelRate->delete();
+        } else {
+            $fuelRate->update(['is_holiday' => false, 'remarks' => null]);
+        }
+
+        ActivityLog::record(action: 'deleted', module: 'FuelRates', description: "Removed holiday flag for {$date}.");
+
+        return back()->with('success', "Holiday removed for {$date}.");
+    }
+
+    public function settings()
+    {
+        $fuelSettings = $this->getFuelSettings();
+        $holidays = FuelRate::where('is_holiday', true)->orderByDesc('rate_date')->paginate(10);
+        $allHolidayDates = FuelRate::where('is_holiday', true)->get()->mapWithKeys(fn ($h) => [
+            $h->rate_date->toDateString() => [
+                'day' => $h->rate_date->format('l'),
+                'remarks' => $h->remarks ?: 'Holiday',
+            ],
+        ]);
+
+        return view('fuel_rates.settings', compact('fuelSettings', 'holidays', 'allHolidayDates'));
+    }
+
+    public function saveSettings(Request $request)
+    {
+        $current = $this->getFuelSettings();
+        $scope = $request->input('scope', 'all');
+
+        if ($scope === 'weekly_off' || $scope === 'all') {
+            $current['weekly_off_days'] = array_values((array) $request->input('weekly_off_days', []));
+        }
+        if ($scope === 'general' || $scope === 'all') {
+            $current['exclude_holidays_from_billing'] = $request->boolean('exclude_holidays_from_billing');
+            $current['auto_mark_off_days'] = $request->boolean('auto_mark_off_days');
+            $current['default_fuel_type'] = in_array($request->input('default_fuel_type'), ['Petrol', 'Diesel'], true)
+                ? $request->input('default_fuel_type')
+                : 'Petrol';
+        }
+
+        file_put_contents(storage_path('app/fuel_settings.json'), json_encode($current, JSON_PRETTY_PRINT));
+        ActivityLog::record(action: 'updated', module: 'FuelRates', description: 'Updated Fuel Management settings.');
+
+        return back()->with('success', 'Fuel Management settings saved and applied.');
     }
 
     public function cancelImport()

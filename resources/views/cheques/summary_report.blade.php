@@ -121,46 +121,48 @@
             </span>
         </div>
 
-        <div style="overflow-x:auto;">
-            <table class="chq-table-navy">
-                <thead>
-                    <tr>
-                        <th style="text-align:center;width:48px;">S.#</th>
-                        <th style="text-align:left;">Cost Centre</th>
-                        <th style="text-align:left;">Department Name</th>
-                        <th style="text-align:center;">Total Cheques</th>
-                        <th style="text-align:right;">Bill Amount</th>
-                        <th style="text-align:right;">Deduction</th>
-                        <th style="text-align:right;">Amount to be Paid</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($rows as $idx => $r)
+        <div class="chq-card-body">
+            <div class="tr-table-wrap">
+                <table class="chq-table-navy">
+                    <thead>
                         <tr>
-                            <td style="text-align:center;font-weight:700;color:#475569;">{{ $idx + 1 }}</td>
-                            <td style="font-weight:700;color:#334155;">{{ $r['cost_center'] }}</td>
-                            <td style="font-weight:800;color:#0f172a;">{{ $r['department_name'] }}</td>
-                            <td style="text-align:center;font-weight:800;">{{ number_format($r['cheques_count']) }}</td>
-                            <td style="text-align:right;font-weight:700;">Rs. {{ number_format($r['bill_amount'], 2) }}</td>
-                            <td style="text-align:right;font-weight:700;color:#be123c;">Rs. {{ number_format($r['total_deduction'], 2) }}</td>
-                            <td class="chq-net-cell" style="text-align:right;">Rs. {{ number_format($r['net_payable'], 2) }}</td>
+                            <th style="width:66px;white-space:nowrap;">Sr. No.</th>
+                            <th>Cost Centre</th>
+                            <th>Department Name</th>
+                            <th>Total<br>Cheques</th>
+                            <th>Bill<br>Amount</th>
+                            <th>Deduction</th>
+                            <th>Amount to<br>be Paid</th>
                         </tr>
-                    @empty
+                    </thead>
+                    <tbody>
+                        @forelse($rows as $idx => $r)
+                            <tr>
+                                <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                <td style="font-weight:700;color:#334155;">{{ $r['cost_center'] }}</td>
+                                <td style="font-weight:800;color:#0f172a;">{{ $r['department_name'] }}</td>
+                                <td style="font-weight:800;">{{ number_format($r['cheques_count']) }}</td>
+                                <td style="font-weight:700;">Rs. {{ number_format($r['bill_amount'], 2) }}</td>
+                                <td style="font-weight:700;color:#be123c;">Rs. {{ number_format($r['total_deduction'], 2) }}</td>
+                                <td class="chq-net-cell">Rs. {{ number_format($r['net_payable'], 2) }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" style="padding:28px;color:#94a3b8;font-weight:600;">No summary data found for the selected criteria.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                    <tfoot>
                         <tr>
-                            <td colspan="7" style="padding:28px;text-align:center;color:#94a3b8;font-weight:600;">No summary data found for the selected criteria.</td>
+                            <td colspan="3">Grand Total</td>
+                            <td>{{ number_format($grand['total_cheques']) }}</td>
+                            <td>Rs. {{ number_format($grand['total_bill_amount'], 2) }}</td>
+                            <td style="color:#be123c;">Rs. {{ number_format($grand['total_deduction'], 2) }}</td>
+                            <td class="chq-net-cell">Rs. {{ number_format($grand['net_payable'], 2) }}</td>
                         </tr>
-                    @endforelse
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="3" style="text-align:right;background:#0a3678;color:#ffffff;">Grand Total</td>
-                        <td style="text-align:center;background:#0a3678;color:#ffffff;">{{ number_format($grand['total_cheques']) }}</td>
-                        <td style="text-align:right;background:#0a3678;color:#ffffff;">Rs. {{ number_format($grand['total_bill_amount'], 2) }}</td>
-                        <td style="text-align:right;background:#0a3678;color:#fecdd3;">Rs. {{ number_format($grand['total_deduction'], 2) }}</td>
-                        <td style="text-align:right;background:#0a3678;color:#fef08a;">Rs. {{ number_format($grand['net_payable'], 2) }}</td>
-                    </tr>
-                </tfoot>
-            </table>
+                    </tfoot>
+                </table>
+            </div>
         </div>
     </div>
 

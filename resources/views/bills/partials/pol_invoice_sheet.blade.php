@@ -24,142 +24,239 @@
             ];
         }
     }
+    $isStandalonePol = !empty($standalonePolMode);
 @endphp
 
-<div id="pol-sheet-wrap" class="hidden rounded-xl border border-slate-300 bg-[#f8f9fa] overflow-visible shadow-sm" data-initial-pol-items='@json($existingPolItems)'>
-    <!-- Top Dark Navy Bar (POL Billing System) -->
-    <div style="background:#1c4775;color:#ffffff;padding:10px 20px;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <span style="font-size:17px;font-weight:600;letter-spacing:0.01em;">POL Billing System</span>
-        <a href="{{ route('fuel-rates.index') }}" target="_blank" style="padding:4px 11px;border-radius:6px;background:rgba(255,255,255,0.16);color:#ffffff;font-size:11px;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,0.28);">
-            Manage / Import Fuel Rates &rarr;
-        </a>
+<div id="pol-sheet-wrap"
+     class="{{ $isStandalonePol ? '' : 'hidden' }} rounded-2xl border-2 border-[#1565C0] bg-white overflow-visible shadow-md"
+     data-initial-pol-items='@json($existingPolItems)'
+     data-standalone-pol="{{ $isStandalonePol ? '1' : '0' }}">
+
+    <!-- Lock PDF Curved Section Header for POL Billing System -->
+    <div style="background:#F5F8FE;border-bottom:2px solid #1565C0;border-top-left-radius:12px;border-top-right-radius:12px;display:flex;align-items:stretch;justify-content:space-between;min-height:42px;overflow:hidden;">
+        <div style="display:flex;align-items:stretch;flex-shrink:0;">
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.015em;text-transform:uppercase;white-space:nowrap;">
+                <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.45);display:inline-flex;align-items:center;justify-content:center;">
+                    <i class="fa-solid fa-gas-pump"></i>
+                </span>
+                <span>POL Billing System</span>
+            </div>
+            <svg width="26" height="42" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true" style="display:block;margin-left:-1px;flex-shrink:0;">
+                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+            </svg>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;padding:4px 14px;flex-wrap:wrap;justify-content:flex-end;">
+            <a href="{{ route('fuel-rates.index') }}" target="_blank"
+               style="padding:5px 12px;border-radius:8px;background:#FFFFFF;color:#0B2863;font-size:11.5px;font-weight:700;text-decoration:none;border:1.5px solid #9DC0EC;display:inline-flex;align-items:center;gap:6px;">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Manage / Import Fuel Rates</span>
+            </a>
+        </div>
     </div>
 
-    <div style="padding:20px 24px 24px;" class="space-y-4">
-        <!-- Centered Underlined BILL / INVOICE + Dynamic Period Banner -->
-        <div class="text-center space-y-2.5">
-            <div>
-                <h2 style="display:inline-block;margin:0;font-size:18px;font-weight:800;color:#111827;text-transform:uppercase;border-bottom:2px solid #111827;padding-bottom:2px;letter-spacing:0.03em;">
+    <div style="padding:18px 20px 22px;" class="space-y-4">
+        <!-- Top Title + Print Button Row -->
+        <div class="relative flex flex-col items-center justify-center text-center gap-2">
+            <!-- Print Button Top Right -->
+            <div class="sm:absolute sm:right-0 sm:top-0">
+                <button type="button" onclick="handlePolPrintButton()"
+                        style="padding:8px 18px;border-radius:9px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);color:#FFFFFF;font-size:13px;font-weight:700;border:1px solid #0052B4;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 9px rgba(8,102,217,0.28);">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Print</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-center gap-2.5">
+                <span style="width:32px;height:32px;border-radius:8px;background:#EFF6FF;border:1.5px solid #BFDBFE;color:#1565C0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;">
+                    <i class="fa-solid fa-file-invoice"></i>
+                </span>
+                <h2 style="margin:0;font-size:20px;font-weight:800;color:#0B2863;text-transform:uppercase;border-bottom:2.5px solid #0B2863;padding-bottom:1px;letter-spacing:0.03em;">
                     BILL / INVOICE
                 </h2>
             </div>
+
             <div>
-                <span style="display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;box-shadow:0 1px 3px rgba(0,0,0,0.06);font-size:13px;font-weight:600;color:#1e293b;">
+                <span style="display:inline-flex;align-items:center;gap:10px;padding:7px 18px;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;box-shadow:0 2px 6px rgba(21,101,192,0.08);font-size:13.5px;font-weight:700;color:#0F172A;">
                     <span id="pol_period_label">Bill for the Month of {{ now()->format('F-Y') }}</span>
-                    <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <i class="fa-regular fa-calendar text-blue-600"></i>
                 </span>
             </div>
-            <div style="font-size:12px;color:#475569;font-weight:500;">*(Auto-updated based on dates in the current bill)</div>
+            <div style="font-size:11.5px;color:#475569;font-weight:600;">*(Auto-updated based on dates in the current bill)</div>
         </div>
 
-        <!-- VENDOR #. & NTN #. -->
-        <div class="space-y-1.5 pt-1">
-            <div style="font-size:14.5px;font-weight:700;color:#111827;">
-                VENDOR #. <span id="pol_sheet_vendor_no">30394476</span> (<span id="pol_sheet_vendor_type">AGPR</span>)
+        <!-- VENDOR # & Split NTN # Badge Row -->
+        <div class="flex items-center gap-3 pt-1">
+            <div style="width:42px;height:42px;border-radius:10px;background:#EFF6FF;border:1.5px solid #BFDBFE;color:#1565C0;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+                <i class="fa-solid fa-truck-fast"></i>
             </div>
-            <div style="display:inline-flex;align-items:stretch;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;font-size:13px;background:#ffffff;">
-                <span style="padding:4px 12px;background:#e5e7eb;font-weight:700;color:#374151;border-right:1px solid #cbd5e1;">NTN #.</span>
-                <span id="pol_sheet_ntn" style="padding:4px 14px;font-weight:600;color:#111827;">1423507-2</span>
+            <div class="space-y-1">
+                <div style="font-size:14.5px;font-weight:800;color:#0B2863;">
+                    VENDOR #: <span id="pol_sheet_vendor_no">—</span> (<span id="pol_sheet_vendor_type">—</span>)
+                </div>
+                <div style="display:inline-flex;align-items:stretch;border:1.5px solid #9DC0EC;border-radius:7px;overflow:hidden;font-size:12.5px;background:#FFFFFF;">
+                    <span style="padding:3px 12px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);font-weight:800;color:#FFFFFF;">NTN #:</span>
+                    <span id="pol_sheet_ntn" style="padding:3px 14px;font-weight:700;color:#0F172A;">—</span>
+                </div>
             </div>
         </div>
 
         <!-- Single Horizontal Inline Row: Bill No. | Cost Centre: | Organization Name: -->
         <div class="pol-inline-header-grid pt-1">
             <div style="display:flex;align-items:center;gap:8px;">
-                <label style="font-size:13px;font-weight:700;color:#111827;white-space:nowrap;">Bill No.</label>
-                <input type="text" id="pol_inline_bill_no" class="pol-head-input" placeholder="">
+                <label for="pol_inline_bill_no" style="font-size:13px;font-weight:800;color:#0B2863;white-space:nowrap;">Bill No.</label>
+                <input type="text" id="pol_inline_bill_no" class="pol-head-input" placeholder="e.g. 1176">
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-                <label style="font-size:13px;font-weight:700;color:#111827;white-space:nowrap;">Cost Centre:</label>
-                <input type="text" id="pol_inline_cost_center" class="pol-head-input" placeholder="">
+                <label for="pol_inline_cost_center" style="font-size:13px;font-weight:800;color:#0B2863;white-space:nowrap;">Cost Centre:</label>
+                <input type="text" id="pol_inline_cost_center" class="pol-head-input" placeholder="e.g. KA-6914">
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-                <label style="font-size:13px;font-weight:700;color:#111827;white-space:nowrap;">Organization Name:</label>
-                <input type="text" id="pol_inline_org_name" readonly class="pol-head-input" style="background:#ffffff;" placeholder="Auto-populated from Cost Centre">
+                <label for="pol_inline_org_name" style="font-size:13px;font-weight:800;color:#0B2863;white-space:nowrap;">Organization Name:</label>
+                <input type="text" id="pol_inline_org_name" list="pol_org_datalist" class="pol-head-input"
+                       style="background:#FFFFFF;" placeholder="Search / select department or enter Cost Centre">
+                <datalist id="pol_org_datalist">
+                    @if(isset($departments))
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->name }}"></option>
+                        @endforeach
+                    @endif
+                </datalist>
             </div>
         </div>
 
-        <!-- POL 10-Column Structured Invoice Table -->
-        <div style="border:1.5px solid #475569;border-radius:8px;overflow:visible;background:#ffffff;">
+        <!-- Duplicate Entry Warning Banner -->
+        <div id="pol_dup_warning" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+            <span>Duplicate Warning: Same Vehicle #, Date, and Amount detected on multiple rows. Please verify before submitting.</span>
+        </div>
+
+        <!-- POL 10-Column Structured Invoice Table (Lock PDF Separated Rounded Cells) -->
+        <div style="border:1.5px solid #5B9BD5;border-radius:14px;padding:5px;overflow:visible;background:#FFFFFF;box-shadow:0 2px 8px rgba(15,41,74,0.06);">
             <div class="overflow-x-auto overflow-y-visible">
-                <table class="w-full border-collapse text-xs" id="pol-invoice-table">
+                <table class="pol-grid-table" id="pol-invoice-table">
                     <thead>
-                        <tr style="background:#dde1e6;color:#111827;border-bottom:1px solid #94a3b8;">
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;min-width:108px;">Date</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;min-width:118px;position:relative;">
+                        <tr>
+                            <th style="min-width:116px;"><i class="fa-regular fa-calendar mr-1"></i>Date</th>
+                            <th style="min-width:130px;position:relative;">
                                 <input type="hidden" id="pol_global_vehicle_type" value="Vehicle #.">
-                                <button type="button" id="pol_vtype_header_btn" onclick="togglePolVehicleMenu(event)" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:none;font-weight:700;color:#111827;cursor:pointer;font-size:12.5px;">
+                                <button type="button" id="pol_vtype_header_btn" onclick="togglePolVehicleMenu(event)"
+                                        style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:none;font-weight:700;color:#FFFFFF;cursor:pointer;font-size:12px;">
+                                    <i class="fa-solid fa-car-side"></i>
                                     <span id="pol_vtype_header_label">Vehicle #</span>
-                                    <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:3px;background:#ffffff;border:1px solid #94a3b8;font-size:8px;color:#334155;">&#9660;</span>
+                                    <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,0.92);font-size:8px;color:#0052B4;">&#9660;</span>
                                 </button>
-                                <div id="pol_vtype_menu" class="hidden" style="position:absolute;top:100%;left:6px;z-index:60;width:142px;background:#ffffff;border:1px solid #94a3b8;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,0.16);text-align:left;padding:4px 0;">
+                                <div id="pol_vtype_menu" class="hidden" style="position:absolute;top:100%;left:6px;z-index:60;width:148px;background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:8px;box-shadow:0 10px 24px rgba(11,40,99,0.18);text-align:left;padding:4px 0;">
                                     @foreach(['Vehicle #.', 'Generator', 'Motor Cycle', 'CNG'] as $opt)
-                                        <button type="button" onclick="selectGlobalPolVehicleType('{{ $opt }}')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:6px 12px;font-size:12px;font-weight:600;color:#1e293b;background:transparent;border:none;cursor:pointer;">{{ $opt }}</button>
+                                        <button type="button" onclick="selectGlobalPolVehicleType('{{ $opt }}')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">{{ $opt }}</button>
                                     @endforeach
                                 </div>
                             </th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;min-width:96px;">Amount</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;min-width:118px;">Qty In Ltr.</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;min-width:110px;">Rate</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12px;min-width:105px;">Premier<br>Rate Per Ltr.</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12px;min-width:105px;">Diesel<br>Rate Per Ltr.</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;width:72px;">Oil</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12.5px;width:88px;">Brake Oil</th>
-                            <th style="padding:9px 8px;border-right:1px solid #94a3b8;text-align:center;font-weight:700;font-size:12px;min-width:170px;">
-                                Accessories<br><span style="font-size:10.5px;font-weight:500;color:#334155;">(Oil Filter, Air Filter, Diesel Filter)</span>
+                            <th style="min-width:96px;"><i class="fa-solid fa-coins mr-1"></i>Amount</th>
+                            <th style="min-width:120px;"><i class="fa-solid fa-gas-pump mr-1"></i>Qty In Ltr.</th>
+                            <th style="min-width:118px;"><i class="fa-solid fa-gauge-high mr-1"></i>Rate</th>
+                            <th style="min-width:108px;">
+                                <div><i class="fa-solid fa-gas-pump mr-1"></i>Premier</div>
+                                <div style="font-size:10px;font-weight:500;opacity:0.92;">Rate Per Ltr.</div>
                             </th>
-                            <th style="padding:6px;text-align:center;width:32px;"></th>
+                            <th style="min-width:108px;">
+                                <div><i class="fa-solid fa-gas-pump mr-1"></i>Diesel</div>
+                                <div style="font-size:10px;font-weight:500;opacity:0.92;">Rate Per Ltr.</div>
+                            </th>
+                            <th style="width:76px;"><i class="fa-solid fa-droplet mr-1"></i>Oil</th>
+                            <th style="width:88px;"><i class="fa-solid fa-droplet mr-1"></i>Brake Oil</th>
+                            <th style="min-width:168px;">
+                                <div><i class="fa-solid fa-gear mr-1"></i>Accessories</div>
+                                <div style="font-size:9.5px;font-weight:500;opacity:0.92;">(Oil Filter, Air Filter, Diesel Filter)</div>
+                            </th>
+                            <th style="width:54px;">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="pol-items-body" class="divide-y divide-slate-300 bg-white"></tbody>
+                    <tbody id="pol-items-body"></tbody>
                     <tfoot>
-                        <tr style="background:#f1f5f9;border-top:1.5px solid #475569;font-weight:800;font-size:13px;color:#111827;">
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;">TOTAL</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;" id="pol_total_amount_cell">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;" id="pol_total_qty_cell">00.000 Ltrs.</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;" id="pol_total_oil_cell">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;" id="pol_total_brake_cell">-</td>
-                            <td style="padding:9px 8px;border-right:1px solid #cbd5e1;text-align:center;" id="pol_total_acc_cell">-</td>
-                            <td style="padding:6px;"></td>
+                        <tr class="pol-total-row">
+                            <td>TOTAL</td>
+                            <td>-</td>
+                            <td id="pol_total_amount_cell">-</td>
+                            <td id="pol_total_qty_cell">00.000 Ltrs.</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td id="pol_total_oil_cell">-</td>
+                            <td id="pol_total_brake_cell">-</td>
+                            <td id="pol_total_acc_cell">-</td>
+                            <td>-</td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <button type="button" onclick="addPolRow()" style="padding:7px 14px;border-radius:7px;background:#1c4775;color:#ffffff;font-size:12px;font-weight:700;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                <span>+ Add Date Row</span>
-            </button>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="addPolRow()"
+                        style="padding:8px 15px;border-radius:8px;background:linear-gradient(180deg,#1E7BE5 0%,#1565C0 100%);color:#FFFFFF;font-size:12px;font-weight:700;border:1px solid #0E4EA0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(21,101,192,0.24);">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Add Date Row</span>
+                </button>
+                <span style="padding:6px 12px;border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12px;font-weight:800;color:#0B2863;">
+                    Grand Total: <span id="pol_grand_total_pill">PKR 0.00</span>
+                </span>
+            </div>
 
-            <!-- Active Rate Auto-Fetched Callout Matching Select with Calender.png -->
-            <div id="pol_rate_callout" class="hidden" style="display:inline-flex;align-items:center;gap:10px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 14px;box-shadow:0 4px 12px rgba(15,23,42,0.08);font-size:11.5px;">
-                <span style="padding:2px 8px;border-radius:5px;background:#dcfce7;color:#15803d;font-weight:800;font-size:10.5px;">Auto</span>
+            <!-- Active Rate Auto-Fetched Callout (Spec 2.3 Exact Format) -->
+            <div id="pol_rate_callout" class="hidden" style="display:inline-flex;align-items:center;gap:10px;background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:10px;padding:7px 14px;box-shadow:0 4px 12px rgba(15,23,42,0.08);font-size:11.5px;">
+                <span id="pol_rate_callout_badge" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:10px;border:1px solid #BBF7D0;">Auto</span>
                 <div>
-                    <div style="font-weight:800;color:#0f172a;">Rate Auto-Fetched from Database</div>
-                    <div id="pol_rate_callout_sub" style="color:#475569;font-size:11px;">Select any valid weekday date above</div>
+                    <div id="pol_rate_callout_title" style="font-weight:800;color:#0B2863;display:flex;align-items:center;gap:6px;">
+                        <i class="fa-solid fa-database text-blue-600"></i>
+                        <span>Rate Auto-Fetched from Database</span>
+                    </div>
+                    <div id="pol_rate_callout_sub" style="color:#475569;font-size:11px;font-weight:600;">Select any valid date above</div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Floating Monthly Frozen-Weekend Calendar Popover Matching Select with Calender.png -->
+<!-- Floating Monthly Frozen-Weekend Calendar Popover -->
 <div id="pol-calendar-popover" class="hidden pol-cal-popover-box">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <button type="button" onclick="shiftPolCalendarMonth(-1)" style="width:24px;height:24px;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:800;cursor:pointer;">&lsaquo;</button>
-        <div id="pol_cal_month_title" style="font-weight:800;color:#0f172a;font-size:12.5px;">January 2026</div>
-        <button type="button" onclick="shiftPolCalendarMonth(1)" style="width:24px;height:24px;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:800;cursor:pointer;">&rsaquo;</button>
+        <button type="button" onclick="shiftPolCalendarMonth(-1)" style="width:26px;height:26px;border-radius:6px;border:1px solid #CBD5E1;background:#F8FAFC;font-weight:800;cursor:pointer;">&lsaquo;</button>
+        <div id="pol_cal_month_title" style="font-weight:800;color:#0B2863;font-size:12.5px;">January 2026</div>
+        <button type="button" onclick="shiftPolCalendarMonth(1)" style="width:26px;height:26px;border-radius:6px;border:1px solid #CBD5E1;background:#F8FAFC;font-weight:800;cursor:pointer;">&rsaquo;</button>
     </div>
     <div class="pol-cal-weekdays">
         <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
     </div>
     <div id="pol_cal_grid" class="pol-cal-grid-wrap"></div>
-    <div style="margin-top:8px;padding-top:7px;border-top:1px solid #e2e8f0;text-align:center;font-size:10.5px;font-weight:700;color:#475569;">
-        Gray = Weekend/Holiday (Frozen)
+    <div style="margin-top:8px;padding-top:7px;border-top:1px solid #E2E8F0;text-align:center;font-size:10.5px;font-weight:700;color:#475569;">
+        Gray = Weekend/Holiday (Frozen) &bull; Future dates disabled
+    </div>
+</div>
+
+<!-- Accessories Multi-Entry Breakdown Popover (Oil Filter, Air Filter, Diesel Filter) -->
+<div id="pol-acc-popover" class="hidden" style="position:fixed;z-index:9999;width:255px;background:#FFFFFF;border:2px solid #1565C0;border-radius:12px;box-shadow:0 16px 34px rgba(11,40,99,0.22);padding:12px;font-family:'Inter',sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #E2E8F0;padding-bottom:6px;">
+        <span style="font-size:11.5px;font-weight:800;color:#0B2863;">Accessories Breakdown (PKR)</span>
+        <button type="button" onclick="closePolAccPopover()" style="background:none;border:none;font-size:16px;font-weight:700;color:#64748B;cursor:pointer;">&times;</button>
+    </div>
+    <div class="space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-slate-700">Oil Filter</label>
+            <input type="number" step="0.01" min="0" id="pol_acc_oil_filter" oninput="applyPolAccBreakdown()" class="pol-cell-input w-28" placeholder="0">
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-slate-700">Air Filter</label>
+            <input type="number" step="0.01" min="0" id="pol_acc_air_filter" oninput="applyPolAccBreakdown()" class="pol-cell-input w-28" placeholder="0">
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-slate-700">Diesel Filter</label>
+            <input type="number" step="0.01" min="0" id="pol_acc_diesel_filter" oninput="applyPolAccBreakdown()" class="pol-cell-input w-28" placeholder="0">
+        </div>
+        <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between font-extrabold text-blue-900">
+            <span>Sum:</span>
+            <span id="pol_acc_sum_label">PKR 0.00</span>
+        </div>
     </div>
 </div>

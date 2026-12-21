@@ -1,60 +1,590 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1 print:hidden">
-                    <a href="{{ route('bills.index') }}" class="text-xs font-bold text-blue-700 hover:text-blue-900 transition flex items-center gap-1">
-                        &larr; Back to Bills Ledger
-                    </a>
-                    <span class="text-slate-300">•</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-900 border border-orange-300">
-                        Official Daily Billing Registry
-                    </span>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    <span>{{ __('Daily Billing Report') }}</span>
-                    <span class="text-xs font-mono font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-300">
-                        {{ $stats['total_count'] }} Records
-                    </span>
-                </h1>
-                <p class="text-xs text-slate-600 mt-0.5">
-                    Daily invoice generation ledger, cost center heads, tax deduction breakdown, and bill dispatch tracking.
-                </p>
-            </div>
+    <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + DAILY BILLING REPORT
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
+        .dbr-page {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
+            min-height: calc(100vh - 64px);
+            padding: 18px 16px 34px;
+            color: #0b2863;
+            overflow-x: clip;
+            box-sizing: border-box;
+        }
 
-            <!-- Action Buttons (Print / Excel / New Bill) -->
-            <div class="flex items-center gap-2 self-start md:self-auto flex-wrap print:hidden">
-                <!-- Print Button -->
-                <button type="button" onclick="window.print()" class="px-3.5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    <span>Print Report</span>
-                </button>
+        .dbr-page *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+        .dbr-page *::before,
+        .dbr-page *::after {
+            box-sizing: border-box;
+            font-style: normal !important;
+        }
 
-                <!-- Export to Excel (.xls) matching exact image pattern -->
-                <a href="{{ route('bills.daily-report.export', array_merge(request()->all(), ['format' => 'xls'])) }}" class="px-3.5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-emerald-200" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/></svg>
-                    <span>Export Excel (.xls)</span>
-                </a>
+        .dbr-page i[class*="fa-"] {
+            box-sizing: border-box;
+            line-height: 1;
+        }
 
-                <!-- Download CSV -->
-                <a href="{{ route('bills.daily-report.export', array_merge(request()->all(), ['format' => 'csv'])) }}" class="px-3 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-300 shadow-2xs transition flex items-center gap-1.5">
-                    <span>CSV</span>
-                </a>
+        .dbr-shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
-                <!-- Create Bill -->
-                <a href="{{ route('bills.create') }}" class="px-3.5 py-2 text-xs font-bold bg-[#0056d2] hover:bg-[#07255e] text-white rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                    <span>+ New Bill</span>
-                </a>
-            </div>
-        </div>
-    </x-slot>
+        /* Lock PDF Master Header Banner */
+        .dbr-master-banner {
+            width: 100%;
+            min-height: 86px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
 
-    <!-- Main Container with Alpine.js state for Quick Dispatch update modal -->
-    <div class="py-6 font-sans" x-data="{
+        .dbr-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dbr-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
+        }
+
+        @media (min-width: 768px) {
+            .dbr-banner-secretariat {
+                display: block;
+            }
+        }
+
+        .dbr-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .dbr-header-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            background: #FF9800;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #ffffff;
+            font-size: 21px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .dbr-banner-divider {
+            width: 2px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.55);
+            flex-shrink: 0;
+        }
+
+        .dbr-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .dbr-subtitle {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #DCEEFF;
+            margin: 2px 0 0;
+        }
+
+        .dbr-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .dbr-btn-print {
+            background: linear-gradient(180deg, #0F2F6B 0%, #091D45 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.82);
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 9px 15px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            box-shadow: 0 3px 9px rgba(0, 35, 85, 0.25);
+        }
+
+        .dbr-btn-excel {
+            background: linear-gradient(180deg, #16A34A 0%, #15803D 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.82);
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 9px 15px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 3px 9px rgba(0, 35, 85, 0.22);
+        }
+
+        .dbr-btn-csv {
+            background: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
+            color: #0b2863;
+            border-radius: 9px;
+            padding: 9px 15px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
+        }
+
+        /* 4 Lock PDF Wave KPI Cards */
+        .dbr-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .dbr-kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .dbr-kpi-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .tr-kpi-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            padding: 14px 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 2px solid #173870;
+            background: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            min-height: 94px;
+        }
+
+        .tr-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 24px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tr-kpi-blue {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
+            border-color: #173870;
+        }
+        .tr-kpi-blue .tr-kpi-icon-box { background: #173870; }
+        .tr-kpi-blue .tr-kpi-label { color: #173870; }
+
+        .tr-kpi-green {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%);
+            border-color: #315D32;
+        }
+        .tr-kpi-green .tr-kpi-icon-box { background: #315D32; }
+        .tr-kpi-green .tr-kpi-label { color: #315D32; }
+
+        .tr-kpi-sky {
+            background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%);
+            border-color: #0369A1;
+        }
+        .tr-kpi-sky .tr-kpi-icon-box { background: #0369A1; }
+        .tr-kpi-sky .tr-kpi-label { color: #0369A1; }
+
+        .tr-kpi-orange {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%);
+            border-color: #B94E00;
+        }
+        .tr-kpi-orange .tr-kpi-icon-box { background: #B94E00; }
+        .tr-kpi-orange .tr-kpi-label { color: #B94E00; }
+
+        .tr-kpi-icon-box {
+            position: relative;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+        }
+
+        .tr-kpi-icon-box i {
+            font-size: 22px;
+            color: #FFFFFF;
+        }
+
+        .tr-kpi-content {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+            flex: 1;
+            text-align: center;
+        }
+
+        .tr-kpi-label {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .tr-kpi-val {
+            font-size: 24px;
+            font-weight: 900;
+            color: #0B2863;
+            line-height: 1.2;
+            margin-top: 3px;
+        }
+
+        /* Lock PDF Curved Section Card */
+        .dbr-card {
+            background: #ffffff;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
+            overflow: visible;
+        }
+
+        .dbr-section-bar {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 42px;
+            overflow: hidden;
+        }
+
+        .dbr-tab-left {
+            display: flex;
+            align-items: stretch;
+            flex-shrink: 0;
+        }
+
+        .dbr-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .dbr-tab-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .dbr-curved-tab-cap {
+            width: 26px;
+            height: 42px;
+            flex-shrink: 0;
+            display: block;
+            margin-left: -1px;
+        }
+
+        .dbr-card-body {
+            padding: 14px 16px;
+            background: #ffffff;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .dbr-field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #0B2863;
+            margin-bottom: 4px;
+        }
+
+        .dbr-input,
+        .dbr-select {
+            width: 100%;
+            height: 38px;
+            background: #ffffff;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            padding: 0 11px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+        }
+
+        .dbr-input:focus,
+        .dbr-select:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
+        }
+
+        /* Lock PDF Separated Rounded Table */
+        .tr-table-wrap {
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #EAF2FD;
+            background: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
+        }
+
+        .tr-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            text-align: center;
+            background: #FFFFFF;
+            min-width: 1240px;
+        }
+
+        .tr-table th {
+            background: #E3F2FD;
+            padding: 8px 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
+            line-height: 1.25;
+            vertical-align: middle;
+        }
+
+        .tr-table tbody tr:hover td {
+            background: #F5F9FF;
+        }
+
+        .tr-table td {
+            background: #FFFFFF;
+            padding: 7px 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #111827;
+            text-align: center;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+        }
+
+        /* Circular Pastel Action Buttons & Dispatch Toggle */
+        .tr-act-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+
+        .tr-act-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .tr-act-edit { background: #FEF9C3; color: #B45309; }
+        .tr-act-print { background: #DBEAFE; color: #1D4ED8; }
+
+        .dbr-dispatch-pending {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 2px solid #16A34A;
+            background: #FFFFFF;
+            color: #16A34A;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .dbr-dispatch-done {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 2px solid #15803D;
+            background: #16A34A;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        }
+
+        /* Total Summary Strip & Pagination (Master PDF Standard) */
+        .dbr-summary-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px 14px;
+            padding: 10px 16px;
+            background: linear-gradient(90deg, #EFF6FF 0%, #E3F0FE 100%);
+            border: 1.5px solid #B6D4F6;
+            border-radius: 12px;
+        }
+
+        .tr-table-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #F8FBFF;
+            border: 1.5px solid #E3F2FD;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(15, 41, 74, 0.05);
+        }
+
+        .tr-pagination-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tr-pg-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 9px;
+            border-radius: 8px;
+            border: 1px solid #C5DDF7;
+            background: #FFFFFF;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .tr-pg-btn.active {
+            background: #0866D9;
+            border-color: #0052B4;
+            color: #FFFFFF;
+        }
+
+        .tr-pg-btn.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* Dedicated A4 Landscape Print Styling */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            .dbr-page {
+                background: #FFFFFF !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-report {
+                display: block !important;
+            }
+            .print-report-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 9.5px;
+            }
+            .print-report-table th {
+                background: #E3F2FD !important;
+                border: 1px solid #475569 !important;
+                padding: 5px 4px;
+                font-weight: 800;
+                text-align: center;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .print-report-table td {
+                border: 1px solid #94A3B8 !important;
+                padding: 4px;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <div class="dbr-page" x-data="{
         editModalOpen: false,
         modalBillId: null,
         modalBillNo: '',
+        modalCreateDate: '',
         modalDispatchDate: '',
         modalRemarks: '',
         modalQuarter: '1st Qtr',
@@ -63,7 +593,8 @@
         openDispatchModal(bill) {
             this.modalBillId = bill.id;
             this.modalBillNo = bill.bill_number;
-            this.modalDispatchDate = bill.dispatch_date || '';
+            this.modalCreateDate = bill.create_date || '';
+            this.modalDispatchDate = bill.dispatch_date || '{{ date('Y-m-d') }}';
             this.modalRemarks = bill.remarks || '';
             this.modalQuarter = bill.quarter || '1st Qtr';
             this.modalHeadCode = bill.head_code || '';
@@ -71,412 +602,414 @@
             this.editModalOpen = true;
         }
     }">
-        <div class="max-w-[100rem] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div class="dbr-shell no-print">
+            @if (session('success'))
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
 
-            <!-- Print Header Banner (Only visible on physical print/PDF) -->
-            <div class="hidden print:block pb-4 mb-4 border-b-2 border-slate-900">
-                <div class="flex items-center justify-between">
+            @if (session('error'))
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-red-600"></i>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            <!-- 1. Lock PDF Master Header Banner -->
+            <div class="dbr-master-banner">
+                <svg class="dbr-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
+                <div class="dbr-banner-secretariat" aria-hidden="true">
+                    <svg width="200" height="74" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                    </svg>
+                </div>
+
+                <div class="dbr-header-left">
+                    <div class="dbr-header-icon" aria-hidden="true">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="dbr-banner-divider"></div>
                     <div>
-                        <h1 class="text-2xl font-black text-slate-900 tracking-tight">DAILY BILLING REPORT</h1>
-                        <p class="text-xs font-bold text-slate-600 mt-0.5">Government Departmental Invoices, Taxes & Dispatch Register</p>
+                        <h1 class="dbr-title">Daily Billing Report</h1>
+                        <p class="dbr-subtitle">Daily invoice generation, billing details and bill dispatch tracking</p>
                     </div>
-                    <div class="text-right text-xs">
-                        <div><strong>Report Date:</strong> {{ request('date') ? \Carbon\Carbon::parse(request('date'))->format('d-M-Y') : date('d-M-Y') }}</div>
-                        <div><strong>Printed By:</strong> {{ Auth::user()->name }} ({{ ucfirst(Auth::user()->role) }})</div>
-                    </div>
+                </div>
+
+                <div class="dbr-header-actions">
+                    <button type="button" onclick="window.print()" class="dbr-btn-print">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print Report</span>
+                    </button>
+                    <a href="{{ route('bills.daily-report.export', array_merge(request()->all(), ['format' => 'xls'])) }}" class="dbr-btn-excel">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Export Excel</span>
+                    </a>
+                    <a href="{{ route('bills.daily-report.export', array_merge(request()->all(), ['format' => 'csv'])) }}" class="dbr-btn-csv">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Export CSV</span>
+                    </a>
                 </div>
             </div>
 
-            <!-- Top KPI Summary Cards (Printable & Screen) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 print:hidden">
-                <!-- 1. Total Bills -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Total Nos. of Bill Generated</span>
-                        <div class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">{{ number_format($stats['total_count']) }}</div>
-                        <span class="text-[11px] font-medium text-slate-400">Bills Generated</span>
+            <!-- 2. 4 Lock PDF Wave KPI Summary Cards -->
+            <div class="dbr-kpi-grid">
+                <!-- Total Bills -->
+                <div class="tr-kpi-card tr-kpi-blue">
+                    <div class="tr-kpi-icon-box" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="tr-kpi-content">
+                        <div class="tr-kpi-label">Total Bills</div>
+                        <div class="tr-kpi-val">{{ str_pad((string) ($stats['total_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0056d2] border border-blue-200 flex items-center justify-center font-black text-sm shrink-0">
-                        📋
-                    </div>
+                    <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.95"/>
+                    </svg>
                 </div>
 
-                <!-- 2. Total Invoiced Amount -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Total Bill Amount</span>
-                        <div class="text-xl sm:text-2xl font-black text-emerald-900 mt-0.5">PKR {{ number_format($stats['total_amount']) }}</div>
-                        <span class="text-[11px] font-medium text-emerald-600">Net Payable Amount</span>
+                <!-- Total Bill Amount (PKR) -->
+                <div class="tr-kpi-card tr-kpi-green">
+                    <div class="tr-kpi-icon-box" aria-hidden="true"><i class="fa-solid fa-coins"></i></div>
+                    <div class="tr-kpi-content">
+                        <div class="tr-kpi-label">Total Bill Amount (PKR)</div>
+                        <div class="tr-kpi-val">PKR {{ number_format($stats['total_amount'] ?? 0, 0) }}</div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-black text-sm shrink-0">
-                        Rs.
-                    </div>
+                    <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
+                    </svg>
                 </div>
 
-                <!-- 3. Dispatched Bills -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-700">Total Dispatched Bills</span>
-                        <div class="text-xl sm:text-2xl font-black text-sky-900 mt-0.5">{{ number_format($stats['dispatched_count']) }}</div>
-                        <span class="text-[11px] font-medium text-sky-600">Delivered to Department</span>
+                <!-- Dispatched Bills -->
+                <div class="tr-kpi-card tr-kpi-sky">
+                    <div class="tr-kpi-icon-box" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div class="tr-kpi-content">
+                        <div class="tr-kpi-label">Dispatched Bills</div>
+                        <div class="tr-kpi-val">{{ str_pad((string) ($stats['dispatched_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center font-black text-sm shrink-0">
-                        🚚
-                    </div>
+                    <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.95"/>
+                    </svg>
                 </div>
 
-                <!-- 4. Pending Dispatch -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-700">Total Pending Dispatch Bills</span>
-                        <div class="text-xl sm:text-2xl font-black text-amber-900 mt-0.5">{{ number_format($stats['pending_dispatch_count']) }}</div>
-                        <span class="text-[11px] font-medium text-amber-600">In Office / In Transit</span>
+                <!-- Pending Dispatch -->
+                <div class="tr-kpi-card tr-kpi-orange">
+                    <div class="tr-kpi-icon-box" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="tr-kpi-content">
+                        <div class="tr-kpi-label">Pending Dispatch</div>
+                        <div class="tr-kpi-val">{{ str_pad((string) ($stats['pending_dispatch_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-black text-sm shrink-0">
-                        ⏳
-                    </div>
+                    <svg class="tr-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
+                    </svg>
                 </div>
             </div>
 
-            <!-- Filters Section -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs print:hidden">
-                <form method="GET" action="{{ route('bills.daily-report') }}" id="reportFilterForm" class="space-y-4">
-                    
-                    <!-- Quick Date Presets -->
-                    <div class="flex items-center gap-2 flex-wrap pb-3 border-b border-slate-100">
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Quick Filter:</span>
-                        
-                        <!-- Today -->
-                        <button type="button" onclick="setFilterDate('{{ date('Y-m-d') }}')" class="px-2.5 py-1 rounded-lg text-xs font-bold {{ request('date') === date('Y-m-d') ? 'bg-[#0056d2] text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                            Today ({{ date('d-M') }})
-                        </button>
-
-                        <!-- Yesterday -->
-                        <button type="button" onclick="setFilterDate('{{ date('Y-m-d', strtotime('-1 day')) }}')" class="px-2.5 py-1 rounded-lg text-xs font-bold {{ request('date') === date('Y-m-d', strtotime('-1 day')) ? 'bg-[#0056d2] text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                            Yesterday
-                        </button>
-
-                        <!-- All Dates -->
-                        <button type="button" onclick="clearFilterDate()" class="px-2.5 py-1 rounded-lg text-xs font-bold {{ !request('date') && !request('date_from') ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                            All Dates
-                        </button>
-
-                        <!-- Active Filter Indicator -->
-                        @if(request('date'))
-                            <span class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-blue-50 text-[#0056d2] border border-blue-200">
-                                <span>Filter Date: {{ \Carbon\Carbon::parse(request('date'))->format('d-M-Y') }}</span>
-                                <a href="{{ route('bills.daily-report') }}" class="text-blue-500 hover:text-blue-900 ml-1 font-bold">&times;</a>
-                            </span>
-                        @endif
+            <!-- 3. Lock PDF Curved-Tab Search & Filter Card -->
+            <div class="dbr-card">
+                <div class="dbr-section-bar">
+                    <div class="dbr-tab-left">
+                        <div class="dbr-curved-tab">
+                            <span class="dbr-tab-circle"><i class="fa-solid fa-filter"></i></span>
+                            <span>Search &amp; Filter</span>
+                        </div>
+                        <svg class="dbr-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                        </svg>
                     </div>
+                </div>
 
-                    <!-- Filter Fields Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                        
-                        <!-- Single Date (Daily Report Picker) -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Specific Date</label>
-                            <input type="date" name="date" id="input_filter_date" value="{{ request('date') }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
+                <div class="dbr-card-body">
+                    <form method="GET" action="{{ route('bills.daily-report') }}" id="reportFilterForm" onsubmit="return validateDateRangeFilter(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div>
+                                <label class="dbr-field-label" for="filter_date_from">Date From</label>
+                                <input type="date" name="date_from" id="filter_date_from" value="{{ request('date_from', request('date')) }}" class="dbr-input">
+                            </div>
+                            <div>
+                                <label class="dbr-field-label" for="filter_date_to">Date To</label>
+                                <input type="date" name="date_to" id="filter_date_to" value="{{ request('date_to') }}" class="dbr-input">
+                            </div>
+                            <div>
+                                <label class="dbr-field-label" for="filter_quarter">Quarter</label>
+                                <select name="quarter" id="filter_quarter" class="dbr-select">
+                                    <option value="">All Quarters</option>
+                                    @foreach($quarters as $qtr)
+                                        <option value="{{ $qtr }}" {{ request('quarter') == $qtr ? 'selected' : '' }}>{{ $qtr }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="dbr-field-label" for="filter_department">Department</label>
+                                <select name="department_id" id="filter_department" class="dbr-select">
+                                    <option value="">All Departments</option>
+                                    @foreach($departments as $dept)
+                                        <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
+                                            {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="dbr-field-label" for="filter_vendor">Vendor</label>
+                                <select name="company_id" id="filter_vendor" class="dbr-select">
+                                    <option value="">All Vendors</option>
+                                    @foreach($companies as $comp)
+                                        <option value="{{ $comp->id }}" {{ request('company_id') == $comp->id ? 'selected' : '' }}>
+                                            {{ $comp->company_name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
-                        <!-- Date From (Range Option) -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Date From</label>
-                            <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" name="search" value="{{ request('search') }}"
+                                       placeholder="Search by Bill No., Vendor Name, Cost Centre, Head of Account, Description, Remarks..."
+                                       style="padding-left: 34px;" class="dbr-input">
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="submit"
+                                        style="height:38px;padding:0 18px;border-radius:9px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);border:1px solid #0052B4;color:#FFFFFF;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <span>Search</span>
+                                </button>
+                                <a href="{{ route('bills.daily-report') }}"
+                                   style="height:38px;padding:0 16px;border-radius:9px;background:#EFF5FD;border:1.5px solid #C7D9F2;color:#0B2863;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Reset</span>
+                                </a>
+                            </div>
                         </div>
-
-                        <!-- Date To (Range Option) -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Date To</label>
-                            <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                        </div>
-
-                        <!-- Quarter Dropdown -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Quarter</label>
-                            <select name="quarter" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 text-slate-800 bg-white">
-                                <option value="">All Quarters</option>
-                                @foreach($quarters as $qtr)
-                                    <option value="{{ $qtr }}" {{ request('quarter') == $qtr ? 'selected' : '' }}>{{ $qtr }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Department -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Department</label>
-                            <select name="department_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2 text-slate-800 bg-white">
-                                <option value="">All Departments</option>
-                                @foreach($departments as $dept)
-                                    <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
-                                        {{ $dept->name }} ({{ $dept->code ?: 'N/A' }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Company / Vendor -->
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Vendor Name</label>
-                            <select name="company_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2 text-slate-800 bg-white">
-                                <option value="">All Vendors</option>
-                                @foreach($companies as $comp)
-                                    <option value="{{ $comp->id }}" {{ request('company_id') == $comp->id ? 'selected' : '' }}>
-                                        {{ $comp->company_name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                    </div>
-
-                    <!-- Search and Action Row -->
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-                        <div class="w-full sm:max-w-md">
-                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by Bill #, Head Code, Remarks, Vendor, Cost Center..." class="w-full text-xs rounded-lg border-slate-300 focus:border-blue-500 py-2">
-                        </div>
-
-                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                            <button type="submit" class="px-5 py-2 text-xs font-bold bg-[#0056d2] hover:bg-[#07255e] text-white rounded-lg shadow-xs transition flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                <span>Filter Report</span>
-                            </button>
-
-                            <a href="{{ route('bills.daily-report') }}" class="px-3.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300 transition">
-                                Reset
-                            </a>
-                        </div>
-                    </div>
-
-                </form>
+                    </form>
+                </div>
             </div>
 
-            <!-- Report Table Container (EXACT MATCH TO USER'S EXCEL IMAGE) -->
-            <div class="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-sm">
-                
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse report-table text-[12px] sm:text-[13px]">
-                        
-                        <!-- Table Header: Exact Peach / Salmon Background #f7cbb0 from Image -->
+            <!-- 4. Report Table Card -->
+            <div class="bg-white border-2 border-[#1565C0] rounded-2xl p-3 shadow-md space-y-3">
+                <div class="tr-table-wrap">
+                    <table class="tr-table">
                         <thead>
-                            <tr class="bg-[#f7cbb0] text-slate-900 border-b-2 border-slate-800">
-                                <th class="py-2.5 px-2.5 text-center font-black border-r border-slate-400/60 whitespace-nowrap w-12">Sr #</th>
-                                <th class="py-2.5 px-3 text-center font-black border-r border-slate-400/60 whitespace-nowrap">Bill Create Date</th>
-                                <th class="py-2.5 px-3 text-center font-black border-r border-slate-400/60 whitespace-nowrap">Bill #</th>
-                                <th class="py-2.5 px-3 text-center font-black border-r border-slate-400/60 whitespace-nowrap">Quarter</th>
-                                <th class="py-2.5 px-2 text-center font-black border-r border-slate-400/60 whitespace-nowrap w-24">Head of Account</th>
-                                <th class="py-2.5 px-4 text-left font-black border-r border-slate-400/60 min-w-[280px]">Head of Account Description</th>
-                                <th class="py-2.5 px-3 text-center font-black border-r border-slate-400/60 whitespace-nowrap">Cost Center</th>
-                                <th class="py-2.5 px-4 text-left font-black border-r border-slate-400/60 min-w-[220px]">Department Name</th>
-                                <th class="py-2.5 px-3 text-center font-black border-r border-slate-400/60 whitespace-nowrap">GST/SST</th>
-                                <th class="py-2.5 px-3.5 text-right font-black border-r border-slate-400/60 whitespace-nowrap min-w-[100px]">Amount</th>
-                                <th class="py-2.5 px-4 text-left font-black border-r border-slate-400/60 min-w-[180px]">Vendor Name</th>
-                                <th class="py-2.5 px-3 text-center font-black border-r border-slate-400/60 whitespace-nowrap">Bill Dispatch Date</th>
-                                <th class="py-2.5 px-3.5 text-left font-black border-r border-slate-400/60 min-w-[140px]">Remarks</th>
-                                <th class="py-2.5 px-2.5 text-center font-black print:hidden whitespace-nowrap w-20">Actions</th>
+                            <tr>
+                                <th style="white-space:nowrap;width:62px;">Sr. No.</th>
+                                <th style="white-space:nowrap;">Quarter</th>
+                                <th style="white-space:nowrap;min-width:92px;">Bill Create<br>Date</th>
+                                <th style="white-space:nowrap;">Bill No.</th>
+                                <th style="white-space:nowrap;min-width:110px;">Vendor Name</th>
+                                <th style="white-space:nowrap;min-width:74px;">Cost<br>Centre</th>
+                                <th style="white-space:nowrap;min-width:128px;">Department<br>Name</th>
+                                <th style="white-space:nowrap;min-width:84px;">Head of<br>Account</th>
+                                <th style="white-space:nowrap;min-width:118px;">Head<br>Description</th>
+                                <th style="white-space:nowrap;">GST/SST</th>
+                                <th style="white-space:nowrap;min-width:92px;">Bill<br>Amount</th>
+                                <th style="white-space:nowrap;min-width:110px;">Action<br>(Edit &amp; Print)</th>
+                                <th style="white-space:nowrap;min-width:104px;">Bill Dispatch<br>Date</th>
+                                <th style="white-space:nowrap;min-width:95px;">Remarks</th>
+                                <th style="white-space:nowrap;">Dispatch</th>
                             </tr>
                         </thead>
-
-                        <!-- Table Body with Soft Blue-Gray Tint Rows from Image -->
-                        <tbody class="divide-y divide-slate-300/80">
+                        <tbody>
                             @php
-                                $sr = 1;
-                                $runningTotal = 0;
+                                $startIdx = $bills->firstItem() ? ($bills->firstItem() - 1) : 0;
                             @endphp
-                            @forelse($allBills as $index => $bill)
+                            @forelse($bills as $idx => $bill)
                                 @php
-                                    $amount = (float)($bill->net_amount ?: $bill->gross_amount);
-                                    $runningTotal += $amount;
-                                    // Alternating background: soft blue-gray tint #eef3f8 vs white
-                                    $rowBg = ($index % 2 == 0) ? 'bg-white' : 'bg-[#eef3f8]';
+                                    $amount = (float) ($bill->net_amount ?: $bill->gross_amount);
+                                    $srNum = $startIdx + $idx + 1;
+                                    $isDispatched = !empty($bill->dispatch_date);
                                 @endphp
-                                <tr class="{{ $rowBg }} hover:bg-amber-50/60 transition-colors">
-                                    
-                                    <!-- Sr # -->
-                                    <td class="py-2 px-2.5 text-center font-mono font-bold text-slate-700 border-r border-slate-300">
-                                        {{ $sr++ }}
-                                    </td>
-
-                                    <!-- Bill CreateDate -->
-                                    <td class="py-2 px-3 text-center font-mono font-medium text-slate-800 border-r border-slate-300 whitespace-nowrap">
-                                        {{ $bill->formatted_create_date }}
-                                    </td>
-
-                                    <!-- Bill No -->
-                                    <td class="py-2 px-3 text-center font-mono font-black text-slate-900 border-r border-slate-300 whitespace-nowrap">
-                                        <a href="{{ route('bills.show', $bill) }}" class="text-[#0056d2] hover:underline" title="View Bill Details">
+                                <tr>
+                                    <td class="font-semibold text-slate-700">{{ str_pad((string) $srNum, 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td class="whitespace-nowrap">{{ $bill->quarter_display }}</td>
+                                    <td class="whitespace-nowrap">{{ $bill->formatted_create_date }}</td>
+                                    <td class="whitespace-nowrap">
+                                        <a href="{{ route('bills.show', $bill) }}" class="font-extrabold text-[#0866D9] underline hover:text-[#0B2863]">
                                             {{ $bill->bill_number }}
                                         </a>
                                     </td>
-
-                                    <!-- Quarter -->
-                                    <td class="py-2 px-3 text-center font-semibold text-slate-800 border-r border-slate-300 whitespace-nowrap">
-                                        {{ $bill->quarter_display }}
-                                    </td>
-
-                                    <!-- Head of Account (Compact width) -->
-                                    <td class="py-2 px-2 text-center font-mono font-bold text-slate-900 border-r border-slate-300 whitespace-nowrap w-24">
-                                        {{ $bill->head_code_display }}
-                                    </td>
-
-                                    <!-- Head Description (Expanded space) -->
-                                    <td class="py-2 px-4 text-left font-semibold text-slate-800 border-r border-slate-300 min-w-[280px]">
-                                        {{ $bill->head_description_display }}
-                                    </td>
-
-                                    <!-- Cost Center -->
-                                    <td class="py-2 px-3 text-center font-mono font-bold text-slate-800 border-r border-slate-300 whitespace-nowrap">
-                                        {{ $bill->cost_center_code_display }}
-                                    </td>
-
-                                    <!-- Department Name -->
-                                    <td class="py-2 px-4 text-left font-semibold text-slate-900 border-r border-slate-300">
-                                        {{ $bill->department_name_display }}
-                                    </td>
-
-                                    <!-- GST/SST -->
-                                    <td class="py-2 px-3 text-center font-mono font-bold text-slate-800 border-r border-slate-300 whitespace-nowrap">
-                                        {{ $bill->gst_display }}
-                                    </td>
-
-                                    <!-- Amount -->
-                                    <td class="py-2 px-3.5 text-right font-mono font-black text-slate-900 border-r border-slate-300 whitespace-nowrap">
-                                        {{ number_format($amount) }}
-                                    </td>
-
-                                    <!-- Vendor Name -->
-                                    <td class="py-2 px-4 text-left font-semibold text-slate-800 border-r border-slate-300">
-                                        {{ $bill->vendor_name_display }}
-                                    </td>
-
-                                    <!-- Bill Dispatch Date -->
-                                    <td class="py-2 px-3 text-center font-mono font-medium border-r border-slate-300 whitespace-nowrap">
-                                        @if($bill->dispatch_date)
-                                            <span class="text-emerald-800 font-bold">{{ $bill->formatted_dispatch_date }}</span>
-                                        @else
-                                            <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 print:hidden">Pending</span>
-                                            <span class="hidden print:inline text-slate-400">-</span>
-                                        @endif
-                                    </td>
-
-                                    <!-- Remarks -->
-                                    <td class="py-2 px-3.5 text-left font-medium text-slate-700 border-r border-slate-300">
-                                        {{ $bill->remarks ?: '-' }}
-                                    </td>
-
-                                    <!-- Row Actions (Screen Only) -->
-                                    <td class="py-1.5 px-2 text-center print:hidden whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1">
-                                            <!-- Quick Dispatch Edit Button -->
-                                            <button type="button" 
-                                                    @click="openDispatchModal({
-                                                        id: {{ $bill->id }},
-                                                        bill_number: '{{ $bill->bill_number }}',
-                                                        dispatch_date: '{{ $bill->dispatch_date ? $bill->dispatch_date->format('Y-m-d') : '' }}',
-                                                        remarks: '{{ addslashes($bill->remarks ?? '') }}',
-                                                        quarter: '{{ addslashes($bill->quarter_display) }}',
-                                                        head_code: '{{ addslashes($bill->head_code_display) }}',
-                                                        head_description: '{{ addslashes($bill->head_description_display) }}'
-                                                    })"
-                                                    class="p-1 rounded bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 transition" 
-                                                    title="Quick Edit Dispatch & Remarks">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                            </button>
-
-                                            <!-- Print Invoice Icon -->
-                                            <a href="{{ route('bills.print', $bill) }}" target="_blank" class="p-1 rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 transition" title="Print Invoice">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                    <td>{{ $bill->vendor_name_display }}</td>
+                                    <td class="whitespace-nowrap font-semibold">{{ $bill->cost_center_code_display }}</td>
+                                    <td>{{ $bill->department_name_display }}</td>
+                                    <td class="whitespace-nowrap font-semibold">{{ $bill->head_code_display }}</td>
+                                    <td>{{ $bill->head_description_display }}</td>
+                                    <td class="whitespace-nowrap">{{ $bill->gst_display }}</td>
+                                    <td class="whitespace-nowrap font-bold text-slate-900">PKR {{ number_format($amount, 0) }}</td>
+                                    <td class="whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                            <a href="{{ route('bills.edit', $bill) }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
+                                                <i class="fa-solid fa-pen text-[11px]"></i>
+                                            </a>
+                                            <a href="{{ route('bills.invoice-design', $bill) }}" target="_blank" class="tr-act-btn tr-act-print" title="Open Print Preview Studio">
+                                                <i class="fa-solid fa-print text-[11px]"></i>
                                             </a>
                                         </div>
                                     </td>
-
+                                    <td class="whitespace-nowrap">
+                                        @if($isDispatched)
+                                            <span class="font-bold text-emerald-700">{{ $bill->formatted_dispatch_date }}</span>
+                                        @else
+                                            <span class="text-slate-400 font-bold">-</span>
+                                        @endif
+                                    </td>
+                                    <td>{{ $bill->remarks ?: '-' }}</td>
+                                    <td>
+                                        <button type="button"
+                                                @click="openDispatchModal({
+                                                    id: {{ $bill->id }},
+                                                    bill_number: @js($bill->bill_number),
+                                                    create_date: @js($bill->invoice_date ? $bill->invoice_date->format('Y-m-d') : ''),
+                                                    dispatch_date: @js($bill->dispatch_date ? $bill->dispatch_date->format('Y-m-d') : ''),
+                                                    remarks: @js($bill->remarks ?? ''),
+                                                    quarter: @js($bill->quarter_display),
+                                                    head_code: @js($bill->head_code_display),
+                                                    head_description: @js($bill->head_description_display)
+                                                })"
+                                                class="{{ $isDispatched ? 'dbr-dispatch-done' : 'dbr-dispatch-pending' }}"
+                                                title="{{ $isDispatched ? 'Dispatched (Click to Edit)' : 'Mark as Dispatched' }}">
+                                            <i class="fa-solid fa-check text-xs"></i>
+                                        </button>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="14" class="py-12 text-center text-slate-500">
-                                        <div class="max-w-sm mx-auto space-y-2">
-                                            <div class="text-3xl">📭</div>
-                                            <div class="text-sm font-bold text-slate-800">No Billing Records Found</div>
-                                            <div class="text-xs text-slate-500">There are no bills matching your selected date or filters. Try choosing "All Dates" or generate a new bill.</div>
-                                            <div class="pt-2">
-                                                <a href="{{ route('bills.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0056d2] hover:bg-[#07255e] text-white text-xs font-bold rounded-lg shadow-xs transition">
-                                                    + Create First Bill
-                                                </a>
-                                            </div>
-                                        </div>
+                                    <td colspan="15" class="py-10 text-center text-slate-500 font-semibold">
+                                        No billing records match the selected filters.
                                     </td>
                                 </tr>
                             @endforelse
-
-                            <!-- Grand Total Row -->
-                            @if(count($allBills) > 0)
-                                <tr class="bg-[#fed7aa] font-black text-slate-900 border-t-2 border-slate-900 border-b-2">
-                                    <td colspan="9" class="py-3 px-4 text-right uppercase tracking-wider text-xs border-r border-slate-400">
-                                        Total Billing Volume ({{ count($allBills) }} Bills):
-                                    </td>
-                                    <td class="py-3 px-3.5 text-right font-mono text-sm sm:text-base font-black text-slate-950 border-r border-slate-400 whitespace-nowrap">
-                                        PKR {{ number_format($runningTotal) }}
-                                    </td>
-                                    <td colspan="4" class="py-3 px-4 text-xs font-medium text-slate-700">
-                                        {{ $stats['dispatched_count'] }} Dispatched • {{ $stats['pending_dispatch_count'] }} Pending Dispatch
-                                    </td>
-                                </tr>
-                            @endif
-
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Footer Summary info -->
-                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 print:hidden">
-                    <div>
-                        Showing <strong>{{ count($allBills) }}</strong> billing line entries.
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Dispatched ({{ $stats['dispatched_count'] }})</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pending Dispatch ({{ $stats['pending_dispatch_count'] }})</span>
-                    </div>
+                <!-- Filtered Full Total Strip (Spec 3.6) -->
+                <div class="dbr-summary-strip">
+                    <span class="text-sm font-extrabold text-[#0B2863]">
+                        Total Billing Amount ({{ str_pad((string) ($stats['total_count'] ?? 0), 2, '0', STR_PAD_LEFT) }} Bills):
+                    </span>
+                    <span style="padding:5px 16px;border-radius:9px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);color:#FFFFFF;font-size:14px;font-weight:800;box-shadow:0 2px 6px rgba(8,102,217,0.25);">
+                        PKR {{ number_format($stats['total_amount'] ?? 0, 0) }}
+                    </span>
+                    <span style="padding:5px 12px;border-radius:9px;background:#FFFFFF;border:1.5px solid #A7F3D0;color:#15803D;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+                        <i class="fa-solid fa-square-check text-emerald-600"></i>
+                        <span>Dispatched ({{ str_pad((string) ($stats['dispatched_count'] ?? 0), 2, '0', STR_PAD_LEFT) }})</span>
+                    </span>
+                    <span style="padding:5px 12px;border-radius:9px;background:#FFFFFF;border:1.5px solid #FDE68A;color:#B45309;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+                        <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+                        <span>Pending Dispatch ({{ str_pad((string) ($stats['pending_dispatch_count'] ?? 0), 2, '0', STR_PAD_LEFT) }})</span>
+                    </span>
                 </div>
 
+                <!-- Lock PDF Pagination Footer (Exact Tender Register Match) -->
+                <x-erp-pagination :paginator="$bills" label="entries" />
             </div>
-
         </div>
 
-        <!-- Alpine Quick Update Dispatch Modal -->
-        <div x-show="editModalOpen" 
-             x-cloak 
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+        <!-- Print-Only Full Filtered Table (All Pages in A4 Landscape - Spec 3.1) -->
+        <div class="hidden print-only-report">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0B2863;padding-bottom:8px;margin-bottom:10px;">
+                <div>
+                    <h1 style="margin:0;font-size:18px;font-weight:900;color:#0B2863;">DAILY BILLING REPORT</h1>
+                    <p style="margin:2px 0 0;font-size:11px;color:#475569;">Complete Filtered Billing &amp; Dispatch Ledger</p>
+                </div>
+                <div style="text-align:right;font-size:10.5px;">
+                    <div><strong>Total Bills:</strong> {{ $stats['total_count'] }} | <strong>Total Amount:</strong> PKR {{ number_format($stats['total_amount'], 0) }}</div>
+                    <div><strong>Printed:</strong> {{ now()->format('d-M-Y H:i') }} ({{ Auth::user()->name }})</div>
+                </div>
+            </div>
+            <table class="print-report-table">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Quarter</th>
+                        <th>Create Date</th>
+                        <th>Bill No.</th>
+                        <th>Vendor Name</th>
+                        <th>Cost Centre</th>
+                        <th>Department Name</th>
+                        <th>Head</th>
+                        <th>Head Description</th>
+                        <th>GST/SST</th>
+                        <th>Bill Amount</th>
+                        <th>Dispatch Date</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($allBills as $pIdx => $pBill)
+                        @php $pAmt = (float) ($pBill->net_amount ?: $pBill->gross_amount); @endphp
+                        <tr>
+                            <td>{{ str_pad((string) ($pIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                            <td>{{ $pBill->quarter_display }}</td>
+                            <td>{{ $pBill->formatted_create_date }}</td>
+                            <td>{{ $pBill->bill_number }}</td>
+                            <td>{{ $pBill->vendor_name_display }}</td>
+                            <td>{{ $pBill->cost_center_code_display }}</td>
+                            <td>{{ $pBill->department_name_display }}</td>
+                            <td>{{ $pBill->head_code_display }}</td>
+                            <td>{{ $pBill->head_description_display }}</td>
+                            <td>{{ $pBill->gst_display }}</td>
+                            <td>PKR {{ number_format($pAmt, 0) }}</td>
+                            <td>{{ $pBill->dispatch_date ? $pBill->formatted_dispatch_date : '-' }}</td>
+                            <td>{{ $pBill->remarks ?: '-' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="10" style="text-align:right;">Total Billing Amount ({{ $stats['total_count'] }} Bills):</th>
+                        <th>PKR {{ number_format($stats['total_amount'], 0) }}</th>
+                        <th colspan="2">{{ $stats['dispatched_count'] }} Dispatched / {{ $stats['pending_dispatch_count'] }} Pending</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Quick Update Dispatch Modal (Lock PDF Styled) -->
+        <div x-show="editModalOpen"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs no-print"
              @keydown.escape.window="editModalOpen = false">
-            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4" @click.away="editModalOpen = false">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div>
-                        <h3 class="text-base font-black text-slate-900">Update Bill Dispatch & Remarks</h3>
-                        <p class="text-xs text-slate-500">Bill #: <span class="font-mono font-bold text-[#0056d2]" x-text="modalBillNo"></span></p>
+            <div class="bg-white rounded-2xl shadow-2xl border-2 border-[#1565C0] max-w-lg w-full overflow-hidden" @click.away="editModalOpen = false">
+                <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2 font-bold text-sm">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>Confirm / Update Dispatch — Bill #<span x-text="modalBillNo"></span></span>
                     </div>
-                    <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                    <button type="button" @click="editModalOpen = false" class="text-white text-xl leading-none cursor-pointer">&times;</button>
                 </div>
 
-                <form :action="'/bills/' + modalBillId + '/quick-update-dispatch'" method="POST" class="space-y-4">
+                <form :action="'/bills/' + modalBillId + '/quick-update-dispatch'" method="POST" class="p-5 space-y-3.5">
                     @csrf
-
-                    <!-- Dispatch Date -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bill Dispatch Date</label>
-                        <input type="date" name="dispatch_date" x-model="modalDispatchDate" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2.5">
-                        <p class="text-[11px] text-slate-400 mt-1">Date when bill voucher was dispatched to the department.</p>
+                        <label class="dbr-field-label">Bill Dispatch Date</label>
+                        <input type="date" name="dispatch_date" x-model="modalDispatchDate"
+                               :min="modalCreateDate" max="{{ date('Y-m-d') }}" class="dbr-input">
+                        <p class="text-[10.5px] text-slate-500 mt-1">Must be between Bill Create Date and today. Leave blank to mark pending.</p>
                     </div>
-
-                    <!-- Remarks -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Remarks / Dispatch Mode</label>
-                        <input type="text" name="remarks" x-model="modalRemarks" placeholder="e.g. Rider By Hand, TCS, Courier, Urgent" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2.5">
+                        <label class="dbr-field-label">Remarks / Delivery Method</label>
+                        <input type="text" name="remarks" x-model="modalRemarks" placeholder="e.g. Rider By Hand, Courier, Urgent" class="dbr-input">
                     </div>
-
-                    <!-- Quarter -->
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Quarter</label>
-                            <select name="quarter" x-model="modalQuarter" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white">
+                            <label class="dbr-field-label">Quarter</label>
+                            <select name="quarter" x-model="modalQuarter" class="dbr-select">
                                 <option value="1st Qtr">1st Qtr</option>
                                 <option value="2nd Qtr">2nd Qtr</option>
                                 <option value="3rd Qtr">3rd Qtr</option>
@@ -484,73 +1017,40 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Head of Account (Code)</label>
-                            <input type="text" name="head_code" x-model="modalHeadCode" placeholder="e.g. A13801" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2">
+                            <label class="dbr-field-label">Head of Account</label>
+                            <input type="text" name="head_code" x-model="modalHeadCode" class="dbr-input">
                         </div>
                     </div>
-
-                    <!-- Head Description -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Head Description</label>
-                        <input type="text" name="head_description" x-model="modalHeadDesc" placeholder="e.g. Maintenance of Parks & Gardens" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
+                        <label class="dbr-field-label">Head Description</label>
+                        <input type="text" name="head_description" x-model="modalHeadDesc" class="dbr-input">
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                        <button type="button" @click="editModalOpen = false" class="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" @click="editModalOpen = false"
+                                style="height:36px;padding:0 16px;border-radius:8px;background:#EFF5FD;border:1.5px solid #C7D9F2;color:#0B2863;font-size:12.5px;font-weight:700;cursor:pointer;">
                             Cancel
                         </button>
-                        <button type="submit" class="px-5 py-2 text-xs font-bold bg-[#0056d2] hover:bg-[#07255e] text-white rounded-lg shadow-xs">
-                            Save Changes
+                        <button type="submit"
+                                style="height:36px;padding:0 18px;border-radius:8px;background:linear-gradient(180deg,#16A34A 0%,#15803D 100%);border:1px solid #166534;color:#FFFFFF;font-size:12.5px;font-weight:700;cursor:pointer;">
+                            <i class="fa-solid fa-check mr-1"></i> Confirm Dispatch
                         </button>
                     </div>
                 </form>
             </div>
         </div>
-
     </div>
 
-    <!-- Print Specific CSS Styling -->
-    <style>
-        @media print {
-            @page {
-                size: landscape;
-                margin: 8mm;
-            }
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            .report-table th {
-                background-color: #f7cbb0 !important;
-                color: #000000 !important;
-                border: 1px solid #333333 !important;
-                padding: 4px 6px !important;
-                font-size: 10px !important;
-            }
-            .report-table td {
-                border: 1px solid #777777 !important;
-                padding: 4px 6px !important;
-                font-size: 9.5px !important;
-            }
-            .report-table tr:nth-child(even) td {
-                background-color: #ffffff !important;
-            }
-            .report-table tr:nth-child(odd) td {
-                background-color: #eef3f8 !important;
-            }
-        }
-    </style>
-
     <script>
-        function setFilterDate(dateStr) {
-            document.getElementById('input_filter_date').value = dateStr;
-            document.getElementById('reportFilterForm').submit();
-        }
-        function clearFilterDate() {
-            document.getElementById('input_filter_date').value = '';
-            document.getElementById('reportFilterForm').submit();
+        function validateDateRangeFilter(e) {
+            const f = document.getElementById('filter_date_from')?.value;
+            const t = document.getElementById('filter_date_to')?.value;
+            if (f && t && f > t) {
+                e.preventDefault();
+                alert('Date From cannot be later than Date To.');
+                return false;
+            }
+            return true;
         }
     </script>
 </x-app-layout>

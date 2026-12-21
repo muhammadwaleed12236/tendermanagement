@@ -704,15 +704,23 @@
                             </div>
                         </div>
 
-                        <!-- 3. Billing & Cheques (2-Column Mega Dropdown) -->
+                        <!-- 3. Billing & Cheques (All 9 Modules Mega Dropdown) -->
+                        @php
+                            $billingMenuActive = request()->routeIs('bills.*')
+                                || request()->routeIs('fuel-rates.*')
+                                || request()->routeIs('cheques.*')
+                                || request()->routeIs('departments.*')
+                                || request()->routeIs('products.*')
+                                || request()->routeIs('department-billing-ledger.*');
+                        @endphp
                         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false" class="relative">
                             <button @click="open = !open" type="button"
-                                    class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ request()->routeIs('bills.*') || request()->routeIs('cheques.*') ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
-                                <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ request()->routeIs('bills.*') || request()->routeIs('cheques.*') ? 'text-white' : 'text-slate-500' }}" fill="currentColor" viewBox="0 0 20 20">
+                                    class="nav-pill-item inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 sm:py-2.5 rounded-xl text-[13.5px] xl:text-[14px] font-black tracking-tight whitespace-nowrap {{ $billingMenuActive ? 'nav-pill-active text-white' : 'text-slate-800 hover:text-[#0056d2]' }}">
+                                <svg width="17" height="17" class="nav-main-icon w-[17px] h-[17px] shrink-0 {{ $billingMenuActive ? 'text-white' : 'text-slate-500' }}" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path>
                                 </svg>
                                 <span>{{ __('Billing & Cheques') }}</span>
-                                <svg width="13" height="13" class="nav-chevron-icon w-[13px] h-[13px] shrink-0 {{ request()->routeIs('bills.*') || request()->routeIs('cheques.*') ? 'text-white' : 'text-slate-400' }} transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                                <svg width="13" height="13" class="nav-chevron-icon w-[13px] h-[13px] shrink-0 {{ $billingMenuActive ? 'text-white' : 'text-slate-400' }} transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                             </button>
 
                             <div x-show="open"
@@ -722,100 +730,130 @@
                                  x-transition:leave="transition ease-in duration-120"
                                  x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                                  x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
-                                 class="absolute left-0 mt-2 w-[550px] sm:w-[580px] mega-dropdown-panel rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 shadow-2xl shadow-slate-900/15 p-3.5 z-50 nav-dropdown-enter"
-                                 style="display: none; width: 570px; min-width: 530px; max-width: calc(100vw - 2rem);">
+                                 class="absolute left-0 mt-2 w-[600px] sm:w-[630px] mega-dropdown-panel rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 shadow-2xl shadow-slate-900/15 p-3.5 z-50 nav-dropdown-enter"
+                                 style="display: none; width: 620px; min-width: 560px; max-width: calc(100vw - 2rem);">
                                 
                                 <div class="grid grid-cols-2 mega-dropdown-grid divide-x divide-slate-100 gap-x-2">
-                                    <!-- Column 1: Bills & Invoices -->
+                                    <!-- Column 1: Billing, Queue & Fuel Rates (Modules 1-5) -->
                                     <div class="pr-2 space-y-1 mega-dropdown-col">
                                         <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#0056d2] border-b border-blue-50 flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 text-[#0056d2]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
-                                            <span>Bills & Invoices</span>
+                                            <i class="fa-solid fa-file-invoice-dollar text-[#0056d2]"></i>
+                                            <span>Billing &amp; Fuel Modules</span>
                                         </div>
 
-                                        <a href="{{ route('bills.create') }}" @click="open = false" 
+                                        <!-- 1. Create New Bill -->
+                                        <a href="{{ route('bills.create') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.create') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
                                             <div class="item-icon-box w-8 h-8 rounded-lg bg-emerald-100 text-[#0d9467] border-b-2 border-emerald-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                                <i class="fa-solid fa-plus text-xs"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">+ Create New Bill POL</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">POL Billing System & official invoice</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">Create New Bill</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Standard purchase invoice &amp; taxes</div>
                                             </div>
                                         </a>
 
-                                        <a href="{{ route('bills.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.index') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
+                                        <!-- 2. Create New POL Bill -->
+                                        <a href="{{ route('bills.create-pol') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.create-pol') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
                                             <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#0056d2] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
+                                                <i class="fa-solid fa-gas-pump text-xs"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Billing & Invoice Management</div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Department bills, taxes & items</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Create New POL Bill</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">POL billing engine &amp; fuel invoice</div>
                                             </div>
                                         </a>
 
-                                        <a href="{{ route('bills.daily-report') }}" @click="open = false" 
+                                        <!-- 3. Daily Billing Report -->
+                                        <a href="{{ route('bills.daily-report') }}" @click="open = false"
                                            class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.daily-report*') ? 'bg-amber-50 text-[#ea580c] font-black' : 'text-slate-700 hover:text-[#ea580c]' }}">
                                             <div class="item-icon-box w-8 h-8 rounded-lg bg-amber-100 text-[#ea580c] border-b-2 border-amber-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                <i class="fa-solid fa-chart-line text-xs"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#ea580c] flex items-center gap-1.5 truncate">
-                                                    <span>Daily Billing Report</span>
-                                                    <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200">Excel</span>
-                                                </div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Daily invoices, dispatch dates & remarks</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#ea580c] truncate">Daily Billing Report</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Daily invoices, dispatch &amp; Excel export</div>
                                             </div>
                                         </a>
 
-                                        <a href="{{ route('fuel-rates.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-700 font-black' : 'text-slate-700 hover:text-cyan-700' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 border-b-2 border-cyan-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                        <!-- 4. Ready To Print Invoice & Bill Queue -->
+                                        <a href="{{ route('bills.ready-to-print') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('bills.ready-to-print*') || request()->routeIs('bills.bulk-print') ? 'bg-indigo-50 text-[#1d4ed8] font-black' : 'text-slate-700 hover:text-[#1d4ed8]' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-indigo-100 text-[#1d4ed8] border-b-2 border-indigo-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <i class="fa-solid fa-print text-xs"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-cyan-700 flex items-center gap-1.5 truncate">
-                                                    <span>Al-Mahran Fuel Rates</span>
-                                                    <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-cyan-100 text-cyan-800 border border-cyan-200">POL</span>
-                                                </div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Daily Premier/Diesel rates &amp; Excel import</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#1d4ed8] truncate">Ready To Print Invoice &amp; Bill Queue</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Batch invoice printing &amp; queue</div>
+                                            </div>
+                                        </a>
+
+                                        <!-- 5. Daily Fuel Rates -->
+                                        <a href="{{ route('fuel-rates.index') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-700 font-black' : 'text-slate-700 hover:text-cyan-700' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 border-b-2 border-cyan-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <i class="fa-solid fa-bolt text-xs"></i>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-cyan-700 truncate">Daily Fuel Rates</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Al-Mahran Petrol / Diesel &amp; holidays</div>
                                             </div>
                                         </a>
                                     </div>
 
-                                    <!-- Column 2: Cheques & AGPR -->
+                                    <!-- Column 2: Cheques, Cost Centres, Catalog & Ledger (Modules 6-9) -->
                                     <div class="pl-2 space-y-1 mega-dropdown-col">
                                         <div class="px-2.5 pb-2 mb-1.5 text-xs font-black uppercase tracking-wider text-[#cd3805] border-b border-orange-50 flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 text-[#cd3805]" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"></path><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"></path></svg>
-                                            <span>Cheques & AGPR Treasury</span>
+                                            <i class="fa-solid fa-money-check-dollar text-[#cd3805]"></i>
+                                            <span>Cheques, Masters &amp; Ledger</span>
                                         </div>
 
-                                        <a href="{{ route('cheques.index') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('cheques.index') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
+                                        <!-- 6. Cheque Details -->
+                                        <a href="{{ route('cheques.index') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('cheques.*') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
                                             <div class="item-icon-box w-8 h-8 rounded-lg bg-orange-100 text-[#cd3805] border-b-2 border-orange-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"></path><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"></path></svg>
+                                                <i class="fa-solid fa-money-check text-xs"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#cd3805] flex items-center gap-1.5 truncate">
-                                                    <span>Cheque Details &amp; Deductions Registry</span>
-                                                    <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-orange-100 text-[#cd3805] border border-orange-200">GST/SST</span>
-                                                </div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Two-sheet Excel batches, deductions &amp; reports</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#cd3805] truncate">Cheque Details</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">AGPR cheques, GST/SST &amp; reports</div>
                                             </div>
                                         </a>
 
-                                        <a href="{{ route('cheques.create') }}" @click="open = false" 
-                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('cheques.create') ? 'bg-orange-50 text-[#cd3805] font-black' : 'text-slate-700 hover:text-[#cd3805]' }}">
-                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-orange-100 text-[#cd3805] border-b-2 border-orange-300 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <!-- 7. Create Departments & Cost Centre -->
+                                        <a href="{{ route('departments.index') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('departments.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-blue-100 text-[#0056d2] border-b-2 border-blue-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <i class="fa-solid fa-building-columns text-xs"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#cd3805] flex items-center gap-1.5 truncate">
-                                                    <span>+ New Cheque / AGPR</span>
-                                                    <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-orange-200 text-[#cd3805] border border-orange-300">AGPR</span>
-                                                </div>
-                                                <div class="text-[11px] font-medium text-slate-500 truncate">Token #, 2-fraction split & deduction</div>
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Create Departments &amp; Cost Centre</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Departments, cost centers &amp; details</div>
+                                            </div>
+                                        </a>
+
+                                        <!-- 8. Product & Item Catalog -->
+                                        <a href="{{ route('products.index') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('products.*') ? 'bg-emerald-50 text-[#0d9467] font-black' : 'text-slate-700 hover:text-[#0d9467]' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-emerald-100 text-[#0d9467] border-b-2 border-emerald-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <i class="fa-solid fa-cubes text-xs"></i>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0d9467] truncate">Product &amp; Item Catalog</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Catalog items, unit rates &amp; import</div>
+                                            </div>
+                                        </a>
+
+                                        <!-- 9. Department Billing Ledger -->
+                                        <a href="{{ route('department-billing-ledger.index') }}" @click="open = false"
+                                           class="dropdown-col-item flex items-center gap-3 px-2.5 py-2 rounded-xl group {{ request()->routeIs('department-billing-ledger.*') ? 'bg-blue-50 text-[#0056d2] font-black' : 'text-slate-700 hover:text-[#0056d2]' }}">
+                                            <div class="item-icon-box w-8 h-8 rounded-lg bg-sky-100 text-[#0284c7] border-b-2 border-sky-300 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <i class="fa-solid fa-book-open text-xs"></i>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-[13.5px] font-bold text-slate-800 group-hover:text-[#0056d2] truncate">Department Billing Ledger</div>
+                                                <div class="text-[11px] font-medium text-slate-500 truncate">Billing ledger report &amp; Excel export</div>
                                             </div>
                                         </a>
                                     </div>
@@ -1115,26 +1153,35 @@
                     </a>
                 </div>
 
-                <!-- Billing & Cheques Section -->
+                <!-- Billing & Cheques Section (All 9 Modules) -->
                 <div class="space-y-1">
-                    <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Billing & Cheques</div>
-                    <a href="{{ route('bills.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Billing & Invoice Management</span>
+                    <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Billing &amp; Cheques</div>
+                    <a href="{{ route('bills.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.create') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Create New Bill</span>
                     </a>
-                    <a href="{{ route('bills.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>+ Create New Bill POL</span>
+                    <a href="{{ route('bills.create-pol') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.create-pol') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Create New POL Bill</span>
+                    </a>
+                    <a href="{{ route('bills.daily-report') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.daily-report*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Daily Billing Report</span>
+                    </a>
+                    <a href="{{ route('bills.ready-to-print') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('bills.ready-to-print*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Ready To Print Invoice &amp; Bill Queue</span>
                     </a>
                     <a href="{{ route('fuel-rates.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('fuel-rates.*') ? 'bg-cyan-50 text-cyan-800' : 'text-slate-700 hover:bg-slate-100' }}">
-                        <span>Al-Mahran Fuel Rates</span>
-                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800">POL</span>
+                        <span>Daily Fuel Rates</span>
                     </a>
-                    <a href="{{ route('cheques.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>Cheque Details &amp; Deductions Registry</span>
-                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">GST / SST</span>
+                    <a href="{{ route('cheques.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('cheques.*') ? 'bg-orange-50 text-[#cd3805]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Cheque Details</span>
                     </a>
-                    <a href="{{ route('cheques.create') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                        <span>+ New Cheque / AGPR Form</span>
-                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-orange-200 text-orange-900">AGPR</span>
+                    <a href="{{ route('departments.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('departments.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Create Departments &amp; Cost Centre</span>
+                    </a>
+                    <a href="{{ route('products.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('products.*') ? 'bg-emerald-50 text-[#0d9467]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Product &amp; Item Catalog</span>
+                    </a>
+                    <a href="{{ route('department-billing-ledger.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold {{ request()->routeIs('department-billing-ledger.*') ? 'bg-blue-50 text-[#0056d2]' : 'text-slate-700 hover:bg-slate-100' }}">
+                        <span>Department Billing Ledger</span>
                     </a>
                 </div>
 

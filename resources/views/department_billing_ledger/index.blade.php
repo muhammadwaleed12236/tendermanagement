@@ -1,261 +1,439 @@
 <x-app-layout>
     <style>
+        /* =========================================================================
+           LOCKED GLOBAL MASTER DESIGN SYSTEM + DEPARTMENT BILLING LEDGER REPORT
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
         .dbl-shell {
-            background-color: #ecf2f8;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal;
+            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 52%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 24px 28px 44px;
-            color: #0e2443;
+            padding: 18px 18px 40px;
+            color: #0b2863;
+            overflow-x: clip;
+        }
+        .dbl-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+        .dbl-shell *::before,
+        .dbl-shell *::after {
+            box-sizing: border-box;
+            font-style: normal !important;
         }
         .dbl-container {
-            max-width: 1480px;
+            max-width: 1460px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
-        .dbl-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px;
-        }
+
+        /* Breadcrumb Navigation */
         .dbl-breadcrumb {
             display: flex;
             align-items: center;
-            gap: 7px;
-            font-size: 0.78rem;
+            gap: 8px;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #64748b;
-            margin-bottom: 5px;
+            color: #475569;
+            padding-left: 2px;
         }
         .dbl-breadcrumb a {
-            color: #1f62d6;
+            color: #0866D9;
             text-decoration: none;
-        }
-        .dbl-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #0e2443;
-            letter-spacing: -0.02em;
-            margin: 0;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .dbl-subtitle {
-            font-size: 0.875rem;
-            color: #5b6b82;
-            margin: 4px 0 0;
-        }
-        .dbl-btn {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 6px;
-            height: 38px;
-            padding: 0 15px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
-            white-space: nowrap;
+            gap: 5px;
         }
-        .dbl-btn-white {
-            background: #ffffff;
-            border-color: #cfd9e6;
-            color: #0e2443;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-        .dbl-btn-white:hover {
-            background: #f8fafd;
-            border-color: #93c5fd;
-            color: #1f62d6;
-        }
-        .dbl-btn-primary {
-            background: #1f62d6;
-            border-color: #1a54bd;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(31, 98, 214, 0.24);
-        }
-        .dbl-btn-primary:hover {
-            background: #1851b5;
-        }
-        .dbl-btn-navy {
-            background: #132c52;
-            border-color: #0e2443;
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(14, 36, 67, 0.2);
-        }
-        .dbl-btn-navy:hover {
-            background: #0e2443;
-        }
+        .dbl-breadcrumb a:hover { text-decoration: underline; }
 
-        /* 3 Summary Cards (Matched to Department & Cost Centers Theme) */
-        .dbl-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-        }
-        @media (max-width: 960px) {
-            .dbl-stats-grid { grid-template-columns: 1fr; }
-        }
-        .dbl-stat-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-bottom: 3.5px solid #1f62d6;
-            border-radius: 12px;
-            padding: 18px 22px;
-            min-height: 124px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.06);
+        /* Lock PDF Master Header Banner */
+        .dbl-master-banner {
+            width: 100%;
+            min-height: 86px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
+            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
+            position: relative;
+            overflow: hidden;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 14px;
         }
-        .dbl-stat-card.is-navy { border-bottom-color: #0e2443; }
-        .dbl-stat-card.is-teal { border-bottom-color: #059669; }
-        .dbl-stat-label {
-            font-size: 0.84rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #0e2443;
+        .dbl-banner-waves {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 65%;
+            pointer-events: none;
+            z-index: 1;
         }
-        .dbl-stat-val {
-            font-size: 1.9rem;
-            font-weight: 800;
-            color: #0e2443;
-            line-height: 1.1;
-            margin: 5px 0 3px;
+        .dbl-banner-secretariat {
+            display: none;
+            position: absolute;
+            right: 22px;
+            bottom: 0;
+            z-index: 1;
+            opacity: 0.20;
+            pointer-events: none;
+            line-height: 0;
         }
-        .dbl-stat-sub {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #475569;
+        @media (min-width: 768px) {
+            .dbl-banner-secretariat { display: block; }
         }
-        .dbl-stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #e8f1ff;
-            border: 1px solid #bfdbfe;
-            color: #1f62d6;
+        .dbl-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 3;
+        }
+        .dbl-header-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            background: #FF9800;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            color: #ffffff;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
         }
-        .dbl-stat-icon.is-navy {
-            background: #eef2f7;
-            border-color: #cbd5e1;
-            color: #0e2443;
+        .dbl-banner-divider {
+            width: 2px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.55);
+            flex-shrink: 0;
         }
-        .dbl-stat-icon.is-teal {
-            background: #ecfdf5;
-            border-color: #a7f3d0;
-            color: #059669;
+        .dbl-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin: 0;
+            line-height: 1.2;
         }
-
-        /* Directory Card & Controls */
-        .dbl-dir-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(14, 36, 67, 0.05);
-            overflow: visible;
+        .dbl-subtitle {
+            font-size: 12px;
+            font-weight: 500;
+            color: #DCEEFF;
+            margin: 2px 0 0;
         }
-        .dbl-dir-head {
-            background: #f8fafd;
-            border-bottom: 1px solid #e2e8f0;
-            border-radius: 12px 12px 0 0;
-            padding: 16px 20px;
+        .dbl-header-right {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .dbl-filter-bar {
-            padding: 14px 20px;
-            border-bottom: 1px solid #e2e8f0;
-            background: #ffffff;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .dbl-filter-controls {
-            display: flex;
-            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
-            flex: 1 1 auto;
+            position: relative;
+            z-index: 3;
+        }
+        .dbl-btn-export {
+            height: 39px;
+            padding: 0 16px;
+            border-radius: 9px;
+            background: #FFFFFF;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            color: #0B2863;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
+            white-space: nowrap;
+        }
+        .dbl-btn-export:hover {
+            background: #F8FAFC;
+            transform: translateY(-1px);
+        }
+
+        /* Lock PDF Gradient-Wave KPI Cards (14px Labels, 2-Digit Numbers, FA Icons) */
+        .dbl-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+        @media (max-width: 960px) {
+            .dbl-stats-grid { grid-template-columns: 1fr; }
+        }
+        .dbl-kpi-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 2px solid #1565C0;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF2FD 100%);
+            padding: 16px 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
+        }
+        .dbl-kpi-card.is-navy {
+            border-color: #0B2863;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAEFF7 100%);
+        }
+        .dbl-kpi-card.is-teal {
+            border-color: #0D9488;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E6F7F5 100%);
+        }
+        .dbl-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 22px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .dbl-kpi-body {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+        }
+        .dbl-kpi-label {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #173870;
+            line-height: 1.25;
+        }
+        .dbl-kpi-card.is-teal .dbl-kpi-label { color: #115E59; }
+        .dbl-kpi-val {
+            font-size: 27px;
+            font-weight: 900;
+            color: #0B2863;
+            line-height: 1.15;
+            margin: 4px 0 3px;
+        }
+        .dbl-kpi-card.is-teal .dbl-kpi-val { color: #134E4A; }
+        .dbl-kpi-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .dbl-kpi-icon {
+            position: relative;
+            z-index: 2;
+            width: 50px;
+            height: 50px;
+            border-radius: 13px;
+            background: #1565C0;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.22);
+        }
+        .dbl-kpi-card.is-navy .dbl-kpi-icon {
+            background: #0B2863;
+            box-shadow: 0 4px 10px rgba(11, 40, 99, 0.22);
+        }
+        .dbl-kpi-card.is-teal .dbl-kpi-icon {
+            background: #0D9488;
+            box-shadow: 0 4px 10px rgba(13, 148, 136, 0.22);
+        }
+
+        /* Lock PDF Curved-Tab Ledger Report Card */
+        .dbl-report-card {
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.11);
+            overflow: visible;
+        }
+        .dbl-section-bar {
+            background: #F5F8FE;
+            border-bottom: 2px solid #1565C0;
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 44px;
+        }
+        .dbl-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 18px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .dbl-section-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 12px;
+            padding: 6px 16px;
+            flex-wrap: wrap;
+        }
+        .dbl-showing-pill {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0052B4;
+            background: #E3F2FD;
+            border: 1px solid #BFD9F8;
+            border-radius: 999px;
+            padding: 4px 12px;
+            white-space: nowrap;
+        }
+
+        /* 5-Filter + Search Toolbar */
+        .dbl-controls-bar {
+            padding: 13px 16px;
+            border-bottom: 1.5px solid #E3F2FD;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 10px;
+            background: #FFFFFF;
+        }
+        .dbl-filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .dbl-filter-caption {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0B2863;
+            padding-left: 2px;
         }
         .dbl-search-wrap {
             position: relative;
-            width: 280px;
-            max-width: 100%;
+            flex: 1;
+            min-width: 230px;
         }
         .dbl-search-input {
             width: 100%;
-            height: 36px;
-            padding: 0 12px 0 34px !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.82rem;
-            color: #0e2443;
+            height: 38px;
+            padding: 0 12px 0 36px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            background: #FFFFFF;
             outline: none;
         }
         .dbl-search-input:focus {
-            border-color: #1f62d6 !important;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
         }
         .dbl-select {
-            height: 36px;
-            padding: 0 30px 0 10px !important;
-            border: 1px solid #cfd9e6 !important;
-            border-radius: 8px !important;
-            font-size: 0.8rem;
+            height: 38px;
+            padding: 0 28px 0 10px;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 12.5px;
             font-weight: 600;
-            color: #0e2443;
-            background-color: #ffffff;
+            color: #0B2863;
+            background: #FFFFFF;
+            outline: none;
+        }
+        .dbl-select:focus {
+            border-color: #0866D9;
+            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.14);
+        }
+        .dbl-btn-search {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 9px;
+            background: #0866D9;
+            border: 1.5px solid #0052B4;
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .dbl-btn-search:hover { background: #0052B4; }
+        .dbl-btn-reset {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: #F8FAFC;
+            border: 1.5px solid #CBD5E1;
+            color: #0B2863;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .dbl-btn-reset:hover {
+            background: #EFF6FF;
+            border-color: #9DC0EC;
+            color: #0866D9;
         }
 
-        /* Data Table */
-        .dbl-table-wrap {
-            width: 100%;
+        /* Lock PDF Separated #E3F2FD Rounded Table (Centered Content) */
+        .dbl-table-outer {
+            padding: 12px 14px 14px;
+        }
+        .tr-table-wrap {
+            border: 1.5px solid #5B9BD5;
+            border-radius: 14px;
+            padding: 5px;
             overflow-x: auto;
+            background: #FFFFFF;
         }
         .dbl-table {
             width: 100%;
-            border-collapse: collapse;
-            text-align: left;
+            border-collapse: separate;
+            border-spacing: 3px 3px;
+            text-align: center;
+            min-width: 1220px;
         }
-        .dbl-table thead tr {
-            background-color: #0e2443;
-            color: #ffffff;
-        }
-        .dbl-table thead th {
-            padding: 11px 12px;
-            font-size: 0.7rem;
+        .dbl-table th {
+            background: #E3F2FD;
+            padding: 9px 7px;
+            font-size: 11.5px;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #ffffff;
+            color: #111827;
+            border: 1px solid #C5DDF7;
+            border-radius: 7px;
             white-space: nowrap;
-            position: relative;
+            text-align: center;
             vertical-align: middle;
         }
+        .dbl-table td {
+            background: #FFFFFF;
+            padding: 8px 7px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #111827;
+            border: 1px solid #E3F2FD;
+            border-radius: 6px;
+            vertical-align: middle;
+            text-align: center;
+        }
+        .dbl-table tbody tr:hover td { background: #F5F9FF; }
         .dbl-th-inner {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
+            gap: 4px;
         }
         .dbl-col-filter-btn {
             display: inline-flex;
@@ -264,66 +442,66 @@
             width: 18px;
             height: 18px;
             border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.08);
-            color: #cbd5e1;
+            border: 1px solid #BFD9F8;
+            background: #FFFFFF;
+            color: #475569;
             cursor: pointer;
+            font-size: 9px;
             transition: all 0.15s ease;
         }
         .dbl-col-filter-btn:hover,
         .dbl-col-filter-btn.is-filtered {
-            background: #1f62d6;
-            border-color: #60a5fa;
-            color: #ffffff;
+            background: #0866D9;
+            border-color: #0052B4;
+            color: #FFFFFF;
         }
-        .dbl-table tbody tr:nth-child(odd) { background: #ffffff; }
-        .dbl-table tbody tr:nth-child(even) { background: #f8fafd; }
-        .dbl-table tbody tr:hover { background: #f1f6fc; }
-        .dbl-table tbody td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #e6edf5;
-            font-size: 0.79rem;
-            color: #1e293b;
-            vertical-align: middle;
+
+        /* Lock PDF Pagination Footer */
+        .dbl-table-footer {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #F8FBFF;
+            border: 1.5px solid #E3F2FD;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0B2863;
         }
-        .dbl-icon-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
-            border: 1px solid #d5e0ec;
-            background: #ffffff;
-            color: #475569;
+        .tr-pg-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #C5DDF7;
+            background: #FFFFFF;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            text-decoration: none;
             cursor: pointer;
-            transition: all 0.15s ease;
         }
-        .dbl-icon-btn:hover {
-            border-color: #93c5fd;
-            background: #eff6ff;
-            color: #1f62d6;
-        }
-        .dbl-icon-btn-danger:hover {
-            border-color: #fecdd3;
-            background: #fff1f2;
-            color: #be123c;
-        }
+        .tr-pg-btn.active { background: #0866D9; border-color: #0052B4; color: #FFFFFF; }
+        .tr-pg-btn.disabled { opacity: 0.45; pointer-events: none; }
 
-        /* Excel-Style Header Filter Popover */
+        /* Column Filter Popover */
         .dbl-filter-popover {
             position: fixed;
-            z-index: 80;
-            width: 255px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            box-shadow: 0 14px 32px rgba(14, 36, 67, 0.22);
-            color: #0e2443;
-            padding: 10px;
-            text-transform: none;
-            letter-spacing: normal;
-            font-weight: 500;
+            z-index: 90;
+            width: 260px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(11, 40, 99, 0.22);
+            color: #0B2863;
+            padding: 11px;
         }
         .dbl-sort-btn {
             width: 100%;
@@ -331,82 +509,40 @@
             align-items: center;
             gap: 8px;
             padding: 6px 8px;
-            border-radius: 6px;
+            border-radius: 7px;
             border: none;
             background: transparent;
-            color: #0e2443;
-            font-size: 0.77rem;
-            font-weight: 600;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
             text-align: left;
         }
-        .dbl-sort-btn:hover {
-            background: #eff6ff;
-            color: #1f62d6;
-        }
+        .dbl-sort-btn:hover { background: #EFF6FF; color: #0866D9; }
         .dbl-pop-list {
             max-height: 175px;
             overflow-y: auto;
-            border: 1px solid #e2e8f0;
-            border-radius: 7px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
             padding: 6px;
             margin: 8px 0;
             display: flex;
             flex-direction: column;
             gap: 4px;
-            background: #f8fafd;
+            background: #F8FAFD;
         }
         .dbl-pop-item {
             display: flex;
             align-items: center;
             gap: 7px;
-            font-size: 0.76rem;
-            color: #1e293b;
+            font-size: 12px;
+            color: #1E293B;
             padding: 3px 4px;
             border-radius: 5px;
             cursor: pointer;
         }
-        .dbl-pop-item:hover { background: #e8f1ff; }
+        .dbl-pop-item:hover { background: #E3F2FD; }
 
-        /* Modals & Toast */
-        .dbl-toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 95;
-            background: #0e2443;
-            color: #ffffff;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 10px 25px rgba(14, 36, 67, 0.25);
-        }
-        .dbl-modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 75;
-            background: rgba(14, 36, 67, 0.56);
-            backdrop-filter: blur(2px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .dbl-modal-card {
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 14px;
-            box-shadow: 0 22px 45px rgba(14, 36, 67, 0.25);
-            width: 100%;
-            max-height: calc(100vh - 36px);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
         [x-cloak] { display: none !important; }
     </style>
 
@@ -423,107 +559,143 @@
          })">
         <div class="dbl-container">
 
-            <!-- Page Header -->
-            <div class="dbl-header-row">
-                <div>
-                    <div class="dbl-breadcrumb">
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                        <span>/</span>
-                        <span>Master Data Management</span>
-                        <span>/</span>
-                        <span style="color: #0e2443;">Department Billing Ledger</span>
-                    </div>
-                    <h1 class="dbl-title">
-                        <svg width="26" height="26" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Department Billing Ledger</span>
-                    </h1>
-                    <p class="dbl-subtitle">
-                        Track quarterly bills, cost centers, vendor allocations, item descriptions, and tax rates across departments.
-                    </p>
+            <!-- Breadcrumb -->
+            <div class="dbl-breadcrumb">
+                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a>
+                <span class="text-slate-400">/</span>
+                <span>Reports</span>
+                <span class="text-slate-400">/</span>
+                <span class="text-[#0B2863]">Department Billing Ledger</span>
+            </div>
+
+            <!-- Lock PDF Master Header Banner -->
+            <div class="dbl-master-banner">
+                <svg class="dbl-banner-waves" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M90,96 C195,90 250,42 355,26 C420,16 475,4 520,0 L520,96 Z" fill="#1E88E5" fill-opacity="0.60" />
+                    <path d="M180,96 C275,92 330,52 425,36 C468,28 498,18 520,10 L520,96 Z" fill="#64B5F6" fill-opacity="0.45" />
+                </svg>
+                <div class="dbl-banner-secretariat" aria-hidden="true">
+                    <svg width="200" height="74" viewBox="0 0 240 86" fill="none">
+                        <rect x="119" y="2" width="2" height="12" fill="#FFFFFF" />
+                        <path d="M121 2.5H131L128.5 5.5L131 8.5H121V2.5Z" fill="#FFFFFF" />
+                        <rect x="114" y="14" width="12" height="3.5" rx="1" fill="#FFFFFF" />
+                        <path d="M98 34C98 22.5 107.8 16 120 16C132.2 16 142 22.5 142 34H98Z" fill="#FFFFFF" />
+                        <rect x="93" y="34" width="54" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.95" />
+                        <polygon points="120,37 152,48 88,48" fill="#FFFFFF" />
+                        <rect x="86" y="48" width="68" height="3" fill="#FFFFFF" />
+                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                    </svg>
                 </div>
 
-                <div>
-                    <a href="{{ $exportUrl }}" id="btn_export_ledger_excel" class="dbl-btn dbl-btn-primary">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                        <span>Export Ledger (Excel)</span>
+                <div class="dbl-header-left">
+                    <div class="dbl-header-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="dbl-banner-divider"></div>
+                    <div>
+                        <h1 class="dbl-title">Department Billing Ledger</h1>
+                        <p class="dbl-subtitle">View and analyze departmental billing records by financial year, quarter, cost centre, account head, vendor and tax.</p>
+                    </div>
+                </div>
+
+                <div class="dbl-header-right">
+                    <a href="{{ $exportUrl }}" id="btn_export_ledger_excel" class="dbl-btn-export">
+                        <i class="fa-solid fa-file-excel text-emerald-700 text-sm"></i>
+                        <span>Export to Excel</span>
                     </a>
                 </div>
             </div>
 
             <!-- Alerts -->
             @if(session('success'))
-                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
-                    {{ session('success') }}
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+                    <span>{{ session('success') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.85rem;">
-                    {{ session('error') }}
+                <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-red-600 text-sm"></i>
+                    <span>{{ session('error') }}</span>
                 </div>
             @endif
 
-            <!-- 3 Summary Cards -->
+            <!-- 3 Lock PDF Gradient-Wave KPI Cards (14px Labels, 2-Digit Numbers, FA Icons) -->
             <div class="dbl-stats-grid">
-                <div class="dbl-stat-card">
-                    <div>
-                        <div class="dbl-stat-label">Total Billed Entries</div>
-                        <div class="dbl-stat-val">{{ number_format($totalBilledEntries) }}</div>
-                        <div class="dbl-stat-sub">Active departmental billing records</div>
+                <!-- Card 1: Total Records -->
+                <div class="dbl-kpi-card">
+                    <div class="dbl-kpi-body">
+                        <div class="dbl-kpi-label">Total Records</div>
+                        <div class="dbl-kpi-val">{{ str_pad((string) $totalBilledEntries, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="dbl-kpi-sub">Active departmental billing entries</div>
                     </div>
-                    <div class="dbl-stat-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    <div class="dbl-kpi-icon">
+                        <i class="fa-solid fa-file-lines"></i>
                     </div>
+                    <svg class="dbl-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.95"/>
+                    </svg>
                 </div>
 
-                <div class="dbl-stat-card is-navy">
-                    <div>
-                        <div class="dbl-stat-label">Active Cost Centers</div>
-                        <div class="dbl-stat-val">{{ number_format($activeCostCenters) }}</div>
-                        <div class="dbl-stat-sub">Mapped to departmental cost centers</div>
+                <!-- Card 2: Active Cost Centres -->
+                <div class="dbl-kpi-card is-navy">
+                    <div class="dbl-kpi-body">
+                        <div class="dbl-kpi-label">Active Cost Centres</div>
+                        <div class="dbl-kpi-val">{{ str_pad((string) $activeCostCenters, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="dbl-kpi-sub">Mapped departmental cost centres</div>
                     </div>
-                    <div class="dbl-stat-icon is-navy">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                    <div class="dbl-kpi-icon">
+                        <i class="fa-solid fa-building"></i>
                     </div>
+                    <svg class="dbl-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#CBD5E1" fill-opacity="0.55"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#CBD5E1" fill-opacity="0.85"/>
+                    </svg>
                 </div>
 
-                <div class="dbl-stat-card is-teal">
-                    <div>
-                        <div class="dbl-stat-label">Last Invoice Data Import</div>
-                        <div class="dbl-stat-val" style="font-size: 1.45rem;">
-                            {{ $lastImportDate ? $lastImportDate->format('M d, Y') : 'Not Imported Yet' }}
-                        </div>
-                        <div class="dbl-stat-sub">{{ $lastImportSub }}</div>
+                <!-- Card 3: Financial Years -->
+                <div class="dbl-kpi-card is-teal">
+                    <div class="dbl-kpi-body">
+                        <div class="dbl-kpi-label">Financial Years</div>
+                        <div class="dbl-kpi-val">{{ str_pad((string) $financialYearsCount, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="dbl-kpi-sub">Periods tracked in current dataset</div>
                     </div>
-                    <div class="dbl-stat-icon is-teal">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                    <div class="dbl-kpi-icon">
+                        <i class="fa-regular fa-calendar-check"></i>
                     </div>
+                    <svg class="dbl-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#99F6E4" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#99F6E4" fill-opacity="0.95"/>
+                    </svg>
                 </div>
             </div>
 
-            <!-- Billing Ledger Directory Card -->
-            <div class="dbl-dir-card">
-                <div class="dbl-dir-head">
-                    <div>
-                        <h2 style="font-size: 1.02rem; font-weight: 800; color: #0e2443; margin: 0;">Department Billing Ledger Directory</h2>
-                        <p style="font-size: 0.78rem; color: #5b6b82; margin: 2px 0 0;">Search, filter, copy line descriptions, or bulk import departmental ledger records</p>
+            <!-- S-01: Department Billing Ledger Report Card -->
+            <div class="dbl-report-card">
+                <div class="dbl-section-bar">
+                    <div class="flex items-stretch">
+                        <div class="dbl-curved-tab">
+                            <i class="fa-solid fa-table-list text-sm"></i>
+                            <span>Department Billing Ledger Report</span>
+                        </div>
+                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                        </svg>
                     </div>
 
-                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" id="btn_open_ledger_bulk_import" @click="bulkModalOpen = true" class="dbl-btn dbl-btn-navy">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                            <span>Bulk Import</span>
-                        </button>
+                    <div class="dbl-section-meta">
+                        <span class="text-xs font-semibold text-slate-600">Read-only report synced from departmental bills and ledger entries</span>
+                        <span class="dbl-showing-pill">
+                            Showing {{ $ledgerRows->firstItem() ?? 0 }}&ndash;{{ $ledgerRows->lastItem() ?? 0 }} of {{ number_format($ledgerRows->total()) }} records
+                        </span>
                     </div>
                 </div>
 
-                <!-- Search & Dropdown Filter Bar -->
-                <form id="ledger-filter-form" method="GET" action="{{ route('department-billing-ledger.index') }}" class="dbl-filter-bar">
+                <!-- Search & 5-Dropdown Filter Toolbar -->
+                <form id="ledger-filter-form" method="GET" action="{{ route('department-billing-ledger.index') }}" class="dbl-controls-bar">
+                    <input type="hidden" name="per_page" value="{{ $perPage }}">
                     <input type="hidden" name="sort_by" :value="sortBy">
                     <input type="hidden" name="sort_dir" :value="sortDir">
 
-                    <!-- Preserve Active Header Column Multi-Filters -->
                     <template x-for="(vals, field) in activeColFilters" :key="field">
                         <div>
                             <template x-for="val in vals" :key="val">
@@ -532,201 +704,227 @@
                         </div>
                     </template>
 
-                    <div class="dbl-filter-controls">
-                        <div class="dbl-search-wrap">
-                            <svg style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #7b8ba1; pointer-events: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input type="text" name="search" value="{{ $search }}" placeholder="Search description, vendor, cost center, head..." class="dbl-search-input">
-                        </div>
+                    <div class="dbl-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text"
+                               name="search"
+                               value="{{ $search }}"
+                               placeholder="Search by item, head, vendor, description..."
+                               class="dbl-search-input">
+                    </div>
 
-                        <select name="cost_center" onchange="this.form.submit()" class="dbl-select">
-                            <option value="">All Cost Centers</option>
-                            @foreach($distinctOptions['cost_center'] as $cc)
-                                <option value="{{ $cc }}" {{ $selectedCostCenter === $cc ? 'selected' : '' }}>{{ $cc }}</option>
+                    <div class="dbl-filter-group">
+                        <span class="dbl-filter-caption">Years</span>
+                        <select name="financial_year" onchange="this.form.submit()" class="dbl-select">
+                            <option value="">All Years</option>
+                            @foreach($distinctOptions['financial_year'] as $fy)
+                                <option value="{{ $fy }}" {{ $selectedFinancialYear === $fy ? 'selected' : '' }}>{{ $fy }}</option>
                             @endforeach
                         </select>
+                    </div>
 
+                    <div class="dbl-filter-group">
+                        <span class="dbl-filter-caption">Quarter</span>
                         <select name="quarter" onchange="this.form.submit()" class="dbl-select">
                             <option value="">All Quarters</option>
                             @foreach($distinctOptions['quarter'] as $qtr)
                                 <option value="{{ $qtr }}" {{ $selectedQuarter === $qtr ? 'selected' : '' }}>{{ $qtr }}</option>
                             @endforeach
                         </select>
+                    </div>
 
-                        <select name="vendor" onchange="this.form.submit()" class="dbl-select">
+                    <div class="dbl-filter-group">
+                        <span class="dbl-filter-caption">Cost Centre</span>
+                        <select name="cost_center" onchange="this.form.submit()" class="dbl-select">
+                            <option value="">All Cost Centres</option>
+                            @foreach($distinctOptions['cost_center'] as $cc)
+                                <option value="{{ $cc }}" {{ $selectedCostCenter === $cc ? 'selected' : '' }}>{{ $cc }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="dbl-filter-group">
+                        <span class="dbl-filter-caption">Department Name</span>
+                        <select name="department_name" onchange="this.form.submit()" class="dbl-select max-w-[190px]">
+                            <option value="">All Departments</option>
+                            @foreach($distinctOptions['short_name'] as $dName)
+                                <option value="{{ $dName }}" {{ $selectedDepartmentName === $dName ? 'selected' : '' }}>{{ $dName }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="dbl-filter-group">
+                        <span class="dbl-filter-caption">Vendor Name</span>
+                        <select name="vendor" onchange="this.form.submit()" class="dbl-select max-w-[180px]">
                             <option value="">All Vendors</option>
                             @foreach($distinctOptions['vendor_name'] as $vName)
                                 <option value="{{ $vName }}" {{ $selectedVendor === $vName ? 'selected' : '' }}>{{ $vName }}</option>
                             @endforeach
                         </select>
-
-                        <button type="submit" class="dbl-btn dbl-btn-white" style="height: 36px; padding: 0 12px;">Search</button>
-
-                        @if($search !== '' || $selectedCostCenter !== '' || $selectedQuarter !== '' || $selectedVendor !== '' || !empty($colFilters) || $sortBy !== '')
-                            <a href="{{ route('department-billing-ledger.index') }}" class="dbl-btn dbl-btn-white" style="height: 36px; padding: 0 12px; color: #be123c;">Reset Filters</a>
-                        @endif
                     </div>
 
-                    <div style="font-size: 0.78rem; font-weight: 700; color: #5b6b82;">
-                        Showing {{ $ledgerRows->firstItem() ?? 0 }}&ndash;{{ $ledgerRows->lastItem() ?? 0 }} of {{ number_format($ledgerRows->total()) }} items
-                    </div>
+                    <button type="submit" class="dbl-btn-search">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        <span>Search</span>
+                    </button>
+
+                    <a href="{{ route('department-billing-ledger.index') }}" class="dbl-btn-reset">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                        <span>Reset</span>
+                    </a>
                 </form>
 
-                <!-- Main Ledger Table -->
-                <div class="dbl-table-wrap">
-                    <table class="dbl-table">
-                        <thead>
-                            <tr>
-                                @php
-                                    $headerCols = [
-                                        ['key' => 'financial_year', 'label' => 'Years'],
-                                        ['key' => 'cost_center', 'label' => 'Cost Center'],
-                                        ['key' => 'short_name', 'label' => 'Short Name'],
-                                        ['key' => 'head_of_account', 'label' => 'Head of Account'],
-                                        ['key' => 'head_description', 'label' => 'Head Description'],
-                                        ['key' => 'organization', 'label' => 'Organization'],
-                                        ['key' => 'quarter', 'label' => 'Quarter'],
-                                        ['key' => 'description', 'label' => 'Description'],
-                                        ['key' => 'quantity', 'label' => 'Qty', 'align' => 'right'],
-                                        ['key' => 'rate', 'label' => 'Rate', 'align' => 'right'],
-                                        ['key' => 'vendor_name', 'label' => 'Vendor Name'],
-                                        ['key' => 'tax_info', 'label' => 'Tax %'],
-                                    ];
-                                @endphp
-
-                                @foreach($headerCols as $col)
-                                    <th style="{{ ($col['align'] ?? '') === 'right' ? 'text-align: right;' : '' }}">
-                                        <span class="dbl-th-inner">
-                                            <span>{{ $col['label'] }}</span>
-                                            <button type="button"
-                                                    @click.stop="openColumnFilter('{{ $col['key'] }}', '{{ $col['label'] }}', $event)"
-                                                    :class="isColFiltered('{{ $col['key'] }}') ? 'is-filtered' : ''"
-                                                    class="dbl-col-filter-btn"
-                                                    title="Filter / Sort {{ $col['label'] }}">
-                                                <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
-                                            </button>
-                                        </span>
-                                    </th>
-                                @endforeach
-                                <th style="text-align: center; width: 108px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($ledgerRows as $row)
+                <!-- Separated Rounded Report Table (Read-Only, Centered Content, Sr. No.) -->
+                <div class="dbl-table-outer">
+                    <div class="tr-table-wrap">
+                        <table class="dbl-table">
+                            <thead>
                                 <tr>
-                                    <td style="white-space: nowrap; font-weight: 600; color: #334155;">{{ $row['financial_year'] }}</td>
-                                    <td style="white-space: nowrap;">
-                                        @if($row['cost_center'] !== '-')
-                                            <span style="padding: 2px 7px; border-radius: 5px; background: #e8f1ff; color: #1f62d6; font-weight: 800; font-size: 0.72rem;">{{ $row['cost_center'] }}</span>
-                                        @else
-                                            <span style="color: #94a3b8;">-</span>
-                                        @endif
-                                    </td>
-                                    <td style="font-weight: 600; color: #0e2443;">{{ $row['short_name'] }}</td>
-                                    <td style="white-space: nowrap; font-family: monospace; font-weight: 700; color: #0e2443;">{{ $row['head_of_account'] }}</td>
-                                    <td style="color: #334155;">{{ $row['head_description'] }}</td>
-                                    <td style="color: #334155; max-width: 220px;">{{ $row['organization'] }}</td>
-                                    <td style="white-space: nowrap;">
-                                        @if($row['quarter'] !== '-')
-                                            <span style="padding: 2px 8px; border-radius: 9999px; background: #f1f6fb; border: 1px solid #d5e0ec; color: #0e2443; font-weight: 700; font-size: 0.71rem;">{{ $row['quarter'] }}</span>
-                                        @else
-                                            <span style="color: #94a3b8;">-</span>
-                                        @endif
-                                    </td>
-                                    <td style="font-weight: 600; color: #0e2443; min-width: 200px;">{{ $row['description'] }}</td>
-                                    <td style="text-align: right; font-family: monospace; font-weight: 700;">{{ rtrim(rtrim(number_format((float) $row['quantity'], 2), '0'), '.') }}</td>
-                                    <td style="text-align: right; font-family: monospace; font-weight: 700; color: #0e2443;">{{ number_format((float) $row['rate'], 2) }}</td>
-                                    <td style="font-weight: 600; color: #0e2443;">{{ $row['vendor_name'] }}</td>
-                                    <td style="white-space: nowrap;">
-                                        <span style="padding: 2px 7px; border-radius: 5px; background: #f1f6fb; color: #132c52; font-weight: 700; font-size: 0.72rem;">{{ $row['tax_info'] }}</span>
-                                    </td>
-                                    <td style="text-align: center; white-space: nowrap;">
-                                        <div style="display: inline-flex; align-items: center; gap: 5px;">
-                                            <!-- Copy Description ONLY Icon -->
-                                            <button type="button"
-                                                    @click="copyDescriptionOnly({{ Js::from($row['description']) }})"
-                                                    class="dbl-icon-btn"
-                                                    data-action="copy-description"
-                                                    title="Copy Description">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                                            </button>
+                                    <th style="width: 66px; white-space: nowrap;">Sr. No.</th>
+                                    @php
+                                        $headerCols = [
+                                            ['key' => 'financial_year', 'label' => 'Years'],
+                                            ['key' => 'quarter', 'label' => 'Quarter'],
+                                            ['key' => 'cost_center', 'label' => 'Cost Centre'],
+                                            ['key' => 'short_name', 'label' => 'Department Name'],
+                                            ['key' => 'head_of_account', 'label' => 'Head of Account'],
+                                            ['key' => 'head_description', 'label' => 'Head Description'],
+                                            ['key' => 'description', 'label' => 'Item Description'],
+                                            ['key' => 'quantity', 'label' => 'Qty'],
+                                            ['key' => 'rate', 'label' => 'Rate'],
+                                            ['key' => 'vendor_name', 'label' => 'Vendor Name'],
+                                            ['key' => 'tax_info', 'label' => 'Tax %'],
+                                        ];
+                                    @endphp
 
-                                            <!-- Edit Icon -->
-                                            <button type="button"
-                                                    @click="openEditModal({{ Js::from($row) }})"
-                                                    class="dbl-icon-btn"
-                                                    title="Edit Record">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                                            </button>
-
-                                            <!-- Delete Icon -->
-                                            <form method="POST"
-                                                  action="{{ route('department-billing-ledger.destroy', [$row['source_type'], $row['source_id']]) }}"
-                                                  onsubmit="return confirm('Delete this ledger entry?');"
-                                                  style="display: inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="dbl-icon-btn dbl-icon-btn-danger" title="Delete Record">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                    @foreach($headerCols as $col)
+                                        <th>
+                                            <span class="dbl-th-inner">
+                                                <button type="button"
+                                                        @click="toggleColumnSort('{{ $col['key'] }}')"
+                                                        class="inline-flex items-center gap-1 bg-transparent border-none p-0 text-inherit font-bold cursor-pointer"
+                                                        title="Sort by {{ $col['label'] }}">
+                                                    <span>{{ $col['label'] }}</span>
+                                                    <i class="fa-solid {{ $sortBy === $col['key'] ? ($sortDir === 'desc' ? 'fa-arrow-down-wide-short text-[#0866D9]' : 'fa-arrow-up-short-wide text-[#0866D9]') : 'fa-arrows-up-down text-slate-400' }} text-[10px]"></i>
                                                 </button>
-                                            </form>
-                                        </div>
-                                    </td>
+                                                <button type="button"
+                                                        @click.stop="openColumnFilter('{{ $col['key'] }}', '{{ $col['label'] }}', $event)"
+                                                        :class="isColFiltered('{{ $col['key'] }}') ? 'is-filtered' : ''"
+                                                        class="dbl-col-filter-btn"
+                                                        title="Filter {{ $col['label'] }}">
+                                                    <i class="fa-solid fa-filter"></i>
+                                                </button>
+                                            </span>
+                                        </th>
+                                    @endforeach
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="13" style="padding: 36px 16px; text-align: center; color: #64748b; font-size: 0.85rem;">
-                                        No billing ledger records match the current search or filters.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                @forelse($ledgerRows as $idx => $row)
+                                    @php
+                                        $sno = ($ledgerRows->currentPage() - 1) * $ledgerRows->perPage() + $idx + 1;
+                                        $taxLabel = $row['tax_info'] && $row['tax_info'] !== '-' ? $row['tax_info'] : 'No Tax';
+                                        $hasTaxBadge = $taxLabel !== 'No Tax' && $taxLabel !== '-';
+                                    @endphp
+                                    <tr>
+                                        <td class="font-bold text-slate-600 whitespace-nowrap">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
 
-                <!-- Pagination Footer -->
-                @if($ledgerRows->hasPages() || $ledgerRows->total() > 0)
-                    <div style="padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafd; border-radius: 0 0 12px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #475569;">
-                            Showing {{ $ledgerRows->firstItem() ?? 0 }}&ndash;{{ $ledgerRows->lastItem() ?? 0 }} of {{ number_format($ledgerRows->total()) }} records
-                        </div>
-                        <div>
-                            {{ $ledgerRows->withQueryString()->links() }}
-                        </div>
+                                        <td class="font-semibold text-slate-700 whitespace-nowrap">{{ $row['financial_year'] }}</td>
+
+                                        <td class="whitespace-nowrap">
+                                            @if($row['quarter'] !== '-')
+                                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E3F2FD] border border-[#BFD9F8] text-[#0866D9] font-extrabold text-[11px]">
+                                                    {{ $row['quarter'] }}
+                                                </span>
+                                            @else
+                                                <span class="text-slate-400 font-bold">-</span>
+                                            @endif
+                                        </td>
+
+                                        <td class="whitespace-nowrap">
+                                            @if($row['cost_center'] !== '-')
+                                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0052B4] font-extrabold text-[11.5px]">
+                                                    {{ $row['cost_center'] }}
+                                                </span>
+                                            @else
+                                                <span class="text-slate-400 font-bold">-</span>
+                                            @endif
+                                        </td>
+
+                                        <td class="font-bold text-[#0B2863] max-w-[190px]">{{ $row['short_name'] }}</td>
+
+                                        <td class="font-bold text-[#0B2863] whitespace-nowrap">{{ $row['head_of_account'] }}</td>
+
+                                        <td class="text-slate-700 max-w-[175px]">{{ $row['head_description'] }}</td>
+
+                                        <td class="font-bold text-[#0B2863] min-w-[180px]">{{ $row['description'] }}</td>
+
+                                        <td class="font-bold text-[#0B2863] whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $row['quantity'], 2), '0'), '.') }}</td>
+
+                                        <td class="font-extrabold text-[#0B2863] whitespace-nowrap">{{ number_format((float) $row['rate'], 2) }}</td>
+
+                                        <td class="font-semibold text-[#0B2863] max-w-[160px]">{{ $row['vendor_name'] }}</td>
+
+                                        <td class="whitespace-nowrap">
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $hasTaxBadge ? 'bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8]' : 'bg-slate-100 border border-slate-300 text-slate-600' }}">
+                                                {{ $taxLabel }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="12" style="padding: 36px 16px; color: #64748b;">
+                                            <i class="fa-solid fa-file-circle-xmark text-2xl text-slate-300 mb-2 block"></i>
+                                            <div class="font-bold text-slate-600">No billing ledger records match the current search or filters.</div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-                @endif
+
+                    <!-- Lock PDF Pagination Footer (Exact Tender Register Match) -->
+                    <div class="mt-3">
+                        <x-erp-pagination :paginator="$ledgerRows" label="entries" />
+                    </div>
+                </div>
             </div>
 
         </div>
 
-        <!-- Excel-Style Floating Column Filter Popover (image2.jpeg Structure + Dept Theme) -->
+        <!-- Excel-Style Floating Column Filter Popover -->
         <div x-show="filterPopover.open"
              x-cloak
              @click.outside="filterPopover.open = false"
              class="dbl-filter-popover"
              :style="{ top: filterPopover.top + 'px', left: filterPopover.left + 'px' }">
-            <div style="font-size: 0.74rem; font-weight: 800; color: #0e2443; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0;"
-                 x-text="'Filter & Sort: ' + filterPopover.label"></div>
+            <div class="text-[12px] font-extrabold text-[#0B2863] pb-1.5 mb-1.5 border-b border-slate-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-filter text-[#0866D9]"></i>
+                <span x-text="'Filter & Sort: ' + filterPopover.label"></span>
+            </div>
 
             <button type="button" class="dbl-sort-btn" @click="applySort(filterPopover.field, 'asc')">
-                <span>&uarr;&darr; Sort A to Z</span>
+                <i class="fa-solid fa-arrow-up-a-z text-[#0866D9]"></i>
+                <span>Sort Ascending (A &rarr; Z)</span>
             </button>
             <button type="button" class="dbl-sort-btn" @click="applySort(filterPopover.field, 'desc')">
-                <span>&darr;&uarr; Sort Z to A</span>
+                <i class="fa-solid fa-arrow-down-z-a text-[#0866D9]"></i>
+                <span>Sort Descending (Z &rarr; A)</span>
             </button>
 
-            <div style="margin-top: 6px;">
+            <div class="mt-1.5">
                 <input type="text"
                        x-model="filterPopover.search"
                        placeholder="Search values..."
-                       style="width: 100%; height: 30px; padding: 0 9px; border: 1px solid #cfd9e6; border-radius: 6px; font-size: 0.76rem; outline: none;">
+                       class="w-full h-8 px-2.5 border border-[#C5DDF7] rounded-lg text-xs font-semibold outline-none focus:border-[#0866D9]">
             </div>
 
             <div class="dbl-pop-list">
-                <label class="dbl-pop-item" style="font-weight: 800; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">
+                <label class="dbl-pop-item font-extrabold border-b border-slate-200 pb-1">
                     <input type="checkbox"
                            :checked="allPopoverSelected"
                            @change="togglePopoverSelectAll($event.target.checked)"
-                           style="accent-color: #1f62d6;">
+                           class="accent-[#0866D9]">
                     <span>(Select All)</span>
                 </label>
 
@@ -735,187 +933,21 @@
                         <input type="checkbox"
                                :value="opt"
                                x-model="filterPopover.selected"
-                               style="accent-color: #1f62d6;">
-                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="opt"></span>
+                               class="accent-[#0866D9]">
+                        <span class="truncate" x-text="opt"></span>
                     </label>
                 </template>
             </div>
 
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px;">
-                <button type="button" @click="clearColumnFilter()" style="border: none; background: transparent; color: #be123c; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" @click="clearColumnFilter()" class="text-xs font-bold text-rose-600 bg-transparent border-none cursor-pointer">
                     Clear Filter
                 </button>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <button type="button" @click="filterPopover.open = false" class="dbl-btn dbl-btn-white" style="height: 28px; padding: 0 10px; font-size: 0.74rem;">Cancel</button>
-                    <button type="button" @click="applyColumnFilter()" class="dbl-btn dbl-btn-primary" style="height: 28px; padding: 0 10px; font-size: 0.74rem;">Apply</button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" @click="filterPopover.open = false" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
+                    <button type="button" @click="applyColumnFilter()" class="px-3 py-1 rounded-lg border border-[#0052B4] bg-[#0866D9] text-xs font-bold text-white cursor-pointer">Apply</button>
                 </div>
             </div>
-        </div>
-
-        <!-- Bulk Import Modal (Matches Budget Allocation Excel Upload + Paste Workflow) -->
-        <div x-show="bulkModalOpen" x-cloak class="dbl-modal-backdrop" style="display: none;">
-            <div @click.outside="bulkModalOpen = false" class="dbl-modal-card" style="max-width: 980px;">
-                <div style="background: #f8fafd; border-bottom: 1px solid #d5e0ec; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between;">
-                    <div>
-                        <h3 style="font-size: 1.08rem; font-weight: 800; color: #0e2443; margin: 0;">Bulk Import — Department Billing Ledger</h3>
-                        <p style="font-size: 0.78rem; color: #5b6b82; margin: 2px 0 0;">Upload an Excel (.xlsx / .csv) file or paste tab-separated ledger rows below.</p>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <a href="{{ route('department-billing-ledger.sample-excel') }}" class="dbl-btn dbl-btn-white" style="height: 32px; font-size: 0.75rem;">Sample Excel</a>
-                        <button type="button" @click="bulkModalOpen = false" style="width: 30px; height: 30px; border-radius: 7px; border: 1px solid #d5e0ec; background: #fff; font-size: 1rem; cursor: pointer;">&times;</button>
-                    </div>
-                </div>
-
-                <div style="padding: 18px 22px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; background: #f1f6fb; border: 1px solid #d5e0ec; border-radius: 10px;">
-                        <label style="font-size: 0.78rem; font-weight: 800; color: #0e2443;">Upload Excel (.xlsx / .csv):</label>
-                        <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="handleExcelUpload($event)" class="text-xs text-slate-600">
-                        <span x-show="excelParsing" style="font-size: 0.76rem; font-weight: 700; color: #1f62d6;">Parsing spreadsheet...</span>
-                    </div>
-
-                    <div x-show="parseError" style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; padding: 10px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;" x-text="parseError"></div>
-
-                    <div>
-                        <label style="display: block; font-size: 0.76rem; font-weight: 800; color: #0e2443; margin-bottom: 5px;">
-                            Or Paste Tab-Separated Rows (Years | Cost Center | Short Name | Head of Account | Head Description | Organization | Quarter | Description | Qty | Rate | Vendor Name | Tax %):
-                        </label>
-                        <textarea x-model="rawPasteText"
-                                  @input="parseRawPaste()"
-                                  rows="4"
-                                  placeholder="2026-2027&#9;KA-8919&#9;Post Office&#9;A03302&#9;Water&#9;Office of the Korangi GPO&#9;1st Qtr&#9;Water Tanker&#9;1&#9;6500&#9;Hayah Enterprises&#9;15% SST"
-                                  style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-family: monospace; font-size: 0.75rem;"></textarea>
-                    </div>
-
-                    <!-- Preview Table -->
-                    <div x-show="parsedRows.length > 0" style="border: 1px solid #d5e0ec; border-radius: 10px; overflow: hidden;">
-                        <div style="background: #f8fafd; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 800; color: #0e2443;">
-                            <span x-text="parsedRows.length + ' Row(s) Ready for Preview'"></span>
-                            <span style="color: #059669;" x-text="validRows.length + ' Valid'"></span>
-                        </div>
-                        <div style="max-height: 220px; overflow: auto;">
-                            <table class="dbl-table" style="font-size: 0.74rem;">
-                                <thead>
-                                    <tr>
-                                        <th>Years</th>
-                                        <th>Cost Center</th>
-                                        <th>Head</th>
-                                        <th>Quarter</th>
-                                        <th>Description</th>
-                                        <th style="text-align: right;">Qty</th>
-                                        <th style="text-align: right;">Rate</th>
-                                        <th>Vendor Name</th>
-                                        <th>Tax %</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template x-for="(r, idx) in parsedRows" :key="idx">
-                                        <tr :style="r._raw_invalid ? 'background: #fff1f2;' : ''">
-                                            <td x-text="r.financial_year || '-'"></td>
-                                            <td x-text="r.cost_center || '-'"></td>
-                                            <td x-text="r.head_of_account || '-'"></td>
-                                            <td x-text="r.quarter || '-'"></td>
-                                            <td x-text="r.description || '(MISSING)'"></td>
-                                            <td style="text-align: right;" x-text="r.quantity"></td>
-                                            <td style="text-align: right;" x-text="Number(r.rate || 0).toFixed(2)"></td>
-                                            <td x-text="r.vendor_name || '-'"></td>
-                                            <td x-text="r.tax_info || '-'"></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <form method="POST" action="{{ route('department-billing-ledger.bulk-import.store') }}"
-                      style="background: #f8fafd; border-top: 1px solid #d5e0ec; padding: 14px 22px; display: flex; justify-content: flex-end; gap: 10px;">
-                    @csrf
-                    <input type="hidden" name="rows_json" :value="JSON.stringify(validRows)">
-                    <button type="button" @click="bulkModalOpen = false" class="dbl-btn dbl-btn-white">Cancel</button>
-                    <button type="submit" :disabled="validRows.length === 0" class="dbl-btn dbl-btn-primary">
-                        <span>Import <span x-text="validRows.length"></span> Valid Record(s)</span>
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Edit Ledger Entry Modal -->
-        <div x-show="editModalOpen" x-cloak class="dbl-modal-backdrop" style="display: none;">
-            <div @click.outside="editModalOpen = false" class="dbl-modal-card" style="max-width: 680px;">
-                <div style="background: #f8fafd; border-bottom: 1px solid #d5e0ec; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
-                    <h3 style="font-size: 1rem; font-weight: 800; color: #0e2443; margin: 0;">Edit Ledger Record</h3>
-                    <button type="button" @click="editModalOpen = false" style="width: 28px; height: 28px; border-radius: 7px; border: 1px solid #d5e0ec; background: #fff; cursor: pointer;">&times;</button>
-                </div>
-
-                <form :action="'{{ url('/department-billing-ledger') }}/' + editRow.source_type + '/' + editRow.source_id" method="POST">
-                    @csrf
-                    @method('PUT')
-                    <div style="padding: 18px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
-                        <template x-if="editRow.source_type === 'ledger_entry'">
-                            <div style="display: contents;">
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Years</label>
-                                    <input type="text" name="financial_year" x-model="editRow.financial_year" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Cost Center</label>
-                                    <input type="text" name="cost_center" x-model="editRow.cost_center" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Short Name</label>
-                                    <input type="text" name="short_name" x-model="editRow.short_name" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Head of Account</label>
-                                    <input type="text" name="head_of_account" x-model="editRow.head_of_account" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Head Description</label>
-                                    <input type="text" name="head_description" x-model="editRow.head_description" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Quarter</label>
-                                    <input type="text" name="quarter" x-model="editRow.quarter" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Organization</label>
-                                    <input type="text" name="organization" x-model="editRow.organization" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                                <div>
-                                    <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Vendor Name</label>
-                                    <input type="text" name="vendor_name" x-model="editRow.vendor_name" style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                                </div>
-                            </div>
-                        </template>
-
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Description *</label>
-                            <textarea name="description" x-model="editRow.description" rows="2" required style="width: 100%; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px; font-size: 0.8rem;"></textarea>
-                        </div>
-
-                        <div>
-                            <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Quantity *</label>
-                            <input type="number" step="0.01" min="0.01" name="quantity" x-model="editRow.quantity" required style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                        </div>
-
-                        <div>
-                            <label style="display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 4px;">Rate *</label>
-                            <input type="number" step="0.01" min="0" name="rate" x-model="editRow.rate" required style="width: 100%; height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 10px; font-size: 0.8rem;">
-                        </div>
-                    </div>
-
-                    <div style="background: #f8fafd; border-top: 1px solid #d5e0ec; padding: 12px 20px; display: flex; justify-content: flex-end; gap: 8px;">
-                        <button type="button" @click="editModalOpen = false" class="dbl-btn dbl-btn-white">Cancel</button>
-                        <button type="submit" class="dbl-btn dbl-btn-primary">Update Record</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Copy Description Toast -->
-        <div x-show="toastMessage !== ''" x-cloak x-transition class="dbl-toast" id="ledger-copy-toast">
-            <svg width="16" height="16" style="color: #34d399;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            <span x-text="toastMessage"></span>
         </div>
     </div>
 
@@ -938,22 +970,6 @@
                     selected: []
                 },
 
-                bulkModalOpen: false,
-                excelParsing: false,
-                parseError: '',
-                rawPasteText: '',
-                parsedRows: [],
-
-                editModalOpen: false,
-                editRow: { source_type: '', source_id: '', financial_year: '', cost_center: '', short_name: '', head_of_account: '', head_description: '', organization: '', quarter: '', description: '', quantity: 1, rate: 0, vendor_name: '', tax_info: '' },
-
-                toastMessage: '',
-                toastTimer: null,
-
-                get validRows() {
-                    return this.parsedRows.filter(r => r.description && String(r.description).trim() !== '' && !r._raw_invalid);
-                },
-
                 get filteredPopoverValues() {
                     const q = (this.filterPopover.search || '').toLowerCase().trim();
                     if (!q) return this.filterPopover.allValues;
@@ -963,6 +979,16 @@
                 get allPopoverSelected() {
                     const visible = this.filteredPopoverValues;
                     return visible.length > 0 && visible.every(v => this.filterPopover.selected.includes(v));
+                },
+
+                toggleColumnSort(field) {
+                    if (this.sortBy === field) {
+                        this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        this.sortBy = field;
+                        this.sortDir = 'asc';
+                    }
+                    this.$nextTick(() => document.getElementById('ledger-filter-form').submit());
                 },
 
                 isColFiltered(field) {
@@ -980,7 +1006,7 @@
                     this.filterPopover.selected = (Array.isArray(current) && current.length > 0) ? [...current] : [...values];
                     this.filterPopover.search = '';
                     this.filterPopover.top = Math.min(window.innerHeight - 360, rect.bottom + 6);
-                    this.filterPopover.left = Math.min(window.innerWidth - 270, Math.max(12, rect.left - 180));
+                    this.filterPopover.left = Math.min(window.innerWidth - 275, Math.max(12, rect.left - 160));
                     this.filterPopover.open = true;
                 },
 
@@ -1020,109 +1046,6 @@
                     }
                     this.filterPopover.open = false;
                     this.$nextTick(() => document.getElementById('ledger-filter-form').submit());
-                },
-
-                copyDescriptionOnly(descriptionText) {
-                    const textToCopy = String(descriptionText ?? '');
-                    const showNotice = () => {
-                        this.toastMessage = 'Description copied successfully.';
-                        if (this.toastTimer) clearTimeout(this.toastTimer);
-                        this.toastTimer = setTimeout(() => { this.toastMessage = ''; }, 2600);
-                    };
-
-                    window.__lastCopiedText = textToCopy;
-
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(textToCopy).then(showNotice).catch(() => {
-                            this.fallbackCopy(textToCopy);
-                            showNotice();
-                        });
-                    } else {
-                        this.fallbackCopy(textToCopy);
-                        showNotice();
-                    }
-                },
-
-                fallbackCopy(text) {
-                    const ta = document.createElement('textarea');
-                    ta.value = text;
-                    ta.setAttribute('readonly', '');
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    try { document.execCommand('copy'); } catch (e) {}
-                    document.body.removeChild(ta);
-                },
-
-                openEditModal(row) {
-                    this.editRow = Object.assign({}, row);
-                    this.editModalOpen = true;
-                },
-
-                parseRawPaste() {
-                    this.parseError = '';
-                    const lines = (this.rawPasteText || '').split(/\r\n|\r|\n/).map(l => l.trim()).filter(Boolean);
-                    if (!lines.length) {
-                        this.parsedRows = [];
-                        return;
-                    }
-                    const rows = [];
-                    lines.forEach((line, idx) => {
-                        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
-                        const c = cols.map(x => String(x || '').trim());
-                        const lower0 = (c[0] || '').toLowerCase();
-                        if (idx === 0 && (lower0 === 'year' || lower0 === 'years' || c.join(' ').toLowerCase().includes('head of account'))) {
-                            return;
-                        }
-                        const desc = c[7] || '';
-                        const qty = parseFloat((c[8] || '1').replace(/[^0-9.-]/g, ''));
-                        const rate = parseFloat((c[9] || '0').replace(/[^0-9.-]/g, ''));
-                        rows.push({
-                            financial_year: c[0] || '',
-                            cost_center: (c[1] || '').toUpperCase(),
-                            short_name: c[2] || '',
-                            head_of_account: (c[3] || '').toUpperCase(),
-                            head_description: c[4] || '',
-                            organization: c[5] || '',
-                            quarter: c[6] || '',
-                            description: desc,
-                            quantity: isNaN(qty) ? 1 : qty,
-                            rate: isNaN(rate) ? 0 : rate,
-                            vendor_name: c[10] || '',
-                            tax_info: c[11] || '',
-                            _raw_invalid: (!desc || isNaN(qty) || qty <= 0 || isNaN(rate) || rate < 0)
-                        });
-                    });
-                    this.parsedRows = rows;
-                },
-
-                async handleExcelUpload(event) {
-                    const file = event.target.files[0];
-                    if (!file) return;
-                    this.excelParsing = true;
-                    this.parseError = '';
-
-                    const fd = new FormData();
-                    fd.append('excel_file', file);
-                    fd.append('_token', '{{ csrf_token() }}');
-
-                    try {
-                        const res = await fetch('{{ route("department-billing-ledger.parse-excel") }}', {
-                            method: 'POST',
-                            body: fd
-                        });
-                        const data = await res.json();
-                        if (!res.ok || !data.success) {
-                            this.parseError = data.message || 'Unable to parse spreadsheet.';
-                        } else {
-                            this.parsedRows = data.rows || [];
-                        }
-                    } catch (err) {
-                        this.parseError = 'Network error while reading file.';
-                    } finally {
-                        this.excelParsing = false;
-                    }
                 }
             };
         }

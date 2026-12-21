@@ -518,7 +518,7 @@
                         <table class="usr-table">
                             <thead>
                                 <tr>
-                                    <th style="width:52px;">#</th>
+                                    <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>User / Contact Details</th>
                                     <th>Assigned Role</th>
                                     <th>Permissions Status</th>
