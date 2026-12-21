@@ -259,7 +259,7 @@
             transform: translateY(-1px);
         }
 
-        /* 5 KPI Summary Cards — 3D Glossy Squircle Icon + 16px Radius + Double Curved Wave */
+        /* 5 KPI Summary Cards — Locked Master PDF Curved Wave Standard (Pages 9-11) */
         .tr-kpi-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -281,21 +281,15 @@
         .tr-kpi-card {
             position: relative;
             overflow: hidden;
-            border-radius: 16px;
-            padding: 15px 14px 20px;
+            border-radius: 22px;
+            padding: 14px 14px 18px;
             display: flex;
             align-items: center;
             gap: 12px;
             border: 2px solid #5900B8;
             background: #FFFFFF;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-            min-height: 102px;
-            transition: transform 0.16s ease, box-shadow 0.16s ease;
-        }
-
-        .tr-kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            min-height: 98px;
         }
 
         .tr-kpi-wave {
@@ -311,113 +305,67 @@
 
         /* 07. Midnight Navy */
         .tr-kpi-blue {
-            background: linear-gradient(180deg, #F5F8FF 0%, #E8EFFC 100%);
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
             border-color: #173870;
         }
-        .tr-kpi-blue .tr-kpi-icon-box {
-            background: linear-gradient(155deg, #2D5AA6 0%, #173870 55%, #0E234A 100%);
-            box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.45),
-                inset 0 -4px 6px rgba(5, 14, 34, 0.55),
-                inset 2px 0 3px rgba(255, 255, 255, 0.18),
-                0 6px 12px -2px rgba(17, 42, 88, 0.42);
-        }
-        .tr-kpi-blue .tr-kpi-label { color: #091B5A; }
+        .tr-kpi-blue .tr-kpi-icon-box { background: #173870; }
+        .tr-kpi-blue .tr-kpi-label { color: #173870; }
 
         /* 10. Forest Green */
         .tr-kpi-green {
-            background: linear-gradient(180deg, #F4FAF3 0%, #E6F2E4 100%);
+            background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%);
             border-color: #315D32;
         }
-        .tr-kpi-green .tr-kpi-icon-box {
-            background: linear-gradient(155deg, #4B8A4E 0%, #2E6431 55%, #1A3F1C 100%);
-            box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.48),
-                inset 0 -4px 6px rgba(10, 32, 12, 0.55),
-                inset 2px 0 3px rgba(255, 255, 255, 0.18),
-                0 6px 12px -2px rgba(28, 72, 31, 0.40);
-        }
-        .tr-kpi-green .tr-kpi-label { color: #091B5A; }
+        .tr-kpi-green .tr-kpi-icon-box { background: #315D32; }
+        .tr-kpi-green .tr-kpi-label { color: #315D32; }
 
-        /* Premium Orange (Matches Uploaded Reference Card) */
+        /* Premium Orange */
         .tr-kpi-orange {
-            background: linear-gradient(180deg, #FFF5EC 0%, #FDE9D8 100%);
-            border-color: #CC5200;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%);
+            border-color: #B94E00;
         }
-        .tr-kpi-orange .tr-kpi-icon-box {
-            background: linear-gradient(155deg, #FF832B 0%, #DF5900 54%, #9E3800 100%);
-            box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.56),
-                inset 0 -4px 6px rgba(92, 28, 0, 0.52),
-                inset 2px 0 3px rgba(255, 255, 255, 0.24),
-                0 6px 12px -2px rgba(173, 68, 0, 0.44);
-        }
-        .tr-kpi-orange .tr-kpi-label { color: #091B5A; }
+        .tr-kpi-orange .tr-kpi-icon-box { background: #B94E00; }
+        .tr-kpi-orange .tr-kpi-label { color: #B94E00; }
 
         /* 05. Burgundy */
         .tr-kpi-red {
-            background: linear-gradient(180deg, #FDF4F7 0%, #F8E3EB 100%);
+            background: linear-gradient(180deg, #FFFFFF 0%, #FCEBF0 100%);
             border-color: #881E3F;
         }
-        .tr-kpi-red .tr-kpi-icon-box {
-            background: linear-gradient(155deg, #B8355E 0%, #881E3F 55%, #550E24 100%);
-            box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.46),
-                inset 0 -4px 6px rgba(48, 6, 20, 0.55),
-                inset 2px 0 3px rgba(255, 255, 255, 0.20),
-                0 6px 12px -2px rgba(112, 20, 50, 0.42);
-        }
-        .tr-kpi-red .tr-kpi-label { color: #091B5A; }
+        .tr-kpi-red .tr-kpi-icon-box { background: #881E3F; }
+        .tr-kpi-red .tr-kpi-label { color: #881E3F; }
 
         /* 01. Royal Purple */
         .tr-kpi-purple {
-            background: linear-gradient(180deg, #F8F3FF 0%, #EFE2FF 100%);
+            background: linear-gradient(180deg, #FFFFFF 0%, #F3E8FF 100%);
             border-color: #5900B8;
         }
-        .tr-kpi-purple .tr-kpi-icon-box {
-            background: linear-gradient(155deg, #8732EC 0%, #5900B8 55%, #370075 100%);
-            box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.50),
-                inset 0 -4px 6px rgba(28, 0, 68, 0.55),
-                inset 2px 0 3px rgba(255, 255, 255, 0.20),
-                0 6px 12px -2px rgba(72, 0, 152, 0.42);
-        }
-        .tr-kpi-purple .tr-kpi-label { color: #091B5A; }
+        .tr-kpi-purple .tr-kpi-icon-box { background: #5900B8; }
+        .tr-kpi-purple .tr-kpi-label { color: #5900B8; }
 
         .tr-kpi-icon-box {
             position: relative;
             z-index: 2;
-            width: 58px;
-            height: 58px;
-            border-radius: 15px;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             color: #FFFFFF;
-            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
         }
 
-        .tr-kpi-icon-box::before {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 5px;
-            right: 5px;
-            height: 40%;
-            border-radius: 11px 11px 50% 50%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.0) 100%);
-            pointer-events: none;
-            z-index: 1;
+        .tr-kpi-icon-box i {
+            font-size: 24px;
+            color: #FFFFFF;
         }
 
         .tr-kpi-icon-box svg {
-            position: relative;
-            z-index: 2;
-            width: 42px;
-            height: 42px;
-            display: block;
-            filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.32));
+            width: 25px;
+            height: 25px;
+            color: #FFFFFF;
         }
 
         .tr-kpi-content {
@@ -430,24 +378,23 @@
 
         .tr-kpi-label {
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 700;
             line-height: 1.2;
             margin-bottom: 3px;
-            color: #091B5A;
         }
 
         .tr-kpi-val {
-            font-size: 27px;
+            font-size: 26px;
             font-weight: 800;
             line-height: 1.05;
-            color: #000000;
+            color: #111111;
         }
 
         .tr-kpi-desc {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
-            line-height: 1.25;
-            color: #091B5A;
+            line-height: 1.2;
+            color: #0b2863;
             margin-top: 3px;
         }
 
@@ -1493,37 +1440,12 @@
 
 
 
-                <!-- 2. Five KPI Summary Cards (3D Glossy Squircle Icon + 16px Radius Preview) -->
+                <!-- 2. Five KPI Summary Cards (Locked Master PDF Curved Wave Design) -->
                 <div class="tr-kpi-grid">
                     <!-- Total Tenders (07. Midnight Navy) -->
                     <div class="tr-kpi-card tr-kpi-blue">
                         <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <svg viewBox="0 0 64 64" fill="none">
-                                <defs>
-                                    <linearGradient id="tr3dDocPaper" x1="14" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFFFFF"/>
-                                        <stop offset="65%" stop-color="#EEF4FF"/>
-                                        <stop offset="100%" stop-color="#C7D7F5"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dDocFold" x1="36" y1="8" x2="50" y2="22" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#B8CCF0"/>
-                                        <stop offset="100%" stop-color="#E4EEFF"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dDocClip" x1="22" y1="5" x2="42" y2="14" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFE082"/>
-                                        <stop offset="50%" stop-color="#FBBF24"/>
-                                        <stop offset="100%" stop-color="#B45309"/>
-                                    </linearGradient>
-                                </defs>
-                                <rect x="13" y="13" width="38" height="44" rx="6" fill="#0A1A3A" fill-opacity="0.25"/>
-                                <path d="M16 11C16 8.8 17.8 7 20 7H37L49 19V51C49 53.2 47.2 55 45 55H20C17.8 55 16 53.2 16 51V11Z" fill="url(#tr3dDocPaper)"/>
-                                <path d="M37 7V16C37 17.7 38.3 19 40 19H49L37 7Z" fill="url(#tr3dDocFold)"/>
-                                <rect x="24" y="4" width="16" height="7" rx="3.5" fill="url(#tr3dDocClip)"/>
-                                <rect x="21" y="25" width="21" height="4" rx="2" fill="#2563EB" fill-opacity="0.82"/>
-                                <rect x="21" y="33" width="21" height="3.5" rx="1.75" fill="#64748B" fill-opacity="0.55"/>
-                                <rect x="21" y="40" width="16" height="3.5" rx="1.75" fill="#64748B" fill-opacity="0.55"/>
-                                <rect x="21" y="47" width="12" height="3.5" rx="1.75" fill="#64748B" fill-opacity="0.45"/>
-                            </svg>
+                            <i class="fa-solid fa-file-lines"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Total Tenders</div>
@@ -1539,34 +1461,7 @@
                     <!-- Awarded / Won (10. Forest Green) -->
                     <div class="tr-kpi-card tr-kpi-green">
                         <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <svg viewBox="0 0 64 64" fill="none">
-                                <defs>
-                                    <linearGradient id="tr3dGoldCup" x1="18" y1="8" x2="48" y2="42" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFF3B0"/>
-                                        <stop offset="32%" stop-color="#FCD34D"/>
-                                        <stop offset="68%" stop-color="#F59E0B"/>
-                                        <stop offset="100%" stop-color="#B45309"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dGoldRim" x1="18" y1="8" x2="46" y2="14" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FEF08A"/>
-                                        <stop offset="50%" stop-color="#FBBF24"/>
-                                        <stop offset="100%" stop-color="#D97706"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dTrophyBase" x1="20" y1="45" x2="44" y2="57" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FDE047"/>
-                                        <stop offset="50%" stop-color="#D97706"/>
-                                        <stop offset="100%" stop-color="#78350F"/>
-                                    </linearGradient>
-                                </defs>
-                                <path d="M19 14H12C10.5 14 9.5 15.3 9.7 16.8C10.6 24 14.5 29 20.5 30.5" stroke="#FBBF24" stroke-width="4.2" stroke-linecap="round"/>
-                                <path d="M45 14H52C53.5 14 54.5 15.3 54.3 16.8C53.4 24 49.5 29 43.5 30.5" stroke="#D97706" stroke-width="4.2" stroke-linecap="round"/>
-                                <path d="M18 11H46V24C46 33.5 39.8 39.5 32 39.5C24.2 39.5 18 33.5 18 24V11Z" fill="url(#tr3dGoldCup)"/>
-                                <ellipse cx="32" cy="11" rx="14" ry="3.5" fill="url(#tr3dGoldRim)"/>
-                                <path d="M23 16C23 22 25 28 27 32" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
-                                <rect x="28.5" y="38" width="7" height="9" rx="1.5" fill="url(#tr3dGoldCup)"/>
-                                <rect x="21" y="46" width="22" height="5" rx="2.5" fill="url(#tr3dTrophyBase)"/>
-                                <rect x="18" y="51" width="28" height="6" rx="3" fill="url(#tr3dTrophyBase)"/>
-                            </svg>
+                            <i class="fa-solid fa-trophy"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Awarded / Won</div>
@@ -1579,44 +1474,10 @@
                         </svg>
                     </div>
 
-                    <!-- In Process (Orange — 3D Glass & Gold Hourglass matching reference) -->
+                    <!-- In Process (Premium Orange) -->
                     <div class="tr-kpi-card tr-kpi-orange">
                         <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <svg viewBox="0 0 64 64" fill="none">
-                                <defs>
-                                    <linearGradient id="tr3dHgCap" x1="15" y1="7" x2="49" y2="14" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FEF08A"/>
-                                        <stop offset="45%" stop-color="#FBBF24"/>
-                                        <stop offset="100%" stop-color="#B45309"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dHgGlass" x1="19" y1="14" x2="45" y2="50" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
-                                        <stop offset="50%" stop-color="#FFE4C4" stop-opacity="0.28"/>
-                                        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.52"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dHgSand" x1="22" y1="20" x2="42" y2="50" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FDE047"/>
-                                        <stop offset="55%" stop-color="#F59E0B"/>
-                                        <stop offset="100%" stop-color="#C2410C"/>
-                                    </linearGradient>
-                                </defs>
-                                <!-- Glass hourglass silhouette -->
-                                <path d="M20 13H44C44 23 36 28.5 34 32C36 35.5 44 41 44 51H20C20 41 28 35.5 30 32C28 28.5 20 23 20 13Z"
-                                      fill="url(#tr3dHgGlass)" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.6"/>
-                                <!-- Upper sand -->
-                                <path d="M23 19H41C39.5 24 35.5 27.5 32 30.5C28.5 27.5 24.5 24 23 19Z" fill="url(#tr3dHgSand)"/>
-                                <!-- Falling sand stream & lower mound -->
-                                <line x1="32" y1="30" x2="32" y2="43" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
-                                <path d="M22 50C24 44.5 28.5 41.5 32 41.5C35.5 41.5 40 44.5 42 50H22Z" fill="url(#tr3dHgSand)"/>
-                                <!-- Glass specular glare -->
-                                <path d="M23 15C23 21 26 25.5 28.5 28.5" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round"/>
-                                <path d="M23 48C23.5 43.5 26 39 28.5 36" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
-                                <!-- Top & bottom 3D gold caps -->
-                                <rect x="15" y="7" width="34" height="6.5" rx="3.2" fill="url(#tr3dHgCap)"/>
-                                <rect x="17" y="8" width="30" height="2" rx="1" fill="#FFFBEB" fill-opacity="0.65"/>
-                                <rect x="15" y="50.5" width="34" height="6.5" rx="3.2" fill="url(#tr3dHgCap)"/>
-                                <rect x="17" y="51.5" width="30" height="2" rx="1" fill="#FFFBEB" fill-opacity="0.65"/>
-                            </svg>
+                            <i class="fa-solid fa-hourglass-half"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">In Process</div>
@@ -1632,24 +1493,7 @@
                     <!-- Not Awarded (05. Burgundy) -->
                     <div class="tr-kpi-card tr-kpi-red">
                         <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <svg viewBox="0 0 64 64" fill="none">
-                                <defs>
-                                    <radialGradient id="tr3dXOrb" cx="35%" cy="28%" r="72%">
-                                        <stop offset="0%" stop-color="#FFE4EC"/>
-                                        <stop offset="42%" stop-color="#F43F5E"/>
-                                        <stop offset="100%" stop-color="#881337"/>
-                                    </radialGradient>
-                                    <linearGradient id="tr3dXStroke" x1="22" y1="22" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFFFFF"/>
-                                        <stop offset="100%" stop-color="#FFE4E6"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="32" cy="34" r="22" fill="#3B0718" fill-opacity="0.32"/>
-                                <circle cx="32" cy="31" r="22" fill="url(#tr3dXOrb)" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.5"/>
-                                <ellipse cx="26" cy="20" rx="9" ry="4.5" transform="rotate(-24 26 20)" fill="#FFFFFF" fill-opacity="0.36"/>
-                                <path d="M23.5 23.5L40.5 40.5M40.5 23.5L23.5 40.5" stroke="#55081D" stroke-opacity="0.38" stroke-width="5.5" stroke-linecap="round" transform="translate(0 1.8)"/>
-                                <path d="M23.5 22.5L40.5 39.5M40.5 22.5L23.5 39.5" stroke="url(#tr3dXStroke)" stroke-width="5.5" stroke-linecap="round"/>
-                            </svg>
+                            <i class="fa-solid fa-circle-xmark"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Not Awarded</div>
@@ -1665,35 +1509,7 @@
                     <!-- Contracts (01. Royal Purple) -->
                     <div class="tr-kpi-card tr-kpi-purple">
                         <div class="tr-kpi-icon-box" aria-hidden="true">
-                            <svg viewBox="0 0 64 64" fill="none">
-                                <defs>
-                                    <linearGradient id="tr3dHandL" x1="8" y1="22" x2="40" y2="48" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFFBEB"/>
-                                        <stop offset="45%" stop-color="#FDE68A"/>
-                                        <stop offset="100%" stop-color="#D97706"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dHandR" x1="24" y1="20" x2="56" y2="46" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FEF08A"/>
-                                        <stop offset="55%" stop-color="#F59E0B"/>
-                                        <stop offset="100%" stop-color="#92400E"/>
-                                    </linearGradient>
-                                    <linearGradient id="tr3dCuff" x1="6" y1="18" x2="58" y2="42" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#FFFFFF"/>
-                                        <stop offset="100%" stop-color="#E9D5FF"/>
-                                    </linearGradient>
-                                </defs>
-                                <!-- Right arm & clasp base -->
-                                <path d="M48 21L36 22L28 30C26.8 31.2 27.5 33.4 29.2 33.6C31.2 33.8 33 32.2 35 30.2L44 37.5C45.8 39 45.2 41.8 43 42.6L32 46.5C29.5 47.4 26.8 46.8 25 45L16 36.5L16 23L27 19C30 18 33.2 18.6 35.6 20.4L48 21Z" fill="url(#tr3dHandR)"/>
-                                <!-- Overlapping left fingers & palm -->
-                                <path d="M16 22.5L25.5 20.5L36.5 27.5C38.5 28.8 38.8 31.4 37.2 33L30.5 40.5C29.2 42 27 42.2 25.4 41L15 33.5L16 22.5Z" fill="url(#tr3dHandL)"/>
-                                <!-- Highlighted interlocked knuckles -->
-                                <rect x="27" y="34" width="10" height="4.2" rx="2.1" transform="rotate(-35 27 34)" fill="#FFFBEB"/>
-                                <rect x="31" y="37" width="9" height="4.2" rx="2.1" transform="rotate(-35 31 37)" fill="#FEF3C7"/>
-                                <rect x="35" y="40" width="8" height="4" rx="2" transform="rotate(-35 35 40)" fill="#FDE68A"/>
-                                <!-- Cuffs -->
-                                <rect x="6" y="20" width="10" height="17" rx="3" fill="url(#tr3dCuff)"/>
-                                <rect x="48" y="20" width="10" height="17" rx="3" fill="url(#tr3dCuff)"/>
-                            </svg>
+                            <i class="fa-solid fa-handshake"></i>
                         </div>
                         <div class="tr-kpi-content">
                             <div class="tr-kpi-label">Contracts</div>
