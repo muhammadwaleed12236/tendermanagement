@@ -19,7 +19,7 @@
                             <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Total Outstanding</div>
                                 <div class="adv-kpi-val">PKR {{ number_format($stats['totalOutstanding'], 2) }}</div>
-                                <div class="adv-kpi-sub">Net Debit minus Credit balance</div>
+                                <div class="adv-kpi-sub">Net Debit Minus Credit Balance</div>
                             </div>
                         </div>
 
@@ -43,7 +43,7 @@
                             <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Total Customers</div>
                                 <div class="adv-kpi-val" style="color:#5B21B6;font-size:24px;">{{ str_pad((string) $stats['totalCustomers'], 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="adv-kpi-sub">Customers with advance activity</div>
+                                <div class="adv-kpi-sub">Customers With Advance Activity</div>
                             </div>
                         </div>
 
@@ -55,7 +55,7 @@
                             <div class="adv-kpi-body">
                                 <div class="adv-kpi-lbl">Total Departments</div>
                                 <div class="adv-kpi-val" style="color:#C2410C;font-size:24px;">{{ str_pad((string) $stats['totalDepartments'], 2, '0', STR_PAD_LEFT) }}</div>
-                                <div class="adv-kpi-sub">Represented master departments</div>
+                                <div class="adv-kpi-sub">Represented Master Departments</div>
                             </div>
                         </div>
                     </div>

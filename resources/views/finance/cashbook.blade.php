@@ -5,7 +5,7 @@
                 <div class="flex items-center gap-2 mb-1">
                     <a href="{{ route('finance.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Finance Overview</a>
                     <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Treasury Journal</span>
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">Treasury Journal</span>
                 </div>
                 <h2 class="font-black text-2xl text-slate-900 leading-tight">
                     {{ __('Cashbook & Bank General Ledger') }}
@@ -30,7 +30,7 @@
             <!-- 1. Top Totals -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Credits / Inflows</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Total Credits / Inflows</span>
                     <div class="text-2xl font-black text-emerald-600 font-mono mt-1">
                         + PKR {{ number_format($totalCredit, 2) }}
                     </div>
@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Debits / Outflows</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Total Debits / Outflows</span>
                     <div class="text-2xl font-black text-rose-600 font-mono mt-1">
                         - PKR {{ number_format($totalDebit, 2) }}
                     </div>
@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Net Movement (Filtered Period)</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Net Movement (Filtered Period)</span>
                     @php $net = $totalCredit - $totalDebit; @endphp
                     <div class="text-2xl font-black font-mono {{ $net >= 0 ? 'text-indigo-700' : 'text-amber-600' }} mt-1">
                         PKR {{ number_format($net, 2) }}
@@ -60,7 +60,7 @@
                 <form method="GET" action="{{ route('finance.cashbook') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
                     <!-- Bank Account -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Account</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Account</label>
                         <select name="account_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                             <option value="">All Accounts & Cash</option>
                             @foreach($accounts as $acc)
@@ -71,7 +71,7 @@
 
                     <!-- Type -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Type</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Type</label>
                         <select name="type" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                             <option value="">All Debits & Credits</option>
                             <option value="credit" {{ request('type') === 'credit' ? 'selected' : '' }}>Credits (Inflows) Only</option>
@@ -81,13 +81,13 @@
 
                     <!-- From Date -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From Date</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">From Date</label>
                         <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                     </div>
 
                     <!-- To Date -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">To Date</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">To Date</label>
                         <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                     </div>
 
@@ -109,7 +109,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print:border-none print:shadow-none">
                 
                 <div class="p-6 border-b border-slate-200 hidden print:block">
-                    <h2 class="text-lg font-black uppercase text-slate-900">{{ Auth::user()->company_name ?: 'ProWave Technologies' }}</h2>
+                    <h2 class="text-lg font-black text-slate-900">{{ Auth::user()->company_name ?: 'ProWave Technologies' }}</h2>
                     <h3 class="text-sm font-bold text-slate-700">Cashbook & Bank General Ledger</h3>
                     <p class="text-xs font-mono text-slate-500">Period: {{ request('date_from') ?: 'All' }} to {{ request('date_to') ?: 'Present' }} | Printed on {{ date('d-M-Y h:i A') }}</p>
                 </div>
@@ -117,7 +117,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
+                            <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
                                 <th class="p-3 text-center">#</th>
                                 <th class="p-3">Date</th>
                                 <th class="p-3 font-mono">Txn #</th>

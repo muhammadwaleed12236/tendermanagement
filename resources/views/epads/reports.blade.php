@@ -420,7 +420,7 @@
                     <div class="epr-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="epr-banner-title">EPADS Reports &amp; Awards</h1>
-                        <p class="epr-banner-sub">Comprehensive audit reports for digital e-procurements, bid statuses and submitted values</p>
+                        <p class="epr-banner-sub">Comprehensive Audit Reports For Digital e-Procurements, Bid Statuses &amp; Submitted Values</p>
                     </div>
                 </div>
 
@@ -444,7 +444,7 @@
             <div class="hidden print:block pb-4 mb-4 border-b border-slate-300">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h1 class="text-xl font-black text-slate-900">EPADS 2.0 DIGITAL PROCUREMENT REPORT</h1>
+                        <h1 class="text-xl font-black text-slate-900">EPADS 2.0 Digital Procurement Report</h1>
                         <p class="text-xs text-slate-600 mt-0.5">Generated on {{ date('d F, Y \a\t h:i A') }}</p>
                     </div>
                     <div class="text-right text-xs text-slate-600">

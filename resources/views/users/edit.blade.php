@@ -33,9 +33,10 @@
         .usrf-banner-wave { position: absolute; right: 0; top: 0; bottom: 0; width: 500px; max-width: 65%; pointer-events: none; z-index: 1; }
         .usrf-banner-left { display: flex; align-items: center; position: relative; z-index: 3; min-width: 0; flex: 1 1 320px; }
         .usrf-banner-icon {
-            width: 48px; height: 48px; border-radius: 11px; background: #FF9800; color: #FFFFFF;
+            width: 48px; height: 48px; border-radius: 11px; background: #FFFFFF; color: #0052B4;
+            border: 1.5px solid #DBEAFE;
             display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.16);
         }
         .usrf-banner-divider { width: 2px; height: 44px; background: rgba(255,255,255,0.65); margin: 0 15px; flex-shrink: 0; }
         .usrf-title { margin: 0; font-size: 21px; font-weight: 700; color: #FFFFFF; line-height: 27px; }
@@ -63,7 +64,7 @@
         .usrf-strip-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
         .usrf-body { padding: 18px 20px; }
 
-        .usrf-label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; color: #0B2863; margin-bottom: 5px; }
+        .usrf-label { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.01em; color: #0B2863; margin-bottom: 5px; }
         .usrf-input, .usrf-select {
             width: 100%; height: 39px; padding: 0 12px; border: 1.5px solid #9DC0EC; border-radius: 9px;
             font-size: 13px; font-weight: 600; color: #0F172A; outline: none; background: #FFFFFF;
@@ -87,6 +88,12 @@
             border: 1.5px solid #D5E5F7; background: #F8FBFF; cursor: pointer; transition: all 0.14s ease;
         }
         .usrf-role-card:hover { border-color: #1565C0; background: #EFF6FF; }
+        .usrf-role-card.is-selected,
+        .usrf-role-card:has(input[type="radio"]:checked) {
+            border-color: #1565C0;
+            background: #EFF6FF;
+            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.16);
+        }
         .usrf-role-ico {
             width: 38px; height: 38px; border-radius: 10px; background: #DBEAFE; color: #0052B4;
             display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
@@ -111,6 +118,7 @@
             'vendor' => 'fa-handshake',
         ];
         $groupIcons = [
+            'Dashboard Sections' => 'fa-house',
             'Tender Management System' => 'fa-gavel',
             'EPADS 2.0 Management' => 'fa-bolt',
             'Bills & Invoices' => 'fa-file-invoice-dollar',
@@ -157,7 +165,7 @@
                     <div class="usrf-banner-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
                         <h1 class="usrf-title">Edit User: {{ $user->name }}</h1>
-                        <p class="usrf-sub">Update role assignment, adjust module permissions, or toggle account status.</p>
+                        <p class="usrf-sub">Update Role Assignment, Adjust Module Permissions or Toggle Account Status</p>
                     </div>
                 </div>
 
@@ -251,13 +259,13 @@
                     <div class="usrf-body">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             @foreach($roles as $key => $roleData)
-                                <label class="usrf-role-card" style="{{ old('role', $user->role) === $key ? 'border-color:#1565C0;background:#EFF6FF;' : '' }}">
+                                <label class="usrf-role-card {{ old('role', $user->role) === $key ? 'is-selected' : '' }}">
                                     <input type="radio" name="role" value="{{ $key }}" {{ old('role', $user->role) === $key ? 'checked' : '' }} onchange="onRoleChanged('{{ $key }}')" style="margin-top:4px;accent-color:#1565C0;">
                                     <span class="usrf-role-ico"><i class="fa-solid {{ $roleIcons[$key] ?? 'fa-user' }}"></i></span>
                                     <div style="flex:1;min-width:0;">
                                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                                             <span style="font-weight:800;font-size:13.5px;color:#0B2863;">{{ $roleData['name'] }}</span>
-                                            <span style="padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:800;background:#DBEAFE;color:#1D4ED8;">{{ strtoupper($key) }}</span>
+                                            <span style="padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:800;background:#DBEAFE;color:#1D4ED8;">{{ ucwords(str_replace('_', ' ', $key)) }}</span>
                                         </div>
                                         <p style="font-size:12px;color:#475569;margin:4px 0 0;line-height:1.4;">{{ $roleData['description'] }}</p>
                                     </div>
@@ -297,7 +305,7 @@
                                         <span style="width:28px;height:28px;border-radius:7px;background:#DBEAFE;color:#0052B4;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">
                                             <i class="fa-solid {{ $groupIcons[$groupName] ?? 'fa-shield-halved' }}"></i>
                                         </span>
-                                        <span style="font-size:13px;font-weight:800;text-transform:uppercase;color:#0B2863;">{{ $groupName }}</span>
+                                        <span style="font-size:13px;font-weight:800;color:#0B2863;">{{ $groupName }}</span>
                                         @if(str_contains($groupName, 'Finance'))
                                             <span style="padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;">
                                                 <i class="fa-solid fa-shield-check" style="margin-right:4px;"></i>Bank Accounts &amp; Vaults Security Included
@@ -372,7 +380,14 @@
             }
         }
         const ROLE_PERM_DEFAULTS = @json($rolePermMap);
+        function syncRoleCardSelection() {
+            document.querySelectorAll('.usrf-role-card').forEach(card => {
+                const radio = card.querySelector('input[type="radio"][name="role"]');
+                card.classList.toggle('is-selected', Boolean(radio && radio.checked));
+            });
+        }
         function onRoleChanged(roleKey) {
+            syncRoleCardSelection();
             if (roleKey === 'admin') {
                 selectAllPermissions(true);
                 return;
@@ -382,5 +397,6 @@
                 cb.checked = allowed.includes(cb.value);
             });
         }
+        document.addEventListener('DOMContentLoaded', syncRoleCardSelection);
     </script>
 </x-app-layout>

@@ -78,15 +78,15 @@
             width: 46px;
             height: 46px;
             border-radius: 11px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
+            color: #0052B4;
             font-size: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
         .dcc-banner-divider {
             width: 2px;
@@ -480,7 +480,7 @@
                     <div class="dcc-banner-divider"></div>
                     <div>
                         <h1 class="dcc-title">Departments &amp; Cost Centers Details</h1>
-                        <p class="dcc-subtitle">Manage departmental budget allocations, cost centers, and disbursement tracking.</p>
+                        <p class="dcc-subtitle">Manage Departmental Budget Allocations, Cost Centers &amp; Disbursement Tracking</p>
                     </div>
                 </div>
 
@@ -542,7 +542,7 @@
                 <div class="dcc-summary-card">
                     <div class="dcc-summary-icon"><i class="fa-solid fa-users"></i></div>
                     <div style="position:relative;z-index:2;text-align:center;flex:1;">
-                        <div style="font-size:13px;font-weight:800;color:#173870;text-transform:uppercase;">Total Departments</div>
+                        <div style="font-size:13px;font-weight:800;color:#173870;">Total Departments</div>
                         <div style="font-size:24px;font-weight:900;color:#0b2863;line-height:1.1;margin-top:2px;">{{ str_pad((string) $totalDepartments, 2, '0', STR_PAD_LEFT) }}</div>
                         <div style="font-size:11px;font-weight:700;color:#475569;">{{ $activeDepartments }} Active tracking</div>
                     </div>

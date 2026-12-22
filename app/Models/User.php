@@ -29,6 +29,10 @@ class User extends Authenticatable
         'last_login_at',
         'last_login_ip',
         'company_name',
+        'avatar_path',
+        'designation',
+        'company_established',
+        'notification_preferences',
         'phone',
         'address',
         'tax_number',
@@ -57,6 +61,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'custom_permissions' => 'array',
+            'notification_preferences' => 'array',
             'last_login_at' => 'datetime',
         ];
     }

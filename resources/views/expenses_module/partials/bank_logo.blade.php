@@ -20,15 +20,13 @@
 @endphp
 
 @if($logoSlug)
-    <span title="{{ $rawBank }}"
-          style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;padding:2px 4px;border-radius:6px;border:1px solid #CBD5E1;background:#FFFFFF;box-shadow:0 1px 2px rgba(15,23,42,0.06);flex-shrink:0;vertical-align:middle;">
-        <img src="{{ asset('images/banks/' . $logoSlug . '.png') }}"
-             alt="{{ $rawBank }}"
-             style="max-width:36px;max-height:22px;width:auto;height:auto;object-fit:contain;display:block;">
-    </span>
+    <img src="{{ asset('images/banks/' . $logoSlug . '.png') }}"
+         title="{{ $rawBank }}"
+         alt="{{ $rawBank }}"
+         style="height:34px;max-width:58px;width:auto;object-fit:contain;display:inline-block;vertical-align:middle;flex-shrink:0;">
 @else
     <span title="{{ $rawBank ?: 'Bank' }}"
-          style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;border-radius:6px;background:#EFF6FF;border:1px solid #93C5FD;color:#0052B4;font-size:12px;flex-shrink:0;vertical-align:middle;">
+          style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;color:#0052B4;font-size:16px;flex-shrink:0;vertical-align:middle;">
         <i class="fa-solid fa-building-columns"></i>
     </span>
 @endif

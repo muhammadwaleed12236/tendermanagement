@@ -113,10 +113,9 @@
         }
         .dcf-label {
             display: block;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             color: #0b2863;
             margin-bottom: 5px;
         }
@@ -128,7 +127,13 @@
         }
     </style>
 
-    <div class="dcf-shell" x-data="{ selectedStatus: '{{ old('status', $isEdit ? $department->status : 'active') }}', dirty: false }">
+    <div class="dcf-shell" x-data="{
+        selectedStatus: '{{ old('status', $isEdit ? $department->status : 'active') }}',
+        commissionApplicable: {{ old('commission_applicable', $isEdit ? (int) ($department->commission_applicable ?? 0) : 0) ? 'true' : 'false' }},
+        commissionType: '{{ old('commission_type', $isEdit && $department->commission_type ? $department->commission_type : 'percentage') }}',
+        commissionBasis: '{{ old('commission_basis', $isEdit && $department->commission_basis ? $department->commission_basis : 'bill_amount') }}',
+        dirty: false
+    }">
         <div class="dcf-container">
             <!-- Lock PDF Master Header Banner -->
             <div class="dcf-master-banner">
@@ -138,7 +143,7 @@
                 </svg>
 
                 <div class="flex items-center gap-3.5 relative z-10">
-                    <div class="w-11 h-11 rounded-xl bg-[#FF9800] border border-white/80 flex items-center justify-center text-white text-xl shadow">
+                    <div class="w-11 h-11 rounded-xl bg-white border border-blue-200 flex items-center justify-center text-[#0052B4] text-xl shadow" style="background:#FFFFFF;color:#0052B4;border:1.5px solid #DBEAFE;">
                         <i class="fa-solid fa-building-user"></i>
                     </div>
                     <div class="w-0.5 h-9 bg-white/55"></div>
@@ -162,7 +167,7 @@
                     <i class="fa-solid fa-arrow-left"></i> Departments &amp; Cost Centers Details
                 </a>
                 <span class="text-slate-400">/</span>
-                <span class="uppercase">{{ $isEdit ? 'EDIT RECORD' : 'NEW RECORD' }}</span>
+                <span class="">{{ $isEdit ? 'Edit Record' : 'New Record' }}</span>
             </div>
 
             <!-- Lock PDF Curved-Tab Form Card -->
@@ -175,7 +180,7 @@
                         </div>
                         <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
                     </div>
-                    <div class="px-4 flex items-center text-[11px] font-extrabold uppercase text-blue-800">
+                    <div class="px-4 flex items-center text-[11px] font-extrabold text-blue-800">
                         1. DEPARTMENT &amp; COST CENTER IDENTITY
                     </div>
                 </div>
@@ -199,7 +204,7 @@
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="dcf-label" for="dept_name_in">DEPARTMENT NAME <span class="text-red-600">*</span></label>
+                                <label class="dcf-label" for="dept_name_in">Department Name <span class="text-red-600">*</span></label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-building dcf-input-icon"></i>
                                     <input type="text" name="name" id="dept_name_in"
@@ -210,12 +215,12 @@
                             </div>
 
                             <div>
-                                <label class="dcf-label" for="dept_code_in">COST CENTER <span class="text-red-600">*</span></label>
+                                <label class="dcf-label" for="dept_code_in">Cost Center <span class="text-red-600">*</span></label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-tag dcf-input-icon"></i>
                                     <input type="text" name="code" id="dept_code_in"
                                            value="{{ old('code', $isEdit ? $department->code : '') }}"
-                                           placeholder="WSW" required style="text-transform:uppercase;" class="dcf-input">
+                                           placeholder="WSW" required style="" class="dcf-input">
                                 </div>
                                 <p class="dcf-help">Enter the unique 3-4 letter cost center identifier</p>
                             </div>
@@ -224,7 +229,7 @@
                         <!-- Row 2 -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="dcf-label" for="dept_bill_to_in">DEPARTMENT NAME (BILL 'TO' SECTION) <span class="text-red-600">*</span></label>
+                                <label class="dcf-label" for="dept_bill_to_in">Department Name (Bill 'To' Section) <span class="text-red-600">*</span></label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-file-invoice dcf-input-icon"></i>
                                     <input type="text" name="cost_center_description" id="dept_bill_to_in"
@@ -235,7 +240,7 @@
                             </div>
 
                             <div>
-                                <label class="dcf-label" for="dept_loc_in">OFFICE LOCATION</label>
+                                <label class="dcf-label" for="dept_loc_in">Office Location</label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-location-dot dcf-input-icon"></i>
                                     <input type="text" name="city" id="dept_loc_in"
@@ -249,7 +254,7 @@
                         <!-- Row 3 -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                             <div>
-                                <label class="dcf-label" for="dept_head_in">CONTACT PERSON</label>
+                                <label class="dcf-label" for="dept_head_in">Contact Person</label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-user-tie dcf-input-icon"></i>
                                     <input type="text" name="head_of_department" id="dept_head_in"
@@ -260,7 +265,7 @@
                             </div>
 
                             <div>
-                                <label class="dcf-label" for="dept_phone_in">CONTACT NO</label>
+                                <label class="dcf-label" for="dept_phone_in">Contact No</label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-phone dcf-input-icon"></i>
                                     <input type="text" name="contact_no" id="dept_phone_in"
@@ -271,7 +276,7 @@
                             </div>
 
                             <div>
-                                <label class="dcf-label" for="dept_status_in">STATUS <span class="text-red-600">*</span></label>
+                                <label class="dcf-label" for="dept_status_in">Status <span class="text-red-600">*</span></label>
                                 <div class="dcf-input-wrap">
                                     <i class="fa-solid fa-circle-check dcf-input-icon" :style="selectedStatus === 'active' ? 'color:#16a34a' : 'color:#dc2626'"></i>
                                     <select name="status" id="dept_status_in" x-model="selectedStatus" required class="dcf-select">
@@ -280,6 +285,83 @@
                                     </select>
                                 </div>
                                 <p class="dcf-help">Operational status</p>
+                            </div>
+                        </div>
+
+                        <!-- Optional Commission Configuration (Department-Wise Default) -->
+                        <div class="rounded-xl border border-[#9DC0EC] bg-[#F8FBFF] p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D5E5F7]">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#0866D9] text-white inline-flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-percent"></i>
+                                    </span>
+                                    <div>
+                                        <div class="text-xs font-extrabold text-[#0B2863]">Department Commission Setup <span class="ml-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-bold">Commission &ndash; Optional</span></div>
+                                        <div class="text-[11px] font-medium text-slate-500">Default commission rule applied automatically in Billing when enabled.</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-3 text-xs font-bold text-[#0B2863]">
+                                    <span>Commission Applicable:</span>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="radio" name="commission_applicable" value="1" :checked="commissionApplicable" @change="commissionApplicable = true" class="accent-[#0866D9]">
+                                        <span>Yes</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="radio" name="commission_applicable" value="0" :checked="!commissionApplicable" @change="commissionApplicable = false" class="accent-[#0866D9]">
+                                        <span>No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div x-show="commissionApplicable" style="display:none;" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                                <div>
+                                    <label class="dcf-label">Commission Type</label>
+                                    <div class="flex items-center gap-4 h-[40px] px-3 rounded-lg bg-white border border-[#9DC0EC] text-xs font-bold text-[#0B2863]">
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                            <input type="radio" name="commission_type" value="percentage" x-model="commissionType" class="accent-[#0866D9]">
+                                            <span>Percentage (%)</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                            <input type="radio" name="commission_type" value="fixed" x-model="commissionType" class="accent-[#0866D9]">
+                                            <span>Fixed Amount</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div x-show="commissionType === 'percentage'">
+                                    <label class="dcf-label">Calculate Commission On</label>
+                                    <div class="flex items-center gap-4 h-[40px] px-3 rounded-lg bg-white border border-[#9DC0EC] text-xs font-bold text-[#0B2863]">
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                            <input type="radio" name="commission_basis" value="bill_amount" x-model="commissionBasis" class="accent-[#0866D9]">
+                                            <span>Bill Amount</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                            <input type="radio" name="commission_basis" value="cheque_amount" x-model="commissionBasis" class="accent-[#0866D9]">
+                                            <span>Cheque Amount</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div x-show="commissionType === 'percentage'">
+                                    <label class="dcf-label" for="dept_comm_rate">Commission Rate (%)</label>
+                                    <div class="dcf-input-wrap">
+                                        <i class="fa-solid fa-percent dcf-input-icon"></i>
+                                        <input type="number" step="0.01" min="0" max="100" name="commission_rate" id="dept_comm_rate"
+                                               value="{{ old('commission_rate', $isEdit ? $department->commission_rate : '') }}"
+                                               placeholder="e.g. 5.00" class="dcf-input">
+                                    </div>
+                                </div>
+
+                                <div x-show="commissionType === 'fixed'" style="display:none;">
+                                    <label class="dcf-label" for="dept_comm_fixed">Fixed Commission Amount (Rs.)</label>
+                                    <div class="dcf-input-wrap">
+                                        <i class="fa-solid fa-coins dcf-input-icon"></i>
+                                        <input type="number" step="0.01" min="0" name="commission_fixed_amount" id="dept_comm_fixed"
+                                               value="{{ old('commission_fixed_amount', $isEdit ? $department->commission_fixed_amount : '') }}"
+                                               placeholder="e.g. 5000.00" class="dcf-input">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

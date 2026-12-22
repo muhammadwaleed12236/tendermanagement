@@ -5,7 +5,7 @@
                 <div class="flex items-center gap-2 mb-1">
                     <a href="{{ route('expenses.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Expenses Registry</a>
                     <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Classification</span>
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">Classification</span>
                 </div>
                 <h2 class="font-black text-2xl text-slate-900 leading-tight">
                     {{ __('Expense Categories') }}
@@ -44,24 +44,24 @@
                 <!-- Left Column (1 Col): Add Category Form -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                     <div class="border-b border-slate-100 pb-3">
-                        <h3 class="font-black text-sm text-slate-900 uppercase">Create New Category</h3>
+                        <h3 class="font-black text-sm text-slate-900">Create New Category</h3>
                         <p class="text-[11px] text-slate-400">Add custom expense classification</p>
                     </div>
 
                     <form method="POST" action="{{ route('expenses.categories.store') }}" class="space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category Name <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Category Name <span class="text-rose-500">*</span></label>
                             <input type="text" name="name" required placeholder="e.g. Vehicle Repairs & Tyre" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Code / Short Tag</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Code / Short Tag</label>
                             <input type="text" name="code" placeholder="e.g. EXP-VEH" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Theme Color</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Theme Color</label>
                             <div class="flex items-center gap-2">
                                 <input type="color" name="color" value="#6366f1" class="h-9 w-14 rounded border border-slate-300 cursor-pointer">
                                 <span class="text-xs text-slate-500">Used for charts & badges</span>
@@ -69,7 +69,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
                             <textarea name="description" rows="2" placeholder="Brief explanation of what falls under this category..." class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
                         </div>
 
@@ -82,14 +82,14 @@
                 <!-- Right Column (2 Cols): Existing Categories List -->
                 <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                     <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">All Active Categories</h3>
+                        <h3 class="text-sm font-black text-slate-900 tracking-wider">All Active Categories</h3>
                         <span class="text-xs font-bold text-slate-500 font-mono">{{ $categories->count() }} Categories</span>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
+                                <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
                                     <th class="p-3 text-center">#</th>
                                     <th class="p-3">Category Name</th>
                                     <th class="p-3">Code</th>
@@ -132,7 +132,7 @@
                                                     </button>
                                                 </form>
                                             @else
-                                                <span class="text-[10px] text-slate-400 font-bold uppercase">In Use</span>
+                                                <span class="text-[10px] text-slate-400 font-bold">In Use</span>
                                             @endif
                                         </td>
                                     </tr>

@@ -186,7 +186,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="5" style="text-align:right;background:#0052B4;color:#FFFFFF;font-weight:800;padding-right:16px;">TOTAL</td>
+                                    <td colspan="5" style="text-align:right;background:#0052B4;color:#FFFFFF;font-weight:800;padding-right:16px;">Total</td>
                                     <td style="background:#DCFCE7;color:#14532D;font-weight:800;font-variant-numeric:tabular-nums;">{{ number_format($totalCredit, 2) }}</td>
                                     <td style="background:#FEE2E2;color:#991B1B;font-weight:800;font-variant-numeric:tabular-nums;">{{ number_format($totalDebit, 2) }}</td>
                                     <td style="background:#DBEAFE;color:#0B2863;font-weight:800;font-variant-numeric:tabular-nums;">{{ number_format($netBalance, 2) }}</td>

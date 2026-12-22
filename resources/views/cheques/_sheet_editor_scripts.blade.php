@@ -2,6 +2,7 @@
     function chequeBatchEditor(config) {
         return {
             isEdit: !!config.isEdit,
+            activeSheetView: 'combined',
             activeSheet: 'department_copy',
             departmentId: config.departmentId ? String(config.departmentId) : '',
             costCenter: config.costCenter || '',
@@ -96,31 +97,58 @@
                 }
             },
 
-            focusRowInput(index) {
-                const el = document.getElementById(`chq-row-company-${this.activeSheet}-${index}`);
+            focusRowInput(index, sheetName = null) {
+                const s = sheetName || this.activeSheet;
+                const el = document.getElementById(`chq-row-company-${s}-${index}`);
                 if (el) {
                     el.focus();
                     el.select();
                 }
             },
 
-            removeRow(index) {
-                if (this.activeSheet === 'office_record') {
+            removeRow(index, sheetName = null) {
+                const s = sheetName || this.activeSheet;
+                if (s === 'office_record') {
                     this.sheet2.splice(index, 1);
                 } else {
                     this.sheet1.splice(index, 1);
                 }
             },
 
-            clearActiveSheet() {
-                if (!confirm('Clear all rows in ' + (this.activeSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)') + '?')) {
+            clearActiveSheet(sheetName = null) {
+                const s = sheetName || (this.activeSheetView === 'office_record' ? 'office_record' : 'department_copy');
+                if (this.activeSheetView === 'combined' && !sheetName) {
+                    if (!confirm('Clear all rows in BOTH Department Copy (Sheet-1) and Office Record (Sheet-2)?')) {
+                        return;
+                    }
+                    this.sheet1 = [];
+                    this.sheet2 = [];
                     return;
                 }
-                if (this.activeSheet === 'office_record') {
+                if (!confirm('Clear all rows in ' + (s === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)') + '?')) {
+                    return;
+                }
+                if (s === 'office_record') {
                     this.sheet2 = [];
                 } else {
                     this.sheet1 = [];
                 }
+            },
+
+            sheetTotals(sheetName) {
+                const rows = sheetName === 'office_record' ? this.sheet2 : this.sheet1;
+                return {
+                    count: rows.length,
+                    cheque_amount: this.sumRows(rows, 'cheque_amount'),
+                    bill_amount: this.sumRows(rows, 'bill_amount'),
+                    gst_amount: this.sumRows(rows, 'gst_amount'),
+                    itax_5_5_amount: this.sumRows(rows, 'itax_5_5_amount'),
+                    itax_15_amount: this.sumRows(rows, 'itax_15_amount'),
+                    sst_amount: this.sumRows(rows, 'sst_amount'),
+                    xyz_commission: this.sumRows(rows, 'xyz_commission'),
+                    total_deduction: this.sumRows(rows, 'total_deduction'),
+                    amount_to_paid_department: this.sumRows(rows, 'amount_to_paid_department'),
+                };
             },
 
             recalcRow(row) {
@@ -207,6 +235,9 @@
                     }
 
                     this.activeSheet = targetSheet;
+                    if (this.activeSheetView !== 'combined') {
+                        this.activeSheetView = targetSheet;
+                    }
                     this.importNotice = `Imported ${importedRows.length} rows into ${targetSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)'}. Review values below and click ${this.isEdit ? 'Update Entry' : 'Save Entry'}.`;
                 } catch (err) {
                     this.importError = err.message || 'Could not parse uploaded spreadsheet.';

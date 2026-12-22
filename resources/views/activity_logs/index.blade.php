@@ -35,9 +35,9 @@
         .act-banner-wave { position: absolute; right: 0; top: 0; bottom: 0; width: 520px; max-width: 65%; pointer-events: none; z-index: 1; }
         .act-banner-left { display: flex; align-items: center; position: relative; z-index: 3; min-width: 0; flex: 1 1 320px; }
         .act-banner-icon {
-            width: 48px; height: 48px; border-radius: 11px; background: #FF9800; color: #FFFFFF;
+            width: 48px; height: 48px; border-radius: 11px; background: #FFFFFF; border: 1.5px solid #DBEAFE; color: #0052B4;
             display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
         .act-banner-divider { width: 2px; height: 44px; background: rgba(255,255,255,0.65); margin: 0 15px; flex-shrink: 0; }
         .act-title { margin: 0; font-size: 22px; font-weight: 700; color: #FFFFFF; line-height: 28px; }
@@ -115,7 +115,7 @@
             display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
         }
         .act-field { display: flex; flex-direction: column; gap: 4px; }
-        .act-field-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #0B2863; }
+        .act-field-label { font-size: 11.5px; font-weight: 800; color: #0B2863; }
         .act-search-wrap { position: relative; width: 220px; }
         .act-search-input, .act-select, .act-date-input {
             height: 36px; padding: 0 11px; background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
@@ -184,7 +184,7 @@
         .act-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         @media (max-width: 560px) { .act-meta-grid { grid-template-columns: 1fr; } }
         .act-meta-box { background: #F8FBFF; border: 1.5px solid #D5E5F7; border-radius: 9px; padding: 10px 12px; }
-        .act-meta-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 3px; }
+        .act-meta-label { font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 3px; }
         .act-meta-value { font-size: 13px; font-weight: 700; color: #0B2863; }
 
         @media print {
@@ -218,7 +218,7 @@
                     <div class="act-banner-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
                         <h1 class="act-title">Activity Log &amp; Audit Trail</h1>
-                        <p class="act-subtitle">Complete system audit trail including user activity, data changes, financial transactions, bank &amp; vault activities, and security logs.</p>
+                        <p class="act-subtitle">Complete System Audit Trail Including User Activity, Data Changes, Financial Transactions, Bank &amp; Vault Activities, And Security Logs.</p>
                     </div>
                 </div>
 
@@ -238,8 +238,8 @@
             <div class="hidden print:block mb-4 border-b-2 border-[#0B2863] pb-3">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
                     <div>
-                        <h1 style="font-size:16px;font-weight:800;color:#0B2863;text-transform:uppercase;margin:0;">System Activity &amp; Audit Log Report</h1>
-                        <p style="font-size:11px;color:#475569;margin:4px 0 0;">Tender Management System &mdash; Printed by: {{ auth()->user()->name }}</p>
+                        <h1 style="font-size:16px;font-weight:800;color:#0B2863;margin:0;">System Activity &amp; Audit Log Report</h1>
+                        <p style="font-size:11px;color:#475569;margin:4px 0 0;">Tender Management System &mdash; Printed By: {{ auth()->user()->name }}</p>
                     </div>
                     <div style="text-align:right;font-size:10.5px;color:#475569;">
                         <div>Generated: {{ now()->format('d M, Y h:i A') }}</div>
@@ -254,7 +254,7 @@
                     <div class="act-wave-body">
                         <div class="act-stat-label">Total Actions Logged</div>
                         <div class="act-stat-val">{{ number_format($totalCount) }}</div>
-                        <div class="act-stat-sub">Complete historical audit log</div>
+                        <div class="act-stat-sub">Complete Historical Audit Log</div>
                     </div>
                     <div class="act-wave-ico"><i class="fa-solid fa-clipboard-check"></i></div>
                     <svg class="act-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -274,7 +274,7 @@
                     <div class="act-wave-body">
                         <div class="act-stat-label" style="color:#C2410C;">Active Operators</div>
                         <div class="act-stat-val" style="color:#C2410C;">{{ str_pad((string) $uniqueUsersCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="act-stat-sub">Distinct accounts recorded</div>
+                        <div class="act-stat-sub">Distinct Accounts Recorded</div>
                     </div>
                     <div class="act-wave-ico"><i class="fa-solid fa-user-check"></i></div>
                     <svg class="act-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -547,7 +547,7 @@
         <div class="act-modal-card">
             <div class="act-modal-head">
                 <div>
-                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#DBEAFE;">Audit Event Record</div>
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.01em;color:#DBEAFE;">Audit Event Record</div>
                     <h3 id="modal-log-title" style="font-size:16px;font-weight:800;margin:2px 0 0;">Event Details</h3>
                 </div>
                 <button type="button" onclick="closeLogDetailsModal()" aria-label="Close modal" style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.16);color:#FFFFFF;cursor:pointer;font-size:18px;">&times;</button>

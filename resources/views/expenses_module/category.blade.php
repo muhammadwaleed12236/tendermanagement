@@ -114,7 +114,7 @@
                             {{ $category === 'credit_card_payments' ? 'Total Bill' : ($category === 'utilities' ? 'Total Bill Amount' : 'Category Total') }}
                         </div>
                         <div class="exp-wave-kpi-val">PKR {{ number_format($totals['total'], 0) }}</div>
-                        <div class="exp-wave-kpi-sub">{{ str_pad((string) $totals['count'], 2, '0', STR_PAD_LEFT) }} {{ $totals['count'] === 1 ? 'record' : 'records' }}</div>
+                        <div class="exp-wave-kpi-sub">{{ str_pad((string) $totals['count'], 2, '0', STR_PAD_LEFT) }} {{ $totals['count'] === 1 ? 'Record' : 'Records' }}</div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -129,7 +129,7 @@
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">{{ $isBillLedger ? 'Total Paid' : 'Paid / Completed' }}</div>
                         <div class="exp-wave-kpi-val" style="color:#15803D;">PKR {{ number_format($totals['paid'], 0) }}</div>
-                        <div class="exp-wave-kpi-sub">Settled disbursements</div>
+                        <div class="exp-wave-kpi-sub">Settled Disbursements</div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -144,7 +144,7 @@
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">{{ $isBillLedger ? 'Outstanding / Due' : 'Pending / Upcoming' }}</div>
                         <div class="exp-wave-kpi-val" style="color:#B45309;">PKR {{ number_format($totals['pending'], 0) }}</div>
-                        <div class="exp-wave-kpi-sub">Remaining due balance</div>
+                        <div class="exp-wave-kpi-sub">Remaining Due Balance</div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>

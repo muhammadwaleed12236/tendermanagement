@@ -770,8 +770,7 @@
                     <div class="td-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="td-banner-title">Tender Details</h1>
-                        <p class="td-banner-subtitle">Manage tender information, bid security (CDR / Pay Order) and fee
-                            details.</p>
+                        <p class="td-banner-subtitle">Manage Tender Information, Bid Security (CDR / Pay Order) &amp; Fee Details</p>
                     </div>
                 </div>
 

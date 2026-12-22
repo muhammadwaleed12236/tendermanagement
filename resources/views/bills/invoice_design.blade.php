@@ -11,8 +11,29 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
 
     @php
-        $initHeaderH = (int) ($company?->header_height ?? 138);
-        $initFooterH = (int) ($company?->footer_height ?? 88);
+        $lhMeta = $resolution['official_letterhead'] ?? null;
+        $natHeaderH = 220;
+        $natFooterH = 110;
+        if (!empty($lhMeta['header_image_url'])) {
+            $relH = ltrim(str_replace(asset(''), '', $lhMeta['header_image_url']), '/');
+            $absH = public_path($relH);
+            if (is_file($absH) && ($szH = @getimagesize($absH)) && $szH[0] > 0) {
+                $natHeaderH = (int) round($szH[1] * (820 / $szH[0]));
+            }
+        }
+        if (!empty($lhMeta['footer_image_url'])) {
+            $relF = ltrim(str_replace(asset(''), '', $lhMeta['footer_image_url']), '/');
+            $absF = public_path($relF);
+            if (is_file($absF) && ($szF = @getimagesize($absF)) && $szF[0] > 0) {
+                $natFooterH = (int) round($szF[1] * (820 / $szF[0]));
+            }
+        }
+        $dbHeaderH = (int) ($company?->header_height ?? 0);
+        $dbFooterH = (int) ($company?->footer_height ?? 0);
+        $useCustomHeaderH = $dbHeaderH > 0 && !in_array($dbHeaderH, [138, 140], true);
+        $useCustomFooterH = $dbFooterH > 0 && !in_array($dbFooterH, [80, 88], true);
+        $initHeaderH = $useCustomHeaderH ? $dbHeaderH : $natHeaderH;
+        $initFooterH = $useCustomFooterH ? $dbFooterH : $natFooterH;
         $initTopM = (int) ($company?->body_top_margin ?? 170);
         $initBotM = (int) ($company?->body_bottom_margin ?? 98);
         $initSideM = (int) ($company?->body_side_margin ?? 45);
@@ -68,9 +89,26 @@
 
         @media (min-width: 1080px) {
             .studio-workspace {
-                grid-template-columns: 278px minmax(0, 1fr) 256px;
+                grid-template-columns: 286px minmax(0, 1fr) 264px;
+                gap: 16px;
             }
         }
+
+        /* Standalone Utility Spacing & Color Helpers (No Tailwind CDN Dependency) */
+        .space-y-3 { display: flex; flex-direction: column; gap: 14px; }
+        .space-y-2\.5 { display: flex; flex-direction: column; gap: 12px; }
+        .space-y-2 { display: flex; flex-direction: column; gap: 10px; }
+        .space-y-1\.5 { display: flex; flex-direction: column; gap: 7px; }
+        .mr-1\.5 { margin-right: 6px; }
+        .mr-1 { margin-right: 4px; }
+        .no-underline { text-decoration: none; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[11\.5px\] { font-size: 11.5px; }
+        .text-blue-600 { color: #2563EB; }
+        .text-emerald-600 { color: #059669; }
+        .text-amber-600 { color: #D97706; }
+        .text-indigo-600 { color: #4F46E5; }
+        .text-slate-400 { color: #94A3B8; }
 
         .studio-card {
             background: #ffffff;
@@ -83,7 +121,7 @@
         .studio-card-head {
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #ffffff;
-            padding: 8px 12px;
+            padding: 10px 14px;
             font-size: 11.5px;
             font-weight: 800;
             text-transform: uppercase;
@@ -91,11 +129,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 8px;
         }
 
         .studio-card-body {
-            padding: 11px 12px;
+            padding: 13px 14px;
             font-size: 12px;
         }
 
@@ -105,8 +143,8 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 7px 10px;
-            border-radius: 8px;
+            padding: 8px 11px;
+            border-radius: 9px;
             border: 1.5px solid #E2E8F0;
             background: #ffffff;
             color: #1E293B;
@@ -127,23 +165,69 @@
 
         .studio-input, .studio-select {
             width: 100%;
-            height: 32px;
+            height: 36px;
             border: 1.5px solid #CBD5E1;
-            border-radius: 7px;
-            padding: 0 8px;
-            font-size: 12px;
+            border-radius: 8px;
+            padding: 0 10px;
+            font-size: 12.5px;
             font-weight: 700;
             color: #0F172A;
             background: #ffffff;
+            cursor: pointer;
+        }
+
+        .studio-select option {
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        @supports (appearance: base-select) {
+            select.studio-select {
+                appearance: base-select !important;
+                align-items: center;
+                gap: 6px;
+            }
+            select.studio-select::picker(select) {
+                appearance: base-select;
+                background: #FFFFFF;
+                border: 1.5px solid #7CA9E6;
+                border-radius: 10px;
+                padding: 5px;
+                margin-top: 3px;
+                box-shadow: 0 12px 28px rgba(15, 41, 74, 0.18);
+                width: max-content;
+                min-width: anchor-size(width);
+                max-height: 280px;
+                overflow-y: auto;
+            }
+            select.studio-select option {
+                display: flex;
+                align-items: center;
+                padding: 8px 12px;
+                min-height: 33px;
+                border-radius: 7px;
+                font-size: 13px;
+                font-weight: 600;
+                color: #0F172A;
+                background: #FFFFFF;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            select.studio-select option::checkmark { display: none; }
+            select.studio-select option:hover,
+            select.studio-select option:focus { background: #EFF6FF; color: #0052B4; }
+            select.studio-select option:checked { background: #0866D9; color: #FFFFFF; font-weight: 700; }
+            select.studio-select::picker-icon { color: #0B2863; font-size: 10px; margin-left: auto; }
         }
 
         .studio-mode-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 4px;
+            gap: 5px;
             background: #F1F5F9;
-            padding: 3px;
-            border-radius: 8px;
+            padding: 4px;
+            border-radius: 9px;
             border: 1px solid #CBD5E1;
         }
 
@@ -270,12 +354,16 @@
         }
 
         #studio_invoice_sheet .lh-official-header .lh-plate-img {
-            max-height: var(--studio-header-h, 138px);
-            object-fit: cover;
+            width: 100%;
+            height: auto;
+            max-height: var(--studio-header-h, none);
+            object-fit: contain;
         }
         #studio_invoice_sheet .lh-official-footer .lh-plate-img {
-            max-height: var(--studio-footer-h, 88px);
-            object-fit: cover;
+            width: 100%;
+            height: auto;
+            max-height: var(--studio-footer-h, none);
+            object-fit: contain;
         }
 
         @media print {
@@ -309,7 +397,7 @@
                 <span>Print Preview Studio</span>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
-                <span style="width:34px;height:34px;border-radius:9px;background:#FF9800;display:inline-flex;align-items:center;justify-content:center;font-size:16px;">
+                <span style="width:36px;height:36px;border-radius:10px;background:#FFFFFF;border:1.5px solid #DBEAFE;color:#0052B4;display:inline-flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,0.14);">
                     <i class="fa-solid fa-file-invoice"></i>
                 </span>
                 <h1 style="font-size:19px;font-weight:800;margin:0;">
@@ -385,9 +473,9 @@
                     <span><i class="fa-solid fa-gear mr-1.5"></i>Print Settings</span>
                 </div>
                 <div class="studio-card-body space-y-2.5">
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                         <div>
-                            <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Copies (1-5)</label>
+                            <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">Copies (1-5)</label>
                             <select id="studio_copies" class="studio-select">
                                 @for($c = 1; $c <= 5; $c++)
                                     <option value="{{ $c }}">{{ $c }}</option>
@@ -395,7 +483,7 @@
                             </select>
                         </div>
                         <div>
-                            <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Page Size</label>
+                            <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">Page Size</label>
                             <select id="studio_page_size" onchange="updatePageLayout()" class="studio-select">
                                 <option value="A4" selected>A4</option>
                                 <option value="Letter">Letter</option>
@@ -405,7 +493,7 @@
                     </div>
 
                     <div>
-                        <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Orientation</label>
+                        <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">Orientation</label>
                         <select id="studio_orientation" onchange="updatePageLayout()" class="studio-select">
                             <option value="portrait" selected>Auto (Portrait)</option>
                             <option value="portrait_strict">Portrait</option>
@@ -414,7 +502,7 @@
                     </div>
 
                     <div>
-                        <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:4px;">Letterhead Mode</label>
+                        <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">Letterhead Mode</label>
                         <div class="studio-mode-grid">
                             <button type="button" id="mode-btn-letterhead" onclick="setPrintMode('letterhead')"
                                     class="studio-mode-pill {{ ($printMode ?? 'letterhead') === 'letterhead' ? 'active' : '' }}">
@@ -429,11 +517,11 @@
 
                     <!-- Single Official Stamp & Signature Checkbox (Spec 3.2) -->
                     <label for="toggle_stamp_checkbox"
-                           style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;border:1.5px solid #CBD5E1;background:#F8FAFC;cursor:pointer;font-size:11.5px;font-weight:800;">
+                           style="display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;border:1.5px solid #CBD5E1;background:#F8FAFC;cursor:pointer;font-size:12px;font-weight:800;color:#0F172A;">
                         <input type="checkbox" id="toggle_stamp_checkbox"
                                onchange="toggleStampMode(this.checked)"
                                {{ !empty($showStamp) ? 'checked' : '' }}
-                               style="width:15px;height:15px;accent-color:#0866D9;">
+                               style="width:15px;height:15px;accent-color:#0866D9;margin:0;flex-shrink:0;">
                         <span>Add Stamp &amp; Signature</span>
                     </label>
                 </div>
@@ -444,42 +532,42 @@
                 <div class="studio-card-head">
                     <span><i class="fa-solid fa-ruler-combined mr-1.5"></i>Dimensions &amp; Margins</span>
                 </div>
-                <div class="studio-card-body space-y-2">
+                <div class="studio-card-body space-y-2.5">
                     <div>
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
-                            <span>Header Height</span><span id="val_header_h" style="color:#0866D9;">{{ $initHeaderH }}px</span>
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
+                            <span>Header Height</span><span id="val_header_h" style="color:#0866D9;">{{ $useCustomHeaderH ? $initHeaderH . 'px' : 'Auto (' . $initHeaderH . 'px)' }}</span>
                         </div>
-                        <input type="range" id="sl_header_h" min="0" max="250" value="{{ $initHeaderH }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="sl_header_h" min="0" max="340" value="{{ $initHeaderH }}" oninput="applyMarginSliders(true)" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
-                            <span>Footer Height</span><span id="val_footer_h" style="color:#0866D9;">{{ $initFooterH }}px</span>
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
+                            <span>Footer Height</span><span id="val_footer_h" style="color:#0866D9;">{{ $useCustomFooterH ? $initFooterH . 'px' : 'Auto (' . $initFooterH . 'px)' }}</span>
                         </div>
-                        <input type="range" id="sl_footer_h" min="0" max="200" value="{{ $initFooterH }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="sl_footer_h" min="0" max="240" value="{{ $initFooterH }}" oninput="applyMarginSliders(true)" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
                             <span>Top Margin (Body)</span><span id="val_top_m" style="color:#0866D9;">{{ $initTopM }}px</span>
                         </div>
-                        <input type="range" id="sl_top_m" min="0" max="300" value="{{ $initTopM }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="sl_top_m" min="0" max="300" value="{{ $initTopM }}" oninput="applyMarginSliders(false)" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
                             <span>Bottom Margin</span><span id="val_bot_m" style="color:#0866D9;">{{ $initBotM }}px</span>
                         </div>
-                        <input type="range" id="sl_bot_m" min="0" max="250" value="{{ $initBotM }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="sl_bot_m" min="0" max="250" value="{{ $initBotM }}" oninput="applyMarginSliders(false)" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
-                        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;">
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
                             <span>Left &amp; Right Margin</span><span id="val_side_m" style="color:#0866D9;">{{ $initSideM }}px</span>
                         </div>
-                        <input type="range" id="sl_side_m" min="0" max="120" value="{{ $initSideM }}" oninput="applyMarginSliders()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="sl_side_m" min="0" max="120" value="{{ $initSideM }}" oninput="applyMarginSliders(false)" style="width:100%;accent-color:#0866D9;">
                     </div>
 
-                    <div style="display:flex;gap:6px;padding-top:4px;">
-                        <button type="button" onclick="resetMarginSliders()" style="flex:1;padding:5px;border-radius:7px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11px;font-weight:700;cursor:pointer;">Reset Default</button>
+                    <div style="display:flex;gap:8px;padding-top:6px;">
+                        <button type="button" onclick="resetMarginSliders()" style="flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;color:#0F172A;">Reset Default</button>
                         @if($company)
-                            <button type="button" onclick="saveStudioMargins({{ $company->id }})" style="flex:1;padding:5px;border-radius:7px;border:none;background:#0866D9;color:#FFF;font-size:11px;font-weight:700;cursor:pointer;">Save Template</button>
+                            <button type="button" onclick="saveStudioMargins({{ $company->id }})" style="flex:1;padding:7px 8px;border-radius:8px;border:none;background:#0866D9;color:#FFF;font-size:11.5px;font-weight:700;cursor:pointer;">Save Template</button>
                         @endif
                     </div>
                     <div id="studio_save_msg" style="display:none;font-size:10.5px;font-weight:700;color:#15803D;text-align:center;"></div>
@@ -623,23 +711,32 @@
             if (st) st.textContent = `@page { size: ${size} ${orient}; margin: 6mm 8mm; }`;
         }
 
-        function applyMarginSliders() {
-            const hh = document.getElementById('sl_header_h')?.value || 138;
-            const fh = document.getElementById('sl_footer_h')?.value || 88;
+        const naturalHeaderH = {{ (int) $natHeaderH }};
+        const naturalFooterH = {{ (int) $natFooterH }};
+        let headerHeightOverridden = {{ $useCustomHeaderH ? 'true' : 'false' }};
+        let footerHeightOverridden = {{ $useCustomFooterH ? 'true' : 'false' }};
+
+        function applyMarginSliders(fromHeaderFooterSlider = false) {
+            if (fromHeaderFooterSlider) {
+                headerHeightOverridden = true;
+                footerHeightOverridden = true;
+            }
+            const hh = document.getElementById('sl_header_h')?.value || naturalHeaderH;
+            const fh = document.getElementById('sl_footer_h')?.value || naturalFooterH;
             const tm = document.getElementById('sl_top_m')?.value || 170;
             const bm = document.getElementById('sl_bot_m')?.value || 98;
             const sm = document.getElementById('sl_side_m')?.value || 45;
 
-            document.getElementById('val_header_h').textContent = `${hh}px`;
-            document.getElementById('val_footer_h').textContent = `${fh}px`;
+            document.getElementById('val_header_h').textContent = headerHeightOverridden ? `${hh}px` : `Auto (${hh}px)`;
+            document.getElementById('val_footer_h').textContent = footerHeightOverridden ? `${fh}px` : `Auto (${fh}px)`;
             document.getElementById('val_top_m').textContent = `${tm}px`;
             document.getElementById('val_bot_m').textContent = `${bm}px`;
             document.getElementById('val_side_m').textContent = `${sm}px`;
 
             const sheet = document.getElementById('studio_invoice_sheet');
             if (sheet) {
-                sheet.style.setProperty('--studio-header-h', `${hh}px`);
-                sheet.style.setProperty('--studio-footer-h', `${fh}px`);
+                sheet.style.setProperty('--studio-header-h', headerHeightOverridden ? `${hh}px` : 'none');
+                sheet.style.setProperty('--studio-footer-h', footerHeightOverridden ? `${fh}px` : 'none');
                 sheet.style.setProperty('--studio-top-m', `${tm}px`);
                 sheet.style.setProperty('--studio-bot-m', `${bm}px`);
                 sheet.style.setProperty('--studio-side-m', `${sm}px`);
@@ -647,12 +744,14 @@
         }
 
         function resetMarginSliders() {
-            document.getElementById('sl_header_h').value = 138;
-            document.getElementById('sl_footer_h').value = 88;
+            headerHeightOverridden = false;
+            footerHeightOverridden = false;
+            document.getElementById('sl_header_h').value = naturalHeaderH;
+            document.getElementById('sl_footer_h').value = naturalFooterH;
             document.getElementById('sl_top_m').value = 170;
             document.getElementById('sl_bot_m').value = 98;
             document.getElementById('sl_side_m').value = 45;
-            applyMarginSliders();
+            applyMarginSliders(false);
         }
 
         async function saveStudioMargins(companyId) {

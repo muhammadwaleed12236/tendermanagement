@@ -4,43 +4,43 @@
     'periodLabel' => $periodLabel,
 ])
     <style>
-        .chq-dash-split-50 {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
+        .chq-dash-split-50,
         .chq-dash-split-75 {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 16px;
         }
         @media (min-width: 1024px) {
-            .chq-dash-split-50 {
-                grid-template-columns: 1fr 1fr;
-            }
+            .chq-dash-split-50,
             .chq-dash-split-75 {
-                grid-template-columns: 7fr 5fr;
+                grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
             }
         }
         .chq-qa-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            gap: 10px;
+        }
+        @media (min-width: 640px) {
+            .chq-qa-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
         }
         .chq-qa-tile {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            min-height: 104px;
+            gap: 8px;
+            min-height: 112px;
             border-radius: 12px;
             color: #ffffff !important;
             text-decoration: none;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
+            line-height: 1.25;
             text-align: center;
-            padding: 14px 12px;
+            padding: 14px 10px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
             transition: transform .12s ease, filter .12s ease;
         }
@@ -49,9 +49,9 @@
             filter: brightness(0.95);
         }
         .chq-qa-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 11px;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
             background: rgba(255, 255, 255, 0.22);
             border: 1px solid rgba(255, 255, 255, 0.35);
             display: flex;
@@ -63,22 +63,41 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 14px;
+            gap: 10px;
+            padding: 13px 15px;
             border-radius: 10px;
-            font-size: 13px;
+            font-size: 14px;
             border: 1.5px solid transparent;
+        }
+        .chq-adv-label-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 14px;
+        }
+        .chq-adv-ico {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
         }
     </style>
 
-    <!-- Lock PDF Gradient-Wave KPI Cards (Font Awesome Icons, 14px Labels, 2-Digit Numbers) -->
-    <div class="space-y-3.5">
-        <div class="chq-kpi-row-4">
+    <!-- Lock PDF Gradient-Wave KPI Cards (All 7 in ONE Single Horizontal Row) -->
+    <div class="chq-kpi-grid-7">
             <!-- 1. Total Batches -->
             <div class="chq-wave-kpi" style="border-color:#1565C0;background:linear-gradient(180deg,#FFFFFF 0%,#EAF2FD 100%);">
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#173870;">Total Batches</div>
                     <div class="chq-wave-kpi-val" style="color:#0B2863;">{{ str_pad((string) $kpis['total_batches'], 2, '0', STR_PAD_LEFT) }}</div>
-                    <div class="chq-wave-kpi-sub">Registered cheque batches</div>
+                    <div class="chq-wave-kpi-sub">Registered Cheque Batches</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#1565C0;border-bottom-color:#07255e;box-shadow:0 8px 18px rgba(21,101,192,0.35);">
                     <i class="fa-solid fa-layer-group"></i>
@@ -94,7 +113,7 @@
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#0369A1;">Total Cheques</div>
                     <div class="chq-wave-kpi-val" style="color:#0C4A6E;">{{ str_pad((string) $kpis['total_cheques'], 2, '0', STR_PAD_LEFT) }}</div>
-                    <div class="chq-wave-kpi-sub">Individual cheque entries</div>
+                    <div class="chq-wave-kpi-sub">Individual Cheque Entries</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#0284C7;border-bottom-color:#0c4a6e;box-shadow:0 8px 18px rgba(2,132,199,0.35);">
                     <i class="fa-solid fa-money-check"></i>
@@ -110,7 +129,7 @@
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#065F46;">Total Bill Amount</div>
                     <div class="chq-wave-kpi-val" style="color:#064E3B;">Rs. {{ number_format($kpis['total_bill_amount'], 0) }}</div>
-                    <div class="chq-wave-kpi-sub">Gross billed total</div>
+                    <div class="chq-wave-kpi-sub">Gross Billed Total</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#059669;border-bottom-color:#064e3b;box-shadow:0 8px 18px rgba(5,150,105,0.35);">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
@@ -126,7 +145,7 @@
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#9A3412;">Total Deduction</div>
                     <div class="chq-wave-kpi-val" style="color:#9A3412;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
-                    <div class="chq-wave-kpi-sub">Tax &amp; commission deducted</div>
+                    <div class="chq-wave-kpi-sub">Tax &amp; Commission Deducted</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#EA580C;border-bottom-color:#9a3412;box-shadow:0 8px 18px rgba(234,88,12,0.35);">
                     <i class="fa-solid fa-percent"></i>
@@ -136,15 +155,13 @@
                     <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#FED7AA" fill-opacity="0.95"/>
                 </svg>
             </div>
-        </div>
 
-        <div class="chq-kpi-row-3">
             <!-- 5. Online Payment -->
             <div class="chq-wave-kpi" style="border-color:#0D9488;background:linear-gradient(180deg,#FFFFFF 0%,#E6F7F5 100%);">
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#115E59;">Online Payment</div>
                     <div class="chq-wave-kpi-val" style="color:#134E4A;">Rs. {{ number_format($kpis['online_payment'], 0) }}</div>
-                    <div class="chq-wave-kpi-sub">Transfer fee across cheques</div>
+                    <div class="chq-wave-kpi-sub">Transfer Fee Across Cheques</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#0D9488;border-bottom-color:#115e59;box-shadow:0 8px 18px rgba(13,148,136,0.35);">
                     <i class="fa-solid fa-building-columns"></i>
@@ -160,7 +177,7 @@
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#5B21B6;">Advance Payment</div>
                     <div class="chq-wave-kpi-val" style="color:#4C1D95;">Rs. {{ number_format($kpis['advance_payment'], 0) }}</div>
-                    <div class="chq-wave-kpi-sub">Cumulative advance ledger</div>
+                    <div class="chq-wave-kpi-sub">Cumulative Advance Ledger</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#7C3AED;border-bottom-color:#4c1d95;box-shadow:0 8px 18px rgba(124,58,237,0.35);">
                     <i class="fa-solid fa-wallet"></i>
@@ -176,7 +193,7 @@
                 <div class="chq-wave-kpi-body">
                     <div class="chq-wave-kpi-label" style="color:#991B1B;">Balance Amount</div>
                     <div class="chq-wave-kpi-val" style="color:#B91C1C;">Rs. {{ number_format($kpis['balance_amount'], 0) }}</div>
-                    <div class="chq-wave-kpi-sub">Net payable minus advance</div>
+                    <div class="chq-wave-kpi-sub">Net Payable Minus Advance</div>
                 </div>
                 <div class="chq-wave-kpi-icon" style="background:#DC2626;border-bottom-color:#7f1d1d;box-shadow:0 8px 18px rgba(220,38,38,0.35);">
                     <i class="fa-solid fa-scale-balanced"></i>
@@ -186,10 +203,9 @@
                     <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#FECACA" fill-opacity="0.95"/>
                 </svg>
             </div>
-        </div>
     </div>
 
-    <!-- Row 2: Quick Actions (4 Big Tile Buttons) + Payment Trend (Bill Amount) -->
+    <!-- Row 2: Quick Actions (4 Single-Row Tiles) + Payment Trend (Bill Amount) -->
     <div class="chq-dash-split-50">
         <!-- Quick Actions -->
         <div class="chq-section-card">
@@ -394,7 +410,7 @@
             <div class="chq-section-bar-purple">
                 <div class="chq-tab-wrap">
                     <div class="chq-tab-pill is-purple">
-                        <i class="fa-solid fa-wallet"></i>
+                        <span class="chq-tab-ico"><i class="fa-solid fa-wallet"></i></span>
                         <span>Advance Payment Summary</span>
                     </div>
                     <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
@@ -402,18 +418,27 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:10px;justify-content:center;flex:1;">
+            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:12px;justify-content:center;flex:1;">
                 <div class="chq-adv-row" style="background:#eff6ff;border-color:#bfdbfe;">
-                    <span style="font-weight:700;color:#1e3a8a;">Total Advance Payment</span>
-                    <span style="font-weight:900;color:#0f172a;font-size:14px;">Rs. {{ number_format($advanceData['total_debit'], 2) }}</span>
+                    <span class="chq-adv-label-wrap" style="color:#1e3a8a;">
+                        <span class="chq-adv-ico" style="color:#0866D9;"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <span>Total Advance Payment</span>
+                    </span>
+                    <span style="font-weight:900;color:#0f172a;font-size:15.5px;">Rs. {{ number_format($advanceData['total_debit'], 2) }}</span>
                 </div>
                 <div class="chq-adv-row" style="background:#ecfdf5;border-color:#a7f3d0;">
-                    <span style="font-weight:700;color:#065f46;">Adjusted in Cheque(s)</span>
-                    <span style="font-weight:900;color:#047857;font-size:14px;">Rs. {{ number_format($advanceData['total_credit'], 2) }}</span>
+                    <span class="chq-adv-label-wrap" style="color:#065f46;">
+                        <span class="chq-adv-ico" style="color:#059669;"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                        <span>Adjusted in Cheque(s)</span>
+                    </span>
+                    <span style="font-weight:900;color:#047857;font-size:15.5px;">Rs. {{ number_format($advanceData['total_credit'], 2) }}</span>
                 </div>
                 <div class="chq-adv-row" style="background:#fef9c3;border-color:#fde047;">
-                    <span style="font-weight:800;color:#854d0e;">Remaining Advance Payment</span>
-                    <span style="font-weight:900;color:#dc2626;font-size:14.5px;">Rs. {{ number_format($advanceData['net_advance'], 2) }}</span>
+                    <span class="chq-adv-label-wrap" style="color:#854d0e;">
+                        <span class="chq-adv-ico" style="color:#D97706;"><i class="fa-solid fa-scale-balanced"></i></span>
+                        <span>Remaining Advance Payment</span>
+                    </span>
+                    <span style="font-weight:900;color:#dc2626;font-size:16px;">Rs. {{ number_format($advanceData['net_advance'], 2) }}</span>
                 </div>
             </div>
         </div>
@@ -500,22 +525,22 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:12px;font-size:12.5px;color:#334155;">
+            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:#334155;">
                 <div style="display:flex;align-items:flex-start;gap:9px;">
                     <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
-                    <span><strong>Two-Sheet System:</strong> Sheet-1 tracks <strong>Department Copy</strong> and Sheet-2 tracks <strong>Office Record</strong> independently.</span>
+                    <span><strong>Online Payment (Cheque Fee)</strong> is calculated at <strong>Rs. 100</strong> per cheque across all Department Copy (Sheet-1) entries.</span>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:9px;">
                     <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
-                    <span><strong>Auto Deductions:</strong> 18% GST, 5.5% &amp; 15% I.Tax, 15% SST, and Contractor Commission sum automatically.</span>
+                    <span><strong>Advance Payment</strong> is auto-fetched dynamically from the Advance Payment Ledger (Total Debit &minus; Total Credit).</span>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:9px;">
                     <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
-                    <span><strong>Online Transfer Fee:</strong> Calculated as <strong>Rs. 100 &times; Total Cheques</strong> in the batch.</span>
+                    <span><strong>Balance Amount =</strong> Net Payable (Department Copy Sheet-1) &minus; Remaining Advance Payment.</span>
                 </div>
                 <div style="display:flex;align-items:flex-start;gap:9px;">
                     <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
-                    <span><strong>Advance Reconciliation:</strong> Remaining advance balance updates dynamically from the Advance Payment ledger.</span>
+                    <span><strong>Two-Sheet System:</strong> Sheet-1 (<strong>Department Copy</strong>) and Sheet-2 (<strong>Office Record</strong>) can be imported &amp; edited independently.</span>
                 </div>
             </div>
         </div>

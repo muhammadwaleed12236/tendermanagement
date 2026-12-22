@@ -205,8 +205,14 @@
     }
 </style>
 
+@php
+    $polFuelSettings = \App\Models\FuelRate::getSettings();
+@endphp
 <script>
     const fuelLookupUrl = @json(route('fuel-rates.lookup'));
+    let polWeeklyOffDays = @json($polFuelSettings['weekly_off_days'] ?? ['Saturday', 'Sunday']);
+    let polExcludeHolidays = {{ !empty($polFuelSettings['exclude_holidays_from_billing']) ? 'true' : 'false' }};
+    let polAutoMarkOffDays = {{ !empty($polFuelSettings['auto_mark_off_days']) ? 'true' : 'false' }};
     let prevNonPolTaxState = null;
     let polRowSeq = 0;
     const polMonthCache = {};
@@ -773,6 +779,9 @@
             const res = await fetch(`${fuelLookupUrl}?month=${encodeURIComponent(ym)}`, { headers: { 'Accept': 'application/json' } });
             if (res.ok) {
                 const json = await res.json();
+                if (Array.isArray(json.weekly_off_days)) polWeeklyOffDays = json.weekly_off_days;
+                if (typeof json.exclude_holidays_from_billing === 'boolean') polExcludeHolidays = json.exclude_holidays_from_billing;
+                if (typeof json.auto_mark_off_days === 'boolean') polAutoMarkOffDays = json.auto_mark_off_days;
                 polMonthCache[ym] = json.dates || {};
                 return polMonthCache[ym];
             }
@@ -838,18 +847,19 @@
 
         for (let d = 1; d <= daysInMonth; d++) {
             const iso = `${ym}-${String(d).padStart(2, '0')}`;
-            const dow = new Date(activeCalYear, activeCalMonth, d).getDay();
-            const isWeekend = (dow === 0 || dow === 6);
+            const dayObj = new Date(activeCalYear, activeCalMonth, d);
+            const dayName = dayObj.toLocaleString('en-US', { weekday: 'long' });
+            const isWeeklyOff = polAutoMarkOffDays && Array.isArray(polWeeklyOffDays) && polWeeklyOffDays.includes(dayName);
             const rec = monthMap[iso] || null;
             const isHoliday = rec && !!rec.is_holiday;
             const isFuture = iso > todayIso;
-            const frozen = isWeekend || isHoliday;
+            const frozen = polExcludeHolidays && (isWeeklyOff || isHoliday);
             const isSel = selectedIso === iso;
 
             if (isFuture) {
                 html += `<div class="pol-cal-day future-disabled" title="Future date disabled">${d}</div>`;
             } else if (frozen) {
-                html += `<div class="pol-cal-day frozen" title="${isHoliday ? 'Holiday (Frozen)' : 'Weekend (Frozen)'}">${d}${lockSvg}</div>`;
+                html += `<div class="pol-cal-day frozen" title="${isHoliday ? 'Holiday (Frozen)' : dayName + ' Weekly Off (Frozen)'}">${d}${lockSvg}</div>`;
             } else {
                 html += `<button type="button" onclick="selectPolCalendarDate('${iso}')" class="pol-cal-day valid ${isSel ? 'selected' : ''}">${d}</button>`;
             }

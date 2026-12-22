@@ -274,17 +274,21 @@
                             @endif
                         </div>
 
-                        {{-- Right Column: Payment Details & Remarks --}}
-                        <div class="exp-kv-colon-list">
-                            <div class="exp-kv-colon-row" style="align-items:flex-start;">
-                                <span class="k" style="color:var(--cat-accent);">{{ rtrim($detailsHeading, ':') }}</span>
-                                <span class="c">:</span>
-                                <span class="v" style="font-weight:600;line-height:1.55;">{{ $detailBodyText }}</span>
+                        {{-- Right Column: Framed Description & Details Box (Matching Tender Description Reference) --}}
+                        <div style="display:flex;flex-direction:column;gap:8px;">
+                            <div style="font-size:13px;font-weight:800;color:#0B2863;display:flex;align-items:center;gap:6px;">
+                                <i class="fa-regular fa-file-lines" style="color:var(--cat-accent);"></i>
+                                <span>Description &amp; Details</span>
                             </div>
-                            <div class="exp-kv-colon-row" style="align-items:flex-start;border-top:1px solid #E2E8F0;padding-top:11px;">
-                                <span class="k" style="color:var(--cat-accent);">Remarks</span>
-                                <span class="c">:</span>
-                                <span class="v" style="font-weight:600;line-height:1.55;">{{ $remarksText }}</span>
+                            <div style="border:1.5px solid #93C5FD;border-radius:10px;background:#F8FBFF;padding:13px 15px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 2px rgba(21,101,192,0.05);">
+                                <div>
+                                    <div style="font-size:12.5px;font-weight:800;color:#0866D9;margin-bottom:4px;">{{ rtrim($detailsHeading, ':') }}:</div>
+                                    <div style="font-size:13px;font-weight:600;color:#0F172A;line-height:1.55;">{{ $detailBodyText }}</div>
+                                </div>
+                                <div style="border-top:1px solid #DBEAFE;padding-top:10px;">
+                                    <div style="font-size:12.5px;font-weight:800;color:#0866D9;margin-bottom:4px;">Remarks:</div>
+                                    <div style="font-size:13px;font-weight:600;color:#334155;line-height:1.55;">{{ $remarksText }}</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -433,23 +437,36 @@
                         <i class="fa-solid fa-print"></i>
                         <span>Print Voucher</span>
                     </a>
-                    @if(($canDelete ?? false) && $expense->status !== 'cancelled')
-                        @if($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen)
-                            <button type="button" class="exp-btn-danger-outline" @click="cancelModalOpen = true">
-                                <i class="fa-solid fa-trash-can"></i>
-                                <span>Delete / Reverse</span>
-                            </button>
-                        @else
+                    @if(!empty($canDelete))
+                        @if(!empty($isAdmin))
                             <form id="del-show-exp-{{ $expense->id }}" action="{{ route('expenses.module.destroy', [$category, $expense->id]) }}" method="POST" style="margin:0;display:inline;">
                                 @csrf
                                 @method('DELETE')
                                 <button type="button"
                                         class="exp-btn-danger-outline"
-                                        onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($expense->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($expense->voucher_no) }}?')) { f.submit(); }">
+                                        onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to permanently delete {{ addslashes($expense->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($expense->voucher_no) }}?')) { f.submit(); }">
                                     <i class="fa-solid fa-trash-can"></i>
-                                    <span>Delete</span>
+                                    <span>Delete Permanently</span>
                                 </button>
                             </form>
+                        @elseif($expense->status !== 'cancelled')
+                            @if($expense->status === 'paid' || $expense->paid_amount_value > 0 || $expense->is_frozen)
+                                <button type="button" class="exp-btn-danger-outline" @click="cancelModalOpen = true">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Delete / Reverse</span>
+                                </button>
+                            @else
+                                <form id="del-show-exp-{{ $expense->id }}" action="{{ route('expenses.module.destroy', [$category, $expense->id]) }}" method="POST" style="margin:0;display:inline;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button"
+                                            class="exp-btn-danger-outline"
+                                            onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($expense->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($expense->voucher_no) }}?')) { f.submit(); }">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
+                            @endif
                         @endif
                     @endif
                 </div>

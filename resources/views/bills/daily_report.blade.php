@@ -90,18 +90,18 @@
         }
 
         .dbr-header-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 11px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
-            font-size: 21px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            color: #0052B4;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         }
 
         .dbr-banner-divider {
@@ -202,15 +202,15 @@
         .tr-kpi-card {
             position: relative;
             overflow: hidden;
-            border-radius: 20px;
-            padding: 14px 16px 18px;
+            border-radius: 16px;
+            padding: 11px 14px 14px;
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             border: 2px solid #173870;
             background: #FFFFFF;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-            min-height: 94px;
+            min-height: 76px;
         }
 
         .tr-kpi-wave {
@@ -219,7 +219,7 @@
             right: 0;
             bottom: 0;
             width: 100%;
-            height: 24px;
+            height: 20px;
             pointer-events: none;
             z-index: 1;
         }
@@ -445,8 +445,8 @@
 
         /* Circular Pastel Action Buttons & Dispatch Toggle */
         .tr-act-btn {
-            width: 28px;
-            height: 28px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -454,6 +454,7 @@
             border: none;
             cursor: pointer;
             text-decoration: none;
+            font-size: 13.5px;
             transition: transform 0.12s ease, filter 0.12s ease;
         }
 
@@ -462,28 +463,30 @@
         .tr-act-print { background: #DBEAFE; color: #1D4ED8; }
 
         .dbr-dispatch-pending {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
             border: 2px solid #16A34A;
             background: #FFFFFF;
             color: #16A34A;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 13.5px;
             cursor: pointer;
         }
 
         .dbr-dispatch-done {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
             border: 2px solid #15803D;
             background: #16A34A;
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 13.5px;
             cursor: pointer;
             box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
         }
@@ -648,7 +651,7 @@
                     <div class="dbr-banner-divider"></div>
                     <div>
                         <h1 class="dbr-title">Daily Billing Report</h1>
-                        <p class="dbr-subtitle">Daily invoice generation, billing details and bill dispatch tracking</p>
+                        <p class="dbr-subtitle">Daily Invoice Generation, Billing Details &amp; Bill Dispatch Tracking</p>
                     </div>
                 </div>
 
@@ -854,14 +857,14 @@
                                     <td class="whitespace-nowrap font-semibold">{{ $bill->head_code_display }}</td>
                                     <td>{{ $bill->head_description_display }}</td>
                                     <td class="whitespace-nowrap">{{ $bill->gst_display }}</td>
-                                    <td class="whitespace-nowrap font-bold text-slate-900">PKR {{ number_format($amount, 0) }}</td>
+                                    <td class="whitespace-nowrap font-extrabold text-[#0B2863]">PKR {{ number_format($amount, 0) }}</td>
                                     <td class="whitespace-nowrap">
-                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                        <div class="inline-flex items-center justify-center gap-2">
                                             <a href="{{ route('bills.edit', $bill) }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
-                                                <i class="fa-solid fa-pen text-[11px]"></i>
+                                                <i class="fa-solid fa-pen text-[13px]"></i>
                                             </a>
                                             <a href="{{ route('bills.invoice-design', $bill) }}" target="_blank" class="tr-act-btn tr-act-print" title="Open Print Preview Studio">
-                                                <i class="fa-solid fa-print text-[11px]"></i>
+                                                <i class="fa-solid fa-print text-[13px]"></i>
                                             </a>
                                         </div>
                                     </td>
@@ -929,7 +932,7 @@
         <div class="hidden print-only-report">
             <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0B2863;padding-bottom:8px;margin-bottom:10px;">
                 <div>
-                    <h1 style="margin:0;font-size:18px;font-weight:900;color:#0B2863;">DAILY BILLING REPORT</h1>
+                    <h1 style="margin:0;font-size:18px;font-weight:900;color:#0B2863;">Daily Billing Report</h1>
                     <p style="margin:2px 0 0;font-size:11px;color:#475569;">Complete Filtered Billing &amp; Dispatch Ledger</p>
                 </div>
                 <div style="text-align:right;font-size:10.5px;">
@@ -991,12 +994,12 @@
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs no-print"
              @keydown.escape.window="editModalOpen = false">
             <div class="bg-white rounded-2xl shadow-2xl border-2 border-[#1565C0] max-w-lg w-full overflow-hidden" @click.away="editModalOpen = false">
-                <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+                <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                     <div class="flex items-center gap-2 font-bold text-sm">
                         <i class="fa-solid fa-truck-fast"></i>
                         <span>Confirm / Update Dispatch — Bill #<span x-text="modalBillNo"></span></span>
                     </div>
-                    <button type="button" @click="editModalOpen = false" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                    <button type="button" @click="editModalOpen = false" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
                 </div>
 
                 <form :action="'/bills/' + modalBillId + '/quick-update-dispatch'" method="POST" class="p-5 space-y-3.5">
@@ -1004,8 +1007,8 @@
                     <div>
                         <label class="dbr-field-label">Bill Dispatch Date</label>
                         <input type="date" name="dispatch_date" x-model="modalDispatchDate"
-                               :min="modalCreateDate" max="{{ date('Y-m-d') }}" class="dbr-input">
-                        <p class="text-[10.5px] text-slate-500 mt-1">Must be between Bill Create Date and today. Leave blank to mark pending.</p>
+                               max="{{ date('Y-m-d') }}" class="dbr-input">
+                        <p class="text-[10.5px] text-slate-500 mt-1">Select dispatch date up to today (past dates allowed). Leave blank to mark pending.</p>
                     </div>
                     <div>
                         <label class="dbr-field-label">Remarks / Delivery Method</label>

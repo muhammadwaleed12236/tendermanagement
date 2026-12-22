@@ -62,10 +62,10 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Field 1: USERNAME OR EMAIL -->
+        <!-- Field 1: Username or Email -->
         <div style="margin-bottom:14px;">
-            <label for="email" style="display:block; font-size:12px; font-weight:700; color:#ffffff; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:7px;">
-                USERNAME OR EMAIL
+            <label for="email" style="display:block; font-size:12px; font-weight:700; color:#ffffff; letter-spacing:0.01em; margin-bottom:7px;">
+                Username or Email
             </label>
             <div style="position:relative; width:100%;">
                 <!-- Blue User Silhouette Icon -->
@@ -86,11 +86,11 @@
             </div>
         </div>
 
-        <!-- Field 2: PASSWORD -->
+        <!-- Field 2: Password -->
         <div style="margin-bottom:15px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;">
-                <label for="password" style="font-size:12px; font-weight:700; color:#ffffff; text-transform:uppercase; letter-spacing:0.03em;">
-                    PASSWORD
+                <label for="password" style="font-size:12px; font-weight:700; color:#ffffff; letter-spacing:0.01em;">
+                    Password
                 </label>
                 @if (Route::has('password.request'))
                     <a href="{{ route('password.request') }}" style="font-size:13px; font-weight:600; color:#38d2ff; text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#99ebff'" onmouseout="this.style.color='#38d2ff'">

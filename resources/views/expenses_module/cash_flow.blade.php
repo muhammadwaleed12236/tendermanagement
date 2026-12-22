@@ -15,7 +15,32 @@
         $pageSub = $isDeptMode ? 'Record Daily Department Expenses, Credits & Real-Time Cost Centre Balance' : 'Detailed Record of Credits, Debits, and Real-Time Balance';
     @endphp
 
-    <div class="dcc-shell" x-data="{ creditModalOpen: false, selectedDeptCostCentre: '' }">
+    <div class="dcc-shell" x-data="{
+        creditModalOpen: false,
+        selectedDeptCostCentre: '',
+        editCfModalOpen: false,
+        editCfAction: '',
+        editCfFormId: '',
+        editCfDate: '',
+        editCfDeptId: '',
+        editCfCostCentre: '',
+        editCfAmount: '',
+        editCfSource: 'Cash',
+        editCfRef: '',
+        editCfDesc: '',
+        openEditCfModal(row) {
+            this.editCfAction = '/expenses-module/cash-flow/' + row.id;
+            this.editCfFormId = row.form_id || '';
+            this.editCfDate = row.date_raw || '';
+            this.editCfDeptId = row.department_id ? String(row.department_id) : '';
+            this.editCfCostCentre = (row.cost_centre && row.cost_centre !== '-') ? row.cost_centre : '';
+            this.editCfAmount = row.credit > 0 ? row.credit : row.debit;
+            this.editCfSource = row.payment_source || 'Cash';
+            this.editCfRef = row.reference_no || '';
+            this.editCfDesc = row.description || '';
+            this.editCfModalOpen = true;
+        }
+    }">
         <div class="dcc-container">
 
             @if(session('success'))
@@ -79,7 +104,7 @@
                         <div class="exp-wave-kpi-body">
                             <div class="exp-wave-kpi-lbl">Total Credit (Inflow)</div>
                             <div class="exp-wave-kpi-val" style="color:#15803D;">{{ number_format($totalCredit, 2) }} <i class="fa-solid fa-arrow-up" style="font-size:15px;"></i></div>
-                            <div class="exp-wave-kpi-sub">All recorded inflows</div>
+                            <div class="exp-wave-kpi-sub">All Recorded Inflows</div>
                         </div>
                         <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -94,7 +119,7 @@
                         <div class="exp-wave-kpi-body">
                             <div class="exp-wave-kpi-lbl">Total Debit (Outflow)</div>
                             <div class="exp-wave-kpi-val" style="color:#991B1B;">{{ number_format($totalDebit, 2) }} <i class="fa-solid fa-arrow-down" style="font-size:15px;"></i></div>
-                            <div class="exp-wave-kpi-sub">All paid disbursements</div>
+                            <div class="exp-wave-kpi-sub">All Paid Disbursements</div>
                         </div>
                         <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -109,7 +134,7 @@
                         <div class="exp-wave-kpi-body">
                             <div class="exp-wave-kpi-lbl">Current Balance</div>
                             <div class="exp-wave-kpi-val">{{ number_format($currentBalance, 2) }}</div>
-                            <div class="exp-wave-kpi-sub">Real-time ledger balance</div>
+                            <div class="exp-wave-kpi-sub">Real-Time Ledger Balance</div>
                         </div>
                         <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -220,7 +245,7 @@
                                                     <a href="{{ route('expenses.module.print', [$eCat, $eId]) }}" target="_blank" class="exp-circle-act is-print" title="Print Voucher">
                                                         <i class="fa-solid fa-print"></i>
                                                     </a>
-                                                    @if(!empty($canEdit) && empty($row['expense_frozen']))
+                                                    @if(!empty($canEdit))
                                                         <button type="button"
                                                                 class="exp-circle-act is-edit"
                                                                 title="Edit Entry"
@@ -272,6 +297,14 @@
                                                     <a href="{{ $printUrl }}" target="_blank" class="exp-circle-act is-print" title="Print Statement">
                                                         <i class="fa-solid fa-print"></i>
                                                     </a>
+                                                    @if(!empty($canEdit))
+                                                        <button type="button"
+                                                                class="exp-circle-act is-edit"
+                                                                title="Edit Cash Flow Entry"
+                                                                @click="openEditCfModal(@js($row))">
+                                                            <i class="fa-solid fa-pen"></i>
+                                                        </button>
+                                                    @endif
                                                     @if(!empty($canDelete))
                                                         <form id="del-cf-row-{{ $row['id'] }}" action="{{ route('expenses.module.cash-flow.destroy', $row['id']) }}" method="POST" style="margin:0;display:inline;">
                                                             @csrf
@@ -297,7 +330,7 @@
                             @if(!empty($rows))
                                 <tfoot>
                                     <tr>
-                                        <td colspan="5" style="text-align:right;background:#0052B4;color:#FFFFFF;padding-right:16px;">TOTALS</td>
+                                        <td colspan="5" style="text-align:right;background:#0052B4;color:#FFFFFF;padding-right:16px;">Totals</td>
                                         <td style="background:#DCFCE7;color:#14532D;font-variant-numeric:tabular-nums;">{{ number_format($totalCredit, 2) }}</td>
                                         <td style="background:#FEE2E2;color:#991B1B;font-variant-numeric:tabular-nums;">{{ number_format($totalDebit, 2) }}</td>
                                         <td style="background:#DBEAFE;color:#0B2863;font-variant-numeric:tabular-nums;">{{ number_format($currentBalance, 2) }}</td>
@@ -374,6 +407,73 @@
                         <button type="submit" class="exp-btn-primary" style="background:#087A20;border-color:#066119;">
                             <i class="fa-solid fa-floppy-disk"></i>
                             <span>Save Credit Entry</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {{-- Modal: Edit Manual Cash Flow Entry --}}
+        <div x-show="editCfModalOpen" x-cloak x-transition.opacity class="exp-modal-overlay" @click.self="editCfModalOpen = false">
+            <div class="exp-modal exp-modal-sm" x-transition>
+                <form method="POST" :action="editCfAction">
+                    @csrf
+                    @method('PUT')
+                    <div class="exp-modal-head" style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);">
+                        <h3 class="exp-modal-title">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Edit Cash Flow Entry (<span x-text="editCfFormId"></span>)</span>
+                        </h3>
+                        <button type="button" class="exp-modal-close" @click="editCfModalOpen = false">&times;</button>
+                    </div>
+                    <div class="exp-modal-body">
+                        <div class="exp-form-rows">
+                            <div class="exp-form-row">
+                                <label class="exp-label">Date <span class="req">*</span></label>
+                                <input type="date" name="entry_date" x-model="editCfDate" required class="exp-input">
+                            </div>
+                            <div class="exp-form-row">
+                                <label class="exp-label">Department</label>
+                                <select name="department_id" x-model="editCfDeptId" class="exp-select"
+                                        @change="const opt = $event.target.options[$event.target.selectedIndex]; if (opt && opt.dataset.code) editCfCostCentre = opt.dataset.code;">
+                                    <option value="" data-code="">-- Optional --</option>
+                                    @foreach($departments as $d)
+                                        <option value="{{ $d->id }}" data-code="{{ $d->code }}">{{ $d->name }} ({{ $d->code }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="exp-form-row">
+                                <label class="exp-label">Cost Center</label>
+                                <input type="text" name="cost_centre" x-model="editCfCostCentre" placeholder="Cost Centre" class="exp-input">
+                            </div>
+                            <div class="exp-form-row">
+                                <label class="exp-label">Amount (PKR) <span class="req">*</span></label>
+                                <input type="number" step="0.01" min="0.01" name="amount" x-model="editCfAmount" required class="exp-input">
+                            </div>
+                            <div class="exp-form-row">
+                                <label class="exp-label">Payment Source</label>
+                                <select name="payment_source" x-model="editCfSource" class="exp-select">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Online">Online</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Cheque">Cheque</option>
+                                    <option value="Advance / Bank Inflow">Advance / Bank Inflow</option>
+                                </select>
+                            </div>
+                            <div class="exp-form-row">
+                                <label class="exp-label">Reference No.</label>
+                                <input type="text" name="reference_no" x-model="editCfRef" placeholder="Cheque / Ref #" class="exp-input">
+                            </div>
+                            <div>
+                                <label class="exp-label" style="display:block;margin-bottom:4px;">Description / Particulars <span class="req">*</span></label>
+                                <textarea name="description" rows="2" required x-model="editCfDesc" class="exp-textarea"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="exp-modal-foot">
+                        <button type="button" class="exp-btn-outline" @click="editCfModalOpen = false">Cancel</button>
+                        <button type="submit" class="exp-btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Update Entry</span>
                         </button>
                     </div>
                 </form>

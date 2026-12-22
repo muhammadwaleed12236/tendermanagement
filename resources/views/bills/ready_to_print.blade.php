@@ -88,18 +88,18 @@
         }
 
         .rtp-header-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 11px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
+            color: #0052B4;
             font-size: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         }
 
         .rtp-banner-divider {
@@ -282,9 +282,9 @@
         }
 
         .rtp-card-body {
-            padding: 14px;
+            padding: 15px;
             display: flex;
-            gap: 14px;
+            gap: 16px;
             flex: 1;
         }
 
@@ -293,20 +293,107 @@
         }
 
         .rtp-thumb-col {
-            width: 126px;
+            width: 140px;
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
         }
 
         .rtp-thumb-box {
-            border: 1.5px solid #CBD5E1;
+            border: 1.5px solid #B6D4F6;
             border-radius: 10px;
-            background: #F8FAFC;
-            padding: 8px 6px;
+            background: #FFFFFF;
+            padding: 0;
+            text-align: left;
+            box-shadow: 0 3px 10px rgba(15, 41, 74, 0.08);
+            overflow: hidden;
+            aspect-ratio: 210 / 268;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+
+        .rtp-thumb-box.is-clickable {
+            cursor: pointer;
+        }
+
+        .rtp-thumb-box.is-clickable:hover {
+            transform: translateY(-2px);
+            border-color: #0866D9;
+            box-shadow: 0 6px 16px rgba(8, 102, 217, 0.16);
+        }
+
+        .rtp-mini-hdr img,
+        .rtp-mini-ftr img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .rtp-mini-body {
+            flex: 1;
+            padding: 5px 7px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #FFFFFF;
+            min-height: 0;
+        }
+
+        .rtp-mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            font-size: 6px;
+            color: #334155;
+        }
+
+        .rtp-mini-table th {
+            background: #E3F2FD;
+            color: #0B2863;
+            font-weight: 800;
+            padding: 2px 3px;
+            border: 0.5px solid #BFDBFE;
             text-align: center;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .rtp-mini-table td {
+            padding: 2px 3px;
+            border: 0.5px solid #E2E8F0;
+        }
+
+        .rtp-bills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 212px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .rtp-print-now-btn {
+            background: linear-gradient(180deg, #1E7BE5 0%, #0866D9 100%);
+            color: #FFFFFF !important;
+            border: 1px solid #0052B4;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(8, 102, 217, 0.24);
+            transition: filter 0.14s ease, transform 0.12s ease;
+            white-space: nowrap;
+        }
+
+        .rtp-print-now-btn:hover {
+            filter: brightness(0.94);
+            transform: translateY(-0.5px);
         }
 
         .rtp-bill-row {
@@ -314,9 +401,9 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 5px 6px;
+            padding: 6px 8px;
             border-radius: 8px;
-            border: 1px solid #F1F5F9;
+            border: 1px solid #E2E8F0;
             background: #FFFFFF;
             transition: background-color 0.12s ease;
         }
@@ -419,6 +506,15 @@
                     @php
                         $co = $card['company'];
                         $readyFirst = $card['bills']->first(fn ($b) => !in_array(strtolower((string) $b->status), ['printed', 'paid'], true));
+                        $previewTarget = $readyFirst ?: $card['bills']->first();
+                        $templateResolver = app(\App\Services\CompanyTemplateResolver::class);
+                        $coKey = $templateResolver->resolveCompanyKey($co);
+                        $officialLh = $coKey ? (\App\Services\CompanyTemplateResolver::OFFICIAL_LETTERHEADS[$coKey] ?? null) : null;
+                        $officialStamp = $coKey ? (\App\Services\CompanyTemplateResolver::OFFICIAL_STAMPS[$coKey] ?? null) : null;
+                        $miniHeaderUrl = !empty($officialLh['header_image']) ? asset($officialLh['header_image']) : $co->header_image_url;
+                        $miniFooterUrl = !empty($officialLh['footer_image']) ? asset($officialLh['footer_image']) : $co->footer_image_url;
+                        $miniStampUrl = !empty($officialStamp['image']) ? asset($officialStamp['image']) : null;
+                        $previewAmt = $previewTarget ? (float) ($previewTarget->net_amount ?: $previewTarget->gross_amount) : 0;
                     @endphp
                     <div class="rtp-company-card" data-company-card="{{ $co->id }}">
                         <!-- Curved Header Bar -->
@@ -441,18 +537,92 @@
                         </div>
 
                         <div class="rtp-card-body">
-                            <!-- Left Mini Letterhead Preview & Ready Preview Button -->
+                            <!-- Left Live Miniature Document Preview & Ready Preview Button -->
                             <div class="rtp-thumb-col">
-                                <div class="rtp-thumb-box">
-                                    <div class="text-[8.5px] font-black uppercase text-slate-900 truncate">{{ $co->company_name }}</div>
-                                    <div class="my-1 border-t border-slate-300"></div>
-                                    <div class="text-[8px] font-extrabold text-blue-800">INVOICE / BILL</div>
-                                    <div class="mt-1.5 space-y-1 px-1">
-                                        <div class="h-1.5 bg-slate-200 rounded"></div>
-                                        <div class="h-1.5 bg-slate-200 rounded w-4/5 mx-auto"></div>
-                                        <div class="h-1.5 bg-slate-200 rounded"></div>
+                                <div class="rtp-thumb-box {{ $previewTarget ? 'is-clickable' : '' }}"
+                                     @if($previewTarget) onclick="openPreviewWithCardMode('{{ route('bills.invoice-design', $previewTarget) }}', {{ $co->id }})" title="Click to open live Print Studio preview" @endif>
+                                    @if($miniHeaderUrl)
+                                        <div class="rtp-mini-hdr">
+                                            <img src="{{ $miniHeaderUrl }}" alt="{{ $co->company_name }} Header">
+                                        </div>
+                                    @elseif($coKey === 'al_mehran_enterprises')
+                                        <div style="padding:5px 6px 4px;border-bottom:2px solid #3b0d0c;display:flex;align-items:center;justify-content:space-between;background:#fff;">
+                                            <div style="font-size:6.5px;font-weight:900;color:#111827;line-height:1.1;">AL-MEHRAN<br><span style="font-size:4.5px;color:#3b0d0c;letter-spacing:0.6px;">ENTERPRISES</span></div>
+                                            <div style="font-size:4.2px;font-weight:700;color:#475569;text-align:right;">Govt. Contractor</div>
+                                        </div>
+                                    @elseif($coKey === 'noble_traders')
+                                        <div style="padding:5px 6px 4px;border-bottom:1.5px solid #1e3a8a;display:flex;align-items:baseline;justify-content:space-between;background:#fff;">
+                                            <div style="font-size:7px;font-weight:900;color:#0f2454;">NOBLE <span style="font-weight:700;color:#111827;">Traders</span></div>
+                                            <div style="font-size:4px;font-weight:700;color:#475569;">Order Suppliers</div>
+                                        </div>
+                                    @else
+                                        <div style="padding:5px 6px 4px;border-bottom:2px solid #0866D9;background:#F8FBFF;">
+                                            <div style="font-size:6.5px;font-weight:900;color:#0B2863;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $co->company_name }}</div>
+                                        </div>
+                                    @endif
+
+                                    <div class="rtp-mini-body">
+                                        <div>
+                                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+                                                <span style="font-size:6px;font-weight:900;color:#0866D9;letter-spacing:0.03em;">{{ $coKey === 'al_mehran_gasoline' ? 'POL BILL' : 'INVOICE / BILL' }}</span>
+                                                <span style="font-size:6px;font-weight:800;color:#0F172A;">{{ $previewTarget ? '#' . $previewTarget->bill_number : '#—' }}</span>
+                                            </div>
+                                            <div style="font-size:5px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                                {{ $previewTarget?->department?->name ? Str::limit($previewTarget->department->name, 26) : 'Department Billing Invoice' }}
+                                            </div>
+
+                                            <table class="rtp-mini-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width:18%;">Sr</th>
+                                                        <th style="text-align:left;">Particulars</th>
+                                                        <th style="width:30%;">Amt</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if($previewTarget && $previewTarget->items->count() > 0)
+                                                        @foreach($previewTarget->items->take(3) as $mi => $mItem)
+                                                            <tr>
+                                                                <td style="text-align:center;">0{{ $mi + 1 }}</td>
+                                                                <td style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $mItem->item_name }}</td>
+                                                                <td style="text-align:right;font-weight:700;">{{ number_format((float) $mItem->quantity * (float) $mItem->unit_price, 0) }}</td>
+                                                            </tr>
+                                                        @endforeach
+                                                    @else
+                                                        <tr>
+                                                            <td style="text-align:center;">01</td>
+                                                            <td>Supply / Services</td>
+                                                            <td style="text-align:right;font-weight:700;">{{ $previewAmt > 0 ? number_format($previewAmt, 0) : '0.00' }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="text-align:center;">02</td>
+                                                            <td style="color:#94A3B8;">Line Item...</td>
+                                                            <td style="text-align:right;color:#94A3B8;">&mdash;</td>
+                                                        </tr>
+                                                    @endif
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div style="margin-top:4px;padding-top:3px;border-top:1px solid #CBD5E1;display:flex;align-items:flex-end;justify-content:space-between;gap:4px;">
+                                            <div style="font-size:5.5px;font-weight:800;color:#0B2863;">
+                                                Total: {{ $previewTarget ? number_format($previewAmt, 0) : '0' }}
+                                            </div>
+                                            @if($miniStampUrl)
+                                                <img src="{{ $miniStampUrl }}" alt="Stamp" style="height:16px;width:auto;opacity:0.85;object-fit:contain;">
+                                            @else
+                                                <span style="font-size:4.8px;font-weight:700;color:#64748B;border-top:0.5px solid #94A3B8;padding-top:1px;">Signatory</span>
+                                            @endif
+                                        </div>
                                     </div>
-                                    <div class="mt-2.5 text-[7px] font-semibold text-slate-400">Approved Sign / Stamp</div>
+
+                                    @if($miniFooterUrl)
+                                        <div class="rtp-mini-ftr">
+                                            <img src="{{ $miniFooterUrl }}" alt="{{ $co->company_name }} Footer">
+                                        </div>
+                                    @else
+                                        <div style="height:4px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);"></div>
+                                    @endif
                                 </div>
                                 @if($readyFirst)
                                     <a href="javascript:void(0)"
@@ -477,7 +647,7 @@
                                     <span>NTN: <strong class="text-slate-900">{{ $co->ntn ?: '—' }}</strong></span>
                                 </div>
 
-                                <div class="space-y-1 max-h-48 overflow-y-auto pr-1">
+                                <div class="rtp-bills-list">
                                     @forelse($card['bills'] as $b)
                                         @php
                                             $bAmt = (float) ($b->net_amount ?: $b->gross_amount);
@@ -515,8 +685,9 @@
                                                 @if(!$isPrinted)
                                                     <button type="button"
                                                             onclick="confirmSinglePrintNow({{ $b->id }}, @js($b->bill_number), '{{ route('bills.invoice-design', $b) }}', {{ $co->id }})"
-                                                            class="px-2.5 py-1 rounded-md bg-gradient-to-b from-[#1E7BE5] to-[#0866D9] text-white text-[10.5px] font-bold inline-flex items-center gap-1 border border-[#0052B4] cursor-pointer">
-                                                        <i class="fa-solid fa-print text-[9px]"></i> Print Now
+                                                            class="rtp-print-now-btn">
+                                                        <i class="fa-solid fa-print text-[10px]"></i>
+                                                        <span>Print Now</span>
                                                     </button>
                                                 @else
                                                     <button type="button"
@@ -568,12 +739,12 @@
     <!-- Bulk Print Confirmation Modal -->
     <div id="rtp_bulk_modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                 <div class="flex items-center gap-2 font-bold text-sm">
                     <i class="fa-solid fa-print"></i>
                     <span>Confirm Bulk Print Queue</span>
                 </div>
-                <button type="button" onclick="closeBulkConfirmModal()" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeBulkConfirmModal()" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
             </div>
             <div class="p-5 space-y-3 text-xs text-slate-700">
                 <p class="font-semibold text-slate-800">You are about to open combined print sheets (one invoice per page):</p>
@@ -598,12 +769,12 @@
     <!-- Reprint Reason Modal -->
     <div id="rtp_reprint_modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
         <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                 <div class="flex items-center gap-2 font-bold text-sm">
                     <i class="fa-solid fa-copy"></i>
                     <span>Reprint Printed Bill #<span id="reprint_bill_no_lbl"></span></span>
                 </div>
-                <button type="button" onclick="closeReprintModal()" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeReprintModal()" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
             </div>
             <div class="p-5 space-y-3 text-xs">
                 <p class="font-semibold text-slate-700">This bill is already marked Printed. Please enter a reprint reason. The duplicate copy will display a <strong>DUPLICATE</strong> watermark.</p>

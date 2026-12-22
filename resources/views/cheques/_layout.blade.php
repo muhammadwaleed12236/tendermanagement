@@ -83,13 +83,14 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
+            color: #0052B4;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
         .chq-topbar-divider {
             width: 2px;
@@ -186,19 +187,34 @@
             display: flex;
             align-items: stretch;
         }
+        .chq-tab-ico {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: #0866D9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 11.5px;
+            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.18);
+        }
         .chq-tab-pill {
             display: inline-flex;
             align-items: center;
             gap: 9px;
-            padding: 8px 18px;
+            padding: 7px 15px;
             color: #ffffff;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
             white-space: nowrap;
         }
         .chq-tab-pill.is-blue { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); }
         .chq-tab-pill.is-purple { background: linear-gradient(90deg, #5900B8 0%, #7C3AED 100%); }
+        .chq-tab-pill.is-purple .chq-tab-ico { color: #7C3AED; }
         .chq-tab-pill.is-navy { background: linear-gradient(90deg, #0B2863 0%, #1565C0 100%); }
+        .chq-tab-pill.is-navy .chq-tab-ico { color: #0B2863; }
         .chq-section-bar > .chq-legacy-tab,
         .chq-section-bar > div:first-child:not(.chq-tab-wrap) {
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
@@ -301,8 +317,7 @@
         .chq-wave-kpi-label {
             font-size: 14px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.01em;
             line-height: 1.25;
         }
         .chq-wave-kpi-val {
@@ -337,10 +352,15 @@
             transform: scale(1.08) rotate(-4deg);
         }
 
-        /* Lock PDF Wave KPI Grids */
-        .chq-kpi-grid-7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        /* Lock PDF Wave KPI Grids (Compact 7-in-1-row & 5-in-1-row fit inside sidebar layout) */
+        .chq-kpi-grid-7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         @media (min-width: 768px) { .chq-kpi-grid-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-        @media (min-width: 1220px) { .chq-kpi-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+        @media (min-width: 1120px) { .chq-kpi-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+        .chq-kpi-grid-7 .chq-wave-kpi { padding: 11px 11px 19px; gap: 6px; border-radius: 14px; }
+        .chq-kpi-grid-7 .chq-wave-kpi-label { font-size: 12px; font-weight: 800; }
+        .chq-kpi-grid-7 .chq-wave-kpi-val { font-size: 17px; }
+        .chq-kpi-grid-7 .chq-wave-kpi-sub { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chq-kpi-grid-7 .chq-wave-kpi-icon { width: 38px; height: 38px; border-radius: 11px; font-size: 16px; }
 
         .chq-kpi-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         @media (min-width: 768px) { .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -563,7 +583,7 @@
                         @if(isset($icon))
                             {{ $icon }}
                         @else
-                            <i class="fa-solid fa-money-check-dollar text-white text-lg"></i>
+                            <i class="fa-solid fa-money-check-dollar text-[#0052B4] text-lg"></i>
                         @endif
                     </div>
                     <div class="chq-topbar-divider"></div>

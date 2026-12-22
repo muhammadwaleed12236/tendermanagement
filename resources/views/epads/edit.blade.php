@@ -619,7 +619,7 @@
                     <div class="epe-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="epe-banner-title">Edit e-PADS Procurement Record</h1>
-                        <p class="epe-banner-sub">Update existing e-PADS bid submission and award details</p>
+                        <p class="epe-banner-sub">Update Existing e-PADS Bid Submission &amp; Award Details</p>
                     </div>
                 </div>
                 <div class="epe-banner-right">

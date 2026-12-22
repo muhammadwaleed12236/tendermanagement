@@ -52,7 +52,7 @@
             {{-- 1. MASTER HEADER BANNER (Clean Operational Expenses Overview Banner) --}}
             @include('expenses_module.partials.hub_nav', [
                 'hubTitle' => 'Operational Expenses',
-                'hubSubtitle' => 'Manage and track all types of operational expenses',
+                'hubSubtitle' => 'Manage And Track All Types Of Operational Expenses',
                 'hubIcon' => 'fa-solid fa-wallet',
                 'showDeptTools' => false,
             ])

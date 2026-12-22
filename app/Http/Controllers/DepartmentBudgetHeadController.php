@@ -75,6 +75,7 @@ class DepartmentBudgetHeadController extends Controller
             'original_budget' => 'nullable|numeric|min:0',
             'released_budget' => 'nullable|numeric|min:0',
             'expenditure' => 'nullable|numeric|min:0',
+            'max_one_bill_limit' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
         ]);
 
@@ -103,6 +104,9 @@ class DepartmentBudgetHeadController extends Controller
                 'original_budget' => isset($validated['original_budget']) ? (float) $validated['original_budget'] : $existing->original_budget,
                 'released_budget' => isset($validated['released_budget']) ? (float) $validated['released_budget'] : $existing->released_budget,
                 'expenditure' => isset($validated['expenditure']) ? (float) $validated['expenditure'] : $existing->expenditure,
+                'max_one_bill_limit' => array_key_exists('max_one_bill_limit', $validated)
+                    ? ((isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null)
+                    : $existing->max_one_bill_limit,
                 'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $existing->notes,
             ]);
             $head = $existing->fresh();
@@ -115,6 +119,7 @@ class DepartmentBudgetHeadController extends Controller
                 'original_budget' => isset($validated['original_budget']) ? (float)$validated['original_budget'] : 0,
                 'released_budget' => isset($validated['released_budget']) ? (float)$validated['released_budget'] : 0,
                 'expenditure' => isset($validated['expenditure']) ? (float)$validated['expenditure'] : 0,
+                'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
                 'notes' => $validated['notes'] ?? null,
             ]);
         }
@@ -141,6 +146,7 @@ class DepartmentBudgetHeadController extends Controller
             'original_budget' => 'nullable|numeric|min:0',
             'released_budget' => 'nullable|numeric|min:0',
             'expenditure' => 'nullable|numeric|min:0',
+            'max_one_bill_limit' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
         ]);
 
@@ -150,6 +156,9 @@ class DepartmentBudgetHeadController extends Controller
             'original_budget' => isset($validated['original_budget']) ? (float)$validated['original_budget'] : $budgetHead->original_budget,
             'released_budget' => isset($validated['released_budget']) ? (float)$validated['released_budget'] : $budgetHead->released_budget,
             'expenditure' => isset($validated['expenditure']) ? (float)$validated['expenditure'] : $budgetHead->expenditure,
+            'max_one_bill_limit' => array_key_exists('max_one_bill_limit', $validated)
+                ? ((isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null)
+                : $budgetHead->max_one_bill_limit,
             'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $budgetHead->notes,
         ]);
 

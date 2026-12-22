@@ -1375,8 +1375,8 @@
                     <div class="tcm-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="tcm-header-title">Tender &amp; Contract Management</h1>
-                        <p class="tcm-header-sub">Manage interested tenders, awards, securities, contracts, invoices and
-                            payment status</p>
+                        <p class="tcm-header-sub">Manage Interested Tenders, Awards, Securities, Contracts, Invoices &amp;
+                            Payment Status</p>
                     </div>
                 </div>
 

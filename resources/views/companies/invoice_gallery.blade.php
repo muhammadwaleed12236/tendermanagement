@@ -251,7 +251,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 tracking-wider">
                                 Ye design kis company ko assign karna hai? *
                             </label>
                             <select x-model="modal.companyId" 

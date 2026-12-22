@@ -57,7 +57,7 @@
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
-                            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Department & Invoice Details</h3>
+                            <h3 class="text-sm font-bold text-slate-900 tracking-wider">Department & Invoice Details</h3>
                         </div>
                         <span class="text-xs text-slate-400">All fields marked with <span class="text-rose-500">*</span> are mandatory</span>
                     </div>
@@ -67,7 +67,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
                             <!-- 1. Cost Center -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
                                     Cost Center
                                 </label>
                                 <input type="text" name="cost_center" id="cost_center_input"
@@ -82,7 +82,7 @@
                             <!-- 2. Department Name -->
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <label class="text-xs font-bold text-slate-700 uppercase">
+                                    <label class="text-xs font-bold text-slate-700">
                                         Department Name <span class="text-rose-500">*</span>
                                     </label>
                                 </div>
@@ -100,6 +100,11 @@
                                                 data-name="{{ $dept->name }}"
                                                 data-code="{{ $dept->code }}"
                                                 data-cost-center="{{ $dept->cost_center_description }}"
+                                                data-comm-applicable="{{ $dept->commission_applicable ? '1' : '0' }}"
+                                                data-comm-type="{{ $dept->commission_type ?? 'percentage' }}"
+                                                data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
+                                                data-comm-rate="{{ (float) ($dept->commission_rate ?? 0) }}"
+                                                data-comm-fixed="{{ (float) ($dept->commission_fixed_amount ?? 0) }}"
                                                 {{ $isSelected ? 'selected' : '' }}>
                                             [{{ $dept->code }}] {{ $dept->name }}
                                         </option>
@@ -115,7 +120,7 @@
                             <!-- 3. Head / Product -->
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <label class="text-xs font-bold text-slate-700 uppercase flex items-center gap-1">
+                                    <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
                                         <span>Head / Product</span>
                                         <span class="text-indigo-600 font-extrabold text-[10px] bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">Dept Budget</span>
                                     </label>
@@ -134,7 +139,7 @@
 
                             <!-- 4. Quarter -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Quarter</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Quarter</label>
                                 <select name="quarter" id="quarter_select" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5 bg-white">
                                     <option value="1st Qtr" {{ old('quarter', $bill->quarter) == '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                     <option value="2nd Qtr" {{ old('quarter', $bill->quarter) == '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
@@ -151,7 +156,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                             <!-- Bill # -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Bill # <span class="text-rose-500">*</span></label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Bill # <span class="text-rose-500">*</span></label>
                                 <input type="text" name="bill_number" value="{{ old('bill_number', $bill->bill_number) }}" placeholder="e.g. 10885" required class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-mono py-2.5 @error('bill_number') border-rose-500 @enderror">
                                 @error('bill_number') 
                                     <span class="text-[11px] text-rose-600 font-semibold block mt-1">{{ $message }}</span>
@@ -164,7 +169,7 @@
 
                             <!-- Bill Date -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Bill Date <span class="text-rose-500">*</span></label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Bill Date <span class="text-rose-500">*</span></label>
                                 @php
                                     $formattedDate = $bill->invoice_date ? \Carbon\Carbon::parse($bill->invoice_date)->format('Y-m-d') : date('Y-m-d');
                                 @endphp
@@ -177,7 +182,7 @@
 
                         <!-- THIRD ROW: Bill Status -->
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-slate-700 uppercase">Bill Status:</span>
+                            <span class="text-[11px] font-bold text-slate-700">Bill Status:</span>
                             @php
                                 $isConfirmed = in_array(old('status', $bill->status), ['approved', 'confirmed']);
                             @endphp
@@ -227,11 +232,11 @@
                     <!-- Head Details Inputs (Code & Description - Auto-Synced with dropdown, editable) -->
                     <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Head of Account <span class="text-slate-400 font-normal">(e.g. A03806)</span></label>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Head of Account <span class="text-slate-400 font-normal">(e.g. A03806)</span></label>
                             <input type="text" name="head_code" id="head_code" value="{{ old('head_code', $bill->head_code ?: 'A03970') }}" placeholder="e.g. A03806" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2 bg-white">
                         </div>
                         <div class="sm:col-span-1 lg:col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Account Head Description <span class="text-slate-400 font-normal">(e.g. Transportation of Goods)</span></label>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Account Head Description <span class="text-slate-400 font-normal">(e.g. Transportation of Goods)</span></label>
                             <input type="text" name="head_description" id="head_description" value="{{ old('head_description', $bill->head_description ?: 'Others') }}" placeholder="e.g. Transportation of Goods" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2 bg-white">
                         </div>
                         <input type="hidden" name="head_of_account" id="head_of_account" value="{{ old('head_of_account', $bill->head_of_account) }}">
@@ -245,7 +250,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
                                 </span>
                                 <div>
-                                    <label class="text-xs font-bold text-slate-800 uppercase tracking-wider block">
+                                    <label class="text-xs font-bold text-slate-800 tracking-wider block">
                                         Billing Company / Vendor Details <span class="text-rose-500">*</span>
                                     </label>
                                     <span class="text-[11px] text-slate-400 font-medium">Select company to auto-fill Vendor #, NTN, GST, & SST</span>
@@ -264,10 +269,10 @@
                         </div>
 
                         <!-- Dropdown & Direct Fields Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 items-end bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 items-end bg-slate-50/70 p-3.5 rounded-xl border border-slate-200" style="gap:14px;">
                             <!-- Company Selector (Vendor Name) -->
                             <div class="col-span-1 sm:col-span-2 lg:col-span-1">
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vendor Name</label>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Vendor Name</label>
                                 <select name="company_id" id="company_select" onchange="updateCompanyDetails(true)" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 bg-white shadow-2xs">
                                     @foreach($companies as $comp)
                                         <option value="{{ $comp->id }}" 
@@ -288,7 +293,7 @@
 
                             <!-- Vendor Type Dropdown (AGPR or AG Sindh) -->
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vendor Type</label>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Vendor Type</label>
                                 <select name="vendor_type" id="company_vendor_type" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 bg-white shadow-2xs">
                                     <option value="AGPR" {{ old('vendor_type', $bill->vendor_type ?? 'AGPR') == 'AGPR' ? 'selected' : '' }}>AGPR</option>
                                     <option value="AG Sindh" {{ old('vendor_type', $bill->vendor_type) == 'AG Sindh' ? 'selected' : '' }}>AG Sindh</option>
@@ -297,26 +302,26 @@
 
                             <!-- Vendor Number (separate field) -->
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vendor Number</label>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Vendor Number</label>
                                 <input type="text" name="vendor_number" id="company_vendor_no" value="{{ old('vendor_number', $bill->vendor_number ?? $bill->agpr_vendor_no) }}" oninput="if(document.getElementById('company_agpr_vendor_no_hidden')) document.getElementById('company_agpr_vendor_no_hidden').value = this.value" placeholder="30368984" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white">
                                 <input type="hidden" name="agpr_vendor_no" id="company_agpr_vendor_no_hidden" value="{{ old('vendor_number', $bill->vendor_number ?? $bill->agpr_vendor_no) }}">
                             </div>
 
                             <!-- NTN # -->
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">NTN #</label>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">NTN #</label>
                                 <input type="text" name="ntn_number" id="company_ntn" value="{{ old('ntn_number', $bill->ntn_number) }}" placeholder="3437101-0" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white">
                             </div>
 
                             <!-- GST / STRN # -->
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">GST / STRN #</label>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">GST / STRN #</label>
                                 <input type="text" name="strn_number" id="company_gst" value="{{ old('strn_number', $bill->strn_number) }}" placeholder="3277876289057" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white">
                             </div>
 
                             <!-- SST # -->
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">SST #</label>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">SST #</label>
                                 <input type="text" name="sst_number" id="company_sst" value="{{ old('sst_number', $bill->sst_number) }}" placeholder="S3437101-2" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-blue-500 py-2 bg-white">
                             </div>
                         </div>
@@ -339,7 +344,7 @@
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">2</span>
                             <div>
-                                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Invoice Items & Details</h3>
+                                <h3 class="text-sm font-bold text-slate-900 tracking-wider">Invoice Items & Details</h3>
                                 <p class="text-[11px] text-slate-400">Edit items, optional units, quantities, and rates</p>
                             </div>
                         </div>
@@ -391,13 +396,13 @@
                                       class="w-full text-xs font-mono rounded-xl border-emerald-300 focus:border-emerald-600 focus:ring-emerald-600 placeholder-slate-400 bg-white shadow-inner"
                                       oninput="handleExcelPasteInput()"></textarea>
 
-                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <div class="flex flex-wrap items-center gap-4 text-xs">
-                                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-semibold text-[11px]">
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1" style="row-gap:10px;column-gap:18px;">
+                                <div class="flex flex-wrap items-center gap-4 text-xs" style="column-gap:20px;row-gap:8px;">
+                                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-semibold text-[11px]" style="display:inline-flex;align-items:center;gap:6px;">
                                         <input type="radio" name="paste_mode" value="append" checked class="text-emerald-600 focus:ring-emerald-500">
                                         <span>Append to Table</span>
                                     </label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-semibold text-[11px]">
+                                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-semibold text-[11px]" style="display:inline-flex;align-items:center;gap:6px;">
                                         <input type="radio" name="paste_mode" value="replace" class="text-emerald-600 focus:ring-emerald-500">
                                         <span>Replace Existing Rows</span>
                                     </label>
@@ -423,7 +428,7 @@
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs" id="items-table">
                             <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider">
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold tracking-wider">
                                     <th class="p-3 text-center" style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Date (Rate Lookup)</th>
                                     <th class="p-3 bg-cyan-50/80 text-cyan-900 pol-col">Vehicle / Type</th>
@@ -593,7 +598,7 @@
                                     <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                                 </span>
                                 <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Select Products from Catalog</h4>
+                                    <h4 class="text-sm font-bold text-slate-900">Select Products From Catalog</h4>
                                     <p class="text-[11px] text-slate-500">Pick one or more products to insert into this bill</p>
                                 </div>
                             </div>
@@ -666,7 +671,7 @@
                         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                             <div class="flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">3</span>
-                                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Taxes & Deductions</h3>
+                                <h3 class="text-sm font-bold text-slate-900 tracking-wider">Taxes & Deductions</h3>
                             </div>
                             <span id="pol-tax-lock-badge" class="hidden text-[10px] font-extrabold text-cyan-800 bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-300">Locked 0% (Al-Mehran POL)</span>
                         </div>
@@ -674,7 +679,7 @@
                         <!-- Linked Dual-Input: GST -->
                         <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-200 space-y-2">
                             <div class="flex items-center justify-between">
-                                <label class="text-xs font-bold text-slate-800 uppercase flex items-center gap-1.5">
+                                <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                                     <span>Sales Tax (GST / SST)</span>
                                     <span class="text-[10px] text-slate-400 font-normal">Dual-linked % & PKR</span>
                                 </label>
@@ -717,7 +722,7 @@
                         <!-- Linked Dual-Input: Withholding Tax Deduction -->
                         <div class="p-4 bg-slate-50/70 rounded-xl border border-slate-200 space-y-2">
                             <div class="flex items-center justify-between">
-                                <label class="text-xs font-bold text-slate-800 uppercase flex items-center gap-1.5">
+                                <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                                     <span>Withholding / Income Tax Deduction</span>
                                     <span class="text-[10px] text-slate-400 font-normal">Dual-linked % & PKR</span>
                                 </label>
@@ -747,7 +752,7 @@
 
                         <!-- Milestone Description -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Milestone / Scope of Work Description</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Milestone / Scope of Work Description</label>
                             <textarea name="milestone_description" rows="2" placeholder="e.g. Execution of services under head as per sanctioned grant..." class="w-full text-xs rounded-lg border-slate-300 focus:border-indigo-500 py-2">{{ old('milestone_description', $bill->milestone_description) }}</textarea>
                         </div>
                     </div>
@@ -755,7 +760,7 @@
                     <!-- Right: Live Totals & Real-Time Budget Guard (5 cols) -->
                     <div class="lg:col-span-5 space-y-4">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider pb-2 border-b border-slate-100">
+                            <h4 class="text-xs font-bold text-slate-700 tracking-wider pb-2 border-b border-slate-100">
                                 Invoice Financial Summary
                             </h4>
 
@@ -773,7 +778,7 @@
                                     <span id="deduction_display" class="font-mono font-extrabold text-sm">- PKR 0.00</span>
                                 </div>
                                 <div class="pt-3 border-t-2 border-slate-900 flex justify-between items-center">
-                                    <span class="text-sm font-black text-slate-900 uppercase">Net Payable:</span>
+                                    <span class="text-sm font-black text-slate-900">Net Payable:</span>
                                     <span id="net_display" class="font-mono font-black text-emerald-600 text-lg">PKR 0.00</span>
                                 </div>
                             </div>
@@ -782,7 +787,7 @@
                         <!-- Live Budget Compliance Guard -->
                         <div id="budget-alert-box" class="bg-emerald-50/60 p-5 rounded-2xl border-2 border-emerald-300 shadow-sm space-y-3 transition-colors">
                             <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                                <h4 class="text-xs font-black tracking-wider text-slate-900 flex items-center gap-1.5">
                                     <span>🛡️ Budget Compliance</span>
                                 </h4>
                                 <span id="budget-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
@@ -796,18 +801,20 @@
 
                             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 text-center font-mono">
                                 <div class="bg-white/80 p-2 rounded-lg border border-slate-200/60">
-                                    <div class="text-[10px] text-slate-500 uppercase font-sans font-bold">Dept Avail</div>
+                                    <div class="text-[10px] text-slate-500 font-sans font-bold">Dept Avail</div>
                                     <div id="comp-avail" class="text-xs font-black text-slate-800">PKR 0.00</div>
                                 </div>
                                 <div class="bg-white/80 p-2 rounded-lg border border-slate-200/60">
-                                    <div class="text-[10px] text-slate-500 uppercase font-sans font-bold">This Bill</div>
+                                    <div class="text-[10px] text-slate-500 font-sans font-bold">This Bill</div>
                                     <div id="comp-bill" class="text-xs font-black text-indigo-700">PKR 0.00</div>
                                 </div>
                                 <div class="bg-white/80 p-2 rounded-lg border border-slate-200/60">
-                                    <div class="text-[10px] text-slate-500 uppercase font-sans font-bold">Remaining</div>
+                                    <div class="text-[10px] text-slate-500 font-sans font-bold">Remaining</div>
                                     <div id="comp-rem" class="text-xs font-black text-emerald-700">PKR 0.00</div>
                                 </div>
                             </div>
+
+                            @include('bills.partials.commission_and_limit_widget')
                         </div>
                     </div>
                 </div>
@@ -816,12 +823,12 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                     <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
                         <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">4</span>
-                        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Dispatch & Delivery Tracking</h3>
+                        <h3 class="text-sm font-bold text-slate-900 tracking-wider">Dispatch & Delivery Tracking</h3>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Supporting Document / Invoice Scan (PDF / Image)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Supporting Document / Invoice Scan (PDF / Image)</label>
                             <input type="file" name="attachment" accept=".pdf,.docx,.zip,.jpg,.png" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-lg p-1">
                             @if($bill->attachment_path)
                                 <p class="text-[11px] text-emerald-600 mt-1">✓ Current file uploaded: <a href="{{ asset('storage/' . $bill->attachment_path) }}" target="_blank" class="underline font-bold">View Document</a></p>
@@ -833,14 +840,14 @@
                         <div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bill Dispatch Date</label>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Bill Dispatch Date</label>
                                     @php
                                         $formattedDispatch = $bill->dispatch_date ? \Carbon\Carbon::parse($bill->dispatch_date)->format('Y-m-d') : '';
                                     @endphp
                                     <input type="date" name="dispatch_date" value="{{ old('dispatch_date', $formattedDispatch) }}" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Dispatch Remarks / Mode</label>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Dispatch Remarks / Mode</label>
                                     <input type="text" name="remarks" value="{{ old('remarks', $bill->remarks ?: 'Rider By Hand') }}" placeholder="e.g. Rider By Hand, TCS" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2.5">
                                 </div>
                             </div>
@@ -891,11 +898,11 @@
             <form id="quick-head-form" onsubmit="handleNewHeadSubmit(event)" class="p-5 space-y-3.5">
                 <div class="grid grid-cols-3 gap-3">
                     <div class="col-span-1">
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Head of Account</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Head of Account</label>
                         <input type="text" id="quick_head_code" placeholder="e.g. A03806" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
                     </div>
                     <div class="col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Account Head Description <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Account Head Description <span class="text-rose-500">*</span></label>
                         <input type="text" id="quick_head_name" required placeholder="e.g. Transportation of Goods" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
                     </div>
                 </div>
@@ -903,7 +910,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <!-- 1. Total Original Budget (PKR) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
                             Total Original Budget (PKR)
                         </label>
                         <input type="number" step="0.01" min="0"
@@ -917,7 +924,7 @@
 
                     <!-- 2. Released Budget -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
                             Released Budget <span class="text-rose-500">*</span>
                         </label>
                         <input type="number" step="0.01" min="0"
@@ -933,11 +940,11 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Financial Year</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Financial Year</label>
                         <input type="text" id="quick_head_year" value="2026" placeholder="2026" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Notes / Remarks</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Notes / Remarks</label>
                         <input type="text" id="quick_head_notes" placeholder="e.g. Sanctioned grant for transport" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-indigo-500 py-2">
                     </div>
                 </div>
@@ -972,45 +979,45 @@
 
             <form id="quick-company-form" onsubmit="handleQuickCompanySubmit(event)" class="p-5 space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Company Name <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Company Name <span class="text-rose-500">*</span></label>
                     <input type="text" id="quick_comp_name" required placeholder="e.g. M/S. Apex Tech Solutions" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Vendor No (AGPR)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Vendor No (AGPR)</label>
                         <input type="text" id="quick_comp_vendor_no" placeholder="e.g. 30368984" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">NTN Number</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">NTN Number</label>
                         <input type="text" id="quick_comp_ntn" placeholder="e.g. 3437101-0" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">GST / STRN Number</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">GST / STRN Number</label>
                         <input type="text" id="quick_comp_gst" placeholder="e.g. 3277876289057" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">SST / SRB Number</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">SST / SRB Number</label>
                         <input type="text" id="quick_comp_sst" placeholder="e.g. S3437101-2" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contact Phone</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Contact Phone</label>
                         <input type="text" id="quick_comp_phone" placeholder="e.g. 0331-2449892" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
                         <input type="email" id="quick_comp_email" placeholder="e.g. info@company.com" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Company Address</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Company Address</label>
                     <input type="text" id="quick_comp_address" placeholder="e.g. Office # 1/2 Block # 6, PECHS Karachi" class="w-full text-xs font-semibold rounded-lg border-slate-300 focus:border-blue-500 py-2">
                 </div>
 
@@ -1055,7 +1062,8 @@
                         original: {{ (float) $head->original_budget }},
                         released: {{ (float) $head->released_budget }},
                         expenditure: {{ (float) $head->expenditure }},
-                        balance: {{ (float) $headBal }}
+                        balance: {{ (float) $headBal }},
+                        max_one_bill_limit: {{ $head->max_one_bill_limit !== null ? (float) $head->max_one_bill_limit : 'null' }}
                     },
                     @endforeach
                 ],
@@ -1636,6 +1644,10 @@
                 const headNote = headSelect && headSelect.value ? ` and head <strong class="text-indigo-800">${escapeHtml(headName)}</strong> (PKR ${(headBalance - netPayable).toLocaleString('en-US', { minimumFractionDigits: 2 })} remaining)` : '';
                 alertText.innerHTML = `<strong class="text-emerald-700">Budget Verified!</strong> Invoice amount is fully covered by authorized released funds${headNote}. PKR ` + remaining.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' will remain available in this department.';
             }
+
+            if (typeof window.erpEvalCommissionAndLimit === 'function') {
+                window.erpEvalCommissionAndLimit(netPayable);
+            }
         }
 
         function updateDepartmentDetails() {
@@ -1670,6 +1682,7 @@
                     opt.setAttribute('data-released', h.released || 0);
                     opt.setAttribute('data-spent', h.expenditure || 0);
                     opt.setAttribute('data-balance', h.balance || 0);
+                    opt.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     const codeLabel = h.code ? `[${h.code}] ` : '';
                     opt.textContent = `${codeLabel}${h.name} — Avail: PKR ${parseFloat(h.balance).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
                     if (String(h.id) === String(currentHeadId)) {

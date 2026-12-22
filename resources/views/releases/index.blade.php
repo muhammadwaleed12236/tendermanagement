@@ -460,7 +460,7 @@
                     <div class="rs-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="rs-title">Budget Releases &amp; Allocation Statement</h1>
-                        <p class="rs-subtitle">Department-wise comparative statement of original ceilings, expenditures, quarterly releases, and available balances</p>
+                        <p class="rs-subtitle">Department-Wise Comparative Statement Of Original Ceilings, Expenditures, Quarterly Releases, And Available Balances</p>
                     </div>
                 </div>
 
@@ -678,7 +678,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="4" style="text-align:right;padding-right:16px;">TOTAL</td>
+                                    <td colspan="4" style="text-align:right;padding-right:16px;">Total</td>
                                     <td style="color:#111827;">PKR {{ number_format($totalOriginalBudget, 2) }}</td>
                                     <td style="color:#DC2626;font-weight:900;">PKR {{ number_format($totalExpenditure, 2) }}</td>
                                     <td style="color:#0052B4;">PKR {{ number_format($totalReleasedBudget, 2) }}</td>
@@ -762,7 +762,7 @@
                                 @if($detailObjectHeads->isNotEmpty())
                                     <tfoot>
                                         <tr>
-                                            <td colspan="3" style="text-align:right;padding-right:16px;">TOTAL</td>
+                                            <td colspan="3" style="text-align:right;padding-right:16px;">Total</td>
                                             <td>{{ number_format($detailObjectHeads->sum('original_budget'), 2) }}</td>
                                             <td style="color:#DC2626;font-weight:900;">{{ number_format($detailObjectHeads->sum('expenditure'), 2) }}</td>
                                             <td style="color:#0052B4;">{{ number_format($detailObjectHeads->sum('released_budget'), 2) }}</td>
@@ -877,7 +877,7 @@
                         <div class="rs-banner-divider" style="height:34px;"></div>
                         <div>
                             <h3 class="rs-title" style="font-size:16.5px;">Issue Budget Release Tranche</h3>
-                            <p class="rs-subtitle" style="font-size:11.5px;">Authorize quarterly fund releases per Detail Object Head</p>
+                            <p class="rs-subtitle" style="font-size:11.5px;">Authorize Quarterly Fund Releases Per Detail Object Head</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeReleaseModal()" style="position:relative;z-index:3;border:none;background:rgba(255,255,255,0.18);color:#FFFFFF;width:32px;height:32px;border-radius:8px;font-size:19px;font-weight:700;cursor:pointer;">&times;</button>
@@ -984,7 +984,7 @@
                     <div class="rs-banner-divider" style="height:34px;"></div>
                     <div>
                         <h3 class="rs-title" style="font-size:16.5px;" id="modal-head-dept-name">Department</h3>
-                        <p class="rs-subtitle" style="font-size:11.5px;">Detail Object Desc &amp; Head-wise Budget Allocation (Original &amp; Released Breakdown)</p>
+                        <p class="rs-subtitle" style="font-size:11.5px;">Detail Object Desc &amp; Head-Wise Budget Allocation (Original &amp; Released Breakdown)</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeBudgetDetailModal()" style="position:relative;z-index:3;border:none;background:rgba(255,255,255,0.18);color:#FFFFFF;width:32px;height:32px;border-radius:8px;font-size:19px;font-weight:700;cursor:pointer;">&times;</button>

@@ -138,9 +138,11 @@
         .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); text-decoration: none !important; }
         .bi-banner-pill {
             position: relative;
-            width: 144px;
-            min-width: 144px;
-            height: 46px;
+            width: 132px;
+            min-width: 132px;
+            max-width: 132px;
+            flex: 0 0 132px;
+            height: 42px;
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
@@ -151,22 +153,24 @@
         }
         .bi-banner-pill-lbl {
             position: absolute;
-            top: 6px;
-            left: 12px;
-            right: 28px;
+            top: 5px;
+            left: 10px;
+            right: 24px;
             display: block;
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 600;
-            color: #1E293B;
-            line-height: 1.15;
+            color: #475569;
+            line-height: 1.1;
             margin: 0;
             pointer-events: none;
             z-index: 2;
         }
         .bi-banner-pill-sel {
             width: 100% !important;
-            height: 46px !important;
-            padding: 20px 28px 5px 12px !important;
+            height: 42px !important;
+            padding: 17px 24px 4px 10px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
             margin: 0 !important;
             border: none !important;
             border-radius: 10px !important;
@@ -641,7 +645,7 @@
                     <div class="bi-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="bi-title">Import Budget Allocation &ndash; Excel Import</h1>
-                        <p class="bi-subtitle">Upload Excel (.xlsx / .csv) or paste rows to import budget heads, original budget, expenditure and released budget.</p>
+                        <p class="bi-subtitle">Upload Excel (.xlsx / .csv) Or Paste Rows To Import Budget Heads, Original Budget, Expenditure And Released Budget.</p>
                     </div>
                 </div>
 
@@ -762,7 +766,7 @@
                             <span class="bi-tab-ico" aria-hidden="true">
                                 <i class="fa-solid fa-paste"></i>
                             </span>
-                            <span>1. IMPORTED EXCEL DATA (TAB-SEPARATED)</span>
+                            <span>1. Imported Excel Data (Tab-Separated)</span>
                         </div>
                         <svg class="bi-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
@@ -815,7 +819,7 @@
                             <span class="bi-tab-ico" aria-hidden="true">
                                 <i class="fa-solid fa-table-list"></i>
                             </span>
-                            <span>2. DATA PREVIEW &amp; MAPPING</span>
+                            <span>2. Data Preview &amp; Mapping</span>
                         </div>
                         <svg class="bi-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>

@@ -207,10 +207,9 @@
 
 .dcc-stat-main { min-width: 0; flex: 1 1 auto; }
 .dcc-stat-label {
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.01em;
     color: #5b6b82;
     margin-bottom: 6px;
 }
@@ -340,10 +339,9 @@
     gap: 6px;
 }
 .exp-module-card-meta-lbl {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     color: #64748b;
 }
 .exp-module-card-total {
@@ -437,10 +435,9 @@
 }
 .exp-table thead th {
     padding: 12px 14px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     color: #ffffff !important;
     white-space: nowrap;
 }
@@ -516,11 +513,10 @@
     line-height: 1.15;
 }
 .exp-donut-center .lbl {
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.01em;
     margin-bottom: 2px;
 }
 .exp-legend {
@@ -647,10 +643,9 @@
     min-width: 210px;
 }
 .exp-filter-label {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     color: #5b6b82;
 }
 .exp-search {
@@ -683,12 +678,11 @@
 .exp-field.span-2 { grid-column: 1 / -1; }
 .exp-label {
     display: block;
-    font-size: 0.73rem;
+    font-size: 0.76rem;
     font-weight: 800;
     color: #0e2443;
     margin-bottom: 5px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.01em;
 }
 .exp-label .req { color: #e11d48; margin-left: 2px; }
 .exp-input, .exp-select, .exp-textarea {
@@ -856,10 +850,9 @@
 @media (max-width: 560px) { .exp-kv-list { grid-template-columns: 1fr; } }
 .exp-kv-item { min-width: 0; }
 .exp-kv-label {
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     color: #64748b;
     margin-bottom: 3px;
 }
@@ -882,11 +875,11 @@
 }
 .exp-kv-colon-row {
     display: grid;
-    grid-template-columns: 158px 18px minmax(0, 1fr);
+    grid-template-columns: 142px 14px minmax(0, 1fr);
     align-items: center;
-    column-gap: 8px;
+    column-gap: 10px;
     font-size: 13.5px;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 @media (max-width: 480px) {
     .exp-kv-colon-row { grid-template-columns: 120px 14px minmax(0, 1fr); column-gap: 6px; font-size: 12.5px; }
@@ -1461,12 +1454,11 @@
 .exp-verified-pill {
     background: #16a34a;
     color: #ffffff;
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    text-transform: uppercase;
     padding: 2px 8px;
     border-radius: 5px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
 }
 .exp-ledger-banner-sub {
     font-size: 0.8rem;

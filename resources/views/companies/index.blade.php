@@ -126,14 +126,15 @@
             width: 50px;
             height: 50px;
             border-radius: 12px;
-            background: #FF9800;
-            color: #FFFFFF;
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
+            color: #0052B4;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 23px;
-            box-shadow: 0 3px 9px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 3px 9px rgba(0, 35, 85, 0.18);
         }
         .cmp-banner-divider {
             width: 2px;
@@ -1068,7 +1069,7 @@
                         <div class="cmp-banner-divider" aria-hidden="true"></div>
                         <div style="min-width: 0;">
                             <h1 class="cmp-title">Companies &amp; Supplier Setup</h1>
-                            <p class="cmp-subtitle">Manage company profiles, FBR registrations, invoice templates, and bank disbursement accounts</p>
+                            <p class="cmp-subtitle">Manage Company Profiles, FBR Registrations, Invoice Templates &amp; Bank Disbursement Accounts</p>
                         </div>
                     </div>
                 </div>
@@ -1348,7 +1349,7 @@
                         </div>
                         <div>
                             <h3 class="cmp-modal-title">Add New Company</h3>
-                            <p class="cmp-modal-sub">Configure billing, tax registrations, invoice preferences, and disbursement account details</p>
+                            <p class="cmp-modal-sub">Configure Billing, Tax Registrations, Invoice Preferences &amp; Disbursement Account Details</p>
                         </div>
                     </div>
                     <button type="button" @click="createModalOpen = false"
@@ -1546,7 +1547,7 @@
                         </div>
                         <div>
                             <h3 class="cmp-modal-title">Edit Company Details</h3>
-                            <p class="cmp-modal-sub">Update billing, tax registrations, invoice preferences, and disbursement account details</p>
+                            <p class="cmp-modal-sub">Update Billing, Tax Registrations, Invoice Preferences &amp; Disbursement Account Details</p>
                         </div>
                     </div>
                     <button type="button" @click="editModalOpen = false"

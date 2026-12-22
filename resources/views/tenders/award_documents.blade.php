@@ -774,7 +774,7 @@
                     <div class="ad-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="ad-title">Award Documents (Tender: {{ $tNo }})</h1>
-                        <p class="ad-subtitle">Create, manage and print official letters, performance security, and contract details for the awarded tender.</p>
+                        <p class="ad-subtitle">Create, Manage &amp; Print Official Letters, Performance Security &amp; Contract Details</p>
                     </div>
                 </div>
 
@@ -932,7 +932,7 @@
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
                                     </svg>
                                 </div>
-                                <div class="ad-curved-sub">Generate and print Letter of Intent (LOI) for the successful bidder.</div>
+                                <div class="ad-curved-sub">Generate And Print Letter Of Intent (LOI) For The Successful Bidder.</div>
                             </div>
 
                             <div class="ad-panel-body">
@@ -1067,7 +1067,7 @@
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
                                     </svg>
                                 </div>
-                                <div class="ad-curved-sub">Record the Pay Order or Bank Guarantee details for Performance Security.</div>
+                                <div class="ad-curved-sub">Record The Pay Order Or Bank Guarantee Details For Performance Security.</div>
                             </div>
 
                             <div class="ad-panel-body">
@@ -1213,7 +1213,7 @@
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
                                     </svg>
                                 </div>
-                                <div class="ad-curved-sub">Generate and print Award Letter for the successful bidder.</div>
+                                <div class="ad-curved-sub">Generate And Print Award Letter For The Successful Bidder.</div>
                             </div>
 
                             <div class="ad-panel-body">
@@ -1361,7 +1361,7 @@
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
                                     </svg>
                                 </div>
-                                <div class="ad-curved-sub">Record the contract / work order details after award of contract.</div>
+                                <div class="ad-curved-sub">Record The Contract / Work Order Details After Award Of Contract.</div>
                             </div>
 
                             <div class="ad-panel-body">

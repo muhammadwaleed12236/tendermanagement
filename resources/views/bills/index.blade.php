@@ -67,7 +67,7 @@
                             <div class="text-xl sm:text-2xl font-black stat-card-value my-0.5 truncate">
                                 <span class="text-xs mr-1 font-extrabold text-blue-600">PKR</span>{{ number_format($stats['total_amount'], 0) }}
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium">Cumulative billed</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Cumulative Billed</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 58px; height: 58px;" title="Cumulative Total">
                             <svg class="w-[58px] h-[58px] -rotate-90" viewBox="0 0 36 36">
@@ -86,7 +86,7 @@
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Total Nos. of Bill Generated</span>
+                            <span class="stat-card-label">Total Nos. Of Bills Generated</span>
                             <div class="text-xl sm:text-2xl font-black stat-card-value my-0.5">
                                 {{ str_pad($totalBills, 2, '0', STR_PAD_LEFT) }} <span class="text-xs ml-1 text-slate-400 font-bold">Bills</span>
                             </div>
@@ -114,7 +114,7 @@
                             <div class="text-xl sm:text-2xl font-black stat-card-value my-0.5">
                                 {{ str_pad($pendingBills, 2, '0', STR_PAD_LEFT) }} <span class="text-xs ml-1 text-slate-400 font-bold">Bills</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium">Awaiting sanction</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Awaiting Sanction</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 58px; height: 58px;" title="{{ $pendingPct }}% Pending">
                             <svg class="w-[58px] h-[58px] -rotate-90" viewBox="0 0 36 36">
@@ -134,11 +134,11 @@
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <span class="stat-card-label">Total bills Printed</span>
+                            <span class="stat-card-label">Total Bills Printed</span>
                             <div class="text-xl sm:text-2xl font-black stat-card-value my-0.5">
                                 {{ str_pad($printedBills, 2, '0', STR_PAD_LEFT) }} <span class="text-xs ml-1 text-slate-400 font-bold">Bills</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium">Disbursed & archived</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Disbursed &amp; Archived</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 58px; height: 58px;" title="{{ $printedPct }}% Printed">
                             <svg class="w-[58px] h-[58px] -rotate-90" viewBox="0 0 36 36">
@@ -189,7 +189,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 tracking-wider">
                                 <th class="p-4">Bill #</th>
                                 <th class="p-4">Head of Account</th>
                                 <th class="p-4">Head of Account Description</th>
@@ -319,7 +319,7 @@
                                                             <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
                                                             <span>Invoice Designs</span>
                                                         </span>
-                                                        <span class="text-[9px] bg-rose-100 text-rose-700 px-1 py-0.2 rounded font-extrabold uppercase">7 Patterns</span>
+                                                        <span class="text-[9px] bg-rose-100 text-rose-700 px-1 py-0.2 rounded font-extrabold">7 Patterns</span>
                                                     </a>
                                                 </div>
 
@@ -331,7 +331,7 @@
                                                     $billDefComp = $bill->company ?: $s1;
                                                 @endphp
                                                 <div class="py-1">
-                                                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Company Quotations</div>
+                                                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 tracking-wider">Company Quotations</div>
                                                     @if($s1)
                                                         <a href="{{ route('bills.quotation', [$bill, 1]) }}?company_id={{ $s1->id }}" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-semibold">
                                                             <span class="truncate">{{ $s1->company_name }}</span>
@@ -443,7 +443,7 @@
                 <div class="p-5 space-y-4">
                     <!-- 1. Quick Quotation Companies (Actual Company Names Replacing Quotation 1/2/3) -->
                     <div>
-                        <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: #0e2443;">Select Quotation Company &amp; Rate Tier</label>
+                        <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Select Quotation Company &amp; Rate Tier</label>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <button type="button"
                                     @click="modalQtnNum = 1; modalCompanyId = modalSlot1Id;"
@@ -471,7 +471,7 @@
 
                     <!-- 2. Company / Letterhead Selection -->
                     <div>
-                        <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: #0e2443;">Active Company Letterhead &amp; Template</label>
+                        <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Active Company Letterhead &amp; Template</label>
                         <select x-model="modalCompanyId" class="w-full text-xs font-bold rounded-xl py-2.5 bg-white border" style="border-color: #cbd5e1; color: #0e2443;">
                             @if(isset($companies))
                                 @foreach($companies as $c)
@@ -486,7 +486,7 @@
 
                     <!-- 3. Print Mode Selection -->
                     <div>
-                        <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: #0e2443;">Print Mode</label>
+                        <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Print Mode</label>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button"
                                     @click="modalPrintMode = 'letterhead'"

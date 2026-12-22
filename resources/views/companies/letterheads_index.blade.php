@@ -87,14 +87,15 @@
             width: 48px;
             height: 48px;
             border-radius: 11px;
-            background: #FF9800;
-            color: #FFFFFF;
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
+            color: #0052B4;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 22px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
         .lh-banner-divider {
             width: 2px;
@@ -213,7 +214,7 @@
             font-size: 14.5px;
             font-weight: 700;
             padding: 7px 16px;
-            min-width: 280px;
+            min-width: 240px;
             white-space: nowrap;
         }
         .lh-lock-tab-ico {
@@ -303,8 +304,7 @@
         .lh-preview-tag {
             font-size: 0.7rem;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.01em;
             padding: 2px 8px;
             border-radius: 9999px;
             background: #ffffff;
@@ -403,7 +403,7 @@
                     <div class="lh-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="lh-title">Official Company Letterhead Templates</h1>
-                        <p class="lh-subtitle">Review each company's official blank letterhead and invoice/quotation table template, or customize margins and body layout.</p>
+                        <p class="lh-subtitle">Review Each Company's Official Blank Letterhead And Invoice/Quotation Table Template, Or Customize Margins And Body Layout.</p>
                     </div>
                 </div>
 
@@ -425,7 +425,7 @@
                         <div>
                             <div class="lh-summary-label">Total Companies</div>
                             <div class="lh-summary-count">{{ str_pad((string) $totalCount, 2, '0', STR_PAD_LEFT) }}</div>
-                            <div class="lh-summary-sub">Configured in System</div>
+                            <div class="lh-summary-sub">Configured In System</div>
                         </div>
                     </div>
                     <div class="lh-ring-wrap">
@@ -578,7 +578,7 @@
                                                     @elseif($comp->letterhead_type !== 'full_page')
                                                         <div style="padding: 32px 44px 18px; border-bottom: 3px double #0e2443; display: flex; justify-content: space-between; align-items: flex-start;">
                                                             <div>
-                                                                <div style="font-size: 24px; font-weight: 900; color: #0e2443; text-transform: uppercase;">{{ $comp->company_name }}</div>
+                                                                <div style="font-size: 24px; font-weight: 900; color: #0e2443;">{{ $comp->company_name }}</div>
                                                                 <div style="font-size: 11.5px; color: #475569; margin-top: 4px;">
                                                                     {{ $comp->address ?: 'Karachi, Pakistan' }}
                                                                     @if($comp->contact_number) &nbsp;|&nbsp; Tel: {{ $comp->contact_number }} @endif
@@ -633,7 +633,7 @@
                                                     @elseif($comp->letterhead_type !== 'full_page')
                                                         <div style="padding: 32px 44px 18px; border-bottom: 3px double #0e2443; display: flex; justify-content: space-between; align-items: flex-start;">
                                                             <div>
-                                                                <div style="font-size: 24px; font-weight: 900; color: #0e2443; text-transform: uppercase;">{{ $comp->company_name }}</div>
+                                                                <div style="font-size: 24px; font-weight: 900; color: #0e2443;">{{ $comp->company_name }}</div>
                                                                 <div style="font-size: 11.5px; color: #475569; margin-top: 4px;">{{ $comp->address ?: 'Karachi, Pakistan' }}</div>
                                                             </div>
                                                             <div style="text-align: right;">
@@ -646,7 +646,7 @@
                                                 <div style="flex: 1; padding: 28px 44px;">
                                                     <div style="display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 12px;">
                                                         <div>
-                                                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">Addressed To:</div>
+                                                            <div style="font-size: 10px; font-weight: 700; color: #64748b;">Addressed To:</div>
                                                             <div style="font-weight: 800; color: #0e2443;">{{ $sampleSetup['customerName'] }}</div>
                                                             <div style="color: #475569;">{{ $sampleSetup['customerAddress'] }}</div>
                                                         </div>

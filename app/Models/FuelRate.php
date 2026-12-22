@@ -15,6 +15,7 @@ class FuelRate extends Model
         'rate_date',
         'premier_rate',
         'diesel_rate',
+        'cng_rate',
         'is_holiday',
         'remarks',
         'source',
@@ -27,8 +28,25 @@ class FuelRate extends Model
             'rate_date' => 'date',
             'premier_rate' => 'decimal:2',
             'diesel_rate' => 'decimal:2',
+            'cng_rate' => 'decimal:2',
             'is_holiday' => 'boolean',
         ];
+    }
+
+    public static function getSettings(): array
+    {
+        $path = storage_path('app/fuel_settings.json');
+        $defaults = [
+            'weekly_off_days' => ['Saturday', 'Sunday'],
+            'exclude_holidays_from_billing' => true,
+            'auto_mark_off_days' => true,
+            'default_fuel_type' => 'Petrol',
+        ];
+        if (!file_exists($path)) {
+            return $defaults;
+        }
+        $decoded = json_decode((string) file_get_contents($path), true);
+        return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
     }
 
     public function updater(): BelongsTo
@@ -57,21 +75,24 @@ class FuelRate extends Model
         }
 
         $iso = $date->toDateString();
-        $isWeekend = $date->isWeekend();
+        $settings = self::getSettings();
+        $offDays = $settings['weekly_off_days'] ?? ['Saturday', 'Sunday'];
+        $excludeHolidays = (bool) ($settings['exclude_holidays_from_billing'] ?? true);
+        $autoMarkOff = (bool) ($settings['auto_mark_off_days'] ?? true);
+        $isWeekend = $autoMarkOff && in_array($date->format('l'), $offDays, true);
         $record = self::whereDate('rate_date', $iso)->first();
 
-        $hasRate = $record && ($record->premier_rate !== null || $record->diesel_rate !== null);
+        $hasRate = $record && ($record->premier_rate !== null || $record->diesel_rate !== null || $record->cng_rate !== null);
         $isHoliday = ($record && $record->is_holiday) || ($isWeekend && !$hasRate);
 
         $frozen = false;
         $reason = null;
 
-        if ($record && $record->is_holiday && !$hasRate) {
+        if ($excludeHolidays && (($record && $record->is_holiday && !$hasRate) || ($isWeekend && !$hasRate))) {
             $frozen = true;
-            $reason = $record->remarks ?: 'Holiday / Non-Working Day (Frozen)';
-        } elseif ($isWeekend && !$hasRate) {
-            $frozen = true;
-            $reason = $date->format('l') . ' — Weekend (Frozen)';
+            $reason = ($record && $record->is_holiday)
+                ? ($record->remarks ?: 'Holiday / Non-Working Day (Frozen)')
+                : ($date->format('l') . ' — Weekly Off (Frozen)');
         } elseif (!$record || !$hasRate) {
             $frozen = true;
             $reason = 'No fuel rate available in database for ' . $date->format('d-M-Y');
@@ -88,6 +109,7 @@ class FuelRate extends Model
             'is_holiday' => $isHoliday,
             'premier_rate' => $record?->premier_rate !== null ? (float) $record->premier_rate : null,
             'diesel_rate' => $record?->diesel_rate !== null ? (float) $record->diesel_rate : null,
+            'cng_rate' => $record?->cng_rate !== null ? (float) $record->cng_rate : null,
             'remarks' => $record?->remarks,
         ];
     }

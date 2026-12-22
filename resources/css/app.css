@@ -3,9 +3,11 @@
 @tailwind utilities;
 
 @layer base {
-    body {
-        background-color: #f4efe6;
-        color: #292524;
+    html, body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-style: normal;
+        background-color: #F5F8FE;
+        color: #1F2937;
     }
 }
 
@@ -225,8 +227,7 @@
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     font-size: 0.875rem !important;
     font-weight: 900;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     display: block;
     margin-bottom: 0.2rem;
 }

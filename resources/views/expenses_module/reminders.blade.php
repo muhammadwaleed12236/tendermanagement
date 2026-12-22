@@ -45,7 +45,7 @@
                     <div class="exp-master-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="exp-master-title">Upcoming Payment Reminders</h1>
-                        <p class="exp-master-sub">Track due bills, credit card schedules, snoozed items &amp; record payments cleanly.</p>
+                        <p class="exp-master-sub">Track Due Bills, Credit Card Schedules, Snoozed Items &amp; Record Payments Cleanly</p>
                     </div>
                 </div>
 
@@ -66,7 +66,7 @@
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">Active Reminders</div>
                         <div class="exp-wave-kpi-val">{{ str_pad((string) $activeCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="exp-wave-kpi-sub">Unpaid scheduled items</div>
+                        <div class="exp-wave-kpi-sub">Unpaid Scheduled Items</div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>
@@ -81,7 +81,7 @@
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">Overdue Items</div>
                         <div class="exp-wave-kpi-val" style="color:{{ $overdueCount > 0 ? '#DC2626' : '#0B2863' }};">{{ str_pad((string) $overdueCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="exp-wave-kpi-sub">Past due date requiring attention</div>
+                        <div class="exp-wave-kpi-sub">Past Due Date Requiring Attention</div>
                     </div>
                     <svg class="exp-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-wave)"/>

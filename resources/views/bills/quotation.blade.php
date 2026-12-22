@@ -238,14 +238,60 @@
         }
         .setting-select {
             width: 100%;
-            padding: 6px 8px;
-            border: 1px solid #cbd5e1;
+            height: 36px;
+            padding: 0 10px;
+            border: 1.5px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
             color: #0f172a;
             background: #ffffff;
             outline: none;
+            cursor: pointer;
+        }
+        .setting-select option {
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        @supports (appearance: base-select) {
+            select.setting-select {
+                appearance: base-select !important;
+                align-items: center;
+                gap: 6px;
+            }
+            select.setting-select::picker(select) {
+                appearance: base-select;
+                background: #FFFFFF;
+                border: 1.5px solid #7CA9E6;
+                border-radius: 10px;
+                padding: 5px;
+                margin-top: 3px;
+                box-shadow: 0 12px 28px rgba(15, 41, 74, 0.18);
+                width: max-content;
+                min-width: anchor-size(width);
+                max-height: 280px;
+                overflow-y: auto;
+            }
+            select.setting-select option {
+                display: flex;
+                align-items: center;
+                padding: 8px 12px;
+                min-height: 33px;
+                border-radius: 7px;
+                font-size: 13px;
+                font-weight: 600;
+                color: #0F172A;
+                background: #FFFFFF;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            select.setting-select option::checkmark { display: none; }
+            select.setting-select option:hover,
+            select.setting-select option:focus { background: #EFF6FF; color: #0052B4; }
+            select.setting-select option:checked { background: #0866D9; color: #FFFFFF; font-weight: 700; }
+            select.setting-select::picker-icon { color: #0B2863; font-size: 10px; margin-left: auto; }
         }
         .setting-select:focus { border-color: #2563eb; }
         .lh-seg {

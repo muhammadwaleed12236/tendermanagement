@@ -106,14 +106,15 @@
             width: 48px;
             height: 48px;
             border-radius: 11px;
-            background: #FF9800;
-            color: #FFFFFF;
+            background: #FFFFFF;
+            color: #0052B4;
+            border: 1.5px solid #DBEAFE;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 22px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
         }
         .usr-banner-divider {
             width: 2px;
@@ -396,7 +397,7 @@
                     <div class="usr-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="usr-title">User Accounts &amp; Role Permissions</h1>
-                        <p class="usr-subtitle">Manage user accounts, assign operational roles, customize access and permissions, and monitor account status.</p>
+                        <p class="usr-subtitle">Manage User Accounts, Assign Operational Roles, Customize Access &amp; Permissions &amp; Monitor Account Status</p>
                     </div>
                 </div>
 
@@ -432,45 +433,45 @@
                 </div>
             @endif
 
-            <!-- 4 Lock PDF Wave KPI Cards -->
+            <!-- 4 Lock PDF Wave KPI Cards (Icons Left-Aligned per Theme Standard) -->
             <div class="usr-stats-grid">
                 <div class="usr-wave-kpi kpi-blue">
+                    <div class="usr-wave-ico"><i class="fa-solid fa-users"></i></div>
                     <div class="usr-wave-body">
                         <div class="usr-stat-label">Total Accounts</div>
                         <div class="usr-stat-val">{{ str_pad((string) $totalUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Registered system users</div>
+                        <div class="usr-stat-sub">Registered System Users</div>
                     </div>
-                    <div class="usr-wave-ico"><i class="fa-solid fa-users"></i></div>
                     <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
                 <div class="usr-wave-kpi kpi-green">
+                    <div class="usr-wave-ico"><i class="fa-solid fa-circle-check"></i></div>
                     <div class="usr-wave-body">
                         <div class="usr-stat-label" style="color:#15803D;">Active Users</div>
                         <div class="usr-stat-val" style="color:#15803D;">{{ str_pad((string) $activeUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Currently active &amp; operational</div>
+                        <div class="usr-stat-sub">Currently Active &amp; Operational</div>
                     </div>
-                    <div class="usr-wave-ico"><i class="fa-solid fa-circle-check"></i></div>
                     <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
                 <div class="usr-wave-kpi kpi-amber">
+                    <div class="usr-wave-ico"><i class="fa-solid fa-user-shield"></i></div>
                     <div class="usr-wave-body">
                         <div class="usr-stat-label" style="color:#C2410C;">Admins &amp; Managers</div>
                         <div class="usr-stat-val" style="color:#C2410C;">{{ str_pad((string) $adminUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Users with administrative access</div>
+                        <div class="usr-stat-sub">Users With Administrative Access</div>
                     </div>
-                    <div class="usr-wave-ico"><i class="fa-solid fa-user-shield"></i></div>
                     <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 
                 <div class="usr-wave-kpi kpi-purple">
+                    <div class="usr-wave-ico"><i class="fa-solid fa-briefcase"></i></div>
                     <div class="usr-wave-body">
                         <div class="usr-stat-label" style="color:#6D28D9;">Operational Staff</div>
                         <div class="usr-stat-val" style="color:#6D28D9;">{{ str_pad((string) $staffUsers, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="usr-stat-sub">Accountants, operators, auditors</div>
+                        <div class="usr-stat-sub">Accountants, Operators, Auditors</div>
                     </div>
-                    <div class="usr-wave-ico"><i class="fa-solid fa-briefcase"></i></div>
                     <svg class="usr-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
             </div>

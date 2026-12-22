@@ -35,7 +35,7 @@
     <!-- Lock PDF Curved Section Header for POL Billing System -->
     <div style="background:#F5F8FE;border-bottom:2px solid #1565C0;border-top-left-radius:12px;border-top-right-radius:12px;display:flex;align-items:stretch;justify-content:space-between;min-height:42px;overflow:hidden;">
         <div style="display:flex;align-items:stretch;flex-shrink:0;">
-            <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.015em;text-transform:uppercase;white-space:nowrap;">
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:0.015em;white-space:nowrap;">
                 <span style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.45);display:inline-flex;align-items:center;justify-content:center;">
                     <i class="fa-solid fa-gas-pump"></i>
                 </span>
@@ -71,8 +71,8 @@
                 <span style="width:32px;height:32px;border-radius:8px;background:#EFF6FF;border:1.5px solid #BFDBFE;color:#1565C0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;">
                     <i class="fa-solid fa-file-invoice"></i>
                 </span>
-                <h2 style="margin:0;font-size:20px;font-weight:800;color:#0B2863;text-transform:uppercase;border-bottom:2.5px solid #0B2863;padding-bottom:1px;letter-spacing:0.03em;">
-                    BILL / INVOICE
+                <h2 style="margin:0;font-size:20px;font-weight:800;color:#0B2863;border-bottom:2.5px solid #0B2863;padding-bottom:1px;letter-spacing:0.01em;">
+                    Bill / Invoice
                 </h2>
             </div>
 
@@ -92,7 +92,7 @@
             </div>
             <div class="space-y-1">
                 <div style="font-size:14.5px;font-weight:800;color:#0B2863;">
-                    VENDOR #: <span id="pol_sheet_vendor_no">—</span> (<span id="pol_sheet_vendor_type">—</span>)
+                    Vendor #: <span id="pol_sheet_vendor_no">—</span> (<span id="pol_sheet_vendor_type">—</span>)
                 </div>
                 <div style="display:inline-flex;align-items:stretch;border:1.5px solid #9DC0EC;border-radius:7px;overflow:hidden;font-size:12.5px;background:#FFFFFF;">
                     <span style="padding:3px 12px;background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);font-weight:800;color:#FFFFFF;">NTN #:</span>
@@ -175,7 +175,7 @@
                     <tbody id="pol-items-body"></tbody>
                     <tfoot>
                         <tr class="pol-total-row">
-                            <td>TOTAL</td>
+                            <td>Total</td>
                             <td>-</td>
                             <td id="pol_total_amount_cell">-</td>
                             <td id="pol_total_qty_cell">00.000 Ltrs.</td>

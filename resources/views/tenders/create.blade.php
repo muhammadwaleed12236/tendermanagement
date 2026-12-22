@@ -770,7 +770,7 @@
                     <div style="min-width: 0;">
                         <h1 class="tender-banner-title">{{ $isEdit ? 'Edit Tender' : 'Create New Tender' }}</h1>
                         <p class="tender-banner-subtitle">
-                            {{ $isEdit ? 'Update official procurement details, schedule, requirements, and document information.' : 'Enter official procurement details, schedule, requirements, and document information.' }}
+                            {{ $isEdit ? 'Update Official Procurement Details, Schedule, Requirements & Document Information' : 'Enter Official Procurement Details, Schedule, Requirements & Document Information' }}
                         </p>
                     </div>
                 </div>

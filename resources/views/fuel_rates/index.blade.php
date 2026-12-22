@@ -104,15 +104,15 @@
             width: 46px;
             height: 46px;
             border-radius: 11px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
+            color: #0052B4;
             font-size: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
 
         .fr-banner-divider {
@@ -414,15 +414,45 @@
             color: #FFFFFF;
         }
 
+        /* Main Upper & Lower Responsive Split Layout (Explicit Grid - No Tailwind Reliance) */
+        .fr-split-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (min-width: 1024px) {
+            .fr-split-grid {
+                grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+            }
+        }
+        .fr-lower-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (min-width: 1024px) {
+            .fr-lower-grid {
+                grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+            }
+        }
+
         /* Quick Action Tiles */
+        .fr-qa-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
         .fr-qa-tile {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            gap: 6px;
-            padding: 14px 10px;
+            gap: 7px;
+            min-height: 88px;
+            padding: 12px 10px;
             border-radius: 12px;
             border: 1.5px solid #BFDBFE;
             background: #F8FBFF;
@@ -437,6 +467,33 @@
             background: #EFF6FF;
             border-color: #1565C0;
             transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.12);
+        }
+        .fr-cal17-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: 1.5px solid #1E293B;
+            background: #FFFFFF;
+            display: inline-flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+        }
+        .fr-cal17-top {
+            height: 9px;
+            background: #DC2626;
+            border-bottom: 1px solid #1E293B;
+        }
+        .fr-cal17-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            color: #0F172A;
+            line-height: 1;
         }
 
         /* Lock PDF Pagination */
@@ -508,7 +565,7 @@
                     <div class="fr-banner-divider"></div>
                     <div>
                         <h1 class="fr-title">Daily Fuel Rates &amp; Excel Importer</h1>
-                        <p class="fr-subtitle">Manage daily fuel rates, update prices and import data from Excel file.</p>
+                        <p class="fr-subtitle">Manage Daily Fuel Rates, Update Prices &amp; Import Data From Excel File</p>
                     </div>
                 </div>
 
@@ -599,9 +656,9 @@
             </div>
 
             <!-- 3. Upper Row: Daily Fuel Rates Table (8 cols) + Add / Update Daily Rate Form (4 cols) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="fr-split-grid">
                 <!-- Left: Daily Fuel Rates Table -->
-                <div class="lg:col-span-8 fr-card">
+                <div class="fr-card">
                     <div class="fr-section-bar">
                         <div class="fr-tab-left">
                             <div class="fr-curved-tab">
@@ -620,12 +677,6 @@
                                     <input type="text" name="search" value="{{ $search }}" placeholder="Search Date..."
                                            style="height:31px;width:155px;border-radius:8px;border:1.5px solid #9DC0EC;padding:0 8px 0 26px;font-size:11.5px;font-weight:600;color:#0F172A;">
                                 </div>
-                                <select name="per_page" onchange="this.form.submit()"
-                                        style="height:31px;border-radius:8px;border:1.5px solid #9DC0EC;padding:0 8px;font-size:11.5px;font-weight:700;color:#0B2863;background:#FFFFFF;" title="Rows per page">
-                                    @foreach([5, 10, 25, 50] as $ps)
-                                        <option value="{{ $ps }}" {{ (int) ($perPage ?? 10) === $ps ? 'selected' : '' }}>{{ $ps }} / page</option>
-                                    @endforeach
-                                </select>
                             </form>
 
                             <a href="{{ route('fuel-rates.export', ['search' => $search]) }}"
@@ -644,12 +695,13 @@
                             <table class="tr-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:68px;white-space:nowrap;">Sr. No.</th>
+                                        <th style="width:64px;white-space:nowrap;">Sr. No.</th>
                                         <th><i class="fa-regular fa-calendar mr-1 text-blue-700"></i>Date</th>
                                         <th><i class="fa-regular fa-clock mr-1 text-blue-700"></i>Day</th>
                                         <th><i class="fa-solid fa-gas-pump mr-1 text-blue-700"></i>Petrol Rate (Rs.)</th>
                                         <th><i class="fa-solid fa-oil-can mr-1 text-blue-700"></i>Diesel Rate (Rs.)</th>
-                                        <th><i class="fa-solid fa-chart-simple mr-1 text-blue-700"></i>Status</th>
+                                        <th><i class="fa-solid fa-fire-flame-simple mr-1 text-blue-700"></i>CNG Rate (Rs.)</th>
+                                        <th><i class="fa-solid fa-signal mr-1 text-blue-700"></i>Status</th>
                                         <th><i class="fa-solid fa-gear mr-1 text-blue-700"></i>Action</th>
                                     </tr>
                                 </thead>
@@ -663,6 +715,7 @@
                                             <td>{{ $r->rate_date->format('l') }}</td>
                                             <td class="font-semibold">{{ $r->premier_rate !== null ? number_format((float) $r->premier_rate, 2) : '-' }}</td>
                                             <td class="font-semibold">{{ $r->diesel_rate !== null ? number_format((float) $r->diesel_rate, 2) : '-' }}</td>
+                                            <td class="font-semibold">{{ $r->cng_rate !== null ? number_format((float) $r->cng_rate, 2) : '-' }}</td>
                                             <td>
                                                 @if($r->is_holiday)
                                                     <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold">Holiday</span>
@@ -673,7 +726,7 @@
                                             <td>
                                                 <div class="inline-flex items-center justify-center gap-1.5">
                                                     <button type="button"
-                                                            onclick='loadRateIntoForm(@json($r->rate_date->toDateString()), @json($r->premier_rate), @json($r->diesel_rate), {{ $r->is_holiday ? "true" : "false" }}, @json($r->remarks ?? ""))'
+                                                            onclick='loadRateIntoForm(@json($r->rate_date->toDateString()), @json($r->premier_rate), @json($r->diesel_rate), @json($r->cng_rate), {{ $r->is_holiday ? "true" : "false" }}, @json($r->remarks ?? ""))'
                                                             class="tr-act-btn tr-act-edit" title="Edit Rate in Form">
                                                         <i class="fa-solid fa-pen text-[11px]"></i>
                                                     </button>
@@ -690,7 +743,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="7" class="py-8 text-slate-500 font-semibold">No fuel rates recorded yet. Add one on the right or import an Excel sheet.</td>
+                                            <td colspan="8" class="py-8 text-slate-500 font-semibold">No fuel rates recorded yet. Add one on the right or import an Excel sheet.</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -702,7 +755,7 @@
                 </div>
 
                 <!-- Right: Add / Update Daily Rate Form -->
-                <div class="lg:col-span-4 fr-card">
+                <div class="fr-card">
                     <div class="fr-section-bar">
                         <div class="fr-tab-left">
                             <div class="fr-curved-tab">
@@ -717,8 +770,9 @@
 
                     <form action="{{ route('fuel-rates.store') }}" method="POST" id="rate_entry_form" class="fr-card-body flex flex-col justify-between gap-3">
                         @csrf
+                        <input type="hidden" name="active_fuel_tab" id="active_fuel_tab_input" value="{{ strtolower($fuelSettings['default_fuel_type'] ?? 'petrol') }}">
                         <div class="space-y-3">
-                            <!-- Petrol / Diesel Tabs -->
+                            <!-- Petrol / Diesel / CNG Exclusive Tabs -->
                             <div class="flex items-center gap-2">
                                 <button type="button" id="ftab_petrol" onclick="switchFuelInputTab('petrol')" class="fr-fuel-tab active">
                                     <i class="fa-solid fa-gas-pump"></i> <span>Petrol</span>
@@ -726,28 +780,36 @@
                                 <button type="button" id="ftab_diesel" onclick="switchFuelInputTab('diesel')" class="fr-fuel-tab">
                                     <i class="fa-solid fa-oil-can"></i> <span>Diesel</span>
                                 </button>
+                                <button type="button" id="ftab_cng" onclick="switchFuelInputTab('cng')" class="fr-fuel-tab">
+                                    <i class="fa-solid fa-fire-flame-simple"></i> <span>CNG</span>
+                                </button>
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-extrabold text-[#0B2863] uppercase mb-1">Date</label>
+                                <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">Date</label>
                                 <input type="date" name="rate_date" id="form_rate_date" required value="{{ old('rate_date', date('Y-m-d')) }}" class="fr-input">
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2.5">
+                            <div>
                                 <div id="wrap_premier_rate">
-                                    <label class="block text-[11px] font-extrabold text-[#0B2863] uppercase mb-1">Petrol Rate (Rs.)</label>
+                                    <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">Petrol Rate (Rs.)</label>
                                     <input type="number" step="0.01" min="0" name="premier_rate" id="form_premier_rate"
                                            value="{{ old('premier_rate', $latestP) }}" placeholder="e.g. 313.50" class="fr-input">
                                 </div>
-                                <div id="wrap_diesel_rate">
-                                    <label class="block text-[11px] font-extrabold text-[#0B2863] uppercase mb-1">Diesel Rate (Rs.)</label>
+                                <div id="wrap_diesel_rate" style="display: none;">
+                                    <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">Diesel Rate (Rs.)</label>
                                     <input type="number" step="0.01" min="0" name="diesel_rate" id="form_diesel_rate"
                                            value="{{ old('diesel_rate', $latestD) }}" placeholder="e.g. 341.00" class="fr-input">
+                                </div>
+                                <div id="wrap_cng_rate" style="display: none;">
+                                    <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">CNG Rate (Rs.)</label>
+                                    <input type="number" step="0.01" min="0" name="cng_rate" id="form_cng_rate"
+                                           value="{{ old('cng_rate', $latestRate?->cng_rate) }}" placeholder="e.g. 210.00" class="fr-input">
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-extrabold text-[#0B2863] uppercase mb-1">Status</label>
+                                <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">Status</label>
                                 <div class="flex items-center gap-5 pt-1 text-xs font-bold text-slate-800">
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer">
                                         <input type="radio" name="is_holiday" value="0" id="form_status_working" checked class="accent-blue-600">
@@ -761,7 +823,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-extrabold text-[#0B2863] uppercase mb-1">Remarks (Optional)</label>
+                                <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">Remarks (Optional)</label>
                                 <input type="text" name="remarks" id="form_remarks" value="{{ old('remarks') }}"
                                        placeholder="Rate as per official notification" class="fr-input">
                             </div>
@@ -782,9 +844,9 @@
             </div>
 
             <!-- 4. Lower Row: Excel Importer (4 cols) + Preview Panel (5 cols) + Quick Actions (3 cols) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="fr-lower-grid">
                 <!-- Excel Importer -->
-                <div class="lg:col-span-4 fr-card">
+                <div class="fr-card">
                     <div class="fr-section-bar">
                         <div class="fr-tab-left">
                             <div class="fr-curved-tab">
@@ -837,7 +899,7 @@
                 </div>
 
                 <!-- Live Import Preview / Validation Queue -->
-                <div class="lg:col-span-5 fr-card">
+                <div class="fr-card">
                     <div class="fr-section-bar">
                         <div class="fr-tab-left">
                             <div class="fr-curved-tab">
@@ -850,39 +912,30 @@
                         </div>
                         @if(!empty($previewRows))
                             <div class="fr-bar-right text-[11px] font-extrabold text-blue-800">
-                                Preview ({{ count($previewRows) }} Records) &bull; Errors ({{ count($previewErrors) }})
+                                Preview ({{ count($previewRows) }} Records)
                             </div>
                         @endif
                     </div>
 
                     <div class="fr-card-body space-y-2.5">
                         @if(!empty($previewRows))
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="togglePreviewTab('ok')" id="ptab_ok" class="px-3 py-1 rounded-lg bg-[#0866D9] text-white text-xs font-bold cursor-pointer">
-                                    Preview ({{ count($previewRows) }} Records)
-                                </button>
-                                <button type="button" onclick="togglePreviewTab('err')" id="ptab_err" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
-                                    Errors ({{ count($previewErrors) }} Found)
-                                </button>
-                            </div>
-
-                            <div id="preview_pane_ok" class="max-h-36 overflow-y-auto border border-blue-200 rounded-xl">
-                                <table class="w-full text-center text-xs border-collapse">
-                                    <thead class="bg-[#E3F2FD] text-[#0B2863] font-bold">
+                            <div id="preview_pane_ok" class="tr-table-wrap max-h-44 overflow-y-auto">
+                                <table class="tr-table">
+                                    <thead>
                                         <tr>
-                                            <th class="p-1.5">Date</th>
-                                            <th class="p-1.5">Petrol Rate</th>
-                                            <th class="p-1.5">Diesel Rate</th>
-                                            <th class="p-1.5">Status</th>
+                                            <th><i class="fa-regular fa-calendar-days text-[#0866D9] mr-1"></i>Date</th>
+                                            <th><i class="fa-solid fa-gas-pump text-[#0866D9] mr-1"></i>Petrol Rate</th>
+                                            <th><i class="fa-solid fa-oil-can text-[#0866D9] mr-1"></i>Diesel Rate</th>
+                                            <th><i class="fa-solid fa-signal text-[#0866D9] mr-1"></i>Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-slate-100">
+                                    <tbody>
                                         @foreach(array_slice($previewRows, 0, 50) as $pr)
                                             <tr>
-                                                <td class="p-1.5 font-semibold">{{ \Carbon\Carbon::parse($pr['rate_date'])->format('d-m-Y') }}</td>
-                                                <td class="p-1.5">{{ $pr['premier_rate'] !== null ? number_format($pr['premier_rate'], 2) : '-' }}</td>
-                                                <td class="p-1.5">{{ $pr['diesel_rate'] !== null ? number_format($pr['diesel_rate'], 2) : '-' }}</td>
-                                                <td class="p-1.5 font-bold {{ !empty($pr['is_holiday']) ? 'text-amber-600' : (($pr['status'] ?? '') === 'duplicate_db' ? 'text-blue-700' : 'text-emerald-700') }}">
+                                                <td class="font-semibold">{{ \Carbon\Carbon::parse($pr['rate_date'])->format('d-m-Y') }}</td>
+                                                <td>{{ $pr['premier_rate'] !== null ? number_format($pr['premier_rate'], 2) : '-' }}</td>
+                                                <td>{{ $pr['diesel_rate'] !== null ? number_format($pr['diesel_rate'], 2) : '-' }}</td>
+                                                <td class="font-bold {{ !empty($pr['is_holiday']) ? 'text-amber-600' : (($pr['status'] ?? '') === 'duplicate_db' ? 'text-blue-700' : 'text-emerald-700') }}">
                                                     {{ !empty($pr['is_holiday']) ? 'Holiday' : (($pr['status'] ?? '') === 'duplicate_db' ? 'Duplicate' : 'OK') }}
                                                 </td>
                                             </tr>
@@ -891,17 +944,9 @@
                                 </table>
                             </div>
 
-                            <div id="preview_pane_err" class="hidden max-h-36 overflow-y-auto border border-red-200 bg-red-50 rounded-xl p-2.5 text-xs text-red-800 space-y-1">
-                                @forelse($previewErrors as $err)
-                                    <div>&bull; {{ $err }}</div>
-                                @empty
-                                    <div class="text-emerald-700 font-bold">No syntax or date errors found!</div>
-                                @endforelse
-                            </div>
-
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                                 <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-                                    {{ $previewStats['duplicate_db_count'] ?? 0 }} Duplicate Date(s) Found
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>{{ $previewStats['duplicate_db_count'] ?? 0 }} Duplicate Date(s) Found
                                 </span>
                                 <div class="flex items-center gap-2">
                                     <form action="{{ route('fuel-rates.import.cancel') }}" method="POST">
@@ -925,7 +970,7 @@
                 </div>
 
                 <!-- Quick Actions -->
-                <div class="lg:col-span-3 fr-card">
+                <div class="fr-card">
                     <div class="fr-section-bar">
                         <div class="fr-tab-left">
                             <div class="fr-curved-tab">
@@ -938,57 +983,67 @@
                         </div>
                     </div>
 
-                    <div class="fr-card-body grid grid-cols-2 gap-2.5">
-                        <button type="button" onclick="openViewReportsModal()" class="fr-qa-tile">
-                            <i class="fa-solid fa-chart-column text-xl text-blue-700"></i>
-                            <span>View Reports (PDF/Excel)</span>
-                        </button>
-
-                        <form action="{{ route('fuel-rates.import.undo') }}" method="POST"
-                              onsubmit="return confirm('Rollback the last Excel fuel rate import?')">
-                            @csrf
-                            <button type="submit" {{ empty($canUndoImport) ? 'disabled' : '' }}
-                                    class="fr-qa-tile w-full h-full {{ empty($canUndoImport) ? 'opacity-50 cursor-not-allowed' : '' }}">
-                                <i class="fa-solid fa-rotate-left text-xl text-indigo-700"></i>
-                                <span>Undo Import</span>
+                    <div class="fr-card-body">
+                        <div class="fr-qa-grid">
+                            <button type="button" onclick="openViewReportsModal()" class="fr-qa-tile">
+                                <span class="fr-cal17-badge" aria-hidden="true">
+                                    <span class="fr-cal17-top"></span>
+                                    <span class="fr-cal17-body">17</span>
+                                </span>
+                                <span>View Reports<br>(PDF/Excel)</span>
                             </button>
-                        </form>
 
-                        <a href="{{ route('fuel-rates.holidays') }}" class="fr-qa-tile">
-                            <i class="fa-solid fa-calendar-day text-xl text-red-600"></i>
-                            <span>Manage Holidays</span>
-                        </a>
+                            <form action="{{ route('fuel-rates.import.undo') }}" method="POST"
+                                  style="display:flex;"
+                                  onsubmit="return confirm('Rollback the last Excel fuel rate import?')">
+                                @csrf
+                                <button type="submit" {{ empty($canUndoImport) ? 'disabled' : '' }}
+                                        style="width:100%;"
+                                        class="fr-qa-tile {{ empty($canUndoImport) ? 'opacity-50 cursor-not-allowed' : '' }}">
+                                    <i class="fa-solid fa-arrows-left-right text-xl text-blue-900"></i>
+                                    <span>Undo Import</span>
+                                </button>
+                            </form>
 
-                        <a href="{{ route('fuel-rates.settings') }}" class="fr-qa-tile">
-                            <i class="fa-solid fa-gear text-xl text-slate-700"></i>
-                            <span>Settings</span>
-                        </a>
+                            <a href="{{ route('fuel-rates.holidays') }}" class="fr-qa-tile">
+                                <i class="fa-solid fa-calendar-check text-xl text-blue-700"></i>
+                                <span>Manage<br>Holidays</span>
+                            </a>
+
+                            <a href="{{ route('fuel-rates.settings') }}" class="fr-qa-tile">
+                                <i class="fa-solid fa-gear text-xl text-blue-700"></i>
+                                <span>Settings</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- View Reports Popup Modal (Spec 2.6 + Al-Madina ERP Fuel Rates Dashboard) -->
-    <div id="view_reports_modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
-        <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
-                <div class="flex items-center gap-2 font-bold text-sm">
-                    <i class="fa-solid fa-chart-bar"></i>
-                    <span>View Reports &mdash; Daily Fuel Rates</span>
+    <!-- View Reports Popup Modal -->
+    <div id="view_reports_modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4" style="backdrop-filter: blur(2px);">
+        <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl" style="background:#FFFFFF;border:2px solid #1565C0;border-radius:16px;">
+            <div style="background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #003E92;">
+                <div style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; color: #FFFFFF;">
+                    <span style="width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.45); display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </span>
+                    <span>View Reports</span>
                 </div>
-                <button type="button" onclick="closeViewReportsModal()" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeViewReportsModal()" aria-label="Close modal"
+                        style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.65); color: #FFFFFF; font-size: 20px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">&times;</button>
             </div>
 
-            <div class="p-4 space-y-3">
-                <div class="flex flex-wrap items-end gap-2.5">
+            <div class="p-4 space-y-3" style="padding: 16px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;">
                     <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-slate-600 mb-1">From Date</label>
-                        <input type="date" id="rep_from_date" value="{{ date('Y-m-01') }}" class="fr-input w-40">
+                        <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">From Date:</label>
+                        <input type="date" id="rep_from_date" value="{{ date('Y-m-01') }}" class="fr-input" style="width: 155px;">
                     </div>
                     <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-slate-600 mb-1">To Date</label>
-                        <input type="date" id="rep_to_date" value="{{ date('Y-m-t') }}" class="fr-input w-40">
+                        <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">To Date:</label>
+                        <input type="date" id="rep_to_date" value="{{ date('Y-m-t') }}" class="fr-input" style="width: 155px;">
                     </div>
                     <button type="button" onclick="loadFuelReportRows()"
                             style="height:36px;padding:0 16px;border-radius:9px;background:#0866D9;color:#FFFFFF;font-size:12px;font-weight:700;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
@@ -1008,24 +1063,25 @@
                     <table class="tr-table">
                         <thead>
                             <tr>
-                                <th>Sr. No.</th>
-                                <th>Date</th>
-                                <th>Day</th>
-                                <th>Petrol Rate (Rs.)</th>
-                                <th>Diesel Rate (Rs.)</th>
-                                <th>Status</th>
-                                <th>Remarks</th>
+                                <th style="width:54px;">#</th>
+                                <th><i class="fa-regular fa-calendar-days text-[#0866D9] mr-1"></i>Date</th>
+                                <th><i class="fa-regular fa-calendar text-[#0866D9] mr-1"></i>Day</th>
+                                <th><i class="fa-solid fa-gas-pump text-[#0866D9] mr-1"></i>Petrol Rate (Rs.)</th>
+                                <th><i class="fa-solid fa-oil-can text-[#0866D9] mr-1"></i>Diesel Rate (Rs.)</th>
+                                <th><i class="fa-solid fa-fire-flame-simple text-[#0866D9] mr-1"></i>CNG Rate (Rs.)</th>
+                                <th><i class="fa-solid fa-signal text-[#0866D9] mr-1"></i>Status</th>
+                                <th><i class="fa-regular fa-note-sticky text-[#0866D9] mr-1"></i>Remarks</th>
                             </tr>
                         </thead>
                         <tbody id="rep_table_body">
-                            <tr><td colspan="7" class="py-6 text-slate-500">Click Generate Report to load records.</td></tr>
+                            <tr><td colspan="8" class="py-6 text-slate-500">Click Generate Report to load records.</td></tr>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="flex items-center justify-between text-xs font-bold text-slate-700">
                     <span id="rep_count_lbl">Showing 0 entries</span>
-                    <button type="button" onclick="closeViewReportsModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold cursor-pointer">Close</button>
+                    <button type="button" onclick="closeViewReportsModal()" style="padding: 7px 16px; border-radius: 8px; border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #0B2863; font-weight: 700; cursor: pointer;">Close</button>
                 </div>
             </div>
         </div>
@@ -1033,18 +1089,41 @@
 
     <script>
         function switchFuelInputTab(tab) {
+            const activeInp = document.getElementById('active_fuel_tab_input');
+            if (activeInp) activeInp.value = tab;
+
             document.getElementById('ftab_petrol')?.classList.toggle('active', tab === 'petrol');
             document.getElementById('ftab_diesel')?.classList.toggle('active', tab === 'diesel');
+            document.getElementById('ftab_cng')?.classList.toggle('active', tab === 'cng');
+
+            const wP = document.getElementById('wrap_premier_rate');
+            const wD = document.getElementById('wrap_diesel_rate');
+            const wC = document.getElementById('wrap_cng_rate');
+            if (wP) wP.style.display = tab === 'petrol' ? 'block' : 'none';
+            if (wD) wD.style.display = tab === 'diesel' ? 'block' : 'none';
+            if (wC) wC.style.display = tab === 'cng' ? 'block' : 'none';
+
             if (tab === 'petrol') document.getElementById('form_premier_rate')?.focus();
-            else document.getElementById('form_diesel_rate')?.focus();
+            else if (tab === 'diesel') document.getElementById('form_diesel_rate')?.focus();
+            else document.getElementById('form_cng_rate')?.focus();
         }
 
-        function loadRateIntoForm(isoDate, premier, diesel, isHoliday, remarks) {
+        function loadRateIntoForm(isoDate, premier, diesel, cng, isHoliday, remarks) {
             document.getElementById('form_rate_date').value = isoDate || '';
             document.getElementById('form_premier_rate').value = premier ?? '';
             document.getElementById('form_diesel_rate').value = diesel ?? '';
+            if (document.getElementById('form_cng_rate')) {
+                document.getElementById('form_cng_rate').value = cng ?? '';
+            }
             document.getElementById('form_remarks').value = remarks || '';
             document.getElementById(isHoliday ? 'form_status_holiday' : 'form_status_working').checked = true;
+            if ((cng !== null && cng !== '') && (premier === null || premier === '') && (diesel === null || diesel === '')) {
+                switchFuelInputTab('cng');
+            } else if ((diesel !== null && diesel !== '') && (premier === null || premier === '')) {
+                switchFuelInputTab('diesel');
+            } else {
+                switchFuelInputTab('petrol');
+            }
             document.getElementById('rate_entry_form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
@@ -1052,20 +1131,18 @@
             document.getElementById('form_rate_date').value = '{{ date("Y-m-d") }}';
             document.getElementById('form_premier_rate').value = '';
             document.getElementById('form_diesel_rate').value = '';
+            if (document.getElementById('form_cng_rate')) {
+                document.getElementById('form_cng_rate').value = '';
+            }
             document.getElementById('form_remarks').value = '';
             document.getElementById('form_status_working').checked = true;
+            switchFuelInputTab(@json(strtolower($fuelSettings['default_fuel_type'] ?? 'petrol')));
         }
 
-        function togglePreviewTab(which) {
-            document.getElementById('preview_pane_ok')?.classList.toggle('hidden', which !== 'ok');
-            document.getElementById('preview_pane_err')?.classList.toggle('hidden', which !== 'err');
-            document.getElementById('ptab_ok').className = which === 'ok'
-                ? 'px-3 py-1 rounded-lg bg-[#0866D9] text-white text-xs font-bold cursor-pointer'
-                : 'px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer';
-            document.getElementById('ptab_err').className = which === 'err'
-                ? 'px-3 py-1 rounded-lg bg-[#0866D9] text-white text-xs font-bold cursor-pointer'
-                : 'px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer';
-        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const defTab = @json(strtolower($fuelSettings['default_fuel_type'] ?? 'petrol'));
+            switchFuelInputTab(['petrol', 'diesel', 'cng'].includes(defTab) ? defTab : 'petrol');
+        });
 
         function openViewReportsModal() {
             const m = document.getElementById('view_reports_modal');
@@ -1085,7 +1162,7 @@
             const toD = document.getElementById('rep_to_date').value;
             const tbody = document.getElementById('rep_table_body');
             const lbl = document.getElementById('rep_count_lbl');
-            tbody.innerHTML = '<tr><td colspan="7" class="py-5 font-semibold text-slate-500">Loading...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" class="py-5 font-semibold text-slate-500">Loading...</td></tr>';
 
             try {
                 const res = await fetch(`{{ route('fuel-rates.reports') }}?from_date=${encodeURIComponent(fromD)}&to_date=${encodeURIComponent(toD)}`, {
@@ -1095,7 +1172,7 @@
                 const rows = data.rows || [];
                 lbl.textContent = `Showing 1 to ${rows.length} of ${rows.length} entries`;
                 if (!rows.length) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-slate-500">No fuel rates found in this date range.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-slate-500">No fuel rates found in this date range.</td></tr>';
                     return;
                 }
                 tbody.innerHTML = rows.map(r => `
@@ -1105,12 +1182,13 @@
                         <td>${r.day}</td>
                         <td>${r.premier_rate}</td>
                         <td>${r.diesel_rate}</td>
+                        <td>${r.cng_rate ?? '-'}</td>
                         <td><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.status === 'Holiday' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${r.status}</span></td>
                         <td>${r.remarks}</td>
                     </tr>
                 `).join('');
             } catch (e) {
-                tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-red-600 font-bold">Failed to load report.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-red-600 font-bold">Failed to load report.</td></tr>';
             }
         }
 

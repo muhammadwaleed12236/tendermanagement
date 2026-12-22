@@ -508,7 +508,7 @@
                     <div class="eps-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="eps-banner-title">e-PADS Record Details</h1>
-                        <p class="eps-banner-sub">Complete procurement, bid and award information</p>
+                        <p class="eps-banner-sub">Complete Procurement, Bid &amp; Award Information</p>
                     </div>
                 </div>
                 <div class="eps-banner-right">

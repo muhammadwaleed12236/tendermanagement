@@ -217,8 +217,7 @@
         .pic-kpi-label {
             font-size: 14px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             color: #173870;
             line-height: 1.25;
         }
@@ -814,7 +813,7 @@
                     <div class="pic-banner-divider"></div>
                     <div>
                         <h1 class="pic-title">Product &amp; Item Catalog</h1>
-                        <p class="pic-subtitle">Manage standardized procurement products, categories, account heads, and unit rates.</p>
+                        <p class="pic-subtitle">Manage Standardized Procurement Products, Categories, Account Heads &amp; Unit Rates</p>
                     </div>
                 </div>
 
@@ -865,7 +864,7 @@
                     <div class="pic-kpi-body">
                         <div class="pic-kpi-label">Total Catalog Items</div>
                         <div class="pic-kpi-val">{{ str_pad((string) $totalCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="pic-kpi-sub">Active standardized products &amp; rates</div>
+                        <div class="pic-kpi-sub">Active Standardized Products &amp; Rates</div>
                     </div>
                     <div class="pic-kpi-icon">
                         <i class="fa-solid fa-cube"></i>
@@ -881,7 +880,7 @@
                     <div class="pic-kpi-body">
                         <div class="pic-kpi-label">Active Account Heads</div>
                         <div class="pic-kpi-val">{{ str_pad((string) $activeHeadsCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="pic-kpi-sub">Mapped object heads &amp; {{ str_pad((string) $categories->count(), 2, '0', STR_PAD_LEFT) }} categories</div>
+                        <div class="pic-kpi-sub">Mapped Object Heads &amp; {{ str_pad((string) $categories->count(), 2, '0', STR_PAD_LEFT) }} Categories</div>
                     </div>
                     <div class="pic-kpi-icon">
                         <i class="fa-solid fa-tags"></i>
@@ -1257,7 +1256,7 @@
                                            x-model="formProd.head_of_account"
                                            @input="formDirty = true; autoFillDescFromCode($event.target.value)"
                                            placeholder="e.g. A03901"
-                                           class="pic-form-control uppercase">
+                                           class="pic-form-control">
                                 </template>
                             </div>
 
@@ -1546,7 +1545,7 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label for="bulk_default_unit" class="pic-form-label">Default Unit (if omitted)</label>
+                                    <label for="bulk_default_unit" class="pic-form-label">Default Unit (If Omitted)</label>
                                     <select id="bulk_default_unit" name="default_unit" class="pic-form-select">
                                         @foreach($standardUnits as $uOpt)
                                             <option value="{{ $uOpt }}">{{ $uOpt }}</option>

@@ -18,7 +18,7 @@
                     </span>
                     @if($tender->isEpad())
                         <span class="text-stone-300">•</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-900 border border-rose-300">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-rose-100 text-rose-900 border border-rose-300">
                             EPAD 2.0
                         </span>
                     @endif
@@ -280,7 +280,7 @@
                             @if($tender->current_stage === 'stage_1')
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-                                    <h4 class="font-black text-xs uppercase tracking-wider text-stone-800">
+                                    <h4 class="font-black text-xs tracking-wider text-stone-800">
                                         Evaluate Stage 1 (Technical Bid) Outcome
                                     </h4>
                                 </div>
@@ -338,7 +338,7 @@
                             @elseif($tender->current_stage === 'stage_2')
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                    <h4 class="font-black text-xs uppercase tracking-wider text-stone-800">
+                                    <h4 class="font-black text-xs tracking-wider text-stone-800">
                                         Evaluate Stage 2 (Financial Bid) Final Result & Award
                                     </h4>
                                 </div>
@@ -445,7 +445,7 @@
                         <!-- Admin Direct Win / Lose Decision Buttons -->
                         @if(Auth::check() && Auth::user()->isAdmin() && $tender->tender_outcome === 'in_progress')
                             <div class="pt-4 border-t border-[#e5ded4] space-y-3">
-                                <div class="text-xs font-black uppercase tracking-wider text-stone-700">
+                                <div class="text-xs font-black tracking-wider text-stone-700">
                                     Mark Tender Result (Win or Lose):
                                 </div>
 
@@ -526,7 +526,7 @@
                                 <div class="p-4 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] space-y-3">
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                         <div>
-                                            <h5 class="font-black text-xs text-stone-900 uppercase tracking-wider">Performance Security & Bid Security Refund</h5>
+                                            <h5 class="font-black text-xs text-stone-900 tracking-wider">Performance Security & Bid Security Refund</h5>
                                             <p class="text-[11px] text-stone-500">Optional while awarding: add Performance Certificate, Performance Security Fee, and optionally refund Bid Security.</p>
                                         </div>
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $tender->isPerformanceSecurityPaid() ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-stone-100 text-stone-600 border border-stone-200' }}">
@@ -871,7 +871,7 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-orange-600"></span>
-                                <h4 class="font-black text-xs uppercase tracking-wider text-stone-900">1. Tender Document / Form Fee</h4>
+                                <h4 class="font-black text-xs tracking-wider text-stone-900">1. Tender Document / Form Fee</h4>
                             </div>
                             @if($tender->is_tender_fee_paid)
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
@@ -932,7 +932,7 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                                <h4 class="font-black text-xs uppercase tracking-wider text-amber-950">2. Bid Security / Earnest Money (CDR)</h4>
+                                <h4 class="font-black text-xs tracking-wider text-amber-950">2. Bid Security / Earnest Money (CDR)</h4>
                             </div>
                             @if($tender->bid_security_status === 'released_returned')
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-300">
@@ -963,7 +963,7 @@
                             <div class="flex justify-between items-center py-1 border-b border-amber-200/60">
                                 <span class="text-stone-500 font-medium">Instrument & Issued Bank:</span>
                                 <span class="font-bold text-stone-900 text-right">
-                                    <span class="uppercase font-black text-blue-900">{{ $tender->bid_security_type ?: 'CDR / Pay Order' }}</span>
+                                    <span class="font-black text-blue-900">{{ $tender->bid_security_type ?: 'CDR / Pay Order' }}</span>
                                     @if($tender->bidSecurityBankAccount)
                                         <div class="text-[10px] text-stone-600">{{ $tender->bidSecurityBankAccount->bank_name }}</div>
                                     @endif
@@ -1008,7 +1008,7 @@
                 @if(Auth::check() && Auth::user()->isAdmin())
                     <form id="edit_financials_form" method="POST" action="{{ route('tenders.financial-securities', $tender) }}" enctype="multipart/form-data" class="hidden p-5 rounded-2xl bg-stone-50 border border-[#e5ded4] space-y-4 pt-4 mt-2">
                         @csrf
-                        <div class="font-black text-xs uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-2">
+                        <div class="font-black text-xs tracking-wider text-stone-800 border-b border-stone-200 pb-2">
                             Update Tender Fee & Bid Security Financial Parameters
                         </div>
 
@@ -1127,10 +1127,10 @@
 
                 @if($tender->financialHistories->isNotEmpty())
                     <div class="pt-4 border-t border-[#e5ded4] space-y-2.5">
-                        <h4 class="text-xs font-black uppercase tracking-wider text-stone-700">Security & Financial Action History</h4>
+                        <h4 class="text-xs font-black tracking-wider text-stone-700">Security & Financial Action History</h4>
                         <div class="overflow-x-auto rounded-2xl border border-[#e5ded4]">
                             <table class="w-full text-xs text-left">
-                                <thead class="bg-stone-50 text-[11px] uppercase text-stone-500 font-bold border-b border-[#e5ded4]">
+                                <thead class="bg-stone-50 text-[11px] text-stone-500 font-bold border-b border-[#e5ded4]">
                                     <tr>
                                         <th class="py-2 px-3">Date</th>
                                         <th class="py-2 px-3">Transaction Type</th>
@@ -1167,7 +1167,7 @@
                 <div class="lg:col-span-7 bg-white border border-[#e5ded4] shadow-xs space-y-5" style="padding: 28px; border-radius: 24px;">
                     <!-- Scope of Work & Tender Description (Inline Message Box) -->
                     <div>
-                        <h4 class="text-[11px] font-black text-stone-500 uppercase tracking-wider mb-2">Scope of Work & Tender Description</h4>
+                        <h4 class="text-[11px] font-black text-stone-500 tracking-wider mb-2">Scope of Work & Tender Description</h4>
                         <form action="{{ route('tenders.descriptions.update', $tender) }}" method="POST" class="space-y-2">
                             @csrf
                             <textarea name="description" rows="4"
@@ -1190,7 +1190,7 @@
 
                     <!-- Technical Eligibility & Requirements (Inline Message Box) -->
                     <div>
-                        <h4 class="text-[11px] font-black text-stone-500 uppercase tracking-wider mb-2">Technical Eligibility & Requirements</h4>
+                        <h4 class="text-[11px] font-black text-stone-500 tracking-wider mb-2">Technical Eligibility & Requirements</h4>
                         <form action="{{ route('tenders.descriptions.update', $tender) }}" method="POST" class="space-y-2">
                             @csrf
                             <textarea name="requirements" rows="3"
@@ -1237,7 +1237,7 @@
 
                 <!-- Right Card: Tender Summary & Parameters -->
                 <div class="lg:col-span-5 bg-white border border-[#e5ded4] shadow-xs space-y-4" style="padding: 28px; border-radius: 24px;">
-                    <h4 class="font-black text-stone-900 text-xs uppercase tracking-wider">Tender Summary & Parameters</h4>
+                    <h4 class="font-black text-stone-900 text-xs tracking-wider">Tender Summary & Parameters</h4>
 
                     <div class="space-y-2.5 divide-y divide-[#e5ded4] text-xs">
                         <div class="pt-2 flex justify-between items-center">
@@ -1390,7 +1390,7 @@
                     <div class="lg:col-span-7 bg-white p-7 rounded-3xl border border-[#e5ded4] shadow-xs space-y-5">
                         <!-- Scope of Work & Tender Description -->
                         <div>
-                            <h4 class="text-[11px] font-black text-stone-500 uppercase tracking-wider mb-2">Scope of Work & Tender Description</h4>
+                            <h4 class="text-[11px] font-black text-stone-500 tracking-wider mb-2">Scope of Work & Tender Description</h4>
                             <div class="text-sm font-bold text-stone-900 leading-relaxed whitespace-pre-line">
                                 {{ $tender->description ?: ($tender->title ?: 'No description provided.') }}
                             </div>
@@ -1400,7 +1400,7 @@
 
                         <!-- Technical Eligibility & Requirements -->
                         <div>
-                            <h4 class="text-[11px] font-black text-stone-500 uppercase tracking-wider mb-2">Technical Eligibility & Requirements</h4>
+                            <h4 class="text-[11px] font-black text-stone-500 tracking-wider mb-2">Technical Eligibility & Requirements</h4>
                             <div class="p-4 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] text-xs text-stone-800 font-medium leading-relaxed min-h-[60px]">
                                 {{ $tender->technical_eligibility ?: ($tender->requirements ?: 'Valid PEC Licence') }}
                             </div>
@@ -1434,7 +1434,7 @@
 
                     <!-- Right Card: Tender Summary & Parameters -->
                     <div class="lg:col-span-5 bg-white p-7 rounded-3xl border border-[#e5ded4] shadow-xs space-y-4">
-                        <h4 class="font-black text-stone-900 text-xs uppercase tracking-wider">Tender Summary & Parameters</h4>
+                        <h4 class="font-black text-stone-900 text-xs tracking-wider">Tender Summary & Parameters</h4>
 
                         <div class="space-y-2.5 divide-y divide-[#e5ded4] text-xs">
                             <div class="pt-2 flex justify-between items-center">
@@ -1529,7 +1529,7 @@
                                 <div class="text-right">
                                     @if($tender->bid_security_amount)
                                         <div class="font-mono font-bold text-stone-900">PKR {{ number_format($tender->bid_security_amount) }}</div>
-                                        <div class="text-[10px] text-stone-400 font-mono uppercase">{{ strtoupper($tender->bid_security_type ?: 'PAY_ORDER') }} # {{ $tender->bid_security_instrument_no ?: '-' }}</div>
+                                        <div class="text-[10px] text-stone-400 font-mono">{{ ucwords(str_replace('_', ' ', strtolower($tender->bid_security_type ?: 'pay_order'))) }} # {{ $tender->bid_security_instrument_no ?: '-' }}</div>
                                     @else
                                         <div class="text-stone-400 font-mono">-</div>
                                     @endif

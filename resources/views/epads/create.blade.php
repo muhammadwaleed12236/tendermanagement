@@ -675,7 +675,7 @@
                     <div class="epf-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="epf-banner-title">Create e-PADS Procurement Record</h1>
-                        <p class="epf-banner-sub">Maintain e-PADS bid submission, evaluation status and supporting documents</p>
+                        <p class="epf-banner-sub">Maintain e-PADS Bid Submission, Evaluation Status &amp; Supporting Documents</p>
                     </div>
                 </div>
                 <a href="{{ route('epads.index') }}" @click.prevent="confirmCancel('{{ route('epads.index') }}')" class="epf-ref-pill">

@@ -83,37 +83,7 @@
                 </div>
             </div>
 
-            {{-- 2. SECURITY VERIFICATION BANNER BAR --}}
-            <div class="bnk-security-strip">
-                <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#0B2863;">
-                    <span style="width:32px;height:32px;border-radius:8px;background:{{ $isUnlocked ? '#DCFCE7' : '#EFF6FF' }};color:{{ $isUnlocked ? '#15803D' : '#0052B4' }};display:inline-flex;align-items:center;justify-content:center;">
-                        <i class="fa-solid {{ $isUnlocked ? 'fa-lock-open' : 'fa-lock' }}"></i>
-                    </span>
-                    @if($isUnlocked)
-                        <span>Balances are temporarily visible after password verification (auto-hides in {{ ceil($unlockRemaining / 60) }} min).</span>
-                    @else
-                        <span>Amounts are hidden for security. Click <strong>"Show Balance"</strong> to view after password verification.</span>
-                    @endif
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    @if($isUnlocked)
-                        <form method="POST" action="{{ route('banks.lock') }}" style="margin:0;">
-                            @csrf
-                            <button type="submit" class="bnk-btn bnk-btn-red">
-                                <i class="fa-solid fa-eye-slash"></i>
-                                <span>Hide Balance</span>
-                            </button>
-                        </form>
-                    @else
-                        <button type="button" onclick="openUnlockBalanceModal()" class="bnk-btn bnk-btn-blue">
-                            <i class="fa-solid fa-eye"></i>
-                            <span>Show Balance</span>
-                        </button>
-                    @endif
-                </div>
-            </div>
-
-            {{-- 3. LOCKED CURVED-TAB REGISTER: BANK ACCOUNTS & VAULTS REGISTER --}}
+            {{-- 2. LOCKED CURVED-TAB REGISTER: BANK ACCOUNTS & VAULTS REGISTER --}}
             <div class="bnk-lock-card">
                 <div class="bnk-lock-strip">
                     <div class="bnk-tab-group">
@@ -122,16 +92,6 @@
                             <span>Bank Accounts &amp; Vaults Register</span>
                         </div>
                         <svg class="bnk-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
-                    </div>
-
-                    <div class="bnk-strip-right">
-                        <form method="GET" action="{{ route('banks.index') }}" style="margin:0;">
-                            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:35px;min-width:175px;font-size:12.5px;">
-                                <option value="">All Accounts &amp; Vaults</option>
-                                <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Bank Accounts Only</option>
-                                <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Cash Vaults Only</option>
-                            </select>
-                        </form>
                     </div>
                 </div>
 

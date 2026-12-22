@@ -20,12 +20,20 @@ class Department extends Model
         'budget_allocated',
         'description',
         'status',
+        'commission_applicable',
+        'commission_type',
+        'commission_basis',
+        'commission_rate',
+        'commission_fixed_amount',
     ];
 
     protected function casts(): array
     {
         return [
             'budget_allocated' => 'decimal:2',
+            'commission_applicable' => 'boolean',
+            'commission_rate' => 'decimal:2',
+            'commission_fixed_amount' => 'decimal:2',
         ];
     }
 
@@ -111,6 +119,82 @@ class Department extends Model
             return (float) $heads->sum('original_budget');
         }
         return (float) ($this->budget_allocated ?? 0);
+    }
+
+    /**
+     * Calculate optional commission based on department configuration.
+     */
+    public function calculateCommission(float $billAmount, float $chequeAmount = 0.0): array
+    {
+        if (!$this->commission_applicable) {
+            return [
+                'applicable' => false,
+                'type' => null,
+                'basis' => null,
+                'rate' => 0.0,
+                'amount' => 0.0,
+                'status' => 'not_applicable',
+            ];
+        }
+
+        $type = $this->commission_type === 'fixed' ? 'fixed' : 'percentage';
+
+        if ($type === 'fixed') {
+            $fixed = (float) ($this->commission_fixed_amount ?? 0);
+            return [
+                'applicable' => $fixed > 0,
+                'type' => 'fixed',
+                'basis' => 'fixed',
+                'rate' => $fixed,
+                'amount' => round($fixed, 2),
+                'status' => $fixed > 0 ? 'calculated' : 'not_applicable',
+            ];
+        }
+
+        $rate = (float) ($this->commission_rate ?? 0);
+        $basis = $this->commission_basis === 'cheque_amount' ? 'cheque_amount' : 'bill_amount';
+
+        if ($rate <= 0) {
+            return [
+                'applicable' => false,
+                'type' => 'percentage',
+                'basis' => $basis,
+                'rate' => 0.0,
+                'amount' => 0.0,
+                'status' => 'not_applicable',
+            ];
+        }
+
+        if ($basis === 'cheque_amount') {
+            if ($chequeAmount <= 0) {
+                return [
+                    'applicable' => true,
+                    'type' => 'percentage',
+                    'basis' => 'cheque_amount',
+                    'rate' => $rate,
+                    'amount' => 0.0,
+                    'status' => 'pending_cheque',
+                ];
+            }
+
+            return [
+                'applicable' => true,
+                'type' => 'percentage',
+                'basis' => 'cheque_amount',
+                'rate' => $rate,
+                'amount' => round(($chequeAmount * $rate) / 100, 2),
+                'status' => 'calculated',
+            ];
+        }
+
+        return [
+            'applicable' => true,
+            'type' => 'percentage',
+            'basis' => 'bill_amount',
+            'rate' => $rate,
+            'amount' => round(($billAmount * $rate) / 100, 2),
+            'status' => 'calculated',
+        ];
     }
 
     /**

@@ -1,2099 +1,1618 @@
+@php
+    $hour = (int) now('Asia/Karachi')->format('H');
+    $serverGreeting = match (true) {
+        $hour >= 5 && $hour < 12 => 'Good Morning',
+        $hour >= 12 && $hour < 17 => 'Good Afternoon',
+        $hour >= 17 && $hour < 21 => 'Good Evening',
+        default => 'Good Night',
+    };
+    $firmTitle = ($user->company_name ?: 'Al-Madina Enterprises') . ' - ERP';
+    $visibleQuickButtons = $quickAccessButtons->where('is_visible', true)->values();
+    $canDashWelcome = $user->isAdmin() || $user->hasPermission('dashboard.welcome');
+    $canDashQuickAccess = $user->isAdmin() || $user->hasPermission('dashboard.quick_access');
+    $canDashTodos = $user->isAdmin() || $user->hasPermission('dashboard.todos');
+    $canDashBudget = $user->isAdmin() || $user->hasPermission('dashboard.budget');
+    $canDashInvoices = $user->isAdmin() || $user->hasPermission('dashboard.invoices');
+    $canDashAdvances = $user->isAdmin() || $user->hasPermission('dashboard.advances');
+@endphp
+
 <x-app-layout>
-    <!-- Funky, Colorful, Ultra-Attractive 3D SaaS Stylesheet matching media_1794958310999_435bfd77 -->
     <style>
-        html, body {
-            background-color: #e6e0d4 !important;
-            overflow-x: hidden;
-            max-width: 100%;
+        /* =========================================================================
+           MAIN DASHBOARD — LOCKED BLUE & WHITE THEME + ANIMATED 6-SECTION LAYOUT
+           Font Family: Inter (Strict No-Italic Policy)
+           ========================================================================= */
+        .erp-dash-shell {
+            font-family: var(--erp-font-family, 'Inter', system-ui, -apple-system, sans-serif);
+            font-style: normal;
+            background: linear-gradient(180deg, #E2EEFB 0%, #F5F8FE 50%, #E7F1FC 100%);
+            min-height: calc(100vh - 64px);
+            padding: 18px 20px 36px;
+            color: #0B2863;
+            transition: background 0.35s ease;
         }
-
-        .dashboard-canvas {
-            background-color: #e6e0d4;
-            background-image: none;
-            min-height: 100vh;
-            width: 100%;
-            max-width: 100%;
-            position: relative;
-            overflow-x: clip;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        .erp-dash-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+            box-sizing: border-box;
+            font-style: normal !important;
         }
-
-        /* 3D Elevated SaaS Cards with Rich Physical Depth & Extruded Base */
-        .glass-panel {
-            background: #ffffff;
-            border-radius: 1.45rem;
-            border: 2px solid #0056d2;
-            border-bottom: 5.5px solid #0056d2;
-            box-shadow: 0 16px 32px -6px rgba(0, 86, 210, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05);
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-            position: relative;
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
+        .erp-dash-shell.lights-off {
+            background: #EDF3FA;
         }
-
-        @media (hover: hover) {
-            .glass-panel:hover {
-                transform: translateY(-4px);
-                border-bottom: 7px solid #07255e;
-                box-shadow: 0 24px 44px -8px rgba(0, 86, 210, 0.28);
-            }
-        }
-
-        /* ------------------------------------------------------------- */
-        /* ROW 2 & ROW 3 COLORFUL THEMED 3D GLASS CARDS                  */
-        /* ------------------------------------------------------------- */
-        .card-theme-blue,
-        .card-theme-maroon,
-        .card-theme-orange,
-        .card-theme-green,
-        .card-theme-amber,
-        .card-theme-tasks {
-            background: #ffffff;
-            border-radius: 1.45rem;
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-            position: relative;
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
-        }
-
-        .card-theme-blue {
-            border: 2.5px solid #0056d2;
-            border-bottom: 6px solid #07255e;
-            box-shadow: 0 16px 32px -6px rgba(0, 86, 210, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        .card-theme-maroon {
-            border: 2.5px solid #881337;
-            border-bottom: 6px solid #4c0519;
-            box-shadow: 0 16px 32px -6px rgba(136, 19, 55, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        .card-theme-orange {
-            border: 2.5px solid #cd3805;
-            border-bottom: 6px solid #9a3412;
-            box-shadow: 0 16px 32px -6px rgba(205, 56, 5, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        .card-theme-green {
-            border: 2.5px solid #0d9467;
-            border-bottom: 6px solid #064e3b;
-            box-shadow: 0 16px 32px -6px rgba(13, 148, 103, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        .card-theme-amber {
-            border: 2.5px solid #0056d2;
-            border-bottom: 6px solid #07255e;
-            box-shadow: 0 16px 32px -6px rgba(0, 86, 210, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        .card-theme-tasks {
-            border: 2.5px solid #0056d2;
-            border-bottom: 6px solid #07255e;
-            box-shadow: 0 16px 32px -6px rgba(0, 86, 210, 0.22), 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        @media (hover: hover) {
-            .card-theme-blue:hover,
-            .card-theme-amber:hover,
-            .card-theme-tasks:hover {
-                transform: translateY(-4px);
-                border-bottom: 7.5px solid #07255e;
-                box-shadow: 0 24px 44px -8px rgba(0, 86, 210, 0.35);
-            }
-            .card-theme-maroon:hover {
-                transform: translateY(-4px);
-                border-bottom: 7.5px solid #3b0313;
-                box-shadow: 0 24px 44px -8px rgba(136, 19, 55, 0.35);
-            }
-            .card-theme-orange:hover {
-                transform: translateY(-4px);
-                border-bottom: 7.5px solid #7c2d12;
-                box-shadow: 0 24px 44px -8px rgba(205, 56, 5, 0.35);
-            }
-            .card-theme-green:hover {
-                transform: translateY(-4px);
-                border-bottom: 7.5px solid #064e3b;
-                box-shadow: 0 24px 44px -8px rgba(13, 148, 103, 0.35);
-            }
-        }
-
-        /* Explicit Responsive Grid Definitions with minmax(0, ...) to prevent grid blowout */
-        .stat-cards-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1rem;
-            width: 100%;
-        }
-        @media (min-width: 640px) {
-            .stat-cards-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 1.15rem;
-            }
-        }
-        @media (min-width: 1280px) {
-            .stat-cards-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-                gap: 1.25rem;
-            }
-        }
-
-        .row2-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1.25rem;
-            align-items: stretch;
-            width: 100%;
-        }
-        @media (min-width: 768px) {
-            .row2-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            .row2-chart-col {
-                grid-column: span 2;
-            }
-        }
-        @media (min-width: 1280px) {
-            .row2-grid {
-                grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.2fr) minmax(0, 1.15fr);
-            }
-            .row2-chart-col {
-                grid-column: span 1;
-            }
-        }
-        @media (min-width: 1440px) {
-            .row2-grid {
-                grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
-            }
-        }
-
-        .row3-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1.25rem;
-            align-items: stretch;
-            width: 100%;
-        }
-        @media (min-width: 640px) {
-            .row3-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-        @media (min-width: 1280px) {
-            .row3-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-        }
-
-        /* Solid Row 4 Grid: Department Performance / Invoices / AI Smart Insight */
-        .row4-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1.25rem;
-            align-items: stretch;
-            width: 100%;
-        }
-        @media (min-width: 768px) {
-            .row4-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            .row4-dept-col {
-                grid-column: span 2;
-            }
-        }
-        @media (min-width: 1280px) {
-            .row4-grid {
-                grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.15fr) minmax(0, 1.2fr);
-            }
-            .row4-dept-col {
-                grid-column: span 1;
-            }
-        }
-        @media (min-width: 1440px) {
-            .row4-grid {
-                grid-template-columns: minmax(0, 1.75fr) minmax(0, 1.1fr) minmax(0, 1.15fr);
-            }
-        }
-
-        /* 3D Smart Insight Widget matching Electric Blue theme */
-        .card-theme-ai {
-            background: #0056d2;
-            border-radius: 1.45rem;
-            border: 2px solid #0056d2;
-            border-bottom: 5.5px solid #07255e;
-            box-shadow: 0 16px 32px -6px rgba(0, 86, 210, 0.35);
-            color: #ffffff;
-            position: relative;
-            overflow: hidden;
-            min-width: 0;
-            max-width: 100%;
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        @media (hover: hover) {
-            .card-theme-ai:hover {
-                transform: translateY(-4px);
-                border-bottom: 7px solid #031535;
-                box-shadow: 0 24px 44px -8px rgba(0, 86, 210, 0.45);
-            }
-        }
-
-        /* 3D Elevated Tender Micro-Card */
-        .tender-card-3d {
-            background: #ffffff;
-            border-radius: 1.25rem;
-            border: 1.5px solid #e2e8f0;
-            border-bottom: 4.5px solid #cbd5e1;
-            box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.06);
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-            padding: 1.05rem;
+        .erp-dash-wrap {
+            max-width: 1460px;
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
+            gap: 16px;
         }
-        @media (hover: hover) {
-            .tender-card-3d:hover {
-                transform: translateY(-4px);
-                border-color: #94a3b8;
-                border-bottom: 5.5px solid #64748b;
-                box-shadow: 0 18px 32px -6px rgba(100, 116, 139, 0.20);
+        .erp-dash-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+        }
+        @media (max-width: 1120px) {
+            .erp-dash-row {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
-        /* ------------------------------------------------------------- */
-        /* TOP 4 VIBRANT 3D STAT CARDS                                   */
-        /* ------------------------------------------------------------- */
-        .stat-card-3d-wrap {
-            position: relative;
-            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* Lock PDF Rounded Container Card + Ambient Light Toggle Support */
+        .dash-lock-card {
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.35s ease, transform 0.25s ease, border-color 0.25s ease;
+        }
+        .erp-dash-shell.lights-on .dash-lock-card {
+            box-shadow: 0 10px 26px rgba(8, 102, 217, 0.14), 0 0 0 1px rgba(56, 189, 248, 0.22);
+        }
+        .erp-dash-shell.lights-off .dash-lock-card {
+            box-shadow: none !important;
+            border-color: #93B8E4;
+        }
+
+        /* Lock PDF Curved Section Tab Header */
+        .dash-section-bar {
+            background: linear-gradient(90deg, #EAF3FE 0%, #F5F8FE 100%);
+            border-bottom: 2px solid #1565C0;
+            min-height: 46px;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .dash-tab-left {
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+        }
+        .dash-curved-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px 8px 16px;
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .dash-tab-ico {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
+        .dash-section-right {
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .dash-view-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            color: #0052B4;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
             cursor: pointer;
-            min-width: 0;
-            max-width: 100%;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
-        @media (hover: hover) {
-            .stat-card-3d-wrap:hover {
-                transform: translateY(-5px);
-            }
+        .dash-view-btn:hover {
+            background: #0866D9;
+            border-color: #0866D9;
+            color: #FFFFFF;
+            transform: translateY(-1px);
         }
 
-        .stat-card-3d {
+        /* SECTION 01: Welcome Banner Card with Lamp + Floating Icons + Fade-In */
+        @keyframes dashFadeUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
+            50% { transform: translateY(-9px) scale(1.12); opacity: 0.9; }
+        }
+        @keyframes floatIconBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .dash-animate-enter {
+            animation: dashFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .dash-welcome-banner {
             position: relative;
-            background: #ffffff;
-            border-radius: 1.45rem;
-            padding: 0.95rem 1rem;
+            border-radius: 16px;
+            border: 2px solid #1565C0;
+            background: linear-gradient(125deg, #004DA8 0%, #0866D9 52%, #0EA5E9 100%);
+            padding: 20px 22px;
+            color: #FFFFFF;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.65rem;
-            transition: all 0.25s ease;
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
+            gap: 16px;
+            min-height: 204px;
+            transition: box-shadow 0.35s ease, filter 0.35s ease, background 0.35s ease;
         }
-        @media (min-width: 640px) {
-            .stat-card-3d {
-                padding: 1.1rem 1.15rem;
-                gap: 0.75rem;
-            }
+        .erp-dash-shell.lights-on .dash-welcome-banner {
+            box-shadow: 0 14px 32px rgba(8, 102, 217, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
-        @media (min-width: 1280px) {
-            .stat-card-3d {
-                padding: 1rem 1rem;
-                gap: 0.55rem;
-            }
+        .erp-dash-shell.lights-off .dash-welcome-banner {
+            box-shadow: none !important;
+            background: linear-gradient(125deg, #1E3A6D 0%, #274C8B 100%);
         }
-        @media (min-width: 1440px) {
-            .stat-card-3d {
-                padding: 1.15rem 1.25rem;
-                gap: 0.85rem;
-            }
+        .dash-welcome-waves {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
         }
-
-        /* 1. Electric Blue Card (TOTAL BUDGET AMOUNT) */
-        .stat-card-blue {
-            background: #ffffff;
-            border: 2.5px solid #0056d2;
-            border-bottom: 6px solid #0056d2;
-            box-shadow: 0 16px 32px -6px rgba(0, 86, 210, 0.25);
+        .dash-particle {
+            position: absolute;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.32);
+            pointer-events: none;
+            z-index: 1;
+            animation: floatParticle 4.2s ease-in-out infinite;
         }
-        .stat-card-3d-wrap:hover .stat-card-blue {
-            border-color: #0056d2;
-            border-bottom-width: 7.5px;
-            box-shadow: 0 22px 42px -6px rgba(0, 86, 210, 0.38);
+        .erp-dash-shell.lights-off .dash-particle {
+            opacity: 0 !important;
+            animation: none !important;
         }
-
-        /* 2. Emerald Green Card (TOTAL CHEQUE AMOUNT) */
-        .stat-card-green {
-            background: #ffffff;
-            border: 2.5px solid #0d9467;
-            border-bottom: 6px solid #059669;
-            box-shadow: 0 16px 32px -6px rgba(13, 148, 103, 0.25);
-        }
-        .stat-card-3d-wrap:hover .stat-card-green {
-            border-bottom-width: 7.5px;
-            box-shadow: 0 22px 42px -6px rgba(13, 148, 103, 0.38);
-        }
-
-        /* 3. Sunset Orange Card (TOTAL COMMISSION) */
-        .stat-card-orange {
-            background: #ffffff;
-            border: 2.5px solid #cd3805;
-            border-bottom: 6px solid #9a3412;
-            box-shadow: 0 16px 32px -6px rgba(205, 56, 5, 0.25);
-        }
-        .stat-card-3d-wrap:hover .stat-card-orange {
-            border-color: #cd3805;
-            border-bottom-width: 7.5px;
-            box-shadow: 0 22px 42px -6px rgba(205, 56, 5, 0.38);
-        }
-
-        /* 4. Deep Reddish Maroon 3D Card (VENDOR PROFIT) */
-        .stat-card-maroon {
-            background: #ffffff;
-            border: 2.5px solid #881337;
-            border-bottom: 6px solid #4c0519;
-            box-shadow: 0 16px 32px -6px rgba(136, 19, 55, 0.25);
-        }
-        .stat-card-3d-wrap:hover .stat-card-maroon {
-            border-color: #881337;
-            border-bottom-width: 7.5px;
-            box-shadow: 0 22px 42px -6px rgba(136, 19, 55, 0.38);
-        }
-
-        /* 3D Extruded Candy Icon Tile on Left */
-        .stat-candy-icon {
-            width: 2.75rem;
-            height: 2.75rem;
-            border-radius: 0.95rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            color: #ffffff;
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        @media (min-width: 640px) {
-            .stat-candy-icon {
-                width: 3.1rem;
-                height: 3.1rem;
-                border-radius: 1.1rem;
-            }
-        }
-        @media (min-width: 1280px) {
-            .stat-candy-icon {
-                width: 2.75rem;
-                height: 2.75rem;
-                border-radius: 0.95rem;
-            }
-        }
-        @media (min-width: 1440px) {
-            .stat-candy-icon {
-                width: 3.35rem;
-                height: 3.35rem;
-                border-radius: 1.15rem;
-            }
-        }
-        .stat-card-3d-wrap:hover .stat-candy-icon {
-            transform: scale(1.08) rotate(-4deg);
-        }
-
-        .stat-donut-wrap {
-            width: 56px;
-            height: 56px;
+        .dash-welcome-left {
             position: relative;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            align-self: center;
-        }
-        @media (min-width: 640px) {
-            .stat-donut-wrap {
-                width: 68px;
-                height: 68px;
-            }
-        }
-        @media (min-width: 1280px) {
-            .stat-donut-wrap {
-                width: 58px;
-                height: 58px;
-            }
-        }
-        @media (min-width: 1440px) {
-            .stat-donut-wrap {
-                width: 74px;
-                height: 74px;
-            }
-        }
-
-        .stat-donut-pct {
-            font-size: 0.78rem;
-        }
-        @media (min-width: 640px) {
-            .stat-donut-pct { font-size: 1rem; }
-        }
-        @media (min-width: 1280px) {
-            .stat-donut-pct { font-size: 0.85rem; }
-        }
-        @media (min-width: 1536px) {
-            .stat-donut-pct { font-size: 1.1rem; }
-        }
-
-        .analytics-donut-wrap {
-            width: 96px;
-            height: 96px;
-        }
-        @media (min-width: 640px) {
-            .analytics-donut-wrap { width: 116px; height: 116px; }
-        }
-        @media (min-width: 1280px) {
-            .analytics-donut-wrap { width: 106px; height: 106px; }
-        }
-        @media (min-width: 1536px) {
-            .analytics-donut-wrap { width: 124px; height: 124px; }
-        }
-
-        .stock-donut-wrap {
-            width: 94px;
-            height: 94px;
-        }
-        @media (min-width: 640px) {
-            .stock-donut-wrap { width: 112px; height: 112px; }
-        }
-        @media (min-width: 1280px) {
-            .stock-donut-wrap { width: 102px; height: 102px; }
-        }
-        @media (min-width: 1536px) {
-            .stock-donut-wrap { width: 120px; height: 120px; }
-        }
-
-        .dept-ring-wrap {
-            width: 4rem;
-            height: 4rem;
-        }
-        @media (min-width: 640px) {
-            .dept-ring-wrap { width: 5rem; height: 5rem; }
-        }
-        @media (min-width: 1280px) {
-            .dept-ring-wrap { width: 4rem; height: 4rem; }
-        }
-        @media (min-width: 1536px) {
-            .dept-ring-wrap { width: 5rem; height: 5rem; }
-        }
-
-        .ai-mascot-svg {
-            width: 5rem;
-            height: 5rem;
-        }
-        @media (min-width: 640px) {
-            .ai-mascot-svg { width: 6rem; height: 6rem; }
-        }
-        @media (min-width: 1536px) {
-            .ai-mascot-svg { width: 7rem; height: 7rem; }
-        }
-
-        /* Top Header Bar - Rock-Solid Responsive Layout */
-        .dashboard-header-bar {
+            z-index: 4;
+            flex: 1 1 280px;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 1rem;
-            width: 100%;
+            gap: 10px;
         }
-        @media (min-width: 1024px) {
-            .dashboard-header-bar {
-                flex-direction: row;
-                align-items: center;
-                justify-content: space-between;
-            }
-        }
-        .dashboard-header-left {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            min-width: 0;
-            flex: 1 1 auto;
-        }
-        @media (min-width: 640px) {
-            .dashboard-header-left {
-                align-items: center;
-                gap: 1rem;
-            }
-        }
-        .dashboard-clock-wrap {
+        .dash-greeting-row {
             display: flex;
             align-items: center;
+            gap: 12px;
+        }
+        .dash-greeting-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1.5px solid rgba(255, 255, 255, 0.52);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            color: #FDE047;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
             flex-shrink: 0;
-            width: 100%;
         }
-        .dashboard-clock-card {
-            width: 100%;
+        .dash-greeting-text {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+            margin: 0;
         }
-        @media (min-width: 1024px) {
-            .dashboard-clock-wrap,
-            .dashboard-clock-card {
-                width: auto;
-            }
+        .dash-welcome-sub {
+            font-size: 14px;
+            font-weight: 600;
+            color: #E0F2FE;
+            margin: 0;
+            line-height: 1.35;
+        }
+        .dash-company-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px;
+            border-radius: 11px;
+            background: #FFFFFF;
+            border: 2px solid #DBEAFE;
+            color: #0B2863;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-decoration: none;
+            width: fit-content;
+            box-shadow: 0 6px 16px rgba(7, 25, 61, 0.20);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .dash-company-btn:hover {
+            transform: translateY(-2px);
+            background: #EFF6FF;
+            box-shadow: 0 10px 22px rgba(7, 25, 61, 0.26);
+        }
+        .dash-company-btn-ico {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: #0866D9;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
         }
 
-        .chart-wave-container {
+        /* Light On/Off Switch inside Welcome Banner */
+        .dash-light-toggle-wrap {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            z-index: 6;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 12px;
+            border-radius: 999px;
+            background: rgba(7, 25, 61, 0.55);
+            border: 1.5px solid rgba(186, 230, 253, 0.5);
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        .dash-toggle-track {
+            width: 34px;
+            height: 19px;
+            border-radius: 999px;
+            background: #22C55E;
             position: relative;
-            width: 100%;
-            height: 13rem;
-            padding-top: 1rem;
-            overflow: hidden;
+            transition: background 0.25s ease;
         }
-        @media (min-width: 640px) {
-            .chart-wave-container {
-                height: 14rem;
+        .dash-toggle-track.is-off {
+            background: #64748B;
+        }
+        .dash-toggle-knob {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            position: absolute;
+            top: 2px;
+            left: 17px;
+            transition: left 0.25s ease;
+        }
+        .dash-toggle-track.is-off .dash-toggle-knob {
+            left: 2px;
+        }
+
+        /* Right Welcome Stage: Interactive Lamp + Floating Orbit Icons */
+        .dash-welcome-stage {
+            position: relative;
+            z-index: 3;
+            width: 240px;
+            height: 162px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        @media (max-width: 640px) {
+            .dash-welcome-stage {
+                display: none;
             }
         }
+        .dash-lamp-glow {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 175px;
+            height: 125px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.72) 0%, rgba(250, 204, 21, 0.24) 45%, rgba(250, 204, 21, 0) 75%);
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .erp-dash-shell.lights-off .dash-lamp-glow {
+            opacity: 0 !important;
+        }
+        .dash-float-badge {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+            animation: floatIconBob 3.6s ease-in-out infinite;
+        }
+        .erp-dash-shell.lights-off .dash-float-badge {
+            box-shadow: none !important;
+        }
 
-        .candy-icon-blue {
-            background: #0056d2;
-            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4px solid #07255e;
-            box-shadow: 0 8px 18px rgba(0, 86, 210, 0.35);
+        /* SECTION 02: Quick Access 3D Buttons */
+        .dash-quick-grid {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 11px;
+            flex: 1 1 auto;
+            align-content: center;
         }
-        .candy-icon-green {
-            background: #0d9467;
-            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4px solid #064e3b;
-            box-shadow: 0 8px 18px rgba(13, 148, 103, 0.35);
+        @media (max-width: 768px) {
+            .dash-quick-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
-        .candy-icon-orange {
-            background: #cd3805;
-            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4px solid #9a3412;
-            box-shadow: 0 8px 18px rgba(205, 56, 5, 0.35);
+        .dash-qa-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);
+            border: 1.5px solid #C9E1FF;
+            border-bottom: 3.5px solid #93C5FD;
+            text-decoration: none;
+            color: #0B2863;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: center;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-height: 82px;
         }
-        .candy-icon-maroon {
-            background: #881337;
-            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4px solid #4c0519;
-            box-shadow: 0 8px 18px rgba(136, 19, 55, 0.35);
+        .erp-dash-shell.lights-on .dash-qa-btn {
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.10);
         }
-
-        /* High-Contrast Card Typography */
-        .stat-card-label {
-            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-            font-size: clamp(0.66rem, 0.8vw, 0.85rem) !important;
-            font-weight: 900;
-            letter-spacing: 0.03em;
+        .erp-dash-shell.lights-off .dash-qa-btn {
+            box-shadow: none !important;
+        }
+        .dash-qa-btn:hover {
+            transform: translateY(-3px);
+            border-color: #0866D9;
+            background: linear-gradient(180deg, #FFFFFF 0%, #DBEAFE 100%);
+        }
+        .dash-qa-btn:active {
+            transform: translateY(1px);
+            border-bottom-width: 2px;
+        }
+        .dash-qa-ico {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+            transition: transform 0.2s ease;
+        }
+        .dash-qa-btn:hover .dash-qa-ico {
+            transform: scale(1.08);
+        }
+        .dash-qa-title {
             line-height: 1.25;
-            text-transform: uppercase;
-            display: block;
-            margin-bottom: 0.15rem;
+            white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* SECTION 03: To-Do List 4 Mini KPI Cards (Lock PDF Shadow Icon Style) */
+        .dash-todo-kpis {
+            padding: 14px 14px 10px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 640px) {
+            .dash-todo-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .dash-mini-kpi {
+            background: #FFFFFF;
+            border: 1.5px solid #C9E1FF;
+            border-radius: 12px;
+            padding: 10px 11px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.22s ease, box-shadow 0.25s ease;
+        }
+        .dash-mini-kpi:hover {
+            transform: translateY(-2px);
+        }
+        .dash-mini-kpi.is-blue { background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%); border-color: #93C5FD; }
+        .dash-mini-kpi.is-green { background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%); border-color: #86EFAC; }
+        .dash-mini-kpi.is-amber { background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%); border-color: #FDE68A; }
+        .dash-mini-kpi.is-red { background: linear-gradient(180deg, #FFFFFF 0%, #FEF2F2 100%); border-color: #FCA5A5; }
+        .dash-mini-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.16);
+        }
+        .dash-mini-lbl {
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+        }
+        .dash-mini-val {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        /* Lock PDF Compact Table inside Sections 03, 05 & 06 */
+        .dash-table-pad {
+            padding: 0 14px 14px;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .dash-table-box {
+            border: 1.5px solid #9DC0EC;
+            border-radius: 10px;
+            overflow-x: auto;
+            background: #FFFFFF;
+            flex: 1 1 auto;
+        }
+        .dash-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .dash-table thead th {
+            background: linear-gradient(180deg, #EAF3FE 0%, #DCEBFA 100%);
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 9px 8px;
+            border-bottom: 1.5px solid #9DC0EC;
+            border-right: 1px solid #D5E5F7;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .dash-table thead th:last-child {
+            border-right: 0;
+        }
+        .dash-table tbody td {
+            padding: 8px 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #1F2937;
+            border-bottom: 1px solid #E5EEF9;
+            border-right: 1px solid #EDF3FC;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.16s ease;
+        }
+        .dash-table tbody td:last-child {
+            border-right: 0;
+        }
+        .dash-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+        .dash-table tbody tr:hover td {
+            background: #EAF3FF;
+        }
+        .dash-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2.5px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
             white-space: nowrap;
         }
 
-        .stat-card-blue .stat-card-label { color: #0056d2 !important; }
-        .stat-card-green .stat-card-label { color: #059669 !important; }
-        .stat-card-orange .stat-card-label { color: #ea580c !important; }
-        .stat-card-maroon .stat-card-label { color: #9f1239 !important; }
-
-        .stat-card-value {
-            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-            font-weight: 900;
-            font-size: clamp(1.05rem, 4vw, 1.35rem);
-            line-height: 1.15;
-            color: #0f172a;
-            letter-spacing: -0.02em;
-            font-feature-settings: "tnum";
-            font-variant-numeric: tabular-nums;
+        /* SECTION 04: Budget Utilization Overview */
+        .dash-budget-body {
+            padding: 16px 18px 18px;
+            flex: 1 1 auto;
             display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            max-width: 100%;
-            word-break: break-word;
-            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
-            -webkit-font-smoothing: antialiased;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
         }
-        @media (min-width: 640px) {
-            .stat-card-value {
-                font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+        .dash-budget-top {
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr);
+            gap: 18px;
+            align-items: center;
+        }
+        @media (max-width: 600px) {
+            .dash-budget-top {
+                grid-template-columns: minmax(0, 1fr);
+                justify-items: center;
             }
         }
-        @media (min-width: 1280px) {
-            .stat-card-value {
-                font-size: clamp(0.95rem, 1.25vw, 1.45rem);
-            }
+        .dash-donut-box {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        @media (min-width: 1536px) {
-            .stat-card-value {
-                font-size: clamp(1.2rem, 1.35vw, 1.65rem);
-            }
+        .dash-donut-center {
+            position: absolute;
+            text-align: center;
+        }
+        .dash-budget-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .dash-budget-stat {
+            background: #F8FBFF;
+            border: 1.5px solid #C9E1FF;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dash-progress-row {
+            background: #F5F8FE;
+            border: 1.5px solid #C9E1FF;
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dash-progress-track {
+            flex: 1 1 auto;
+            height: 12px;
+            background: #DCEBFA;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .dash-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #16A34A 0%, #22C55E 65%, #F59E0B 100%);
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .stat-card-currency {
-            font-size: 0.78em;
-            font-weight: 900;
-            color: #0f172a;
-            margin-right: 0.25rem;
-            letter-spacing: 0.01em;
+        /* Quick Access Customize Modal */
+        .qa-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 95;
+            background: rgba(11, 40, 99, 0.56);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
-
-        .stat-card-blue .stat-card-value,
-        .stat-card-blue .stat-card-currency { color: #0056d2 !important; }
-
-        .stat-card-green .stat-card-value,
-        .stat-card-green .stat-card-currency { color: #064e3b !important; }
-
-        .stat-card-orange .stat-card-value,
-        .stat-card-orange .stat-card-currency { color: #cd3805 !important; }
-
-        .stat-card-maroon .stat-card-value,
-        .stat-card-maroon .stat-card-currency { color: #4c0519 !important; }
-
-        /* 3D Elevated Filter Pill Dropdowns */
-        .filter-pill {
-            background: #ffffff;
-            border: 1.5px solid #e2e8f0;
-            border-bottom: 3px solid #cbd5e1;
-            border-radius: 9999px;
-            padding: 0.28rem 0.8rem;
-            font-size: 0.72rem;
+        .qa-modal-card {
+            width: 100%;
+            max-width: 960px;
+            max-height: 90vh;
+            background: #FFFFFF;
+            border: 2px solid #1565C0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 55px rgba(11, 40, 99, 0.32);
+            display: flex;
+            flex-direction: column;
+        }
+        .qa-modal-head {
+            background: linear-gradient(90deg, #0D47A1 0%, #0866D9 100%);
+            color: #FFFFFF;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 16px;
             font-weight: 800;
-            color: #334155;
+        }
+        .qa-modal-body {
+            padding: 16px 18px;
+            background: #E3F2FD;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 820px) {
+            .qa-modal-body {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+        .qa-panel {
+            background: #FFFFFF;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .qa-panel-head {
+            padding: 10px 12px;
+            background: linear-gradient(180deg, #0D47A1 0%, #1565C0 100%);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .qa-manage-list {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 410px;
+            overflow-y: auto;
+        }
+        .qa-manage-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            border: 1.5px solid #C9E1FF;
+            border-radius: 10px;
+            background: #F8FBFF;
+            cursor: grab;
+            transition: background 0.16s ease, border-color 0.16s ease;
+        }
+        .qa-manage-row:hover {
+            background: #EFF6FF;
+            border-color: #0866D9;
+        }
+        .qa-avail-grid {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+            max-height: 365px;
+            overflow-y: auto;
+        }
+        @media (max-width: 520px) {
+            .qa-avail-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .qa-avail-card {
+            position: relative;
+            border: 1.5px solid #C9E1FF;
+            border-radius: 10px;
+            background: #FFFFFF;
+            padding: 11px 6px 9px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .qa-avail-card:hover {
+            border-color: #0866D9;
+            background: #F0F7FF;
+            transform: translateY(-2px);
+        }
+        .qa-add-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #16A34A;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            cursor: pointer;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-            transition: all 0.15s ease;
-        }
-        .filter-pill:hover {
-            border-color: #94a3b8;
-            border-bottom-color: #64748b;
-            color: #0f172a;
-            background: #f8fafc;
-            transform: translateY(-1px);
-        }
-        .filter-pill:active {
-            transform: translateY(1.5px);
-            border-bottom-width: 1.5px;
-        }
-
-        /* 3D Candy Status Pill Tags with Extrusion */
-        .tag-pill-sale {
-            background: #0d9467;
-            color: #ffffff;
-            border-radius: 9999px;
-            font-size: 0.65rem;
-            font-weight: 900;
-            padding: 0.22rem 0.7rem;
-            border-bottom: 2.5px solid #064e3b;
-        }
-        .tag-pill-purchase {
-            background: #0056d2;
-            color: #ffffff;
-            border-radius: 9999px;
-            font-size: 0.65rem;
-            font-weight: 900;
-            padding: 0.22rem 0.7rem;
-            border-bottom: 2.5px solid #07255e;
-        }
-        .tag-pill-payment {
-            background: #cd3805;
-            color: #ffffff;
-            border-radius: 9999px;
-            font-size: 0.65rem;
-            font-weight: 900;
-            padding: 0.22rem 0.7rem;
-            border-bottom: 2.5px solid #9a3412;
-        }
-        .tag-pill-inventory {
-            background: #881337;
-            color: #ffffff;
-            border-radius: 9999px;
-            font-size: 0.65rem;
-            font-weight: 900;
-            padding: 0.22rem 0.7rem;
-            border-bottom: 2.5px solid #4c0519;
-        }
-
-        /* 3D Action Buttons with Keycap Push - Flat Solid Themes */
-        .btn-funky-voucher {
-            background: #cd3805;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4.5px solid #9a3412;
-            box-shadow: 0 8px 18px -2px rgba(205, 56, 5, 0.35);
-            border-radius: 1rem;
-            color: #ffffff;
-            font-weight: 900;
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .btn-funky-voucher:hover {
-            transform: translateY(-2px);
-            background: #e03e06;
-            box-shadow: 0 12px 24px -2px rgba(205, 56, 5, 0.45);
-        }
-        .btn-funky-voucher:active {
-            transform: translateY(2px);
-            border-bottom-width: 1.5px;
-        }
-
-        .btn-funky-bill {
-            background: #0056d2;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4.5px solid #07255e;
-            box-shadow: 0 8px 18px -2px rgba(0, 86, 210, 0.35);
-            border-radius: 1rem;
-            color: #ffffff;
-            font-weight: 900;
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .btn-funky-bill:hover {
-            transform: translateY(-2px);
-            background: #1a6fe3;
-            box-shadow: 0 12px 24px -2px rgba(0, 86, 210, 0.45);
-        }
-        .btn-funky-bill:active {
-            transform: translateY(2px);
-            border-bottom-width: 1.5px;
-        }
-
-        .btn-funky-tender {
-            background: #0d9467;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 4.5px solid #064e3b;
-            box-shadow: 0 8px 18px -2px rgba(13, 148, 103, 0.35);
-            border-radius: 1rem;
-            color: #ffffff;
-            font-weight: 900;
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .btn-funky-tender:hover {
-            transform: translateY(-2px);
-            background: #10b981;
-            box-shadow: 0 12px 24px -2px rgba(13, 148, 103, 0.45);
-        }
-        .btn-funky-tender:active {
-            transform: translateY(2px);
-            border-bottom-width: 1.5px;
-        }
-
-        /* Dynamic Hand Wave Animation */
-        @keyframes wave-hand {
-            0% { transform: rotate(0deg); }
-            15% { transform: rotate(14deg); }
-            30% { transform: rotate(-10deg); }
-            45% { transform: rotate(14deg); }
-            60% { transform: rotate(-6deg); }
-            75% { transform: rotate(10deg); }
-            100% { transform: rotate(0deg); }
-        }
-        .animate-wave {
-            display: inline-block;
-            transform-origin: 70% 70%;
-            animation: wave-hand 2.2s infinite ease-in-out;
-            cursor: pointer;
+            justify-content: center;
         }
     </style>
 
     @php
-        // Dynamic time-of-day calculations based on local time
-        $currentHour = (int) now()->format('H');
-        if ($currentHour >= 5 && $currentHour < 12) {
-            $timeGreeting = 'Good Morning';
-            $timeEmoji = '☀️';
-            $timeBadge = 'Morning Shift';
-            $timeGradient = '#0056d2';
-            $timeSubtitle = "Rise & shine! Here's what's happening with your tenders, bills & treasury today.";
-        } elseif ($currentHour >= 12 && $currentHour < 17) {
-            $timeGreeting = 'Good Afternoon';
-            $timeEmoji = '🌤️';
-            $timeBadge = 'Afternoon Session';
-            $timeGradient = '#0056d2';
-            $timeSubtitle = "Mid-day pulse check on departmental procurement, budget releases & clearing vouchers.";
-        } elseif ($currentHour >= 17 && $currentHour < 21) {
-            $timeGreeting = 'Good Evening';
-            $timeEmoji = '🌆';
-            $timeBadge = 'Evening Review';
-            $timeGradient = '#cd3805';
-            $timeSubtitle = "Wrapping up today's fiscal clearance, pending tender sanctions & audit logs.";
-        } else {
-            $timeGreeting = 'Good Night';
-            $timeEmoji = '🌙';
-            $timeBadge = 'Night Monitoring';
-            $timeGradient = '#0056d2';
-            $timeSubtitle = "Late-night automated settlement pipeline & treasury balance monitoring.";
-        }
-
-        $userName = auth()->check() ? auth()->user()->name : 'Finance Admin';
-        $userRole = auth()->check() ? (auth()->user()->role ?? 'Administrator') : 'Admin';
-        $dashUser = auth()->user();
-        $dashCanBills = $dashUser && $dashUser->hasAnyPermission(['bills.view', 'bills.create', 'bills.edit']);
-        $dashCanTendersView = $dashUser && $dashUser->hasAnyPermission(['tenders.view', 'tenders.create', 'tenders.manage']);
-        $dashCanTendersCreate = $dashUser && $dashUser->hasAnyPermission(['tenders.create', 'tenders.manage']);
-        $dashCanEpads = $dashUser && $dashUser->hasAnyPermission(['epads.view', 'epads.manage']);
-        $dashCanTodos = $dashUser && $dashUser->hasAnyPermission(['todos.view', 'todos.manage']);
+        $circ = 2 * pi() * 58;
+        $dashLen = ($budgetSummary['utilization_pct'] / 100) * $circ;
     @endphp
 
-    <div class="dashboard-canvas py-6 px-3 sm:px-6 lg:px-8 xl:px-10">
-        <div class="w-full space-y-6">
+    <div class="erp-dash-shell"
+         :class="lightOn ? 'lights-on' : 'lights-off'"
+         x-data="erpDashboardApp({
+            initialGreeting: '{{ $serverGreeting }}',
+            buttons: {{ Js::from($quickAccessButtons->values()) }},
+            catalog: {{ Js::from($quickAccessCatalog) }},
+            routeUrls: {{ Js::from(collect($quickAccessCatalog)->mapWithKeys(fn($i) => [$i['route_name'] => \Illuminate\Support\Facades\Route::has($i['route_name']) ? route($i['route_name']) : url('/dashboard')])) }},
+            saveUrl: '{{ route('dashboard.quick-access.save') }}',
+            resetUrl: '{{ route('dashboard.quick-access.reset') }}',
+            csrfToken: '{{ csrf_token() }}'
+         })">
+        <div class="erp-dash-wrap">
 
-            <!-- 1. TOP HEADER BAR WITH DYNAMIC TIME-OF-DAY GREETING & EXECUTIVE TIME DISPLAY -->
-            <div class="dashboard-header-bar glass-panel p-4 sm:p-6">
-
-                <!-- Left: Dynamic Time Greeting, 3D Icon & Live Info -->
-                <div class="dashboard-header-left">
-                    <div id="dynamicGreetingIconWrap"
-                         class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-500 relative"
-                         style="background: {{ $timeGradient }}; border-bottom: 4px solid #07255e; box-shadow: 0 10px 24px -4px rgba(0, 86, 210, 0.35);">
-                        <span id="dynamicGreetingIcon" class="text-2xl sm:text-3xl select-none filter drop-shadow">{{ $timeEmoji }}</span>
-                        <!-- Pulsing live indicator dot -->
-                        <span class="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-emerald-400 border-2 border-white animate-pulse"></span>
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center flex-wrap gap-2">
-                            <h1 class="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                <span id="dynamicGreetingText">{{ $timeGreeting }}, {{ $userName }}</span>
-                                <span class="animate-wave">👋</span>
-                            </h1>
-                            <span id="dynamicGreetingBadge" class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-black text-white inline-flex items-center gap-1.5 shadow-xs shrink-0"
-                                  style="background: #0d9467; border-bottom: 2px solid #064e3b;">
-                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                                <span id="dynamicBadgeLabel">{{ $timeBadge }}</span>
-                            </span>
-                        </div>
-                        <p id="dynamicGreetingSubtitle" class="text-xs sm:text-sm font-semibold text-slate-500 mt-1.5 flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                            <span class="text-[#0056d2] font-black uppercase text-[10px] sm:text-[11px] tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200 shadow-xs shrink-0">{{ ucfirst($userRole) }}</span>
-                            <span class="text-slate-300 hidden sm:inline">•</span>
-                            <span id="dynamicSubtitleText">{{ $timeSubtitle }}</span>
-                        </p>
-                    </div>
+            @if(session('success'))
+                <div class="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
                 </div>
-
-                <!-- Right: Executive 3D Time & Date Display Card -->
-                <div class="dashboard-clock-wrap">
-                    <div class="dashboard-clock-card flex items-center gap-3 sm:gap-3.5 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-white border-2 border-slate-200 border-b-4 border-b-slate-300 shadow-sm hover:border-[#0056d2] transition-all">
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs"
-                             style="background-color: #0056d2; border-bottom: 3px solid #07255e;">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                        </div>
-                        <div class="flex flex-col min-w-0 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span id="dynamicLiveClock" class="font-mono font-black text-lg sm:text-2xl text-slate-900 tracking-tight leading-none">
-                                    {{ now()->format('h:i:s A') }}
-                                </span>
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 shrink-0">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                    <span>Live</span>
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500 mt-1 min-w-0">
-                                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                </svg>
-                                <span id="dynamicLiveDate" class="font-extrabold uppercase tracking-wider text-[10px] sm:text-[11px] text-slate-600 truncate">
-                                    {{ now()->format('l, d M Y') }}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. TOP 4 VIBRANT 3D STAT CARDS -->
-            <div class="stat-cards-grid">
-
-                <!-- CARD 1: TOTAL BILL AMOUNT (Electric Blue 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-blue">
-                        <!-- Left: 3D Candy Icon Button -->
-                        <div class="stat-candy-icon candy-icon-blue">
-                            <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                                <line x1="3" y1="6" x2="21" y2="6"></line>
-                                <path d="M16 10a4 4 0 0 1-8 0"></path>
-                            </svg>
-                        </div>
-
-                        <!-- Center: Content -->
-                        <div class="min-w-0 flex-1 px-0.5 sm:px-1">
-                            <span class="stat-card-label">TOTAL BILL AMOUNT</span>
-                            <div class="stat-card-value my-0.5">
-                                <span class="stat-card-currency">Rs.</span>
-                                <span data-counter-target="{{ (int)($stats['total_budget'] > 0 ? $stats['total_budget'] : 910000000) }}">
-                                    {{ number_format($stats['total_budget'] > 0 ? $stats['total_budget'] : 910000000) }}
-                                </span>
-                            </div>
-                            <div class="mt-1 flex items-center flex-wrap">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-blue-50/90 text-blue-900 border border-blue-100 max-w-full">
-                                    <span class="text-emerald-600 font-bold flex items-center shrink-0">
-                                        <svg class="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
-                                        +12.5%
-                                    </span>
-                                    <span class="text-slate-600 font-medium truncate">vs last month</span>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Right: Dynamic Donut Circle -->
-                        @php $bPct = (int)($stats['billed_pct'] ?? 68); @endphp
-                        <div class="stat-donut-wrap" title="{{ $bPct }}% Billed">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#dbeafe" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#0056d2" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * min(100, max(0, $bPct)) / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute stat-donut-pct font-black font-mono text-[#0056d2]">{{ $bPct }}%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CARD 2: TOTAL CHEQUE AMOUNT (Emerald Green 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-green">
-                        <!-- Left: 3D Candy Icon Button -->
-                        <div class="stat-candy-icon candy-icon-green">
-                            <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                        </div>
-
-                        <!-- Center: Content -->
-                        <div class="min-w-0 flex-1 px-0.5 sm:px-1">
-                            <span class="stat-card-label">TOTAL CHEQUE AMOUNT</span>
-                            <div class="stat-card-value my-0.5">
-                                <span class="stat-card-currency">Rs.</span>
-                                <span data-counter-target="{{ (int)($stats['total_released'] > 0 ? $stats['total_released'] : 265000000) }}">
-                                    {{ number_format($stats['total_released'] > 0 ? $stats['total_released'] : 265000000) }}
-                                </span>
-                            </div>
-                            <div class="mt-1 flex items-center flex-wrap">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50/90 text-emerald-900 border border-emerald-100 max-w-full">
-                                    <span class="text-emerald-600 font-bold flex items-center shrink-0">
-                                        <svg class="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
-                                        +8.2%
-                                    </span>
-                                    <span class="text-slate-600 font-medium truncate">vs last month</span>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Right: Dynamic Donut Circle -->
-                        @php $cValPct = (int)($stats['cheque_pct'] ?? 82); @endphp
-                        <div class="stat-donut-wrap" title="{{ $cValPct }}% Cleared">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#d1fae5" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#0d9467" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * min(100, max(0, $cValPct)) / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute stat-donut-pct font-black font-mono text-[#0d9467]">{{ $cValPct }}%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CARD 3: TOTAL COMMISSION (Sunset Orange 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-orange">
-                        <!-- Left: Dedicated Commission Icon Button -->
-                        <div class="stat-candy-icon candy-icon-orange">
-                            <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="9.5"></circle>
-                                <path d="M15 8.5l-6 7"></path>
-                                <circle cx="9.5" cy="9.5" r="1.5" fill="currentColor"></circle>
-                                <circle cx="14.5" cy="14.5" r="1.5" fill="currentColor"></circle>
-                            </svg>
-                        </div>
-
-                        <!-- Center: Content -->
-                        <div class="min-w-0 flex-1 px-0.5 sm:px-1">
-                            <span class="stat-card-label">TOTAL COMMISSION</span>
-                            @php
-                                $commissionAmount = (float)($stats['total_commission'] ?? 0);
-                            @endphp
-                            <div class="stat-card-value my-0.5">
-                                <span class="stat-card-currency">Rs.</span>
-                                <span data-counter-target="{{ $commissionAmount }}" data-counter-decimals="2">
-                                    {{ number_format($commissionAmount, 2) }}
-                                </span>
-                            </div>
-                            <div class="mt-1 flex items-center flex-wrap">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-orange-50/90 text-orange-950 border border-orange-200 max-w-full">
-                                    <span class="text-emerald-700 font-bold flex items-center shrink-0">
-                                        <svg class="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        Cheques
-                                    </span>
-                                    <span class="text-slate-600 font-medium truncate">all time</span>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Right: Dynamic Donut Circle -->
-                        @php $commPct = (int)($stats['commission_pct'] ?? 45); @endphp
-                        <div class="stat-donut-wrap" title="{{ $commPct }}% Commission Rate">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#ffedd5" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#cd3805" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * min(100, max(0, $commPct)) / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute stat-donut-pct font-black font-mono text-[#cd3805]">{{ $commPct }}%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CARD 4: VENDOR PROFIT (Deep Maroon / Dark Red 3D Theme) -->
-                <div class="stat-card-3d-wrap group">
-                    <div class="stat-card-3d stat-card-maroon">
-                        <!-- Left: 3D Candy Icon Button -->
-                        <div class="stat-candy-icon candy-icon-maroon">
-                            <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-                            </svg>
-                        </div>
-
-                        <!-- Center: Content with Eye Toggle Button -->
-                        <div x-data="{ showProfit: false }" class="min-w-0 flex-1 px-0.5 sm:px-1">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="stat-card-label">VENDOR PROFIT</span>
-                                <button type="button" 
-                                        @click="showProfit = !showProfit" 
-                                        class="p-0.5 rounded text-rose-900/60 hover:text-[#881337] hover:bg-rose-100/60 transition focus:outline-none shrink-0" 
-                                        :title="showProfit ? 'Hide Balance' : 'Show Balance'">
-                                    <svg x-show="showProfit" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                    <svg x-show="!showProfit" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            @php
-                                $profitVal = (float)($stats['total_vendor_profit'] > 0 ? $stats['total_vendor_profit'] : ($stats['available_balance'] > 0 ? $stats['available_balance'] : 246861588));
-                            @endphp
-                            <div class="stat-card-value my-0.5 select-none">
-                                <span class="stat-card-currency">Rs.</span>
-                                <span x-show="showProfit" data-counter-target="{{ (int)$profitVal }}">
-                                    {{ number_format($profitVal) }}
-                                </span>
-                                <span x-show="!showProfit" class="tracking-widest font-mono text-rose-950 font-black cursor-pointer" @click="showProfit = true">
-                                    ••••••••
-                                </span>
-                            </div>
-                            <div class="mt-1 flex items-center flex-wrap">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-rose-50/90 text-rose-900 border border-rose-100 max-w-full">
-                                    <span class="text-emerald-600 font-bold flex items-center shrink-0">
-                                        <svg class="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
-                                        +15.6%
-                                    </span>
-                                    <span class="text-slate-600 font-medium truncate">vs last month</span>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Right: Dynamic Donut Circle -->
-                        @php $profPct = (int)($stats['profit_pct'] ?? 88); @endphp
-                        <div class="stat-donut-wrap" title="{{ $profPct }}% Profit Margin">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#ffe4e6" stroke-width="3.5" />
-                                <circle cx="18" cy="18" r="14" fill="none" stroke="#881337" stroke-width="3.5" 
-                                        stroke-dasharray="88" stroke-dashoffset="{{ 88 - (88 * min(100, max(0, $profPct)) / 100) }}" stroke-linecap="round" />
-                            </svg>
-                            <span class="absolute stat-donut-pct font-black font-mono text-[#881337]">{{ $profPct }}%</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- 3. ROW 2: 3 COLUMNS (Rock-Solid Row 2 Grid: 50% / 25% / 25% with Vibrant 3D Color Themes) -->
-            <div class="row2-grid">
-
-                <!-- COLUMN 1: Sales & Purchases Overview (Dual Wave Chart - Vibrant Blue / Cyan Theme) -->
-                <div class="row2-chart-col card-theme-blue p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <!-- Header -->
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-sky-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-xs shrink-0" style="background-color: #0056d2; border-bottom: 2.5px solid #07255e;">
-                                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
-                            </span>
-                            <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Sales & Purchases Overview</h2>
-                        </div>
-
-                        <div class="flex items-center gap-2 shrink-0">
-                            <div class="hidden sm:flex items-center gap-2 text-[11px] font-bold">
-                                <span class="flex items-center gap-1 text-sky-600"><span class="w-2 h-2 rounded-full bg-sky-500"></span> Sales</span>
-                                <span class="flex items-center gap-1 text-[#cd3805]"><span class="w-2 h-2 rounded-full" style="background-color: #cd3805;"></span> Purchases</span>
-                            </div>
-                            <button class="filter-pill shrink-0 whitespace-nowrap text-[10px] px-2.5 py-1">
-                                <span>This Month</span>
-                                <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Dual Interactive Wave Chart Container -->
-                    <div class="chart-wave-container">
-                        <!-- Y-Axis Labels & Grid Lines -->
-                        <div class="absolute inset-0 flex flex-col justify-between pointer-events-none text-[9px] sm:text-[10px] font-mono font-bold text-slate-400 pb-6 pr-2 pt-4">
-                            <div class="flex items-center gap-2 w-full"><span class="w-6 shrink-0">4M</span><div class="flex-1 border-b border-dashed border-sky-100"></div></div>
-                            <div class="flex items-center gap-2 w-full"><span class="w-6 shrink-0">3M</span><div class="flex-1 border-b border-dashed border-sky-100"></div></div>
-                            <div class="flex items-center gap-2 w-full"><span class="w-6 shrink-0">2M</span><div class="flex-1 border-b border-dashed border-sky-100"></div></div>
-                            <div class="flex items-center gap-2 w-full"><span class="w-6 shrink-0">1M</span><div class="flex-1 border-b border-dashed border-sky-100"></div></div>
-                            <div class="flex items-center gap-2 w-full"><span class="w-6 shrink-0">0M</span><div class="flex-1 border-b border-sky-200"></div></div>
-                        </div>
-
-                        <!-- SVG Dual Wave Lines (Stretches edge-to-edge from Y-axis to right boundary) -->
-                        <div style="position: absolute; left: 32px; right: 8px; top: 16px; bottom: 24px;">
-                            <svg viewBox="0 0 600 160" class="w-full h-full" preserveAspectRatio="none">
-                                <defs>
-                                    <filter id="waveGlowBlue" x="-10%" y="-10%" width="120%" height="120%">
-                                        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0284c7" flood-opacity="0.4"/>
-                                    </filter>
-                                </defs>
-
-                                <path d="M 0 110 Q 75 120, 150 85 T 300 95 T 450 45 T 600 30 L 600 160 L 0 160 Z" fill="#0056d2" fill-opacity="0.07"/>
-                                <path d="M 0 135 Q 75 145, 150 110 T 300 120 T 450 80 T 600 65 L 600 160 L 0 160 Z" fill="#cd3805" fill-opacity="0.07"/>
-
-                                <path d="M 0 135 Q 75 145, 150 110 T 300 120 T 450 80 T 600 65" fill="none" stroke="#cd3805" stroke-width="3" stroke-linecap="round"/>
-                                <path d="M 0 110 Q 75 120, 150 85 T 300 95 T 450 45 T 600 30" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" filter="url(#waveGlowBlue)"/>
-
-                                <!-- Nodes on Blue Curve (Sales) -->
-                                <circle cx="20" cy="112" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
-                                <circle cx="150" cy="85" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
-                                <circle cx="300" cy="95" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
-                                <circle cx="450" cy="45" r="5.5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
-                                <circle cx="585" cy="32" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
-
-                                <!-- Nodes on Orange Curve (Purchases) -->
-                                <circle cx="20" cy="136" r="3.5" fill="#ffffff" stroke="#cd3805" stroke-width="2.5"/>
-                                <circle cx="150" cy="110" r="3.5" fill="#ffffff" stroke="#cd3805" stroke-width="2.5"/>
-                                <circle cx="300" cy="120" r="3.5" fill="#ffffff" stroke="#cd3805" stroke-width="2.5"/>
-                                <circle cx="450" cy="80" r="4" fill="#ffffff" stroke="#cd3805" stroke-width="2.5"/>
-                                <circle cx="585" cy="67" r="3.5" fill="#ffffff" stroke="#cd3805" stroke-width="2.5"/>
-                            </svg>
-
-                            <!-- Tooltip at 21 Nov (450/600 = 75%) -->
-                            <div class="absolute left-[75%] -translate-x-1/2 -translate-y-full bg-slate-900 border border-sky-400 text-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg shadow-xl flex flex-col items-center pointer-events-none z-10 whitespace-nowrap"
-                                 style="top: 22%; box-shadow: 0 8px 18px rgba(2, 132, 199, 0.45);">
-                                <span class="text-[10px] sm:text-[11px] font-black font-mono">Rs. 3.64M</span>
-                                <span class="text-[8px] font-bold text-sky-400">Sales</span>
-                            </div>
-                        </div>
-
-                        <!-- X-Axis Labels (Stretches edge-to-edge from Y-axis to right boundary) -->
-                        <div style="position: absolute; left: 32px; right: 8px; bottom: 0;" class="flex justify-between text-[9px] sm:text-[10px] font-bold text-slate-400 font-mono">
-                            <span>1 Nov</span>
-                            <span>7 Nov</span>
-                            <span>14 Nov</span>
-                            <span>21 Nov</span>
-                            <span>30 Nov</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- COLUMN 2: Business Analytics (Donut + Totals - Deep Reddish Maroon Theme) -->
-                <div class="card-theme-maroon p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <!-- Header -->
-                    <div class="flex items-center justify-between gap-1 pb-3 border-b border-rose-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-xs shrink-0" style="background-color: #881337; border-bottom: 2.5px solid #4c0519;">
-                                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            </span>
-                            <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Business Analytics</h2>
-                        </div>
-                        <button class="filter-pill shrink-0 whitespace-nowrap text-[10px] px-2.5 py-1">
-                            <span>This Year</span>
-                            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                    </div>
-
-                    <!-- Middle: Donut Chart with responsive sizing + Legend -->
-                    @php
-                        $baSalesPct = (int)($stats['sales_pct'] ?? 68);
-                        $baPurchPct = (int)($stats['purchases_pct'] ?? 32);
-                        $baSalesOffset = round(238.76 - (238.76 * $baSalesPct / 100), 1);
-                    @endphp
-                    <div class="flex items-center justify-center gap-3 sm:gap-4 py-2 min-w-0">
-                        <!-- Donut SVG with responsive bounded dimensions -->
-                        <div class="relative shrink-0 flex items-center justify-center analytics-donut-wrap">
-                            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="13"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#881337" stroke-width="13"
-                                        stroke-dasharray="238.76" stroke-dashoffset="0" stroke-linecap="round"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#0056d2" stroke-width="13"
-                                        stroke-dasharray="238.76" stroke-dashoffset="{{ $baSalesOffset }}" stroke-linecap="round"/>
-                            </svg>
-
-                            <!-- Center Text -->
-                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                                <span class="text-lg sm:text-2xl font-black font-mono text-slate-900 leading-none" data-counter-target="{{ $baSalesPct }}" data-counter-suffix="%">{{ $baSalesPct }}%</span>
-                                <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 mt-1">Growth</span>
-                            </div>
-                        </div>
-
-                        <!-- Right Legend -->
-                        <div class="space-y-2 text-[11px] sm:text-xs font-bold min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0" style="background-color: #0056d2;"></span>
-                                <span class="text-slate-600 truncate">Sales</span>
-                                <span class="font-mono text-slate-900 ml-1 font-black shrink-0">{{ $baSalesPct }}%</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0" style="background-color: #881337;"></span>
-                                <span class="text-slate-600 truncate">Purchases</span>
-                                <span class="font-mono text-slate-900 ml-1 font-black shrink-0">{{ $baPurchPct }}%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bottom 2 Cards (Revenue & Expenses) -->
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2 sm:p-2.5 flex items-center gap-2 min-w-0">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <span class="text-[9px] font-bold text-emerald-800 uppercase block leading-none truncate">Revenue</span>
-                                <span class="text-[11px] font-black font-mono text-slate-900 truncate block mt-0.5" data-counter-target="45.2" data-counter-float data-counter-suffix="M">45.2M</span>
-                            </div>
-                        </div>
-
-                        <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-2 sm:p-2.5 flex items-center gap-2 min-w-0">
-                            <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center shrink-0" style="background-color: #881337; border-bottom: 2px solid #4c0519;">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <span class="text-[9px] font-bold text-rose-900 uppercase block leading-none truncate">Expenses</span>
-                                <span class="text-[11px] font-black font-mono text-slate-900 truncate block mt-0.5" data-counter-target="18.1" data-counter-float data-counter-suffix="M">18.1M</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- COLUMN 3: Recent Activities (Timeline List - Dynamic Activities) -->
-                <div class="card-theme-orange p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <!-- Header -->
-                    <div class="flex items-center justify-between gap-1 pb-3 border-b border-orange-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-xs shrink-0" style="background-color: #cd3805; border-bottom: 2.5px solid #9a3412;">
-                                <svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
-                            </span>
-                            <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Recent Activities</h2>
-                        </div>
-                        @if($dashCanBills)
-                        <a href="{{ route('bills.index') }}" class="text-xs font-black text-[#cd3805] hover:text-[#9a3412] shrink-0 whitespace-nowrap">View All ›</a>
-                        @endif
-                    </div>
-
-                    <!-- Activities List (Dynamic with Smooth Fallback) -->
-                    <div class="space-y-3 py-1">
-                        @if(isset($recentActivities) && $recentActivities->count() > 0)
-                            @foreach($recentActivities->take(4) as $act)
-                                <div class="flex items-center justify-between gap-2 min-w-0">
-                                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                                        <div class="w-8 h-8 rounded-xl bg-[#cd3805] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                        </div>
-                                        <div class="min-w-0 flex-1">
-                                            <div class="text-xs font-bold text-slate-800 truncate">{{ $act->description }}</div>
-                                            <div class="text-[10px] text-slate-400 truncate">{{ $act->user_name ?: 'Admin' }} • {{ $act->created_at ? $act->created_at->diffForHumans(null, true) : 'just now' }}</div>
-                                        </div>
-                                    </div>
-                                    <span class="tag-pill-payment shrink-0 text-[10px]">{{ ucfirst($act->action ?: 'Log') }}</span>
-                                </div>
-                            @endforeach
-                        @else
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold text-slate-800 truncate">New Sale #INV-118</div>
-                                        <div class="text-[10px] text-slate-400 truncate">Ahmed Ali • 2m ago</div>
-                                    </div>
-                                </div>
-                                <span class="tag-pill-sale shrink-0">Sale</span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-[#0056d2] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold text-slate-800 truncate">Purchase #PUR-067</div>
-                                        <div class="text-[10px] text-slate-400 truncate">Sara Khan • 5m ago</div>
-                                    </div>
-                                </div>
-                                <span class="tag-pill-purchase shrink-0">Purchase</span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-[#cd3805] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold text-slate-800 truncate">Paid: Rs. 250k</div>
-                                        <div class="text-[10px] text-slate-400 truncate">ABC Traders • 8m ago</div>
-                                    </div>
-                                </div>
-                                <span class="tag-pill-payment shrink-0">Payment</span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-[#881337] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold text-slate-800 truncate">Stock: 500 units</div>
-                                        <div class="text-[10px] text-slate-400 truncate">Rice 5kg • 12m ago</div>
-                                    </div>
-                                </div>
-                                <span class="tag-pill-inventory shrink-0">Inventory</span>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-
-            </div>
-
-            @if($dashCanTendersView || $dashCanEpads)
-            <!-- 3.5 ACTIVE TENDERS & PROCUREMENT CENTRAL BOARD -->
-            <div class="glass-panel p-4 sm:p-6 min-w-0">
-
-                <!-- Section Header -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                    <div class="flex items-start sm:items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
-                             style="background: #0056d2;">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center flex-wrap gap-2">
-                                <h2 class="text-sm sm:text-lg font-bold text-slate-900 tracking-tight">Active Tenders & Procurement Board</h2>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 shrink-0">
-                                    {{ $stats['total_tenders'] ?? 7 }} Total
-                                </span>
-                            </div>
-                            <p class="text-[11px] sm:text-xs font-semibold text-slate-400 mt-0.5">
-                                Live tenders, evaluation pipelines, contractor bids & budget clearance
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Right Quick Actions: Independent EPADS 2.0 and Tenders Management Buttons -->
-                    <div class="flex items-center gap-2 self-start md:self-auto flex-wrap">
-                        <div class="hidden xl:flex items-center gap-2 mr-1">
-                            <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 flex items-center gap-1.5 shadow-2xs">
-                                <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-                                <span>{{ $stats['active_tenders'] ?? 2 }} Open Bidding</span>
-                            </span>
-                            <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 flex items-center gap-1.5 shadow-2xs">
-                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                <span>{{ $stats['total_bids'] ?? 3 }} Bids Filed</span>
-                            </span>
-                        </div>
-                        @if($dashCanEpads)
-                        <!-- 1. EPADS 2.0 Independent Option -->
-                        <a href="{{ route('epads.index') }}" class="px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-black text-[#881337] bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
-                            <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
-                            <span>EPADS 2.0</span>
-                        </a>
-                        @endif
-                        @if($dashCanTendersView)
-                        <!-- 2. Tenders Management Independent Option -->
-                        <a href="{{ route('tenders.index') }}" class="px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-black text-[#0056d2] bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 transition-all shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
-                            <svg class="w-3.5 h-3.5 text-[#0056d2] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span>Tenders Management</span>
-                        </a>
-                        @endif
-                        @if($dashCanTendersCreate)
-                        <!-- New Tender -->
-                        <a href="{{ route('tenders.create') }}" class="btn-funky-tender px-3.5 py-2 text-[11px] sm:text-xs flex items-center gap-1.5 shadow-sm whitespace-nowrap">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                            <span>Float Tender</span>
-                        </a>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- Dynamic Tenders Grid (3D Micro-Cards) -->
-                @php
-                    $displayTenders = isset($recentTenders) && $recentTenders->count() > 0
-                        ? $recentTenders
-                        : (isset($openTenders) && $openTenders->count() > 0 ? $openTenders : (isset($evaluationTenders) ? $evaluationTenders : collect()));
-                @endphp
-
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pt-4">
-                    @forelse($displayTenders->take(6) as $tender)
-                        <div class="tender-card-3d">
-                            <!-- Card Header: Dept + Status -->
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="w-2 h-2 rounded-full bg-[#0056d2] shrink-0"></span>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 truncate">
-                                            {{ $tender->department->name ?? 'General Department' }}
-                                        </span>
-                                    </div>
-                                    <span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full border
-                                        @if($tender->status == 'published') bg-emerald-50 text-emerald-700 border-emerald-200
-                                        @elseif($tender->status == 'under_evaluation') bg-amber-50 text-amber-700 border-amber-200
-                                        @elseif($tender->status == 'awarded') bg-blue-50 text-blue-700 border-blue-200
-                                        @else bg-slate-50 text-slate-700 border-slate-200 @endif">
-                                        {{ ucfirst(str_replace('_', ' ', $tender->status)) }}
-                                    </span>
-                                </div>
-
-                                <!-- Tender Title -->
-                                @if($dashCanTendersView)
-                                <a href="{{ route('tenders.show', $tender->id) }}" class="text-xs sm:text-sm font-extrabold text-slate-800 hover:text-[#0056d2] transition-colors line-clamp-2 block mb-1">
-                                    {{ $tender->title }}
-                                </a>
-                                @else
-                                <div class="text-xs sm:text-sm font-extrabold text-slate-800 line-clamp-2 block mb-1">
-                                    {{ $tender->title }}
-                                </div>
-                                @endif
-
-                                <!-- Reference & Category -->
-                                <div class="flex items-center gap-2 text-[10px] text-slate-400 font-semibold mb-3">
-                                    <span class="font-mono font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{{ $tender->reference_no ?? 'TND-2026-00'.$tender->id }}</span>
-                                    <span>•</span>
-                                    <span>{{ $tender->category ?? 'Procurement' }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Card Footer: Budget + Deadline + Action -->
-                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
-                                <div>
-                                    <span class="text-[9px] uppercase font-bold text-slate-400 block">Est. Budget</span>
-                                    <span class="text-xs font-black font-mono text-slate-900">
-                                        {{ $tender->budget ? 'Rs. ' . number_format($tender->budget) : 'Rs. 25,000,000' }}
-                                    </span>
-                                </div>
-
-                                <div class="text-right">
-                                    <span class="text-[9px] uppercase font-bold text-slate-400 block">Deadline</span>
-                                    <span class="text-[10px] font-bold text-rose-600 font-mono">
-                                        {{ $tender->submission_deadline ? \Carbon\Carbon::parse($tender->submission_deadline)->format('d M Y') : '30 Nov 2026' }}
-                                    </span>
-                                </div>
-
-                                @if($dashCanTendersView)
-                                <a href="{{ route('tenders.show', $tender->id) }}" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0056d2] transition-colors shadow-2xs" title="View Tender">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </a>
-                                @endif
-                            </div>
-                        </div>
-                    @empty
-                        <div class="col-span-full py-8 text-center text-slate-400">
-                            <span class="text-3xl block mb-2">📑</span>
-                            <span class="text-xs font-bold">No active tenders found.</span>
-                        </div>
-                    @endforelse
-                </div>
-            </div>
             @endif
 
-            <!-- 4. ROW 3: 4 CARDS (Rock-Solid 4-Column Grid with Vibrant 3D Color Themes) -->
-            <div class="row3-grid">
+            <!-- =================================================================
+                 ROW 1: SECTION 01 (WELCOME BANNER) + SECTION 02 (QUICK ACCESS)
+                 ================================================================= -->
+            @if($canDashWelcome || $canDashQuickAccess)
+            <div class="erp-dash-row" style="{{ ($canDashWelcome && $canDashQuickAccess) ? '' : 'grid-template-columns:1fr;' }}">
 
-                <!-- CARD 1: Top Selling Products (Golden Amber Theme - Dynamic from BillItems) -->
-                <div class="card-theme-amber p-4 sm:p-5 flex flex-col justify-between min-w-0">
+                <!-- SECTION 01: Welcome Banner Animation + Light On/Off + Company Profile -->
+                @if($canDashWelcome)
+                <div class="dash-welcome-banner dash-animate-enter">
+                    <!-- Subtle Waves & Floating Particles -->
+                    <svg class="dash-welcome-waves" viewBox="0 0 680 220" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,220 C160,150 280,190 420,120 C520,70 600,90 680,35 L680,220 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+                        <path d="M120,220 C270,175 360,115 510,130 C590,138 640,95 680,68 L680,220 Z" fill="#FFFFFF" fill-opacity="0.10"/>
+                    </svg>
+                    <span class="dash-particle" style="width:8px;height:8px;top:24%;left:48%;"></span>
+                    <span class="dash-particle" style="width:6px;height:6px;top:68%;left:42%;animation-delay:0.8s;"></span>
+                    <span class="dash-particle" style="width:10px;height:10px;top:20%;right:30%;animation-delay:1.5s;"></span>
+                    <span class="dash-particle" style="width:5px;height:5px;bottom:22%;right:36%;animation-delay:2.1s;"></span>
 
-                    <div class="flex items-center justify-between pb-3 border-b border-amber-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-base shrink-0">🏆</span>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight whitespace-nowrap truncate">Top Selling Products</h2>
-                        </div>
-                        <button class="filter-pill shrink-0 whitespace-nowrap text-[10px] px-2 py-1">
-                            <span>This Month</span>
-                            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                    </div>
+                    <!-- Light On/Off Toggle Pill -->
+                    <button type="button"
+                            @click="toggleLight()"
+                            class="dash-light-toggle-wrap"
+                            title="Toggle Dashboard Light Glow & Shadows">
+                        <span x-text="lightOn ? 'Light On' : 'Light Off'">Light On</span>
+                        <span class="dash-toggle-track" :class="{ 'is-off': !lightOn }">
+                            <span class="dash-toggle-knob"></span>
+                        </span>
+                    </button>
 
-                    <div class="space-y-3 py-2">
-                        @php
-                            $maxQty = isset($topProducts) && $topProducts->count() > 0 ? $topProducts->max('total_qty') : 100;
-                        @endphp
-                        @if(isset($topProducts) && $topProducts->count() > 0)
-                            @foreach($topProducts as $prod)
-                                <div>
-                                    <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
-                                        <div class="flex items-center gap-1.5 truncate flex-1 min-w-0 mr-2">
-                                            <span class="w-5 h-5 rounded bg-amber-100 text-amber-800 flex items-center justify-center text-[10px] shrink-0">📦</span>
-                                            <span class="truncate">{{ $prod->item_name }}</span>
-                                        </div>
-                                        <span class="font-mono text-slate-900 font-extrabold shrink-0" data-counter-target="{{ (int)$prod->total_qty }}" data-counter-suffix=" Pcs">{{ number_format($prod->total_qty) }} Pcs</span>
-                                    </div>
-                                    <div class="w-full bg-amber-100/60 h-2 rounded-full overflow-hidden">
-                                        <div class="bg-[#0056d2] h-full rounded-full transition-all duration-1000" style="width: {{ min(100, max(25, round(($prod->total_qty / $maxQty) * 100))) }}%;"></div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        @else
-                            <div>
-                                <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
-                                    <div class="flex items-center gap-1.5 truncate">
-                                        <span class="w-5 h-5 rounded bg-amber-100 text-amber-800 flex items-center justify-center text-[10px] shrink-0">🌾</span>
-                                        <span class="truncate">Sunridge Flour 10kg</span>
-                                    </div>
-                                    <span class="font-mono text-slate-900 font-extrabold shrink-0 ml-2" data-counter-target="8200" data-counter-suffix=" Pcs">8,200 Pcs</span>
-                                </div>
-                                <div class="w-full bg-amber-100/60 h-2 rounded-full overflow-hidden">
-                                    <div class="bg-[#0056d2] h-full rounded-full" style="width: 82%;"></div>
-                                </div>
+                    <!-- Left: Dynamic Time Greeting + Firm Title + Company Profile Button -->
+                    <div class="dash-welcome-left">
+                        <div class="dash-greeting-row">
+                            <div class="dash-greeting-icon-box" aria-hidden="true">
+                                <i class="fa-solid" :class="greetingIcon"></i>
                             </div>
-
-                            <div>
-                                <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
-                                    <div class="flex items-center gap-1.5 truncate">
-                                        <span class="w-5 h-5 rounded bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] shrink-0">🥛</span>
-                                        <span class="truncate">Nestle Milk Pack</span>
-                                    </div>
-                                    <span class="font-mono text-slate-900 font-extrabold shrink-0 ml-2" data-counter-target="6400" data-counter-suffix=" Pcs">6,400 Pcs</span>
-                                </div>
-                                <div class="w-full bg-emerald-100/60 h-2 rounded-full overflow-hidden">
-                                    <div class="bg-[#0d9467] h-full rounded-full" style="width: 64%;"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
-                                    <div class="flex items-center gap-1.5 truncate">
-                                        <span class="w-5 h-5 rounded bg-orange-100 text-orange-800 flex items-center justify-center text-[10px] shrink-0">☕</span>
-                                        <span class="truncate">Tapal Tea 500g</span>
-                                    </div>
-                                    <span class="font-mono text-slate-900 font-extrabold shrink-0 ml-2" data-counter-target="5200" data-counter-suffix=" Pcs">5,200 Pcs</span>
-                                </div>
-                                <div class="w-full bg-orange-100/60 h-2 rounded-full overflow-hidden">
-                                    <div class="bg-[#cd3805] h-full rounded-full" style="width: 52%;"></div>
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- CARD 2: Stock Status (Lush Emerald Theme) -->
-                <div class="card-theme-green p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-emerald-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="text-base shrink-0">🧊</span>
-                            <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Stock Status</h2>
-                        </div>
-                        <button class="filter-pill shrink-0 whitespace-nowrap text-[10px] px-2 py-1">
-                            <span>All</span>
-                            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center justify-center gap-3 py-2 min-w-0">
-                        <div class="relative shrink-0 flex items-center justify-center stock-donut-wrap">
-                            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="12"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#ef4444" stroke-width="12"
-                                        stroke-dasharray="238.7" stroke-dashoffset="215"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="12"
-                                        stroke-dasharray="238.7" stroke-dashoffset="195"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="#10b981" stroke-width="12"
-                                        stroke-dasharray="238.7" stroke-dashoffset="67" stroke-linecap="round"/>
-                            </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                                <span class="text-base sm:text-xl font-black font-mono text-slate-900 leading-none" data-counter-target="72" data-counter-suffix="%">72%</span>
-                                <span class="text-[8px] sm:text-[9px] font-bold text-slate-400 mt-1">In Stock</span>
-                            </div>
+                            <h1 class="dash-greeting-text" x-text="greeting">{{ $serverGreeting }}</h1>
                         </div>
 
-                        <div class="space-y-1.5 text-[10px] sm:text-[11px] font-bold min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                                <span class="text-slate-600 truncate">In Stock</span>
-                                <span class="font-mono text-slate-900 ml-auto font-black pl-1.5 shrink-0">72%</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                                <span class="text-slate-600 truncate">Low</span>
-                                <span class="font-mono text-slate-900 ml-auto font-black pl-1.5 shrink-0">18%</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
-                                <span class="text-slate-600 truncate">Out</span>
-                                <span class="font-mono text-slate-900 ml-auto font-black pl-1.5 shrink-0">10%</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                        <p class="dash-welcome-sub">
+                            Welcome to <strong style="color:#FFFFFF;">{{ $firmTitle }}</strong>
+                        </p>
 
-                <!-- CARD 3: Financial Overview (Electric Sky Blue Theme) -->
-                <div class="card-theme-blue p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <div class="flex items-center justify-between pb-3 border-b border-sky-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-base shrink-0">🧮</span>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight whitespace-nowrap truncate">Financial Overview</h2>
-                        </div>
-                        <button class="filter-pill shrink-0 whitespace-nowrap text-[10px] px-2 py-1">
-                            <span>This Month</span>
-                            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
+                        <a href="{{ route('company.profile') }}" class="dash-company-btn">
+                            <span class="dash-company-btn-ico"><i class="fa-solid fa-building"></i></span>
+                            <span>Company Profile</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-[#0866D9]"></i>
+                        </a>
                     </div>
 
-                    <!-- Mini Wave Line Chart -->
-                    <div class="w-full h-16 py-1 relative">
-                        <svg viewBox="0 0 240 60" class="w-full h-full overflow-visible" preserveAspectRatio="none">
-                            <path d="M 0 45 Q 30 50, 60 35 T 120 40 T 180 20 T 240 12 L 240 60 L 0 60 Z" fill="#0056d2" fill-opacity="0.07"/>
-                            <path d="M 0 45 Q 30 50, 60 35 T 120 40 T 180 20 T 240 12" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
-                            <circle cx="15" cy="46" r="3" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-                            <circle cx="60" cy="35" r="3" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-                            <circle cx="120" cy="40" r="3" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-                            <circle cx="180" cy="20" r="3" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-                            <circle cx="230" cy="14" r="3.5" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                    <!-- Right: Animated Desk Lamp & Floating ERP Feature Icons -->
+                    <div class="dash-welcome-stage" aria-hidden="true">
+                        <div class="dash-lamp-glow"></div>
+
+                        <!-- Floating Feature Nodes -->
+                        <span class="dash-float-badge" style="top:16px;left:18px;animation-delay:0s;"><i class="fa-solid fa-cart-shopping"></i></span>
+                        <span class="dash-float-badge" style="top:64px;left:4px;animation-delay:0.5s;"><i class="fa-solid fa-file-invoice"></i></span>
+                        <span class="dash-float-badge" style="bottom:14px;left:22px;animation-delay:1.1s;"><i class="fa-solid fa-chart-line"></i></span>
+                        <span class="dash-float-badge" style="top:18px;right:20px;animation-delay:0.3s;"><i class="fa-solid fa-gear"></i></span>
+                        <span class="dash-float-badge" style="top:66px;right:4px;animation-delay:0.9s;"><i class="fa-solid fa-users"></i></span>
+                        <span class="dash-float-badge" style="bottom:14px;right:20px;animation-delay:1.4s;"><i class="fa-solid fa-coins"></i></span>
+
+                        <!-- Sleek Vector Desk Lamp -->
+                        <svg width="120" height="122" viewBox="0 0 120 122" fill="none" style="position:relative;z-index:2;cursor:pointer;" @click="toggleLight()">
+                            <!-- Desk Base -->
+                            <ellipse cx="60" cy="112" rx="34" ry="7" fill="#071A42"/>
+                            <rect x="46" y="104" width="28" height="8" rx="4" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.2"/>
+                            <!-- Articulated Arm -->
+                            <path d="M60 105 L44 68 L64 38" stroke="#CBD5E1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="44" cy="68" r="4.5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="1.5"/>
+                            <!-- Shade -->
+                            <path d="M52 24 L82 32 L78 52 L44 42 Z" fill="#0F172A" stroke="#93C5FD" stroke-width="1.5"/>
+                            <!-- Bulb Light Beam -->
+                            <circle cx="62" cy="48" r="9" :fill="lightOn ? '#FEF08A' : '#475569'"/>
+                            <path x-show="lightOn" d="M48 48 L22 106 L96 106 L74 52 Z" fill="url(#lampCone)" opacity="0.55"/>
+                            <defs>
+                                <linearGradient id="lampCone" x1="60" y1="48" x2="60" y2="108" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/>
+                                    <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
                         </svg>
-                    </div>
-
-                    <!-- 3 Summary Pills with Live Counters -->
-                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
-                        <div class="bg-emerald-50 rounded-lg p-1.5 border border-emerald-200">
-                            <span class="text-[10px] font-black font-mono text-emerald-900 block truncate" data-counter-target="3.64" data-counter-float data-counter-suffix="M">3.64M</span>
-                            <span class="text-[8px] font-bold text-emerald-700 uppercase">Income</span>
-                        </div>
-                        <div class="bg-rose-50 rounded-lg p-1.5 border border-rose-200">
-                            <span class="text-[10px] font-black font-mono text-rose-900 block truncate" data-counter-target="2.00" data-counter-float data-counter-suffix="M">2.00M</span>
-                            <span class="text-[8px] font-bold text-rose-700 uppercase">Expense</span>
-                        </div>
-                        <div class="bg-amber-50 rounded-lg p-1.5 border border-amber-200">
-                            <span class="text-[10px] font-black font-mono text-amber-900 block truncate" data-counter-target="1.42" data-counter-float data-counter-suffix="M">1.42M</span>
-                            <span class="text-[8px] font-bold text-amber-700 uppercase">Profit</span>
-                        </div>
-                    </div>
-                </div>
-
-                @if($dashCanTodos)
-                <!-- CARD 4: Upcoming Tasks (Electric Blue Theme - Dynamic from Todos) -->
-                <div class="card-theme-tasks p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <div class="flex items-center justify-between pb-3 border-b border-blue-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-5 h-5 rounded-full bg-[#0056d2] text-white flex items-center justify-center text-[10px] font-black shrink-0">✔</span>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight whitespace-nowrap truncate">Upcoming Tasks</h2>
-                        </div>
-                        <a href="{{ route('todos.index') }}" class="text-xs font-black text-[#0056d2] hover:text-blue-900 shrink-0 whitespace-nowrap">View All ›</a>
-                    </div>
-
-                    <div class="space-y-2.5 py-1">
-                        @if(isset($upcomingTodos) && $upcomingTodos->count() > 0)
-                            @foreach($upcomingTodos->take(3) as $todo)
-                                <div class="flex items-start gap-2">
-                                    <input type="checkbox" class="mt-0.5 rounded text-[#0056d2] focus:ring-blue-400 border-blue-300" {{ $todo->is_completed ? 'checked' : '' }}>
-                                    <div class="min-w-0 flex-1">
-                                        <span class="text-xs font-bold text-slate-800 block truncate">{{ $todo->title }}</span>
-                                        <span class="text-[8px] font-black {{ $todo->is_overdue ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-[#0056d2] bg-blue-50 border-blue-200' }} px-1.5 py-0.5 rounded border inline-block mt-0.5">
-                                            {{ $todo->due_date ? $todo->due_date->format('M d') : 'Active' }} • {{ ucfirst($todo->priority) }}
-                                        </span>
-                                    </div>
-                                </div>
-                            @endforeach
-                        @else
-                            <div class="flex items-start gap-2">
-                                <input type="checkbox" class="mt-0.5 rounded text-[#0056d2] focus:ring-blue-400 border-blue-300">
-                                <div class="min-w-0 flex-1">
-                                    <span class="text-xs font-bold text-slate-800 block truncate">Call supplier for pending order</span>
-                                    <span class="text-[8px] font-black text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 inline-block mt-0.5">Today • High</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-2">
-                                <input type="checkbox" class="mt-0.5 rounded text-[#0056d2] focus:ring-blue-400 border-blue-300">
-                                <div class="min-w-0 flex-1">
-                                    <span class="text-xs font-bold text-slate-800 block truncate">Verify sales tax format</span>
-                                    <span class="text-[8px] font-black text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 inline-block mt-0.5">Tomorrow • Med</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-2">
-                                <input type="checkbox" class="mt-0.5 rounded text-[#0056d2] focus:ring-blue-400 border-blue-300">
-                                <div class="min-w-0 flex-1">
-                                    <span class="text-xs font-bold text-slate-800 block truncate">Update tender documents</span>
-                                    <span class="text-[8px] font-black text-[#0056d2] bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 inline-block mt-0.5">Nov 25 • Low</span>
-                                </div>
-                            </div>
-                        @endif
                     </div>
                 </div>
                 @endif
 
-            </div>
-
-            <!-- 5. ROW 4: 3 PANELS matching media_1794961202820_b9f1955f (Dept Performance, Recent Invoices, AI Smart Insight) -->
-            <div class="row4-grid">
-
-                <!-- PANEL 1: Department Performance (4 Circular Ring Gauges) -->
-                <div class="row4-dept-col card-theme-blue p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <!-- Header -->
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-sky-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-xs shrink-0" style="background-color: #0056d2; border-bottom: 2.5px solid #07255e;">
-                                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                            </span>
-                            <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Department Performance</h2>
-                        </div>
-                        <button class="filter-pill shrink-0 whitespace-nowrap text-[10px] px-2.5 py-1">
-                            <span>This Year</span>
-                            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                    </div>
-
-                    <!-- 4 Circular Ring Gauges -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 items-center justify-around">
-
-                        <!-- Ring 1: Sales Dept -->
-                        <div class="flex flex-col items-center text-center min-w-0">
-                            <div class="relative dept-ring-wrap flex items-center justify-center">
-                                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                    <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path stroke-width="3.5" stroke-dasharray="92, 100" stroke-linecap="round" stroke="#0056d2" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                </svg>
-                                <span class="absolute text-xs sm:text-sm font-black font-mono text-slate-900" data-counter-target="92" data-counter-suffix="%">92%</span>
+                <!-- SECTION 02: Quick Access (3D Buttons + Customize Quick Access Modal) -->
+                @if($canDashQuickAccess)
+                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.06s;">
+                    <div class="dash-section-bar">
+                        <div class="dash-tab-left">
+                            <div class="dash-curved-tab">
+                                <span class="dash-tab-ico"><i class="fa-solid fa-grid-2 fa-table-cells-large"></i></span>
+                                <span>Quick Access</span>
                             </div>
-                            <span class="text-xs font-black text-slate-800 mt-2 truncate w-full px-1">Sales Dept</span>
-                            <span class="text-[10px] font-extrabold text-slate-400 font-mono mt-0.5">Rs. 18.2M</span>
-                        </div>
-
-                        <!-- Ring 2: Purchase Dept -->
-                        <div class="flex flex-col items-center text-center min-w-0">
-                            <div class="relative dept-ring-wrap flex items-center justify-center">
-                                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                    <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path stroke-width="3.5" stroke-dasharray="78, 100" stroke-linecap="round" stroke="#0d9467" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                </svg>
-                                <span class="absolute text-xs sm:text-sm font-black font-mono text-slate-900" data-counter-target="78" data-counter-suffix="%">78%</span>
-                            </div>
-                            <span class="text-xs font-black text-slate-800 mt-2 truncate w-full px-1">Purchase Dept</span>
-                            <span class="text-[10px] font-extrabold text-slate-400 font-mono mt-0.5">Rs. 12.4M</span>
-                        </div>
-
-                        <!-- Ring 3: Inventory Dept -->
-                        <div class="flex flex-col items-center text-center min-w-0">
-                            <div class="relative dept-ring-wrap flex items-center justify-center">
-                                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                    <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path stroke-width="3.5" stroke-dasharray="65, 100" stroke-linecap="round" stroke="#cd3805" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                </svg>
-                                <span class="absolute text-xs sm:text-sm font-black font-mono text-slate-900" data-counter-target="65" data-counter-suffix="%">65%</span>
-                            </div>
-                            <span class="text-xs font-black text-slate-800 mt-2 truncate w-full px-1">Inventory Dept</span>
-                            <span class="text-[10px] font-extrabold text-slate-400 font-mono mt-0.5">Rs. 8.2M</span>
-                        </div>
-
-                        <!-- Ring 4: Accounts Dept -->
-                        <div class="flex flex-col items-center text-center min-w-0">
-                            <div class="relative dept-ring-wrap flex items-center justify-center">
-                                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                    <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path stroke-width="3.5" stroke-dasharray="95, 100" stroke-linecap="round" stroke="#881337" fill="none"
-                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                </svg>
-                                <span class="absolute text-xs sm:text-sm font-black font-mono text-slate-900" data-counter-target="95" data-counter-suffix="%">95%</span>
-                            </div>
-                            <span class="text-xs font-black text-slate-800 mt-2 truncate w-full px-1">Accounts Dept</span>
-                            <span class="text-[10px] font-extrabold text-slate-400 font-mono mt-0.5">Rs. 16.8M</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PANEL 2: Recent Invoices -->
-                <div class="card-theme-maroon p-4 sm:p-5 flex flex-col justify-between min-w-0">
-
-                    <!-- Header -->
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-rose-100 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-xs shrink-0" style="background-color: #881337; border-bottom: 2.5px solid #4c0519;">
-                                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            </span>
-                            <h2 class="text-xs sm:text-base font-bold text-slate-900 tracking-tight truncate">Recent Invoices</h2>
-                        </div>
-                        @if($dashCanBills)
-                        <a href="{{ route('bills.index') }}" class="text-xs font-black text-[#881337] hover:text-[#4c0519] shrink-0 whitespace-nowrap">View All →</a>
-                        @endif
-                    </div>
-
-                    <!-- Invoices List -->
-                    <div class="space-y-3 py-2">
-                        @if(isset($recentBills) && $recentBills->count() > 0)
-                            @foreach($recentBills->take(3) as $bill)
-                                <div class="flex items-center justify-between gap-2 min-w-0">
-                                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                                        <div class="w-8 h-8 rounded-xl {{ $bill->status == 'paid' ? 'bg-blue-500' : 'bg-emerald-500' }} text-white flex items-center justify-center shrink-0 shadow-xs">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                        </div>
-                                        <div class="min-w-0 flex-1">
-                                            <div class="text-[11px] sm:text-xs font-extrabold text-slate-800 truncate font-mono">{{ $bill->bill_number }}</div>
-                                            <div class="text-[10px] text-slate-400 truncate">{{ $bill->created_at ? $bill->created_at->format('d M Y') : '15 Nov 2026' }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="text-right shrink-0">
-                                        <span class="text-[11px] sm:text-xs font-black font-mono text-slate-900 block" data-counter-target="{{ (int)$bill->net_amount }}" data-counter-prefix="Rs. ">Rs. {{ number_format($bill->net_amount) }}</span>
-                                    </div>
-                                    <span class="{{ $bill->status == 'paid' ? 'tag-pill-sale' : 'tag-pill-purchase' }} shrink-0 text-[10px]">
-                                        {{ ucfirst($bill->status) }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        @else
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-[11px] sm:text-xs font-extrabold text-slate-800 truncate font-mono">INV-2026-118</div>
-                                        <div class="text-[10px] text-slate-400 truncate">15 Nov 2026</div>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] sm:text-xs font-black font-mono text-slate-900 shrink-0" data-counter-target="250000" data-counter-prefix="Rs. ">Rs. 250,000</span>
-                                <span class="tag-pill-sale shrink-0 text-[10px]">Paid</span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-[11px] sm:text-xs font-extrabold text-slate-800 truncate font-mono">PUR-2026-067</div>
-                                        <div class="text-[10px] text-slate-400 truncate">14 Nov 2026</div>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] sm:text-xs font-black font-mono text-slate-900 shrink-0" data-counter-target="180000" data-counter-prefix="Rs. ">Rs. 180,000</span>
-                                <span class="tag-pill-purchase shrink-0 text-[10px]">Pending</span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-[11px] sm:text-xs font-extrabold text-slate-800 truncate font-mono">INV-2026-117</div>
-                                        <div class="text-[10px] text-slate-400 truncate">13 Nov 2026</div>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] sm:text-xs font-black font-mono text-slate-900 shrink-0" data-counter-target="420000" data-counter-prefix="Rs. ">Rs. 420,000</span>
-                                <span class="tag-pill-sale shrink-0 text-[10px]">Paid</span>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- PANEL 3: Smart Business Insight (3D Cyberpunk AI Widget) -->
-                <div class="card-theme-ai p-4 sm:p-5 flex flex-col justify-between min-w-0">
-                    <!-- Holographic Background Elements -->
-                    <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-blue-400/10 blur-2xl pointer-events-none"></div>
-                    <div class="absolute -bottom-10 -left-10 w-44 h-44 rounded-full bg-blue-600/10 blur-2xl pointer-events-none"></div>
-
-                    <!-- Header -->
-                    <div class="flex items-center justify-between gap-2 pb-2 relative z-10 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="px-2.5 py-1 rounded-xl bg-white/20 border border-white/30 text-white text-xs font-black flex items-center gap-1.5 shadow-xs backdrop-blur-md shrink-0">
-                                <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
-                                <span>AI</span>
-                            </span>
-                            <h2 class="text-xs sm:text-sm font-bold text-white tracking-tight truncate">Smart Business Insight</h2>
-                        </div>
-                        <span class="text-[10px] text-emerald-300 font-extrabold flex items-center gap-1 shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Live</span>
-                        </span>
-                    </div>
-
-                    <!-- Content & 3D Visual Mascot -->
-                    <div class="flex items-center justify-between gap-2 py-1 relative z-10 min-w-0">
-                        <!-- Left Content -->
-                        <div class="flex-1 min-w-0 pr-1">
-                            <p class="text-xs font-medium text-white/90 leading-relaxed">
-                                Your sales have increased by <span class="text-cyan-300 font-black" data-counter-target="12.5" data-counter-float data-counter-suffix="%">+12.5%</span> this month compared to last month. Keep up the great work!
-                            </p>
-                            @if($dashCanBills)
-                            <a href="{{ route('bills.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black text-white bg-white/20 hover:bg-white/30 border border-white/40 shadow-md backdrop-blur-md transition-all mt-3 whitespace-nowrap">
-                                <span>View Details</span>
-                                <span class="text-cyan-300">›</span>
-                            </a>
-                            @endif
-                        </div>
-
-                        <!-- Right: Cute 3D Floating AI Robot Mascot -->
-                        <div class="shrink-0">
-                            <svg viewBox="0 0 140 140" class="ai-mascot-svg drop-shadow-2xl">
-                                <!-- 3D Ascending Bars at the bottom -->
-                                <rect x="75" y="110" width="12" height="25" rx="3" fill="#ffffff" opacity="0.6"/>
-                                <rect x="90" y="98" width="12" height="37" rx="3" fill="#ffffff" opacity="0.8"/>
-                                <rect x="105" y="85" width="12" height="50" rx="3" fill="#ffffff"/>
-                                <rect x="120" y="70" width="12" height="65" rx="3" fill="#38bdf8"/>
-                                <!-- Floating Shadow -->
-                                <ellipse cx="60" cy="125" rx="28" ry="7" fill="#1e1b4b" opacity="0.45"/>
-                                <!-- Antenna -->
-                                <line x1="60" y1="28" x2="60" y2="15" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-                                <circle cx="60" cy="13" r="5" fill="#38bdf8" filter="drop-shadow(0 0 4px #38bdf8)"/>
-                                <!-- Robot Head -->
-                                <rect x="30" y="26" width="60" height="46" rx="22" fill="#ffffff" stroke="#f1f5f9" stroke-width="2"/>
-                                <!-- Face Screen -->
-                                <rect x="36" y="32" width="48" height="34" rx="14" fill="#0f172a"/>
-                                <!-- Glowing Cyan Eyes -->
-                                <circle cx="48" cy="48" r="5.5" fill="#38bdf8" filter="drop-shadow(0 0 5px #38bdf8)"/>
-                                <circle cx="72" cy="48" r="5.5" fill="#38bdf8" filter="drop-shadow(0 0 5px #38bdf8)"/>
-                                <circle cx="50" cy="46" r="1.5" fill="#ffffff"/>
-                                <circle cx="74" cy="46" r="1.5" fill="#ffffff"/>
-                                <!-- Smile -->
-                                <path d="M 54 58 Q 60 62, 66 58" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-                                <!-- Ear Pods -->
-                                <rect x="23" y="38" width="8" height="22" rx="4" fill="#64748b"/>
-                                <rect x="89" y="38" width="8" height="22" rx="4" fill="#64748b"/>
-                                <!-- Body -->
-                                <path d="M 40 76 Q 60 72, 80 76 L 84 105 Q 60 110, 36 105 Z" fill="#ffffff"/>
-                                <!-- Chest Core -->
-                                <circle cx="60" cy="90" r="6" fill="#38bdf8" filter="drop-shadow(0 0 6px #38bdf8)"/>
-                                <!-- Waving Arm Left -->
-                                <path d="M 38 82 Q 22 75, 18 64" fill="none" stroke="url(#botBody)" stroke-width="7" stroke-linecap="round"/>
-                                <circle cx="17" cy="62" r="5" fill="#ffffff"/>
-                                <!-- Arm Right -->
-                                <path d="M 82 82 Q 95 90, 98 100" fill="none" stroke="url(#botBody)" stroke-width="7" stroke-linecap="round"/>
+                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
                             </svg>
                         </div>
+
+                        <div class="dash-section-right">
+                            @if($canCustomizeQuickAccess)
+                                <button type="button" @click="openModal()" class="dash-view-btn">
+                                    <i class="fa-solid fa-gear text-[#0866D9]"></i>
+                                    <span>Customize Quick Access</span>
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="dash-quick-grid">
+                        <template x-for="btn in visibleButtons" :key="btn.module_key + '-' + btn.sort_order">
+                            <a :href="routeUrls[btn.route_name] || '/dashboard'" class="dash-qa-btn" :title="btn.title">
+                                <span class="dash-qa-ico" :style="'background:' + (btn.accent_color || '#0866D9')">
+                                    <i :class="btn.icon_class"></i>
+                                </span>
+                                <span class="dash-qa-title" x-text="btn.title"></span>
+                            </a>
+                        </template>
+                    </div>
+                </div>
+                @endif
+            </div>
+            @endif
+
+            <!-- =================================================================
+                 ROW 2: SECTION 03 (TO-DO LIST) + SECTION 04 (BUDGET UTILIZATION)
+                 ================================================================= -->
+            @if($canDashTodos || $canDashBudget)
+            <div class="erp-dash-row" style="{{ ($canDashTodos && $canDashBudget) ? '' : 'grid-template-columns:1fr;' }}">
+
+                <!-- SECTION 03: To-Do List -->
+                @if($canDashTodos)
+                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.12s;">
+                    <div class="dash-section-bar">
+                        <div class="dash-tab-left">
+                            <div class="dash-curved-tab">
+                                <span class="dash-tab-ico"><i class="fa-solid fa-list-check"></i></span>
+                                <span>To-Do List</span>
+                            </div>
+                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                            </svg>
+                        </div>
+
+                        <div class="dash-section-right">
+                            <a href="{{ route('todos.index') }}" class="dash-view-btn">
+                                <span>View All</span>
+                                <i class="fa-solid fa-caret-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 4 Animated Counter Mini Cards -->
+                    <div class="dash-todo-kpis">
+                        <div class="dash-mini-kpi is-blue">
+                            <span class="dash-mini-ico" style="background:#0866D9;"><i class="fa-solid fa-clipboard-list"></i></span>
+                            <div>
+                                <div class="dash-mini-lbl">Total Tasks</div>
+                                <div class="dash-mini-val text-[#0B2863]" data-dash-count="{{ $todosStats['total'] }}">
+                                    {{ str_pad((string) $todosStats['total'], 2, '0', STR_PAD_LEFT) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dash-mini-kpi is-green">
+                            <span class="dash-mini-ico" style="background:#16A34A;"><i class="fa-solid fa-check"></i></span>
+                            <div>
+                                <div class="dash-mini-lbl">Completed</div>
+                                <div class="dash-mini-val text-[#15803D]" data-dash-count="{{ $todosStats['completed'] }}">
+                                    {{ str_pad((string) $todosStats['completed'], 2, '0', STR_PAD_LEFT) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dash-mini-kpi is-amber">
+                            <span class="dash-mini-ico" style="background:#F59E0B;"><i class="fa-solid fa-hourglass-half"></i></span>
+                            <div>
+                                <div class="dash-mini-lbl">In Progress</div>
+                                <div class="dash-mini-val text-[#B45309]" data-dash-count="{{ $todosStats['in_progress'] }}">
+                                    {{ str_pad((string) $todosStats['in_progress'], 2, '0', STR_PAD_LEFT) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dash-mini-kpi is-red">
+                            <span class="dash-mini-ico" style="background:#DC2626;"><i class="fa-solid fa-calendar-xmark"></i></span>
+                            <div>
+                                <div class="dash-mini-lbl">Overdue</div>
+                                <div class="dash-mini-val text-[#DC2626]" data-dash-count="{{ $todosStats['overdue'] }}">
+                                    {{ str_pad((string) $todosStats['overdue'], 2, '0', STR_PAD_LEFT) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5-Row Strictly Single-Line To-Do Table -->
+                    <div class="dash-table-pad">
+                        <div class="dash-table-box">
+                            <table class="dash-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:52px;">Sr. No.</th>
+                                        <th style="width:auto;text-align:left;padding-left:10px;">Task / Activity</th>
+                                        <th style="width:94px;">Priority</th>
+                                        <th style="width:104px;">Due Date</th>
+                                        <th style="width:112px;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($upcomingTodos as $idx => $todo)
+                                        @php
+                                            $prio = strtolower((string) ($todo->priority ?? 'medium'));
+                                            $prioColor = match ($prio) {
+                                                'urgent', 'high' => '#DC2626',
+                                                'medium' => '#0866D9',
+                                                default => '#0D9488',
+                                            };
+                                            $isOverdue = $todo->status !== 'completed' && $todo->due_date && $todo->due_date->isPast();
+                                            $statusText = $todo->status === 'completed'
+                                                ? 'Completed'
+                                                : ($isOverdue ? 'Overdue' : ($todo->status === 'in_progress' ? 'In Progress' : 'Pending'));
+                                            $statusStyle = match ($statusText) {
+                                                'Completed' => 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;',
+                                                'Overdue' => 'background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;',
+                                                'In Progress' => 'background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;',
+                                                default => 'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;',
+                                            };
+                                        @endphp
+                                        <tr>
+                                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                            <td style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;" title="{{ $todo->title }}">
+                                                {{ $todo->title }}
+                                            </td>
+                                            <td style="font-weight:700;color:{{ $prioColor }};">
+                                                <i class="fa-solid fa-angles-right text-[10px] mr-0.5"></i>{{ ucfirst($prio) }}
+                                            </td>
+                                            <td style="font-size:12px;">{{ $todo->due_date ? $todo->due_date->format('d-M-Y') : '-' }}</td>
+                                            <td>
+                                                <span class="dash-badge" style="{{ $statusStyle }}">{{ $statusText }}</span>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" style="padding:24px;color:#64748B;">No Tasks Found In To-Do List</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                <!-- SECTION 04: Budget Utilization Overview -->
+                @if($canDashBudget)
+                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.18s;">
+                    <div class="dash-section-bar">
+                        <div class="dash-tab-left">
+                            <div class="dash-curved-tab">
+                                <span class="dash-tab-ico"><i class="fa-solid fa-chart-pie"></i></span>
+                                <span>Budget Utilization Overview</span>
+                            </div>
+                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                            </svg>
+                        </div>
+
+                        <div class="dash-section-right">
+                            <a href="{{ route('department-budgets.index') }}" class="dash-view-btn">
+                                <span>View All</span>
+                                <i class="fa-solid fa-caret-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="dash-budget-body">
+                        <div class="dash-budget-top">
+                            <!-- 3D Ring Donut Chart -->
+                            <div class="dash-donut-box">
+                                <svg width="168" height="168" viewBox="0 0 156 156" style="transform: rotate(-90deg);">
+                                    <defs>
+                                        <linearGradient id="budgetRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#16A34A"/>
+                                            <stop offset="65%" stop-color="#22C55E"/>
+                                            <stop offset="100%" stop-color="#F59E0B"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="78" cy="78" r="58" fill="none" stroke="#E2EEF9" stroke-width="20"/>
+                                    <circle cx="78" cy="78" r="58" fill="none"
+                                            stroke="url(#budgetRingGrad)"
+                                            stroke-width="20"
+                                            stroke-linecap="round"
+                                            stroke-dasharray="{{ number_format($circ, 2, '.', '') }}"
+                                            stroke-dashoffset="{{ number_format($circ - $dashLen, 2, '.', '') }}"/>
+                                </svg>
+                                <div class="dash-donut-center">
+                                    <div style="font-size:24px;font-weight:800;color:#0B2863;line-height:1.1;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</div>
+                                    <div style="font-size:12px;font-weight:700;color:#475569;margin-top:2px;">Utilization</div>
+                                </div>
+                            </div>
+
+                            <!-- Utilized & Remaining Budget Cards -->
+                            <div class="dash-budget-cards">
+                                <div class="dash-budget-stat">
+                                    <span class="dash-mini-ico" style="background:#16A34A;"><i class="fa-solid fa-money-bill-trend-up"></i></span>
+                                    <div class="min-w-0 flex-1">
+                                        <div style="font-size:13px;font-weight:700;color:#334155;">Utilized Amount</div>
+                                        <div style="font-size:21px;font-weight:800;color:#0B2863;margin-top:2px;">PKR {{ number_format($budgetSummary['utilized'], 0) }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="dash-budget-stat">
+                                    <span class="dash-mini-ico" style="background:#F59E0B;"><i class="fa-solid fa-piggy-bank"></i></span>
+                                    <div class="min-w-0 flex-1">
+                                        <div style="font-size:13px;font-weight:700;color:#334155;">Remaining Budget</div>
+                                        <div style="font-size:21px;font-weight:800;color:#DC2626;margin-top:2px;">PKR {{ number_format($budgetSummary['remaining'], 0) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Budget vs Utilization Progress Bar -->
+                        <div class="dash-progress-row">
+                            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                                <span style="width:28px;height:28px;border-radius:8px;background:#DBEAFE;color:#0866D9;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                </span>
+                                <span style="font-size:12.5px;font-weight:700;color:#0B2863;line-height:1.2;">
+                                    Budget Vs Utilization (Overall)
+                                </span>
+                            </div>
+
+                            <div class="dash-progress-track">
+                                <div class="dash-progress-fill" style="width: {{ min(100, $budgetSummary['utilization_pct']) }}%;"></div>
+                            </div>
+
+                            <strong style="font-size:16px;font-weight:800;color:#0B2863;flex-shrink:0;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</strong>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+            @endif
+
+            <!-- =================================================================
+                 ROW 3: SECTION 05 (RECENT INVOICES) + SECTION 06 (ADVANCE TRANSACTIONS)
+                 ================================================================= -->
+            @if($canDashInvoices || $canDashAdvances)
+            <div class="erp-dash-row" style="{{ ($canDashInvoices && $canDashAdvances) ? '' : 'grid-template-columns:1fr;' }}">
+
+                <!-- SECTION 05: Recent Invoices -->
+                @if($canDashInvoices)
+                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.24s;">
+                    <div class="dash-section-bar">
+                        <div class="dash-tab-left">
+                            <div class="dash-curved-tab">
+                                <span class="dash-tab-ico"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                                <span>Recent Invoices</span>
+                            </div>
+                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                            </svg>
+                        </div>
+
+                        <div class="dash-section-right">
+                            <a href="{{ route('bills.index') }}" class="dash-view-btn">
+                                <span>View All</span>
+                                <i class="fa-solid fa-caret-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="dash-table-pad" style="padding-top:14px;">
+                        <div class="dash-table-box">
+                            <table class="dash-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:54px;">Sr. No.</th>
+                                        <th style="width:112px;">Invoice No.</th>
+                                        <th style="width:105px;">Invoice Date</th>
+                                        <th style="width:auto;text-align:left;padding-left:10px;">Department / Customer</th>
+                                        <th style="width:128px;">Bill Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($recentInvoices as $idx => $bill)
+                                        <tr>
+                                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                            <td>
+                                                <a href="{{ route('bills.show', $bill->id) }}" style="color:#0866D9;font-weight:800;text-decoration:none;">
+                                                    {{ $bill->bill_number ? ('INV-' . $bill->bill_number) : ('INV-' . str_pad((string) $bill->id, 4, '0', STR_PAD_LEFT)) }}
+                                                </a>
+                                            </td>
+                                            <td style="font-size:12px;">{{ $bill->invoice_date ? $bill->invoice_date->format('d-M-Y') : ($bill->created_at?->format('d-M-Y') ?? '-') }}</td>
+                                            <td style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;" title="{{ $bill->department?->name ?? 'General' }}">
+                                                {{ $bill->department?->name ?? ($bill->company?->name ?? 'General Department') }}
+                                            </td>
+                                            <td style="font-weight:800;color:#0F172A;">Rs. {{ number_format((float) $bill->net_amount, 0) }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" style="padding:24px;color:#64748B;">No Recent Invoices Found</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                <!-- SECTION 06: Recent Advance Transactions -->
+                @if($canDashAdvances)
+                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.30s;">
+                    <div class="dash-section-bar">
+                        <div class="dash-tab-left">
+                            <div class="dash-curved-tab">
+                                <span class="dash-tab-ico"><i class="fa-solid fa-coins"></i></span>
+                                <span>Recent Advance Transactions</span>
+                            </div>
+                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
+                            </svg>
+                        </div>
+
+                        <div class="dash-section-right">
+                            <a href="{{ route('advance-payments.register') }}" class="dash-view-btn">
+                                <span>View All</span>
+                                <i class="fa-solid fa-caret-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="dash-table-pad" style="padding-top:14px;">
+                        <div class="dash-table-box">
+                            <table class="dash-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:48px;">Sr. No.</th>
+                                        <th style="width:94px;">Advance Date</th>
+                                        <th style="width:auto;text-align:left;padding-left:8px;">Department / Project</th>
+                                        <th style="width:104px;">Advance Amt</th>
+                                        <th style="width:104px;">Adjusted Amt</th>
+                                        <th style="width:96px;">Outstanding</th>
+                                        <th style="width:86px;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($recentAdvances as $idx => $adv)
+                                        @php
+                                            $advBadgeStyle = match ($adv->status) {
+                                                'Adjusted' => 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;',
+                                                'Partial' => 'background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;',
+                                                default => 'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;',
+                                            };
+                                        @endphp
+                                        <tr>
+                                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                            <td style="font-size:11.5px;">{{ $adv->advance_date }}</td>
+                                            <td style="text-align:left;padding-left:8px;font-weight:700;color:#0B2863;" title="{{ $adv->department_name }}">
+                                                {{ $adv->department_name }}
+                                            </td>
+                                            <td style="font-weight:700;">Rs. {{ number_format($adv->advance_amount, 0) }}</td>
+                                            <td style="font-weight:700;color:#15803D;">Rs. {{ number_format($adv->adjusted_amount, 0) }}</td>
+                                            <td style="font-weight:700;color:{{ $adv->outstanding > 0 ? '#DC2626' : '#64748B' }};">Rs. {{ number_format($adv->outstanding, 0) }}</td>
+                                            <td>
+                                                <span class="dash-badge" style="{{ $advBadgeStyle }}">{{ $adv->status }}</span>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" style="padding:24px;color:#64748B;">No Recent Advance Transactions Found</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+            @endif
+        </div>
+
+        <!-- =================================================================
+             CUSTOMIZE QUICK ACCESS MODAL (Drag & Drop + Unlimited Buttons)
+             ================================================================= -->
+        <div x-show="modalOpen"
+             @keydown.escape.window="modalOpen = false"
+             class="qa-modal-backdrop"
+             style="display:none;"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Customize Quick Access">
+            <div class="qa-modal-card" @click.outside="modalOpen = false">
+                <div class="qa-modal-head">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Customize Quick Access</span>
+                    </div>
+                    <button type="button" @click="modalOpen = false" class="bg-transparent border-0 text-white text-xl cursor-pointer leading-none">&times;</button>
+                </div>
+
+                <div class="qa-modal-body">
+                    <!-- Left Column: Manage Quick Access (Drag & Drop Order, Rename, Icon, Visibility, Delete) -->
+                    <div class="qa-panel">
+                        <div class="qa-panel-head">
+                            <span><i class="fa-solid fa-arrows-up-down-left-right mr-1.5"></i> Manage Quick Access</span>
+                            <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-md">Drag &amp; Drop To Change Order</span>
+                        </div>
+
+                        <div class="qa-manage-list">
+                            <template x-for="(item, idx) in draftButtons" :key="item._uid">
+                                <div class="qa-manage-row"
+                                     draggable="true"
+                                     @dragstart="dragIdx = idx"
+                                     @dragover.prevent
+                                     @drop="reorderDraft(idx)">
+                                    <span class="text-slate-400 text-xs px-1" title="Drag to reorder"><i class="fa-solid fa-grip-vertical"></i></span>
+
+                                    <span class="w-8 h-8 rounded-lg text-white flex items-center justify-center text-sm shrink-0"
+                                          :style="'background:' + (item.accent_color || '#0866D9')">
+                                        <i :class="item.icon_class"></i>
+                                    </span>
+
+                                    <div class="flex-1 min-w-0">
+                                        <template x-if="editingUid === item._uid">
+                                            <input type="text"
+                                                   x-model="item.title"
+                                                   @keydown.enter.prevent="editingUid = null"
+                                                   @blur="editingUid = null"
+                                                   class="w-full px-2 py-1 text-xs font-bold border border-blue-400 rounded-md focus:outline-none">
+                                        </template>
+                                        <template x-if="editingUid !== item._uid">
+                                            <div class="text-[13px] font-bold text-[#0B2863] truncate" x-text="item.title"></div>
+                                        </template>
+                                    </div>
+
+                                    <!-- Edit Button Title -->
+                                    <button type="button"
+                                            @click="editingUid = (editingUid === item._uid ? null : item._uid)"
+                                            class="w-7 h-7 rounded-md bg-blue-50 text-[#0866D9] border border-blue-200 flex items-center justify-center text-xs cursor-pointer"
+                                            title="Edit Title">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+
+                                    <!-- Change Icon Picker Trigger -->
+                                    <button type="button"
+                                            @click="cycleIcon(idx)"
+                                            class="w-7 h-7 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-xs cursor-pointer"
+                                            title="Cycle Icon Style">
+                                        <i class="fa-regular fa-image"></i>
+                                    </button>
+
+                                    <!-- Show / Hide Switch -->
+                                    <button type="button"
+                                            @click="item.is_visible = !item.is_visible"
+                                            class="w-9 h-5 rounded-full relative transition cursor-pointer border-0"
+                                            :style="'background:' + (item.is_visible ? '#16A34A' : '#94A3B8')"
+                                            :title="item.is_visible ? 'Visible' : 'Hidden'">
+                                        <span class="w-4 h-4 rounded-full bg-white absolute top-0.5 transition-all"
+                                              :style="'left:' + (item.is_visible ? '18px' : '2px')"></span>
+                                    </button>
+
+                                    <!-- Remove Button -->
+                                    <button type="button"
+                                            @click="removeDraft(idx)"
+                                            class="w-7 h-7 rounded-md bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center text-xs cursor-pointer"
+                                            title="Remove Button">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Available Modules (Add Unlimited Buttons) -->
+                    <div class="qa-panel">
+                        <div class="qa-panel-head">
+                            <span><i class="fa-solid fa-circle-plus mr-1.5"></i> Available Modules (Add Buttons)</span>
+                            <input type="text"
+                                   x-model="moduleSearch"
+                                   placeholder="Search Module..."
+                                   class="px-2.5 py-1 rounded-md text-xs text-slate-900 bg-white border-0 w-36 focus:outline-none">
+                        </div>
+
+                        <div class="qa-avail-grid">
+                            <template x-for="mod in filteredCatalog" :key="mod.module_key">
+                                <button type="button" @click="addFromCatalog(mod)" class="qa-avail-card">
+                                    <span class="qa-add-dot"><i class="fa-solid fa-plus"></i></span>
+                                    <span class="w-10 h-10 rounded-xl text-white flex items-center justify-center text-base shadow-sm"
+                                          :style="'background:' + mod.accent_color">
+                                        <i :class="mod.icon_class"></i>
+                                    </span>
+                                    <span class="text-[11.5px] font-bold text-[#0B2863] leading-tight" x-text="mod.title"></span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
-            </div>
+                <!-- Footer Controls -->
+                <div class="px-5 py-3 bg-[#F5F8FE] border-t border-[#BFD7F4] flex flex-wrap items-center justify-between gap-3">
+                    <button type="button"
+                            @click="resetToDefault()"
+                            :disabled="saving"
+                            class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold inline-flex items-center gap-2 cursor-pointer hover:bg-slate-100">
+                        <i class="fa-solid fa-rotate-left text-[#0866D9]"></i>
+                        <span>Reset To Default</span>
+                    </button>
 
+                    <div class="flex items-center gap-2.5">
+                        <button type="button"
+                                @click="modalOpen = false"
+                                class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100">
+                            Cancel
+                        </button>
+                        <button type="button"
+                                @click="saveQuickAccess()"
+                                :disabled="saving"
+                                class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span x-text="saving ? 'Saving...' : 'Save Changes'">Save Changes</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Live Scripts: Number Counters, Time-of-Day Greeting & Clock -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // 1. DYNAMIC TIME-OF-DAY GREETING & CLOCK
-            function updateGreetingAndClock() {
-                const now = new Date();
-                const hour = now.getHours();
-                let greeting = 'Good Morning';
-                let emoji = '☀️';
-                let badge = 'Morning Shift';
-                let subtitle = "Rise & shine! Here's what's happening with your tenders, bills & treasury today.";
-                let bgGradient = '#0056d2';
+        function erpDashboardApp(cfg) {
+            const iconCycle = [
+                'fa-solid fa-box-open',
+                'fa-solid fa-cart-plus',
+                'fa-solid fa-hand-holding-dollar',
+                'fa-solid fa-gavel',
+                'fa-solid fa-coins',
+                'fa-solid fa-book-open',
+                'fa-solid fa-chart-column',
+                'fa-solid fa-database',
+                'fa-solid fa-file-invoice-dollar',
+                'fa-solid fa-building-columns',
+                'fa-solid fa-cubes',
+                'fa-solid fa-sliders',
+            ];
+            let uidSeq = 1;
 
-                if (hour >= 5 && hour < 12) {
-                    greeting = 'Good Morning';
-                    emoji = '☀️';
-                    badge = 'Morning Shift';
-                    subtitle = "Rise & shine! Here's what's happening with your tenders, bills & treasury today.";
-                    bgGradient = '#0056d2';
-                } else if (hour >= 12 && hour < 17) {
-                    greeting = 'Good Afternoon';
-                    emoji = '🌤️';
-                    badge = 'Afternoon Session';
-                    subtitle = "Mid-day pulse check on departmental procurement, budget releases & clearing vouchers.";
-                    bgGradient = '#0056d2';
-                } else if (hour >= 17 && hour < 21) {
-                    greeting = 'Good Evening';
-                    emoji = '🌆';
-                    badge = 'Evening Review';
-                    subtitle = "Wrapping up today's fiscal clearance, pending tender sanctions & audit logs.";
-                    bgGradient = '#cd3805';
-                } else {
-                    greeting = 'Good Night';
-                    emoji = '🌙';
-                    badge = 'Night Monitoring';
-                    subtitle = "Late-night automated settlement pipeline & treasury balance monitoring.";
-                    bgGradient = '#0056d2';
-                }
+            return {
+                lightOn: localStorage.getItem('erp_dashboard_lights') !== '0',
+                greeting: cfg.initialGreeting || 'Good Morning',
+                greetingIcon: 'fa-sun',
+                buttons: (cfg.buttons || []).map(b => ({ ...b, _uid: 'b-' + (uidSeq++) })),
+                draftButtons: [],
+                catalog: cfg.catalog || [],
+                routeUrls: cfg.routeUrls || {},
+                moduleSearch: '',
+                modalOpen: false,
+                editingUid: null,
+                dragIdx: null,
+                saving: false,
 
-                const userName = @json($userName);
-                const textEl = document.getElementById('dynamicGreetingText');
-                if (textEl) textEl.textContent = `${greeting}, ${userName}`;
+                init() {
+                    this.updateGreetingByPkt();
+                    setInterval(() => this.updateGreetingByPkt(), 60000);
+                    this.animateCounters();
+                },
 
-                const iconEl = document.getElementById('dynamicGreetingIcon');
-                if (iconEl) iconEl.textContent = emoji;
+                get visibleButtons() {
+                    return this.buttons.filter(b => !!b.is_visible);
+                },
 
-                const iconWrap = document.getElementById('dynamicGreetingIconWrap');
-                if (iconWrap) iconWrap.style.background = bgGradient;
+                get filteredCatalog() {
+                    const q = (this.moduleSearch || '').trim().toLowerCase();
+                    if (!q) return this.catalog;
+                    return this.catalog.filter(m => m.title.toLowerCase().includes(q));
+                },
 
-                const badgeLabel = document.getElementById('dynamicBadgeLabel');
-                if (badgeLabel) badgeLabel.textContent = badge;
+                updateGreetingByPkt() {
+                    try {
+                        const hr = parseInt(new Intl.DateTimeFormat('en-US', {
+                            timeZone: 'Asia/Karachi',
+                            hour: '2-digit',
+                            hour12: false
+                        }).format(new Date()), 10);
 
-                const subText = document.getElementById('dynamicSubtitleText');
-                if (subText) subText.textContent = subtitle;
+                        if (hr >= 5 && hr < 12) {
+                            this.greeting = 'Good Morning';
+                            this.greetingIcon = 'fa-sun';
+                        } else if (hr >= 12 && hr < 17) {
+                            this.greeting = 'Good Afternoon';
+                            this.greetingIcon = 'fa-sun';
+                        } else if (hr >= 17 && hr < 21) {
+                            this.greeting = 'Good Evening';
+                            this.greetingIcon = 'fa-cloud-sun';
+                        } else {
+                            this.greeting = 'Good Night';
+                            this.greetingIcon = 'fa-moon';
+                        }
+                    } catch (e) {}
+                },
 
-                const dateEl = document.getElementById('dynamicLiveDate');
-                if (dateEl) {
-                    const options = { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' };
-                    dateEl.textContent = now.toLocaleDateString('en-GB', options);
-                }
+                toggleLight() {
+                    this.lightOn = !this.lightOn;
+                    localStorage.setItem('erp_dashboard_lights', this.lightOn ? '1' : '0');
+                },
 
-                const clockEl = document.getElementById('dynamicLiveClock');
-                if (clockEl) {
-                    clockEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-                }
-            }
+                animateCounters() {
+                    document.querySelectorAll('[data-dash-count]').forEach(el => {
+                        const target = parseInt(el.getAttribute('data-dash-count') || '0', 10);
+                        if (target <= 0) return;
+                        let current = 0;
+                        const steps = 18;
+                        const inc = Math.max(1, Math.ceil(target / steps));
+                        const timer = setInterval(() => {
+                            current = Math.min(target, current + inc);
+                            el.textContent = String(current).padStart(2, '0');
+                            if (current >= target) clearInterval(timer);
+                        }, 24);
+                    });
+                },
 
-            updateGreetingAndClock();
-            setInterval(updateGreetingAndClock, 1000); // Live sync every 1 second for live clock
+                openModal() {
+                    this.draftButtons = this.buttons.map(b => ({ ...b, _uid: 'd-' + (uidSeq++) }));
+                    this.moduleSearch = '';
+                    this.editingUid = null;
+                    this.modalOpen = true;
+                },
 
-            // 2. LIVE ROLLING NUMBER COUNTERS
-            const counters = document.querySelectorAll('[data-counter-target]');
-            counters.forEach(counter => {
-                const target = parseFloat(counter.getAttribute('data-counter-target')) || 0;
-                const prefix = counter.getAttribute('data-counter-prefix') || '';
-                const suffix = counter.getAttribute('data-counter-suffix') || '';
-                const isFloat = counter.hasAttribute('data-counter-float');
-                const hasDecimals = counter.hasAttribute('data-counter-decimals');
-                const decimals = hasDecimals ? parseInt(counter.getAttribute('data-counter-decimals')) : (isFloat ? 1 : 0);
-                const duration = 1600;
-                const startTime = performance.now();
+                reorderDraft(targetIdx) {
+                    if (this.dragIdx === null || this.dragIdx === targetIdx) return;
+                    const copy = [...this.draftButtons];
+                    const [moved] = copy.splice(this.dragIdx, 1);
+                    copy.splice(targetIdx, 0, moved);
+                    this.draftButtons = copy;
+                    this.dragIdx = null;
+                },
 
-                function formatNum(val) {
-                    if (decimals > 0) {
-                        const parts = val.toFixed(decimals).split('.');
-                        parts[0] = parseInt(parts[0]).toLocaleString('en-US');
-                        return parts.join('.');
+                cycleIcon(idx) {
+                    const cur = this.draftButtons[idx].icon_class;
+                    const pos = iconCycle.indexOf(cur);
+                    this.draftButtons[idx].icon_class = iconCycle[(pos + 1) % iconCycle.length];
+                },
+
+                removeDraft(idx) {
+                    this.draftButtons.splice(idx, 1);
+                },
+
+                addFromCatalog(mod) {
+                    this.draftButtons.push({
+                        _uid: 'n-' + (uidSeq++),
+                        module_key: mod.module_key,
+                        title: mod.title,
+                        route_name: mod.route_name,
+                        icon_class: mod.icon_class,
+                        accent_color: mod.accent_color,
+                        is_visible: true,
+                    });
+                },
+
+                async saveQuickAccess() {
+                    if (!this.draftButtons.length) {
+                        alert('Keep at least one Quick Access button.');
+                        return;
                     }
-                    return Math.round(val).toLocaleString('en-US');
-                }
-
-                function updateCount(currentTime) {
-                    const elapsed = currentTime - startTime;
-                    const progress = Math.min(elapsed / duration, 1);
-                    const easeProgress = 1 - Math.pow(1 - progress, 3);
-                    const currentVal = easeProgress * target;
-
-                    counter.textContent = prefix + formatNum(currentVal) + suffix;
-
-                    if (progress < 1) {
-                        requestAnimationFrame(updateCount);
-                    } else {
-                        counter.textContent = prefix + formatNum(target) + suffix;
+                    this.saving = true;
+                    try {
+                        const res = await fetch(cfg.saveUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken,
+                                'Accept': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                buttons: this.draftButtons.map(b => ({
+                                    module_key: b.module_key,
+                                    title: b.title,
+                                    route_name: b.route_name,
+                                    icon_class: b.icon_class,
+                                    accent_color: b.accent_color || '#0866D9',
+                                    is_visible: !!b.is_visible,
+                                })),
+                            }),
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            this.buttons = data.buttons.map(b => ({ ...b, _uid: 's-' + (uidSeq++) }));
+                            this.modalOpen = false;
+                        } else {
+                            alert(data.message || 'Unable to save Quick Access buttons.');
+                        }
+                    } catch (e) {
+                        alert('Network error saving Quick Access settings.');
+                    } finally {
+                        this.saving = false;
                     }
-                }
-                requestAnimationFrame(updateCount);
-            });
-        });
+                },
+
+                async resetToDefault() {
+                    this.saving = true;
+                    try {
+                        const res = await fetch(cfg.resetUrl, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': cfg.csrfToken,
+                                'Accept': 'application/json',
+                            },
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            this.buttons = data.buttons.map(b => ({ ...b, _uid: 'r-' + (uidSeq++) }));
+                            this.draftButtons = this.buttons.map(b => ({ ...b, _uid: 'rd-' + (uidSeq++) }));
+                        }
+                    } finally {
+                        this.saving = false;
+                    }
+                },
+            };
+        }
     </script>
 </x-app-layout>

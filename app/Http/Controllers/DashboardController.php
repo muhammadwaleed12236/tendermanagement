@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\AdvanceTransaction;
 use App\Models\Bid;
 use App\Models\Bill;
 use App\Models\Cheque;
 use App\Models\Department;
-use App\Models\Evaluation;
+use App\Models\DepartmentBudgetHead;
 use App\Models\Tender;
 use App\Models\Todo;
-use App\Models\ActivityLog;
-use Illuminate\Http\Request;
+use App\Services\ErpThemeService;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -19,119 +20,136 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        $totalBudget = (float) Department::sum('budget_allocated');
-        $totalReleased = (float) \App\Models\BudgetRelease::sum('amount');
-        $totalBilled = (float) Bill::sum('net_amount');
-        $totalPaid = (float) Bill::where('status', 'paid')->sum('net_amount');
-        $pendingBillsAmount = (float) Bill::whereIn('status', ['pending', 'verified_by_dept'])->sum('net_amount');
-        $availableBalance = max(0, $totalReleased - $totalBilled);
-        $complianceRate = $totalReleased > 0 ? round(($availableBalance / $totalReleased) * 100, 1) : 90.0;
+        // To-Do Summary Counters & Strictly 5 Compact Rows
+        $todoTotal = Todo::count();
+        $todoCompleted = Todo::where('status', 'completed')->count();
+        $todoOverdue = Todo::overdue()->count();
+        $todoInProgress = max(0, Todo::pending()->count() - $todoOverdue);
 
-        // Cheques, Commission & Vendor Profit
-        $totalCheques = (float) Cheque::sum('cheque_amount');
-        $totalCommission = (float) Cheque::sum('xyz_commission');
-        if ($totalCommission <= 0) {
-            $totalCommission = (float) Cheque::sum('our_commission') + (float) Cheque::sum('other_commission');
-        }
-        $totalVendorProfit = (float) Cheque::sum('vendor_profit');
-
-        // Dynamic Percentages for Donut Indicators
-        $billedPct = $totalBudget > 0 ? min(100, max(5, round(($totalBilled / $totalBudget) * 100))) : 68;
-        $chequePct = $totalBilled > 0 ? min(100, max(5, round(($totalCheques / $totalBilled) * 100))) : 82;
-        $commissionPct = $totalCheques > 0 ? min(100, max(1, round(($totalCommission / $totalCheques) * 100))) : 35;
-        $profitPct = $totalCheques > 0 ? min(100, max(1, round(($totalVendorProfit / $totalCheques) * 100))) : 74;
-
-        // Analytics Donut Flow
-        $analyticsFlow = $totalBilled + $totalCheques;
-        $salesPct = $analyticsFlow > 0 ? round(($totalBilled / $analyticsFlow) * 100) : 68;
-        $purchasesPct = 100 - $salesPct;
-
-        // System-wide Global Financial & Operational Stats
-        $stats = [
-            'total_departments' => Department::count(),
-            'total_budget' => $totalBudget,
-            'total_released' => $totalReleased,
-            'total_cheques' => $totalCheques,
-            'total_commission' => $totalCommission,
-            'total_vendor_profit' => $totalVendorProfit,
-            'total_billed' => $totalBilled,
-            'total_paid' => $totalPaid,
-            'total_pending_amount' => $pendingBillsAmount,
-            'available_balance' => $availableBalance,
-            'compliance_rate' => $complianceRate,
-            'billed_pct' => $billedPct,
-            'cheque_pct' => $chequePct,
-            'commission_pct' => $commissionPct,
-            'profit_pct' => $profitPct,
-            'sales_pct' => $salesPct,
-            'purchases_pct' => $purchasesPct,
-            'total_tenders' => Tender::count(),
-            'active_tenders' => Tender::where('status', 'published')
-                ->where('submission_deadline', '>=', now())
-                ->count(),
-            'awarded_tenders' => Tender::where('status', 'awarded')->count(),
-            'total_bids' => Bid::count(),
-            'pending_bills_count' => Bill::whereIn('status', ['pending', 'verified_by_dept'])->count(),
+        $todosStats = [
+            'total' => $todoTotal,
+            'completed' => $todoCompleted,
+            'in_progress' => $todoInProgress,
+            'overdue' => $todoOverdue,
+            'pending' => Todo::pending()->count(),
         ];
 
-        // Department Breakdown with spent and tenders count
-        $departments = Department::withCount('tenders')
-            ->with(['bills' => function ($q) {
-                $q->where('status', 'paid');
-            }])
-            ->get();
-
-        // Recent items
-        $recentTenders = Tender::with(['creator', 'department'])->latest()->take(5)->get();
-        $recentBills = Bill::with(['tender', 'vendor', 'department', 'items'])->latest()->take(6)->get();
-        $recentActivities = ActivityLog::with('user')->latest()->take(8)->get();
-
-        // Upcoming To-Do & Procurement Tasks
-        $upcomingTodos = Todo::pending()
-            ->with(['tender', 'bill', 'company'])
-            ->orderByRaw("CASE 
-                WHEN priority = 'urgent' THEN 1 
-                WHEN priority = 'high' THEN 2 
-                WHEN priority = 'medium' THEN 3 
-                ELSE 4 END")
+        $upcomingTodos = Todo::with(['tender', 'bill', 'company'])
+            ->orderByRaw("CASE
+                WHEN status != 'completed' AND due_date IS NOT NULL AND due_date < CURRENT_TIMESTAMP THEN 1
+                WHEN status != 'completed' AND priority = 'urgent' THEN 2
+                WHEN status != 'completed' AND priority = 'high' THEN 3
+                WHEN status != 'completed' THEN 4
+                ELSE 5 END")
             ->orderBy('due_date', 'asc')
+            ->latest('id')
             ->take(5)
             ->get();
 
-        $todosStats = [
-            'pending' => Todo::pending()->count(),
-            'overdue' => Todo::overdue()->count(),
-            'due_today' => Todo::dueToday()->count(),
+        // Budget Utilization Overview (Grounded in Department Budget Heads / Departments / Bills)
+        $headsAllocated = (float) DepartmentBudgetHead::sum('original_budget');
+        $headsReleased = (float) DepartmentBudgetHead::sum('released_budget');
+        $headsExp = (float) DepartmentBudgetHead::sum('expenditure');
+
+        $deptAllocated = (float) Department::sum('budget_allocated');
+        $releasesTotal = (float) \App\Models\BudgetRelease::sum('amount');
+        $totalBilled = (float) Bill::sum('net_amount');
+
+        $effectiveAllocated = $headsAllocated > 0 ? $headsAllocated : $deptAllocated;
+        $effectiveReleased = $headsReleased > 0 ? $headsReleased : ($releasesTotal > 0 ? $releasesTotal : $effectiveAllocated);
+        $utilizedAmount = $headsExp > 0 ? $headsExp : $totalBilled;
+        $baseBudget = $effectiveReleased > 0 ? $effectiveReleased : $effectiveAllocated;
+        $remainingBudget = max(0, $baseBudget - $utilizedAmount);
+        $utilizationPct = $baseBudget > 0 ? min(100, round(($utilizedAmount / $baseBudget) * 100, 2)) : 0.0;
+
+        $budgetSummary = [
+            'allocated' => $effectiveAllocated,
+            'released' => $effectiveReleased,
+            'utilized' => $utilizedAmount,
+            'remaining' => $remainingBudget,
+            'utilization_pct' => $utilizationPct,
         ];
 
-        // Top Products from Bill Items
-        $topProducts = \App\Models\BillItem::selectRaw('item_name, sum(quantity) as total_qty, sum(total_price) as total_amount')
-            ->groupBy('item_name')
-            ->orderByDesc('total_qty')
-            ->take(3)
+        // Recent Invoices (Strictly 5 Single-Line Rows)
+        $recentBillsQuery = Bill::with(['department', 'company'])->latest('invoice_date')->latest('id');
+        if ($user->isVendor()) {
+            $recentBillsQuery->where('vendor_id', $user->id);
+        }
+        $recentInvoices = $recentBillsQuery->take(5)->get();
+
+        // Recent Advance Transactions (Strictly 5 Single-Line Rows)
+        $rawAdvances = AdvanceTransaction::with(['department', 'company'])
+            ->where('transaction_type', AdvanceTransaction::TYPE_DEBIT)
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->take(5)
             ->get();
 
-        if ($user->isAdmin()) {
-            $recentBids = Bid::with(['tender', 'vendor'])->latest()->take(5)->get();
-            return view('dashboard', compact('stats', 'departments', 'recentTenders', 'recentBids', 'recentBills', 'recentActivities', 'upcomingTodos', 'todosStats', 'topProducts'));
-        } elseif ($user->isEvaluator()) {
-            $evaluationTenders = Tender::where('status', 'under_evaluation')
-                ->with(['bids.vendor', 'bids.evaluations', 'department'])
-                ->latest()
-                ->take(10)
+        if ($rawAdvances->isEmpty()) {
+            $rawAdvances = AdvanceTransaction::with(['department', 'company'])
+                ->orderByDesc('transaction_date')
+                ->orderByDesc('id')
+                ->take(5)
                 ->get();
-            return view('dashboard', compact('stats', 'departments', 'evaluationTenders', 'recentBills', 'recentActivities', 'upcomingTodos', 'todosStats', 'topProducts'));
-        } else {
-            // Vendor
-            $myBids = Bid::where('user_id', $user->id)->with('tender.department')->latest()->get();
-            $myBills = Bill::where('vendor_id', $user->id)->with(['tender', 'department'])->latest()->get();
-            $openTenders = Tender::where('status', 'published')
-                ->where('submission_deadline', '>=', now())
-                ->with('department')
-                ->latest()
-                ->take(6)
-                ->get();
-            return view('dashboard', compact('stats', 'departments', 'myBids', 'myBills', 'openTenders', 'recentActivities', 'upcomingTodos', 'todosStats', 'topProducts'));
         }
+
+        // Compute department credit total so each advance row reflects realistic adjusted / outstanding state
+        $deptCreditsMap = AdvanceTransaction::where('transaction_type', AdvanceTransaction::TYPE_CREDIT)
+            ->selectRaw('department_id, SUM(COALESCE(NULLIF(credit_amount, 0), amount)) as total_credit')
+            ->groupBy('department_id')
+            ->pluck('total_credit', 'department_id')
+            ->toArray();
+
+        $deptDebitTotalsMap = AdvanceTransaction::where('transaction_type', AdvanceTransaction::TYPE_DEBIT)
+            ->selectRaw('department_id, SUM(COALESCE(NULLIF(debit_amount, 0), amount)) as total_debit')
+            ->groupBy('department_id')
+            ->pluck('total_debit', 'department_id')
+            ->toArray();
+
+        $recentAdvances = $rawAdvances->map(function ($adv) use ($deptCreditsMap, $deptDebitTotalsMap) {
+            $advAmt = (float) ($adv->debit_amount > 0 ? $adv->debit_amount : $adv->amount);
+            $deptCredit = (float) ($deptCreditsMap[$adv->department_id] ?? 0);
+            $deptDebit = (float) ($deptDebitTotalsMap[$adv->department_id] ?? $advAmt);
+
+            if ($adv->transaction_type === AdvanceTransaction::TYPE_CREDIT) {
+                $advAmt = (float) ($adv->credit_amount > 0 ? $adv->credit_amount : $adv->amount);
+                $adjusted = $advAmt;
+                $outstanding = 0.0;
+                $status = 'Adjusted';
+            } else {
+                $ratio = $deptDebit > 0 ? min(1, $deptCredit / $deptDebit) : 0;
+                $adjusted = round($advAmt * $ratio, 0);
+                $outstanding = max(0, round($advAmt - $adjusted, 0));
+                $status = $outstanding <= 0 ? 'Adjusted' : ($adjusted > 0 ? 'Partial' : 'Pending');
+            }
+
+            return (object) [
+                'id' => $adv->id,
+                'advance_date' => $adv->transaction_date ? $adv->transaction_date->format('d-M-Y') : ($adv->created_at?->format('d-M-Y') ?? '-'),
+                'department_name' => $adv->department?->name ?? ($adv->description ?: 'General Advance'),
+                'advance_amount' => $advAmt,
+                'adjusted_amount' => $adjusted,
+                'outstanding' => $outstanding,
+                'status' => $status,
+            ];
+        });
+
+        // Quick Access Buttons & Available Catalog
+        $quickAccessButtons = ErpThemeService::getQuickAccessButtons($user->id);
+        $quickAccessCatalog = ErpThemeService::availableQuickAccessCatalog();
+
+        $canCustomizeQuickAccess = $user->isAdmin() || $user->hasPermission('users.manage');
+
+        return view('dashboard', compact(
+            'user',
+            'todosStats',
+            'upcomingTodos',
+            'budgetSummary',
+            'recentInvoices',
+            'recentAdvances',
+            'quickAccessButtons',
+            'quickAccessCatalog',
+            'canCustomizeQuickAccess'
+        ));
     }
 }

@@ -1433,7 +1433,7 @@
                     <div class="tr-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
                         <h1 class="tr-title">Tender Register</h1>
-                        <p class="tr-subtitle">View and manage all tenders</p>
+                        <p class="tr-subtitle">View &amp; Manage All Tenders</p>
                     </div>
                 </div>
 
@@ -1942,13 +1942,13 @@
                             <div
                                 style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#F8FBFF; border:1px solid #E3F2FD; border-radius:10px; padding:10px; font-size:12px;">
                                 <div>
-                                    <div style="font-size:10px; font-weight:700; color:#526c94; text-transform:uppercase;">
+                                    <div style="font-size:10px; font-weight:700; color:#526c94;">
                                         Department</div>
                                     <div style="font-weight:600;">
                                         {{ $tender->department ? $tender->department->name : '-' }}</div>
                                 </div>
                                 <div>
-                                    <div style="font-size:10px; font-weight:700; color:#526c94; text-transform:uppercase;">
+                                    <div style="font-size:10px; font-weight:700; color:#526c94;">
                                         Submission</div>
                                     <div style="font-weight:600;">{{ $subDate ? $subDate->format('d-M-Y h:i A') : '-' }}
                                     </div>

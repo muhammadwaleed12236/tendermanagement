@@ -115,7 +115,7 @@
                                         <div style="font-size:12px;color:#64748B;">{{ $companyCtx['address'] }}</div>
                                     </div>
                                     <div style="text-align:right;">
-                                        <span style="display:inline-block;padding:6px 18px;border-radius:8px;background:#F97316;color:#FFFFFF;font-weight:800;font-size:13.5px;letter-spacing:0.03em;">LEDGER ACCOUNT</span>
+                                        <span style="display:inline-block;padding:6px 18px;border-radius:8px;background:#F97316;color:#FFFFFF;font-weight:800;font-size:13.5px;letter-spacing:0.01em;">Ledger Account</span>
                                         <div style="margin-top:6px;font-size:12px;color:#475569;">Date Generated: <strong>{{ now()->format('d-M-Y') }}</strong></div>
                                     </div>
                                 </div>
@@ -168,7 +168,7 @@
 
                                 {{-- TOTAL SUMMARY Bar with Orange Net Balance Box --}}
                                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#EEF5FF;border:1.5px solid #B6D4F6;border-radius:10px;padding:10px 14px;margin-top:10px;">
-                                    <div style="font-weight:800;font-size:13.5px;color:#0B2863;">TOTAL SUMMARY:</div>
+                                    <div style="font-weight:800;font-size:13.5px;color:#0B2863;">Total Summary:</div>
                                     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:18px;">
                                         <span style="font-weight:800;font-size:13.5px;color:#DC2626;">Rs. {{ number_format($ledger['total_debit'], 2) }}</span>
                                         <span style="font-weight:800;font-size:13.5px;color:#15803D;">Rs. {{ number_format($ledger['total_credit'], 2) }}</span>

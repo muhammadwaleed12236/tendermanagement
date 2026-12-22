@@ -1,72 +1,99 @@
 @component('cheques._layout', [
     'title' => 'Cheque Details & Deductions Registry — Cheque List',
-    'subtitle' => 'View, search, filter, print, or export all saved two-sheet cheque batches',
+    'subtitle' => 'View, Search, Filter, Print or Export All Saved Two-Sheet Cheque Batches',
     'backUrl' => route('cheques.index'),
     'backLabel' => 'Back to Dashboard',
 ])
     @slot('headerRight')
-        <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green" style="padding:6px 13px;font-size:12px;">+ New Cheque Entry</a>
+        <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green" style="padding:7px 14px;font-size:12px;">
+            <i class="fa-solid fa-plus"></i> New Cheque Entry
+        </a>
     @endslot
 
-    <!-- 5 Horizontal KPI Cards with Left Icons -->
+    <!-- 5 Lock PDF Gradient-Wave KPI Cards -->
     <div class="chq-kpi-grid-5">
-        <div class="chq-kpi-box" style="background:linear-gradient(135deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:9px;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <div class="chq-wave-kpi" style="border-color:#1565C0;background:linear-gradient(180deg,#FFFFFF 0%,#EAF2FD 100%);">
+            <div class="chq-wave-kpi-body">
+                <div class="chq-wave-kpi-label" style="color:#173870;">Total Batches</div>
+                <div class="chq-wave-kpi-val" style="color:#0B2863;">{{ str_pad((string) $kpis['total_batches'], 2, '0', STR_PAD_LEFT) }}</div>
             </div>
-            <div>
-                <div style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;">Total Batches</div>
-                <div style="font-size:21px;font-weight:900;color:#0f172a;">{{ number_format($kpis['total_batches']) }}</div>
+            <div class="chq-wave-kpi-icon" style="background:#1565C0;border-bottom-color:#07255e;box-shadow:0 8px 18px rgba(21,101,192,0.35);">
+                <i class="fa-solid fa-layer-group"></i>
             </div>
+            <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.65"/>
+                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.95"/>
+            </svg>
         </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(135deg,#e0f2fe 0%,#ffffff 100%);border-color:#bae6fd;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:9px;background:#bae6fd;color:#0369a1;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <div class="chq-wave-kpi" style="border-color:#0284C7;background:linear-gradient(180deg,#FFFFFF 0%,#E8F6FE 100%);">
+            <div class="chq-wave-kpi-body">
+                <div class="chq-wave-kpi-label" style="color:#0369A1;">Total Cheques</div>
+                <div class="chq-wave-kpi-val" style="color:#0C4A6E;">{{ str_pad((string) $kpis['total_cheques'], 2, '0', STR_PAD_LEFT) }}</div>
             </div>
-            <div>
-                <div style="font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;">Total Cheques</div>
-                <div style="font-size:21px;font-weight:900;color:#0f172a;">{{ number_format($kpis['total_cheques']) }}</div>
+            <div class="chq-wave-kpi-icon" style="background:#0284C7;border-bottom-color:#0c4a6e;box-shadow:0 8px 18px rgba(2,132,199,0.35);">
+                <i class="fa-solid fa-money-check"></i>
             </div>
+            <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.65"/>
+                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.95"/>
+            </svg>
         </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(135deg,#ecfdf5 0%,#ffffff 100%);border-color:#a7f3d0;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:9px;background:#d1fae5;color:#047857;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <div class="chq-wave-kpi" style="border-color:#059669;background:linear-gradient(180deg,#FFFFFF 0%,#E8F9F1 100%);">
+            <div class="chq-wave-kpi-body">
+                <div class="chq-wave-kpi-label" style="color:#065F46;">Total Bill Amount</div>
+                <div class="chq-wave-kpi-val" style="color:#064E3B;font-size:19px;">Rs. {{ number_format($kpis['total_bill'], 0) }}</div>
             </div>
-            <div>
-                <div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;">Total Bill Amount</div>
-                <div style="font-size:16px;font-weight:900;color:#0f172a;">Rs. {{ number_format($kpis['total_bill'], 0) }}</div>
+            <div class="chq-wave-kpi-icon" style="background:#059669;border-bottom-color:#064e3b;box-shadow:0 8px 18px rgba(5,150,105,0.35);">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
             </div>
+            <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.65"/>
+                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.95"/>
+            </svg>
         </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(135deg,#fff1f2 0%,#ffffff 100%);border-color:#fecdd3;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:9px;background:#ffe4e6;color:#be123c;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="chq-wave-kpi" style="border-color:#DC2626;background:linear-gradient(180deg,#FFFFFF 0%,#FEF0F0 100%);">
+            <div class="chq-wave-kpi-body">
+                <div class="chq-wave-kpi-label" style="color:#991B1B;">Total Deduction</div>
+                <div class="chq-wave-kpi-val" style="color:#B91C1C;font-size:19px;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
             </div>
-            <div>
-                <div style="font-size:11px;font-weight:700;color:#be123c;text-transform:uppercase;">Total Deduction</div>
-                <div style="font-size:16px;font-weight:900;color:#be123c;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
+            <div class="chq-wave-kpi-icon" style="background:#DC2626;border-bottom-color:#7f1d1d;box-shadow:0 8px 18px rgba(220,38,38,0.35);">
+                <i class="fa-solid fa-percent"></i>
             </div>
+            <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#FECACA" fill-opacity="0.65"/>
+                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#FECACA" fill-opacity="0.95"/>
+            </svg>
         </div>
 
-        <div class="chq-kpi-box" style="background:linear-gradient(135deg,#fefce8 0%,#ffffff 100%);border-color:#fde047;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:9px;background:#fef08a;color:#854d0e;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="chq-wave-kpi" style="border-color:#D97706;background:linear-gradient(180deg,#FFFFFF 0%,#FEF9C3 100%);">
+            <div class="chq-wave-kpi-body">
+                <div class="chq-wave-kpi-label" style="color:#92400E;">Total Payable</div>
+                <div class="chq-wave-kpi-val" style="color:#78350F;font-size:19px;">Rs. {{ number_format($kpis['total_net_payable'], 0) }}</div>
             </div>
-            <div>
-                <div style="font-size:11px;font-weight:700;color:#854d0e;text-transform:uppercase;">Total Payable</div>
-                <div style="font-size:16px;font-weight:900;color:#713f12;">Rs. {{ number_format($kpis['total_net_payable'], 0) }}</div>
+            <div class="chq-wave-kpi-icon" style="background:#D97706;border-bottom-color:#78350f;box-shadow:0 8px 18px rgba(217,119,6,0.35);">
+                <i class="fa-solid fa-coins"></i>
             </div>
+            <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#FDE68A" fill-opacity="0.65"/>
+                <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#FDE68A" fill-opacity="0.95"/>
+            </svg>
         </div>
     </div>
 
-    <!-- Search & Filter Blue-Header Card -->
+    <!-- Search & Filter Lock PDF Curved-Tab Card -->
     <div class="chq-section-card no-print">
         <div class="chq-section-bar">
-            <div style="display:flex;align-items:center;gap:8px;">
-                <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <span>Search &amp; Filter</span>
+            <div class="chq-tab-wrap">
+                <div class="chq-tab-pill is-blue">
+                    <span class="chq-tab-ico"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <span>Search &amp; Filter</span>
+                </div>
+                <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                </svg>
             </div>
         </div>
         <div class="chq-card-body">
@@ -107,21 +134,26 @@
                     <input type="date" name="to_date" value="{{ request('to_date') }}" class="chq-input">
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <button type="submit" class="chq-btn chq-btn-blue" style="height:35px;flex:1;">Search</button>
-                    <a href="{{ route('cheques.list') }}" class="chq-btn chq-btn-light" style="height:35px;flex:1;">Reset</a>
+                    <button type="submit" class="chq-btn chq-btn-blue" style="height:36px;flex:1;"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                    <a href="{{ route('cheques.list') }}" class="chq-btn chq-btn-light" style="height:36px;flex:1;"><i class="fa-solid fa-rotate-right"></i> Reset</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Cheque Batches Table Card -->
+    <!-- Cheque Batches Table Card (Lock PDF Curved Tab) -->
     <div class="chq-section-card">
-        <div class="chq-section-bar-navy">
-            <div style="display:flex;align-items:center;gap:8px;">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                <span>Cheque Batches</span>
+        <div class="chq-section-bar">
+            <div class="chq-tab-wrap">
+                <div class="chq-tab-pill is-blue">
+                    <span class="chq-tab-ico"><i class="fa-solid fa-table-list"></i></span>
+                    <span>Cheque Batches</span>
+                </div>
+                <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                </svg>
             </div>
-            <span style="font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 10px;border-radius:9999px;">
+            <span style="font-size:11.5px;font-weight:800;background:#DBEAFE;border:1px solid #93C5FD;color:#0052B4;padding:3px 11px;border-radius:9999px;">
                 {{ number_format($batches->total()) }} Total Records
             </span>
         </div>
@@ -155,7 +187,7 @@
                             <td style="color:#475569;white-space:nowrap;">{{ $b->entry_date?->format('d-m-Y') }}</td>
                             <td style="font-weight:700;color:#334155;">{{ $b->cost_center ?: '-' }}</td>
                             <td style="font-weight:700;color:#0f172a;">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
-                            <td style="font-weight:800;">{{ $s['count'] }}</td>
+                            <td style="font-weight:800;">{{ str_pad((string) $s['count'], 2, '0', STR_PAD_LEFT) }}</td>
                             <td style="font-weight:700;">Rs. {{ number_format($s['billAmt'], 2) }}</td>
                             <td style="font-weight:700;color:#be123c;">Rs. {{ number_format($s['deduction'], 2) }}</td>
                             <td class="chq-net-cell">Rs. {{ number_format($s['netPayable'], 2) }}</td>
@@ -211,10 +243,10 @@
 
     <!-- Bottom 5 Even Buttons -->
     <div class="no-print chq-bottom-5">
-        <a href="{{ route('cheques.list.export', request()->query()) }}" class="chq-btn chq-btn-green">Export to Excel</a>
-        <button type="button" onclick="window.print()" class="chq-btn chq-btn-red">Export to PDF</button>
-        <button type="button" onclick="window.print()" class="chq-btn chq-btn-navy">Print Report</button>
-        <a href="{{ route('cheques.reports.summary') }}" class="chq-btn chq-btn-purple">Batch Summary</a>
-        <a href="{{ route('cheques.backup') }}" class="chq-btn chq-btn-orange">Data Backup</a>
+        <a href="{{ route('cheques.list.export', request()->query()) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-file-excel"></i> Export to Excel</a>
+        <button type="button" onclick="window.print()" class="chq-btn chq-btn-red"><i class="fa-solid fa-file-pdf"></i> Export to PDF</button>
+        <button type="button" onclick="window.print()" class="chq-btn chq-btn-navy"><i class="fa-solid fa-print"></i> Print Report</button>
+        <a href="{{ route('cheques.reports.summary') }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-chart-pie"></i> Batch Summary</a>
+        <a href="{{ route('cheques.backup') }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-database"></i> Data Backup</a>
     </div>
 @endcomponent

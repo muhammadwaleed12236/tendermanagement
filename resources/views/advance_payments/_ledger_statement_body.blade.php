@@ -11,7 +11,7 @@
         </div>
         <div style="text-align:right;">
             <span style="display:inline-block;background:#f97316;color:#ffffff;padding:6px 16px;border-radius:7px;font-size:0.82rem;font-weight:900;letter-spacing:0.04em;">
-                LEDGER ACCOUNT
+                Ledger Account
             </span>
             <div style="font-size:0.76rem;color:#475569;font-weight:700;margin-top:6px;">
                 Date Generated: {{ now()->format('d-M-Y') }}
@@ -76,7 +76,7 @@
     </div>
 
     <div class="adv-summary-group" style="display:flex;align-items:center;justify-content:space-between;background:#eff6ff;border:1px solid #d5e2f2;padding:10px 14px;border-radius:0 0 8px 8px;">
-        <strong style="color:#083d91;">TOTAL SUMMARY:</strong>
+        <strong style="color:#083d91;">Total Summary:</strong>
         <div style="display:flex;align-items:center;gap:18px;">
             <strong style="color:#dc2626;">Rs. {{ number_format($ledger['total_debit'], 2) }}</strong>
             <strong style="color:#16a34a;">Rs. {{ number_format($ledger['total_credit'], 2) }}</strong>

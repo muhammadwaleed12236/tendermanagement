@@ -108,14 +108,15 @@
             width: 48px;
             height: 48px;
             border-radius: 11px;
-            background: #FF9800;
-            color: #FFFFFF;
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
+            color: #0052B4;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 22px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
         .bsn-banner-divider {
             width: 2px;

@@ -84,7 +84,7 @@
 
                 <!-- Category Filters -->
                 <div class="flex items-center gap-1 text-xs overflow-x-auto">
-                    <span class="text-[11px] font-bold text-stone-400 uppercase tracking-wider mr-1">Filter:</span>
+                    <span class="text-[11px] font-bold text-stone-400 tracking-wider mr-1">Filter:</span>
                     <a href="{{ route('notifications.index', ['status' => $status, 'category' => 'all']) }}" 
                        class="px-2.5 py-1 rounded-md text-xs font-semibold transition {{ $category === 'all' ? 'bg-stone-200 text-stone-900 font-bold' : 'text-stone-500 hover:bg-stone-100' }}">
                         All Types
@@ -156,7 +156,7 @@
 
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2 mb-1">
-                                        <span class="text-xs uppercase font-black px-2 py-0.5 rounded-md border {{ $badgeClass }}">
+                                        <span class="text-xs font-black px-2 py-0.5 rounded-md border {{ $badgeClass }}">
                                             {{ str_replace('_', ' ', $data['type'] ?? 'Alert') }}
                                         </span>
                                         @if($isUnread)

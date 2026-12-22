@@ -103,7 +103,7 @@
             @endforelse
             @if(count($bills) > 0)
                 <tr class="total-row">
-                    <td colspan="9" class="text-right" style="text-align: right; padding-right: 15px;">TOTAL:</td>
+                    <td colspan="9" class="text-right" style="text-align: right; padding-right: 15px;">Total:</td>
                     <td class="num-format">{{ number_format($grandTotal) }}</td>
                     <td colspan="3"></td>
                 </tr>

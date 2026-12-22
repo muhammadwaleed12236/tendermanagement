@@ -21,6 +21,7 @@
                     'original_budget' => (float) $h->original_budget,
                     'expenditure' => (float) $h->expenditure,
                     'released_budget' => (float) $h->released_budget,
+                    'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : '',
                     'remarks' => (string) ($h->remarks ?? ''),
                 ])->values(),
             ];
@@ -38,6 +39,7 @@
             'originalBudget' => (float) old('original_budget', $editingHead?->original_budget ?? ($editingDepartment?->budget_allocated ?? 0)),
             'expenditure' => (float) old('expenditure', $editingHead?->expenditure ?? 0),
             'releaseBudget' => (float) old('release_budget', $editingHead?->released_budget ?? 0),
+            'maxOneBillLimit' => old('max_one_bill_limit', $editingHead?->max_one_bill_limit !== null ? (float) $editingHead->max_one_bill_limit : ''),
             'remarks' => (string) old('remarks', $editingHead?->remarks ?? ''),
         ] : [
             'isEdit' => false,
@@ -294,10 +296,9 @@
         }
         .ii-label {
             display: block;
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             color: #0B2863;
             margin-bottom: 6px;
         }
@@ -470,7 +471,7 @@
                     <i class="fa-solid fa-building-columns" style="color:#0052B4;"></i>
                     <a href="{{ $backUrl }}" class="ii-back-link">Department Budget Allocations</a>
                     <span>/</span>
-                    <span style="color:#0B2863; text-transform: uppercase; letter-spacing: 0.04em;">{{ $isEdit ? 'Edit Individual Budget' : 'Individual Import' }}</span>
+                    <span style="color:#0B2863; letter-spacing: 0.04em;">{{ $isEdit ? 'Edit Individual Budget' : 'Individual Import' }}</span>
                 </div>
                 <span style="font-size:12px; font-weight:700; color:#64748B;">
                     <i class="fa-solid fa-circle-info" style="color:#0866D9; margin-right:4px;"></i>
@@ -521,7 +522,7 @@
                         <!-- Row 1 -->
                         <div class="ii-row-1">
                             <div>
-                                <label class="ii-label">FINANCIAL YEAR <span class="ii-req">*</span></label>
+                                <label class="ii-label">Financial Year <span class="ii-req">*</span></label>
                                 <input type="text"
                                        name="financial_year"
                                        x-model="financialYear"
@@ -531,7 +532,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label">QUARTER <span class="ii-req">*</span></label>
+                                <label class="ii-label">Quarter <span class="ii-req">*</span></label>
                                 <select name="quarter" x-model="quarter" required class="ii-select">
                                     <option value="1st Qtr">1st Qtr</option>
                                     <option value="2nd Qtr">2nd Qtr</option>
@@ -541,7 +542,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label">COST CENTER <span class="ii-req">*</span></label>
+                                <label class="ii-label">Cost Center <span class="ii-req">*</span></label>
                                 <select @if(!$isEdit) name="department_id" @endif
                                         x-model="departmentId"
                                         @change="onDepartmentChange()"
@@ -555,7 +556,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label ii-label-muted">DEPARTMENT NAME</label>
+                                <label class="ii-label ii-label-muted">Department Name</label>
                                 <input type="text"
                                        :value="departmentDisplay"
                                        readonly
@@ -567,19 +568,19 @@
                         <!-- Row 2 -->
                         <div class="ii-row-2">
                             <div>
-                                <label class="ii-label">ACCOUNT HEAD <span class="ii-req">*</span></label>
+                                <label class="ii-label">Account Head <span class="ii-req">*</span></label>
                                 <input type="text"
                                        name="head_code"
                                        x-model="headCode"
                                        @input="lookupExistingHead()"
                                        placeholder="A03305"
                                        required
-                                       style="text-transform: uppercase;"
+                                       style=""
                                        class="ii-input">
                             </div>
 
                             <div>
-                                <label class="ii-label">HEAD DESCRIPTION <span class="ii-req">*</span></label>
+                                <label class="ii-label">Head Description <span class="ii-req">*</span></label>
                                 <input type="text"
                                        name="head_name"
                                        x-model="headName"
@@ -591,7 +592,7 @@
 
                         <!-- Row 3 -->
                         <div>
-                            <label class="ii-label">DEPARTMENT NAME &nbsp;(BILL 'TO' SECTION)</label>
+                            <label class="ii-label">Department Name &nbsp;(Bill 'To' Section)</label>
                             <textarea name="bill_to_name"
                                       x-model="billToName"
                                       rows="3"
@@ -602,7 +603,7 @@
                         <!-- Row 4 -->
                         <div class="ii-row-4">
                             <div>
-                                <label class="ii-label">ORIGINAL BUDGET <span class="ii-req">*</span></label>
+                                <label class="ii-label">Original Budget <span class="ii-req">*</span></label>
                                 <input type="number"
                                        step="0.01"
                                        min="0"
@@ -614,7 +615,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label">EXPENDITURE</label>
+                                <label class="ii-label">Expenditure</label>
                                 <input type="number"
                                        step="0.01"
                                        min="0"
@@ -625,7 +626,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label">{{ $isEdit ? 'RELEASED BUDGET' : 'RELEASE BUDGET' }} <span class="ii-req">*</span></label>
+                                <label class="ii-label">{{ $isEdit ? 'Released Budget' : 'Release Budget' }} <span class="ii-req">*</span></label>
                                 <input type="number"
                                        step="0.01"
                                        min="0"
@@ -637,7 +638,7 @@
                             </div>
 
                             <div>
-                                <label class="ii-label" style="color: #15803D;">RELEASE BUDGET BALANCE</label>
+                                <label class="ii-label" style="color: #15803D;">Release Budget Balance</label>
                                 <input type="text"
                                        :value="formatMoney(newAvailableBalance)"
                                        readonly
@@ -646,9 +647,28 @@
                             </div>
                         </div>
 
+                        <!-- Row 4B: Maximum One Bill Limit (Optional Account Head Control) -->
+                        <div class="rounded-xl border border-[#9DC0EC] bg-[#F8FBFF] p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                            <div class="md:col-span-5">
+                                <label class="ii-label mb-1" for="ii_max_one_bill_limit">Maximum One Bill Limit (Rs.) <span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">One Bill Limit &ndash; Optional</span></label>
+                                <input type="number"
+                                       step="0.01"
+                                       min="0"
+                                       id="ii_max_one_bill_limit"
+                                       name="max_one_bill_limit"
+                                       x-model="maxOneBillLimit"
+                                       placeholder="Leave blank for no bill limit"
+                                       class="ii-input">
+                            </div>
+                            <div class="md:col-span-7 flex items-center gap-2.5 text-xs font-medium text-slate-600">
+                                <span class="w-6 h-6 rounded-full bg-[#0866D9] text-white inline-flex items-center justify-center text-[11px] font-bold shrink-0">i</span>
+                                <span>If left blank or zero, no bill limit restriction will apply for this Account Head. If configured, any bill exceeding this limit will trigger a warning without blocking save.</span>
+                            </div>
+                        </div>
+
                         <!-- Row 5 -->
                         <div>
-                            <label class="ii-label">REMARKS / SANCTION NOTE</label>
+                            <label class="ii-label">Remarks / Sanction Note</label>
                             <textarea name="remarks"
                                       x-model="remarks"
                                       rows="2"
@@ -711,6 +731,7 @@
                 originalBudget: Number(config.originalBudget) || 0,
                 expenditure: Number(config.expenditure) || 0,
                 releaseBudget: Number(config.releaseBudget) || 0,
+                maxOneBillLimit: config.maxOneBillLimit !== undefined ? config.maxOneBillLimit : '',
                 remarks: config.remarks || '',
                 currentHeadBalance: 0,
 
@@ -773,6 +794,7 @@
                         this.currentHeadBalance = Math.max(0, (Number(match.released_budget) || 0) - (Number(match.expenditure) || 0));
                         if (!this.headName) this.headName = match.head_name;
                         if (!this.originalBudget) this.originalBudget = Number(match.original_budget) || 0;
+                        if (!this.maxOneBillLimit && match.max_one_bill_limit) this.maxOneBillLimit = match.max_one_bill_limit;
                     } else {
                         this.currentHeadBalance = 0;
                     }

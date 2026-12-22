@@ -486,15 +486,15 @@
             border: 1.5px solid #BFDBFE;
         }
         .ds-lock-table tfoot.ds-total-values td {
-            background: #FFFFFF !important;
-            color: #0F172A;
+            background: #EAF3FF !important;
+            color: #0B2863;
             font-weight: 800;
             font-size: 12.5px;
             text-align: center;
             padding: 11px 10px;
             border-radius: 9px;
-            border: 1.5px solid #CBD5E1;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            border: 1.5px solid #93C5FD;
+            box-shadow: 0 2px 6px rgba(21, 101, 192, 0.08);
         }
 
         /* Pills & Action Buttons (Lock PDF) */
@@ -1636,7 +1636,7 @@
                         <input type="hidden" id="form-dept-id" value="{{ $department->id }}">
 
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div class="sm:col-span-5">
+                            <div class="sm:col-span-4">
                                 <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Select Detail Object Desc / Head</label>
                                 <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="ds-cselect-filter w-full">
                                     <option value="">-- Choose Standard Object Head --</option>
@@ -1660,14 +1660,19 @@
                                 <input type="text" id="form-head-custom" placeholder="e.g. A03999-SPECIAL PROCUREMENT" class="hidden w-full text-xs rounded-lg border-slate-300 mt-1 py-1.5 font-bold">
                             </div>
 
-                            <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Total Original Budget (PKR) <span class="text-rose-500">*</span></label>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Original Budget <span class="text-rose-500">*</span></label>
                                 <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right h-9">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Released Budget (PKR)</label>
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Released Budget</label>
                                 <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#0052B4] h-9">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1" title="Leave blank for no bill limit">Max 1-Bill Limit</label>
+                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#B45309] h-9">
                             </div>
 
                             <div class="sm:col-span-2">
@@ -1947,8 +1952,8 @@
 
                 <!-- Paste Tab-Separated Rows Box -->
                 <div x-show="showPasteBox">
-                    <label style="display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #0B2863; margin-bottom: 3px;">
-                        OR PASTE TAB-SEPARATED EXCEL ROWS (CTRL+V)
+                    <label style="display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #0B2863; margin-bottom: 3px;">
+                        Or Paste Tab-Separated Excel Rows (Ctrl+V)
                     </label>
                     <textarea x-ref="pasteInput"
                               x-model="rawText"
@@ -1990,16 +1995,16 @@
                             <table class="ds-lock-table" style="min-width: 900px; font-size: 11.5px;">
                                 <thead>
                                     <tr>
-                                        <th>YEAR</th>
-                                        <th>QUARTER</th>
-                                        <th>COST CENTER</th>
-                                        <th>ACCOUNT HEAD</th>
-                                        <th>HEAD DESCRIPTION</th>
-                                        <th>ORIGINAL BUDGET</th>
-                                        <th>EXPENDITURE</th>
-                                        <th>RELEASED BUDGET</th>
-                                        <th>BALANCE</th>
-                                        <th style="width: 68px;">REMOVE</th>
+                                        <th>Year</th>
+                                        <th>Quarter</th>
+                                        <th>Cost Center</th>
+                                        <th>Account Head</th>
+                                        <th>Head Description</th>
+                                        <th>Original Budget</th>
+                                        <th>Expenditure</th>
+                                        <th>Released Budget</th>
+                                        <th>Balance</th>
+                                        <th style="width: 68px;">Remove</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -2350,6 +2355,7 @@
 
             document.getElementById('form-head-original').value = h.original_budget;
             document.getElementById('form-head-released').value = h.released_budget;
+            document.getElementById('form-head-bill-limit').value = h.max_one_bill_limit || '';
 
             const btn = document.getElementById('btn-save-head');
             btn.textContent = 'Update Head';
@@ -2376,6 +2382,7 @@
             custom.classList.add('hidden');
             document.getElementById('form-head-original').value = '';
             document.getElementById('form-head-released').value = '';
+            document.getElementById('form-head-bill-limit').value = '';
 
             const btn = document.getElementById('btn-save-head');
             btn.textContent = '+ Add Head';
@@ -2401,6 +2408,7 @@
 
             const originalBudget = document.getElementById('form-head-original').value;
             const releasedBudget = document.getElementById('form-head-released').value || 0;
+            const maxOneBillLimit = document.getElementById('form-head-bill-limit').value || null;
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
             const btn = document.getElementById('btn-save-head');
@@ -2421,6 +2429,7 @@
                     head_name: headName,
                     original_budget: originalBudget,
                     released_budget: releasedBudget,
+                    max_one_bill_limit: maxOneBillLimit,
                     year: @json($selectedYear)
                 })
             })

@@ -66,7 +66,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <!-- MODE SELECTION (Tender Paper Only) -->
                             <div class="flex items-center gap-3">
-                                <span class="text-[11px] font-black uppercase text-stone-700 tracking-wider">MODE:</span>
+                                <span class="text-[11px] font-black text-stone-700 tracking-wider">Mode:</span>
                                 <div class="inline-flex items-center">
                                     <label id="card_type_tender"
                                            class="flex items-center gap-2 py-1.5 px-4 rounded-full border-2 font-bold text-xs border-orange-500 bg-orange-50/80 text-stone-900 ring-2 ring-orange-200 cursor-default">
@@ -81,7 +81,7 @@
 
                             <!-- PROCEDURE SELECTION -->
                             <div class="flex items-center gap-3">
-                                <span class="text-[11px] font-black uppercase text-stone-700 tracking-wider">PROCEDURE:</span>
+                                <span class="text-[11px] font-black text-stone-700 tracking-wider">Procedure:</span>
                                 <div class="inline-flex items-center gap-2">
                                     <label id="proc_1e_label" onclick="selectEditProcedure('single_stage_one_envelope')"
                                            class="flex items-center gap-2 py-1.5 px-4 rounded-full border-2 cursor-pointer font-bold text-xs transition border-orange-500 bg-orange-50/80 text-stone-900 ring-2 ring-orange-200">

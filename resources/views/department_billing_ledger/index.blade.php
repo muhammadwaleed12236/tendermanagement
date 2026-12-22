@@ -202,8 +202,7 @@
         .dbl-kpi-label {
             font-size: 14px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             color: #173870;
             line-height: 1.25;
         }
@@ -600,7 +599,7 @@
                     <div class="dbl-banner-divider"></div>
                     <div>
                         <h1 class="dbl-title">Department Billing Ledger</h1>
-                        <p class="dbl-subtitle">View and analyze departmental billing records by financial year, quarter, cost centre, account head, vendor and tax.</p>
+                        <p class="dbl-subtitle">View &amp; Analyze Departmental Billing Records By Financial Year, Quarter, Cost Centre, Account Head, Vendor &amp; Tax</p>
                     </div>
                 </div>
 
@@ -633,7 +632,7 @@
                     <div class="dbl-kpi-body">
                         <div class="dbl-kpi-label">Total Records</div>
                         <div class="dbl-kpi-val">{{ str_pad((string) $totalBilledEntries, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="dbl-kpi-sub">Active departmental billing entries</div>
+                        <div class="dbl-kpi-sub">Active Departmental Billing Entries</div>
                     </div>
                     <div class="dbl-kpi-icon">
                         <i class="fa-solid fa-file-lines"></i>
@@ -649,7 +648,7 @@
                     <div class="dbl-kpi-body">
                         <div class="dbl-kpi-label">Active Cost Centres</div>
                         <div class="dbl-kpi-val">{{ str_pad((string) $activeCostCenters, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="dbl-kpi-sub">Mapped departmental cost centres</div>
+                        <div class="dbl-kpi-sub">Mapped Departmental Cost Centres</div>
                     </div>
                     <div class="dbl-kpi-icon">
                         <i class="fa-solid fa-building"></i>
@@ -665,7 +664,7 @@
                     <div class="dbl-kpi-body">
                         <div class="dbl-kpi-label">Financial Years</div>
                         <div class="dbl-kpi-val">{{ str_pad((string) $financialYearsCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="dbl-kpi-sub">Periods tracked in current dataset</div>
+                        <div class="dbl-kpi-sub">Periods Tracked In Current Dataset</div>
                     </div>
                     <div class="dbl-kpi-icon">
                         <i class="fa-regular fa-calendar-check"></i>

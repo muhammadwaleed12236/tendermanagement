@@ -4,7 +4,7 @@
             <div class="flex items-center gap-2">
                 <a href="{{ route('departments.show', $department) }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Back to {{ $department->name }}</a>
                 <span class="text-slate-300">•</span>
-                <span class="text-xs font-bold text-slate-500 uppercase">Edit Record</span>
+                <span class="text-xs font-bold text-slate-500">Edit Record</span>
             </div>
             <h2 class="font-extrabold text-xl text-slate-900 leading-tight">
                 {{ __('Edit Department') }}: {{ $department->code }}
@@ -22,7 +22,7 @@
                     <!-- Row 1: Dept Name (2 cols) + Code (1 col) -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
                                 Department Name <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="name" value="{{ old('name', $department->name) }}" required 
@@ -31,11 +31,11 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
                                 Cost Center <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" name="code" value="{{ old('code', $department->code) }}" required 
-                                   class="w-full text-xs sm:text-sm rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 uppercase py-2">
+                                   class="w-full text-xs sm:text-sm rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 py-2">
                             @error('code') <span class="text-[11px] text-rose-500">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -43,7 +43,7 @@
                     <!-- Row 2: Cost Center Description Bill (2 cols) + City (1 col) -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1 flex items-center justify-between">
+                            <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
                                 <span>Cost Center Description Bill ("To," Section Name) <span class="text-rose-500">*</span></span>
                                 <span class="text-[10px] font-normal text-indigo-600 lowercase">bill ke top-left "to," me print hoga</span>
                             </label>
@@ -54,7 +54,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
                                 City / Office Location
                             </label>
                             <input type="text" name="city" value="{{ old('city', $department->city ?: 'Karachi.') }}" 
@@ -66,7 +66,7 @@
                     <!-- Row 3: Contact Person + Annual Budget + Status (3 equal cols) -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
                                 Contact Person
                             </label>
                             <input type="text" name="head_of_department" value="{{ old('head_of_department', $department->head_of_department) }}" 
@@ -74,7 +74,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
                                 Annual Budget (PKR) <span class="text-rose-500">*</span>
                             </label>
                             <input type="number" step="0.01" min="0" name="budget_allocated" value="{{ old('budget_allocated', $department->budget_allocated) }}" required 
@@ -82,7 +82,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
                                 Status <span class="text-rose-500">*</span>
                             </label>
                             <select name="status" class="w-full text-xs sm:text-sm rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 py-2">
@@ -94,7 +94,7 @@
 
                     <!-- Row 4: Scope / Description (compact) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description (Optional)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Description (Optional)</label>
                         <textarea name="description" rows="2" 
                                   class="w-full text-xs sm:text-sm rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 py-1.5">{{ old('description', $department->description) }}</textarea>
                     </div>

@@ -438,7 +438,12 @@
                                         @php $delVId = 'del-v-' . $v->id; @endphp
                                         <tr>
                                             <td style="font-weight:700;">{{ str_pad((string) ($cashVaults->firstItem() + $idx), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td style="font-weight:700;color:#0B2863;">{{ $v->account_title }}</td>
+                                            <td style="font-weight:700;color:#0B2863;">
+                                                <div style="display:inline-flex;align-items:center;gap:8px;justify-content:center;">
+                                                    @include('expenses_module.partials.bank_logo', ['bankName' => $v->account_title ?: ($v->bank_name ?? '')])
+                                                    <span>{{ $v->account_title }}</span>
+                                                </div>
+                                            </td>
                                             <td>{{ $v->branch_name ?: $v->bank_name }}</td>
                                             <td>{{ $v->responsible_person }}</td>
                                             <td>

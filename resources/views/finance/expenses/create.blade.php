@@ -5,7 +5,7 @@
                 <div class="flex items-center gap-2 mb-1">
                     <a href="{{ route('expenses.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Expenses Registry</a>
                     <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Payment Disbursement</span>
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">Payment Disbursement</span>
                 </div>
                 <h2 class="font-black text-2xl text-slate-900 leading-tight">
                     {{ __('Record New Expense Voucher') }}
@@ -32,7 +32,7 @@
                     <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
                         <div>
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Voucher Classification</h3>
+                            <h3 class="text-sm font-black text-slate-900 tracking-wider">Voucher Classification</h3>
                             <p class="text-[11px] text-slate-400">Voucher identification number, date and expense classification</p>
                         </div>
                     </div>
@@ -40,21 +40,21 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <!-- Voucher No -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Voucher No <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Voucher No <span class="text-rose-500">*</span></label>
                             <input type="text" name="voucher_no" value="{{ old('voucher_no', $suggestedVoucherNo) }}" required class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                             @error('voucher_no')<span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>@enderror
                         </div>
 
                         <!-- Expense Date -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Expense Date <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Expense Date <span class="text-rose-500">*</span></label>
                             <input type="date" name="expense_date" value="{{ old('expense_date', date('Y-m-d')) }}" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                             @error('expense_date')<span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>@enderror
                         </div>
 
                         <!-- Category -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Expense Category <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Expense Category <span class="text-rose-500">*</span></label>
                             <select name="expense_category_id" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 <option value="">Select category...</option>
                                 @foreach($categories as $cat)
@@ -68,14 +68,14 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- Title -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Expense Title / Reason <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Expense Title / Reason <span class="text-rose-500">*</span></label>
                             <input type="text" name="title" value="{{ old('title') }}" placeholder="e.g. PTCL Internet & Landline Bill for October" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                             @error('title')<span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>@enderror
                         </div>
 
                         <!-- Payee Name -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Paid To / Payee Name</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Paid To / Payee Name</label>
                             <input type="text" name="payee_name" value="{{ old('payee_name') }}" placeholder="e.g. PTCL Karachi, Landlord, Shell Station, Driver" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                             @error('payee_name')<span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>@enderror
                         </div>
@@ -87,7 +87,7 @@
                     <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center">2</span>
                         <div>
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Payment Details & Bank Account</h3>
+                            <h3 class="text-sm font-black text-slate-900 tracking-wider">Payment Details & Bank Account</h3>
                             <p class="text-[11px] text-slate-400">Specify payment amount, source account to deduct from, and cheque reference</p>
                         </div>
                     </div>
@@ -95,14 +95,14 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <!-- Amount -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Amount (PKR) <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Amount (PKR) <span class="text-rose-500">*</span></label>
                             <input type="number" step="0.01" min="0.01" name="amount" value="{{ old('amount') }}" placeholder="e.g. 15000" required class="w-full text-xs font-mono font-black text-rose-600 rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                             @error('amount')<span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span>@enderror
                         </div>
 
                         <!-- Payment Method -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Payment Method <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Payment Method <span class="text-rose-500">*</span></label>
                             <select name="payment_method" id="payment_method" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 <option value="cash" {{ old('payment_method') === 'cash' ? 'selected' : '' }}>Cash</option>
                                 <option value="bank_transfer" {{ old('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Bank Transfer / Online</option>
@@ -112,7 +112,7 @@
 
                         <!-- Status -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Payment Status <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Payment Status <span class="text-rose-500">*</span></label>
                             <select name="status" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 <option value="paid" {{ old('status', 'paid') === 'paid' ? 'selected' : '' }}>Paid (Deduct from Account Now)</option>
                                 <option value="pending" {{ old('status') === 'pending' ? 'selected' : '' }}>Pending Approval / Not Yet Cleared</option>
@@ -123,7 +123,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- Paid From Bank Account -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deduct From Account</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Deduct From Account</label>
                             <select name="bank_account_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 <option value="">Select account to deduct...</option>
                                 @foreach($bankAccounts as $ba)
@@ -137,7 +137,7 @@
 
                         <!-- Cheque # -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Cheque # (If Paid by Cheque)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Cheque # (If Paid by Cheque)</label>
                             <input type="text" name="cheque_no" value="{{ old('cheque_no') }}" placeholder="e.g. 150029384" class="w-full text-xs font-mono font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                         </div>
                     </div>
@@ -148,7 +148,7 @@
                     <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="w-6 h-6 rounded-full bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center">3</span>
                         <div>
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Optional Context & Receipt Attachment</h3>
+                            <h3 class="text-sm font-black text-slate-900 tracking-wider">Optional Context & Receipt Attachment</h3>
                             <p class="text-[11px] text-slate-400">Tag expense to a specific tender department or supplier company and attach receipt</p>
                         </div>
                     </div>
@@ -156,7 +156,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- Company -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Associated Company (Optional)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Associated Company (Optional)</label>
                             <select name="company_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 <option value="">None / Corporate Head Office</option>
                                 @foreach($companies as $cmp)
@@ -167,7 +167,7 @@
 
                         <!-- Department -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Associated Department (Optional)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Associated Department (Optional)</label>
                             <select name="department_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 <option value="">None / General Operations</option>
                                 @foreach($departments as $dept)
@@ -179,13 +179,13 @@
 
                     <!-- Receipt File Upload -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Attach Receipt / Bill / Invoice Slip (Max 5MB)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Attach Receipt / Bill / Invoice Slip (Max 5MB)</label>
                         <input type="file" name="receipt" accept="image/*,.pdf" class="w-full text-xs rounded-lg border border-slate-300 p-2 bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                     </div>
 
                     <!-- Description / Notes -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description / Particulars / Remarks</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Description / Particulars / Remarks</label>
                         <textarea name="description" rows="3" placeholder="Enter any extra details, invoice breakdown, or milestone reference..." class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">{{ old('description') }}</textarea>
                     </div>
                 </div>

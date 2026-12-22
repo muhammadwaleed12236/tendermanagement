@@ -5,7 +5,7 @@
                 <div class="flex items-center gap-2 mb-1">
                     <a href="{{ route('banks.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Bank Accounts</a>
                     <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Account Statement</span>
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">Account Statement</span>
                 </div>
                 <h2 class="font-black text-2xl text-slate-900 leading-tight flex items-center gap-2">
                     <span>{{ $bank->bank_name }}</span>
@@ -32,28 +32,28 @@
             <!-- 1. Balance Summary Card -->
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Initial Opening Balance</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Initial Opening Balance</span>
                     <div class="text-xl font-bold font-mono text-slate-700 mt-1">
                         PKR {{ number_format($bank->opening_balance, 2) }}
                     </div>
                 </div>
 
                 <div>
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Inflow (Deposits)</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Total Inflow (Deposits)</span>
                     <div class="text-xl font-black font-mono text-emerald-600 mt-1">
                         + PKR {{ number_format($totalCredit, 2) }}
                     </div>
                 </div>
 
                 <div>
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Outflow (Disbursements)</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Total Outflow (Disbursements)</span>
                     <div class="text-xl font-black font-mono text-rose-600 mt-1">
                         - PKR {{ number_format($totalDebit, 2) }}
                     </div>
                 </div>
 
                 <div class="border-l border-slate-100 pl-4">
-                    <span class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">Current Net Balance</span>
+                    <span class="text-[11px] font-bold text-indigo-600 tracking-wider">Current Net Balance</span>
                     <div class="text-2xl font-black font-mono {{ $bank->current_balance < 0 ? 'text-rose-600' : 'text-slate-900' }} mt-1">
                         PKR {{ number_format($bank->current_balance, 2) }}
                     </div>
@@ -64,7 +64,7 @@
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs no-print">
                 <form method="GET" action="{{ route('banks.statement', $bank) }}" class="flex flex-wrap items-end gap-3 text-xs">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Transaction Type</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Transaction Type</label>
                         <select name="type" class="text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                             <option value="">All Transactions</option>
                             <option value="credit" {{ request('type') == 'credit' ? 'selected' : '' }}>Credits / Inflows Only</option>
@@ -73,12 +73,12 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From Date</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">From Date</label>
                         <input type="date" name="date_from" value="{{ request('date_from') }}" class="text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">To Date</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">To Date</label>
                         <input type="date" name="date_to" value="{{ request('date_to') }}" class="text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                     </div>
 
@@ -99,7 +99,7 @@
                 
                 <!-- Print Header -->
                 <div class="p-6 border-b border-slate-200 hidden print:block">
-                    <h2 class="text-lg font-black uppercase text-slate-900">{{ Auth::user()->company_name ?: 'ProWave Technologies' }}</h2>
+                    <h2 class="text-lg font-black text-slate-900">{{ Auth::user()->company_name ?: 'ProWave Technologies' }}</h2>
                     <h3 class="text-sm font-bold text-slate-700">Bank Account Ledger Statement: {{ $bank->bank_name }}</h3>
                     <p class="text-xs font-mono text-slate-500">A/C: {{ $bank->account_number }} | Title: {{ $bank->account_title }} | Generated on {{ date('d-M-Y h:i A') }}</p>
                 </div>
@@ -107,7 +107,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
+                            <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
                                 <th class="p-3 text-center">#</th>
                                 <th class="p-3">Date</th>
                                 <th class="p-3 font-mono">Txn #</th>

@@ -609,7 +609,7 @@
                     <div class="tdl-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="tdl-banner-title">To-Do List</h1>
-                        <p class="tdl-banner-sub">Manage, track and prioritize tasks, deadlines &amp; daily tender activities</p>
+                        <p class="tdl-banner-sub">Manage, Track &amp; Prioritize Tasks, Deadlines &amp; Daily Tender Activities</p>
                     </div>
                 </div>
 

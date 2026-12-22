@@ -352,6 +352,7 @@ class DepartmentBudgetAllocationController extends Controller
             'original_budget' => 'required|numeric|min:0',
             'expenditure' => 'nullable|numeric|min:0',
             'release_budget' => 'required|numeric|min:0',
+            'max_one_bill_limit' => 'nullable|numeric|min:0',
             'remarks' => 'nullable|string|max:1000',
             'submission_token' => 'required|string|max:100',
             'return_to' => 'nullable|string|max:500',
@@ -397,6 +398,12 @@ class DepartmentBudgetAllocationController extends Controller
 
             /** @var DepartmentBudgetHead $head */
             $head = $result['head'];
+            if (array_key_exists('max_one_bill_limit', $validated)) {
+                $limitVal = isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0
+                    ? (float) $validated['max_one_bill_limit']
+                    : null;
+                $head->update(['max_one_bill_limit' => $limitVal]);
+            }
             $newReleased = (float) $head->released_budget;
             $previousReleased = max(0, $newReleased - $releaseBudget);
 
@@ -481,6 +488,7 @@ class DepartmentBudgetAllocationController extends Controller
             'original_budget' => 'required|numeric|min:0',
             'expenditure' => 'nullable|numeric|min:0',
             'release_budget' => 'required|numeric|min:0',
+            'max_one_bill_limit' => 'nullable|numeric|min:0',
             'remarks' => 'nullable|string|max:1000',
             'return_to' => 'nullable|string|max:500',
         ]);
@@ -510,6 +518,7 @@ class DepartmentBudgetAllocationController extends Controller
                     'expenditure' => $expenditure,
                     'released_budget' => $releasedBudget,
                     'client_released_balance' => null,
+                    'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
                     'remarks' => $validated['remarks'] ?? null,
                 ]);
             } else {
@@ -524,6 +533,7 @@ class DepartmentBudgetAllocationController extends Controller
                     'expenditure' => $expenditure,
                     'released_budget' => $releasedBudget,
                     'client_released_balance' => null,
+                    'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
                     'remarks' => $validated['remarks'] ?? null,
                 ]);
             }

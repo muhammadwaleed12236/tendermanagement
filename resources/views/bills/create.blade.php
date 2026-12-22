@@ -136,15 +136,15 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
+            color: #0052B4;
             font-size: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         }
 
         .bill-banner-divider {
@@ -206,10 +206,9 @@
             padding: 6px 10px 6px 12px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 11.8px;
+            font-size: 12px;
             font-weight: 800;
-            letter-spacing: 0.015em;
-            text-transform: uppercase;
+            letter-spacing: 0.01em;
             white-space: nowrap;
         }
 
@@ -303,11 +302,10 @@
         /* Form Typography & Inputs */
         .bill-field-label {
             display: block;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 800;
             color: #334155;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             margin-bottom: 4px;
             white-space: nowrap;
         }
@@ -574,10 +572,9 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
+            letter-spacing: 0.01em;
             white-space: nowrap;
         }
 
@@ -866,7 +863,7 @@
                     <div class="bill-banner-divider"></div>
                     <div>
                         <h1 class="bill-title">Create Purchase Bill &amp; Invoice</h1>
-                        <p class="bill-subtitle">Departmental Procurement Billing, AGPR/ASPR Tax Mapping &amp; Released Budget Verification</p>
+                        <p class="bill-subtitle">Departmental Procurement Billing, AGPR / AG Sindh Tax Mapping &amp; Released Budget Verification</p>
                     </div>
                 </div>
             </div>
@@ -892,7 +889,7 @@
                             <div class="bill-tab-left">
                                 <div class="bill-curved-tab">
                                     <span class="bill-tab-circle"><i class="fa-solid fa-building-columns"></i></span>
-                                    <span>1 &nbsp;DEPARTMENT &amp; INVOICE DETAILS</span>
+                                    <span>1 &nbsp;Department &amp; Invoice Details</span>
                                 </div>
                                 <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -900,17 +897,17 @@
                             </div>
                         </div>
 
-                        <div class="bill-card-body space-y-2.5">
+                        <div class="bill-card-body space-y-2.5" style="display:flex;flex-direction:column;gap:12px;">
                             <!-- Row A: Cost Center & Department Name -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" style="row-gap:12px;column-gap:14px;">
                                 <div>
-                                    <label class="bill-field-label" for="cost_center_input">COST CENTER <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="cost_center_input">Cost Center <span class="bill-req">*</span></label>
                                     <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center') }}"
                                            placeholder="e.g. KA-6914" class="bill-input">
                                     <div class="bill-help">Org. Head / department or other Deal Center</div>
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="department_select">DEPARTMENT NAME <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="department_select">Department Name <span class="bill-req">*</span></label>
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="bill-select">
                                         <option value="">-- Select Department --</option>
                                         @foreach($departments as $dept)
@@ -921,6 +918,11 @@
                                                     data-released="{{ $dept->total_released_budget ?? 0 }}"
                                                     data-total-spent="{{ $dept->total_spent ?? 0 }}"
                                                     data-available="{{ $dept->available_budget }}"
+                                                    data-comm-applicable="{{ $dept->commission_applicable ? '1' : '0' }}"
+                                                    data-comm-type="{{ $dept->commission_type ?? 'percentage' }}"
+                                                    data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
+                                                    data-comm-rate="{{ (float) ($dept->commission_rate ?? 0) }}"
+                                                    data-comm-fixed="{{ (float) ($dept->commission_fixed_amount ?? 0) }}"
                                                     data-heads='@json($dept->budgetHeads)'
                                                     {{ (string) old('department_id', $selectedDeptId) === (string) $dept->id ? 'selected' : '' }}>
                                                 {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
@@ -938,9 +940,9 @@
                             </div>
 
                             <!-- Row B: Head / Product & Quarter -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" style="row-gap:12px;column-gap:14px;">
                                 <div>
-                                    <label class="bill-field-label" for="budget_head_select">HEAD / PRODUCT <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="budget_head_select">Head / Product <span class="bill-req">*</span></label>
                                     <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="bill-select">
                                         <option value="">-- Select Product / Head --</option>
                                     </select>
@@ -951,36 +953,36 @@
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="quarter_select">QUARTER</label>
+                                    <label class="bill-field-label" for="quarter_select">Quarter</label>
                                     <select name="quarter" id="quarter_select" onchange="window.quarterManuallyChanged = true;" class="bill-select">
                                         <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                         <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
                                         <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
                                         <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
                                     </select>
-                                    <div class="bill-help">Financial quarter</div>
+                                    <div class="bill-help">Financial Quarter</div>
                                 </div>
                             </div>
 
                             <!-- Row C: Bill #, Bill Date & Bill Status -->
                             <div class="bill-row-c-grid">
                                 <div>
-                                    <label class="bill-field-label" for="bill_number_input">BILL # <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="bill_number_input">Bill # <span class="bill-req">*</span></label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ old('bill_number', $suggestedBillNumber ?? '') }}"
                                            placeholder="1176" class="bill-input text-center">
                                     <div class="bill-help whitespace-nowrap">Invoice No.</div>
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="invoice_date_input">BILL DATE <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="invoice_date_input">Bill Date <span class="bill-req">*</span></label>
                                     <input type="date" name="invoice_date" id="invoice_date_input" required
                                            value="{{ $initialInvoiceDate }}"
                                            onchange="handleBillDateChange(this.value)"
                                            style="padding: 0 7px; font-size: 12px;" class="bill-input">
-                                    <div class="bill-help whitespace-nowrap">Bill date (dd-mm-yyyy)</div>
+                                    <div class="bill-help whitespace-nowrap">Bill Date (dd-mm-yyyy)</div>
                                 </div>
                                 <div>
-                                    <label class="bill-field-label">BILL STATUS</label>
+                                    <label class="bill-field-label">Bill Status</label>
                                     <div class="bill-status-wrap" role="group" aria-label="Bill Status">
                                         <button type="button" id="status_btn_approved"
                                                 onclick="setBillStatus('approved')"
@@ -999,14 +1001,14 @@
                             </div>
 
                             <!-- Row D: Head of Account & Account Head Description -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5" style="row-gap:12px;column-gap:14px;">
                                 <div>
-                                    <label class="bill-field-label" for="head_code_input">HEAD OF ACCOUNT</label>
+                                    <label class="bill-field-label" for="head_code_input">Head of Account</label>
                                     <input type="text" name="head_code" id="head_code_input" value="{{ old('head_code') }}"
                                            placeholder="e.g. A217870" oninput="syncHeadOfAccountHidden()" class="bill-input">
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="head_desc_select">ACCOUNT HEAD DESCRIPTION</label>
+                                    <label class="bill-field-label" for="head_desc_select">Account Head Description</label>
                                     <select name="head_description" id="head_desc_select" class="bill-select">
                                         @foreach($headDescriptions as $descOpt)
                                             <option value="{{ $descOpt }}" {{ old('head_description', 'Others') === $descOpt ? 'selected' : '' }}>
@@ -1040,30 +1042,25 @@
                                 <div class="bill-tab-left">
                                     <div class="bill-curved-tab">
                                         <span class="bill-tab-circle"><i class="fa-solid fa-users"></i></span>
-                                        <span>BILLING COMPANY / VENDOR DETAILS</span>
+                                        <span>Billing Company / Vendor Details</span>
                                     </div>
                                     <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                                     </svg>
                                 </div>
-                                <div class="bill-bar-right">
-                                    <button type="button" onclick="openNewCompanyModal()" class="bill-text-link">
-                                        <i class="fa-solid fa-plus"></i> New
-                                    </button>
-                                </div>
                             </div>
 
                             <div class="bill-card-body">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-2.5 gap-y-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3.5" style="row-gap:14px;column-gap:14px;">
                                     <div>
-                                        <label class="bill-field-label" for="company_select">VENDOR NAME</label>
+                                        <label class="bill-field-label" for="company_select">Vendor Name</label>
                                         <select name="company_id" id="company_select" onchange="updateCompanyDetails()" class="bill-select">
                                             <option value="">-- Select Vendor --</option>
                                             @foreach($companies as $company)
                                                 <option value="{{ $company->id }}"
                                                         data-name="{{ $company->name }}"
                                                         data-template-key="{{ $company->original_template_key ?? ($company->invoice_template ?? '') }}"
-                                                        data-vendor-type="{{ $company->vendor_type ?? (!empty($company->vendor_no) ? 'AGPR' : (!empty($company->vendor_ag_sindh) ? 'AG Sindh' : 'ASPR')) }}"
+                                                        data-vendor-type="{{ $company->vendor_type === 'AG Sindh' || empty($company->vendor_no) && !empty($company->vendor_ag_sindh) ? 'AG Sindh' : 'AGPR' }}"
                                                         data-vendor-no="{{ $company->vendor_no ?? ($company->vendor_ag_sindh ?? '') }}"
                                                         data-ntn="{{ $company->ntn ?? '' }}"
                                                         data-strn="{{ $company->gst ?? '' }}"
@@ -1075,15 +1072,14 @@
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="bill-field-label" for="company_vendor_type">VENDOR TYPE</label>
+                                        <label class="bill-field-label" for="company_vendor_type">Vendor Type</label>
                                         <select name="vendor_type" id="company_vendor_type" class="bill-select">
-                                            <option value="ASPR" {{ $initialVendorType === 'ASPR' ? 'selected' : '' }}>ASPR</option>
-                                            <option value="AGPR" {{ $initialVendorType === 'AGPR' ? 'selected' : '' }}>AGPR</option>
+                                            <option value="AGPR" {{ $initialVendorType !== 'AG Sindh' ? 'selected' : '' }}>AGPR</option>
                                             <option value="AG Sindh" {{ $initialVendorType === 'AG Sindh' ? 'selected' : '' }}>AG Sindh</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="bill-field-label" for="company_vendor_no">VENDOR NUMBER</label>
+                                        <label class="bill-field-label" for="company_vendor_no">Vendor Number</label>
                                         <input type="text" name="vendor_number" id="company_vendor_no" value="{{ $initialVendorNo }}"
                                                oninput="document.getElementById('company_agpr_no').value = this.value"
                                                placeholder="e.g. 33036984" class="bill-input">
@@ -1113,7 +1109,7 @@
                                 <div class="bill-tab-left">
                                     <div class="bill-curved-tab">
                                         <span class="bill-tab-circle"><i class="fa-solid fa-calculator"></i></span>
-                                        <span>TAXES &amp; DEDUCTIONS</span>
+                                        <span>Taxes &amp; Deductions</span>
                                     </div>
                                     <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -1123,8 +1119,8 @@
 
                             <div class="bill-card-body">
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
-                                        SALES TAX (GST / SST) DUAL-LINKED % &amp; PKR
+                                    <span class="text-[10px] font-extrabold tracking-wider text-blue-700">
+                                        Sales Tax (GST / SST) Dual-Linked % &amp; PKR
                                     </span>
                                     <span id="gst_badge_val" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-extrabold">
                                         + PKR 0.00
@@ -1133,7 +1129,7 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                     <div>
-                                        <label class="bill-field-label" for="tax_type_select">TAX MODE</label>
+                                        <label class="bill-field-label" for="tax_type_select">Tax Mode</label>
                                         <select name="tax_type" id="tax_type_select" onchange="handleTaxModeChange()" class="bill-select">
                                             <option value="gst_18" {{ $initialTaxType === 'gst_18' ? 'selected' : '' }}>18% GST</option>
                                             <option value="sst_15" {{ $initialTaxType === 'sst_15' ? 'selected' : '' }}>15% SST</option>
@@ -1142,7 +1138,7 @@
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="bill-field-label" for="gst_rate">TAX RATE (%)</label>
+                                        <label class="bill-field-label" for="gst_rate">Tax Rate (%)</label>
                                         <div class="bill-input-wrap">
                                             <input type="number" step="0.01" min="0" max="100" name="gst_rate" id="gst_rate"
                                                    value="{{ $initialGstRate }}" oninput="handleGstRateChange()"
@@ -1151,7 +1147,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="bill-field-label" for="gst_amount">TAX AMOUNT (PKR)</label>
+                                        <label class="bill-field-label" for="gst_amount">Tax Amount (PKR)</label>
                                         <input type="number" step="0.01" min="0" name="gst_amount" id="gst_amount"
                                                value="{{ $initialGstAmount }}" oninput="handleGstAmountChange()"
                                                class="bill-input bill-no-spin text-right">
@@ -1167,12 +1163,12 @@
 
                                 <div id="wht-optional-drawer" class="hidden mt-2 pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
                                     <div>
-                                        <label class="bill-field-label">WHT RATE (%)</label>
+                                        <label class="bill-field-label">WHT Rate (%)</label>
                                         <input type="number" step="0.01" min="0" max="100" id="deduction_rate_vis" value="0"
                                                oninput="syncWhtFromRate(this.value)" class="bill-input bill-no-spin h-8 text-xs">
                                     </div>
                                     <div>
-                                        <label class="bill-field-label">WHT AMOUNT (PKR)</label>
+                                        <label class="bill-field-label">WHT Amount (PKR)</label>
                                         <input type="number" step="0.01" min="0" id="deduction_amount_vis" value="{{ $initialTaxDeduction }}"
                                                oninput="syncWhtFromAmount(this.value)" class="bill-input bill-no-spin h-8 text-xs text-right">
                                     </div>
@@ -1183,27 +1179,24 @@
 
                     <!-- COLUMN 3: INVOICE FINANCIAL SUMMARY + BUDGET COMPLIANCE -->
                     <div class="bill-col-stack">
-                        <!-- Card: INVOICE FINANCIAL SUMMARY -->
+                        <!-- Card: Invoice Financial Summary -->
                         <div class="bill-card">
                             <div class="bill-section-bar">
                                 <div class="bill-tab-left">
                                     <div class="bill-curved-tab">
                                         <span class="bill-tab-circle"><i class="fa-solid fa-coins"></i></span>
-                                        <span>INVOICE FINANCIAL SUMMARY</span>
+                                        <span>Invoice Financial Summary</span>
                                     </div>
                                     <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                                     </svg>
                                 </div>
                                 <div class="bill-bar-right">
-                                    <span class="text-[9.5px] font-extrabold uppercase tracking-tight text-blue-800 whitespace-nowrap">% / PKR</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-extrabold text-blue-700 whitespace-nowrap">Editable in % or PKR</span>
                                 </div>
                             </div>
 
                             <div class="bill-card-body flex flex-col justify-between gap-2.5">
-                                <div class="flex items-center justify-end">
-                                    <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-extrabold uppercase tracking-wider text-blue-700">Editable in % or PKR</span>
-                                </div>
                                 <div class="space-y-2 text-[13px]">
                                     <div class="flex items-center justify-between">
                                         <span class="font-semibold text-slate-600">Subtotal (Gross Items)</span>
@@ -1220,19 +1213,19 @@
                                 </div>
 
                                 <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between">
-                                    <span class="text-[13px] font-extrabold uppercase tracking-wide text-slate-900">NET PAYABLE:</span>
+                                    <span class="text-[13px] font-extrabold tracking-wide text-slate-900">Net Payable:</span>
                                     <span id="net_display" class="text-[18px] font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Card: BUDGET COMPLIANCE -->
+                        <!-- Card: Budget Compliance -->
                         <div class="bill-card" id="budget-alert-box">
                             <div class="bill-section-bar">
                                 <div class="bill-tab-left">
                                     <div class="bill-curved-tab">
                                         <span class="bill-tab-circle"><i class="fa-solid fa-layer-group"></i></span>
-                                        <span>BUDGET COMPLIANCE</span>
+                                        <span>Budget Compliance</span>
                                     </div>
                                     <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -1274,6 +1267,8 @@
                                         </svg>
                                     </div>
                                 </div>
+
+                                @include('bills.partials.commission_and_limit_widget')
                             </div>
                         </div>
                     </div>
@@ -1285,7 +1280,7 @@
                         <div class="bill-tab-left">
                             <div class="bill-curved-tab">
                                 <span class="bill-tab-circle"><i class="fa-solid fa-cart-shopping"></i></span>
-                                <span>2 &nbsp;INVOICE ITEMS &amp; DETAILS</span>
+                                <span>2 &nbsp;Invoice Items &amp; Details</span>
                             </div>
                             <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                 <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -1308,10 +1303,10 @@
 
                     <div class="bill-card-body">
                         <!-- Quick Paste Control Strip (Auto-Hidden in POL Mode by pol_billing_engine CSS) -->
-                        <div id="quick-paste-panel" class="mb-2.5 pb-2 border-b border-slate-100">
-                            <div class="flex flex-wrap items-center gap-3 mb-1.5">
-                                <label class="inline-flex items-center gap-2 text-[12px] font-bold text-slate-900 cursor-pointer" onclick="focusPasteTextarea()">
-                                    <input type="radio" checked readonly class="accent-blue-600 w-3.5 h-3.5">
+                        <div id="quick-paste-panel" class="mb-3 pb-3 border-b border-slate-100" style="margin-bottom:16px;padding-bottom:14px;">
+                            <div class="flex flex-wrap items-center gap-3 mb-2" style="margin-bottom:11px;gap:12px;">
+                                <label class="inline-flex items-center gap-2 text-[12px] font-bold text-slate-900 cursor-pointer" style="display:inline-flex;align-items:center;gap:8px;" onclick="focusPasteTextarea()">
+                                    <input type="radio" checked readonly class="accent-blue-600 w-3.5 h-3.5" style="margin:0;">
                                     <span>Quick Paste from Excel (Description, Qty, Price)</span>
                                 </label>
                                 <button type="button" onclick="triggerAutoPopulatePaste()"
@@ -1320,21 +1315,21 @@
                                 </button>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] font-semibold text-slate-700 leading-normal">
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <input type="radio" name="paste_mode" value="append" class="accent-blue-600 w-3.5 h-3.5">
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] font-semibold text-slate-700" style="display:flex;flex-wrap:wrap;align-items:center;row-gap:10px;column-gap:22px;line-height:1.5;margin-top:4px;">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
+                                    <input type="radio" name="paste_mode" value="append" class="accent-blue-600 w-3.5 h-3.5" style="margin:0;">
                                     <span>Append to Table</span>
                                 </label>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <input type="radio" name="paste_mode" value="replace" checked class="accent-blue-600 w-3.5 h-3.5">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
+                                    <input type="radio" name="paste_mode" value="replace" checked class="accent-blue-600 w-3.5 h-3.5" style="margin:0;">
                                     <span>Replace Existing Rows</span>
                                 </label>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <input type="checkbox" id="paste_save_catalog" checked class="accent-blue-600 rounded w-3.5 h-3.5">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
+                                    <input type="checkbox" id="paste_save_catalog" checked class="accent-blue-600 rounded w-3.5 h-3.5" style="margin:0;">
                                     <span>Save to Products Catalog too</span>
                                 </label>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <input type="checkbox" id="paste_insert_invoice" checked class="accent-blue-600 rounded w-3.5 h-3.5">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
+                                    <input type="checkbox" id="paste_insert_invoice" checked class="accent-blue-600 rounded w-3.5 h-3.5" style="margin:0;">
                                     <span>Insert into Invoice</span>
                                 </label>
                             </div>
@@ -1367,7 +1362,7 @@
 
                         <!-- Standard Items Table -->
                         <div id="non-pol-items-wrap">
-                            <div class="bill-table-frame">
+                            <div class="bill-table-frame" style="margin-bottom:14px;">
                                 <table class="bill-items-table">
                                     <thead>
                                         <tr>
@@ -1428,7 +1423,7 @@
                             </div>
 
                             <!-- Table Footer Links & Optional Attachment Trigger -->
-                            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1" style="margin-top:14px;">
                                 <div class="flex flex-wrap items-center gap-3 text-[12px] font-bold">
                                     <button type="button" onclick="addProductRow()" class="text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 cursor-pointer">
                                         <i class="fa-solid fa-plus"></i> Add Another Line Item
@@ -1448,21 +1443,21 @@
                             <!-- Collapsible Optional Dispatch & Attachment Drawer -->
                             <div id="extra-dispatch-drawer" class="hidden mt-3 rounded-xl border border-blue-200 bg-slate-50 p-3 grid grid-cols-1 md:grid-cols-4 gap-3">
                                 <div>
-                                    <label class="bill-field-label" for="milestone_description">MILESTONE / SUMMARY</label>
+                                    <label class="bill-field-label" for="milestone_description">Milestone / Summary</label>
                                     <input type="text" name="milestone_description" id="milestone_description" value="{{ old('milestone_description') }}"
                                            placeholder="Optional delivery note" class="bill-input">
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="dispatch_date">DISPATCH DATE</label>
+                                    <label class="bill-field-label" for="dispatch_date">Dispatch Date</label>
                                     <input type="date" name="dispatch_date" id="dispatch_date" value="{{ old('dispatch_date') }}" class="bill-input">
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="remarks">REMARKS</label>
+                                    <label class="bill-field-label" for="remarks">Remarks</label>
                                     <input type="text" name="remarks" id="remarks" value="{{ old('remarks') }}"
                                            placeholder="Optional internal note" class="bill-input">
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="attachment">SUPPORTING DOCUMENT</label>
+                                    <label class="bill-field-label" for="attachment">Supporting Document</label>
                                     <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png"
                                            class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                                 </div>
@@ -1491,12 +1486,12 @@
     <!-- Modal 1: Financial Period Help & Info -->
     <div id="fy-help-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
         <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                 <div class="flex items-center gap-2 font-bold text-sm">
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Financial Period &amp; Quarter Rules</span>
                 </div>
-                <button type="button" onclick="closeModalById('fy-help-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeModalById('fy-help-modal')" aria-label="Close" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
             </div>
             <div class="p-5 text-xs text-slate-700 space-y-2.5 leading-relaxed">
                 <p>Pakistan Government Fiscal Year runs from <strong>1st July to 30th June</strong>:</p>
@@ -1517,25 +1512,25 @@
     <!-- Modal 2: Add New Budget Head -->
     <div id="new-head-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
         <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                 <div class="flex items-center gap-2 font-bold text-sm">
                     <i class="fa-solid fa-folder-plus"></i>
                     <span>Add New Budget Head</span>
                 </div>
-                <button type="button" onclick="closeModalById('new-head-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeModalById('new-head-modal')" aria-label="Close" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
             </div>
             <div class="p-5 space-y-3">
                 <div>
-                    <label class="bill-field-label">HEAD NAME / DESCRIPTION <span class="bill-req">*</span></label>
+                    <label class="bill-field-label">Head Name / Description <span class="bill-req">*</span></label>
                     <input type="text" id="modal_head_name" placeholder="e.g. Computer Hardware / Stationery" class="bill-input">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="bill-field-label">HEAD CODE</label>
+                        <label class="bill-field-label">Head Code</label>
                         <input type="text" id="modal_head_code" placeholder="e.g. A03901" class="bill-input">
                     </div>
                     <div>
-                        <label class="bill-field-label">ALLOCATED BUDGET (PKR)</label>
+                        <label class="bill-field-label">Allocated Budget (PKR)</label>
                         <input type="number" step="0.01" min="0" id="modal_head_budget" placeholder="0.00" class="bill-input bill-no-spin">
                     </div>
                 </div>
@@ -1551,29 +1546,28 @@
     <!-- Modal 3: Add New Vendor / Billing Company -->
     <div id="new-company-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
         <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                 <div class="flex items-center gap-2 font-bold text-sm">
                     <i class="fa-solid fa-building"></i>
                     <span>Add New Vendor / Billing Company</span>
                 </div>
-                <button type="button" onclick="closeModalById('new-company-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeModalById('new-company-modal')" aria-label="Close" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
             </div>
             <div class="p-5 space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="sm:col-span-2">
-                        <label class="bill-field-label">COMPANY / VENDOR NAME <span class="bill-req">*</span></label>
+                        <label class="bill-field-label">Company / Vendor Name <span class="bill-req">*</span></label>
                         <input type="text" id="mc_name" placeholder="e.g. Alpha Traders Pvt Ltd" class="bill-input">
                     </div>
                     <div>
-                        <label class="bill-field-label">VENDOR TYPE</label>
+                        <label class="bill-field-label">Vendor Type</label>
                         <select id="mc_vendor_type" class="bill-select">
-                            <option value="ASPR">ASPR</option>
                             <option value="AGPR">AGPR</option>
                             <option value="AG Sindh">AG Sindh</option>
                         </select>
                     </div>
                     <div>
-                        <label class="bill-field-label">VENDOR NUMBER</label>
+                        <label class="bill-field-label">Vendor Number</label>
                         <input type="text" id="mc_vendor_no" placeholder="e.g. 33036984" class="bill-input">
                     </div>
                     <div>
@@ -1601,12 +1595,12 @@
     <!-- Modal 4: Pick Products from Catalog -->
     <div id="catalog-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
         <div class="bg-white border-2 border-[#1565C0] rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#0052B4] to-[#0866D9] px-5 py-3 flex items-center justify-between text-white">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
                 <div class="flex items-center gap-2 font-bold text-sm">
                     <i class="fa-solid fa-boxes-stacked"></i>
                     <span>Pick Items from Catalog</span>
                 </div>
-                <button type="button" onclick="closeModalById('catalog-modal')" class="text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeModalById('catalog-modal')" aria-label="Close" style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.55);color:#FFFFFF;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&times;</button>
             </div>
             <div class="p-4 space-y-3">
                 <input type="text" id="catalog_search_input" oninput="filterCatalogList(this.value)"
@@ -1720,6 +1714,7 @@
                     o.setAttribute('data-name', h.name || '');
                     o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
                     o.setAttribute('data-spent', h.spent ?? 0);
+                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     headSel.appendChild(o);
                 });
             }
@@ -1780,7 +1775,8 @@
             const sel = document.getElementById('company_select');
             const opt = sel?.options[sel.selectedIndex];
             if (opt && opt.value) {
-                const vType = opt.getAttribute('data-vendor-type') || 'ASPR';
+                const rawType = opt.getAttribute('data-vendor-type') || 'AGPR';
+                const vType = rawType === 'AG Sindh' ? 'AG Sindh' : 'AGPR';
                 const vTypeSel = document.getElementById('company_vendor_type');
                 if (vTypeSel) {
                     if (!Array.from(vTypeSel.options).some(o => o.value === vType)) {
@@ -1912,6 +1908,10 @@
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
                 alertBanner.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900 leading-snug';
                 alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this invoice.';
+            }
+
+            if (typeof window.erpEvalCommissionAndLimit === 'function') {
+                window.erpEvalCommissionAndLimit(netBill);
             }
         }
 

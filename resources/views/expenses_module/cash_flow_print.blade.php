@@ -12,44 +12,66 @@
         @page { size: A4 landscape; margin: 10mm; }
         * { box-sizing: border-box; font-family: 'Inter', Arial, Helvetica, sans-serif; }
         body {
-            background: #eef4fb;
+            background: #525659;
             color: #0f172a;
             margin: 0;
-            padding: 18px;
+            padding: 0 0 36px;
+        }
+        .pdf-viewer-top {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: #323639;
+            color: #F1F5F9;
+            border-bottom: 1px solid #1E293B;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+            margin-bottom: 22px;
+        }
+        .pdf-viewer-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #FFFFFF;
         }
         .sheet {
-            max-width: 1120px;
+            max-width: 960px;
             margin: 0 auto;
             background: #ffffff;
-            border: 2px solid #1565C0;
-            border-radius: 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
             overflow: hidden;
-            box-shadow: 0 8px 24px rgba(15, 41, 74, 0.12);
-        }
-        .toolbar {
-            max-width: 1120px;
-            margin: 0 auto 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+            padding: 18px;
         }
         .btn {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 8px 15px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            background: #0052B4;
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: 1px solid rgba(255,255,255,0.22);
+            background: #0866D9;
             color: #ffffff;
             font-weight: 700;
             cursor: pointer;
             text-decoration: none;
             font-size: 12.5px;
         }
-        .btn-outline { background: #ffffff; color: #0B2863; border-color: #9DC0EC; }
-        .btn-excel { background: #087A20; border-color: #066119; color: #ffffff; }
+        .btn:hover { filter: brightness(1.08); }
+        .btn-outline { background: rgba(255,255,255,0.12); color: #FFFFFF; border-color: rgba(255,255,255,0.28); }
+        .btn-excel { background: #16A34A; border-color: #15803D; color: #ffffff; }
+        .sheet-inner {
+            border: 2px solid #1565C0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
         .banner {
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #ffffff;
@@ -126,8 +148,8 @@
         }
         @media print {
             .no-print { display: none !important; }
-            body { background: #ffffff; padding: 0; }
-            .sheet { box-shadow: none; border-radius: 6px; max-width: 100%; }
+            body { background: #ffffff !important; padding: 0 !important; }
+            .sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; max-width: 100% !important; padding: 0 !important; }
         }
     </style>
 </head>
@@ -135,23 +157,30 @@
     @php
         $queryStr = http_build_query(request()->except('autoprint'));
         $exportUrl = route('expenses.module.cash-flow.export') . ($queryStr ? '?' . $queryStr : '');
+        $isDeptMode = !empty($isDepartmentScope);
     @endphp
-    <div class="toolbar no-print">
-        <a href="{{ route('expenses.module.cash-flow', request()->except('autoprint')) }}" class="btn btn-outline">
-            <i class="fa-solid fa-arrow-left"></i> Back
-        </a>
-        <div style="display:flex;gap:8px;">
+    <div class="pdf-viewer-top no-print">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <a href="{{ route('expenses.module.cash-flow', request()->except('autoprint')) }}" class="btn btn-outline">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+            <span class="pdf-viewer-title">
+                <i class="fa-solid fa-file-pdf" style="color:#F87171;"></i>
+                <span>{{ $isDeptMode ? 'Department_Daily_Expenses_Ledger.pdf' : 'Expenditure_Cash_Flow_Ledger.pdf' }}</span>
+            </span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
             <a href="{{ $exportUrl }}" class="btn btn-excel">
                 <i class="fa-solid fa-file-excel"></i> Export Excel
             </a>
             <button onclick="window.print()" class="btn">
-                <i class="fa-solid fa-print"></i> Print Cash Flow Ledger
+                <i class="fa-solid fa-file-pdf"></i> Save as PDF / Print
             </button>
         </div>
     </div>
 
-    @php $isDeptMode = !empty($isDepartmentScope); @endphp
     <div class="sheet">
+        <div class="sheet-inner">
         <div class="banner">
             <h1><i class="fa-solid {{ $isDeptMode ? 'fa-building' : 'fa-chart-simple' }}" style="margin-right:8px;"></i>{{ $isDeptMode ? 'DEPARTMENT DAILY EXPENSES' : 'EXPENDITURE & CASH FLOW TRACKER' }}</h1>
             <p>{{ $company?->company_name ?? 'Al-Madina Enterprises' }} &bull; Detailed Record of Credits, Debits, and Real-Time Balance</p>
@@ -213,6 +242,7 @@
                     </tfoot>
                 @endif
             </table>
+        </div>
         </div>
     </div>
 

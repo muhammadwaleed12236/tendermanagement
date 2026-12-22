@@ -15,18 +15,7 @@ class FuelRateController extends Controller
 {
     private function getFuelSettings(): array
     {
-        $path = storage_path('app/fuel_settings.json');
-        $defaults = [
-            'weekly_off_days' => ['Saturday', 'Sunday'],
-            'exclude_holidays_from_billing' => true,
-            'auto_mark_off_days' => true,
-            'default_fuel_type' => 'Petrol',
-        ];
-        if (!file_exists($path)) {
-            return $defaults;
-        }
-        $decoded = json_decode((string) file_get_contents($path), true);
-        return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
+        return FuelRate::getSettings();
     }
 
     public function index(Request $request)
@@ -34,7 +23,7 @@ class FuelRateController extends Controller
         $month = $request->query('month', '');
         $year = $request->query('year', '');
         $search = trim((string) $request->query('search', ''));
-        $perPage = in_array((int) $request->query('per_page', 10), [5, 10, 25, 50], true) ? (int) $request->query('per_page', 10) : 10;
+        $perPage = 7;
 
         $query = FuelRate::query()->orderByDesc('rate_date');
 
@@ -54,12 +43,12 @@ class FuelRateController extends Controller
         $rates = $query->paginate($perPage)->withQueryString();
         $totalDays = FuelRate::count();
         $latestRate = FuelRate::where(function ($q) {
-            $q->whereNotNull('premier_rate')->orWhereNotNull('diesel_rate');
+            $q->whereNotNull('premier_rate')->orWhereNotNull('diesel_rate')->orWhereNotNull('cng_rate');
         })->orderByDesc('rate_date')->first();
         $previousRate = $latestRate
             ? FuelRate::whereDate('rate_date', '<', $latestRate->rate_date->toDateString())
                 ->where(function ($q) {
-                    $q->whereNotNull('premier_rate')->orWhereNotNull('diesel_rate');
+                    $q->whereNotNull('premier_rate')->orWhereNotNull('diesel_rate')->orWhereNotNull('cng_rate');
                 })
                 ->orderByDesc('rate_date')
                 ->first()
@@ -101,6 +90,7 @@ class FuelRateController extends Controller
             } catch (\Throwable $e) {
                 return response()->json(['error' => 'Invalid month format.'], 422);
             }
+            $settings = FuelRate::getSettings();
             $rows = FuelRate::whereYear('rate_date', $m->year)
                 ->whereMonth('rate_date', $m->month)
                 ->get()
@@ -109,6 +99,7 @@ class FuelRateController extends Controller
                     return [$iso => [
                         'premier_rate' => $r->premier_rate !== null ? (float) $r->premier_rate : null,
                         'diesel_rate' => $r->diesel_rate !== null ? (float) $r->diesel_rate : null,
+                        'cng_rate' => $r->cng_rate !== null ? (float) $r->cng_rate : null,
                         'is_holiday' => (bool) $r->is_holiday,
                         'remarks' => $r->remarks,
                     ]];
@@ -117,6 +108,9 @@ class FuelRateController extends Controller
             return response()->json([
                 'month' => $m->format('Y-m'),
                 'days_in_month' => $m->daysInMonth,
+                'weekly_off_days' => $settings['weekly_off_days'] ?? ['Saturday', 'Sunday'],
+                'exclude_holidays_from_billing' => (bool) ($settings['exclude_holidays_from_billing'] ?? true),
+                'auto_mark_off_days' => (bool) ($settings['auto_mark_off_days'] ?? true),
                 'dates' => $rows,
             ]);
         }
@@ -129,31 +123,49 @@ class FuelRateController extends Controller
     {
         $validated = $request->validate([
             'rate_date' => ['required', 'date'],
+            'active_fuel_tab' => ['nullable', 'in:petrol,diesel,cng,all'],
             'premier_rate' => ['nullable', 'numeric', 'min:0'],
             'diesel_rate' => ['nullable', 'numeric', 'min:0'],
+            'cng_rate' => ['nullable', 'numeric', 'min:0'],
             'is_holiday' => ['nullable', 'boolean'],
             'remarks' => ['nullable', 'string', 'max:255'],
         ]);
 
         $date = Carbon::parse($validated['rate_date'])->toDateString();
         $existing = FuelRate::whereDate('rate_date', $date)->first();
+        $activeTab = $validated['active_fuel_tab'] ?? 'all';
 
-        $rate = FuelRate::updateOrCreate(
-            ['rate_date' => $date],
-            [
-                'premier_rate' => ($validated['premier_rate'] ?? '') !== '' ? $validated['premier_rate'] : $existing?->premier_rate,
-                'diesel_rate' => ($validated['diesel_rate'] ?? '') !== '' ? $validated['diesel_rate'] : $existing?->diesel_rate,
-                'is_holiday' => $request->boolean('is_holiday'),
-                'remarks' => $validated['remarks'] ?? $existing?->remarks,
-                'source' => 'manual',
-                'updated_by' => Auth::id(),
-            ]
-        );
+        $newPremier = ($activeTab === 'petrol' || $activeTab === 'all') && ($validated['premier_rate'] ?? '') !== ''
+            ? $validated['premier_rate']
+            : $existing?->premier_rate;
+        $newDiesel = ($activeTab === 'diesel' || $activeTab === 'all') && ($validated['diesel_rate'] ?? '') !== ''
+            ? $validated['diesel_rate']
+            : $existing?->diesel_rate;
+        $newCng = ($activeTab === 'cng' || $activeTab === 'all') && ($validated['cng_rate'] ?? '') !== ''
+            ? $validated['cng_rate']
+            : $existing?->cng_rate;
+
+        $rateData = [
+            'premier_rate' => $newPremier,
+            'diesel_rate' => $newDiesel,
+            'cng_rate' => $newCng,
+            'is_holiday' => $request->boolean('is_holiday'),
+            'remarks' => ($validated['remarks'] ?? '') !== '' ? $validated['remarks'] : $existing?->remarks,
+            'source' => 'manual',
+            'updated_by' => Auth::id(),
+        ];
+
+        if ($existing) {
+            $existing->update($rateData);
+            $rate = $existing->fresh();
+        } else {
+            $rate = FuelRate::create(array_merge(['rate_date' => $date], $rateData));
+        }
 
         ActivityLog::record(
             action: $existing ? 'updated' : 'created',
             module: 'FuelRates',
-            description: ($existing ? 'Updated' : 'Added') . " fuel rate for {$date} (Premier: {$rate->premier_rate}, Diesel: {$rate->diesel_rate}).",
+            description: ($existing ? 'Updated' : 'Added') . " fuel rate for {$date} (Premier: {$rate->premier_rate}, Diesel: {$rate->diesel_rate}, CNG: {$rate->cng_rate}).",
             subject: $rate
         );
 
@@ -165,13 +177,15 @@ class FuelRateController extends Controller
         $validated = $request->validate([
             'premier_rate' => ['nullable', 'numeric', 'min:0'],
             'diesel_rate' => ['nullable', 'numeric', 'min:0'],
+            'cng_rate' => ['nullable', 'numeric', 'min:0'],
             'is_holiday' => ['nullable', 'boolean'],
             'remarks' => ['nullable', 'string', 'max:255'],
         ]);
 
         $fuelRate->update([
-            'premier_rate' => $validated['premier_rate'] !== '' ? $validated['premier_rate'] : null,
-            'diesel_rate' => $validated['diesel_rate'] !== '' ? $validated['diesel_rate'] : null,
+            'premier_rate' => ($validated['premier_rate'] ?? '') !== '' ? $validated['premier_rate'] : $fuelRate->premier_rate,
+            'diesel_rate' => ($validated['diesel_rate'] ?? '') !== '' ? $validated['diesel_rate'] : $fuelRate->diesel_rate,
+            'cng_rate' => ($validated['cng_rate'] ?? '') !== '' ? $validated['cng_rate'] : $fuelRate->cng_rate,
             'is_holiday' => $request->boolean('is_holiday'),
             'remarks' => $validated['remarks'] ?? null,
             'updated_by' => Auth::id(),
@@ -245,11 +259,13 @@ class FuelRateController extends Controller
                 $r['status'] = 'duplicate_db';
                 $r['existing_premier'] = $dbRow->premier_rate !== null ? (float) $dbRow->premier_rate : null;
                 $r['existing_diesel'] = $dbRow->diesel_rate !== null ? (float) $dbRow->diesel_rate : null;
+                $r['existing_cng'] = $dbRow->cng_rate !== null ? (float) $dbRow->cng_rate : null;
                 $dupDbCount++;
             } else {
                 $r['status'] = 'new';
                 $r['existing_premier'] = null;
                 $r['existing_diesel'] = null;
+                $r['existing_cng'] = null;
                 $newCount++;
             }
         }
@@ -296,13 +312,15 @@ class FuelRateController extends Controller
                         'id' => $existing->id,
                         'premier_rate' => $existing->premier_rate,
                         'diesel_rate' => $existing->diesel_rate,
+                        'cng_rate' => $existing->cng_rate,
                         'is_holiday' => $existing->is_holiday,
                         'remarks' => $existing->remarks,
                         'source' => $existing->source,
                     ];
                     $existing->update([
-                        'premier_rate' => $row['premier_rate'],
-                        'diesel_rate' => $row['diesel_rate'],
+                        'premier_rate' => $row['premier_rate'] ?? $existing->premier_rate,
+                        'diesel_rate' => $row['diesel_rate'] ?? $existing->diesel_rate,
+                        'cng_rate' => $row['cng_rate'] ?? $existing->cng_rate,
                         'is_holiday' => $row['is_holiday'] ?? false,
                         'source' => 'excel_import',
                         'updated_by' => $userId,
@@ -313,6 +331,7 @@ class FuelRateController extends Controller
                         'rate_date' => $row['rate_date'],
                         'premier_rate' => $row['premier_rate'],
                         'diesel_rate' => $row['diesel_rate'],
+                        'cng_rate' => $row['cng_rate'] ?? null,
                         'is_holiday' => $row['is_holiday'] ?? false,
                         'source' => 'excel_import',
                         'updated_by' => $userId,
@@ -354,6 +373,7 @@ class FuelRateController extends Controller
                     FuelRate::where('id', $snap['id'])->update([
                         'premier_rate' => $snap['premier_rate'],
                         'diesel_rate' => $snap['diesel_rate'],
+                        'cng_rate' => $snap['cng_rate'] ?? null,
                         'is_holiday' => $snap['is_holiday'],
                         'remarks' => $snap['remarks'],
                         'source' => $snap['source'],
@@ -391,13 +411,14 @@ class FuelRateController extends Controller
                 $r->rate_date->format('l'),
                 $r->premier_rate !== null ? (float) $r->premier_rate : '-',
                 $r->diesel_rate !== null ? (float) $r->diesel_rate : '-',
+                $r->cng_rate !== null ? (float) $r->cng_rate : '-',
                 $r->is_holiday ? 'Holiday' : 'Working',
                 $r->remarks ?: '-',
             ];
         })->all();
 
         $tmpFile = XlsxExporter::generate(
-            ['Sr. No.', 'Date', 'Day', 'Petrol Rate (Rs.)', 'Diesel Rate (Rs.)', 'Status', 'Remarks'],
+            ['Sr. No.', 'Date', 'Day', 'Petrol Rate (Rs.)', 'Diesel Rate (Rs.)', 'CNG Rate (Rs.)', 'Status', 'Remarks'],
             $rows,
             'Daily Fuel Rates'
         );
@@ -421,6 +442,7 @@ class FuelRateController extends Controller
                 'day' => $r->rate_date->format('l'),
                 'premier_rate' => $r->premier_rate !== null ? number_format((float) $r->premier_rate, 2) : '-',
                 'diesel_rate' => $r->diesel_rate !== null ? number_format((float) $r->diesel_rate, 2) : '-',
+                'cng_rate' => $r->cng_rate !== null ? number_format((float) $r->cng_rate, 2) : '-',
                 'status' => $r->is_holiday ? 'Holiday' : 'Working',
                 'remarks' => $r->remarks ?: '-',
             ];
@@ -462,17 +484,20 @@ class FuelRateController extends Controller
         $existing = FuelRate::whereDate('rate_date', $date)->first();
         $label = trim(($validated['holiday_name'] ?? '') . (($validated['holiday_name'] ?? '') && ($validated['remarks'] ?? '') ? ' — ' : '') . ($validated['remarks'] ?? '')) ?: 'Holiday';
 
-        FuelRate::updateOrCreate(
-            ['rate_date' => $date],
-            [
-                'is_holiday' => true,
-                'remarks' => $label,
-                'premier_rate' => $existing?->premier_rate,
-                'diesel_rate' => $existing?->diesel_rate,
-                'source' => 'holiday_manager',
-                'updated_by' => Auth::id(),
-            ]
-        );
+        $holData = [
+            'is_holiday' => true,
+            'remarks' => $label,
+            'premier_rate' => $existing?->premier_rate,
+            'diesel_rate' => $existing?->diesel_rate,
+            'cng_rate' => $existing?->cng_rate,
+            'source' => 'holiday_manager',
+            'updated_by' => Auth::id(),
+        ];
+        if ($existing) {
+            $existing->update($holData);
+        } else {
+            FuelRate::create(array_merge(['rate_date' => $date], $holData));
+        }
 
         ActivityLog::record(action: 'created', module: 'FuelRates', description: "Marked {$date} as Holiday ({$label}).");
 
@@ -482,7 +507,7 @@ class FuelRateController extends Controller
     public function destroyHoliday(FuelRate $fuelRate)
     {
         $date = $fuelRate->rate_date->format('d-M-Y');
-        if ($fuelRate->premier_rate === null && $fuelRate->diesel_rate === null) {
+        if ($fuelRate->premier_rate === null && $fuelRate->diesel_rate === null && $fuelRate->cng_rate === null) {
             $fuelRate->delete();
         } else {
             $fuelRate->update(['is_holiday' => false, 'remarks' => null]);
@@ -518,7 +543,7 @@ class FuelRateController extends Controller
         if ($scope === 'general' || $scope === 'all') {
             $current['exclude_holidays_from_billing'] = $request->boolean('exclude_holidays_from_billing');
             $current['auto_mark_off_days'] = $request->boolean('auto_mark_off_days');
-            $current['default_fuel_type'] = in_array($request->input('default_fuel_type'), ['Petrol', 'Diesel'], true)
+            $current['default_fuel_type'] = in_array($request->input('default_fuel_type'), ['Petrol', 'Diesel', 'CNG'], true)
                 ? $request->input('default_fuel_type')
                 : 'Petrol';
         }
@@ -656,16 +681,19 @@ class FuelRateController extends Controller
                 if ($lbl === 'date' || str_starts_with($lbl, 'rate date')) {
                     $pCol = null;
                     $dCol = null;
-                    for ($offset = 1; $offset <= 3; $offset++) {
+                    $cCol = null;
+                    for ($offset = 1; $offset <= 4; $offset++) {
                         $nextLbl = strtolower(trim((string) ($row[$colIdx + $offset] ?? '')));
                         if (str_contains($nextLbl, 'premier') || str_contains($nextLbl, 'petrol')) {
                             $pCol = $colIdx + $offset;
                         } elseif (str_contains($nextLbl, 'diesel')) {
                             $dCol = $colIdx + $offset;
+                        } elseif (str_contains($nextLbl, 'cng')) {
+                            $cCol = $colIdx + $offset;
                         }
                     }
-                    if ($pCol !== null || $dCol !== null) {
-                        $foundInRow[] = ['date' => $colIdx, 'premier' => $pCol, 'diesel' => $dCol];
+                    if ($pCol !== null || $dCol !== null || $cCol !== null) {
+                        $foundInRow[] = ['date' => $colIdx, 'premier' => $pCol, 'diesel' => $dCol, 'cng' => $cCol];
                     }
                 }
             }
@@ -677,7 +705,7 @@ class FuelRateController extends Controller
         }
 
         if (empty($blocks)) {
-            $blocks = [['date' => 0, 'premier' => 1, 'diesel' => 2]];
+            $blocks = [['date' => 0, 'premier' => 1, 'diesel' => 2, 'cng' => null]];
             $headerRowIdx = -1;
         }
 
@@ -687,13 +715,14 @@ class FuelRateController extends Controller
                 $rawDate = trim((string) ($row[$block['date']] ?? ''));
                 $rawPrem = $block['premier'] !== null ? trim((string) ($row[$block['premier']] ?? '')) : '';
                 $rawDies = $block['diesel'] !== null ? trim((string) ($row[$block['diesel']] ?? '')) : '';
+                $rawCng = ($block['cng'] ?? null) !== null ? trim((string) ($row[$block['cng']] ?? '')) : '';
 
-                if ($rawDate === '' && $rawPrem === '' && $rawDies === '') {
+                if ($rawDate === '' && $rawPrem === '' && $rawDies === '' && $rawCng === '') {
                     continue;
                 }
 
                 // Skip both blank / dash empty holiday placeholder rows
-                if (($rawPrem === '' || $rawPrem === '-') && ($rawDies === '' || $rawDies === '-')) {
+                if (($rawPrem === '' || $rawPrem === '-') && ($rawDies === '' || $rawDies === '-') && ($rawCng === '' || $rawCng === '-')) {
                     continue;
                 }
 
@@ -705,12 +734,17 @@ class FuelRateController extends Controller
 
                 $premier = $this->parseRateNumber($rawPrem);
                 $diesel = $this->parseRateNumber($rawDies);
+                $cng = $this->parseRateNumber($rawCng);
                 if ($rawPrem !== '' && $rawPrem !== '-' && $premier === null) {
                     $errors[] = "Row " . ($r + 1) . " ({$parsedDate}): Invalid Premier rate '{$rawPrem}'.";
                     continue;
                 }
                 if ($rawDies !== '' && $rawDies !== '-' && $diesel === null) {
                     $errors[] = "Row " . ($r + 1) . " ({$parsedDate}): Invalid Diesel rate '{$rawDies}'.";
+                    continue;
+                }
+                if ($rawCng !== '' && $rawCng !== '-' && $cng === null) {
+                    $errors[] = "Row " . ($r + 1) . " ({$parsedDate}): Invalid CNG rate '{$rawCng}'.";
                     continue;
                 }
 
@@ -724,6 +758,7 @@ class FuelRateController extends Controller
                     'rate_date' => $parsedDate,
                     'premier_rate' => $premier,
                     'diesel_rate' => $diesel,
+                    'cng_rate' => $cng,
                     'is_holiday' => false,
                 ];
             }

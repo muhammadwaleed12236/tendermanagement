@@ -753,7 +753,7 @@
                     <div class="ep-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="ep-banner-title">e-PADS Procurement Records</h1>
-                        <p class="ep-banner-sub">Manage, search and track all e-PADS bid submissions &amp; award reports</p>
+                        <p class="ep-banner-sub">Manage, Search &amp; Track All e-PADS Bid Submissions &amp; Award Reports</p>
                     </div>
                 </div>
 

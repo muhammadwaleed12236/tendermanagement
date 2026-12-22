@@ -182,10 +182,10 @@ class BillController extends Controller
     {
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,id',
-            'header_height' => 'required|integer|min:0|max:250',
-            'footer_height' => 'required|integer|min:0|max:200',
-            'body_top_margin' => 'required|integer|min:0|max:300',
-            'body_bottom_margin' => 'required|integer|min:0|max:250',
+            'header_height' => 'required|integer|min:0|max:360',
+            'footer_height' => 'required|integer|min:0|max:260',
+            'body_top_margin' => 'required|integer|min:0|max:320',
+            'body_bottom_margin' => 'required|integer|min:0|max:280',
             'body_side_margin' => 'required|integer|min:0|max:120',
         ]);
 
@@ -321,6 +321,7 @@ class BillController extends Controller
             'remarks' => 'nullable|string|max:255',
             'milestone_description' => 'nullable|string',
             'tax_deduction' => 'nullable|numeric|min:0',
+            'cheque_amount' => 'nullable|numeric|min:0',
             'agpr_vendor_no' => 'nullable|string|max:50',
             'vendor_type' => 'nullable|string|max:50',
             'vendor_number' => 'nullable|string|max:50',
@@ -420,6 +421,7 @@ class BillController extends Controller
         $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
 
         // 1. Account Head Budget Validation (Strict - prevents over-budget bill creation)
+        $budgetHead = null;
         if (!empty($validated['budget_head_id'])) {
             $budgetHead = \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->find($validated['budget_head_id']);
             if ($budgetHead) {
@@ -431,6 +433,13 @@ class BillController extends Controller
                 }
             }
         }
+
+        // Compute Commission Snapshot & Account Head One-Bill Limit Non-Blocking Warning
+        $chequeAmountInput = isset($validated['cheque_amount']) && $validated['cheque_amount'] !== '' ? (float) $validated['cheque_amount'] : null;
+        $limitLookupHead = $budgetHead ?: (!empty($validated['head_code'])
+            ? \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->where('head_code', trim($validated['head_code']))->orderByDesc('id')->first()
+            : null);
+        $complianceSnapshot = $this->computeCommissionAndLimitSnapshot($department, $limitLookupHead, $totalPayable, $chequeAmountInput);
 
         // 2. Department Released Budget Ceiling Validation
         $availableReleasedBudget = $department->availableReleasedBudget();
@@ -515,6 +524,16 @@ class BillController extends Controller
             'gst_amount' => $gstAmount,
             'tax_deduction' => $taxDeduction,
             'net_amount' => $totalPayable,
+            'cheque_amount' => $chequeAmountInput,
+            'commission_applicable' => $complianceSnapshot['commission_applicable'],
+            'commission_type' => $complianceSnapshot['commission_type'],
+            'commission_basis' => $complianceSnapshot['commission_basis'],
+            'commission_rate' => $complianceSnapshot['commission_rate'],
+            'commission_amount' => $complianceSnapshot['commission_amount'],
+            'commission_status' => $complianceSnapshot['commission_status'],
+            'account_head_bill_limit' => $complianceSnapshot['account_head_bill_limit'],
+            'bill_limit_exceeded' => $complianceSnapshot['bill_limit_exceeded'],
+            'bill_limit_warning_message' => $complianceSnapshot['bill_limit_warning_message'],
             'agpr_vendor_no' => $agprVendorNo,
             'vendor_type' => $vendorType,
             'vendor_number' => $vendorNumber,
@@ -570,11 +589,26 @@ class BillController extends Controller
 
         \App\Services\NotificationService::billCreated($bill);
 
-        if ($request->input('after_action') === 'print_studio' && $bill->status === 'approved') {
-            return redirect()->route('bills.invoice-design', $bill)->with('success', 'POL Bill #' . $billNumber . ' approved and ready for Print Preview Studio.');
+        if ($complianceSnapshot['bill_limit_exceeded']) {
+            \App\Models\ActivityLog::record(
+                action: 'warning',
+                module: 'Bills',
+                description: "Bill Limit Warning on Bill #{$bill->bill_number}: {$complianceSnapshot['bill_limit_warning_message']}",
+                subject: $bill
+            );
         }
 
-        return redirect()->route('bills.show', $bill)->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!');
+        if ($request->input('after_action') === 'print_studio' && $bill->status === 'approved') {
+            $redir = redirect()->route('bills.invoice-design', $bill)->with('success', 'POL Bill #' . $billNumber . ' approved and ready for Print Preview Studio.');
+        } else {
+            $redir = redirect()->route('bills.show', $bill)->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!');
+        }
+
+        if ($complianceSnapshot['bill_limit_exceeded']) {
+            $redir->with('limit_warning', $complianceSnapshot['bill_limit_warning_message']);
+        }
+
+        return $redir;
     }
 
     public function show(Bill $bill)
@@ -642,6 +676,7 @@ class BillController extends Controller
             'remarks' => 'nullable|string|max:255',
             'milestone_description' => 'nullable|string',
             'tax_deduction' => 'nullable|numeric|min:0',
+            'cheque_amount' => 'nullable|numeric|min:0',
             'agpr_vendor_no' => 'nullable|string|max:50',
             'vendor_type' => 'nullable|string|max:50',
             'vendor_number' => 'nullable|string|max:50',
@@ -731,6 +766,7 @@ class BillController extends Controller
         $oldNetAmount = (float) $bill->net_amount;
 
         // 1. Account Head Budget Validation on Edit (without double-counting current bill)
+        $newHead = null;
         if ($newHeadId) {
             $newHead = \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->find($newHeadId);
             if ($newHead) {
@@ -748,6 +784,12 @@ class BillController extends Controller
                 }
             }
         }
+
+        $chequeAmountInput = $request->filled('cheque_amount') ? (float) $request->input('cheque_amount') : $bill->cheque_amount;
+        $limitLookupHead = $newHead ?: ($bill->head_code
+            ? \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->where('head_code', trim((string) ($validated['head_code'] ?? $bill->head_code)))->orderByDesc('id')->first()
+            : null);
+        $complianceSnapshot = $this->computeCommissionAndLimitSnapshot($department, $limitLookupHead, $totalPayable, $chequeAmountInput);
 
         // 2. Department Released Budget Balance Validation on Edit (without double-counting current bill)
         $deptAvailable = $department->availableReleasedBudget();
@@ -836,6 +878,16 @@ class BillController extends Controller
             'gst_amount' => $gstAmount,
             'tax_deduction' => $taxDeduction,
             'net_amount' => $totalPayable,
+            'cheque_amount' => $chequeAmountInput,
+            'commission_applicable' => $complianceSnapshot['commission_applicable'],
+            'commission_type' => $complianceSnapshot['commission_type'],
+            'commission_basis' => $complianceSnapshot['commission_basis'],
+            'commission_rate' => $complianceSnapshot['commission_rate'],
+            'commission_amount' => $complianceSnapshot['commission_amount'],
+            'commission_status' => $complianceSnapshot['commission_status'],
+            'account_head_bill_limit' => $complianceSnapshot['account_head_bill_limit'],
+            'bill_limit_exceeded' => $complianceSnapshot['bill_limit_exceeded'],
+            'bill_limit_warning_message' => $complianceSnapshot['bill_limit_warning_message'],
             'agpr_vendor_no' => $agprVendorNo,
             'vendor_type' => $vendorType,
             'vendor_number' => $vendorNumber,
@@ -869,7 +921,49 @@ class BillController extends Controller
             ]
         );
 
-        return redirect()->route('bills.show', $bill)->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
+        $redirectResp = redirect()->route('bills.show', $bill)->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
+        if ($complianceSnapshot['bill_limit_exceeded']) {
+            \App\Models\ActivityLog::record(
+                action: 'warning',
+                module: 'Bills',
+                description: "Bill Limit Warning on Bill #{$bill->bill_number}: {$complianceSnapshot['bill_limit_warning_message']}",
+                subject: $bill
+            );
+            $redirectResp->with('limit_warning', $complianceSnapshot['bill_limit_warning_message']);
+        }
+        return $redirectResp;
+    }
+
+    /**
+     * Snapshot department-wise commission and Account Head one-bill limit compliance on Bill save.
+     */
+    private function computeCommissionAndLimitSnapshot(
+        Department $department,
+        ?\App\Models\DepartmentBudgetHead $budgetHead,
+        float $billAmount,
+        ?float $chequeAmount = null
+    ): array {
+        $comm = $department->calculateCommission($billAmount, (float) ($chequeAmount ?? 0));
+
+        $limit = $budgetHead && $budgetHead->max_one_bill_limit !== null && (float) $budgetHead->max_one_bill_limit > 0
+            ? (float) $budgetHead->max_one_bill_limit
+            : null;
+        $exceeded = $limit !== null && $billAmount > $limit;
+        $warnMsg = $exceeded
+            ? 'BILL LIMIT EXCEEDED: The bill amount (Rs. ' . number_format($billAmount, 2) . ') is greater than the allowed one bill limit (Rs. ' . number_format($limit, 2) . ') for this account head.'
+            : null;
+
+        return [
+            'commission_applicable' => $comm['applicable'],
+            'commission_type' => $comm['type'],
+            'commission_basis' => $comm['basis'],
+            'commission_rate' => $comm['rate'] > 0 ? $comm['rate'] : null,
+            'commission_amount' => $comm['applicable'] ? $comm['amount'] : null,
+            'commission_status' => $comm['status'],
+            'account_head_bill_limit' => $limit,
+            'bill_limit_exceeded' => $exceeded,
+            'bill_limit_warning_message' => $warnMsg,
+        ];
     }
 
     public function destroy(Bill $bill)
@@ -1912,17 +2006,7 @@ class BillController extends Controller
             'dispatch_date.before_or_equal' => 'Dispatch date cannot be in the future.',
         ]);
 
-        if (!empty($validated['dispatch_date']) && $bill->invoice_date) {
-            $dDate = \Carbon\Carbon::parse($validated['dispatch_date'])->startOfDay();
-            $cDate = \Carbon\Carbon::parse($bill->invoice_date)->startOfDay();
-            if ($dDate->lt($cDate)) {
-                $err = 'Dispatch date cannot be earlier than the Bill Create Date (' . $cDate->format('d-M-Y') . ').';
-                if ($request->wantsJson()) {
-                    return response()->json(['success' => false, 'message' => $err], 422);
-                }
-                return back()->withErrors(['dispatch_date' => $err])->with('error', $err);
-            }
-        }
+        // Allow selecting historical / full-month dispatch dates freely (bills physically dispatched earlier).
 
         $oldValues = [
             'dispatch_date' => $bill->dispatch_date?->format('Y-m-d'),

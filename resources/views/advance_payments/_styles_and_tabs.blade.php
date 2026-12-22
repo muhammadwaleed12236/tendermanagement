@@ -55,13 +55,7 @@
         padding: 16px 24px;
         border-radius: 14px;
         border: 2px solid #FFFFFF;
-        background-color: #0052B4;
-        background-image:
-            linear-gradient(90deg, #00449E 0%, #0866D9 46%, rgba(8, 102, 217, 0.72) 68%, rgba(8, 102, 217, 0.16) 100%),
-            url("{{ asset('images/advance-payment-coins.jpg') }}");
-        background-position: right center;
-        background-repeat: no-repeat;
-        background-size: auto 100%;
+        background: linear-gradient(90deg, #00449E 0%, #065AC7 55%, #0866D9 100%);
         box-shadow: 0 8px 22px rgba(0, 65, 130, 0.20);
         display: flex;
         align-items: center;
@@ -69,6 +63,23 @@
         gap: 16px;
         position: relative;
         overflow: hidden;
+    }
+    .adv-masthead::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 390px;
+        max-width: 46%;
+        background-image: url("{{ asset('images/advance-payment-coins.jpg') }}");
+        background-position: right center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 24%, #000000 50%);
+        mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 24%, #000000 50%);
+        pointer-events: none;
+        z-index: 1;
     }
     .adv-masthead-left {
         display: flex;
@@ -536,7 +547,7 @@
         <div class="adv-masthead-divider" aria-hidden="true"></div>
         <div>
             <h1 class="adv-masthead-title">Advance Payment Management</h1>
-            <p class="adv-masthead-sub">Manage customer advances, payments, and ledger records.</p>
+            <p class="adv-masthead-sub">Manage Customer Advances, Payments &amp; Ledger Records</p>
         </div>
     </div>
 </div>

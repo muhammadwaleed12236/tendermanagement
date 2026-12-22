@@ -8,8 +8,9 @@
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
             min-height: calc(100vh - 64px);
-            padding: 18px 20px 48px;
+            padding: 14px 16px 36px;
             color: #0B2863;
+            overflow-x: clip;
         }
         .lhd-container {
             max-width: 100%;
@@ -68,26 +69,27 @@
             flex: 1 1 340px;
         }
         .lhd-banner-icon {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             border-radius: 11px;
-            background: #FF9800;
-            color: #FFFFFF;
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
+            color: #0052B4;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 22px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            font-size: 21px;
+            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
         }
         .lhd-banner-divider {
             width: 2px;
-            height: 44px;
+            height: 40px;
             background: rgba(255, 255, 255, 0.65);
-            margin: 0 15px;
+            margin: 0 14px;
             flex-shrink: 0;
         }
-        .lhd-title { font-size: 21px; font-weight: 700; color: #FFFFFF; margin: 0; line-height: 27px; }
+        .lhd-title { font-size: 19px; font-weight: 700; color: #FFFFFF; margin: 0; line-height: 24px; }
         .lhd-subtitle { font-size: 12.5px; color: #E3F2FD; margin: 2px 0 0 0; }
         .lhd-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; position: relative; z-index: 3; }
         .lhd-switcher {
@@ -176,17 +178,23 @@
         /* 3-Panel Designer Workspace (Left Panel | Wide Center A4 Preview | Right Panel) */
         .lhd-workspace {
             display: grid;
-            grid-template-columns: 275px minmax(520px, 1fr) 290px;
-            gap: 16px;
+            grid-template-columns: 270px minmax(460px, 1fr) 280px;
+            gap: 14px;
             align-items: start;
         }
-        @media (max-width: 1360px) {
+        @media (max-width: 1560px) {
             .lhd-workspace {
-                grid-template-columns: 255px minmax(460px, 1fr) 270px;
-                gap: 14px;
+                grid-template-columns: 244px minmax(360px, 1fr) 252px;
+                gap: 12px;
             }
         }
-        @media (max-width: 1100px) {
+        @media (max-width: 1220px) {
+            .lhd-workspace {
+                grid-template-columns: 224px minmax(320px, 1fr) 232px;
+                gap: 10px;
+            }
+        }
+        @media (max-width: 1020px) {
             .lhd-workspace {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -194,33 +202,35 @@
         .lhd-side-col {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             min-width: 0;
         }
-        @media (min-width: 1101px) {
+        @media (min-width: 1021px) {
             .lhd-side-col {
                 position: sticky;
-                top: 16px;
-                max-height: calc(100vh - 32px);
+                top: 12px;
+                max-height: calc(100vh - 96px);
                 overflow-y: auto;
                 overscroll-behavior: contain;
                 padding-right: 4px;
                 scrollbar-width: thin;
-                scrollbar-color: #b7cbe3 transparent;
+                scrollbar-color: #93C5FD #EAF2FD;
             }
             .lhd-side-col::-webkit-scrollbar {
-                width: 7px;
+                width: 6px;
             }
             .lhd-side-col::-webkit-scrollbar-track {
-                background: transparent;
+                background: #EAF2FD;
+                border-radius: 9999px;
             }
             .lhd-side-col::-webkit-scrollbar-thumb {
-                background: #b7cbe3;
+                background: #93C5FD;
                 border-radius: 9999px;
             }
             .lhd-center-card {
                 position: sticky;
-                top: 16px;
+                top: 12px;
+                max-height: calc(100vh - 96px);
             }
         }
         .lhd-panel-card {
@@ -364,14 +374,28 @@
         }
         .lhd-preview-stage-wrap {
             background: #E2ECF7;
-            padding: 18px;
+            padding: 16px;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            min-height: 420px;
-            max-height: 820px;
+            flex: 1 1 auto;
+            min-height: 360px;
+            max-height: calc(100vh - 165px);
             overflow-y: auto;
-            overflow-x: hidden;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #0866D9 #D5E5F8;
+        }
+        .lhd-preview-stage-wrap::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .lhd-preview-stage-wrap::-webkit-scrollbar-track {
+            background: #D5E5F8;
+        }
+        .lhd-preview-stage-wrap::-webkit-scrollbar-thumb {
+            background: #0866D9;
+            border-radius: 9999px;
         }
         .lhd-preview-viewport {
             width: 794px;
@@ -813,6 +837,18 @@
 
                             <div class="lhd-strip-right">
                                 <span class="lhd-badge" style="font-family: monospace;">1:1.414 Standard A4</span>
+                                <div class="lhd-tab-group">
+                                    <button type="button" @click="previewZoomMode = 'fit'; rescaleNow()"
+                                            :class="previewZoomMode === 'fit' ? 'is-active' : ''"
+                                            class="lhd-tab-btn">
+                                        Fit Width
+                                    </button>
+                                    <button type="button" @click="previewZoomMode = 'actual'; rescaleNow()"
+                                            :class="previewZoomMode === 'actual' ? 'is-active' : ''"
+                                            class="lhd-tab-btn">
+                                        100% Scroll
+                                    </button>
+                                </div>
                                 @if(!empty($resolution['is_original_company_template']))
                                     <div class="lhd-tab-group">
                                         <button type="button" @click="activePreviewSource = 'official'"
@@ -1275,6 +1311,7 @@
             return {
                 companyMenuOpen: false,
                 previewPaperMode: 'digital',
+                previewZoomMode: 'fit',
                 activePreviewSource: hasOriginalTemplate ? 'official' : 'custom',
                 previewFontFamily: 'Arial, Helvetica, sans-serif',
                 previewFontSize: 12,
@@ -1304,23 +1341,28 @@
                 gstAmount: {{ $previewGst }},
                 grandTotal: {{ $previewGrandTotal }},
 
+                rescaleNow() {
+                    const canvas = document.getElementById('lhd_a4_canvas');
+                    if (!canvas || !canvas.parentElement) return;
+                    const viewport = canvas.parentElement;
+                    const stage = viewport.parentElement;
+                    if (!stage) return;
+
+                    const stageStyle = window.getComputedStyle(stage);
+                    const padX = (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0);
+                    const availableWidth = Math.max(260, stage.clientWidth - padX);
+
+                    const scale = this.previewZoomMode === 'actual'
+                        ? 1
+                        : Math.max(0.42, Math.min(1, availableWidth / 794));
+                    viewport.style.width = Math.round(794 * scale) + 'px';
+                    viewport.style.maxWidth = this.previewZoomMode === 'actual' ? 'none' : '100%';
+                    viewport.style.height = Math.round(1123 * scale) + 'px';
+                    canvas.style.transform = 'scale(' + scale + ')';
+                },
+
                 initScale() {
-                    const rescale = () => {
-                        const canvas = document.getElementById('lhd_a4_canvas');
-                        if (!canvas || !canvas.parentElement) return;
-                        const viewport = canvas.parentElement;
-                        const stage = viewport.parentElement;
-                        if (!stage) return;
-
-                        const stageStyle = window.getComputedStyle(stage);
-                        const padX = (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0);
-                        const availableWidth = Math.max(300, stage.clientWidth - padX);
-
-                        const scale = Math.max(0.50, Math.min(1, availableWidth / 794));
-                        viewport.style.width = Math.round(794 * scale) + 'px';
-                        viewport.style.height = Math.round(1123 * scale) + 'px';
-                        canvas.style.transform = 'scale(' + scale + ')';
-                    };
+                    const rescale = () => this.rescaleNow();
                     this.$nextTick(rescale);
                     setTimeout(rescale, 120);
                     window.addEventListener('resize', rescale);

@@ -206,7 +206,7 @@
                 <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Master Data Records</h3>
+                        <h3 class="text-xs font-bold text-slate-800 tracking-wider">Master Data Records</h3>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
                             Showing {{ $items->firstItem() ?? 0 }} - {{ $items->lastItem() ?? 0 }} of {{ $items->total() }}
                         </span>
@@ -225,7 +225,7 @@
                     <div class="overflow-x-auto">
                         <!-- Custom Peach Styled Header per User Attachment -->
                         <table class="w-full text-left border-collapse text-xs">
-                            <thead style="background: linear-gradient(to bottom, #fed7aa, #fdba74); color: #431407;" class="border-b-2 border-amber-300 font-extrabold text-[11px] uppercase tracking-tight sticky top-0 z-10 select-none">
+                            <thead style="background: linear-gradient(to bottom, #fed7aa, #fdba74); color: #431407;" class="border-b-2 border-amber-300 font-extrabold text-[11px] tracking-tight sticky top-0 z-10 select-none">
                                 <tr>
                                     <th class="py-2.5 px-2.5 text-center w-12 border-r border-amber-300/80">Sr #</th>
                                     <th class="py-2.5 px-2.5 text-center w-16 border-r border-amber-300/80 whitespace-nowrap">Years</th>
@@ -328,7 +328,7 @@
                             </tbody>
                             <tfoot class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs sticky bottom-0 z-10">
                                 <tr>
-                                    <td colspan="8" class="py-2.5 px-3 text-right text-slate-700 uppercase tracking-wider font-extrabold">
+                                    <td colspan="8" class="py-2.5 px-3 text-right text-slate-700 tracking-wider font-extrabold">
                                         Page Subtotal:
                                     </td>
                                     <td class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-900">

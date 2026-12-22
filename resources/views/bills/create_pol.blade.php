@@ -2,7 +2,7 @@
     @php
         $selectedCompanyId = old('company_id', $polCompany?->id ?? '');
         $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $polCompany;
-        $initialVendorType = old('vendor_type', $selectedCompany?->vendor_type ?? (!empty($selectedCompany?->vendor_no) ? 'AGPR' : 'ASPR'));
+        $initialVendorType = old('vendor_type', ($selectedCompany?->vendor_type === 'AG Sindh' || (empty($selectedCompany?->vendor_no) && !empty($selectedCompany?->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR');
         $initialVendorNo = old('vendor_number', $selectedCompany?->vendor_no ?? ($selectedCompany?->vendor_ag_sindh ?? ''));
         $initialNtn = old('ntn_number', $selectedCompany?->ntn ?? '');
         $initialStrn = old('strn_number', $selectedCompany?->gst ?? '');
@@ -113,15 +113,15 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: #FF9800;
-            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            background: #FFFFFF;
+            border: 1.5px solid #DBEAFE;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
+            color: #0052B4;
             font-size: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         }
 
         .pol-banner-divider {
@@ -224,8 +224,7 @@
             color: #FFFFFF;
             font-size: 12px;
             font-weight: 800;
-            letter-spacing: 0.015em;
-            text-transform: uppercase;
+            letter-spacing: 0.01em;
             white-space: nowrap;
         }
 
@@ -262,11 +261,10 @@
 
         .pol-field-label {
             display: block;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 800;
             color: #334155;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.01em;
             margin-bottom: 4px;
             white-space: nowrap;
         }
@@ -377,10 +375,9 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
+            letter-spacing: 0.01em;
             white-space: nowrap;
         }
 
@@ -457,7 +454,7 @@
                     <div class="pol-banner-divider"></div>
                     <div>
                         <h1 class="pol-title">Create New POL Bill</h1>
-                        <p class="pol-subtitle">POL Billing System &bull; Fuel consumption billing for departments / organizations</p>
+                        <p class="pol-subtitle">POL Billing System &bull; Fuel Consumption Billing For Departments / Organizations</p>
                     </div>
                 </div>
 
@@ -501,7 +498,7 @@
                             <div class="pol-tab-left">
                                 <div class="pol-curved-tab">
                                     <span class="pol-tab-circle"><i class="fa-solid fa-building"></i></span>
-                                    <span>1 &nbsp;DEPARTMENT, VENDOR &amp; BILL CONTEXT</span>
+                                    <span>1 &nbsp;Department, Vendor &amp; Bill Context</span>
                                 </div>
                                 <svg class="pol-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -512,7 +509,7 @@
                         <div class="pol-card-body">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                 <div>
-                                    <label class="pol-field-label" for="department_select">ORGANIZATION / DEPT <span class="text-red-600">*</span></label>
+                                    <label class="pol-field-label" for="department_select">Organization / Dept <span class="text-red-600">*</span></label>
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
                                         <option value="">-- Select Organization --</option>
                                         @foreach($departments as $dept)
@@ -521,6 +518,11 @@
                                                     data-code="{{ $dept->code }}"
                                                     data-cost-center="{{ $dept->cost_center ?? '' }}"
                                                     data-available="{{ $dept->available_budget }}"
+                                                    data-comm-applicable="{{ $dept->commission_applicable ? '1' : '0' }}"
+                                                    data-comm-type="{{ $dept->commission_type ?? 'percentage' }}"
+                                                    data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
+                                                    data-comm-rate="{{ (float) ($dept->commission_rate ?? 0) }}"
+                                                    data-comm-fixed="{{ (float) ($dept->commission_fixed_amount ?? 0) }}"
                                                     data-heads='@json($dept->budgetHeads)'
                                                     {{ (string) old('department_id', $selectedDeptId) === (string) $dept->id ? 'selected' : '' }}>
                                                 {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
@@ -529,13 +531,13 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="pol-field-label" for="budget_head_select">POL ACCOUNT HEAD</label>
+                                    <label class="pol-field-label" for="budget_head_select">POL Account Head</label>
                                     <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="pol-select">
                                         <option value="">-- Optional Head --</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="pol-field-label" for="company_select">POL SUPPLIER / COMPANY</label>
+                                    <label class="pol-field-label" for="company_select">POL Supplier / Company</label>
                                     <select name="company_id" id="company_select" onchange="updatePolCompanyContext()" class="pol-select">
                                         @foreach($companies as $company)
                                             <option value="{{ $company->id }}"
@@ -553,24 +555,24 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="pol-field-label" for="cost_center_input">COST CENTRE</label>
+                                    <label class="pol-field-label" for="cost_center_input">Cost Centre</label>
                                     <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center') }}"
                                            placeholder="e.g. KA-6914" class="pol-input">
                                 </div>
                                 <div>
-                                    <label class="pol-field-label" for="bill_number_input">BILL # <span class="text-red-600">*</span></label>
+                                    <label class="pol-field-label" for="bill_number_input">Bill # <span class="text-red-600">*</span></label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ old('bill_number', $suggestedBillNumber ?? '') }}" class="pol-input">
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
-                                        <label class="pol-field-label" for="invoice_date_input">BILL DATE <span class="text-red-600">*</span></label>
+                                        <label class="pol-field-label" for="invoice_date_input">Bill Date <span class="text-red-600">*</span></label>
                                         <input type="date" name="invoice_date" id="invoice_date_input" required
                                                value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
                                                style="font-size:12px;padding:0 6px;" class="pol-input">
                                     </div>
                                     <div>
-                                        <label class="pol-field-label" for="quarter_select">QUARTER</label>
+                                        <label class="pol-field-label" for="quarter_select">Quarter</label>
                                         <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;">
                                             <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                             <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
@@ -589,7 +591,7 @@
                             <div class="pol-tab-left">
                                 <div class="pol-curved-tab">
                                     <span class="pol-tab-circle"><i class="fa-solid fa-layer-group"></i></span>
-                                    <span>BUDGET COMPLIANCE</span>
+                                    <span>Budget Compliance</span>
                                 </div>
                                 <svg class="pol-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -631,6 +633,8 @@
                                     </svg>
                                 </div>
                             </div>
+
+                            @include('bills.partials.commission_and_limit_widget')
                         </div>
                     </div>
                 </div>
@@ -711,6 +715,7 @@
                     o.setAttribute('data-code', h.code || '');
                     o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
                     o.setAttribute('data-spent', h.spent ?? 0);
+                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     headSel.appendChild(o);
                 });
             }
@@ -791,6 +796,10 @@
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
                 alertBanner.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900 leading-snug';
                 alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this POL invoice.';
+            }
+
+            if (typeof window.erpEvalCommissionAndLimit === 'function') {
+                window.erpEvalCommissionAndLimit(netBill);
             }
         }
 

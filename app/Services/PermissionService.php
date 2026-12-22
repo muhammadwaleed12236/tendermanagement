@@ -59,6 +59,14 @@ class PermissionService
      * All system permissions categorized by module
      */
     public const PERMISSIONS = [
+        'Dashboard Sections' => [
+            'dashboard.welcome' => 'Show Welcome Banner & Firm Profile Shortcut',
+            'dashboard.quick_access' => 'Show Quick Access Shortcut Buttons',
+            'dashboard.todos' => 'Show To-Do List KPIs & Recent Tasks',
+            'dashboard.budget' => 'Show Budget Utilization Overview Chart & KPIs',
+            'dashboard.invoices' => 'Show Recent Invoices Table on Dashboard',
+            'dashboard.advances' => 'Show Recent Advance Transactions Table on Dashboard',
+        ],
         'Tender Management System' => [
             'tenders.view' => 'View Tender Register, Contracts & Pipeline',
             'tenders.create' => 'Create & Float New Tenders',
@@ -145,6 +153,7 @@ class PermissionService
         return match ($role) {
             'admin' => $allPermissions,
             'manager' => [
+                'dashboard.welcome', 'dashboard.quick_access', 'dashboard.todos', 'dashboard.budget', 'dashboard.invoices', 'dashboard.advances',
                 'tenders.view', 'tenders.create', 'tenders.manage', 'tsp.manage',
                 'epads.view', 'epads.manage',
                 'bills.view', 'bills.create', 'bills.edit', 'bills.status', 'bills.fuel_rates', 'bills.ledger',
@@ -159,6 +168,7 @@ class PermissionService
                 'activity_logs.view',
             ],
             'accountant' => [
+                'dashboard.welcome', 'dashboard.quick_access', 'dashboard.todos', 'dashboard.budget', 'dashboard.invoices', 'dashboard.advances',
                 'bills.view', 'bills.create', 'bills.edit', 'bills.status', 'bills.fuel_rates', 'bills.ledger',
                 'cheques.view', 'cheques.create',
                 'departments.view',
@@ -172,6 +182,7 @@ class PermissionService
                 'activity_logs.view', 'activity_logs.bankvaults',
             ],
             'operator' => [
+                'dashboard.welcome', 'dashboard.quick_access', 'dashboard.todos', 'dashboard.budget', 'dashboard.invoices', 'dashboard.advances',
                 'tenders.view', 'tenders.create',
                 'epads.view', 'epads.manage',
                 'bills.view', 'bills.create', 'bills.fuel_rates',
@@ -184,6 +195,7 @@ class PermissionService
                 'todos.view', 'todos.manage',
             ],
             'auditor' => [
+                'dashboard.welcome', 'dashboard.quick_access', 'dashboard.todos', 'dashboard.budget', 'dashboard.invoices', 'dashboard.advances',
                 'tenders.view',
                 'epads.view',
                 'bills.view', 'bills.ledger',
@@ -198,10 +210,11 @@ class PermissionService
                 'activity_logs.view',
             ],
             'vendor' => [
+                'dashboard.welcome',
                 'tenders.view',
                 'bills.view',
             ],
-            default => ['bills.view'],
+            default => ['dashboard.welcome', 'bills.view'],
         };
     }
 

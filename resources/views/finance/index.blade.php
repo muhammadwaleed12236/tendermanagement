@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                         Cashflow & Treasury
                     </span>
                     <span class="text-slate-300">•</span>
@@ -170,7 +170,7 @@
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
-                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Active Bank Accounts & Cash Vaults</h3>
+                        <h3 class="text-sm font-black text-slate-900 tracking-wider">Active Bank Accounts & Cash Vaults</h3>
                         <p class="text-xs text-slate-500">Live balance breakdown for corporate expenditure and cheque clearance</p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -190,7 +190,7 @@
                                         <div class="flex items-center gap-2">
                                             <h4 class="font-extrabold text-sm text-slate-900">{{ $acc->bank_name }}</h4>
                                             @if($acc->is_default)
-                                                <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-indigo-100 text-indigo-700">Default</span>
+                                                <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-indigo-100 text-indigo-700">Default</span>
                                             @endif
                                         </div>
                                         <div class="text-xs text-slate-600 font-semibold">{{ $acc->account_title }}</div>
@@ -201,14 +201,14 @@
                                 </div>
 
                                 <div class="mt-3 py-2 px-3 bg-white rounded-lg border border-slate-100 font-mono text-xs flex justify-between items-center">
-                                    <span class="text-slate-400 text-[10px] uppercase font-sans">A/C No:</span>
+                                    <span class="text-slate-400 text-[10px] font-sans">A/C No:</span>
                                     <span class="font-bold text-slate-800">{{ $acc->account_number }}</span>
                                 </div>
                             </div>
 
                             <div class="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between">
                                 <div>
-                                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Available Balance</span>
+                                    <span class="text-[10px] font-bold text-slate-400 block">Available Balance</span>
                                     <span class="text-lg font-black font-mono {{ $acc->current_balance < 0 ? 'text-rose-600' : 'text-slate-900' }}">
                                         PKR {{ number_format($acc->current_balance, 2) }}
                                     </span>
@@ -234,7 +234,7 @@
                 <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Expense Breakdown</h3>
+                            <h3 class="text-sm font-black text-slate-900 tracking-wider">Expense Breakdown</h3>
                             <p class="text-[11px] text-slate-500">Category-wise monthly operational spend</p>
                         </div>
                         <a href="{{ route('expenses.categories') }}" class="text-xs font-bold text-indigo-600 hover:underline">
@@ -281,7 +281,7 @@
                 <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Recent Expense Vouchers</h3>
+                            <h3 class="text-sm font-black text-slate-900 tracking-wider">Recent Expense Vouchers</h3>
                             <p class="text-[11px] text-slate-500">Latest recorded office & site operational disbursements</p>
                         </div>
                         <a href="{{ route('expenses.create') }}" class="text-xs font-bold text-indigo-600 hover:underline">
@@ -292,7 +292,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
+                                <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
                                     <th class="p-2.5">Voucher #</th>
                                     <th class="p-2.5">Date</th>
                                     <th class="p-2.5">Category & Title</th>
@@ -359,7 +359,7 @@
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
-                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Recent Cashbook & Bank Transactions</h3>
+                        <h3 class="text-sm font-black text-slate-900 tracking-wider">Recent Cashbook & Bank Transactions</h3>
                         <p class="text-xs text-slate-500">Live journal of debits, credits, transfers and opening balances</p>
                     </div>
                     <a href="{{ route('finance.cashbook') }}" class="text-xs font-bold text-indigo-600 hover:underline">
@@ -370,7 +370,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
+                            <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
                                 <th class="p-2.5">Txn #</th>
                                 <th class="p-2.5">Date</th>
                                 <th class="p-2.5">Bank / Account</th>
@@ -436,7 +436,7 @@
                         ⇄
                     </div>
                     <div>
-                        <h3 class="font-black text-sm text-slate-900 uppercase">Execute Fund Transfer</h3>
+                        <h3 class="font-black text-sm text-slate-900">Execute Fund Transfer</h3>
                         <p class="text-[11px] text-slate-500">Transfer between banks or cash drawer</p>
                     </div>
                 </div>
@@ -448,7 +448,7 @@
                 
                 <!-- From Account -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Source Account (Transfer From) <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Source Account (Transfer From) <span class="text-rose-500">*</span></label>
                     <select name="from_account_id" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                         <option value="">Select source account...</option>
                         @foreach($accounts as $acc)
@@ -461,7 +461,7 @@
 
                 <!-- To Account -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Destination Account (Transfer To) <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Destination Account (Transfer To) <span class="text-rose-500">*</span></label>
                     <select name="to_account_id" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                         <option value="">Select destination account...</option>
                         @foreach($accounts as $acc)
@@ -475,23 +475,23 @@
                 <!-- Amount & Date -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Amount (PKR) <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Amount (PKR) <span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" min="1" name="amount" required placeholder="e.g. 50000" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Transfer Date <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Transfer Date <span class="text-rose-500">*</span></label>
                         <input type="date" name="transfer_date" value="{{ date('Y-m-d') }}" required class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                 </div>
 
                 <!-- Reference & Notes -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Cheque / Slip Reference #</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cheque / Slip Reference #</label>
                     <input type="text" name="reference_no" placeholder="e.g. Cheque # 1500234 or Online Ref # 8829" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Reason / Purpose</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Reason / Purpose</label>
                     <textarea name="description" rows="2" placeholder="e.g. Cash withdrawal from Meezan Bank for petty expenses" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
                 </div>
 

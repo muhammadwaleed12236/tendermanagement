@@ -838,7 +838,7 @@
                     <div class="dba-banner-divider" aria-hidden="true"></div>
                     <div>
                         <h1 class="dba-title">Department Budget Allocations</h1>
-                        <p class="dba-subtitle">Manage departmental budget allocations, cost centers, and disbursement tracking</p>
+                        <p class="dba-subtitle">Manage Departmental Budget Allocations, Cost Centers &amp; Disbursement Tracking</p>
                     </div>
                 </div>
 
@@ -951,10 +951,6 @@
                                 <span>Import Budget</span>
                             </a>
                         @endif
-
-                        <a href="{{ route('releases.index') }}" class="dba-btn-doc" title="Budget Releases Report">
-                            <i class="fa-regular fa-file-lines"></i>
-                        </a>
                     </div>
                 </form>
             </div>
@@ -976,7 +972,7 @@
                     <div class="dba-kpi-body">
                         <div class="dba-kpi-label">Original Budget</div>
                         <div class="dba-kpi-val">PKR {{ number_format($totalOriginalBudget, 2) }}</div>
-                        <div class="dba-kpi-sub">Allocated budget</div>
+                        <div class="dba-kpi-sub">Allocated Budget</div>
                     </div>
                     <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>
@@ -1006,7 +1002,7 @@
                     <div class="dba-kpi-body">
                         <div class="dba-kpi-label">Total Released Balance</div>
                         <div class="dba-kpi-val">PKR {{ number_format($totalReleasedBalance, 2) }}</div>
-                        <div class="dba-kpi-sub">Available funds</div>
+                        <div class="dba-kpi-sub">Available Funds</div>
                     </div>
                     <svg class="dba-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
                 </div>

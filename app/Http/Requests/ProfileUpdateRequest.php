@@ -19,6 +19,9 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'company_name' => ['nullable', 'string', 'max:255'],
+            'designation' => ['nullable', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'company_established' => ['nullable', 'string', 'max:60'],
             'email' => [
                 'required',
                 'string',

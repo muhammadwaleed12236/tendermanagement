@@ -5,7 +5,7 @@
                 <div class="flex items-center gap-2 mb-1">
                     <a href="{{ route('finance.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Finance Overview</a>
                     <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Disbursements & Costs</span>
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">Disbursements & Costs</span>
                 </div>
                 <h2 class="font-black text-2xl text-slate-900 leading-tight">
                     {{ __('Expenses & Payment Vouchers') }}
@@ -50,7 +50,7 @@
             <!-- 1. Top KPI Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Expenses (This Month)</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Expenses (This Month)</span>
                     <div class="text-2xl font-black text-rose-600 font-mono mt-1">
                         PKR {{ number_format($totalPaidMonth, 2) }}
                     </div>
@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Expenses (All Time)</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Total Expenses (All Time)</span>
                     <div class="text-2xl font-black text-slate-900 font-mono mt-1">
                         PKR {{ number_format($totalPaidAllTime, 2) }}
                     </div>
@@ -66,7 +66,7 @@
                 </div>
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Categories Active</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Categories Active</span>
                     <div class="text-2xl font-black text-indigo-700 font-mono mt-1">
                         {{ $categories->count() }}
                     </div>
@@ -74,7 +74,7 @@
                 </div>
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pending Approvals</span>
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider">Pending Approvals</span>
                     <div class="text-2xl font-black text-amber-600 font-mono mt-1">
                         {{ $pendingApprovalCount }}
                     </div>
@@ -88,13 +88,13 @@
                     
                     <!-- Search -->
                     <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Search Voucher / Title / Payee</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Search Voucher / Title / Payee</label>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search voucher #, payee, title..." class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                     </div>
 
                     <!-- Category -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Category</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Category</label>
                         <select name="category_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                             <option value="">All Categories</option>
                             @foreach($categories as $cat)
@@ -105,7 +105,7 @@
 
                     <!-- Payment Method -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Payment Method</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Payment Method</label>
                         <select name="payment_method" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                             <option value="">All Methods</option>
                             <option value="cash" {{ request('payment_method') === 'cash' ? 'selected' : '' }}>Cash</option>
@@ -117,7 +117,7 @@
 
                     <!-- Bank Account -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Paid From Account</label>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1">Paid From Account</label>
                         <select name="bank_account_id" class="w-full text-xs font-semibold rounded-lg border-slate-300 py-1.5 focus:ring-indigo-500">
                             <option value="">All Accounts</option>
                             @foreach($bankAccounts as $ba)
@@ -143,14 +143,14 @@
             <!-- 3. Expenses Table -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Expense Vouchers Registry</h3>
+                    <h3 class="text-sm font-black text-slate-900 tracking-wider">Expense Vouchers Registry</h3>
                     <span class="text-xs font-bold text-slate-500 font-mono">{{ $expenses->total() }} Records Found</span>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 text-[10px]">
+                            <tr class="bg-slate-50 text-slate-500 font-bold tracking-wider border-b border-slate-200 text-[10px]">
                                 <th class="p-3 text-center">#</th>
                                 <th class="p-3">Voucher #</th>
                                 <th class="p-3">Date</th>

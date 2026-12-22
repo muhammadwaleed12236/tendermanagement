@@ -29,7 +29,7 @@ class ExpenseModuleController extends Controller
         'home_expenses' => [
             'label' => 'Home Expenses',
             'short' => 'Home Expenses',
-            'description' => 'Manage daily household expenses and payments.',
+            'description' => 'Manage Daily Household Expenses And Payments.',
             'prefix' => 'HE',
             'icon' => 'home',
             'color' => '#52008F',
@@ -38,7 +38,7 @@ class ExpenseModuleController extends Controller
         'office_expenses' => [
             'label' => 'Office Expenses',
             'short' => 'Office Expenses',
-            'description' => 'Track office operational expenses and payments.',
+            'description' => 'Track Office Operational Expenses And Payments.',
             'prefix' => 'OE',
             'icon' => 'office',
             'color' => '#087A20',
@@ -47,7 +47,7 @@ class ExpenseModuleController extends Controller
         'department_daily_expenses' => [
             'label' => 'Department Daily Expenses',
             'short' => 'Department Daily',
-            'description' => 'Record and manage daily departmental expenses.',
+            'description' => 'Record And Manage Daily Departmental Expenses.',
             'prefix' => 'DE',
             'icon' => 'department',
             'color' => '#0755B8',
@@ -56,7 +56,7 @@ class ExpenseModuleController extends Controller
         'credit_card_payments' => [
             'label' => 'Credit Card Payments',
             'short' => 'Credit Card Payments',
-            'description' => 'Manage credit card bills and payment schedules.',
+            'description' => 'Manage Credit Card Bills And Payment Schedules.',
             'prefix' => 'CC',
             'icon' => 'card',
             'color' => '#E85B00',
@@ -65,7 +65,7 @@ class ExpenseModuleController extends Controller
         'utilities' => [
             'label' => 'Utilities (SSGC, Water, etc.)',
             'short' => 'Utilities',
-            'description' => 'Track utility bills like SSGC, Water and other services.',
+            'description' => 'Track Utility Bills Like SSGC, Water And Other Services.',
             'prefix' => 'UT',
             'icon' => 'utility',
             'color' => '#8E002D',
@@ -882,6 +882,46 @@ class ExpenseModuleController extends Controller
         return redirect()->back()->with('success', 'Cash Flow Credit (Inflow) of PKR ' . number_format($entry->credit_amount, 2) . ' recorded.');
     }
 
+    public function updateCashFlow(Request $request, ExpenseCashFlow $cashFlow)
+    {
+        $this->authorizeExpense('edit');
+
+        $validated = $request->validate([
+            'entry_date' => ['required', 'date'],
+            'cost_centre' => ['nullable', 'string', 'max:60'],
+            'department_id' => ['nullable', 'exists:departments,id'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'payment_source' => ['nullable', 'string', 'max:80'],
+            'reference_no' => ['nullable', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $dept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
+        $costCentre = trim((string) ($validated['cost_centre'] ?? '')) ?: ($dept?->code ?: null);
+        $isCredit = $cashFlow->entry_type === 'credit';
+
+        $cashFlow->update([
+            'entry_date' => $validated['entry_date'],
+            'department_id' => $validated['department_id'] ?? null,
+            'cost_centre' => $costCentre,
+            'credit_amount' => $isCredit ? (float) $validated['amount'] : 0,
+            'debit_amount' => $isCredit ? 0 : (float) $validated['amount'],
+            'payment_source' => $validated['payment_source'] ?? $cashFlow->payment_source,
+            'reference_no' => $validated['reference_no'] ?? null,
+            'description' => trim((string) $validated['description']),
+        ]);
+
+        ActivityLog::record(
+            action: 'updated',
+            module: 'Expenses',
+            description: "Updated Cash Flow entry #{$cashFlow->id} ({$cashFlow->description}).",
+            subject: $cashFlow,
+            properties: $cashFlow->toArray()
+        );
+
+        return redirect()->back()->with('success', 'Cash Flow entry updated successfully.');
+    }
+
     public function destroyCashFlow(ExpenseCashFlow $cashFlow)
     {
         $this->authorizeExpense('delete');
@@ -1099,6 +1139,7 @@ class ExpenseModuleController extends Controller
             'cardBanks' => $this->mergedOptions($category, 'card_name', ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Meezan Bank', 'HBL', 'MCB', 'UBL'])),
             'householdMembers' => $this->mergedOptions($category, 'household_member', ExpenseModuleSetting::getList('home_expenses', 'household_members', ['Family', 'Home'])),
             'officeCategories' => $this->mergedOptions($category, 'expense_category', ExpenseModuleSetting::getList('office_expenses', 'expense_categories', ['Maintenance', 'Stationery', 'IT & Computer', 'Utilities', 'Office Supplies'])),
+            'isAdmin' => Auth::user()?->isAdmin() ?? false,
             'canCreate' => $this->canExpense('create'),
             'canEdit' => $this->canExpense('edit'),
             'canDelete' => $this->canExpense('delete'),
@@ -1256,6 +1297,7 @@ class ExpenseModuleController extends Controller
             'paymentSources' => self::PAYMENT_SOURCES,
             'dropdownConfig' => $this->dropdownConfig(),
             'nextFormId' => $expense->voucher_no,
+            'isAdmin' => Auth::user()?->isAdmin() ?? false,
             'canEdit' => $this->canExpense('edit'),
             'canDelete' => $this->canExpense('delete'),
             'canFreeze' => $this->canExpense('freeze'),
@@ -1384,7 +1426,8 @@ class ExpenseModuleController extends Controller
         $this->authorizeExpense('edit');
         abort_if($expense->module_category !== $category, 404);
 
-        if ($expense->is_frozen) {
+        $isAdmin = Auth::user()?->isAdmin() ?? false;
+        if ($expense->is_frozen && !$isAdmin && $category !== 'department_daily_expenses') {
             return redirect()->back()->with('error', "Record [{$expense->voucher_no}] is Frozen & locked. Unfreeze the record before editing.");
         }
 

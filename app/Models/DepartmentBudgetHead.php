@@ -23,6 +23,7 @@ class DepartmentBudgetHead extends Model
         'expenditure',
         'released_budget',
         'client_released_balance',
+        'max_one_bill_limit',
         'legacy_released_offset',
         'notes',
         'remarks',
@@ -35,6 +36,7 @@ class DepartmentBudgetHead extends Model
             'expenditure' => 'decimal:2',
             'released_budget' => 'decimal:2',
             'client_released_balance' => 'decimal:2',
+            'max_one_bill_limit' => 'decimal:2',
             'legacy_released_offset' => 'decimal:2',
         ];
     }

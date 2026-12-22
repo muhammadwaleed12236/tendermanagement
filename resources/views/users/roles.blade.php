@@ -113,7 +113,7 @@
                     <div class="rol-banner-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
                         <h1 class="rol-title">Role &amp; Permission Management Matrix</h1>
-                        <p class="rol-subtitle">Review and configure default access privileges for every system role across all modules.</p>
+                        <p class="rol-subtitle">Review &amp; Configure Default Access Privileges For Every System Role Across All Modules</p>
                     </div>
                 </div>
 
@@ -142,7 +142,7 @@
                         <div style="position:relative;z-index:2;">
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                 <span style="font-size:14.5px;font-weight:800;color:#0B2863;">{{ $roleData['name'] }}</span>
-                                <span style="padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;background:#DBEAFE;color:#1D4ED8;">{{ strtoupper($key) }}</span>
+                                <span style="padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;background:#DBEAFE;color:#1D4ED8;">{{ ucwords(str_replace('_', ' ', $key)) }}</span>
                             </div>
                             <p style="font-size:12px;color:#475569;margin:7px 0 0;line-height:1.45;">{{ $roleData['description'] }}</p>
                         </div>
@@ -192,7 +192,7 @@
                                 <tbody>
                                     @foreach($permissionGroups as $groupName => $perms)
                                         <tr>
-                                            <td colspan="{{ count($roles) + 1 }}" style="background:#EFF6FF;text-align:left;padding:9px 14px;font-size:12px;font-weight:800;text-transform:uppercase;color:#0052B4;">
+                                            <td colspan="{{ count($roles) + 1 }}" style="background:#EFF6FF;text-align:left;padding:9px 14px;font-size:12px;font-weight:800;color:#0052B4;">
                                                 {{ $groupName }}
                                             </td>
                                         </tr>

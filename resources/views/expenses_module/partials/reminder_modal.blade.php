@@ -80,7 +80,7 @@
                             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;">
                                 <template x-for="(fld, idx) in item.fields" :key="idx">
                                     <div :style="idx >= 3 ? 'grid-column: span 1;' : ''">
-                                        <div style="font-size:0.68rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:2px;" x-text="fld.label"></div>
+                                        <div style="font-size:0.68rem;font-weight:700;color:#64748b;margin-bottom:2px;" x-text="fld.label"></div>
                                         <div style="font-size:0.84rem;font-weight:800;color:#0e2443;overflow-wrap:anywhere;" x-text="fld.value"></div>
                                     </div>
                                 </template>

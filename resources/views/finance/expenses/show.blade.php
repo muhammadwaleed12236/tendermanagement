@@ -5,7 +5,7 @@
                 <div class="flex items-center gap-2 mb-1">
                     <a href="{{ route('expenses.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Expenses Registry</a>
                     <span class="text-slate-300">•</span>
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Payment Voucher</span>
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">Payment Voucher</span>
                 </div>
                 <h2 class="font-black text-2xl text-slate-900 leading-tight flex items-center gap-2">
                     <span>Voucher # {{ $expense->voucher_no }}</span>
@@ -34,13 +34,13 @@
                 <!-- Voucher Header -->
                 <div class="border-b-2 border-slate-900 pb-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div>
-                        <h1 class="text-2xl font-black uppercase tracking-tight text-slate-900">
+                        <h1 class="text-2xl font-black tracking-tight text-slate-900">
                             {{ $expense->company ? $expense->company->name : (Auth::user()->company_name ?: 'ProWave Technologies') }}
                         </h1>
                         <p class="text-xs text-slate-500 font-medium mt-0.5">
                             Government Contractor & General Order Suppliers
                         </p>
-                        <div class="inline-block mt-2 px-3 py-1 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded">
+                        <div class="inline-block mt-2 px-3 py-1 bg-slate-900 text-white text-xs font-black tracking-widest rounded">
                             Payment / Debit Voucher
                         </div>
                     </div>
@@ -55,25 +55,25 @@
                 <!-- Voucher Body Grid -->
                 <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-100">
                     <div>
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Paid To (Payee / Beneficiary):</span>
+                        <span class="text-slate-400 font-bold text-[10px] block">Paid To (Payee / Beneficiary):</span>
                         <span class="font-black text-slate-900 text-sm">{{ $expense->payee_name ?: 'Bearer / Cashier' }}</span>
                     </div>
 
                     <div>
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Expense Category:</span>
+                        <span class="text-slate-400 font-bold text-[10px] block">Expense Category:</span>
                         <span class="font-bold text-indigo-700 text-sm">{{ $expense->category?->name ?: 'General Operations' }}</span>
                     </div>
 
                     <div>
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Payment Method:</span>
-                        <span class="font-bold text-slate-800 uppercase">{{ $expense->payment_method }}</span>
+                        <span class="text-slate-400 font-bold text-[10px] block">Payment Method:</span>
+                        <span class="font-bold text-slate-800">{{ $expense->payment_method }}</span>
                         @if($expense->cheque_no)
                             <span class="font-mono text-indigo-600 block">(Cheque # {{ $expense->cheque_no }})</span>
                         @endif
                     </div>
 
                     <div>
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Deducted From Account:</span>
+                        <span class="text-slate-400 font-bold text-[10px] block">Deducted From Account:</span>
                         <span class="font-bold text-slate-800">
                             {{ $expense->bankAccount ? $expense->bankAccount->bank_name : 'Direct Cash' }}
                         </span>
@@ -86,7 +86,7 @@
                 <!-- Expense Particulars Table -->
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10.5px] border-b border-slate-200">
+                        <thead class="bg-slate-100 text-slate-700 font-bold text-[10.5px] border-b border-slate-200">
                             <tr>
                                 <th class="p-3">#</th>
                                 <th class="p-3">Particulars / Description</th>
@@ -112,7 +112,7 @@
                         </tbody>
                         <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold">
                             <tr>
-                                <td colspan="2" class="p-3 text-right uppercase tracking-wider text-slate-700">Net Total Disbursed:</td>
+                                <td colspan="2" class="p-3 text-right tracking-wider text-slate-700">Net Total Disbursed:</td>
                                 <td class="p-3 text-right font-mono font-black text-lg text-rose-600 whitespace-nowrap">
                                     PKR {{ number_format($expense->amount, 2) }}
                                 </td>
@@ -124,7 +124,7 @@
                 <!-- Attached Receipt Image (if present) -->
                 @if($expense->receipt_file)
                     <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2 no-print">
-                        <span class="text-xs font-bold text-slate-700 uppercase flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                             📎 Attached Bill / Receipt Proof:
                         </span>
                         <div class="pt-2">
@@ -142,28 +142,28 @@
                         <div class="border-b border-slate-400 pb-1 font-bold text-slate-800">
                             {{ $expense->user?->name ?: 'Accountant' }}
                         </div>
-                        <span class="text-[10px] text-slate-400 font-semibold uppercase mt-1 block">Prepared By</span>
+                        <span class="text-[10px] text-slate-400 font-semibold mt-1 block">Prepared By</span>
                     </div>
 
                     <div>
                         <div class="border-b border-slate-400 pb-1 font-bold text-slate-800 min-h-[1.5rem]">
                             &nbsp;
                         </div>
-                        <span class="text-[10px] text-slate-400 font-semibold uppercase mt-1 block">Checked By</span>
+                        <span class="text-[10px] text-slate-400 font-semibold mt-1 block">Checked By</span>
                     </div>
 
                     <div>
                         <div class="border-b border-slate-400 pb-1 font-bold text-slate-800">
                             {{ $expense->approver?->name ?: 'Manager / Director' }}
                         </div>
-                        <span class="text-[10px] text-slate-400 font-semibold uppercase mt-1 block">Approved By</span>
+                        <span class="text-[10px] text-slate-400 font-semibold mt-1 block">Approved By</span>
                     </div>
 
                     <div>
                         <div class="border-b border-slate-400 pb-1 font-bold text-slate-800 min-h-[1.5rem]">
                             &nbsp;
                         </div>
-                        <span class="text-[10px] text-slate-400 font-semibold uppercase mt-1 block">Received By (Payee)</span>
+                        <span class="text-[10px] text-slate-400 font-semibold mt-1 block">Received By (Payee)</span>
                     </div>
                 </div>
 

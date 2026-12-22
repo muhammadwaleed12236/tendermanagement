@@ -54,7 +54,7 @@
 
             <!-- Full Name -->
             <div>
-                <label for="name" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-0.5">
+                <label for="name" class="block text-[11px] font-black text-slate-700 tracking-wider mb-0.5">
                     Full Name / Designation
                 </label>
                 <div class="relative">
@@ -77,7 +77,7 @@
 
             <!-- Email Field -->
             <div>
-                <label for="email" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-0.5">
+                <label for="email" class="block text-[11px] font-black text-slate-700 tracking-wider mb-0.5">
                     Official Email Address
                 </label>
                 <div class="relative">
@@ -100,7 +100,7 @@
             <!-- Password & Confirm Password (2-column layout to save vertical space!) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                    <label for="password" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-0.5">
+                    <label for="password" class="block text-[11px] font-black text-slate-700 tracking-wider mb-0.5">
                         Password
                     </label>
                     <div class="relative">
@@ -115,7 +115,7 @@
                 </div>
 
                 <div>
-                    <label for="password_confirmation" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-0.5">
+                    <label for="password_confirmation" class="block text-[11px] font-black text-slate-700 tracking-wider mb-0.5">
                         Confirm
                     </label>
                     <div class="relative">

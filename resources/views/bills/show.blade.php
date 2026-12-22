@@ -126,7 +126,7 @@
                             <div class="p-5 space-y-4">
                                 <!-- 1. Select Quotation Company & Rate Tier -->
                                 <div>
-                                    <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: #0e2443;">Select Quotation Company &amp; Rate Tier</label>
+                                    <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Select Quotation Company &amp; Rate Tier</label>
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                         @if($s1)
                                             <button type="button"
@@ -160,7 +160,7 @@
 
                                 <!-- 2. Company / Letterhead Selection -->
                                 <div>
-                                    <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: #0e2443;">Active Company Letterhead &amp; Template</label>
+                                    <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Active Company Letterhead &amp; Template</label>
                                     <select x-model="modalCompanyId" class="w-full text-xs font-bold rounded-xl py-2.5 bg-white border" style="border-color: #cbd5e1; color: #0e2443;">
                                         @if(isset($companies))
                                             @foreach($companies as $c)
@@ -175,7 +175,7 @@
 
                                 <!-- 3. Print Mode Selection -->
                                 <div>
-                                    <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: #0e2443;">Print Mode</label>
+                                    <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Print Mode</label>
                                     <div class="grid grid-cols-2 gap-2">
                                         <button type="button"
                                                 @click="modalPrintMode = 'letterhead'"
@@ -258,7 +258,7 @@
                     <!-- Right: Official Bill Meta Box (Dashed Border Style like Image 2) -->
                     <div class="border-2 border-dashed border-slate-700 p-4 rounded-lg bg-slate-50 min-w-[280px] space-y-1 font-mono text-xs">
                         <div class="flex justify-between items-center pb-1 border-b border-slate-300">
-                            <span class="font-extrabold text-sm text-slate-900 uppercase">BILL #.</span>
+                            <span class="font-extrabold text-sm text-slate-900">Bill #.</span>
                             <span class="font-black text-base text-slate-900">{{ $bill->bill_number }}</span>
                         </div>
                         <div class="flex justify-between pt-1">
@@ -291,7 +291,7 @@
 
                 <!-- 3. Centered Title (Image 2 Style) -->
                 <div class="text-center py-2 border-y-2 border-slate-800 space-y-1">
-                    <h1 class="text-xl font-black uppercase tracking-widest text-slate-900">BILL / CASH MEMO</h1>
+                    <h1 class="text-xl font-black tracking-widest text-slate-900">Bill / Cash Memo</h1>
                     <div class="text-sm font-bold text-slate-700 underline decoration-2 underline-offset-4">
                         {{ $bill->head_of_account ?: ($bill->department->cost_center_description ?: 'Cost of Other Stores') }}
                     </div>
@@ -304,7 +304,7 @@
                 <div class="border border-slate-800 rounded-lg overflow-hidden">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-slate-100 border-b-2 border-slate-800 text-slate-900 font-black uppercase">
+                            <tr class="bg-slate-100 border-b-2 border-slate-800 text-slate-900 font-black">
                                 <th class="p-3 w-14 text-center border-r border-slate-300">S. #.</th>
                                 <th class="p-3 border-r border-slate-300">Description</th>
                                 @if($hasUnit)
@@ -360,34 +360,67 @@
                             <span class="text-emerald-400 text-base">PKR {{ number_format($bill->net_amount) }}</span>
                         </div>
                     </div>
+
+                    @if($bill->commission_applicable || $bill->bill_limit_exceeded || session('limit_warning'))
+                        <div class="mt-4 space-y-2.5">
+                            @if($bill->bill_limit_exceeded || session('limit_warning'))
+                                <div class="p-3.5 rounded-xl bg-red-50 border-2 border-red-300 text-xs text-red-900 flex items-start gap-2.5">
+                                    <i class="fa-solid fa-triangle-exclamation text-red-600 text-base mt-0.5"></i>
+                                    <div>
+                                        <div class="font-extrabold text-red-700">BILL LIMIT EXCEEDED!</div>
+                                        <div class="font-semibold mt-0.5">{{ session('limit_warning') ?: $bill->bill_limit_warning_message }}</div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($bill->commission_applicable)
+                                <div class="p-3.5 rounded-xl bg-[#F5F8FE] border border-[#9DC0EC] text-xs flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2 font-extrabold text-[#0B2863]">
+                                        <i class="fa-solid fa-coins text-[#0866D9]"></i>
+                                        <span>Commission Snapshot ({{ ucwords(str_replace('_', ' ', (string) $bill->commission_basis)) }})</span>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        @if($bill->commission_rate)
+                                            <span class="text-slate-600 font-semibold">Rate: <strong>{{ $bill->commission_type === 'fixed' ? 'Rs. ' . number_format((float) $bill->commission_rate, 2) : number_format((float) $bill->commission_rate, 2) . '%' }}</strong></span>
+                                        @endif
+                                        @if($bill->commission_status === 'pending_cheque')
+                                            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Pending / Not Calculated</span>
+                                        @else
+                                            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0052B4] font-extrabold">Commission Amount: Rs. {{ number_format((float) $bill->commission_amount, 2) }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <!-- 6. Status and Actions -->
                 <div class="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs text-slate-400 uppercase font-bold">Voucher Status:</span>
+                        <span class="text-xs text-slate-400 font-bold">Voucher Status:</span>
                         @php
                             $st = strtolower(trim($bill->status ?? ''));
                         @endphp
                         @if($st === 'paid' || $st === 'printed')
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-300">
-                                ● PRINTED
+                                ● Printed
                             </span>
                         @elseif($st === 'approved' || $st === 'confirmed' || $st === 'generated')
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                ● GENERATED BILL
+                                ● Generated Bill
                             </span>
                         @elseif($st === 'draft' || $st === 'pending' || $st === 'verified_by_dept')
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-700 border border-amber-300">
-                                ● PENDING BILL
+                                ● Pending Bill
                             </span>
                         @elseif($st === 'rejected')
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-300">
-                                ● REJECTED
+                                ● Rejected
                             </span>
                         @else
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-700 border border-slate-300">
-                                ● {{ strtoupper(str_replace('_', ' ', $bill->status)) }}
+                                ● {{ ucwords(str_replace('_', ' ', $bill->status)) }}
                             </span>
                         @endif
                     </div>

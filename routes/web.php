@@ -362,6 +362,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/cash-flow', [\App\Http\Controllers\ExpenseModuleController::class, 'cashFlowTracker'])->name('cash-flow');
         Route::post('/cash-flow/credit', [\App\Http\Controllers\ExpenseModuleController::class, 'storeCashFlowCredit'])->name('cash-flow.credit');
+        Route::put('/cash-flow/{cashFlow}', [\App\Http\Controllers\ExpenseModuleController::class, 'updateCashFlow'])->name('cash-flow.update');
         Route::delete('/cash-flow/{cashFlow}', [\App\Http\Controllers\ExpenseModuleController::class, 'destroyCashFlow'])->name('cash-flow.destroy');
         Route::get('/cash-flow/print', [\App\Http\Controllers\ExpenseModuleController::class, 'cashFlowPrint'])->name('cash-flow.print');
         Route::get('/cash-flow/export', [\App\Http\Controllers\ExpenseModuleController::class, 'cashFlowExport'])->name('cash-flow.export');
@@ -448,9 +449,39 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tenders/{tender}', [TenderController::class, 'show'])->name('tenders.show');
     });
 
+    // Dashboard Quick Access Customization
+    Route::post('/dashboard/quick-access/save', [\App\Http\Controllers\QuickAccessController::class, 'save'])->name('dashboard.quick-access.save');
+    Route::post('/dashboard/quick-access/reset', [\App\Http\Controllers\QuickAccessController::class, 'reset'])->name('dashboard.quick-access.reset');
+
+    // Company Profile
+    Route::get('/company-profile', [\App\Http\Controllers\CompanyProfileController::class, 'index'])->name('company.profile');
+    Route::get('/company-profile/download', [\App\Http\Controllers\CompanyProfileController::class, 'downloadPdf'])->name('company.profile.download');
+
+    // System Settings: Color Theme & Font System
+    Route::get('/settings/color-theme', [\App\Http\Controllers\ThemeSettingsController::class, 'index'])->name('settings.color-theme');
+    Route::post('/settings/color-theme/save', [\App\Http\Controllers\ThemeSettingsController::class, 'save'])->name('settings.color-theme.save');
+    Route::post('/settings/color-theme/restore', [\App\Http\Controllers\ThemeSettingsController::class, 'restoreDefault'])->name('settings.color-theme.restore');
+
+    Route::get('/settings/font-system', [\App\Http\Controllers\FontSettingsController::class, 'index'])->name('settings.font-system');
+    Route::post('/settings/font-system/save', [\App\Http\Controllers\FontSettingsController::class, 'save'])->name('settings.font-system.save');
+    Route::post('/settings/font-system/restore', [\App\Http\Controllers\FontSettingsController::class, 'restoreDefault'])->name('settings.font-system.restore');
+
+    // Complete Data Backup, Export & Safe Restore
+    Route::get('/system/backup', [\App\Http\Controllers\SystemBackupController::class, 'index'])->name('system.backup.index');
+    Route::post('/system/backup/create', [\App\Http\Controllers\SystemBackupController::class, 'createBackup'])->name('system.backup.create');
+    Route::get('/system/backup/download/{backup}', [\App\Http\Controllers\SystemBackupController::class, 'download'])->name('system.backup.download');
+    Route::get('/system/backup/inspect/{backup}', [\App\Http\Controllers\SystemBackupController::class, 'inspect'])->name('system.backup.inspect');
+    Route::post('/system/backup/restore', [\App\Http\Controllers\SystemBackupController::class, 'restore'])->name('system.backup.restore');
+    Route::post('/system/backup/schedule', [\App\Http\Controllers\SystemBackupController::class, 'saveSchedule'])->name('system.backup.schedule.save');
+    Route::patch('/system/backup/schedule/{schedule}/toggle', [\App\Http\Controllers\SystemBackupController::class, 'toggleSchedule'])->name('system.backup.schedule.toggle');
+    Route::delete('/system/backup/schedule/{schedule}', [\App\Http\Controllers\SystemBackupController::class, 'destroySchedule'])->name('system.backup.schedule.destroy');
+    Route::delete('/system/backup/{backup}', [\App\Http\Controllers\SystemBackupController::class, 'destroy'])->name('system.backup.destroy');
+
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::post('/profile/notifications', [ProfileController::class, 'updateNotifications'])->name('profile.notifications');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 

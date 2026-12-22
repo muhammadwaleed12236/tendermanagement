@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-blue-100/80 text-blue-800 border border-blue-200">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wider bg-blue-100/80 text-blue-800 border border-blue-200">
                         Procurement Pipeline & Schedule
                     </span>
                     <span class="text-stone-300">•</span>
@@ -156,7 +156,7 @@
                 <form method="GET" action="{{ route('tenders.pipeline') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <!-- Search -->
                     <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Search Pipeline</label>
+                        <label class="block text-[11px] font-black tracking-wider text-stone-600 mb-1">Search Pipeline</label>
                         <input type="text" name="search" value="{{ request('search') }}" 
                                placeholder="Tender No, Description..." 
                                class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
@@ -164,7 +164,7 @@
 
                     <!-- Department -->
                     <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Department</label>
+                        <label class="block text-[11px] font-black tracking-wider text-stone-600 mb-1">Department</label>
                         <select name="department_id" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
                             <option value="">All Departments</option>
                             @foreach($departments as $dept)
@@ -177,7 +177,7 @@
 
                     <!-- Bidding Procedure -->
                     <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Procedure</label>
+                        <label class="block text-[11px] font-black tracking-wider text-stone-600 mb-1">Procedure</label>
                         <select name="bidding_procedure" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
                             <option value="">All Procedures</option>
                             <option value="single_stage_one_envelope" {{ request('bidding_procedure') === 'single_stage_one_envelope' ? 'selected' : '' }}>Single Stage 1E</option>
@@ -187,7 +187,7 @@
 
                     <!-- Stage Filter -->
                     <div>
-                        <label class="block text-[11px] font-black uppercase tracking-wider text-stone-600 mb-1">Pipeline Stage</label>
+                        <label class="block text-[11px] font-black tracking-wider text-stone-600 mb-1">Pipeline Stage</label>
                         <select name="stage" class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-stone-50/40 focus:bg-white focus:border-orange-500 focus:ring-orange-500">
                             <option value="">All Active Stages</option>
                             <option value="stage_1" {{ request('stage') === 'stage_1' ? 'selected' : '' }}>Stage 1 (Technical Bid)</option>
@@ -213,7 +213,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-stone-100/80 text-stone-800 border-b border-[#e5ded4] text-[11px] font-black uppercase tracking-wider">
+                            <tr class="bg-stone-100/80 text-stone-800 border-b border-[#e5ded4] text-[11px] font-black tracking-wider">
                                 <th class="py-3 px-3 text-center whitespace-nowrap border-r border-[#e5ded4]">Sr. No.</th>
                                 <th class="py-3 px-3.5 min-w-[160px] border-r border-[#e5ded4]">Department Name</th>
                                 <th class="py-3 px-4 min-w-[280px] border-r border-[#e5ded4]">Tender Description</th>

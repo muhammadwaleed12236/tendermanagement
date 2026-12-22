@@ -32,7 +32,7 @@
         .tb-left { display: flex; align-items: center; gap: 12px; color: #FFFFFF; }
         .tb-ico {
             width: 38px; height: 38px; border-radius: 10px;
-            background: #FF9800; color: #FFFFFF;
+            background: #FFFFFF; border: 1.5px solid #DBEAFE; color: #0052B4;
             display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
         }
         .tb-actions { display: flex; align-items: center; gap: 10px; }

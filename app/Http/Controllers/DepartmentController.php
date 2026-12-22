@@ -78,6 +78,11 @@ class DepartmentController extends Controller
             'head_of_department' => 'nullable|string|max:255',
             'contact_no' => 'nullable|string|max:50',
             'status' => 'required|in:active,inactive',
+            'commission_applicable' => 'nullable|boolean',
+            'commission_type' => 'nullable|in:percentage,fixed',
+            'commission_basis' => 'nullable|in:bill_amount,cheque_amount',
+            'commission_rate' => 'nullable|numeric|min:0|max:100',
+            'commission_fixed_amount' => 'nullable|numeric|min:0',
             'return_to' => 'nullable|string|max:500',
         ], [
             'name.required' => 'Department Name is required.',
@@ -88,6 +93,20 @@ class DepartmentController extends Controller
 
         $validated['code'] = strtoupper(trim($validated['code']));
         $validated['budget_allocated'] = 0;
+        $validated['commission_applicable'] = $request->boolean('commission_applicable');
+        if (!$validated['commission_applicable']) {
+            $validated['commission_type'] = null;
+            $validated['commission_basis'] = null;
+            $validated['commission_rate'] = null;
+            $validated['commission_fixed_amount'] = null;
+        } elseif (($validated['commission_type'] ?? 'percentage') === 'fixed') {
+            $validated['commission_basis'] = null;
+            $validated['commission_rate'] = null;
+        } else {
+            $validated['commission_type'] = 'percentage';
+            $validated['commission_basis'] = ($validated['commission_basis'] ?? 'bill_amount') === 'cheque_amount' ? 'cheque_amount' : 'bill_amount';
+            $validated['commission_fixed_amount'] = null;
+        }
 
         $returnTo = $validated['return_to'] ?? null;
         unset($validated['return_to']);
@@ -432,6 +451,11 @@ class DepartmentController extends Controller
             'head_of_department' => 'nullable|string|max:255',
             'contact_no' => 'nullable|string|max:50',
             'status' => 'required|in:active,inactive',
+            'commission_applicable' => 'nullable|boolean',
+            'commission_type' => 'nullable|in:percentage,fixed',
+            'commission_basis' => 'nullable|in:bill_amount,cheque_amount',
+            'commission_rate' => 'nullable|numeric|min:0|max:100',
+            'commission_fixed_amount' => 'nullable|numeric|min:0',
             'return_to' => 'nullable|string|max:500',
         ], [
             'name.required' => 'Department Name is required.',
@@ -441,6 +465,20 @@ class DepartmentController extends Controller
         ]);
 
         $validated['code'] = strtoupper(trim($validated['code']));
+        $validated['commission_applicable'] = $request->boolean('commission_applicable');
+        if (!$validated['commission_applicable']) {
+            $validated['commission_type'] = null;
+            $validated['commission_basis'] = null;
+            $validated['commission_rate'] = null;
+            $validated['commission_fixed_amount'] = null;
+        } elseif (($validated['commission_type'] ?? 'percentage') === 'fixed') {
+            $validated['commission_basis'] = null;
+            $validated['commission_rate'] = null;
+        } else {
+            $validated['commission_type'] = 'percentage';
+            $validated['commission_basis'] = ($validated['commission_basis'] ?? 'bill_amount') === 'cheque_amount' ? 'cheque_amount' : 'bill_amount';
+            $validated['commission_fixed_amount'] = null;
+        }
         $returnTo = $validated['return_to'] ?? null;
         unset($validated['return_to']);
 

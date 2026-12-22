@@ -5,7 +5,7 @@
     'backLabel' => 'Back to Cheque List',
 ])
     @slot('icon')
-        <i class="fa-solid fa-database text-white text-lg"></i>
+        <i class="fa-solid fa-database text-[#0052B4] text-lg"></i>
     @endslot
 
     <!-- Top 4 Quick Action Cards (7 Colorful ERP Data Backup Dashboard) -->
@@ -65,8 +65,14 @@
             <div class="lg:col-span-8 space-y-4">
                 <div id="backup-history" class="chq-section-card">
                     <div class="chq-section-bar">
-                        <div><i class="fa-solid fa-clock-rotate-left"></i> <span>Backup History</span></div>
-                        <span style="font-size:11.5px;font-weight:700;">{{ $files->count() }} Saved Files</span>
+                        <div class="chq-tab-wrap">
+                            <div class="chq-tab-pill is-blue">
+                                <span class="chq-tab-ico"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                                <span>Backup History</span>
+                            </div>
+                            <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                        </div>
+                        <span style="font-size:11.5px;font-weight:800;background:#DBEAFE;border:1px solid #93C5FD;color:#0052B4;padding:3px 11px;border-radius:9999px;">{{ $files->count() }} Saved Files</span>
                     </div>
                     <div class="chq-card-body">
                         <div class="tr-table-wrap">
@@ -123,7 +129,13 @@
                 <!-- Restore from Backup Card -->
                 <div id="restore-section" class="chq-section-card">
                     <div class="chq-section-bar">
-                        <div><i class="fa-solid fa-rotate-left"></i> <span>Restore from Backup</span></div>
+                        <div class="chq-tab-wrap">
+                            <div class="chq-tab-pill is-blue">
+                                <span class="chq-tab-ico"><i class="fa-solid fa-rotate-left"></i></span>
+                                <span>Restore from Backup</span>
+                            </div>
+                            <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                        </div>
                     </div>
                     <div class="chq-card-body space-y-3">
                         <div style="padding:10px 14px;border-radius:10px;background:#FEFCE8;border:1.5px solid #FDE047;color:#854D0E;font-size:12px;font-weight:700;display:flex;align-items:center;gap:10px;">
@@ -153,7 +165,13 @@
             <div class="lg:col-span-4 space-y-4">
                 <div class="chq-section-card">
                     <div class="chq-section-bar">
-                        <div><i class="fa-solid fa-chart-simple"></i> <span>Backup Summary</span></div>
+                        <div class="chq-tab-wrap">
+                            <div class="chq-tab-pill is-blue">
+                                <span class="chq-tab-ico"><i class="fa-solid fa-chart-simple"></i></span>
+                                <span>Backup Summary</span>
+                            </div>
+                            <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                        </div>
                     </div>
                     <div class="chq-card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                         <div class="chq-kpi-box" style="background:linear-gradient(180deg,#fff 0%,#EAF0FA 100%);border-color:#173870;text-align:center;">
@@ -177,7 +195,13 @@
 
                 <div id="auto-settings-section" class="chq-section-card">
                     <div class="chq-section-bar">
-                        <div><i class="fa-solid fa-sliders"></i> <span>Automatic Backup Settings</span></div>
+                        <div class="chq-tab-wrap">
+                            <div class="chq-tab-pill is-blue">
+                                <span class="chq-tab-ico"><i class="fa-solid fa-sliders"></i></span>
+                                <span>Automatic Backup Settings</span>
+                            </div>
+                            <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
+                        </div>
                     </div>
                     <form action="{{ route('cheques.backup.settings') }}" method="POST" class="chq-card-body space-y-3">
                         @csrf

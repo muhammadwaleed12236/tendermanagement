@@ -104,6 +104,15 @@
         <i class="fa-solid fa-clipboard-list"></i>
         <span>Audit Logs</span>
     </a>
+    @if($activeTab === 'overview')
+        <form method="GET" action="{{ route('banks.index') }}" style="margin:0 0 0 auto;display:flex;align-items:center;">
+            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:36px;min-width:178px;font-size:12.5px;font-weight:700;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;color:#0B2863;">
+                <option value="">All Accounts &amp; Vaults</option>
+                <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Bank Accounts Only</option>
+                <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Cash Vaults Only</option>
+            </select>
+        </form>
+    @endif
 </div>
 
 @if(session('success'))
