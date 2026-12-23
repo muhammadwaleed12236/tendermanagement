@@ -36,31 +36,93 @@
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
-        @media (max-width: 960px) {
+        @media (max-width: 1180px) {
             .cp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+        @media (max-width: 560px) {
+            .cp-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+        }
         .cp-kpi-card {
-            background: #FFFFFF;
-            border: 1.5px solid #C9E1FF;
-            border-radius: 14px;
-            padding: 14px 16px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            padding: 15px 14px 22px;
             display: flex;
             align-items: center;
             gap: 12px;
-            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.08);
+            border: 2px solid #173870;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
+            min-height: 100px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .cp-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
+        }
+        .cp-kpi-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 26px;
+            pointer-events: none;
+            z-index: 1;
         }
         .cp-kpi-ico {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            position: relative;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-size: 21px;
             flex-shrink: 0;
-            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.16);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
+        .cp-kpi-card:hover .cp-kpi-ico {
+            transform: scale(1.08) rotate(-4deg);
+        }
+        .cp-kpi-body {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+        }
+        .cp-kpi-label {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+        .cp-kpi-val {
+            font-size: clamp(16px, 1.3vw, 20px);
+            font-weight: 800;
+            line-height: 1.15;
+            color: #111111;
+            word-break: break-word;
+        }
+        .cp-pal-navy { background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%); border-color: #173870; }
+        .cp-pal-navy .cp-kpi-ico { background: #173870; border-bottom: 4px solid #0b1c3b; box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35); }
+        .cp-pal-navy .cp-kpi-label { color: #173870; }
+
+        .cp-pal-green { background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%); border-color: #315D32; }
+        .cp-pal-green .cp-kpi-ico { background: #315D32; border-bottom: 4px solid #183219; box-shadow: 0 8px 18px rgba(49, 93, 50, 0.35); }
+        .cp-pal-green .cp-kpi-label { color: #315D32; }
+
+        .cp-pal-orange { background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%); border-color: #B94E00; }
+        .cp-pal-orange .cp-kpi-ico { background: #B94E00; border-bottom: 4px solid #6b2b00; box-shadow: 0 8px 18px rgba(185, 78, 0, 0.35); }
+        .cp-pal-orange .cp-kpi-label { color: #B94E00; }
+
+        .cp-pal-cyan { background: linear-gradient(180deg, #FFFFFF 0%, #E4F4F8 100%); border-color: #08718A; }
+        .cp-pal-cyan .cp-kpi-ico { background: #08718A; border-bottom: 4px solid #044150; box-shadow: 0 8px 18px rgba(8, 113, 138, 0.35); }
+        .cp-pal-cyan .cp-kpi-label { color: #08718A; }
         .cp-card {
             background: #FFFFFF;
             border: 2px solid #1565C0;
@@ -128,35 +190,51 @@
                 </div>
             </div>
 
-            <!-- Statutory Registration KPI Cards -->
+            <!-- Statutory Registration KPI Cards (Tender Register Lock PDF Curved-Wave Standard) -->
             <div class="cp-kpi-grid">
-                <div class="cp-kpi-card">
-                    <span class="cp-kpi-ico" style="background:#0866D9;"><i class="fa-solid fa-landmark"></i></span>
-                    <div>
-                        <div class="text-xs font-bold text-slate-500">FBR NTN Registration</div>
-                        <div class="text-lg font-extrabold text-[#0B2863]">{{ $profile['ntn'] }}</div>
+                <div class="cp-kpi-card cp-pal-navy">
+                    <span class="cp-kpi-ico"><i class="fa-solid fa-landmark"></i></span>
+                    <div class="cp-kpi-body">
+                        <div class="cp-kpi-label">FBR NTN Registration</div>
+                        <div class="cp-kpi-val">{{ $profile['ntn'] }}</div>
                     </div>
+                    <svg class="cp-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.95"/>
+                    </svg>
                 </div>
-                <div class="cp-kpi-card">
-                    <span class="cp-kpi-ico" style="background:#16A34A;"><i class="fa-solid fa-file-invoice"></i></span>
-                    <div>
-                        <div class="text-xs font-bold text-slate-500">Sales Tax (GST / STRN)</div>
-                        <div class="text-lg font-extrabold text-[#0B2863]">{{ $profile['gst'] }}</div>
+                <div class="cp-kpi-card cp-pal-green">
+                    <span class="cp-kpi-ico"><i class="fa-solid fa-file-invoice"></i></span>
+                    <div class="cp-kpi-body">
+                        <div class="cp-kpi-label">Sales Tax (GST / STRN)</div>
+                        <div class="cp-kpi-val">{{ $profile['gst'] }}</div>
                     </div>
+                    <svg class="cp-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
+                    </svg>
                 </div>
-                <div class="cp-kpi-card">
-                    <span class="cp-kpi-ico" style="background:#F59E0B;"><i class="fa-solid fa-receipt"></i></span>
-                    <div>
-                        <div class="text-xs font-bold text-slate-500">Sindh Revenue Board (SRB)</div>
-                        <div class="text-lg font-extrabold text-[#0B2863]">{{ $profile['srb'] }}</div>
+                <div class="cp-kpi-card cp-pal-orange">
+                    <span class="cp-kpi-ico"><i class="fa-solid fa-receipt"></i></span>
+                    <div class="cp-kpi-body">
+                        <div class="cp-kpi-label">Sindh Revenue Board (SRB)</div>
+                        <div class="cp-kpi-val">{{ $profile['srb'] }}</div>
                     </div>
+                    <svg class="cp-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
+                    </svg>
                 </div>
-                <div class="cp-kpi-card">
-                    <span class="cp-kpi-ico" style="background:#0284C7;"><i class="fa-solid fa-building-columns"></i></span>
-                    <div>
-                        <div class="text-xs font-bold text-slate-500">Active ERP Departments</div>
-                        <div class="text-lg font-extrabold text-[#0B2863]">{{ str_pad((string) $departmentsCount, 2, '0', STR_PAD_LEFT) }}</div>
+                <div class="cp-kpi-card cp-pal-cyan">
+                    <span class="cp-kpi-ico"><i class="fa-solid fa-building-columns"></i></span>
+                    <div class="cp-kpi-body">
+                        <div class="cp-kpi-label">Active ERP Departments</div>
+                        <div class="cp-kpi-val">{{ str_pad((string) $departmentsCount, 2, '0', STR_PAD_LEFT) }}</div>
                     </div>
+                    <svg class="cp-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#BFE3EB" fill-opacity="0.65"/>
+                        <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#BFE3EB" fill-opacity="0.95"/>
+                    </svg>
                 </div>
             </div>
 

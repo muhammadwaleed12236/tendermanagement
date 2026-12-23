@@ -18,13 +18,28 @@
         }
         @media (min-width: 1180px) {
             .chq-det-main-split {
-                grid-template-columns: minmax(0, 1fr) 310px;
+                grid-template-columns: minmax(0, 1fr) 292px;
             }
         }
         @media (min-width: 960px) {
             .chq-det-panels-3 {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
+                align-items: stretch;
             }
+        }
+        .chq-det-table-compact th {
+            padding: 6px 4px !important;
+            font-size: 10.5px !important;
+            line-height: 1.2 !important;
+            white-space: normal !important;
+        }
+        .chq-det-table-compact td {
+            padding: 6px 4px !important;
+            font-size: 11px !important;
+        }
+        .chq-det-table-compact tfoot td {
+            padding: 7px 4px !important;
+            font-size: 11px !important;
         }
         .chq-ps-row {
             display: flex;
@@ -127,21 +142,21 @@
     <div class="chq-det-main-split">
         <div class="chq-section-card">
             <div class="chq-card-body">
-                <div class="tr-table-wrap">
-                    <table class="chq-table-navy">
+                <div class="tr-table-wrap" style="overflow-x:auto;">
+                    <table class="chq-table-navy chq-det-table-compact">
                         <thead>
                             <tr>
-                                <th style="white-space:nowrap;width:66px;">Sr. No.</th>
-                                <th>Company Name</th>
-                                <th>Token #</th>
-                                <th>Cheque #</th>
+                                <th style="white-space:nowrap !important;width:46px;">Sr. No.</th>
+                                <th>Company<br>Name</th>
+                                <th>Token<br>#</th>
+                                <th>Cheque<br>#</th>
                                 <th>Cheque<br>Date</th>
                                 <th>Cheque<br>Amount</th>
                                 <th>Bill<br>Amount</th>
-                                <th>18% GST</th>
-                                <th>5.5% I.Tax</th>
-                                <th>15% I.Tax</th>
-                                <th>15% SST</th>
+                                <th>18%<br>GST</th>
+                                <th>5.5%<br>I.Tax</th>
+                                <th>15%<br>I.Tax</th>
+                                <th>15%<br>SST</th>
                                 <th>Contractor<br>Comm.</th>
                                 <th>Total<br>Deduction</th>
                                 <th>Amount to<br>be Paid</th>
@@ -205,46 +220,46 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:9px;font-size:12.5px;">
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Batch No.</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:800;color:#0d62d9;">{{ $selectedBatch?->batch_no ?? 'Combined' }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Cost Centre</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:800;color:#0B2863;">{{ $selectedBatch?->cost_center ?? (request('cost_center') ?: 'All') }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Department</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:800;color:#0B2863;">{{ $selectedBatch?->department_name ?? ($selectedBatch?->department?->name ?? 'All Departments') }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Entry Date</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:800;color:#0B2863;">{{ $selectedBatch?->entry_date?->format('d-m-Y') ?? now()->format('d-m-Y') }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Total Cheques</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:900;color:#0B2863;">{{ str_pad((string) $summary['count'], 2, '0', STR_PAD_LEFT) }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Online Payment</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:800;color:#047857;">{{ $summary['count'] > 0 ? 'Yes (Rs. ' . number_format($summary['online_fee'], 0) . ')' : 'Rs. 0' }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;padding-bottom:6px;border-bottom:1px solid #f1f5f9;">
                     <span style="color:#475569;font-weight:700;">Advance Payment</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
                     <span style="font-weight:800;color:#6D28D9;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
                 </div>
-                <div style="display:grid;grid-template-columns:118px 10px 1fr;align-items:center;">
+                <div style="display:grid;grid-template-columns:108px 10px minmax(0,1fr);align-items:center;">
                     <span style="color:#475569;font-weight:700;">Report Period</span>
                     <span style="font-weight:700;color:#64748b;">:</span>
-                    <span style="font-weight:800;color:#0052B4;">{{ $reportPeriod }}</span>
+                    <span style="font-weight:800;color:#0052B4;white-space:nowrap;font-size:11px;">{{ $reportPeriod }}</span>
                 </div>
             </div>
         </div>
@@ -319,7 +334,7 @@
         </div>
 
         <!-- Advance Payment Details (Purple Curved Tab + Ledger Rows Table) -->
-        <div class="chq-section-card is-purple">
+        <div class="chq-section-card is-purple" style="display:flex;flex-direction:column;">
             <div class="chq-section-bar-purple">
                 <div class="chq-tab-wrap">
                     <div class="chq-tab-pill is-purple">
@@ -331,14 +346,14 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body">
+            <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:10px;">
                 <div class="tr-table-wrap">
                     <table class="chq-table-navy" style="font-size:12px;">
                         <thead>
                             <tr>
-                                <th style="background:#0B2863;color:#FFFFFF;border-color:#0B2863;">Date</th>
-                                <th style="background:#0B2863;color:#FFFFFF;border-color:#0B2863;">Advance Description</th>
-                                <th style="background:#0B2863;color:#FFFFFF;border-color:#0B2863;">Amount</th>
+                                <th style="background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD;">Date</th>
+                                <th style="background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD;">Advance Description</th>
+                                <th style="background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD;">Amount</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -361,6 +376,10 @@
                             </tr>
                         </tfoot>
                     </table>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:9px;background:#FAF5FF;border:1px solid #DDD6FE;font-size:12px;font-weight:700;color:#5B21B6;">
+                    <span><i class="fa-solid fa-wallet mr-1.5"></i>Net Remaining Advance Balance</span>
+                    <strong style="font-size:13px;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</strong>
                 </div>
             </div>
         </div>

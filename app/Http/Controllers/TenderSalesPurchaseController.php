@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Department;
+use App\Models\ErpSystemSetting;
 use App\Models\Tender;
 use App\Models\TspCustomerReceipt;
 use App\Models\TspPurchase;
@@ -73,13 +74,73 @@ class TenderSalesPurchaseController extends Controller
         return 'SO-' . str_pad((string) $maxId, 6, '0', STR_PAD_LEFT);
     }
 
+    private function defaultActiveTender(\Illuminate\Support\Collection $awardedTenders): ?Tender
+    {
+        if ($awardedTenders->isEmpty()) {
+            return null;
+        }
+        $activeTenderIds = TspPurchase::pluck('tender_id')
+            ->merge(TspSale::pluck('tender_id'))
+            ->filter()
+            ->unique()
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        if (!empty($activeTenderIds)) {
+            $active = $awardedTenders->first(fn ($t) => in_array((int) $t->id, $activeTenderIds, true));
+            if ($active) {
+                return $active;
+            }
+        }
+
+        return $awardedTenders->first();
+    }
+
+    private function excludedProfitabilityTenderIds(): array
+    {
+        $raw = ErpSystemSetting::where('category', 'tsp_settings')
+            ->where('scope_type', 'global')
+            ->where('module_id', 'profitability_excluded')
+            ->where('setting_key', 'tender_ids')
+            ->value('setting_value');
+
+        $decoded = $raw ? json_decode($raw, true) : [];
+        return is_array($decoded) ? array_values(array_unique(array_map('intval', $decoded))) : [];
+    }
+
+    private function saveExcludedProfitabilityTenderIds(array $ids): void
+    {
+        $clean = array_values(array_unique(array_map('intval', $ids)));
+        ErpSystemSetting::updateOrCreate(
+            [
+                'category' => 'tsp_settings',
+                'scope_type' => 'global',
+                'module_id' => 'profitability_excluded',
+                'setting_key' => 'tender_ids',
+            ],
+            [
+                'sub_pages_scope' => false,
+                'setting_value' => json_encode($clean),
+                'updated_by' => Auth::id(),
+            ]
+        );
+    }
+
+    private function unexcludeProfitabilityTenderId(int $tenderId): void
+    {
+        $excluded = $this->excludedProfitabilityTenderIds();
+        if (in_array($tenderId, $excluded, true)) {
+            $this->saveExcludedProfitabilityTenderIds(array_values(array_diff($excluded, [$tenderId])));
+        }
+    }
+
     public function dashboard(Request $request)
     {
         $awardedTenders = $this->awardedTendersQuery($request->input('search'))->get();
 
         $selectedTender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
-            : $awardedTenders->first();
+            : $this->defaultActiveTender($awardedTenders);
 
         if (!$selectedTender && $request->filled('tender_id')) {
             $selectedTender = $this->awardedTendersQuery()->get()->firstWhere('id', (int) $request->tender_id);
@@ -140,7 +201,7 @@ class TenderSalesPurchaseController extends Controller
         $awardedTenders = $this->awardedTendersQuery($request->input('search'))->get();
         $selectedTender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
-            : $awardedTenders->first();
+            : $this->defaultActiveTender($awardedTenders);
 
         if (!$selectedTender && $request->filled('tender_id')) {
             $selectedTender = $this->awardedTendersQuery()->get()->firstWhere('id', (int) $request->tender_id);
@@ -541,6 +602,8 @@ class TenderSalesPurchaseController extends Controller
             return $record;
         });
 
+        $this->unexcludeProfitabilityTenderId((int) $tender->id);
+
         ActivityLog::record(
             $existing ? 'update' : 'create',
             'TspPurchase',
@@ -834,6 +897,8 @@ class TenderSalesPurchaseController extends Controller
             return $record;
         });
 
+        $this->unexcludeProfitabilityTenderId((int) $tender->id);
+
         ActivityLog::record(
             $existing ? 'update' : 'create',
             'TspSale',
@@ -890,7 +955,9 @@ class TenderSalesPurchaseController extends Controller
 
     private function buildProfitabilityRows(Request $request)
     {
+        $excludedIds = $request->filled('tender_id') ? [] : $this->excludedProfitabilityTenderIds();
         $tenders = $this->awardedTendersQuery($request->input('search'))
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
             ->when($request->filled('tender_id'), fn ($q) => $q->where('id', $request->tender_id))
             ->when($request->filled('department_id'), fn ($q) => $q->where('department_id', $request->department_id))
             ->get();
@@ -986,7 +1053,10 @@ class TenderSalesPurchaseController extends Controller
     public function profitability(Request $request)
     {
         $rows = $this->buildProfitabilityRows($request);
-        $awardedTenders = $this->awardedTendersQuery()->get();
+        $excludedIds = $this->excludedProfitabilityTenderIds();
+        $awardedTenders = $this->awardedTendersQuery()
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
+            ->get();
         $departments = Department::where('status', 'active')->orderBy('name')->get();
 
         $totalAwardValue = (float) $rows->sum('award_value');
@@ -1007,6 +1077,38 @@ class TenderSalesPurchaseController extends Controller
             'totalGrossProfit',
             'overallMargin'
         ));
+    }
+
+    public function destroyProfitabilityTender(Tender $tender)
+    {
+        DB::transaction(function () use ($tender) {
+            $purchases = TspPurchase::where('tender_id', $tender->id)->get();
+            foreach ($purchases as $p) {
+                $p->payments()->delete();
+                $p->items()->delete();
+                $p->delete();
+            }
+            $sales = TspSale::where('tender_id', $tender->id)->get();
+            foreach ($sales as $s) {
+                $s->receipts()->delete();
+                $s->items()->delete();
+                $s->delete();
+            }
+
+            $excluded = $this->excludedProfitabilityTenderIds();
+            if (!in_array((int) $tender->id, $excluded, true)) {
+                $excluded[] = (int) $tender->id;
+                $this->saveExcludedProfitabilityTenderIds($excluded);
+            }
+        });
+
+        ActivityLog::record(
+            'deleted',
+            'TspProfitability',
+            "Removed tender '{$tender->effective_tender_no}' and its sales/purchase summary rows from Tender Wise Summary."
+        );
+
+        return back()->with('success', "Tender '{$tender->effective_tender_no}' removed from Tender Wise Summary.");
     }
 
     public function exportProfitability(Request $request)
@@ -1093,7 +1195,7 @@ class TenderSalesPurchaseController extends Controller
         $awardedTenders = $this->awardedTendersQuery()->get();
         $selectedTender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
-            : $awardedTenders->first();
+            : $this->defaultActiveTender($awardedTenders);
 
         $purchases = collect();
         $sales = collect();
@@ -1152,7 +1254,7 @@ class TenderSalesPurchaseController extends Controller
         $awardedTenders = $this->awardedTendersQuery()->get();
         $tender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
-            : $awardedTenders->first();
+            : $this->defaultActiveTender($awardedTenders);
 
         $headers = ['Section', 'Reference No.', 'Party / Description', 'Date', 'Amount (Rs.)'];
         $rows = [];

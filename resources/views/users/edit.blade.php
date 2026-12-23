@@ -129,6 +129,7 @@
             'Finance, Expenses & Banks' => 'fa-coins',
             'Advance Payment Management' => 'fa-hand-holding-dollar',
             'To-Do List & Tasks' => 'fa-list-check',
+            'System Settings' => 'fa-sliders',
             'User Management' => 'fa-users-gear',
             'Audit Trail & Activity Log' => 'fa-clipboard-list',
         ];
@@ -310,6 +311,10 @@
                                             <span style="padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;">
                                                 <i class="fa-solid fa-shield-check" style="margin-right:4px;"></i>Bank Accounts &amp; Vaults Security Included
                                             </span>
+                                        @elseif($groupName === 'System Settings')
+                                            <span style="padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5;">
+                                                <i class="fa-solid fa-lock" style="margin-right:4px;"></i>2nd Admin: Color Theme &amp; Font Settings Frozen Unless Allowed
+                                            </span>
                                         @endif
                                     </div>
                                     <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupName) }}')"
@@ -324,10 +329,12 @@
                                             $isChecked = false;
                                             if (is_array(old('custom_permissions'))) {
                                                 $isChecked = in_array($permKey, old('custom_permissions'));
-                                            } elseif ($user->isAdmin()) {
+                                            } elseif ($user->isPrimaryAdmin()) {
                                                 $isChecked = true;
                                             } elseif (is_array($user->custom_permissions)) {
                                                 $isChecked = in_array($permKey, $user->custom_permissions);
+                                            } elseif ($user->isSecondaryAdmin()) {
+                                                $isChecked = !in_array($permKey, ['settings.color_theme', 'settings.font_system'], true);
                                             } else {
                                                 $isChecked = in_array($permKey, $rolePermissions);
                                             }
@@ -386,10 +393,18 @@
                 card.classList.toggle('is-selected', Boolean(radio && radio.checked));
             });
         }
+        const IS_PRIMARY_ADMIN_USER = {{ $user->isPrimaryAdmin() ? 'true' : 'false' }};
+        const FROZEN_SECOND_ADMIN_PERMS = ['settings.color_theme', 'settings.font_system'];
         function onRoleChanged(roleKey) {
             syncRoleCardSelection();
             if (roleKey === 'admin') {
-                selectAllPermissions(true);
+                if (IS_PRIMARY_ADMIN_USER) {
+                    selectAllPermissions(true);
+                } else {
+                    document.querySelectorAll('.perm-checkbox').forEach(cb => {
+                        cb.checked = !FROZEN_SECOND_ADMIN_PERMS.includes(cb.value);
+                    });
+                }
                 return;
             }
             const allowed = ROLE_PERM_DEFAULTS[roleKey] || [];

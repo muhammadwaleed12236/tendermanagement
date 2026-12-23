@@ -74,7 +74,29 @@
     </div>
 </div>
 
-{{-- 2. CONSISTENT TOP TAB NAVIGATION BAR (Matching Reference Screens + Review Note 2/3) --}}
+{{-- 2. CONSISTENT TOP TAB NAVIGATION BAR (Single Row With Inline Filter) --}}
+<style>
+    .bnk-tabs-bar {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        padding: 7px 10px !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .bnk-tabs-bar::-webkit-scrollbar { display: none; }
+    .bnk-tabs-bar .bnk-tab-pill {
+        padding: 7px 11px !important;
+        font-size: 12px !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+    @media (max-width: 1120px) {
+        .bnk-tabs-bar { flex-wrap: wrap !important; }
+    }
+</style>
 <div class="bnk-tabs-bar">
     <a href="{{ route('banks.index') }}" class="bnk-tab-pill {{ $activeTab === 'overview' ? 'is-active' : '' }}">
         <i class="fa-solid fa-building-columns"></i>
@@ -82,7 +104,7 @@
     </a>
     <a href="{{ route('banks.manage', ['section' => 'bank']) }}" class="bnk-tab-pill {{ $activeTab === 'manage' ? 'is-active' : '' }}">
         <i class="fa-solid fa-square-plus"></i>
-        <span>Add / Manage Bank Accounts</span>
+        <span>Add / Manage Bank</span>
     </a>
     <a href="{{ route('banks.manage', ['section' => 'vault']) }}" class="bnk-tab-pill {{ $activeTab === 'vaults' ? 'is-active' : '' }}">
         <i class="fa-solid fa-vault"></i>
@@ -90,7 +112,7 @@
     </a>
     <a href="{{ route('banks.transactions') }}" class="bnk-tab-pill {{ $activeTab === 'transactions' ? 'is-active' : '' }}">
         <i class="fa-solid fa-right-left"></i>
-        <span>Transactions &amp; Funds Transfer</span>
+        <span>Transactions &amp; Transfer</span>
     </a>
     <a href="{{ route('banks.reports') }}" class="bnk-tab-pill {{ $activeTab === 'reports' ? 'is-active' : '' }}">
         <i class="fa-solid fa-chart-column"></i>
@@ -98,18 +120,18 @@
     </a>
     <a href="{{ route('banks.security') }}" class="bnk-tab-pill {{ $activeTab === 'security' ? 'is-active' : '' }}">
         <i class="fa-solid fa-shield-halved"></i>
-        <span>Security &amp; Access</span>
+        <span>Security</span>
     </a>
     <a href="{{ route('banks.audit-logs') }}" class="bnk-tab-pill {{ $activeTab === 'audit_logs' ? 'is-active' : '' }}">
         <i class="fa-solid fa-clipboard-list"></i>
         <span>Audit Logs</span>
     </a>
     @if($activeTab === 'overview')
-        <form method="GET" action="{{ route('banks.index') }}" style="margin:0 0 0 auto;display:flex;align-items:center;">
-            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:36px;min-width:178px;font-size:12.5px;font-weight:700;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;color:#0B2863;">
-                <option value="">All Accounts &amp; Vaults</option>
-                <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Bank Accounts Only</option>
-                <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Cash Vaults Only</option>
+        <form method="GET" action="{{ route('banks.index') }}" style="margin:0 0 0 auto;display:flex;align-items:center;flex-shrink:0;">
+            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:34px;min-width:136px;width:136px;font-size:12px;font-weight:700;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;color:#0B2863;padding-left:10px;padding-right:26px;">
+                <option value="">All Accounts</option>
+                <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Banks Only</option>
+                <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Vaults Only</option>
             </select>
         </form>
     @endif
@@ -152,11 +174,11 @@
         <form method="POST" action="{{ route('banks.unlock') }}" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
             @csrf
             <div style="font-size:13px;color:#334155;font-weight:500;line-height:1.5;">
-                For security, all Bank Account &amp; Cash Vault balances remain hidden by default. Enter your login password to reveal balances for <strong>5 minutes</strong>.
+                For security, all Bank Account &amp; Cash Vault balances remain hidden by default. Enter Main System Admin password to reveal balances for <strong>5 minutes</strong>.
             </div>
             <div>
-                <label class="bnk-form-lbl" style="display:block;margin-bottom:6px;">Account Password <span style="color:#DC2626;">*</span></label>
-                <input type="password" name="password" id="bnkUnlockPwdInput" required placeholder="Enter your password" class="bnk-input">
+                <label class="bnk-form-lbl" style="display:block;margin-bottom:6px;">Main Admin Security Password <span style="color:#DC2626;">*</span></label>
+                <input type="password" name="password" id="bnkUnlockPwdInput" required placeholder="Enter Primary System Admin password" class="bnk-input">
             </div>
             <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:4px;">
                 <button type="button" onclick="closeUnlockBalanceModal()" class="bnk-btn bnk-btn-outline">Cancel</button>

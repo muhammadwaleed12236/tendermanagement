@@ -21,6 +21,50 @@
             default => 'kpi-blue',
         };
 
+        $paymentDateLabel = !empty($m['payment_date'])
+            ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y')
+            : ($expense->status === 'paid' && $expense->expense_date ? $expense->expense_date->format('d-m-Y') : ($category === 'utilities' ? '-' : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-')));
+        $paymentRefValue = $m['payment_reference'] ?? ($m['bill_invoice_number'] ?? $expense->voucher_no ?? '-');
+
+        $paymentInfoRows = [];
+        if ($category === 'credit_card_payments') {
+            $paymentInfoRows[] = ['label' => 'Total Bill', 'value' => 'PKR ' . number_format($expense->amount, 2), 'icon' => 'fa-solid fa-coins', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8', 'pill' => 'blue'];
+            $paymentInfoRows[] = ['label' => 'Paid Amount', 'value' => 'PKR ' . number_format($expense->paid_amount_value, 2), 'icon' => 'fa-solid fa-circle-check', 'ico_bg' => '#DCFCE7', 'ico_color' => '#16A34A', 'pill' => 'green'];
+            $paymentInfoRows[] = ['label' => 'Remaining Balance', 'value' => $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2), 'icon' => 'fa-solid fa-wallet', 'ico_bg' => $remSigned < 0 ? '#FEE2E2' : '#F1F5F9', 'ico_color' => $remSigned < 0 ? '#DC2626' : '#475569', 'pill' => $remSigned < 0 ? 'red' : 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Source', 'value' => $expense->payment_source ?: 'Bank Transfer', 'icon' => 'fa-solid fa-building-columns', 'ico_bg' => '#DCFCE7', 'ico_color' => '#15803D', 'pill' => 'mint'];
+            $paymentInfoRows[] = ['label' => 'Payment Status', 'type' => 'status', 'icon' => 'fa-solid fa-shield-halved', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8'];
+            $paymentInfoRows[] = ['label' => 'Reference', 'value' => $paymentRefValue, 'icon' => 'fa-solid fa-hashtag', 'ico_bg' => '#F1F5F9', 'ico_color' => '#334155', 'pill' => 'neutral'];
+        } elseif ($category === 'utilities') {
+            $paymentInfoRows[] = ['label' => 'Bill Amount', 'value' => 'PKR ' . number_format($expense->amount, 2), 'icon' => 'fa-solid fa-coins', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8', 'pill' => 'blue'];
+            $paymentInfoRows[] = ['label' => 'Paid Amount', 'value' => 'PKR ' . number_format($expense->paid_amount_value, 2), 'icon' => 'fa-solid fa-circle-check', 'ico_bg' => '#DCFCE7', 'ico_color' => '#16A34A', 'pill' => 'green'];
+            $paymentInfoRows[] = ['label' => 'Remaining Balance', 'value' => $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2), 'icon' => 'fa-solid fa-wallet', 'ico_bg' => $remSigned < 0 ? '#FEE2E2' : '#F1F5F9', 'ico_color' => $remSigned < 0 ? '#DC2626' : '#475569', 'pill' => $remSigned < 0 ? 'red' : 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Date', 'value' => $paymentDateLabel, 'icon' => 'fa-regular fa-calendar', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Source', 'value' => $expense->payment_source ?: '-', 'icon' => 'fa-solid fa-building-columns', 'ico_bg' => '#DCFCE7', 'ico_color' => '#15803D', 'pill' => 'mint'];
+            $paymentInfoRows[] = ['label' => 'Payment Status', 'type' => 'status', 'icon' => 'fa-solid fa-shield-halved', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8'];
+            $paymentInfoRows[] = ['label' => 'Payment Reference', 'value' => $paymentRefValue, 'icon' => 'fa-solid fa-hashtag', 'ico_bg' => '#F1F5F9', 'ico_color' => '#334155', 'pill' => 'neutral'];
+        } else {
+            if ($category === 'office_expenses') {
+                $paymentInfoRows[] = ['label' => 'Department Name', 'value' => $expense->department?->name ?? ($m['department'] ?? 'Admin'), 'icon' => 'fa-solid fa-sitemap', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8', 'pill' => 'blue'];
+                if ($expense->payee_name) {
+                    $paymentInfoRows[] = ['label' => 'Payee / Vendor', 'value' => $expense->payee_name, 'icon' => 'fa-solid fa-user-tie', 'ico_bg' => '#F3E8FF', 'ico_color' => '#7C3AED', 'pill' => 'neutral'];
+                }
+                if (!empty($m['bill_invoice_number'])) {
+                    $paymentInfoRows[] = ['label' => 'Bill / Invoice No.', 'value' => $m['bill_invoice_number'], 'icon' => 'fa-solid fa-file-invoice', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
+                }
+            }
+            if ($category === 'department_daily_expenses') {
+                $et = strtolower((string) ($m['entry_type'] ?? 'debit'));
+                $paymentInfoRows[] = ['label' => 'Transaction Type', 'value' => ucfirst($et), 'icon' => 'fa-solid fa-right-left', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8', 'pill' => $et === 'credit' ? 'green' : 'blue'];
+            }
+            $paymentInfoRows[] = ['label' => 'Total Amount', 'value' => 'PKR ' . number_format($expense->amount, 2), 'icon' => 'fa-solid fa-coins', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8', 'pill' => 'blue'];
+            $paymentInfoRows[] = ['label' => 'Paid Amount', 'value' => 'PKR ' . number_format($expense->paid_amount_value, 2), 'icon' => 'fa-solid fa-circle-check', 'ico_bg' => '#DCFCE7', 'ico_color' => '#16A34A', 'pill' => 'green'];
+            $paymentInfoRows[] = ['label' => 'Remaining Balance', 'value' => $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2), 'icon' => 'fa-solid fa-wallet', 'ico_bg' => $remSigned < 0 ? '#FEE2E2' : '#F1F5F9', 'ico_color' => $remSigned < 0 ? '#DC2626' : '#475569', 'pill' => $remSigned < 0 ? 'red' : 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Source', 'value' => $expense->payment_source ?: 'Cash', 'icon' => 'fa-solid fa-building-columns', 'ico_bg' => '#DCFCE7', 'ico_color' => '#15803D', 'pill' => 'mint'];
+            $paymentInfoRows[] = ['label' => 'Payment Date', 'value' => $paymentDateLabel, 'icon' => 'fa-regular fa-calendar', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Status', 'type' => 'status', 'icon' => 'fa-solid fa-shield-halved', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8'];
+            $paymentInfoRows[] = ['label' => 'Payment Reference', 'value' => $paymentRefValue, 'icon' => 'fa-solid fa-hashtag', 'ico_bg' => '#F1F5F9', 'ico_color' => '#334155', 'pill' => 'neutral'];
+        }
+
         // Exact Top KPI Card Mapping Matching 5 Payment Details Reference PNGs
         $kpiCards = [];
         if ($category === 'credit_card_payments') {
@@ -90,6 +134,81 @@
             }
         }
     @endphp
+
+    <style>
+        .exp-pi-list { display: flex; flex-direction: column; gap: 0; }
+        .exp-pi-row {
+            display: grid;
+            grid-template-columns: minmax(150px, 44%) 14px minmax(0, 1fr);
+            align-items: center;
+            padding: 8px 2px;
+            border-bottom: 1px solid #EEF2F7;
+        }
+        .exp-pi-row:last-child { border-bottom: none; padding-bottom: 2px; }
+        .exp-pi-row:first-child { padding-top: 2px; }
+        .exp-pi-k {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            min-width: 0;
+        }
+        .exp-pi-ico {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .exp-pi-c { font-weight: 800; color: #64748B; text-align: center; }
+        .exp-pi-v { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
+        .exp-pi-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 800;
+            line-height: 1.3;
+            border: 1.5px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #0F172A;
+            word-break: break-word;
+        }
+        .exp-pi-pill.is-blue { background: #EFF6FF; border-color: #93C5FD; color: #0866D9; }
+        .exp-pi-pill.is-green { background: #ECFDF5; border-color: #86EFAC; color: #15803D; }
+        .exp-pi-pill.is-mint { background: #F0FDF4; border-color: #86EFAC; color: #065F46; }
+        .exp-pi-pill.is-red { background: #FEF2F2; border-color: #FCA5A5; color: #DC2626; }
+        .exp-desc-box {
+            border: 1.5px solid #93C5FD;
+            border-radius: 10px;
+            background: #F8FBFF;
+            padding: 12px 14px;
+            box-shadow: inset 0 1px 2px rgba(21, 101, 192, 0.04);
+        }
+        .exp-desc-box.is-remarks {
+            border-color: #CBD5E1;
+            background: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .exp-desc-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #0866D9;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .exp-desc-box.is-remarks .exp-desc-title { color: #D97706; }
+        .exp-desc-text { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.55; word-break: break-word; }
+        .exp-attachment-thumb { overflow: hidden !important; }
+    </style>
 
     <div class="dcc-shell exp-cat-scope exp-theme-{{ $category }}" x-data="{ cancelModalOpen: false }">
         <div class="dcc-container">
@@ -179,93 +298,56 @@
                 @endforeach
             </div>
 
-            {{-- 3. UNIFIED PAYMENT INFORMATION & DETAILS CARD (2 Balanced Columns, Clean Colon Spacing, Zero Wasted Whitespace) --}}
-            <div class="exp-lock-card" style="margin-bottom:18px;">
-                <div class="exp-lock-strip">
-                    <div class="exp-lock-tab-group">
-                        <div class="exp-lock-tab is-themed" style="min-width:250px;">
-                            <span class="exp-lock-tab-ico" aria-hidden="true">
-                                <i class="fa-solid fa-credit-card"></i>
-                            </span>
-                            <span>Payment Information &amp; Details</span>
-                        </div>
-                        <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
-                    </div>
-                </div>
-                <div class="dcc-card-body">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;align-items:start;">
-                        {{-- Left Column: Payment Breakdown --}}
-                        <div class="exp-kv-colon-list" style="padding-right:10px;border-right:1px solid #E2E8F0;">
-                            @if($category === 'credit_card_payments')
-                                <div class="exp-kv-colon-row"><span class="k">Total Bill</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
-                                <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
-                                <div class="exp-kv-colon-row">
-                                    <span class="k">Remaining Balance</span><span class="c">:</span>
-                                    <span class="v" style="color:{{ $remSigned < 0 ? '#DC2626' : '#111827' }};">{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
-                                </div>
-                                <div class="exp-kv-colon-row"><span class="k">Payment Source</span><span class="c">:</span><span class="v">{{ $expense->payment_source ?: 'Bank Transfer' }}</span></div>
-                            @elseif($category === 'utilities')
-                                <div class="exp-kv-colon-row"><span class="k">Bill Amount</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
-                                <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
-                                <div class="exp-kv-colon-row">
-                                    <span class="k">Remaining Balance</span><span class="c">:</span>
-                                    <span class="v" style="color:{{ $remSigned < 0 ? '#DC2626' : '#111827' }};">{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
-                                </div>
-                                <div class="exp-kv-colon-row"><span class="k">Payment Date</span><span class="c">:</span><span class="v">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->status === 'paid' && $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-') }}</span></div>
-                                <div class="exp-kv-colon-row"><span class="k">Payment Source</span><span class="c">:</span><span class="v">{{ $expense->payment_source ?: '-' }}</span></div>
-                            @else
-                                @if($category === 'office_expenses')
-                                    <div class="exp-kv-colon-row"><span class="k">Department Name</span><span class="c">:</span><span class="v">{{ $expense->department?->name ?? ($m['department'] ?? 'Admin') }}</span></div>
-                                    @if($expense->payee_name)
-                                        <div class="exp-kv-colon-row"><span class="k">Payee / Vendor</span><span class="c">:</span><span class="v">{{ $expense->payee_name }}</span></div>
-                                    @endif
-                                    @if(!empty($m['bill_invoice_number']))
-                                        <div class="exp-kv-colon-row"><span class="k">Bill / Invoice No.</span><span class="c">:</span><span class="v">{{ $m['bill_invoice_number'] }}</span></div>
-                                    @endif
-                                @endif
-                                @if($category === 'department_daily_expenses')
-                                    <div class="exp-kv-colon-row">
-                                        <span class="k">Transaction Type</span><span class="c">:</span>
-                                        <span class="v">
-                                            @php $et = strtolower((string) ($m['entry_type'] ?? 'debit')); @endphp
-                                            <span class="exp-badge {{ $et === 'credit' ? 'exp-badge-paid' : 'exp-badge-blue' }}">{{ ucfirst($et) }}</span>
-                                        </span>
-                                    </div>
-                                @endif
-                                <div class="exp-kv-colon-row"><span class="k">Total Amount</span><span class="c">:</span><span class="v">PKR {{ number_format($expense->amount, 2) }}</span></div>
-                                <div class="exp-kv-colon-row"><span class="k">Paid Amount</span><span class="c">:</span><span class="v" style="color:#15803D;">PKR {{ number_format($expense->paid_amount_value, 2) }}</span></div>
-                                <div class="exp-kv-colon-row">
-                                    <span class="k">Remaining Balance</span><span class="c">:</span>
-                                    <span class="v" style="color:{{ $remSigned < 0 ? '#DC2626' : '#111827' }};">{{ $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2) }}</span>
-                                </div>
-                                <div class="exp-kv-colon-row"><span class="k">Payment Source</span><span class="c">:</span><span class="v">{{ $expense->payment_source ?: 'Cash' }}</span></div>
-                                <div class="exp-kv-colon-row"><span class="k">Payment Date</span><span class="c">:</span><span class="v">{{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-') }}</span></div>
-                            @endif
-
-                            <div class="exp-kv-colon-row">
-                                <span class="k">Payment Status</span><span class="c">:</span>
-                                <span class="v" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                                    @if($expense->status === 'paid')
-                                        <span class="exp-badge exp-badge-paid"><i class="fa-solid fa-circle-check"></i> Paid</span>
-                                    @elseif($expense->status === 'cancelled')
-                                        <span class="exp-badge exp-badge-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
-                                    @elseif($isOverdue)
-                                        <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>
-                                    @elseif($isPartial)
-                                        <span class="exp-badge exp-badge-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partially Paid</span>
-                                    @else
-                                        <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> Pending</span>
-                                    @endif
-                                    @if($isOverpaid)
-                                        <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overpaid</span>
-                                    @endif
+            {{-- 3. SEPARATE SIDE-BY-SIDE CARDS: PAYMENT INFORMATION & DESCRIPTION & DETAILS (Matching Page 1 Reference) --}}
+            <div class="exp-detail-grid" style="margin-bottom:18px;">
+                {{-- Card 1: Payment Information --}}
+                <div class="exp-lock-card">
+                    <div class="exp-lock-strip">
+                        <div class="exp-lock-tab-group">
+                            <div class="exp-lock-tab is-themed" style="min-width:215px;">
+                                <span class="exp-lock-tab-ico" aria-hidden="true">
+                                    <i class="fa-solid fa-credit-card"></i>
                                 </span>
+                                <span>Payment Information</span>
                             </div>
-
-                            <div class="exp-kv-colon-row">
-                                <span class="k">Payment Reference</span><span class="c">:</span>
-                                <span class="v">{{ $m['payment_reference'] ?? ($m['bill_invoice_number'] ?? $expense->voucher_no ?? '-') }}</span>
-                            </div>
+                            <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                    </div>
+                    <div class="dcc-card-body">
+                        <div class="exp-pi-list">
+                            @foreach($paymentInfoRows as $row)
+                                <div class="exp-pi-row">
+                                    <span class="exp-pi-k">
+                                        <span class="exp-pi-ico" style="background:{{ $row['ico_bg'] }};color:{{ $row['ico_color'] }};" aria-hidden="true">
+                                            <i class="{{ $row['icon'] }}"></i>
+                                        </span>
+                                        <span>{{ $row['label'] }}</span>
+                                    </span>
+                                    <span class="exp-pi-c">:</span>
+                                    <span class="exp-pi-v">
+                                        @if(($row['type'] ?? 'text') === 'status')
+                                            <span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                                                @if($expense->status === 'paid')
+                                                    <span class="exp-badge exp-badge-paid"><i class="fa-solid fa-circle-check"></i> Paid</span>
+                                                @elseif($expense->status === 'cancelled')
+                                                    <span class="exp-badge exp-badge-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
+                                                @elseif($isOverdue)
+                                                    <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>
+                                                @elseif($isPartial)
+                                                    <span class="exp-badge exp-badge-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partially Paid</span>
+                                                @else
+                                                    <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> Pending</span>
+                                                @endif
+                                                @if($isOverpaid)
+                                                    <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overpaid</span>
+                                                @endif
+                                            </span>
+                                        @else
+                                            <span class="exp-pi-pill {{ !empty($row['pill']) ? 'is-' . $row['pill'] : '' }}">{{ $row['value'] }}</span>
+                                        @endif
+                                    </span>
+                                </div>
+                            @endforeach
 
                             @if($isOverpaid)
                                 <div style="margin-top:8px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
@@ -273,23 +355,36 @@
                                 </div>
                             @endif
                         </div>
+                    </div>
+                </div>
 
-                        {{-- Right Column: Framed Description & Details Box (Matching Tender Description Reference) --}}
-                        <div style="display:flex;flex-direction:column;gap:8px;">
-                            <div style="font-size:13px;font-weight:800;color:#0B2863;display:flex;align-items:center;gap:6px;">
-                                <i class="fa-regular fa-file-lines" style="color:var(--cat-accent);"></i>
+                {{-- Card 2: Description & Details (Inner Framed Boxes Matching Tender Details) --}}
+                <div class="exp-lock-card">
+                    <div class="exp-lock-strip">
+                        <div class="exp-lock-tab-group">
+                            <div class="exp-lock-tab is-themed" style="min-width:215px;">
+                                <span class="exp-lock-tab-ico" aria-hidden="true">
+                                    <i class="fa-regular fa-file-lines"></i>
+                                </span>
                                 <span>Description &amp; Details</span>
                             </div>
-                            <div style="border:1.5px solid #93C5FD;border-radius:10px;background:#F8FBFF;padding:13px 15px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 2px rgba(21,101,192,0.05);">
-                                <div>
-                                    <div style="font-size:12.5px;font-weight:800;color:#0866D9;margin-bottom:4px;">{{ rtrim($detailsHeading, ':') }}:</div>
-                                    <div style="font-size:13px;font-weight:600;color:#0F172A;line-height:1.55;">{{ $detailBodyText }}</div>
-                                </div>
-                                <div style="border-top:1px solid #DBEAFE;padding-top:10px;">
-                                    <div style="font-size:12.5px;font-weight:800;color:#0866D9;margin-bottom:4px;">Remarks:</div>
-                                    <div style="font-size:13px;font-weight:600;color:#334155;line-height:1.55;">{{ $remarksText }}</div>
-                                </div>
+                            <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                    </div>
+                    <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="exp-desc-box">
+                            <div class="exp-desc-title">
+                                <i class="fa-solid fa-align-left"></i>
+                                <span>{{ rtrim($detailsHeading, ':') }}:</span>
                             </div>
+                            <div class="exp-desc-text">{{ $detailBodyText }}</div>
+                        </div>
+                        <div class="exp-desc-box is-remarks">
+                            <div class="exp-desc-title">
+                                <i class="fa-regular fa-comment-dots"></i>
+                                <span>Remarks:</span>
+                            </div>
+                            <div class="exp-desc-text" style="color:#334155;">{{ $remarksText }}</div>
                         </div>
                     </div>
                 </div>

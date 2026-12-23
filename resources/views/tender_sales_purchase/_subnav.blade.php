@@ -141,31 +141,36 @@
         padding: 0;
     }
 
-    /* Module Sub-Navigation Strip */
+    /* Module Sub-Navigation Strip (Single Row Fit All 8 Tabs) */
     .tsp-subnav {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         align-items: center;
-        gap: 7px;
+        gap: 5px;
         background: #FFFFFF;
         border: 1.5px solid #BFDBFE;
         border-radius: 12px;
-        padding: 8px 11px;
+        padding: 7px 9px;
         box-shadow: 0 2px 8px rgba(21, 101, 192, 0.05);
+        overflow-x: auto;
+        scrollbar-width: none;
     }
+    .tsp-subnav::-webkit-scrollbar { display: none; }
     .tsp-nav-pill {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        height: 34px;
-        padding: 0 13px;
+        gap: 5px;
+        height: 32px;
+        padding: 0 9px;
         border-radius: 9px;
-        font-size: 12.5px;
+        font-size: 11.5px;
         font-weight: 700;
         color: #0B2863;
         background: #F8FAFC;
         border: 1px solid #D1E2F8;
         text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
         transition: all 0.14s ease;
     }
     .tsp-nav-pill svg { flex-shrink: 0; }
@@ -315,34 +320,40 @@
         flex-shrink: 0;
     }
 
-    /* 2. LOCKED CURVED WAVE KPI CARDS (Pages 9-11 of Lock PDF) */
+    /* 2. LOCKED CURVED WAVE KPI CARDS (Sidebar-Aware Balanced Grid) */
     .tsp-kpi-row-6 {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 11px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
     }
     .tsp-kpi-row-5 {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 11px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
     }
-    @media (max-width: 1220px) {
-        .tsp-kpi-row-6, .tsp-kpi-row-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 1540px) {
+        .tsp-kpi-row-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
-    @media (max-width: 640px) {
+    @media (min-width: 1380px) {
+        .tsp-kpi-row-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
         .tsp-kpi-row-6, .tsp-kpi-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+        .tsp-kpi-row-6, .tsp-kpi-row-5 { grid-template-columns: minmax(0, 1fr); }
     }
     .tsp-kpi-box {
         position: relative;
         overflow: hidden;
-        border-radius: 22px;
-        padding: 13px 11px 17px;
+        border-radius: 20px;
+        padding: 14px 13px 22px;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         border: 2px solid #5900B8;
         background: #F3E8FF;
-        min-height: 94px;
+        min-height: 98px;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
     }

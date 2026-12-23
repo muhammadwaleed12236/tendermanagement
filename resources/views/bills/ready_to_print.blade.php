@@ -563,9 +563,21 @@
 
                                     <div class="rtp-mini-body">
                                         <div>
-                                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
-                                                <span style="font-size:6px;font-weight:900;color:#0866D9;letter-spacing:0.03em;">{{ $coKey === 'al_mehran_gasoline' ? 'POL BILL' : 'INVOICE / BILL' }}</span>
-                                                <span style="font-size:6px;font-weight:800;color:#0F172A;">{{ $previewTarget ? '#' . $previewTarget->bill_number : '#—' }}</span>
+                                            @php
+                                                $miniDocBadge = match($coKey) {
+                                                    'al_mehran_gasoline' => 'FUEL / POL BILL',
+                                                    'noble_traders', 'comzon' => 'INVOICE',
+                                                    default => 'BILL / CASH MEMO',
+                                                };
+                                                $miniTaxText = '';
+                                                if ($previewTarget) {
+                                                    $mtInfo = app(\App\Services\CompanyTemplateResolver::class)->resolveTaxConfiguration($previewTarget);
+                                                    $miniTaxText = $coKey === 'al_mehran_gasoline' ? '0% Exempt' : ($mtInfo['short_label'] ?? '0%');
+                                                }
+                                            @endphp
+                                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;gap:3px;">
+                                                <span style="font-size:5.5px;font-weight:900;color:#0866D9;letter-spacing:0.03em;border:{{ $coKey === 'al_madina' ? '1px solid #0866D9;border-radius:999px;padding:1px 4px;' : 'none' }}">{{ $miniDocBadge }}</span>
+                                                <span style="font-size:5.5px;font-weight:800;color:#0F172A;">{{ $previewTarget ? '#' . $previewTarget->bill_number : '#—' }} @if($miniTaxText) &bull; {{ $miniTaxText }} @endif</span>
                                             </div>
                                             <div style="font-size:5px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                                 {{ $previewTarget?->department?->name ? Str::limit($previewTarget->department->name, 26) : 'Department Billing Invoice' }}

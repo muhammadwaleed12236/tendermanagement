@@ -259,11 +259,11 @@
             transform: translateY(-1px);
         }
 
-        /* 5 KPI Summary Cards — Locked Master PDF Curved Wave Standard (Pages 9-11) */
+        /* 5 KPI Summary Cards — Locked Master PDF Curved Wave Standard (Sidebar-Aware Grid) */
         .tr-kpi-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 14px;
+            gap: 13px;
         }
 
         @media (min-width: 640px) {
@@ -272,7 +272,13 @@
             }
         }
 
-        @media (min-width: 1024px) {
+        @media (min-width: 900px) {
+            .tr-kpi-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1380px) {
             .tr-kpi-grid {
                 grid-template-columns: repeat(5, minmax(0, 1fr));
             }
@@ -281,15 +287,15 @@
         .tr-kpi-card {
             position: relative;
             overflow: hidden;
-            border-radius: 22px;
-            padding: 14px 14px 18px;
+            border-radius: 20px;
+            padding: 14px 13px 22px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             border: 2px solid #5900B8;
             background: #FFFFFF;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-            min-height: 98px;
+            min-height: 100px;
         }
 
         .tr-kpi-wave {
@@ -366,9 +372,9 @@
         .tr-kpi-icon-box {
             position: relative;
             z-index: 2;
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
@@ -402,23 +408,23 @@
         }
 
         .tr-kpi-label {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 700;
-            line-height: 1.2;
+            line-height: 1.25;
             margin-bottom: 3px;
         }
 
         .tr-kpi-val {
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 800;
-            line-height: 1.05;
+            line-height: 1.08;
             color: #111111;
         }
 
         .tr-kpi-desc {
             font-size: 10.5px;
             font-weight: 600;
-            line-height: 1.2;
+            line-height: 1.25;
             color: #0b2863;
             margin-top: 3px;
         }

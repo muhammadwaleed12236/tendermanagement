@@ -142,25 +142,25 @@
         }
         .rs-banner-btn-green:hover { background: #066119; color: #FFFFFF; }
 
-        /* 2. 5 WAVE KPI CARDS (3D Candy Icons) */
+        /* 2. 5 WAVE KPI CARDS (Sidebar-Aware Balanced Grid + 3D Candy Icons) */
         .rs-stats-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 12px;
         }
-        @media (max-width: 1280px) { .rs-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 768px) { .rs-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1400px) { .rs-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 780px) { .rs-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 520px) { .rs-stats-grid { grid-template-columns: 1fr; } }
 
         .rs-kpi-card {
             position: relative;
             overflow: hidden;
             border-radius: 18px;
-            padding: 15px 15px 18px;
+            padding: 15px 14px 22px;
             border: 1.5px solid #BFDBFE;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
             transition: transform 0.16s ease, box-shadow 0.16s ease;
         }

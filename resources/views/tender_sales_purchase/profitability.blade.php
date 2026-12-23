@@ -124,10 +124,12 @@
                                     <th class="right">Sales Amount (Rs.)</th>
                                     <th class="right">Gross Profit (Rs.)</th>
                                     <th>Profit Margin</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse($rows as $idx => $r)
+                                    @php $delProfFormId = 'del-tsp-prof-' . $r['tender_id']; @endphp
                                     <tr>
                                         <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                         <td style="font-weight:700; color:#0B2863;">
@@ -143,6 +145,19 @@
                                         <td class="right" style="font-weight:600;">{{ number_format($r['sales_amount'], 0) }}</td>
                                         <td class="right" style="background:{{ $r['gross_profit'] >= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:700; color:{{ $r['gross_profit'] >= 0 ? '#14532D' : '#991B1B' }};">{{ number_format($r['gross_profit'], 0) }}</td>
                                         <td style="font-weight:700;">{{ $r['profit_margin'] !== null ? number_format($r['profit_margin'], 2) . '%' : '-' }}</td>
+                                        <td style="white-space:nowrap;">
+                                            <form id="{{ $delProfFormId }}" action="{{ route('tsp.profitability.destroy-tender', $r['tender_id']) }}" method="POST" style="display:inline;margin:0;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button"
+                                                        class="inline-flex items-center justify-center rounded-full border cursor-pointer"
+                                                        style="width:30px;height:30px;background:#FEE2E2;border-color:#FCA5A5;color:#DC2626;"
+                                                        title="Delete from Tender Summary"
+                                                        onclick="const f=document.getElementById('{{ $delProfFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Tender #{{ addslashes($r['tender_no']) }} and clear its summary data?',()=>f.submit());}else if(confirm('Delete {{ addslashes($r['tender_no']) }} from summary?')){f.submit();}">
+                                                    <i class="fa-regular fa-trash-can" style="font-size:13px;"></i>
+                                                </button>
+                                            </form>
+                                        </td>
                                     </tr>
                                     @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
                                         @foreach($r['item_breakdown'] as $itIdx => $it)
@@ -156,11 +171,12 @@
                                                 <td class="right" style="background:#F8FBFF; font-size:11.5px; color:#0F172A;">{{ number_format($it['sales_amount'], 0) }}</td>
                                                 <td class="right" style="background:{{ $it['gross_profit'] >= 0 ? '#ECFDF5' : '#FEF2F2' }}; font-size:11.5px; font-weight:600; color:{{ $it['gross_profit'] >= 0 ? '#15803D' : '#B91C1C' }};">{{ number_format($it['gross_profit'], 0) }}</td>
                                                 <td style="background:#F8FBFF; font-size:11.5px; font-weight:600; color:#334155;">{{ $it['profit_margin'] !== null ? number_format($it['profit_margin'], 2) . '%' : '-' }}</td>
+                                                <td style="background:#F8FBFF;"></td>
                                             </tr>
                                         @endforeach
                                     @endif
                                 @empty
-                                    <tr><td colspan="9" style="padding:24px;">No tender profitability data available.</td></tr>
+                                    <tr><td colspan="10" style="padding:24px;">No tender profitability data available.</td></tr>
                                 @endforelse
                             </tbody>
                             <tfoot>
@@ -171,6 +187,7 @@
                                     <td class="right">{{ number_format($totalSales, 0) }}</td>
                                     <td class="right" style="background:#DCFCE7; color:#14532D;">{{ number_format($totalGrossProfit, 0) }}</td>
                                     <td>{{ $overallMargin !== null ? number_format($overallMargin, 2) . '%' : '-' }}</td>
+                                    <td></td>
                                 </tr>
                             </tfoot>
                         </table>

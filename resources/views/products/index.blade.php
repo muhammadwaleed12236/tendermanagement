@@ -181,14 +181,14 @@
         .pic-kpi-card {
             position: relative;
             overflow: hidden;
-            border-radius: 16px;
+            border-radius: 20px;
             border: 2px solid #1565C0;
             background: linear-gradient(180deg, #FFFFFF 0%, #EAF2FD 100%);
-            padding: 16px 20px 22px;
+            padding: 15px 16px 22px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 14px;
+            justify-content: flex-start;
+            gap: 12px;
             box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
         }
         .pic-kpi-card.is-navy {
@@ -212,7 +212,9 @@
         .pic-kpi-body {
             position: relative;
             z-index: 2;
+            flex: 1;
             min-width: 0;
+            text-align: center;
         }
         .pic-kpi-label {
             font-size: 14px;
@@ -239,10 +241,11 @@
             color: #475569;
         }
         .pic-kpi-icon {
+            order: -1;
             position: relative;
             z-index: 2;
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             border-radius: 14px;
             background: #1565C0;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);

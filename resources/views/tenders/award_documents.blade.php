@@ -212,7 +212,7 @@
             padding: 14px 16px;
             align-items: center;
         }
-        @media (max-width: 980px) {
+        @media (max-width: 1200px) {
             .ad-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 560px) {

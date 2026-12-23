@@ -278,7 +278,10 @@
                                         <option value="{{ $comp->id }}" 
                                                 data-name="{{ $comp->company_name }}"
                                                 data-template-key="{{ $comp->original_template_key }}"
-                                                data-vendor-no="{{ $comp->vendor_no }}"
+                                                data-vendor-type="{{ ($comp->vendor_type === 'AG Sindh' || (empty($comp->vendor_no) && !empty($comp->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR' }}"
+                                                data-vendor-agpr="{{ $comp->vendor_no ?? '' }}"
+                                                data-vendor-ag-sindh="{{ $comp->vendor_ag_sindh ?? '' }}"
+                                                data-vendor-no="{{ $comp->vendor_no ?? ($comp->vendor_ag_sindh ?? '') }}"
                                                 data-ntn="{{ $comp->ntn }}"
                                                 data-gst="{{ $comp->gst }}"
                                                 data-sst="{{ $comp->sst }}"
@@ -294,7 +297,7 @@
                             <!-- Vendor Type Dropdown (AGPR or AG Sindh) -->
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Vendor Type</label>
-                                <select name="vendor_type" id="company_vendor_type" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 bg-white shadow-2xs">
+                                <select name="vendor_type" id="company_vendor_type" onchange="handleVendorTypeChange(true)" class="w-full text-xs font-bold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2 text-slate-800 bg-white shadow-2xs">
                                     <option value="AGPR" {{ old('vendor_type', $bill->vendor_type ?? 'AGPR') == 'AGPR' ? 'selected' : '' }}>AGPR</option>
                                     <option value="AG Sindh" {{ old('vendor_type', $bill->vendor_type) == 'AG Sindh' ? 'selected' : '' }}>AG Sindh</option>
                                 </select>
@@ -1800,13 +1803,39 @@
         }
 
         /* Company / Supplier Interactive Functions */
+        function handleVendorTypeChange(force = true) {
+            const select = document.getElementById('company_select');
+            const vTypeSel = document.getElementById('company_vendor_type');
+            const vendorInput = document.getElementById('company_vendor_no');
+            const hiddenVendor = document.getElementById('company_agpr_vendor_no_hidden');
+            if (!select || !vTypeSel || !vendorInput) return;
+            const opt = select.options[select.selectedIndex];
+            if (!opt) return;
+
+            const vType = vTypeSel.value === 'AG Sindh' ? 'AG Sindh' : 'AGPR';
+            const mappedNo = vType === 'AG Sindh'
+                ? (opt.getAttribute('data-vendor-ag-sindh') || '')
+                : (opt.getAttribute('data-vendor-agpr') || opt.getAttribute('data-vendor-no') || '');
+
+            if (force || !vendorInput.value.trim()) vendorInput.value = mappedNo;
+            if (hiddenVendor && (force || !hiddenVendor.value.trim())) hiddenVendor.value = mappedNo;
+        }
+
         function updateCompanyDetails(force = false) {
             const select = document.getElementById('company_select');
             if (!select) return;
             const opt = select.options[select.selectedIndex];
             if (!opt) return;
 
-            const vendorNo = opt.getAttribute('data-vendor-no') || '';
+            const vTypeSel = document.getElementById('company_vendor_type');
+            const rawType = opt.getAttribute('data-vendor-type') || 'AGPR';
+            if (vTypeSel && force) {
+                vTypeSel.value = rawType === 'AG Sindh' ? 'AG Sindh' : 'AGPR';
+            }
+            const activeType = vTypeSel && vTypeSel.value === 'AG Sindh' ? 'AG Sindh' : 'AGPR';
+            const vendorNo = activeType === 'AG Sindh'
+                ? (opt.getAttribute('data-vendor-ag-sindh') || '')
+                : (opt.getAttribute('data-vendor-agpr') || opt.getAttribute('data-vendor-no') || '');
             const ntn = opt.getAttribute('data-ntn') || '';
             const gst = opt.getAttribute('data-gst') || '';
             const sst = opt.getAttribute('data-sst') || '';

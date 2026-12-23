@@ -66,7 +66,7 @@
             display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center;
         }
         @media (min-width: 768px) {
-            .fs-general-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.9fr) auto; }
+            .fs-general-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) auto auto; justify-content: space-between; align-items: center; }
         }
         .fs-card { background: #fff; border: 2px solid #1565C0; border-radius: 14px; box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10); overflow: hidden; display: flex; flex-direction: column; }
         .fs-section-bar { background: #F5F8FE; border-bottom: 2px solid #1565C0; display: flex; align-items: stretch; justify-content: space-between; min-height: 42px; overflow: hidden; }
@@ -383,11 +383,11 @@
                             <div class="text-[11px] text-slate-500">Selected weekly off days are locked automatically.</div>
                         </div>
 
-                        <div>
-                            <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1">Default Fuel Type:</label>
-                            <div class="relative">
-                                <i class="fa-solid fa-gas-pump absolute left-3 top-1/2 -translate-y-1/2 text-blue-700 text-xs"></i>
-                                <select name="default_fuel_type" class="fs-input" style="padding-left: 30px;">
+                        <div class="flex flex-col items-start">
+                            <label class="block text-[11px] font-extrabold text-[#0B2863] mb-1.5">Default Fuel Type:</label>
+                            <div class="relative inline-flex items-center" style="width:128px;">
+                                <i class="fa-solid fa-gas-pump pointer-events-none" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#0B2863;font-size:13px;z-index:2;"></i>
+                                <select name="default_fuel_type" class="fs-input" style="width:128px;height:36px;padding:0 26px 0 31px;font-weight:800;font-size:13px;color:#0F172A;">
                                     <option value="Petrol" {{ $defFuel === 'Petrol' ? 'selected' : '' }}>Petrol</option>
                                     <option value="Diesel" {{ $defFuel === 'Diesel' ? 'selected' : '' }}>Diesel</option>
                                     <option value="CNG" {{ $defFuel === 'CNG' ? 'selected' : '' }}>CNG</option>

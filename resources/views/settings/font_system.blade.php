@@ -88,6 +88,12 @@
          }">
         <div class="fs-wrap">
 
+            @if(!empty($isFrozenForUser))
+                <div class="px-4 py-3 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-800 text-xs font-extrabold flex items-center gap-2.5">
+                    <i class="fa-solid fa-lock text-rose-600 text-base"></i>
+                    <span>Frozen for 2nd Administrator: Primary System Administrator must enable &ldquo;Font System Setting&rdquo; under Users &amp; Permissions &rarr; System Settings before font changes can be saved.</span>
+                </div>
+            @endif
             @if(session('success'))
                 <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-600"></i>
@@ -375,8 +381,8 @@
                             <div class="fs-card p-3.5 flex flex-wrap items-center justify-between gap-3">
                                 <span class="text-xs font-semibold text-slate-600"><i class="fa-solid fa-circle-info text-[#0866D9] mr-1"></i> Changing font settings leaves color themes intact.</span>
                                 <div class="flex flex-wrap gap-2">
-                                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
-                                        <i class="fa-solid fa-floppy-disk"></i>
+                                    <button type="submit" @if(!empty($isFrozenForUser)) disabled style="opacity:0.48;cursor:not-allowed;" title="Frozen for 2nd Admin" @endif class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fa-solid {{ !empty($isFrozenForUser) ? 'fa-lock' : 'fa-floppy-disk' }}"></i>
                                         <span>{{ $page === '3' ? 'Apply To All Modules' : 'Save Settings' }}</span>
                                     </button>
                                     <button type="button" @click="resetUnsaved()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
@@ -435,8 +441,8 @@
 
                                 <div class="flex justify-end gap-3 pt-2 border-t border-slate-200">
                                     <a href="{{ route('settings.font-system', ['page' => '1']) }}" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold no-underline">Cancel</a>
-                                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
-                                        <i class="fa-solid fa-rotate-left"></i> Restore Default
+                                    <button type="submit" @if(!empty($isFrozenForUser)) disabled style="opacity:0.48;cursor:not-allowed;" title="Frozen for 2nd Admin" @endif class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fa-solid {{ !empty($isFrozenForUser) ? 'fa-lock' : 'fa-rotate-left' }}"></i> Restore Default
                                     </button>
                                 </div>
                             </form>

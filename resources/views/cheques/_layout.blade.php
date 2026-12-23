@@ -277,7 +277,7 @@
             gap: 14px;
         }
         @media (min-width: 640px) { .chq-kpi-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (min-width: 1120px) { .chq-kpi-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (min-width: 1200px) { .chq-kpi-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
         .chq-kpi-row-3 {
             display: grid;
@@ -289,14 +289,14 @@
         .chq-wave-kpi {
             position: relative;
             overflow: hidden;
-            border-radius: 16px;
+            border-radius: 20px;
             border: 2px solid #1565C0;
             background: linear-gradient(180deg, #FFFFFF 0%, #EAF2FD 100%);
-            padding: 15px 18px 22px;
+            padding: 15px 14px 22px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            justify-content: flex-start;
+            gap: 11px;
             box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
         }
         .chq-wave-kpi-wave {
@@ -312,7 +312,9 @@
         .chq-wave-kpi-body {
             position: relative;
             z-index: 2;
+            flex: 1;
             min-width: 0;
+            text-align: center;
         }
         .chq-wave-kpi-label {
             font-size: 14px;
@@ -332,6 +334,7 @@
             color: #475569;
         }
         .chq-wave-kpi-icon {
+            order: -1;
             position: relative;
             z-index: 2;
             width: 48px;
@@ -352,23 +355,24 @@
             transform: scale(1.08) rotate(-4deg);
         }
 
-        /* Lock PDF Wave KPI Grids (Compact 7-in-1-row & 5-in-1-row fit inside sidebar layout) */
-        .chq-kpi-grid-7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        @media (min-width: 768px) { .chq-kpi-grid-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-        @media (min-width: 1120px) { .chq-kpi-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-        .chq-kpi-grid-7 .chq-wave-kpi { padding: 11px 11px 19px; gap: 6px; border-radius: 14px; }
-        .chq-kpi-grid-7 .chq-wave-kpi-label { font-size: 12px; font-weight: 800; }
-        .chq-kpi-grid-7 .chq-wave-kpi-val { font-size: 17px; }
-        .chq-kpi-grid-7 .chq-wave-kpi-sub { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chq-kpi-grid-7 .chq-wave-kpi-icon { width: 38px; height: 38px; border-radius: 11px; font-size: 16px; }
+        /* Lock PDF Wave KPI Grids (Sidebar-Aware Balanced Fitting) */
+        .chq-kpi-grid-7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+        @media (min-width: 768px) { .chq-kpi-grid-7 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .chq-kpi-grid-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (min-width: 1580px) { .chq-kpi-grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+        .chq-kpi-grid-7 .chq-wave-kpi { padding: 13px 12px 22px; gap: 9px; border-radius: 16px; }
+        .chq-kpi-grid-7 .chq-wave-kpi-label { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+        .chq-kpi-grid-7 .chq-wave-kpi-val { font-size: 18px; }
+        .chq-kpi-grid-7 .chq-wave-kpi-sub { font-size: 10.5px; line-height: 1.25; }
+        .chq-kpi-grid-7 .chq-wave-kpi-icon { width: 42px; height: 42px; border-radius: 12px; font-size: 18px; }
 
         .chq-kpi-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        @media (min-width: 768px) { .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (min-width: 1150px) { .chq-kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        @media (min-width: 820px) { .chq-kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1540px) { .chq-kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
         .chq-kpi-grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         @media (min-width: 768px) { .chq-kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (min-width: 1100px) { .chq-kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+        @media (min-width: 1360px) { .chq-kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
         .chq-kpi-box {
             border-radius: 18px;

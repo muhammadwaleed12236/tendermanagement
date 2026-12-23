@@ -144,24 +144,27 @@
             gap: 16px;
         }
 
-        /* 2. 6 LOCK PDF CURVED WAVE KPI CARDS */
+        /* 2. 6 LOCK PDF CURVED WAVE KPI CARDS (Sidebar-Aware Grid) */
         .ep-kpi-grid {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (min-width: 1560px) {
+            .ep-kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         }
         .ep-kpi-card {
             position: relative;
             overflow: hidden;
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 13px 11px 17px;
-            border-radius: 22px;
+            gap: 12px;
+            padding: 15px 14px 22px;
+            border-radius: 20px;
             border: 2px solid #5900B8;
             background: #FFFFFF;
             text-decoration: none;
-            min-height: 98px;
+            min-height: 100px;
             transition: transform 0.15s ease, box-shadow 0.15s ease;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
@@ -698,10 +701,13 @@
             .ep-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .ep-filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
-        @media (max-width: 680px) {
+        @media (max-width: 820px) {
             .ep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .ep-filter-row { grid-template-columns: 1fr; }
             .ep-search-row { flex-direction: column; align-items: stretch; }
+        }
+        @media (max-width: 480px) {
+            .ep-kpi-grid { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
 
@@ -790,7 +796,7 @@
                             <i class="fa-solid fa-layer-group"></i>
                         </div>
                         <div class="ep-kpi-content">
-                            <div class="ep-kpi-label">Total EPADS<br>Records</div>
+                            <div class="ep-kpi-label">Total EPADS Records</div>
                             <div class="ep-kpi-val">{{ str_pad((string) ($stats['total_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
                         <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
@@ -802,7 +808,7 @@
                             <i class="fa-solid fa-trophy"></i>
                         </div>
                         <div class="ep-kpi-content">
-                            <div class="ep-kpi-label">Accepted /<br>Awarded</div>
+                            <div class="ep-kpi-label">Accepted / Awarded</div>
                             <div class="ep-kpi-val">{{ str_pad((string) ($stats['accepted_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
                         <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
@@ -814,7 +820,7 @@
                             <i class="fa-solid fa-clock"></i>
                         </div>
                         <div class="ep-kpi-content">
-                            <div class="ep-kpi-label">Under<br>Evaluation</div>
+                            <div class="ep-kpi-label">Under Evaluation</div>
                             <div class="ep-kpi-val">{{ str_pad((string) ($stats['under_eval_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
                         <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
@@ -826,7 +832,7 @@
                             <i class="fa-solid fa-circle-xmark"></i>
                         </div>
                         <div class="ep-kpi-content">
-                            <div class="ep-kpi-label">Rejected /<br>Disqualified</div>
+                            <div class="ep-kpi-label">Rejected / Disqualified</div>
                             <div class="ep-kpi-val">{{ str_pad((string) ($stats['rejected_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
                         <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
@@ -838,7 +844,7 @@
                             <i class="fa-solid fa-file-lines"></i>
                         </div>
                         <div class="ep-kpi-content">
-                            <div class="ep-kpi-label">Documents<br>Pending</div>
+                            <div class="ep-kpi-label">Documents Pending</div>
                             <div class="ep-kpi-val">{{ str_pad((string) ($stats['pending_docs_count'] ?? 0), 2, '0', STR_PAD_LEFT) }}</div>
                         </div>
                         <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
@@ -849,7 +855,7 @@
                             <i class="fa-solid fa-coins"></i>
                         </div>
                         <div class="ep-kpi-content">
-                            <div class="ep-kpi-label">Total Bid Amount<br>(PKR)</div>
+                            <div class="ep-kpi-label">Total Bid Amount (PKR)</div>
                             <div class="ep-kpi-val">{{ number_format($stats['total_bid_amount'], 0) }}</div>
                         </div>
                         <svg class="ep-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>

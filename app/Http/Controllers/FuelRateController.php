@@ -215,6 +215,33 @@ class FuelRateController extends Controller
         return back()->with('success', "Fuel rate record for {$date} removed.");
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        if (!Auth::user()?->isAdmin()) {
+            abort(403, 'Only System Administrators can bulk delete fuel rate records.');
+        }
+
+        $ids = collect($request->input('ids', []))
+            ->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => $v > 0)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Please select at least one fuel rate record to delete.');
+        }
+
+        $deletedCount = FuelRate::whereIn('id', $ids->all())->delete();
+
+        ActivityLog::record(
+            action: 'deleted',
+            module: 'FuelRates',
+            description: "Bulk deleted {$deletedCount} fuel rate record(s)."
+        );
+
+        return back()->with('success', "{$deletedCount} selected fuel rate record(s) removed.");
+    }
+
     /**
      * Parse uploaded CSV or XLSX sheet (flat or 12-month matrix) into a validated preview queue.
      */

@@ -319,7 +319,8 @@
             letter-spacing: normal;
             white-space: nowrap;
             position: relative;
-            width: 23.5%;
+            width: auto;
+            min-width: 23.5%;
         }
 
         .tender-curved-tab-cap {

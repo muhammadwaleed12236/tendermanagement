@@ -143,16 +143,16 @@
             color: #0052B4;
         }
 
-        /* 2. 5 SUMMARY CARDS (Large Font Awesome Icons + Lock PDF Wave Cards) */
+        /* 2. 5 SUMMARY CARDS (Sidebar-Aware Balanced Grid + Large Font Awesome Icons) */
         .tdl-cards-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 12px;
         }
-        @media (max-width: 1120px) {
+        @media (max-width: 1360px) {
             .tdl-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
-        @media (max-width: 680px) {
+        @media (max-width: 780px) {
             .tdl-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 480px) {
@@ -161,15 +161,15 @@
         .tdl-stat-card {
             position: relative;
             overflow: hidden;
-            border-radius: 22px;
-            padding: 15px 16px 19px;
+            border-radius: 20px;
+            padding: 14px 13px 22px;
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            gap: 12px;
+            gap: 11px;
             border: 2px solid #93C5FD;
             text-decoration: none;
-            min-height: 106px;
+            min-height: 100px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -207,15 +207,15 @@
         .tdl-stat-icon {
             position: relative;
             z-index: 2;
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 30px;
+            font-size: 22px;
             box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -235,7 +235,7 @@
             min-width: 0;
             text-align: center;
         }
-        .tdl-stat-label { font-size: px; font-weight: 700; color: #0B2863; line-height: 1.2; }
+        .tdl-stat-label { font-size: 13.5px; font-weight: 700; color: #0B2863; line-height: 1.25; }
         .tdl-card-green  .tdl-stat-label { color: #14532D; }
         .tdl-card-amber  .tdl-stat-label { color: #78350F; }
         .tdl-card-purple .tdl-stat-label { color: #4C1D95; }

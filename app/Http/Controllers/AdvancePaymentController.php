@@ -545,10 +545,10 @@ class AdvancePaymentController extends Controller
             $previousAdvancePaid = max(0.0, round($totalAdvanceUptoDate - $advancePaid, 2));
 
             $whatsappText = "*ADVANCE PAYMENT – LEDGER ACCOUNT*\n\n"
-                . "*Contact Person:* {$customerProfile['contact_person']}\n"
-                . "*Contact No.:* {$customerProfile['mobile']}\n"
-                . "*Cost Centre:* {$customerProfile['code']}\n"
-                . "*Department Name:* {$selectedCustomer->name}\n\n"
+                . "*Contact Person*       : {$customerProfile['contact_person']}\n"
+                . "*Contact No.*            : {$customerProfile['mobile']}\n"
+                . "*Cost Centre*             : {$customerProfile['code']}\n"
+                . "*Department Name* : {$selectedCustomer->name}\n\n"
                 . "Dear Sir,\n\n"
                 . "We have transferred an advance payment of *PKR " . number_format($advancePaid, 2) . "* on *{$advanceDate}*.\n\n"
                 . "• *Advance Paid:* PKR " . number_format($advancePaid, 2) . "\n"

@@ -243,8 +243,8 @@ class BillController extends Controller
             $vendors = User::where('role', 'vendor')->get();
         }
 
-        // Load departments with released budget info and their budget heads
-        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads'])->get();
+        // Load departments with released budget info and their budget heads (+ quarterly slices)
+        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads.quarters'])->get();
         $tenders = Tender::with('department')->get();
         $selectedTenderId = $request->get('tender_id');
         $selectedDeptId = $request->get('department_id');
@@ -273,7 +273,7 @@ class BillController extends Controller
     {
         $user = Auth::user();
         $vendors = $user->isVendor() ? collect([$user]) : User::where('role', 'vendor')->get();
-        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads'])->get();
+        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads.quarters'])->get();
         $selectedDeptId = $request->get('department_id');
 
         $nextFreeSerialNo = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
@@ -420,17 +420,44 @@ class BillController extends Controller
 
         $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
 
+        $billQuarter = !empty($validated['quarter'])
+            ? $validated['quarter']
+            : Bill::determineQuarter($validated['invoice_date']);
+        $qNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($billQuarter);
+
         // 1. Account Head Budget Validation (Strict - prevents over-budget bill creation)
         $budgetHead = null;
         if (!empty($validated['budget_head_id'])) {
-            $budgetHead = \App\Models\DepartmentBudgetHead::where('department_id', $department->id)->find($validated['budget_head_id']);
-            if ($budgetHead) {
-                $headBalance = (float) $budgetHead->released_balance;
-                if ($totalPayable > $headBalance) {
-                    $headLabel = $budgetHead->head_name ?: ($budgetHead->head_code ?: 'Selected Head');
-                    $errorMsg = "Account Head Budget Exceeded: Bill payable amount (PKR " . number_format($totalPayable, 2) . ") exceeds the available Released Budget Balance (PKR " . number_format($headBalance, 2) . ") for account head '{$headLabel}'.";
-                    return back()->withInput()->withErrors(['budget_head_id' => $errorMsg])->with('error', $errorMsg);
-                }
+            $budgetHead = \App\Models\DepartmentBudgetHead::where('department_id', $department->id)
+                ->with('quarters')
+                ->find($validated['budget_head_id']);
+        } elseif ($department->budgetHeads()->exists()) {
+            $hc = trim((string) ($validated['head_code'] ?? ''));
+            $hd = trim((string) ($validated['head_description'] ?? ''));
+            $deptHeads = $department->budgetHeads()->with('quarters')->get();
+            if ($hc !== '') {
+                $normHc = \App\Models\DepartmentBudgetHeadQuarter::normalizeHeadCode($hc);
+                $budgetHead = $deptHeads->first(fn ($h) => \App\Models\DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code) === $normHc);
+            }
+            if (!$budgetHead && $hd !== '') {
+                $budgetHead = $deptHeads->first(fn ($h) => strcasecmp(trim((string) $h->head_name), $hd) === 0);
+            }
+            if (!$budgetHead) {
+                $errorMsg = 'Please select a valid Head / Product with an active released budget before saving this bill.';
+                return back()->withInput()->withErrors(['budget_head_id' => $errorMsg])->with('error', $errorMsg);
+            }
+        }
+
+        if ($budgetHead) {
+            $qRow = $qNum !== null ? $budgetHead->quarters->firstWhere('quarter_number', $qNum) : null;
+            $headBalance = $qRow ? (float) $qRow->released_budget_balance : (float) $budgetHead->released_balance;
+            if ($budgetHead->client_released_balance === null) {
+                $headBalance = min($headBalance, (float) $budgetHead->released_balance);
+            }
+            if ($headBalance <= 0.009 || $totalPayable > ($headBalance + 0.009)) {
+                $headLabel = $budgetHead->head_name ?: ($budgetHead->head_code ?: 'Selected Head');
+                $errorMsg = "Account Head Budget Exceeded: Bill payable amount (PKR " . number_format($totalPayable, 2) . ") exceeds the available Released Budget Balance (PKR " . number_format($headBalance, 2) . ") for account head '{$headLabel}'.";
+                return back()->withInput()->withErrors(['budget_head_id' => $errorMsg])->with('error', $errorMsg);
             }
         }
 
@@ -443,7 +470,7 @@ class BillController extends Controller
 
         // 2. Department Released Budget Ceiling Validation
         $availableReleasedBudget = $department->availableReleasedBudget();
-        if ($totalPayable > $availableReleasedBudget) {
+        if ($availableReleasedBudget <= 0.009 || $totalPayable > ($availableReleasedBudget + 0.009)) {
             $errorMsg = "Account Head Budget Exceeded: Bill payable amount (PKR " . number_format($totalPayable, 2) . ") exceeds the available Released Budget Balance (PKR " . number_format($availableReleasedBudget, 2) . ") for department '{$department->name}'.";
             return back()->withInput()->withErrors(['department_id' => $errorMsg])->with('error', $errorMsg);
         }
@@ -486,21 +513,24 @@ class BillController extends Controller
         }
 
         $vendorType = !empty($validated['vendor_type']) ? trim($validated['vendor_type']) : 'AGPR';
-        $vendorNumber = !empty($validated['vendor_number']) ? trim($validated['vendor_number']) : (!empty($validated['agpr_vendor_no']) ? trim($validated['agpr_vendor_no']) : ($company?->vendor_no ?? ($vendor?->agpr_vendor_no ?? '30368984')));
+        $companyDefaultVendorNo = $vendorType === 'AG Sindh'
+            ? ($company?->vendor_ag_sindh ?: $company?->vendor_no)
+            : ($company?->vendor_no ?: $company?->vendor_ag_sindh);
+        $vendorNumber = !empty($validated['vendor_number'])
+            ? trim($validated['vendor_number'])
+            : (!empty($validated['agpr_vendor_no']) ? trim($validated['agpr_vendor_no']) : ($companyDefaultVendorNo ?? ($vendor?->agpr_vendor_no ?? '30368984')));
         $agprVendorNo = $vendorNumber;
         $strnNumber = !empty($validated['strn_number']) ? $validated['strn_number'] : ($company?->gst ?? ($vendor?->strn_number ?? '3277876289057'));
         $ntnNumber = !empty($validated['ntn_number']) ? $validated['ntn_number'] : ($company?->ntn ?? ($vendor?->tax_number ?? '3437101-0'));
         $sstNumber = !empty($validated['sst_number']) ? $validated['sst_number'] : ($company?->sst ?? 'S3437101-2');
 
-        $headCode = !empty($validated['head_code']) ? trim($validated['head_code']) : null;
-        $headDesc = !empty($validated['head_description']) ? trim($validated['head_description']) : null;
+        $headCode = !empty($validated['head_code']) ? trim($validated['head_code']) : ($budgetHead?->head_code ?: null);
+        $headDesc = !empty($validated['head_description']) ? trim($validated['head_description']) : ($budgetHead?->head_name ?: null);
         $headOfAccount = $headCode 
             ? ($headCode . ($headDesc ? ' - ' . $headDesc : '')) 
-            : (!empty($validated['head_of_account']) ? $validated['head_of_account'] : 'Cost of Other Stores');
+            : (!empty($validated['head_of_account']) ? $validated['head_of_account'] : ($headDesc ?: 'Cost of Other Stores'));
 
-        $billQuarter = !empty($validated['quarter']) 
-            ? $validated['quarter'] 
-            : Bill::determineQuarter($validated['invoice_date']);
+        $resolvedBudgetHeadId = $budgetHead?->id ?? ($validated['budget_head_id'] ?? null);
 
         $costCenter = !empty($validated['cost_center']) 
             ? trim($validated['cost_center']) 
@@ -510,7 +540,7 @@ class BillController extends Controller
             'bill_number' => $billNumber,
             'quarter' => $billQuarter,
             'department_id' => $department->id,
-            'budget_head_id' => $validated['budget_head_id'] ?? null,
+            'budget_head_id' => $resolvedBudgetHeadId,
             'tender_id' => $validated['tender_id'] ?? null,
             'vendor_id' => $vendorId,
             'company_id' => $companyId,
@@ -565,11 +595,11 @@ class BillController extends Controller
                 'remarks' => 'Auto Locked',
             ]);
 
-        // Record expenditure on selected budget head if provided
-        if (!empty($validated['budget_head_id'])) {
-            $budgetHead = \App\Models\DepartmentBudgetHead::find($validated['budget_head_id']);
-            if ($budgetHead) {
-                $this->adjustBudgetHeadExpenditure($budgetHead, $totalPayable, $billQuarter);
+        // Record expenditure on selected budget head if resolved or provided
+        if ($resolvedBudgetHeadId) {
+            $budgetHeadToAdjust = $budgetHead ?: \App\Models\DepartmentBudgetHead::find($resolvedBudgetHeadId);
+            if ($budgetHeadToAdjust) {
+                $this->adjustBudgetHeadExpenditure($budgetHeadToAdjust, $totalPayable, $billQuarter);
             }
         }
 
@@ -640,7 +670,7 @@ class BillController extends Controller
             $vendors = User::where('role', 'vendor')->get();
         }
 
-        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads'])->get();
+        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads.quarters'])->get();
         $tenders = Tender::with('department')->get();
         $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
         $companies = \App\Models\Company::selectable()->get();
@@ -777,7 +807,7 @@ class BillController extends Controller
                     $effectiveHeadBalance = (float) $newHead->released_balance;
                 }
 
-                if ($totalPayable > $effectiveHeadBalance) {
+                if ($totalPayable > ($effectiveHeadBalance + 0.009)) {
                     $headLabel = $newHead->head_name ?: ($newHead->head_code ?: 'Selected Head');
                     $errorMsg = "Account Head Budget Exceeded: Bill payable amount (PKR " . number_format($totalPayable, 2) . ") exceeds the available Released Budget Balance (PKR " . number_format($effectiveHeadBalance, 2) . ") for account head '{$headLabel}'.";
                     return back()->withInput()->withErrors(['budget_head_id' => $errorMsg])->with('error', $errorMsg);
@@ -793,11 +823,16 @@ class BillController extends Controller
 
         // 2. Department Released Budget Balance Validation on Edit (without double-counting current bill)
         $deptAvailable = $department->availableReleasedBudget();
-        $effectiveDeptAvailable = ($bill->department_id == $department->id && $bill->status === 'paid')
+        $wasDeductedFromDept = ($bill->department_id == $department->id) && (
+            !empty($oldHeadId)
+            || $bill->status === 'paid'
+            || (!$department->budgetHeads()->exists() && $bill->status === 'approved')
+        );
+        $effectiveDeptAvailable = $wasDeductedFromDept
             ? ($deptAvailable + $oldNetAmount)
             : $deptAvailable;
 
-        if ($totalPayable > $effectiveDeptAvailable) {
+        if ($effectiveDeptAvailable <= 0.009 || $totalPayable > ($effectiveDeptAvailable + 0.009)) {
             $errorMsg = "Account Head Budget Exceeded: Bill payable amount (PKR " . number_format($totalPayable, 2) . ") exceeds the available Released Budget Balance (PKR " . number_format($effectiveDeptAvailable, 2) . ") for department '{$department->name}'.";
             return back()->withInput()->withErrors(['department_id' => $errorMsg])->with('error', $errorMsg);
         }
@@ -838,7 +873,12 @@ class BillController extends Controller
         $company = $companyId ? \App\Models\Company::find($companyId) : null;
 
         $vendorType = !empty($validated['vendor_type']) ? trim($validated['vendor_type']) : ($bill->vendor_type ?? 'AGPR');
-        $vendorNumber = !empty($validated['vendor_number']) ? trim($validated['vendor_number']) : (!empty($validated['agpr_vendor_no']) ? trim($validated['agpr_vendor_no']) : ($company?->vendor_no ?? ($bill->vendor_number ?? $bill->agpr_vendor_no)));
+        $companyDefaultVendorNo = $vendorType === 'AG Sindh'
+            ? ($company?->vendor_ag_sindh ?: $company?->vendor_no)
+            : ($company?->vendor_no ?: $company?->vendor_ag_sindh);
+        $vendorNumber = !empty($validated['vendor_number'])
+            ? trim($validated['vendor_number'])
+            : (!empty($validated['agpr_vendor_no']) ? trim($validated['agpr_vendor_no']) : ($companyDefaultVendorNo ?? ($bill->vendor_number ?? $bill->agpr_vendor_no)));
         $agprVendorNo = $vendorNumber;
         $strnNumber = !empty($validated['strn_number']) ? $validated['strn_number'] : ($company?->gst ?? $bill->strn_number);
         $ntnNumber = !empty($validated['ntn_number']) ? $validated['ntn_number'] : ($company?->ntn ?? $bill->ntn_number);
@@ -966,7 +1006,7 @@ class BillController extends Controller
         ];
     }
 
-    public function destroy(Bill $bill)
+    public function destroy(Request $request, Bill $bill)
     {
         $user = Auth::user();
         if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
@@ -990,6 +1030,11 @@ class BillController extends Controller
             description: "Deleted Bill #{$billNo}.",
             properties: ['bill_number' => $billNo]
         );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)->with('success', "Bill #{$billNo} deleted successfully.");
+        }
 
         return redirect()->route('bills.index')->with('success', "Bill #{$billNo} deleted successfully.");
     }
@@ -1016,14 +1061,29 @@ class BillController extends Controller
 
         $factor = 1 + ($markupPercent / 100);
 
+        $isSameCompanyAsBill = !$company || !$bill->company_id || ((int) $company->id === (int) $bill->company_id);
+
         $vendorName = $company?->company_name ?: ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON');
         $vendorAddress = $company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi';
         $vendorPhone = $company?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892');
         $vendorEmail = $company?->email ?: 'info@company.com';
-        $vendorNtn = $company?->ntn ?: ($bill->ntn_number ?: ($bill->vendor?->tax_number ?: '3437101-0'));
-        $vendorStrn = $company?->gst ?: ($bill->strn_number ?: ($bill->vendor?->strn_number ?: '3277876289057'));
-        $vendorSst = $company?->sst ?: ($bill->sst_number ?: 'S3437101-2');
-        $vendorNo = $company?->vendor_no ?: ($bill->agpr_vendor_no ?: '30368984');
+
+        $companyPreferredVendorNo = ($isSameCompanyAsBill && $bill->vendor_type === 'AG Sindh')
+            ? ($company?->vendor_ag_sindh ?: $company?->vendor_no)
+            : ($company?->vendor_no ?: $company?->vendor_ag_sindh);
+
+        $vendorNtn = $isSameCompanyAsBill
+            ? ($bill->ntn_number ?: ($company?->ntn ?: ($bill->vendor?->tax_number ?: '3437101-0')))
+            : ($company?->ntn ?: '3437101-0');
+        $vendorStrn = $isSameCompanyAsBill
+            ? ($bill->strn_number ?: ($company?->gst ?: ($bill->vendor?->strn_number ?: '3277876289057')))
+            : ($company?->gst ?: ($company?->sst ?: '3277876289057'));
+        $vendorSst = $isSameCompanyAsBill
+            ? ($bill->sst_number ?: ($company?->sst ?: 'S3437101-2'))
+            : ($company?->sst ?: ($company?->gst ?: 'S3437101-2'));
+        $vendorNo = $isSameCompanyAsBill
+            ? ($bill->vendor_number ?: ($bill->agpr_vendor_no ?: ($companyPreferredVendorNo ?: '30368984')))
+            : ($companyPreferredVendorNo ?: '30368984');
 
         $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi';
         $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi';
@@ -1062,7 +1122,9 @@ class BillController extends Controller
 
         $gstRate = (float) ($resolution['tax']['rate'] ?? 0.0);
         $gstAmount = $gstRate > 0 ? round($grossTotal * ($gstRate / 100), 2) : 0.0;
-        $taxDeduction = !empty($resolution['is_simple_bill_only']) ? 0.0 : (float) ($bill->tax_deduction ?? 0);
+        $taxDeduction = (!empty($resolution['is_simple_bill_only']) || $documentType === 'quotation')
+            ? 0.0
+            : (float) ($bill->tax_deduction ?? 0);
         $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
         $billingPeriodLabel = $resolver->billingPeriodLabel($bill);
 
@@ -1113,14 +1175,9 @@ class BillController extends Controller
             );
 
             if ($ctx['resolution']['is_original_company_template']) {
-                $activeTemplate = $ctx['resolution']['company_key'];
-                $markupPercent = 0;
-                $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
-                $showStamp = $request->boolean('stamp');
-
-                return view('bills.invoice_design', array_merge($ctx, compact(
-                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
-                )));
+                $request->query->set('company_id', $company->id);
+                $request->query->set('doc_type', $docType);
+                return $this->invoiceDesign($request, $bill);
             }
         }
 
@@ -1159,14 +1216,9 @@ class BillController extends Controller
             $avail = $ctx['resolution']['available_documents'] ?? [];
             $supportsRequested = in_array($docTypeKey, $avail, true) || in_array('sales_tax_invoice', $avail, true);
             if (!empty($ctx['resolution']['is_original_company_template']) && $supportsRequested) {
-                $activeTemplate = $ctx['resolution']['company_key'];
-                $markupPercent = 0;
-                $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
-                $showStamp = $request->boolean('stamp');
-
-                return view('bills.invoice_design', array_merge($ctx, compact(
-                    'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
-                )));
+                $request->query->set('company_id', $company->id);
+                $request->query->set('doc_type', $docTypeKey);
+                return $this->invoiceDesign($request, $bill);
             }
         }
 
@@ -1255,15 +1307,9 @@ class BillController extends Controller
             !empty($ctx['resolution']['is_original_company_template'])
             && in_array('delivery_challan', $ctx['resolution']['available_documents'] ?? [], true)
         ) {
-            $templateOptions = Company::templateOptions();
-            $activeTemplate = $ctx['resolution']['company_key'];
-            $markupPercent = 0;
-            $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
-            $showStamp = $request->boolean('stamp');
-
-            return view('bills.invoice_design', array_merge($ctx, compact(
-                'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
-            )));
+            $request->query->set('company_id', $company->id);
+            $request->query->set('doc_type', 'delivery_challan');
+            return $this->invoiceDesign($request, $bill);
         }
 
         return view('bills.document_certificate', array_merge($ctx, compact('bill', 'company'), [
@@ -1310,15 +1356,9 @@ class BillController extends Controller
             !empty($ctx['resolution']['is_original_company_template'])
             && in_array('work_completion', $ctx['resolution']['available_documents'] ?? [], true)
         ) {
-            $templateOptions = Company::templateOptions();
-            $activeTemplate = $ctx['resolution']['company_key'];
-            $markupPercent = 0;
-            $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
-            $showStamp = $request->boolean('stamp');
-
-            return view('bills.invoice_design', array_merge($ctx, compact(
-                'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
-            )));
+            $request->query->set('company_id', $company->id);
+            $request->query->set('doc_type', 'work_completion');
+            return $this->invoiceDesign($request, $bill);
         }
 
         return view('bills.document_certificate', array_merge($ctx, compact('bill', 'company'), [
@@ -1420,8 +1460,8 @@ class BillController extends Controller
         }
 
         $markupPercent = $request->has('markup')
-            ? (float) $request->query('markup', 0)
-            : ($vendorNum === 2 ? 5.0 : ($vendorNum === 3 ? 8.0 : 0.0));
+            ? max(0.0, (float) $request->query('markup', 0))
+            : 0.0;
 
         $taxModeOverride = $request->query('tax_mode');
         $availableDocs = $resolver->availableDocumentsForBill($bill, $billCompany, $taxModeOverride);
@@ -1520,10 +1560,14 @@ class BillController extends Controller
         $availableDocs = $resolver->availableDocumentsForBill($bill, $billCompany, $taxModeOverride);
         $validDocKeys = array_column($availableDocs, 'key');
 
-        $docKey = (string) $request->query('doc', $availableDocs[0]['key'] ?? 'bill');
-        if ($docKey !== 'quotation' && !in_array($docKey, $validDocKeys, true)) {
-            $docKey = $availableDocs[0]['key'] ?? 'bill';
+        $rawDoc = (string) $request->query('doc', $request->query('doc_type', $availableDocs[0]['key'] ?? 'bill'));
+        if ($rawDoc === 'invoice') {
+            $rawDoc = 'bill';
         }
+        if ($rawDoc !== 'quotation' && !in_array($rawDoc, $validDocKeys, true)) {
+            $rawDoc = $availableDocs[0]['key'] ?? 'bill';
+        }
+        $docKey = $rawDoc;
 
         $qCompanyId = $request->query('quotation_company_id', $request->query('company_id'));
         $quotationCompany = $qCompanyId
@@ -1531,7 +1575,7 @@ class BillController extends Controller
             : $billCompany;
         $quotationCompany = $quotationCompany ?: $billCompany;
 
-        $markupPercent = (float) $request->query('markup', 0);
+        $markupPercent = max(0.0, (float) $request->query('markup', 0));
         $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
         $showStamp = $request->boolean('stamp');
         $vendorNum = 1;
@@ -1574,9 +1618,25 @@ class BillController extends Controller
         }
 
         $docMeta = collect($availableDocs)->firstWhere('key', $docKey) ?? [
-            'label' => $docKey === 'quotation' ? 'Quotation' : 'Document',
+            'label' => $docKey === 'quotation' ? 'Quotation' : 'Invoice Bill',
             'orientation' => ($docKey === 'comparative_statement' || $resolver->isAlMehranGasoline($primaryCompany)) ? 'landscape' : 'portrait',
         ];
+
+        $lh = $primaryCtx['resolution']['official_letterhead'] ?? null;
+        $natH = 220;
+        $natF = 110;
+        if (!empty($lh['header_image_url'])) {
+            $abs = public_path(ltrim(str_replace(asset(''), '', $lh['header_image_url']), '/'));
+            if (is_file($abs) && ($sz = @getimagesize($abs)) && $sz[0] > 0) {
+                $natH = (int) round($sz[1] * (820 / $sz[0]));
+            }
+        }
+        if (!empty($lh['footer_image_url'])) {
+            $absF = public_path(ltrim(str_replace(asset(''), '', $lh['footer_image_url']), '/'));
+            if (is_file($absF) && ($szF = @getimagesize($absF)) && $szF[0] > 0) {
+                $natF = (int) round($szF[1] * (820 / $szF[0]));
+            }
+        }
 
         return response()->json([
             'html' => $primaryHtml,
@@ -1588,6 +1648,8 @@ class BillController extends Controller
             'company_name' => $primaryCtx['vendorName'],
             'quotation_company_name' => $quotationCompany?->company_name ?? '',
             'has_stamp' => !empty($primaryCtx['resolution']['stamp']['available']),
+            'nat_header_h' => $natH,
+            'nat_footer_h' => $natF,
         ]);
     }
 
@@ -1681,21 +1743,24 @@ class BillController extends Controller
             $totalQ3 += $tot3;
         }
 
-        $gstRate = (float) ($bill->gst_rate > 0 ? $bill->gst_rate : 18.00);
+        $taxInfo = app(CompanyTemplateResolver::class)->resolveTaxConfiguration($bill, $request->query('tax_mode'));
+        $gstRate = (float) ($taxInfo['rate'] ?? 0.0);
+        $showTaxRow = empty($taxInfo['is_tax_exempt']) && $gstRate > 0;
+        $taxLabel = $taxInfo['short_label'] ?? ($taxInfo['label'] ?? ($gstRate . '% Tax'));
 
-        $gst1 = round($totalQ1 * ($gstRate / 100), 2);
+        $gst1 = $showTaxRow ? round($totalQ1 * ($gstRate / 100), 2) : 0.0;
         $net1 = $totalQ1 + $gst1;
 
-        $gst2 = round($totalQ2 * ($gstRate / 100), 2);
+        $gst2 = $showTaxRow ? round($totalQ2 * ($gstRate / 100), 2) : 0.0;
         $net2 = $totalQ2 + $gst2;
 
-        $gst3 = round($totalQ3 * ($gstRate / 100), 2);
+        $gst3 = $showTaxRow ? round($totalQ3 * ($gstRate / 100), 2) : 0.0;
         $net3 = $totalQ3 + $gst3;
 
         return view('bills.comparative_statement', compact(
             'bill', 'vendor1Name', 'vendor2Name', 'vendor3Name', 'company1', 'company2', 'company3',
-            'allCompanies', 'items', 'totalQ1', 'totalQ2', 'totalQ3', 'gstRate', 'gst1', 'gst2', 'gst3',
-            'net1', 'net2', 'net3'
+            'allCompanies', 'items', 'totalQ1', 'totalQ2', 'totalQ3', 'gstRate', 'showTaxRow', 'taxLabel',
+            'gst1', 'gst2', 'gst3', 'net1', 'net2', 'net3'
         ));
     }
 
@@ -1711,33 +1776,107 @@ class BillController extends Controller
 
         $bill->load(['tender', 'vendor', 'company', 'department', 'creator', 'items']);
 
-        $allCompanies = Company::selectable()->get();
+        $allCompanies = Company::selectable()->orderBy('id')->get();
         $templateOptions = Company::templateOptions();
+        $resolver = app(CompanyTemplateResolver::class);
 
-        $companyId = $request->query('company_id', $bill->company_id);
-        $company = $companyId ? ($allCompanies->firstWhere('id', $companyId) ?: Company::find($companyId)) : ($bill->company ?: $allCompanies->first());
+        $billCompany = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
+        $overrideCompanyId = $request->query('company_id');
+        $selectedBillingCompany = $overrideCompanyId
+            ? ($allCompanies->firstWhere('id', $overrideCompanyId) ?: Company::find($overrideCompanyId))
+            : $billCompany;
+        $selectedBillingCompany = $selectedBillingCompany ?: $billCompany;
 
-        $docType = $request->query('doc_type', 'invoice');
+        $qCompanyId = $request->query('quotation_company_id');
+        $chosenCompany = $qCompanyId
+            ? ($allCompanies->firstWhere('id', $qCompanyId) ?: Company::find($qCompanyId))
+            : $selectedBillingCompany;
+        $chosenCompany = $chosenCompany ?: $selectedBillingCompany;
+
+        $taxModeOverride = $request->query('tax_mode');
+        $availableDocs = $resolver->availableDocumentsForBill($bill, $selectedBillingCompany, $taxModeOverride);
+        $validDocKeys = array_column($availableDocs, 'key');
+
+        $rawDoc = (string) $request->query('doc_type', $request->query('doc', $availableDocs[0]['key'] ?? 'bill'));
+        if ($rawDoc === 'invoice') {
+            $rawDoc = 'bill';
+        }
+        if ($rawDoc !== 'quotation' && !in_array($rawDoc, $validDocKeys, true)) {
+            $rawDoc = $availableDocs[0]['key'] ?? 'bill';
+        }
+        $activeDocKey = $rawDoc;
+
         $overrideGalleryTemplate = $template ?: $request->query('template');
-        $markupPercent = (float) $request->query('markup', 0);
+        $markupPercent = max(0.0, (float) $request->query('markup', 0));
+        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $showStamp = $request->boolean('stamp');
+        $vendorNum = 1;
+
+        $primaryCompany = ($activeDocKey === 'quotation') ? $chosenCompany : $selectedBillingCompany;
+        $primaryMarkup = ($activeDocKey === 'quotation') ? $markupPercent : 0.0;
+        $mappedDocType = $this->mapStudioDocType($activeDocKey);
 
         $ctx = $this->prepareDocumentContext(
             $bill,
-            $company,
-            $markupPercent,
-            $docType,
-            $request->query('tax_mode'),
+            $primaryCompany,
+            $primaryMarkup,
+            $mappedDocType,
+            $taxModeOverride,
             $overrideGalleryTemplate
         );
+
+        $quotationCtx = $this->prepareDocumentContext(
+            $bill,
+            $chosenCompany,
+            $markupPercent,
+            'quotation',
+            $taxModeOverride
+        );
+
+        $initialPrimaryHtml = view('bills.partials.preview_fragment', array_merge($ctx, compact(
+            'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum'
+        ), [
+            'markupPercent' => $primaryMarkup,
+            'company' => $primaryCompany,
+            'docType' => $mappedDocType,
+        ]))->render();
+
+        $initialQuotationHtml = view('bills.partials.preview_fragment', array_merge($quotationCtx, compact(
+            'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum', 'markupPercent'
+        ), [
+            'company' => $chosenCompany,
+            'docType' => 'quotation',
+        ]))->render();
+
+        $isAlMehran = $resolver->isAlMehranGasoline($selectedBillingCompany);
+        $activeDocMeta = collect($availableDocs)->firstWhere('key', $activeDocKey) ?? [
+            'key' => $activeDocKey,
+            'label' => $activeDocKey === 'quotation' ? 'Quotation' : 'Invoice Bill',
+            'orientation' => ($activeDocKey === 'comparative_statement' || $isAlMehran) ? 'landscape' : 'portrait',
+        ];
 
         $activeTemplate = $ctx['resolution']['is_original_company_template']
             ? $ctx['resolution']['company_key']
             : ($ctx['resolution']['fallback_template'] ?: 'navy_wave');
-        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
-        $showStamp = $request->boolean('stamp');
+        $company = $selectedBillingCompany;
 
         return view('bills.invoice_design', array_merge($ctx, compact(
-            'bill', 'company', 'allCompanies', 'templateOptions', 'activeTemplate', 'markupPercent', 'printMode', 'showStamp'
+            'bill',
+            'company',
+            'selectedBillingCompany',
+            'chosenCompany',
+            'allCompanies',
+            'templateOptions',
+            'availableDocs',
+            'activeDocKey',
+            'activeDocMeta',
+            'isAlMehran',
+            'activeTemplate',
+            'markupPercent',
+            'printMode',
+            'showStamp',
+            'initialPrimaryHtml',
+            'initialQuotationHtml'
         )));
     }
 
@@ -2048,10 +2187,10 @@ class BillController extends Controller
             return;
         }
 
-        $newExp = max(0, (float) $head->expenditure + $delta);
+        $newExp = round(max(0, (float) $head->expenditure + $delta), 2);
         $headUpdates = ['expenditure' => $newExp];
         if ($head->client_released_balance !== null) {
-            $headUpdates['client_released_balance'] = max(0, (float) $head->client_released_balance - $delta);
+            $headUpdates['client_released_balance'] = round(max(0, (float) $head->client_released_balance - $delta), 2);
         }
         $head->update($headUpdates);
 
@@ -2065,11 +2204,11 @@ class BillController extends Controller
 
         if ($quarterRow) {
             $qUpdates = [
-                'expenditure' => max(0, (float) $quarterRow->expenditure + $delta),
-                'released_budget_balance' => max(0, (float) $quarterRow->released_budget_balance - $delta),
+                'expenditure' => round(max(0, (float) $quarterRow->expenditure + $delta), 2),
+                'released_budget_balance' => round(max(0, (float) $quarterRow->released_budget_balance - $delta), 2),
             ];
             if ($quarterRow->ytd_expenditure !== null) {
-                $qUpdates['ytd_expenditure'] = max(0, (float) $quarterRow->ytd_expenditure + $delta);
+                $qUpdates['ytd_expenditure'] = round(max(0, (float) $quarterRow->ytd_expenditure + $delta), 2);
             }
             $quarterRow->update($qUpdates);
         }

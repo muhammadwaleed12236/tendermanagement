@@ -36,12 +36,21 @@
             background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
             box-shadow: 0 4px 12px rgba(0, 65, 130, 0.15);
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+            z-index: 20;
+        }
+        .bi-banner-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
         }
         .bi-banner-wave {
             position: absolute;
@@ -138,39 +147,38 @@
         .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); text-decoration: none !important; }
         .bi-banner-pill {
             position: relative;
-            width: 132px;
-            min-width: 132px;
-            max-width: 132px;
-            flex: 0 0 132px;
-            height: 42px;
+            width: 144px;
+            min-width: 144px;
+            max-width: 144px;
+            flex: 0 0 144px;
+            height: 44px;
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
             border: 1px solid rgba(255, 255, 255, 0.96);
             color: #000000;
             box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
-            overflow: hidden;
+            overflow: visible;
         }
         .bi-banner-pill-lbl {
             position: absolute;
             top: 5px;
-            left: 10px;
-            right: 24px;
+            left: 11px;
+            right: 26px;
             display: block;
             font-size: 10px;
-            font-weight: 600;
+            font-weight: 700;
             color: #475569;
             line-height: 1.1;
             margin: 0;
             pointer-events: none;
             z-index: 2;
+            white-space: nowrap;
         }
         .bi-banner-pill-sel {
             width: 100% !important;
-            height: 42px !important;
-            padding: 17px 24px 4px 10px !important;
-            font-size: 12px !important;
-            font-weight: 700 !important;
+            height: 44px !important;
+            padding: 18px 28px 5px 11px !important;
             margin: 0 !important;
             border: none !important;
             border-radius: 10px !important;
@@ -179,18 +187,51 @@
             background-repeat: no-repeat !important;
             background-position: right 10px center !important;
             background-size: 12px 12px !important;
-            appearance: none !important;
-            -webkit-appearance: none !important;
-            -moz-appearance: none !important;
             color: #000000 !important;
             font-size: 13.5px !important;
             font-weight: 800 !important;
             line-height: 1.2 !important;
-            display: block !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
             box-shadow: none !important;
             cursor: pointer;
             outline: none !important;
         }
+        .bi-banner-menu {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            background: #FFFFFF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+            padding: 4px;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .bi-banner-opt {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #0F172A;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .bi-banner-opt:hover { background: #EFF6FF; color: #0052B4; }
+        .bi-banner-opt.is-selected { background: #0066CC; color: #FFFFFF; }
 
         /* 2. TOOLBAR BAR (Breadcrumb + Year/Quarter Selectors) */
         .bi-toolbar-card {
@@ -615,27 +656,29 @@
 
             {{-- 1. MASTER HEADER BANNER (Locked PDF Standard matching Page 02 Reference) --}}
             <div class="bi-banner">
-                <svg class="bi-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
-                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
-                </svg>
-
-                <div class="bi-banner-secretariat" aria-hidden="true">
-                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
-                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
-                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
-                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
-                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
-                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
-                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
-                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
-                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                <div class="bi-banner-bg" aria-hidden="true">
+                    <svg class="bi-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none">
+                        <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                        <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
                     </svg>
+
+                    <div class="bi-banner-secretariat">
+                        <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                            <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                            <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                            <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                            <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                            <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                            <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="bi-banner-left" style="flex: 1 1 380px;">
@@ -661,23 +704,48 @@
                         <span>Paste Excel Data</span>
                     </button>
 
-                    <div class="bi-banner-pill">
+                    <div class="bi-banner-pill" @click.outside="if (openMenu === 'bannerYear') openMenu = ''">
                         <span class="bi-banner-pill-lbl">Financial Year</span>
-                        <select x-model="financialYear" @change="onHeaderFilterChange()" class="bi-banner-pill-sel">
-                            <option value="2025-2026">2025-2026</option>
-                            <option value="2026-2027">2026-2027</option>
-                            <option value="2027-2028">2027-2028</option>
-                        </select>
+                        <button type="button"
+                                @click="openMenu = (openMenu === 'bannerYear' ? '' : 'bannerYear')"
+                                class="bi-banner-pill-sel"
+                                aria-haspopup="listbox"
+                                :aria-expanded="openMenu === 'bannerYear'">
+                            <span x-text="financialYear">2026-2027</span>
+                        </button>
+                        <div x-show="openMenu === 'bannerYear'" x-cloak class="bi-banner-menu" role="listbox">
+                            <template x-for="yrOpt in ['2025-2026', '2026-2027', '2027-2028']" :key="yrOpt">
+                                <button type="button"
+                                        @click="financialYear = yrOpt; openMenu = ''; onHeaderFilterChange()"
+                                        class="bi-banner-opt"
+                                        :class="{ 'is-selected': financialYear === yrOpt }">
+                                    <span x-text="yrOpt"></span>
+                                    <i x-show="financialYear === yrOpt" class="fa-solid fa-check" style="font-size:11px;"></i>
+                                </button>
+                            </template>
+                        </div>
                     </div>
 
-                    <div class="bi-banner-pill">
+                    <div class="bi-banner-pill" @click.outside="if (openMenu === 'bannerQuarter') openMenu = ''">
                         <span class="bi-banner-pill-lbl">Quarter</span>
-                        <select x-model="quarter" @change="onHeaderFilterChange()" class="bi-banner-pill-sel">
-                            <option value="1st Qtr">1st Qtr</option>
-                            <option value="2nd Qtr">2nd Qtr</option>
-                            <option value="3rd Qtr">3rd Qtr</option>
-                            <option value="4th Qtr">4th Qtr</option>
-                        </select>
+                        <button type="button"
+                                @click="openMenu = (openMenu === 'bannerQuarter' ? '' : 'bannerQuarter')"
+                                class="bi-banner-pill-sel"
+                                aria-haspopup="listbox"
+                                :aria-expanded="openMenu === 'bannerQuarter'">
+                            <span x-text="quarter">1st Qtr</span>
+                        </button>
+                        <div x-show="openMenu === 'bannerQuarter'" x-cloak class="bi-banner-menu" role="listbox">
+                            <template x-for="qOpt in ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr']" :key="qOpt">
+                                <button type="button"
+                                        @click="quarter = qOpt; openMenu = ''; onHeaderFilterChange()"
+                                        class="bi-banner-opt"
+                                        :class="{ 'is-selected': quarter === qOpt }">
+                                    <span x-text="qOpt"></span>
+                                    <i x-show="quarter === qOpt" class="fa-solid fa-check" style="font-size:11px;"></i>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>

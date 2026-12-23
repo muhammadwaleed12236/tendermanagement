@@ -76,13 +76,14 @@ class BankAccountController extends Controller
         ]);
 
         $user = Auth::user();
-        if (!$user || !Hash::check($request->input('password'), $user->password)) {
+        $primaryAdmin = \App\Models\User::primaryAdmin() ?: $user;
+        if (!$user || !$primaryAdmin || !Hash::check($request->input('password'), $primaryAdmin->password)) {
             ActivityLog::record(
                 action: 'balance_unlock_failed',
                 module: 'Finance',
-                description: 'Failed password verification attempt when trying to reveal Bank & Vault balances.',
+                description: 'Failed Main System Admin password verification attempt when trying to reveal Bank & Vault balances.',
             );
-            return back()->with('error', 'Incorrect password. Account balances remain hidden.');
+            return back()->with('error', 'Incorrect Primary System Admin password. Account balances remain hidden.');
         }
 
         session(['bank_balance_unlocked_until' => now()->addMinutes(5)->timestamp]);
@@ -462,7 +463,7 @@ class BankAccountController extends Controller
     /**
      * Delete bank account or vault (Admin only & blocked if transactions exist)
      */
-    public function destroy(BankAccount $bank)
+    public function destroy(Request $request, BankAccount $bank)
     {
         if (!Auth::user()->isAdmin()) {
             return back()->with('error', 'Only System Administrators can delete accounts or vaults.');
@@ -482,6 +483,18 @@ class BankAccountController extends Controller
             module: 'Finance',
             description: "Deleted account/vault [{$label}] ({$maskedNo}).",
         );
+
+        $redirectTo = trim((string) $request->input('redirect_to', ''));
+        if ($redirectTo !== '' && str_starts_with($redirectTo, url('/'))) {
+            return redirect($redirectTo)
+                ->with('success', "Account / Vault [{$label}] deleted successfully.");
+        }
+
+        $previous = url()->previous();
+        if ($previous && str_contains($previous, '/banks') && !str_contains($previous, 'edit_bank=' . $bank->id) && !str_contains($previous, 'edit_vault=' . $bank->id)) {
+            return redirect()->to($previous)
+                ->with('success', "Account / Vault [{$label}] deleted successfully.");
+        }
 
         return redirect()->route('banks.manage', ['section' => $section])
             ->with('success', "Account / Vault [{$label}] deleted successfully.");

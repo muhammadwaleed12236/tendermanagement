@@ -2,8 +2,10 @@
     @php
         $selectedCompanyId = old('company_id', $defaultCompany?->id ?? '');
         $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $defaultCompany;
-        $initialVendorType = old('vendor_type', $selectedCompany?->vendor_type ?? 'AGPR');
-        $initialVendorNo = old('vendor_number', $selectedCompany?->vendor_no ?? '');
+        $initialVendorType = old('vendor_type', ($selectedCompany?->vendor_type === 'AG Sindh' || (empty($selectedCompany?->vendor_no) && !empty($selectedCompany?->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR');
+        $initialVendorNo = old('vendor_number', $initialVendorType === 'AG Sindh'
+            ? ($selectedCompany?->vendor_ag_sindh ?: ($selectedCompany?->vendor_no ?? ''))
+            : ($selectedCompany?->vendor_no ?: ($selectedCompany?->vendor_ag_sindh ?? '')));
         $initialNtn = old('ntn_number', $selectedCompany?->ntn ?? '');
         $initialStrn = old('strn_number', $selectedCompany?->gst ?? '');
         $initialSst = old('sst_number', $selectedCompany?->sst ?? '');
@@ -24,6 +26,7 @@
         $initialQuarter = old('quarter', $autoQuarter);
 
         $defaultDescriptions = collect([
+            'Cost of Other Stores',
             'Others',
             'Transportation of Goods',
             'Stationery',
@@ -35,8 +38,8 @@
             'Office Furniture & Fixture',
             'Utilities & Communications',
         ]);
-        $dbHeadDescs = $departments->flatMap(fn($d) => $d->budgetHeads->pluck('name'))->filter()->unique();
-        $headDescriptions = $defaultDescriptions->merge($dbHeadDescs)->unique()->values();
+        $dbHeadDescs = $departments->flatMap(fn($d) => $d->budgetHeads->pluck('head_name'))->filter()->unique();
+        $headDescriptions = $dbHeadDescs->merge($defaultDescriptions)->unique()->values();
 
         $oldItems = old('items', [
             ['item_name' => '', 'quantity' => 1, 'unit' => 'Nos', 'unit_price' => 0],
@@ -189,6 +192,7 @@
             display: flex;
             align-items: stretch;
             justify-content: space-between;
+            gap: 4px;
             min-height: 40px;
             overflow: hidden;
         }
@@ -196,17 +200,18 @@
         .bill-tab-left {
             display: flex;
             align-items: stretch;
-            flex-shrink: 0;
+            flex-shrink: 1;
+            min-width: 0;
         }
 
         .bill-curved-tab {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 6px 10px 6px 12px;
+            padding: 6px 9px 6px 11px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             letter-spacing: 0.01em;
             white-space: nowrap;
@@ -227,7 +232,7 @@
         }
 
         .bill-curved-tab-cap {
-            width: 24px;
+            width: 20px;
             height: 40px;
             flex-shrink: 0;
             display: block;
@@ -238,10 +243,11 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 8px;
-            padding: 4px 12px 4px 6px;
+            gap: 6px;
+            padding: 4px 8px 4px 2px;
             flex-wrap: nowrap;
             min-width: 0;
+            flex-shrink: 1;
         }
 
         .bill-card-body {
@@ -911,19 +917,40 @@
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="bill-select">
                                         <option value="">-- Select Department --</option>
                                         @foreach($departments as $dept)
+                                            @php
+                                                $deptHeadsJson = $dept->budgetHeads->map(function ($h) {
+                                                    return [
+                                                        'id' => $h->id,
+                                                        'code' => (string) ($h->head_code ?? ''),
+                                                        'name' => (string) ($h->head_name ?? ''),
+                                                        'original_budget' => (float) ($h->original_budget ?? 0),
+                                                        'released_budget' => (float) ($h->released_budget ?? 0),
+                                                        'spent' => (float) ($h->expenditure ?? 0),
+                                                        'released_balance' => (float) $h->released_balance,
+                                                        'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
+                                                        'quarters' => $h->quarters->mapWithKeys(fn ($q) => [
+                                                            (int) $q->quarter_number => [
+                                                                'released_budget' => (float) ($q->released_budget ?? 0),
+                                                                'spent' => (float) ($q->expenditure ?? 0),
+                                                                'released_balance' => (float) ($q->released_budget_balance ?? max(0, (float) $q->released_budget - (float) $q->expenditure)),
+                                                            ],
+                                                        ])->all(),
+                                                    ];
+                                                })->values();
+                                            @endphp
                                             <option value="{{ $dept->id }}"
                                                     data-name="{{ $dept->name }}"
                                                     data-code="{{ $dept->code }}"
                                                     data-cost-center="{{ $dept->cost_center ?? '' }}"
-                                                    data-released="{{ $dept->total_released_budget ?? 0 }}"
-                                                    data-total-spent="{{ $dept->total_spent ?? 0 }}"
-                                                    data-available="{{ $dept->available_budget }}"
+                                                    data-released="{{ $dept->releasedBudgetTotal() }}"
+                                                    data-total-spent="{{ $dept->expenditureTotal() }}"
+                                                    data-available="{{ $dept->availableReleasedBudget() }}"
                                                     data-comm-applicable="{{ $dept->commission_applicable ? '1' : '0' }}"
                                                     data-comm-type="{{ $dept->commission_type ?? 'percentage' }}"
                                                     data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
                                                     data-comm-rate="{{ (float) ($dept->commission_rate ?? 0) }}"
                                                     data-comm-fixed="{{ (float) ($dept->commission_fixed_amount ?? 0) }}"
-                                                    data-heads='@json($dept->budgetHeads)'
+                                                    data-heads='@json($deptHeadsJson)'
                                                     {{ (string) old('department_id', $selectedDeptId) === (string) $dept->id ? 'selected' : '' }}>
                                                 {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
                                             </option>
@@ -954,7 +981,7 @@
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="quarter_select">Quarter</label>
-                                    <select name="quarter" id="quarter_select" onchange="window.quarterManuallyChanged = true;" class="bill-select">
+                                    <select name="quarter" id="quarter_select" onchange="window.quarterManuallyChanged = true; if(typeof refreshQuarterHeadOptions==='function') refreshQuarterHeadOptions();" class="bill-select">
                                         <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                         <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
                                         <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
@@ -1009,9 +1036,9 @@
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="head_desc_select">Account Head Description</label>
-                                    <select name="head_description" id="head_desc_select" class="bill-select">
+                                    <select name="head_description" id="head_desc_select" onchange="handleHeadDescChange()" data-default-descs='@json($headDescriptions->values())' class="bill-select">
                                         @foreach($headDescriptions as $descOpt)
-                                            <option value="{{ $descOpt }}" {{ old('head_description', 'Others') === $descOpt ? 'selected' : '' }}>
+                                            <option value="{{ $descOpt }}" {{ old('head_description', '') === $descOpt ? 'selected' : '' }}>
                                                 {{ $descOpt }}
                                             </option>
                                         @endforeach
@@ -1060,7 +1087,9 @@
                                                 <option value="{{ $company->id }}"
                                                         data-name="{{ $company->name }}"
                                                         data-template-key="{{ $company->original_template_key ?? ($company->invoice_template ?? '') }}"
-                                                        data-vendor-type="{{ $company->vendor_type === 'AG Sindh' || empty($company->vendor_no) && !empty($company->vendor_ag_sindh) ? 'AG Sindh' : 'AGPR' }}"
+                                                        data-vendor-type="{{ ($company->vendor_type === 'AG Sindh' || (empty($company->vendor_no) && !empty($company->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR' }}"
+                                                        data-vendor-agpr="{{ $company->vendor_no ?? '' }}"
+                                                        data-vendor-ag-sindh="{{ $company->vendor_ag_sindh ?? '' }}"
                                                         data-vendor-no="{{ $company->vendor_no ?? ($company->vendor_ag_sindh ?? '') }}"
                                                         data-ntn="{{ $company->ntn ?? '' }}"
                                                         data-strn="{{ $company->gst ?? '' }}"
@@ -1073,7 +1102,7 @@
                                     </div>
                                     <div>
                                         <label class="bill-field-label" for="company_vendor_type">Vendor Type</label>
-                                        <select name="vendor_type" id="company_vendor_type" class="bill-select">
+                                        <select name="vendor_type" id="company_vendor_type" onchange="handleVendorTypeChange()" class="bill-select">
                                             <option value="AGPR" {{ $initialVendorType !== 'AG Sindh' ? 'selected' : '' }}>AGPR</option>
                                             <option value="AG Sindh" {{ $initialVendorType === 'AG Sindh' ? 'selected' : '' }}>AG Sindh</option>
                                         </select>
@@ -1177,48 +1206,8 @@
                         </div>
                     </div>
 
-                    <!-- COLUMN 3: INVOICE FINANCIAL SUMMARY + BUDGET COMPLIANCE -->
+                    <!-- COLUMN 3: BUDGET COMPLIANCE + INVOICE FINANCIAL SUMMARY -->
                     <div class="bill-col-stack">
-                        <!-- Card: Invoice Financial Summary -->
-                        <div class="bill-card">
-                            <div class="bill-section-bar">
-                                <div class="bill-tab-left">
-                                    <div class="bill-curved-tab">
-                                        <span class="bill-tab-circle"><i class="fa-solid fa-coins"></i></span>
-                                        <span>Invoice Financial Summary</span>
-                                    </div>
-                                    <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
-                                    </svg>
-                                </div>
-                                <div class="bill-bar-right">
-                                    <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-extrabold text-blue-700 whitespace-nowrap">Editable in % or PKR</span>
-                                </div>
-                            </div>
-
-                            <div class="bill-card-body flex flex-col justify-between gap-2.5">
-                                <div class="space-y-2 text-[13px]">
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-semibold text-slate-600">Subtotal (Gross Items)</span>
-                                        <span id="subtotal_display" class="font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-semibold text-slate-600">Sales Tax (GST)</span>
-                                        <span id="summary_gst_display" class="font-extrabold text-red-600 tabular-nums">+ PKR 0.00</span>
-                                    </div>
-                                    <div id="summary_ded_row" class="hidden flex items-center justify-between">
-                                        <span class="font-semibold text-slate-600">Withholding Tax (WHT)</span>
-                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR 0.00</span>
-                                    </div>
-                                </div>
-
-                                <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between">
-                                    <span class="text-[13px] font-extrabold tracking-wide text-slate-900">Net Payable:</span>
-                                    <span id="net_display" class="text-[18px] font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Card: Budget Compliance -->
                         <div class="bill-card" id="budget-alert-box">
                             <div class="bill-section-bar">
@@ -1233,12 +1222,12 @@
                                 </div>
                             </div>
 
-                            <div class="bill-card-body flex flex-col justify-between">
+                            <div class="bill-card-body flex flex-col gap-2.5">
                                 <div id="budget-alert-banner" class="rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug">
                                     <span id="budget-alert-text">Please select a target department to verify available (Released) Budget Balance.</span>
                                 </div>
 
-                                <div class="bill-comp-grid">
+                                <div class="bill-comp-grid" style="margin-top: 0;">
                                     <div class="bill-comp-tile bill-comp-blue">
                                         <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></div>
                                         <span class="bill-comp-k text-[#173870]">Released Budget</span>
@@ -1269,6 +1258,43 @@
                                 </div>
 
                                 @include('bills.partials.commission_and_limit_widget')
+                            </div>
+                        </div>
+
+                        <!-- Card: Invoice Financial Summary -->
+                        <div class="bill-card">
+                            <div class="bill-section-bar">
+                                <div class="bill-tab-left">
+                                    <div class="bill-curved-tab">
+                                        <span class="bill-tab-circle"><i class="fa-solid fa-coins"></i></span>
+                                        <span>Invoice Financial Summary</span>
+                                    </div>
+                                    <svg class="bill-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="bill-card-body flex flex-col justify-between gap-3">
+                                <div class="space-y-2.5 text-[13px]">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-semibold text-slate-600">Subtotal (Gross Items)</span>
+                                        <span id="subtotal_display" class="font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-semibold text-slate-600">Sales Tax (GST)</span>
+                                        <span id="summary_gst_display" class="font-extrabold text-red-600 tabular-nums">+ PKR 0.00</span>
+                                    </div>
+                                    <div id="summary_ded_row" class="hidden flex items-center justify-between">
+                                        <span class="font-semibold text-slate-600">Withholding Tax (WHT)</span>
+                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR 0.00</span>
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-slate-200 pt-3 flex items-center justify-between">
+                                    <span class="text-[13px] font-extrabold tracking-wide text-slate-900">Net Payable:</span>
+                                    <span id="net_display" class="text-[18px] font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1637,8 +1663,39 @@
         let lastDeductionSource = 'amount';
         let rowSeq = {{ count($oldItems) }};
         let activeHeadBalance = null;
+        let currentDeptHeads = [];
+        window.currentBillNetPayable = 0;
+        window.currentBillReleasedPool = 0;
         let formDirty = false;
         window.quarterManuallyChanged = false;
+
+        function getSelectedQuarterNumber() {
+            const qVal = (document.getElementById('quarter_select')?.value || '').toLowerCase();
+            if (qVal.includes('1st') || qVal.includes('q1')) return 1;
+            if (qVal.includes('2nd') || qVal.includes('q2')) return 2;
+            if (qVal.includes('3rd') || qVal.includes('q3')) return 3;
+            if (qVal.includes('4th') || qVal.includes('q4')) return 4;
+            return null;
+        }
+
+        function getHeadQuarterMetrics(h) {
+            const qNum = getSelectedQuarterNumber();
+            const qMap = h && h.quarters ? h.quarters : null;
+            const annualRel = parseFloat(h.released_budget ?? h.allocated_budget ?? 0) || 0;
+            const annualSpent = parseFloat(h.spent ?? h.expenditure ?? 0) || 0;
+            const annualBal = (h.released_balance !== undefined && h.released_balance !== null)
+                ? Math.max(0, parseFloat(h.released_balance) || 0)
+                : Math.max(0, annualRel - annualSpent);
+
+            if (qNum !== null && qMap && Object.prototype.hasOwnProperty.call(qMap, qNum)) {
+                const qData = qMap[qNum];
+                const qRel = parseFloat(qData.released_budget ?? 0) || 0;
+                const qSpent = parseFloat(qData.spent ?? 0) || 0;
+                const qBal = Math.min(annualBal, Math.max(0, parseFloat(qData.released_balance ?? (qRel - qSpent)) || 0));
+                return { rel: qRel, spent: qSpent, bal: qBal };
+            }
+            return { rel: annualRel, spent: annualSpent, bal: annualBal };
+        }
 
         function fmtMoney(n) {
             return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1685,6 +1742,128 @@
             if (hidden) hidden.value = hc ? `${hc}${hd ? ' - ' + hd : ''}` : hd;
         }
 
+        function populateHeadAndDescriptionSelectors(preserveSelection = false) {
+            const deptSel = document.getElementById('department_select');
+            const headSel = document.getElementById('budget_head_select');
+            const descSelect = document.getElementById('head_desc_select');
+            const deptSelected = Boolean(deptSel && deptSel.value);
+            const prevHeadId = preserveSelection ? (headSel?.value || '') : '';
+            const prevDescVal = preserveSelection ? (descSelect?.value || '') : '';
+
+            if (headSel) {
+                headSel.innerHTML = '<option value="">-- Select Product / Head --</option>';
+            }
+            activeHeadBalance = null;
+            document.getElementById('head-active-banner')?.classList.add('hidden');
+
+            const masterDescs = (() => {
+                try {
+                    return JSON.parse(descSelect?.getAttribute('data-default-descs') || '[]');
+                } catch (e) {
+                    return [];
+                }
+            })();
+
+            const headMetrics = currentDeptHeads.map(h => {
+                const m = getHeadQuarterMetrics(h);
+                return { head: h, rel: m.rel, spent: m.spent, bal: m.bal };
+            });
+
+            const activeHeadEntries = headMetrics.filter(x => x.bal > 0.009);
+            const frozenHeadEntries = headMetrics.filter(x => x.bal <= 0.009);
+
+            if (headSel && deptSelected) {
+                activeHeadEntries.forEach(({ head: h, rel, spent, bal }) => {
+                    const o = document.createElement('option');
+                    o.value = h.id;
+                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(bal)}`;
+                    o.setAttribute('data-code', h.code || '');
+                    o.setAttribute('data-name', h.name || '');
+                    o.setAttribute('data-released', rel);
+                    o.setAttribute('data-spent', spent);
+                    o.setAttribute('data-balance', bal);
+                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
+                    if (prevHeadId && String(h.id) === String(prevHeadId)) {
+                        o.selected = true;
+                    }
+                    headSel.appendChild(o);
+                });
+
+                frozenHeadEntries.forEach(({ head: h, rel, spent, bal }) => {
+                    const o = document.createElement('option');
+                    o.value = h.id;
+                    o.disabled = true;
+                    o.style.color = '#94A3B8';
+                    o.textContent = `🔒 ` + (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` (Frozen — PKR 0.00)`;
+                    o.setAttribute('data-code', h.code || '');
+                    o.setAttribute('data-name', h.name || '');
+                    o.setAttribute('data-released', rel);
+                    o.setAttribute('data-spent', spent);
+                    o.setAttribute('data-balance', bal);
+                    headSel.appendChild(o);
+                });
+            }
+
+            if (descSelect) {
+                descSelect.innerHTML = '';
+                const activeNamesSet = new Set();
+
+                if (!deptSelected) {
+                    descSelect.appendChild(new Option('-- Select Department First --', ''));
+                } else if (activeHeadEntries.length === 0) {
+                    descSelect.appendChild(new Option('-- No Budgeted Head Available (All Frozen) --', ''));
+                } else {
+                    descSelect.appendChild(new Option('-- Select Active Account Head --', ''));
+                    activeHeadEntries.forEach(({ head: h, bal }) => {
+                        const labelName = (h.name || '').trim() || (h.code || 'Budget Head');
+                        activeNamesSet.add(labelName.toLowerCase());
+                        const o = document.createElement('option');
+                        o.value = h.name || labelName;
+                        o.textContent = `${h.name || labelName} (Avail: PKR ${fmtMoney(bal)})`;
+                        o.setAttribute('data-head-id', h.id);
+                        o.setAttribute('data-code', h.code || '');
+                        o.setAttribute('data-balance', bal);
+                        if (prevDescVal && o.value.toLowerCase() === prevDescVal.toLowerCase()) {
+                            o.selected = true;
+                        }
+                        descSelect.appendChild(o);
+                    });
+                }
+
+                // Append department's exhausted heads first, then unbudgeted master descriptions — ALL Frozen/Disabled
+                frozenHeadEntries.forEach(({ head: h }) => {
+                    const labelName = (h.name || '').trim();
+                    if (!labelName || activeNamesSet.has(labelName.toLowerCase())) return;
+                    activeNamesSet.add(labelName.toLowerCase());
+                    const o = document.createElement('option');
+                    o.value = labelName;
+                    o.disabled = true;
+                    o.style.color = '#94A3B8';
+                    o.textContent = `🔒 ${labelName} (Frozen — Budget PKR 0.00)`;
+                    descSelect.appendChild(o);
+                });
+
+                masterDescs.forEach(desc => {
+                    const d = String(desc || '').trim();
+                    if (!d || activeNamesSet.has(d.toLowerCase())) return;
+                    activeNamesSet.add(d.toLowerCase());
+                    const o = document.createElement('option');
+                    o.value = d;
+                    o.disabled = true;
+                    o.style.color = '#94A3B8';
+                    o.textContent = `🔒 ${d} (Frozen — No Budget)`;
+                    descSelect.appendChild(o);
+                });
+            }
+
+            // Auto-select single active budgeted head if nothing active is selected yet
+            if (headSel && !headSel.value && activeHeadEntries.length === 1) {
+                headSel.value = String(activeHeadEntries[0].head.id);
+            }
+
+            handleBudgetHeadChange();
+        }
+
         function updateDepartmentDetails() {
             const deptSel = document.getElementById('department_select');
             const headSel = document.getElementById('budget_head_select');
@@ -1692,34 +1871,27 @@
             if (!deptSel || !headSel) return;
 
             const opt = deptSel.options[deptSel.selectedIndex];
-            headSel.innerHTML = '<option value="">-- Select Product / Head --</option>';
-            activeHeadBalance = null;
-            document.getElementById('head-active-banner')?.classList.add('hidden');
+            currentDeptHeads = [];
 
             if (opt && opt.value) {
                 const cc = opt.getAttribute('data-cost-center') || opt.getAttribute('data-code') || '';
-                if (ccInput && !ccInput.value.trim() && cc) {
+                if (ccInput && cc) {
                     ccInput.value = cc;
                 }
-                let heads = [];
                 try {
-                    heads = JSON.parse(opt.getAttribute('data-heads') || '[]');
-                } catch (e) { heads = []; }
-
-                heads.forEach(h => {
-                    const o = document.createElement('option');
-                    o.value = h.id;
-                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head');
-                    o.setAttribute('data-code', h.code || '');
-                    o.setAttribute('data-name', h.name || '');
-                    o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
-                    o.setAttribute('data-spent', h.spent ?? 0);
-                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
-                    headSel.appendChild(o);
-                });
+                    currentDeptHeads = JSON.parse(opt.getAttribute('data-heads') || '[]');
+                } catch (e) { currentDeptHeads = []; }
             }
 
+            populateHeadAndDescriptionSelectors(false);
+
             if (typeof syncOrganizationBadgeFromDept === 'function') syncOrganizationBadgeFromDept();
+            calcTotals();
+            formDirty = true;
+        }
+
+        function refreshQuarterHeadOptions() {
+            populateHeadAndDescriptionSelectors(true);
             calcTotals();
             formDirty = true;
         }
@@ -1731,24 +1903,24 @@
             const banner = document.getElementById('head-active-banner');
             const opt = headSel?.options[headSel.selectedIndex];
 
-            if (opt && opt.value) {
+            if (opt && opt.value && !opt.disabled) {
                 const hCode = opt.getAttribute('data-code') || '';
                 const hName = opt.getAttribute('data-name') || '';
+                const balAttr = opt.getAttribute('data-balance');
                 const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
                 const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
-                activeHeadBalance = Math.max(0, rel - spent);
+                activeHeadBalance = balAttr !== null ? Math.max(0, parseFloat(balAttr) || 0) : Math.max(0, rel - spent);
 
-                if (codeInput && hCode) codeInput.value = hCode;
+                if (codeInput) codeInput.value = hCode;
                 if (descSelect && hName) {
-                    let exists = Array.from(descSelect.options).some(o => o.value === hName);
-                    if (!exists) {
-                        const newOpt = new Option(hName, hName);
-                        descSelect.add(newOpt);
+                    const matchOpt = Array.from(descSelect.options).find(o => !o.disabled && (o.getAttribute('data-head-id') === String(opt.value) || o.value.toLowerCase() === hName.toLowerCase()));
+                    if (matchOpt) {
+                        descSelect.value = matchOpt.value;
                     }
-                    descSelect.value = hName;
                 }
                 if (banner) {
-                    document.getElementById('banner-head-name').textContent = (hCode ? hCode + ' - ' : '') + hName;
+                    const displayLabel = [hCode, hName].filter(Boolean).join(' - ') || 'Budget Head';
+                    document.getElementById('banner-head-name').textContent = displayLabel;
                     document.getElementById('banner-head-rem').textContent = 'PKR ' + fmtMoney(activeHeadBalance);
                     banner.classList.remove('hidden');
                 }
@@ -1758,6 +1930,31 @@
             }
             syncHeadOfAccountHidden();
             calcTotals();
+        }
+
+        function handleHeadDescChange() {
+            const descSelect = document.getElementById('head_desc_select');
+            const headSel = document.getElementById('budget_head_select');
+            if (!descSelect || !headSel) return;
+
+            const selOpt = descSelect.options[descSelect.selectedIndex];
+            if (!selOpt || selOpt.disabled) {
+                if (headSel) headSel.value = '';
+                handleBudgetHeadChange();
+                return;
+            }
+
+            const linkedId = selOpt.getAttribute('data-head-id');
+            if (linkedId && Array.from(headSel.options).some(o => String(o.value) === String(linkedId) && !o.disabled)) {
+                headSel.value = linkedId;
+            } else if (selOpt.value) {
+                const byName = Array.from(headSel.options).find(o => !o.disabled && (o.getAttribute('data-name') || '').toLowerCase() === selOpt.value.toLowerCase());
+                if (byName) headSel.value = byName.value;
+            } else {
+                headSel.value = '';
+            }
+            handleBudgetHeadChange();
+            formDirty = true;
         }
 
         function quickFillHeadBill() {
@@ -1771,27 +1968,59 @@
             calcTotals();
         }
 
-        function updateCompanyDetails() {
+        function handleVendorTypeChange(forceUpdate = true) {
+            const sel = document.getElementById('company_select');
+            const opt = sel?.options[sel.selectedIndex];
+            const vTypeSel = document.getElementById('company_vendor_type');
+            const vNoInput = document.getElementById('company_vendor_no');
+            const vAgprHidden = document.getElementById('company_agpr_no');
+            if (!opt || !opt.value || !vTypeSel || !vNoInput) return;
+
+            const vType = vTypeSel.value === 'AG Sindh' ? 'AG Sindh' : 'AGPR';
+            const agprNo = opt.getAttribute('data-vendor-agpr') || '';
+            const agSindhNo = opt.getAttribute('data-vendor-ag-sindh') || '';
+            const mappedNo = vType === 'AG Sindh' ? agSindhNo : agprNo;
+
+            if (forceUpdate || !vNoInput.value.trim()) {
+                vNoInput.value = mappedNo;
+                if (vAgprHidden) vAgprHidden.value = mappedNo;
+            }
+            formDirty = true;
+        }
+
+        function updateCompanyDetails(isUserChange = true) {
             const sel = document.getElementById('company_select');
             const opt = sel?.options[sel.selectedIndex];
             if (opt && opt.value) {
                 const rawType = opt.getAttribute('data-vendor-type') || 'AGPR';
                 const vType = rawType === 'AG Sindh' ? 'AG Sindh' : 'AGPR';
                 const vTypeSel = document.getElementById('company_vendor_type');
-                if (vTypeSel) {
+                if (vTypeSel && isUserChange) {
                     if (!Array.from(vTypeSel.options).some(o => o.value === vType)) {
                         vTypeSel.add(new Option(vType, vType));
                     }
                     vTypeSel.value = vType;
                 }
-                const vNo = opt.getAttribute('data-vendor-no') || '';
-                document.getElementById('company_vendor_no').value = vNo;
-                document.getElementById('company_agpr_no').value = vNo;
-                document.getElementById('company_ntn').value = opt.getAttribute('data-ntn') || '';
-                document.getElementById('company_strn').value = opt.getAttribute('data-strn') || '';
-                document.getElementById('company_sst').value = opt.getAttribute('data-sst') || '';
+                const activeType = (vTypeSel?.value === 'AG Sindh') ? 'AG Sindh' : 'AGPR';
+                const vNo = activeType === 'AG Sindh'
+                    ? (opt.getAttribute('data-vendor-ag-sindh') || '')
+                    : (opt.getAttribute('data-vendor-agpr') || opt.getAttribute('data-vendor-no') || '');
+                const vNoEl = document.getElementById('company_vendor_no');
+                const vAgprEl = document.getElementById('company_agpr_no');
+                if (vNoEl && (isUserChange || !vNoEl.value.trim())) vNoEl.value = vNo;
+                if (vAgprEl && (isUserChange || !vAgprEl.value.trim())) vAgprEl.value = vNo;
+
+                if (isUserChange || !document.getElementById('company_ntn').value.trim()) {
+                    document.getElementById('company_ntn').value = opt.getAttribute('data-ntn') || '';
+                }
+                if (isUserChange || !document.getElementById('company_strn').value.trim()) {
+                    document.getElementById('company_strn').value = opt.getAttribute('data-strn') || '';
+                }
+                if (isUserChange || !document.getElementById('company_sst').value.trim()) {
+                    document.getElementById('company_sst').value = opt.getAttribute('data-sst') || '';
+                }
             }
-            formDirty = true;
+            if (isUserChange) formDirty = true;
         }
 
         function handleTaxModeChange() {
@@ -1887,20 +2116,25 @@
             }
 
             const deptAvail = parseFloat(opt.getAttribute('data-available') || '0') || 0;
-            const releasedPool = activeHeadBalance !== null ? activeHeadBalance : deptAvail;
-            const remaining = releasedPool - netBill;
+            const netVal = parseFloat(netBill) || 0;
+            const releasedPool = activeHeadBalance !== null ? Math.min(activeHeadBalance, deptAvail) : deptAvail;
+            const remaining = releasedPool - netVal;
+            window.currentBillNetPayable = netVal;
+            window.currentBillReleasedPool = releasedPool;
 
             if (availEl) availEl.textContent = 'PKR ' + fmtMoney(releasedPool);
             if (remEl) remEl.textContent = (remaining < 0 ? '-PKR ' : 'PKR ') + fmtMoney(Math.abs(remaining));
 
             const remWave = document.getElementById('comp-rem-wave');
-            if (remaining < 0) {
+            if (remaining < -0.009 || releasedPool <= 0.009) {
                 remTile.className = 'bill-comp-tile bill-comp-red';
                 remLabel.className = 'bill-comp-k text-[#881E3F]';
                 remEl.className = 'bill-comp-v text-[#881E3F] tabular-nums';
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.95"/>';
                 alertBanner.className = 'rounded-lg border border-red-300 bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-800 leading-snug';
-                alertText.textContent = 'Budget Exceeded: Net Payable exceeds available Released Budget. Reduce items or release more budget.';
+                alertText.textContent = releasedPool <= 0.009
+                    ? 'Zero Available Released Budget (PKR 0.00): Cannot create a bill until budget funds are released for this department / head.'
+                    : 'Budget Exceeded: Net Payable exceeds available Released Budget. Reduce items or release more budget.';
             } else {
                 remTile.className = 'bill-comp-tile bill-comp-green';
                 remLabel.className = 'bill-comp-k text-[#315D32]';
@@ -2257,6 +2491,31 @@
                 e.preventDefault();
                 return false;
             }
+
+            const deptSel = document.getElementById('department_select');
+            const headSel = document.getElementById('budget_head_select');
+            if (!deptSel || !deptSel.value) {
+                e.preventDefault();
+                alert('Please select a Target Department before saving.');
+                deptSel?.focus();
+                return false;
+            }
+
+            if (currentDeptHeads.length > 0 && (!headSel || !headSel.value)) {
+                e.preventDefault();
+                alert('Please select an active budgeted Head / Product before creating this bill.');
+                headSel?.focus();
+                return false;
+            }
+
+            const netBill = parseFloat(window.currentBillNetPayable || 0) || 0;
+            const pool = parseFloat(window.currentBillReleasedPool || 0) || 0;
+            if (pool <= 0.009 || netBill > (pool + 0.009)) {
+                e.preventDefault();
+                alert(`Account Head Budget Exceeded: Bill payable (PKR ${fmtMoney(netBill)}) exceeds available Released Budget Balance (PKR ${fmtMoney(pool)}).`);
+                return false;
+            }
+
             if (btn) {
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting Bill...</span>';
@@ -2269,7 +2528,7 @@
             if (invDateEl) handleBillDateChange(invDateEl.value);
 
             updateDepartmentDetails();
-            updateCompanyDetails();
+            updateCompanyDetails(false);
             updateItemsRowMeta();
             syncHeadOfAccountHidden();
 

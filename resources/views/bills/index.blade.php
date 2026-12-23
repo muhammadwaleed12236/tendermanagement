@@ -24,6 +24,7 @@
         modalBillId: null,
         modalBillNo: '',
         modalQtnNum: 1,
+        modalMarkup: 0,
         modalCompanyId: '{{ $companies->first()?->id ?? 1 }}',
         modalDefaultCompanyId: '{{ $companies->first()?->id ?? 1 }}',
         modalDefaultCompanyName: '',
@@ -333,21 +334,21 @@
                                                 <div class="py-1">
                                                     <div class="px-3 py-1 text-[10px] font-bold text-slate-400 tracking-wider">Company Quotations</div>
                                                     @if($s1)
-                                                        <a href="{{ route('bills.quotation', [$bill, 1]) }}?company_id={{ $s1->id }}" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-semibold">
+                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s1->id }}&markup=0" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-semibold">
                                                             <span class="truncate">{{ $s1->company_name }}</span>
                                                             <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">Default</span>
                                                         </a>
                                                     @endif
                                                     @if($s2 && $s2->id !== $s1?->id)
-                                                        <a href="{{ route('bills.quotation', [$bill, 2]) }}?company_id={{ $s2->id }}" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
+                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s2->id }}&markup=0" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
                                                             <span class="truncate">{{ $s2->company_name }}</span>
-                                                            <span class="text-[10px] font-bold text-slate-500 shrink-0">+5%</span>
+                                                            <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">Quote</span>
                                                         </a>
                                                     @endif
                                                     @if($s3 && $s3->id !== $s1?->id && $s3->id !== $s2?->id)
-                                                        <a href="{{ route('bills.quotation', [$bill, 3]) }}?company_id={{ $s3->id }}" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
+                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s3->id }}&markup=0" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
                                                             <span class="truncate">{{ $s3->company_name }}</span>
-                                                            <span class="text-[10px] font-bold text-slate-500 shrink-0">+8%</span>
+                                                            <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">Quote</span>
                                                         </a>
                                                     @endif
                                                     <button type="button"
@@ -441,30 +442,25 @@
                 </div>
 
                 <div class="p-5 space-y-4">
-                    <!-- 1. Quick Quotation Companies (Actual Company Names Replacing Quotation 1/2/3) -->
-                    <div>
-                        <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Select Quotation Company &amp; Rate Tier</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <button type="button"
-                                    @click="modalQtnNum = 1; modalCompanyId = modalSlot1Id;"
-                                    :style="modalQtnNum == 1 ? 'background-color: #1f62d6; color: #ffffff; border-color: #1a54bd;' : 'background-color: #f8fafd; color: #0e2443; border-color: #d5e0ec;'"
-                                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 shadow-sm">
-                                <div class="text-xs font-extrabold leading-snug line-clamp-2" x-text="modalSlot1Name"></div>
-                                <span class="text-[10px] font-bold opacity-85">Bill Default · L1 (0%)</span>
+                    <!-- 1. Manual Quotation Markup & Quick Company Select -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-extrabold tracking-wide mb-1.5" style="color: #0e2443;">Quotation Markup (%)</label>
+                            <div class="flex items-center border rounded-xl bg-white px-3 py-2" style="border-color: #cbd5e1;">
+                                <input type="number" step="0.01" min="0" x-model="modalMarkup"
+                                       class="w-full text-xs font-bold border-0 p-0 focus:ring-0" style="color: #0e2443;"
+                                       placeholder="0.00">
+                                <span class="text-xs font-bold text-slate-500 ml-1">%</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" @click="modalQtnNum = 1; modalCompanyId = modalSlot1Id;"
+                                    :style="Number(modalCompanyId) == Number(modalSlot1Id) ? 'background:#1f62d6;color:#fff;border-color:#1a54bd;' : 'background:#f8fafd;color:#0e2443;border-color:#d5e0ec;'"
+                                    class="flex-1 px-2.5 py-2 rounded-xl border text-[11px] font-bold truncate" x-text="modalSlot1Name || 'Primary'">
                             </button>
-                            <button type="button"
-                                    @click="modalQtnNum = 2; modalCompanyId = modalSlot2Id;"
-                                    :style="modalQtnNum == 2 ? 'background-color: #1f62d6; color: #ffffff; border-color: #1a54bd;' : 'background-color: #f8fafd; color: #0e2443; border-color: #d5e0ec;'"
-                                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 shadow-sm">
-                                <div class="text-xs font-extrabold leading-snug line-clamp-2" x-text="modalSlot2Name"></div>
-                                <span class="text-[10px] font-bold opacity-85">Alternate · +5% Rate</span>
-                            </button>
-                            <button type="button"
-                                    @click="modalQtnNum = 3; modalCompanyId = modalSlot3Id;"
-                                    :style="modalQtnNum == 3 ? 'background-color: #1f62d6; color: #ffffff; border-color: #1a54bd;' : 'background-color: #f8fafd; color: #0e2443; border-color: #d5e0ec;'"
-                                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 shadow-sm">
-                                <div class="text-xs font-extrabold leading-snug line-clamp-2" x-text="modalSlot3Name"></div>
-                                <span class="text-[10px] font-bold opacity-85">Alternate · +8% Rate</span>
+                            <button type="button" @click="modalQtnNum = 2; modalCompanyId = modalSlot2Id;"
+                                    :style="Number(modalCompanyId) == Number(modalSlot2Id) ? 'background:#1f62d6;color:#fff;border-color:#1a54bd;' : 'background:#f8fafd;color:#0e2443;border-color:#d5e0ec;'"
+                                    class="flex-1 px-2.5 py-2 rounded-xl border text-[11px] font-bold truncate" x-text="modalSlot2Name || 'Alternate'">
                             </button>
                         </div>
                     </div>
@@ -506,8 +502,8 @@
                     <!-- Footer buttons -->
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                         <button type="button" @click="qtnModalOpen = false" class="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800 border border-slate-200 rounded-lg bg-white">Cancel</button>
-                        <a :href="'/bills/' + modalBillId + '/quotation/' + modalQtnNum + '?company_id=' + modalCompanyId + '&print_mode=' + modalPrintMode"
-                           @click.prevent="const targetUrl = '/bills/' + modalBillId + '/quotation/' + modalQtnNum + '?company_id=' + modalCompanyId + '&print_mode=' + modalPrintMode; qtnModalOpen = false; window.location.href = targetUrl;"
+                        <a :href="'/bills/' + modalBillId + '/invoice-design?doc_type=quotation&quotation_company_id=' + modalCompanyId + '&markup=' + (modalMarkup || 0) + '&print_mode=' + modalPrintMode"
+                           @click.prevent="const targetUrl = '/bills/' + modalBillId + '/invoice-design?doc_type=quotation&quotation_company_id=' + modalCompanyId + '&markup=' + (modalMarkup || 0) + '&print_mode=' + modalPrintMode; qtnModalOpen = false; window.location.href = targetUrl;"
                            class="px-5 py-2.5 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
                            style="background: #1f62d6; color: #ffffff;">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>

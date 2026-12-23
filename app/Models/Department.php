@@ -82,13 +82,26 @@ class Department extends Model
     }
 
     /**
-     * Available balance inside the RELEASED budget limit
+     * Available balance inside the RELEASED budget limit.
+     * Uses budget-head remaining balances when configured, otherwise subtracts active (approved/paid) bills.
      */
     public function availableReleasedBudget(): float
     {
+        $heads = $this->relationLoaded('budgetHeads') ? $this->budgetHeads : $this->budgetHeads()->get();
+        if ($heads->isNotEmpty()) {
+            return $this->releasedBalanceTotal();
+        }
         $released = $this->totalReleasedBudget();
-        $spent = $this->totalSpent();
+        $spent = (float) $this->bills()->whereIn('status', ['approved', 'paid'])->sum('net_amount');
         return (float) max(0, $released - $spent);
+    }
+
+    /**
+     * Accessor so $department->available_budget always reflects available released budget.
+     */
+    public function getAvailableBudgetAttribute(): float
+    {
+        return $this->availableReleasedBudget();
     }
 
     /**

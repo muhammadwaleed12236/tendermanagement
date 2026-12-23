@@ -7,7 +7,7 @@
     <title>{{ $activeDocMeta['label'] ?? 'Document' }} #{{ $bill->bill_number }} — Print Preview Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Open+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style id="studio-dynamic-page-style">
         @page {
@@ -688,10 +688,16 @@
                     @endforeach
                 </div>
 
-                <div class="markup-row" title="Quotation Rate Markup vs Saved Bill">
-                    <button type="button" class="markup-pill {{ $markupPercent == 0 ? 'active' : '' }}" data-markup="0" onclick="setQuotationMarkup(0)">Base (0%)</button>
-                    <button type="button" class="markup-pill {{ $markupPercent == 5 ? 'active' : '' }}" data-markup="5" onclick="setQuotationMarkup(5)">+5%</button>
-                    <button type="button" class="markup-pill {{ $markupPercent == 8 ? 'active' : '' }}" data-markup="8" onclick="setQuotationMarkup(8)">+8%</button>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:9px;padding:7px 10px;margin:8px 0;" title="Quotation Rate Markup vs Saved Bill">
+                    <label for="studio_q_markup_input" style="font-size:11.5px;font-weight:800;color:#0b2863;white-space:nowrap;">Quotation Markup (%):</label>
+                    <div style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #93c5fd;border-radius:7px;padding:3px 8px;">
+                        <input type="number" id="studio_q_markup_input" step="0.01" min="0"
+                               value="{{ number_format((float) $markupPercent, 2, '.', '') }}"
+                               oninput="handleQuotationMarkupInput(this.value)"
+                               onchange="setQuotationMarkup(this.value)"
+                               style="width:64px;border:none;outline:none;text-align:right;font-size:12.5px;font-weight:800;color:#0b2863;background:transparent;">
+                        <span style="font-size:12px;font-weight:800;color:#1e40af;">%</span>
+                    </div>
                 </div>
 
                 <label class="switch-row" for="include_quotation_toggle">
@@ -855,12 +861,17 @@
         fetchPreview();
     }
 
-    function setQuotationMarkup(pct) {
+    let qMarkupTimer = null;
+    function handleQuotationMarkupInput(val) {
+        clearTimeout(qMarkupTimer);
+        qMarkupTimer = setTimeout(() => setQuotationMarkup(val), 220);
+    }
+
+    function setQuotationMarkup(rawPct) {
+        const pct = Math.max(0, parseFloat(rawPct === '' || rawPct === null ? '0' : rawPct) || 0);
         studioState.markup = pct;
-        document.getElementById('quotation_rate_badge').textContent = `+${pct}%`;
-        document.querySelectorAll('.markup-pill').forEach(p => {
-            p.classList.toggle('active', Number(p.dataset.markup) === Number(pct));
-        });
+        const badge = document.getElementById('quotation_rate_badge');
+        if (badge) badge.textContent = `+${pct}%`;
         fetchPreview();
     }
 

@@ -32,7 +32,11 @@
     $sbAdvance = $sbUser && !$sbUser->isVendor() && $sbUser->hasAnyPermission(['advance_payments.view', 'advance_payments.manage']);
     $sbTodos = $sbUser && $sbUser->hasAnyPermission(['todos.view', 'todos.manage']);
     $sbPendingTodosCount = $sbTodos ? \App\Models\Todo::pending()->count() : 0;
-    $sbSystemSettings = $sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('users.manage'));
+    $sbSystemSettings = $sbUser && $sbUser->hasAnyPermission(['settings.color_theme', 'settings.font_system', 'settings.backup', 'users.manage']);
+    $sbCanColorTheme = $sbUser && $sbUser->hasPermission('settings.color_theme');
+    $sbCanFontSystem = $sbUser && $sbUser->hasPermission('settings.font_system');
+    $sbCanBackup = $sbUser && $sbUser->hasPermission('settings.backup');
+    $sbCanCompanyProfile = $sbUser && $sbUser->hasPermission('company.profile');
 
     $activeTenderGroup = (request()->routeIs('tenders.*') && request('tender_type') !== 'epad' && request('type') !== 'epad') || request()->routeIs('tsp.*');
     $activeEpadsGroup = request()->routeIs('epads.*');
@@ -325,24 +329,36 @@
                 </button>
 
                 <div class="erp-subnav" x-show="openGroup === 'settings' && !sidebarCollapsed" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" style="{{ $activeSettingsGroup ? '' : 'display:none;' }}">
-                    @if($sbSystemSettings)
-                        <a href="{{ route('settings.color-theme') }}" class="erp-sub-item {{ request()->routeIs('settings.color-theme*') ? 'is-sub-active' : '' }}">
+                    @if($sbCanColorTheme || ($sbUser && $sbUser->isAdmin()))
+                        <a href="{{ route('settings.color-theme') }}" class="erp-sub-item {{ request()->routeIs('settings.color-theme*') ? 'is-sub-active' : '' }}" @if(!$sbCanColorTheme) style="opacity:0.72;" title="Frozen for 2nd Admin unless allowed by Primary System Admin" @endif>
                             <i class="fa-solid fa-palette"></i>
                             <span>Color Theme Setting</span>
+                            @if(!$sbCanColorTheme)
+                                <i class="fa-solid fa-lock text-[10px] text-amber-300 ml-auto shrink-0"></i>
+                            @endif
                         </a>
-                        <a href="{{ route('settings.font-system') }}" class="erp-sub-item {{ request()->routeIs('settings.font-system*') ? 'is-sub-active' : '' }}">
+                    @endif
+                    @if($sbCanFontSystem || ($sbUser && $sbUser->isAdmin()))
+                        <a href="{{ route('settings.font-system') }}" class="erp-sub-item {{ request()->routeIs('settings.font-system*') ? 'is-sub-active' : '' }}" @if(!$sbCanFontSystem) style="opacity:0.72;" title="Frozen for 2nd Admin unless allowed by Primary System Admin" @endif>
                             <i class="fa-solid fa-font"></i>
                             <span>Font System Setting</span>
+                            @if(!$sbCanFontSystem)
+                                <i class="fa-solid fa-lock text-[10px] text-amber-300 ml-auto shrink-0"></i>
+                            @endif
                         </a>
+                    @endif
+                    @if($sbCanBackup)
                         <a href="{{ route('system.backup.index') }}" class="erp-sub-item {{ request()->routeIs('system.backup.*') ? 'is-sub-active' : '' }}">
                             <i class="fa-solid fa-database"></i>
                             <span>Complete Data Backup</span>
                         </a>
                     @endif
-                    <a href="{{ route('company.profile') }}" class="erp-sub-item {{ request()->routeIs('company.profile') ? 'is-sub-active' : '' }}">
-                        <i class="fa-solid fa-building-shield"></i>
-                        <span>Company Profile</span>
-                    </a>
+                    @if($sbCanCompanyProfile)
+                        <a href="{{ route('company.profile') }}" class="erp-sub-item {{ request()->routeIs('company.profile') ? 'is-sub-active' : '' }}">
+                            <i class="fa-solid fa-building-shield"></i>
+                            <span>Company Profile</span>
+                        </a>
+                    @endif
                     <a href="{{ route('profile.edit') }}" class="erp-sub-item {{ request()->routeIs('profile.*') ? 'is-sub-active' : '' }}">
                         <i class="fa-solid fa-id-badge"></i>
                         <span>My Profile Overview</span>

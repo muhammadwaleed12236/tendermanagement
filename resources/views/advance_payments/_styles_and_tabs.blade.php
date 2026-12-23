@@ -287,7 +287,7 @@
         position: relative;
         overflow: hidden;
         border-radius: 18px;
-        padding: 14px 14px 18px;
+        padding: 14px 14px 22px;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -509,7 +509,7 @@
     .adv-tot-credit { background: #ECFDF5; border-color: #86EFAC; color: #15803D; }
     .adv-tot-out { background: #EFF6FF; border-color: #93C5FD; color: #0052B4; }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1240px) {
         .adv-layout { flex-direction: column; }
         .adv-sidebar { width: 100%; position: static; flex-direction: row; flex-wrap: wrap; }
         .adv-side-pill { flex: 1 1 180px; }

@@ -32,19 +32,23 @@
             onDepartmentChange() {
                 const info = this.departmentsMap[this.departmentId];
                 if (info) {
-                    this.costCenter = info.cost_center || this.costCenter;
+                    this.costCenter = (info.cost_center || this.costCenter || '').toUpperCase();
                     this.departmentName = info.name || this.departmentName;
                 }
                 this.refreshAdvanceSummary();
             },
 
             onCostCenterChange() {
-                const mappedId = this.costCenterToDeptId[this.costCenter];
+                const rawKey = String(this.costCenter || '').trim().toUpperCase();
+                const mappedId = this.costCenterToDeptId[rawKey];
                 if (mappedId && String(mappedId) !== String(this.departmentId)) {
                     this.departmentId = String(mappedId);
                     const info = this.departmentsMap[this.departmentId];
                     if (info) {
                         this.departmentName = info.name || this.departmentName;
+                        if (info.cost_center) {
+                            this.costCenter = info.cost_center;
+                        }
                     }
                 }
                 this.refreshAdvanceSummary();

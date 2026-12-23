@@ -6,6 +6,10 @@
 ])
     @slot('headerRight')
         <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green" style="padding:6px 12px;font-size:12px;">+ New Entry</a>
+        <a href="{{ route('cheques.template') }}" class="chq-btn chq-btn-light" style="padding:6px 12px;font-size:12px;">
+            <i class="fa-solid fa-download text-emerald-700"></i>
+            <span>Excel Template</span>
+        </a>
     @endslot
 
     @include('cheques._sheet_editor_body', [

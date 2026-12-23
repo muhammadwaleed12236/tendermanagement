@@ -34,6 +34,14 @@
     vertical-align: top;
 }
 
+.lh-print-frame > tbody.lh-body-frame > tr > td > div:not(.tpl-comparative-white) {
+    padding: 18px 36px 22px;
+}
+
+body.body-only-mode .lh-print-frame > tbody.lh-body-frame > tr > td > div:not(.tpl-comparative-white) {
+    padding: 0;
+}
+
 .lh-print-frame > tfoot.lh-official-footer > tr > td {
     vertical-align: bottom;
 }

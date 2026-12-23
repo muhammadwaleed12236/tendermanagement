@@ -178,7 +178,7 @@
             .fr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
-        @media (min-width: 1024px) {
+        @media (min-width: 1220px) {
             .fr-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
 
@@ -186,7 +186,7 @@
             position: relative;
             overflow: hidden;
             border-radius: 20px;
-            padding: 14px 16px 18px;
+            padding: 14px 15px 22px;
             display: flex;
             align-items: center;
             gap: 14px;
@@ -687,6 +687,17 @@
                                     style="height:31px;padding:0 12px;border-radius:8px;background:#DC2626;color:#FFFFFF;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;border:none;cursor:pointer;">
                                 <i class="fa-solid fa-file-pdf"></i> Export PDF
                             </button>
+                            @if(Auth::user()?->isAdmin())
+                                <button type="button" id="frBulkDelBtn" onclick="submitBulkFuelDelete()" disabled
+                                        style="height:31px;padding:0 11px;border-radius:8px;background:#B91C1C;color:#FFFFFF;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;border:none;cursor:not-allowed;opacity:0.45;">
+                                    <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="frSelectedCount">0</span>)
+                                </button>
+                                <form id="frBulkDelForm" action="{{ route('fuel-rates.bulk-destroy') }}" method="POST" style="display:none;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <div id="frBulkIdsInputs"></div>
+                                </form>
+                            @endif
                         </div>
                     </div>
 
@@ -695,6 +706,9 @@
                             <table class="tr-table">
                                 <thead>
                                     <tr>
+                                        @if(Auth::user()?->isAdmin())
+                                            <th style="width:38px;"><input type="checkbox" id="frSelectAll" onclick="toggleAllFuelChecks(this)" title="Select All Rows" style="width:15px;height:15px;accent-color:#1565C0;cursor:pointer;"></th>
+                                        @endif
                                         <th style="width:64px;white-space:nowrap;">Sr. No.</th>
                                         <th><i class="fa-regular fa-calendar mr-1 text-blue-700"></i>Date</th>
                                         <th><i class="fa-regular fa-clock mr-1 text-blue-700"></i>Day</th>
@@ -708,8 +722,14 @@
                                 <tbody>
                                     @php $startSr = $rates->firstItem() ? ($rates->firstItem() - 1) : 0; @endphp
                                     @forelse($rates as $idx => $r)
-                                        @php $sr = $startSr + $idx + 1; @endphp
+                                        @php
+                                            $sr = $startSr + $idx + 1;
+                                            $delFuelFormId = 'del-fuel-row-' . $r->id;
+                                        @endphp
                                         <tr>
+                                            @if(Auth::user()?->isAdmin())
+                                                <td><input type="checkbox" class="fr-row-cb" value="{{ $r->id }}" onchange="updateFuelBulkBar()" style="width:15px;height:15px;accent-color:#DC2626;cursor:pointer;"></td>
+                                            @endif
                                             <td class="font-semibold text-slate-700">{{ str_pad((string) $sr, 2, '0', STR_PAD_LEFT) }}</td>
                                             <td class="font-semibold whitespace-nowrap">{{ $r->rate_date->format('d-m-Y') }}</td>
                                             <td>{{ $r->rate_date->format('l') }}</td>
@@ -730,11 +750,13 @@
                                                             class="tr-act-btn tr-act-edit" title="Edit Rate in Form">
                                                         <i class="fa-solid fa-pen text-[11px]"></i>
                                                     </button>
-                                                    <form action="{{ route('fuel-rates.destroy', $r) }}" method="POST"
-                                                          onsubmit="return window.confirmDelete(this, 'Are you sure you want to delete this fuel rate record?')">
+                                                    <form id="{{ $delFuelFormId }}" action="{{ route('fuel-rates.destroy', $r) }}" method="POST" style="display:inline;margin:0;">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="tr-act-btn tr-act-delete" title="Delete Rate">
+                                                        <button type="button"
+                                                                class="tr-act-btn tr-act-delete"
+                                                                title="Delete Rate"
+                                                                onclick="const f=document.getElementById('{{ $delFuelFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete fuel rate record for {{ $r->rate_date->format('d-m-Y') }}?',()=>f.submit());}else if(confirm('Are you sure you want to delete this fuel rate record?')){f.submit();}">
                                                             <i class="fa-regular fa-trash-can text-[12px]"></i>
                                                         </button>
                                                     </form>
@@ -743,7 +765,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="8" class="py-8 text-slate-500 font-semibold">No fuel rates recorded yet. Add one on the right or import an Excel sheet.</td>
+                                            <td colspan="{{ Auth::user()?->isAdmin() ? 9 : 8 }}" class="py-8 text-slate-500 font-semibold">No fuel rates recorded yet. Add one on the right or import an Excel sheet.</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -753,6 +775,54 @@
                         <x-erp-pagination :paginator="$rates" label="entries" />
                     </div>
                 </div>
+
+                @if(Auth::user()?->isAdmin())
+                    <script>
+                        function updateFuelBulkBar() {
+                            const checked = Array.from(document.querySelectorAll('.fr-row-cb:checked')).map(c => c.value);
+                            const allBoxes = document.querySelectorAll('.fr-row-cb');
+                            const selectAll = document.getElementById('frSelectAll');
+                            if (selectAll) {
+                                selectAll.checked = allBoxes.length > 0 && checked.length === allBoxes.length;
+                            }
+                            const btn = document.getElementById('frBulkDelBtn');
+                            const cnt = document.getElementById('frSelectedCount');
+                            if (cnt) cnt.textContent = checked.length;
+                            if (btn) {
+                                btn.disabled = checked.length === 0;
+                                btn.style.opacity = checked.length === 0 ? '0.45' : '1';
+                                btn.style.cursor = checked.length === 0 ? 'not-allowed' : 'pointer';
+                            }
+                        }
+                        function toggleAllFuelChecks(master) {
+                            document.querySelectorAll('.fr-row-cb').forEach(cb => { cb.checked = master.checked; });
+                            updateFuelBulkBar();
+                        }
+                        function submitBulkFuelDelete() {
+                            const checked = Array.from(document.querySelectorAll('.fr-row-cb:checked')).map(c => c.value);
+                            if (!checked.length) return;
+                            const doSubmit = () => {
+                                const box = document.getElementById('frBulkIdsInputs');
+                                const form = document.getElementById('frBulkDelForm');
+                                if (!box || !form) return;
+                                box.innerHTML = '';
+                                checked.forEach(id => {
+                                    const inp = document.createElement('input');
+                                    inp.type = 'hidden';
+                                    inp.name = 'ids[]';
+                                    inp.value = id;
+                                    box.appendChild(inp);
+                                });
+                                form.submit();
+                            };
+                            if (typeof window.openConfirmDeleteModal === 'function') {
+                                window.openConfirmDeleteModal('Are you sure you want to delete ' + checked.length + ' selected fuel rate record(s)?', doSubmit);
+                            } else if (confirm('Delete ' + checked.length + ' selected fuel rate record(s)?')) {
+                                doSubmit();
+                            }
+                        }
+                    </script>
+                @endif
 
                 <!-- Right: Add / Update Daily Rate Form -->
                 <div class="fr-card">

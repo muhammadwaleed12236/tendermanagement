@@ -13,9 +13,10 @@ class FontSettingsController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->isAdmin() && !$user->hasPermission('settings.font_system')) {
             abort(403, 'Unauthorized access to Font System Settings.');
         }
+        $isFrozenForUser = !$user->hasPermission('settings.font_system');
 
         $page = (string) $request->query('page', '1');
         if (!in_array($page, ['1', '2', '3', '4'], true)) {
@@ -62,15 +63,16 @@ class FontSettingsController extends Controller
             'sizes',
             'currentFonts',
             'applyAllSubPages',
-            'configuredModules'
+            'configuredModules',
+            'isFrozenForUser'
         ));
     }
 
     public function save(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
-            abort(403, 'Unauthorized.');
+        if (!$user->hasPermission('settings.font_system')) {
+            abort(403, 'Frozen: Font System Setting requires Primary Administrator permission.');
         }
 
         $validated = $request->validate([
@@ -146,8 +148,8 @@ class FontSettingsController extends Controller
     public function restoreDefault(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
-            abort(403, 'Unauthorized.');
+        if (!$user->hasPermission('settings.font_system')) {
+            abort(403, 'Frozen: Font System Setting requires Primary Administrator permission.');
         }
 
         $request->validate([

@@ -133,6 +133,12 @@ class PermissionService
             'todos.view' => 'View To-Do List & Reminders',
             'todos.manage' => 'Create, Complete & Delete Tasks',
         ],
+        'System Settings' => [
+            'settings.color_theme' => 'Color Theme Setting (Custom Colors & Module Themes)',
+            'settings.font_system' => 'Font System Setting (Font Family, Size & Weights)',
+            'settings.backup' => 'Complete Data Backup & Safe Restore',
+            'company.profile' => 'Company Profile & Overview',
+        ],
         'User Management' => [
             'users.view' => 'View system user accounts',
             'users.manage' => 'Create, edit, suspend users and assign roles',
@@ -164,6 +170,7 @@ class PermissionService
                 'finance.view', 'finance.expenses', 'finance.banks', 'finance.transfers',
                 'advance_payments.view', 'advance_payments.manage',
                 'todos.view', 'todos.manage',
+                'settings.backup', 'company.profile',
                 'users.view',
                 'activity_logs.view',
             ],
@@ -179,6 +186,7 @@ class PermissionService
                 'finance.bankvaults.transactions', 'finance.bankvaults.depositwithdraw', 'finance.bankvaults.reports',
                 'advance_payments.view', 'advance_payments.manage',
                 'todos.view', 'todos.manage',
+                'company.profile',
                 'activity_logs.view', 'activity_logs.bankvaults',
             ],
             'operator' => [
@@ -193,6 +201,7 @@ class PermissionService
                 'finance.view', 'finance.expenses',
                 'advance_payments.view',
                 'todos.view', 'todos.manage',
+                'company.profile',
             ],
             'auditor' => [
                 'dashboard.welcome', 'dashboard.quick_access', 'dashboard.todos', 'dashboard.budget', 'dashboard.invoices', 'dashboard.advances',
@@ -206,6 +215,7 @@ class PermissionService
                 'products.view',
                 'advance_payments.view',
                 'todos.view',
+                'company.profile',
                 'users.view',
                 'activity_logs.view',
             ],
@@ -213,6 +223,7 @@ class PermissionService
                 'dashboard.welcome',
                 'tenders.view',
                 'bills.view',
+                'company.profile',
             ],
             default => ['dashboard.welcome', 'bills.view'],
         };

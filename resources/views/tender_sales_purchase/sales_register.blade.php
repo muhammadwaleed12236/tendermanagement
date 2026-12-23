@@ -125,8 +125,16 @@
                                     @php $recTotal = $s->total_received + (float) $s->advance_amount; @endphp
                                     <tr>
                                         <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                        <td>{{ $s->tender?->effective_tender_no ?? '—' }}</td>
-                                        <td class="left">{{ Str::limit($s->tender?->title ?? '—', 44) }}</td>
+                                        <td>
+                                            <a href="{{ route('tsp.dashboard', ['tender_id' => $s->tender_id]) }}" style="color:#0B2863; font-weight:700; text-decoration:none;">
+                                                {{ $s->tender?->effective_tender_no ?? '—' }}
+                                            </a>
+                                        </td>
+                                        <td class="left">
+                                            <a href="{{ route('tsp.dashboard', ['tender_id' => $s->tender_id]) }}" style="color:#0B2863; font-weight:600; text-decoration:none;">
+                                                {{ Str::limit($s->tender?->title ?? '—', 44) }}
+                                            </a>
+                                        </td>
                                         <td>{{ $s->tender?->department?->name ?? '—' }}</td>
                                         <td>{{ optional($s->sales_date)->format('d M Y') }}</td>
                                         <td>{{ $s->items->count() }}</td>

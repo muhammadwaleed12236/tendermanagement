@@ -287,14 +287,14 @@
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
-        @media (max-width: 1120px) { .ds-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1240px) { .ds-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 600px)  { .ds-stats-grid { grid-template-columns: 1fr; } }
 
         .ds-kpi-card {
             position: relative;
             overflow: hidden;
             border-radius: 18px;
-            padding: 14px 14px 18px;
+            padding: 14px 14px 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -341,7 +341,7 @@
         .ds-kpi-card:hover .ds-kpi-icon {
             transform: scale(1.08) rotate(-4deg);
         }
-        .ds-kpi-text { min-width: 0; flex: 1; }
+        .ds-kpi-text { min-width: 0; flex: 1; text-align: center; }
         .ds-kpi-title { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
         .ds-kpi-amount { font-size: clamp(14px, 1.18vw, 17.5px); font-weight: 800; line-height: 1.2; margin-top: 3px; word-break: break-word; }
         .ds-kpi-sub { font-size: 11px; font-weight: 600; margin-top: 3px; opacity: 0.88; line-height: 1.25; }
@@ -495,6 +495,12 @@
             border-radius: 9px;
             border: 1.5px solid #93C5FD;
             box-shadow: 0 2px 6px rgba(21, 101, 192, 0.08);
+        }
+        .ds-lock-table tfoot.ds-total-values td.ds-total-spacer {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
         }
 
         /* Pills & Action Buttons (Lock PDF) */
@@ -1261,12 +1267,13 @@
                             </tbody>
                             <tfoot class="ds-total-values">
                                 <tr>
-                                    <td colspan="5" style="text-align: center; font-weight: 800; color: #0F172A;">Total &nbsp; Values</td>
+                                    <td colspan="4" class="ds-total-spacer"></td>
+                                    <td style="text-align: center; font-weight: 800; color: #0F172A; white-space: nowrap;">Total Values</td>
                                     <td style="color: #111827; font-weight: 800; white-space: nowrap;">PKR {{ number_format($totalAllocated, 2) }}</td>
                                     <td style="color: #DC2626; font-weight: 900; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('expenditure'), 2) }}</td>
                                     <td style="color: #0052B4; font-weight: 800; white-space: nowrap;">PKR {{ number_format($fourQuarterSummary->sum('released_budget'), 2) }}</td>
                                     <td style="color: #15803D; font-weight: 800; white-space: nowrap;">PKR {{ number_format($availableReleased, 2) }}</td>
-                                    <td></td>
+                                    <td class="ds-total-spacer"></td>
                                 </tr>
                             </tfoot>
                         </table>

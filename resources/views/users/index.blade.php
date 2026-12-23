@@ -157,30 +157,30 @@
 
         /* 4 Lock PDF Wave KPI Cards */
         .usr-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-        @media (max-width: 1024px) { .usr-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1180px) { .usr-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 560px) { .usr-stats-grid { grid-template-columns: 1fr; } }
 
         .usr-wave-kpi {
             position: relative;
             overflow: hidden;
-            background: #FFFFFF;
-            border: 1.5px solid #93C5FD;
-            border-radius: 14px;
-            padding: 14px 15px 18px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FF 100%);
+            border: 2px solid #60A5FA;
+            border-radius: 20px;
+            padding: 15px 14px 22px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            justify-content: flex-start;
+            gap: 11px;
             min-height: 100px;
             box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
         }
-        .usr-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
-        .usr-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
-        .usr-wave-kpi.kpi-amber  { border-color: #FDBA74; --kw-icon: #EA580C; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(234, 88, 12, 0.35); --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
-        .usr-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
+        .usr-wave-kpi.kpi-blue   { background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FF 100%); border-color: #60A5FA; --kw-icon: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-w1: #DBEAFE; --kw-w2: #BFDBFE; }
+        .usr-wave-kpi.kpi-green  { background: linear-gradient(180deg, #FFFFFF 0%, #E9FBF0 100%); border-color: #4ADE80; --kw-icon: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-w1: #DCFCE7; --kw-w2: #BBF7D0; }
+        .usr-wave-kpi.kpi-amber  { background: linear-gradient(180deg, #FFFFFF 0%, #FFF7ED 100%); border-color: #FB923C; --kw-icon: #EA580C; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(234, 88, 12, 0.35); --kw-w1: #FFEDD5; --kw-w2: #FED7AA; }
+        .usr-wave-kpi.kpi-purple { background: linear-gradient(180deg, #FFFFFF 0%, #F4ECFF 100%); border-color: #A855F7; --kw-icon: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-w1: #EDE9FE; --kw-w2: #DDD6FE; }
 
-        .usr-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1; }
-        .usr-stat-label { font-size: 13px; font-weight: 700; color: #0B2863; line-height: 17px; }
+        .usr-wave-body { position: relative; z-index: 2; min-width: 0; flex: 1; text-align: center; }
+        .usr-stat-label { font-size: 13.5px; font-weight: 700; color: #0B2863; line-height: 1.25; }
         .usr-stat-val { font-size: 23px; font-weight: 800; color: #0B2863; line-height: 28px; margin-top: 2px; font-variant-numeric: tabular-nums; }
         .usr-stat-sub { font-size: 11.5px; font-weight: 600; color: #475569; margin-top: 2px; }
         .usr-wave-ico {

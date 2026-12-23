@@ -220,8 +220,8 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body">
-                <div class="chq-qa-grid">
+            <div class="chq-card-body" style="display:flex;align-items:center;">
+                <div class="chq-qa-grid" style="width:100%;">
                     <a href="{{ route('cheques.create') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);">
                         <span class="chq-qa-icon"><i class="fa-solid fa-plus"></i></span>
                         <span>New Cheque Entry</span>
@@ -258,16 +258,16 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body">
+            <div class="chq-card-body" style="padding-bottom:10px;">
                 @php
                     $netTrendVals = $trendNetPayables ?? $trendChequeAmounts;
                     $maxChartVal = max(1, max($trendChequeAmounts ?: [0]), max($netTrendVals ?: [0]));
                     $barCount = max(1, count($trendLabels));
                     $svgW = 600;
-                    $svgH = 205;
+                    $svgH = 160;
                     $padL = 54;
-                    $padB = 30;
-                    $padT = 26;
+                    $padB = 26;
+                    $padT = 22;
                     $plotW = $svgW - $padL - 18;
                     $plotH = $svgH - $padB - $padT;
                     $slotW = $plotW / $barCount;
@@ -275,7 +275,7 @@
                 @endphp
 
                 <div style="width:100%;overflow-x:auto;">
-                    <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" style="width:100%;height:200px;display:block;">
+                    <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" style="width:100%;height:152px;display:block;">
                         <defs>
                             <linearGradient id="chqBarGrad" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#3b82f6"/>

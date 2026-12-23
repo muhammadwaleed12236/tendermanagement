@@ -370,25 +370,25 @@
         }
         .dba-btn-doc:hover { background: #EFF6FF; border-color: #1565C0; }
 
-        /* 3. LOCKED CURVED WAVE 5 KPI CARDS */
+        /* 3. LOCKED CURVED WAVE 5 KPI CARDS (Sidebar-Aware Balanced Grid) */
         .dba-stats-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 12px;
         }
-        @media (max-width: 1200px) { .dba-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 720px)  { .dba-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1400px) { .dba-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 780px)  { .dba-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 480px)  { .dba-stats-grid { grid-template-columns: 1fr; } }
 
         .dba-kpi-card {
             position: relative;
             overflow: hidden;
-            border-radius: 22px;
-            padding: 14px 14px 18px;
+            border-radius: 20px;
+            padding: 14px 13px 22px;
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            gap: 11px;
+            gap: 10px;
             border: 2px solid #93C5FD;
             min-height: 104px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
@@ -408,15 +408,15 @@
         .dba-kpi-icon {
             position: relative;
             z-index: 2;
-            width: 52px;
-            height: 52px;
-            border-radius: 15px;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 24px;
+            font-size: 21px;
             color: #FFFFFF;
             box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -492,7 +492,8 @@
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
-        @media (max-width: 1200px) { .dba-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1380px) { .dba-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 1020px) { .dba-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 640px)  { .dba-cards-grid { grid-template-columns: 1fr; } }
 
         .dba-dept-card {

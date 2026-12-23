@@ -139,16 +139,16 @@
             border-color: #22C55E;
         }
 
-        /* 2. 4 LOCK PDF CURVED WAVE KPI CARDS */
+        /* 2. 4 LOCK PDF CURVED WAVE KPI CARDS (Sidebar-Aware Grid) */
         .epr-kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
-        @media (max-width: 980px) {
+        @media (max-width: 1200px) {
             .epr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-        @media (max-width: 520px) {
+        @media (max-width: 560px) {
             .epr-kpi-grid { grid-template-columns: 1fr; }
         }
         .epr-kpi-card {
@@ -157,8 +157,8 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 14px 14px 18px;
-            border-radius: 22px;
+            padding: 14px 14px 22px;
+            border-radius: 20px;
             border: 2px solid #5900B8;
             min-height: 102px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);

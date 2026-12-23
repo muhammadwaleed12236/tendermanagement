@@ -10,15 +10,15 @@
         </a>
     @endslot
 
-    <!-- 5 Lock PDF Gradient-Wave KPI Cards -->
+    <!-- 5 Lock PDF Gradient-Wave KPI Cards (Explicit Icon-Left + Centered Body) -->
     <div class="chq-kpi-grid-5">
         <div class="chq-wave-kpi" style="border-color:#1565C0;background:linear-gradient(180deg,#FFFFFF 0%,#EAF2FD 100%);">
+            <div class="chq-wave-kpi-icon" style="order:0;background:#1565C0;border-bottom-color:#07255e;box-shadow:0 8px 18px rgba(21,101,192,0.35);">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
             <div class="chq-wave-kpi-body">
                 <div class="chq-wave-kpi-label" style="color:#173870;">Total Batches</div>
                 <div class="chq-wave-kpi-val" style="color:#0B2863;">{{ str_pad((string) $kpis['total_batches'], 2, '0', STR_PAD_LEFT) }}</div>
-            </div>
-            <div class="chq-wave-kpi-icon" style="background:#1565C0;border-bottom-color:#07255e;box-shadow:0 8px 18px rgba(21,101,192,0.35);">
-                <i class="fa-solid fa-layer-group"></i>
             </div>
             <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9DDF7" fill-opacity="0.65"/>
@@ -27,12 +27,12 @@
         </div>
 
         <div class="chq-wave-kpi" style="border-color:#0284C7;background:linear-gradient(180deg,#FFFFFF 0%,#E8F6FE 100%);">
+            <div class="chq-wave-kpi-icon" style="order:0;background:#0284C7;border-bottom-color:#0c4a6e;box-shadow:0 8px 18px rgba(2,132,199,0.35);">
+                <i class="fa-solid fa-money-check"></i>
+            </div>
             <div class="chq-wave-kpi-body">
                 <div class="chq-wave-kpi-label" style="color:#0369A1;">Total Cheques</div>
                 <div class="chq-wave-kpi-val" style="color:#0C4A6E;">{{ str_pad((string) $kpis['total_cheques'], 2, '0', STR_PAD_LEFT) }}</div>
-            </div>
-            <div class="chq-wave-kpi-icon" style="background:#0284C7;border-bottom-color:#0c4a6e;box-shadow:0 8px 18px rgba(2,132,199,0.35);">
-                <i class="fa-solid fa-money-check"></i>
             </div>
             <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#BAE6FD" fill-opacity="0.65"/>
@@ -41,12 +41,12 @@
         </div>
 
         <div class="chq-wave-kpi" style="border-color:#059669;background:linear-gradient(180deg,#FFFFFF 0%,#E8F9F1 100%);">
+            <div class="chq-wave-kpi-icon" style="order:0;background:#059669;border-bottom-color:#064e3b;box-shadow:0 8px 18px rgba(5,150,105,0.35);">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
             <div class="chq-wave-kpi-body">
                 <div class="chq-wave-kpi-label" style="color:#065F46;">Total Bill Amount</div>
                 <div class="chq-wave-kpi-val" style="color:#064E3B;font-size:19px;">Rs. {{ number_format($kpis['total_bill'], 0) }}</div>
-            </div>
-            <div class="chq-wave-kpi-icon" style="background:#059669;border-bottom-color:#064e3b;box-shadow:0 8px 18px rgba(5,150,105,0.35);">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
             </div>
             <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#A7F3D0" fill-opacity="0.65"/>
@@ -55,12 +55,12 @@
         </div>
 
         <div class="chq-wave-kpi" style="border-color:#DC2626;background:linear-gradient(180deg,#FFFFFF 0%,#FEF0F0 100%);">
+            <div class="chq-wave-kpi-icon" style="order:0;background:#DC2626;border-bottom-color:#7f1d1d;box-shadow:0 8px 18px rgba(220,38,38,0.35);">
+                <i class="fa-solid fa-percent"></i>
+            </div>
             <div class="chq-wave-kpi-body">
                 <div class="chq-wave-kpi-label" style="color:#991B1B;">Total Deduction</div>
                 <div class="chq-wave-kpi-val" style="color:#B91C1C;font-size:19px;">Rs. {{ number_format($kpis['total_deduction'], 0) }}</div>
-            </div>
-            <div class="chq-wave-kpi-icon" style="background:#DC2626;border-bottom-color:#7f1d1d;box-shadow:0 8px 18px rgba(220,38,38,0.35);">
-                <i class="fa-solid fa-percent"></i>
             </div>
             <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#FECACA" fill-opacity="0.65"/>
@@ -69,12 +69,12 @@
         </div>
 
         <div class="chq-wave-kpi" style="border-color:#D97706;background:linear-gradient(180deg,#FFFFFF 0%,#FEF9C3 100%);">
+            <div class="chq-wave-kpi-icon" style="order:0;background:#D97706;border-bottom-color:#78350f;box-shadow:0 8px 18px rgba(217,119,6,0.35);">
+                <i class="fa-solid fa-coins"></i>
+            </div>
             <div class="chq-wave-kpi-body">
                 <div class="chq-wave-kpi-label" style="color:#92400E;">Total Payable</div>
                 <div class="chq-wave-kpi-val" style="color:#78350F;font-size:19px;">Rs. {{ number_format($kpis['total_net_payable'], 0) }}</div>
-            </div>
-            <div class="chq-wave-kpi-icon" style="background:#D97706;border-bottom-color:#78350f;box-shadow:0 8px 18px rgba(217,119,6,0.35);">
-                <i class="fa-solid fa-coins"></i>
             </div>
             <svg class="chq-wave-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#FDE68A" fill-opacity="0.65"/>

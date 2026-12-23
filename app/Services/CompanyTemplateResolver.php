@@ -46,16 +46,16 @@ class CompanyTemplateResolver
                     'label' => 'Without Tax (0%)',
                     'tax_rate' => 0.0,
                     'tax_badge' => 'WITHOUT TAX',
-                    'source_file' => 'Shahen Enterprises (Without Tax).png',
+                    'source_file' => 'Monochrome Invoice Template with Amount Due.png',
                 ],
                 'sst_15' => [
                     'label' => 'With Tax 15% SST',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'Shahen Enterprises (With Tax 15% SST).png',
+                    'source_file' => 'Bill.png',
                 ],
             ],
-            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'comzon' => [
             'name' => 'Comzon',
@@ -72,48 +72,54 @@ class CompanyTemplateResolver
                     'label' => 'Bill 18% GST',
                     'tax_rate' => 18.0,
                     'tax_badge' => '18% GST',
-                    'source_file' => 'Bill 18% GST.jpg',
+                    'source_file' => 'Bill Invoice 18% GST.jpg',
                 ],
                 'sales_tax_invoice' => [
                     'label' => 'Sales Tax Invoice (18% GST)',
                     'tax_rate' => 18.0,
                     'tax_badge' => '18% GST',
-                    'source_file' => 'GST.jpg',
+                    'source_file' => 'Sales Tax Invoice.jpg',
                 ],
                 'delivery_challan' => [
                     'label' => 'Delivery Challan',
                     'tax_rate' => 0.0,
                     'tax_badge' => 'CHALLAN',
-                    'source_file' => 'Delivery Challan.jpg',
+                    'source_file' => 'Delivery Challan 1.jpg',
                 ],
             ],
-            'documents' => ['invoice', 'sales_tax_invoice', 'delivery_challan', 'comparative_statement', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'asra_traders' => [
             'name' => 'Asra Traders',
             'folder' => 'Asra Traders',
             'default_variant' => 'sst_15',
             'variants' => [
+                'without_tax' => [
+                    'label' => 'Without Tax (0%)',
+                    'tax_rate' => 0.0,
+                    'tax_badge' => 'WITHOUT TAX',
+                    'source_file' => 'Invoice without Tax.png',
+                ],
                 'sst_15' => [
                     'label' => 'Bill Tax 15% SST',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'Bill Tax 15%.jpg',
+                    'source_file' => 'Invoice with Tax.png',
                 ],
                 'sales_tax_invoice' => [
                     'label' => 'Service Sales Tax Invoice (15% SST)',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'SST.jpg',
+                    'source_file' => 'Sindh Sales Tax Invoice.png',
                 ],
                 'delivery_challan' => [
-                    'label' => 'Work Completion / Delivery Challan',
+                    'label' => 'Delivery Challan',
                     'tax_rate' => 0.0,
-                    'tax_badge' => 'WORK COMPLETION',
-                    'source_file' => 'Delivery Challan.jpg',
+                    'tax_badge' => 'CHALLAN',
+                    'source_file' => 'Delivery Challan.png',
                 ],
             ],
-            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'delivery_challan', 'comparative_statement', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'al_noor' => [
             'name' => 'Al Noor Enterprises',
@@ -124,28 +130,28 @@ class CompanyTemplateResolver
                     'label' => 'Without Tax (0%)',
                     'tax_rate' => 0.0,
                     'tax_badge' => 'WITHOUT TAX',
-                    'source_file' => 'Without Tax.jpg',
+                    'source_file' => 'Bill without Tax.png',
                 ],
                 'sst_15' => [
                     'label' => '15% Tax / SST',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => '15% Tax.jpg',
+                    'source_file' => 'Bill.png',
                 ],
                 'sales_tax_invoice' => [
                     'label' => 'Sindh Sales Tax Invoice (15% SST)',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'SST.jpg',
+                    'source_file' => 'Sindh Sales Tax Invoice.png',
                 ],
                 'delivery_challan' => [
-                    'label' => 'Work Completion / Delivery Challan',
+                    'label' => 'Delivery Challan',
                     'tax_rate' => 0.0,
-                    'tax_badge' => 'WORK COMPLETION',
-                    'source_file' => 'Delivery Challan.jpg',
+                    'tax_badge' => 'CHALLAN',
+                    'source_file' => 'Delivery Challan Document.png',
                 ],
             ],
-            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'hayah' => [
             'name' => 'Hayah Enterprises',
@@ -156,48 +162,54 @@ class CompanyTemplateResolver
                     'label' => 'Without Tax (0%)',
                     'tax_rate' => 0.0,
                     'tax_badge' => 'WITHOUT TAX',
-                    'source_file' => 'Without Tax.jpg',
+                    'source_file' => 'Bill without Taxes.png',
                 ],
                 'sst_15' => [
                     'label' => 'Bill 15% SST',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'Bill 15% SST.jpg',
+                    'source_file' => 'Bill.png',
                 ],
                 'sales_tax_invoice' => [
                     'label' => 'Sindh Sales Tax Invoice (15% SST)',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'SST.jpg',
+                    'source_file' => 'Sindh Sales Tax Invoice.png',
                 ],
                 'delivery_challan' => [
-                    'label' => 'Work Completion / Delivery Challan',
+                    'label' => 'Delivery Challan',
                     'tax_rate' => 0.0,
-                    'tax_badge' => 'WORK COMPLETION',
-                    'source_file' => 'Delivery Challan.jpg',
+                    'tax_badge' => 'CHALLAN',
+                    'source_file' => 'Delivery Challan.png',
                 ],
             ],
-            'documents' => ['invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'rizwan_autoes' => [
             'name' => 'Rizwan Autoes',
             'folder' => 'Rizwan Autoes',
             'default_variant' => 'gst_18',
             'variants' => [
+                'without_tax' => [
+                    'label' => 'Without Tax (0%)',
+                    'tax_rate' => 0.0,
+                    'tax_badge' => 'WITHOUT TAX',
+                    'source_file' => 'Invoice without Taxes.png',
+                ],
                 'gst_18' => [
                     'label' => 'Rizwan Autoes (18% GST)',
                     'tax_rate' => 18.0,
                     'tax_badge' => '18% GST',
-                    'source_file' => 'Rizwan Autoes.jpg',
+                    'source_file' => 'Invoice with Taxes.png',
                 ],
                 'sst_15' => [
                     'label' => 'Rizwan Autoes (15% SST)',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'Sindh Sales Tax Invoice.jpeg',
+                    'source_file' => 'Sindh Sales Tax Invoice Layout.png',
                 ],
             ],
-            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'work_completion', 'comparative_statement', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'al_mehran_gasoline' => [
             'name' => 'Al-Mehran Gasoline & Petroleum Service',
@@ -209,7 +221,7 @@ class CompanyTemplateResolver
                     'label' => 'Petroleum & Fuel Bill (Simple Bill Only)',
                     'tax_rate' => 0.0,
                     'tax_badge' => 'FUEL BILL (EXEMPT)',
-                    'source_file' => 'Vehicle.jpg / CNG.jpg / Generator.jpg / Different.jpg',
+                    'source_file' => '12.png / 13.png',
                 ],
             ],
             'documents' => ['invoice'],
@@ -217,30 +229,54 @@ class CompanyTemplateResolver
         'al_mehran_enterprises' => [
             'name' => 'Al-Mehran Enterprises',
             'folder' => 'Al Mehran',
-            'default_variant' => 'gst_18',
+            'default_variant' => 'sst_15',
             'variants' => [
+                'without_tax' => [
+                    'label' => 'Without Tax (0%)',
+                    'tax_rate' => 0.0,
+                    'tax_badge' => 'WITHOUT TAX',
+                    'source_file' => 'Bill Cash Without Tax.png',
+                ],
+                'sst_15' => [
+                    'label' => 'Al-Mehran Enterprises (15% SST)',
+                    'tax_rate' => 15.0,
+                    'tax_badge' => '15% SST',
+                    'source_file' => 'Bill Cash 15%.png',
+                ],
                 'gst_18' => [
                     'label' => 'Al-Mehran Enterprises (18% GST)',
                     'tax_rate' => 18.0,
                     'tax_badge' => '18% GST',
-                    'source_file' => 'CamScanner 11-21-2026 18.12_06.jpg',
+                    'source_file' => 'Bill Cash 15%.png',
                 ],
             ],
-            'documents' => ['invoice', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
         'noble_traders' => [
             'name' => 'Noble Traders',
             'folder' => 'Noble Traders',
             'default_variant' => 'sst_15',
             'variants' => [
+                'without_tax' => [
+                    'label' => 'Without Tax (0%)',
+                    'tax_rate' => 0.0,
+                    'tax_badge' => 'WITHOUT TAX',
+                    'source_file' => 'Invoice without Tax.png',
+                ],
                 'sst_15' => [
                     'label' => 'Noble Traders (15% SST)',
                     'tax_rate' => 15.0,
                     'tax_badge' => '15% SST',
-                    'source_file' => 'CamScanner 11-21-2026 18.12_04.jpg',
+                    'source_file' => 'Invoice with Tax.png',
+                ],
+                'gst_18' => [
+                    'label' => 'Noble Traders (18% GST)',
+                    'tax_rate' => 18.0,
+                    'tax_badge' => '18% GST',
+                    'source_file' => 'Invoice with Tax.png',
                 ],
             ],
-            'documents' => ['invoice', 'quotation'],
+            'documents' => ['invoice', 'sales_tax_invoice', 'sindh_sales_tax_invoice', 'delivery_challan', 'work_completion', 'comparative_statement', 'quotation'],
         ],
     ];
 
@@ -480,7 +516,7 @@ class CompanyTemplateResolver
             ];
         }
 
-        if ($storedType === 'sst_15' || ($storedType !== 'gst_18' && abs($storedRate - 15.0) < 0.01)) {
+        if ($storedType === 'sst_15' || ($storedType !== 'gst_18' && $storedType !== 'custom' && abs($storedRate - 15.0) < 0.01)) {
             return [
                 'mode' => 'sst_15',
                 'rate' => 15.0,
@@ -490,7 +526,7 @@ class CompanyTemplateResolver
             ];
         }
 
-        if ($storedType === 'gst_18' || abs($storedRate - 18.0) < 0.01) {
+        if ($storedType === 'gst_18' || ($storedType !== 'custom' && abs($storedRate - 18.0) < 0.01)) {
             return [
                 'mode' => 'gst_18',
                 'rate' => 18.0,
@@ -500,13 +536,13 @@ class CompanyTemplateResolver
             ];
         }
 
-        $taxName = $storedType === 'sst' ? 'SST' : 'GST';
+        $taxName = str_contains(strtolower((string) $storedType), 'sst') ? 'SST' : 'GST';
         return [
-            'mode' => 'custom',
+            'mode' => abs($storedRate - 15.0) < 0.01 ? 'sst_15' : (abs($storedRate - 18.0) < 0.01 ? 'gst_18' : 'custom'),
             'rate' => $storedRate,
             'label' => rtrim(rtrim(number_format($storedRate, 2), '0'), '.') . "% {$taxName}",
             'short_label' => rtrim(rtrim(number_format($storedRate, 2), '0'), '.') . "% {$taxName}",
-            'is_tax_exempt' => false,
+            'is_tax_exempt' => $storedRate <= 0.0,
         ];
     }
 
@@ -693,13 +729,13 @@ class CompanyTemplateResolver
 
         $tax = $this->resolveTaxConfiguration($bill, $overrideTaxMode);
 
-        // Phase 4B: SST 15% Matrix
+        // Phase 4B: SST 15% Matrix (Bill, Sindh Sales Tax Invoice, Work Completion Certificate, Comparative Statement)
         if ($tax['mode'] === 'sst_15') {
             return [
                 [
                     'key' => 'bill',
-                    'label' => 'Bill',
-                    'sub' => 'Bill / Cash Memo',
+                    'label' => 'Invoice Bill',
+                    'sub' => 'Bill / Cash Memo (15% SST)',
                     'icon' => 'bill',
                     'orientation' => 'portrait',
                 ],
@@ -727,12 +763,12 @@ class CompanyTemplateResolver
             ];
         }
 
-        // Phase 4A: GST 18% (and standard GST bills)
+        // Phase 4A: GST 18% & standard Sales Tax Bills (Bill, Sales Tax Invoice, Delivery Challan, Comparative Statement)
         if ($tax['mode'] === 'gst_18' || ($tax['rate'] > 0 && $tax['mode'] !== 'sst_15')) {
             return [
                 [
                     'key' => 'bill',
-                    'label' => 'Bill',
+                    'label' => 'Invoice Bill',
                     'sub' => 'Bill / Cash Memo',
                     'icon' => 'bill',
                     'orientation' => 'portrait',
@@ -765,7 +801,7 @@ class CompanyTemplateResolver
         return [
             [
                 'key' => 'bill',
-                'label' => 'Bill',
+                'label' => 'Invoice Bill',
                 'sub' => 'Without Tax (0%)',
                 'icon' => 'bill',
                 'orientation' => 'portrait',
@@ -825,16 +861,33 @@ class CompanyTemplateResolver
     }
 
     /**
-     * Convert numeric PKR amount into readable English words.
+     * Format currency cleanly: integer when exact whole number (unless $alwaysTwoDecimals),
+     * otherwise preserve 2 decimal places so decimal quotation markups like 7.5% never truncate.
      */
-    public static function amountToWords(float $amount): string
+    public static function fmtAmount(float $amount, bool $alwaysTwoDecimals = false): string
     {
-        $whole = (int) round($amount);
-        if ($whole <= 0) {
-            return 'PKR Zero Only';
+        if ($alwaysTwoDecimals || abs($amount - round($amount)) >= 0.005) {
+            return number_format($amount, 2);
         }
+        return number_format($amount, 0);
+    }
 
-        return 'PKR ' . self::convertIntToWords($whole) . ' Only';
+    /**
+     * Convert numeric PKR amount into readable English words (supports Paisa when present).
+     */
+    public static function amountToWords(float $amount, string $prefix = 'Rupees'): string
+    {
+        $rounded = round($amount, 2);
+        $whole = (int) floor($rounded);
+        $paisa = (int) round(($rounded - $whole) * 100);
+        if ($whole <= 0 && $paisa <= 0) {
+            return $prefix . ' Zero Only';
+        }
+        $words = $prefix . ' ' . self::convertIntToWords($whole);
+        if ($paisa > 0) {
+            $words .= ' and ' . self::convertIntToWords($paisa) . ' Paisa';
+        }
+        return $words . ' Only';
     }
 
     private static function convertIntToWords(int $num): string

@@ -7,7 +7,7 @@
     <title>{{ ($company?->company_name ?: 'Invoice') . '_' . $bill->bill_number . '_' . ($resolution['document_type'] ?? 'invoice') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700;800;900&family=Lora:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@300;400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
 
     @php
@@ -301,8 +301,8 @@
             overflow: hidden;
             position: relative;
             min-height: 1080px;
-            font-size: var(--studio-font-size, 13px);
-            font-family: var(--studio-font-family, 'Inter', Arial, sans-serif);
+            font-size: 13px;
+            font-family: 'Inter', Arial, sans-serif;
         }
 
         .invoice-sheet.is-landscape {
@@ -315,6 +315,12 @@
             padding-bottom: var(--studio-bot-m, 98px) !important;
             padding-left: var(--studio-side-m, 45px) !important;
             padding-right: var(--studio-side-m, 45px) !important;
+        }
+
+        .invoice-sheet.is-white-paper,
+        body.body-only-mode .invoice-sheet.is-white-paper {
+            padding: 18px 22px !important;
+            min-height: auto;
         }
 
         body.body-only-mode .lh-plate-img,
@@ -343,41 +349,175 @@
         @include('bills.partials.invoice_templates_css')
         @include('bills.partials.company_original_templates_css')
 
-        /* Ensure Studio Font Settings & Header/Footer Heights apply cleanly */
-        #studio_invoice_sheet .orig-doc-wrap,
-        #studio_invoice_sheet .orig-doc-wrap td,
-        #studio_invoice_sheet .orig-doc-wrap th,
-        #studio_invoice_sheet .orig-doc-wrap p,
-        #studio_invoice_sheet .orig-doc-wrap div {
-            font-family: var(--studio-font-family, inherit);
-            font-size: var(--studio-font-size, inherit);
+        /* Apply Studio Font overrides ONLY when user picks a custom font or size */
+        body.studio-custom-font #studio_invoice_sheet .orig-doc-wrap,
+        body.studio-custom-font #studio_invoice_sheet .orig-doc-wrap *:not(i):not(svg),
+        body.studio-custom-font #print-output-area .invoice-sheet .orig-doc-wrap,
+        body.studio-custom-font #print-output-area .invoice-sheet .orig-doc-wrap *:not(i):not(svg) {
+            font-family: var(--studio-font-family) !important;
         }
 
-        #studio_invoice_sheet .lh-official-header .lh-plate-img {
+        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap,
+        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap td,
+        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap th,
+        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap p,
+        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap div,
+        body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap,
+        body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap td,
+        body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap th,
+        body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap p,
+        body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap div {
+            font-size: var(--studio-font-size) !important;
+        }
+
+        #studio_invoice_sheet .lh-official-header .lh-plate-img,
+        #print-output-area .invoice-sheet .lh-official-header .lh-plate-img {
             width: 100%;
             height: auto;
             max-height: var(--studio-header-h, none);
             object-fit: contain;
         }
-        #studio_invoice_sheet .lh-official-footer .lh-plate-img {
+        #studio_invoice_sheet .lh-official-footer .lh-plate-img,
+        #print-output-area .invoice-sheet .lh-official-footer .lh-plate-img {
             width: 100%;
             height: auto;
             max-height: var(--studio-footer-h, none);
             object-fit: contain;
         }
 
+        /* Quotation Right Sidebar Controls */
+        .q-markup-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #EFF6FF;
+            border: 1.5px solid #BFDBFE;
+            border-radius: 9px;
+            padding: 7px 10px;
+            margin-top: 8px;
+        }
+        .q-markup-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0B2863;
+            white-space: nowrap;
+        }
+        .q-markup-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #FFFFFF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 7px;
+            padding: 3px 8px;
+        }
+        .q-markup-box input {
+            width: 64px;
+            border: none;
+            outline: none;
+            text-align: right;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #0B2863;
+            background: transparent;
+        }
+        .q-markup-box span {
+            font-size: 12px;
+            font-weight: 800;
+            color: #1E40AF;
+        }
+
+        .q-switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            margin-top: 8px;
+            border-radius: 9px;
+            border: 1.5px solid #E2E8F0;
+            background: #F8FAFC;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+        .q-switch-track {
+            width: 36px;
+            height: 20px;
+            border-radius: 999px;
+            background: #CBD5E1;
+            position: relative;
+            flex-shrink: 0;
+            transition: background 0.16s ease;
+        }
+        .q-switch-track::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            top: 3px;
+            left: 3px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: transform 0.16s ease;
+        }
+        #include_quotation_toggle:checked + .q-switch-track {
+            background: #0866D9;
+        }
+        #include_quotation_toggle:checked + .q-switch-track::after {
+            transform: translateX(16px);
+        }
+
+        .q-preview-btn {
+            width: 100%;
+            margin-top: 9px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1.5px solid #93C5FD;
+            background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
+            color: #0B2863;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+        }
+        .q-preview-btn:hover {
+            background: linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 100%);
+            border-color: #0866D9;
+        }
+        .q-preview-btn.active {
+            background: #0866D9;
+            border-color: #0866D9;
+            color: #FFFFFF;
+        }
+
+        #print-output-area {
+            display: none;
+        }
+
         @media print {
-            body { background: #ffffff !important; padding: 0 !important; }
-            .no-print { display: none !important; }
-            .studio-workspace { display: block !important; max-width: 100% !important; }
-            .studio-preview-shell { border: none !important; box-shadow: none !important; border-radius: 0 !important; }
-            .studio-preview-scroll { padding: 0 !important; background: #ffffff !important; }
-            .invoice-sheet {
+            body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            .no-print, .studio-workspace { display: none !important; }
+            #print-output-area { display: block !important; }
+            #print-output-area .invoice-sheet {
                 box-shadow: none !important;
                 border: none !important;
+                border-radius: 0 !important;
                 width: 100% !important;
                 max-width: 100% !important;
                 min-height: auto !important;
+                margin: 0 !important;
+            }
+            .print-page-break {
+                page-break-before: always;
+                break-before: page;
             }
         }
     </style>
@@ -413,11 +553,11 @@
 
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
             <a href="{{ route('bills.ready-to-print') }}"
-               style="padding:8px 13px;border-radius:9px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.45);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
+               style="padding:8px 13px;border-radius:9px;background:rgba(15,47,107,0.55);border:1.5px solid rgba(255,255,255,0.85);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
                 &larr; Queue
             </a>
             <a href="{{ route('bills.show', $bill) }}"
-               style="padding:8px 13px;border-radius:9px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.45);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
+               style="padding:8px 13px;border-radius:9px;background:rgba(15,47,107,0.55);border:1.5px solid rgba(255,255,255,0.85);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
                 Bill Details
             </a>
             <button type="button" onclick="studioPrintNow()" {{ $printBlocked ? 'disabled' : '' }}
@@ -442,28 +582,34 @@
     <div class="studio-workspace">
         <!-- LEFT SIDEBAR -->
         <div class="no-print space-y-3">
-            <!-- 1. DOCUMENT TYPE -->
+            <!-- 1. DOCUMENT TYPE (Strict Tax-Regime Matrix) -->
             <div class="studio-card">
                 <div class="studio-card-head">
                     <span><i class="fa-solid fa-file-lines mr-1.5"></i>Document Type</span>
                 </div>
-                <div class="studio-card-body space-y-1.5">
-                    <button type="button" onclick="changeDocType('invoice')" class="studio-doc-btn {{ $docType === 'invoice' ? 'active' : '' }}">
-                        <span><i class="fa-regular fa-file-lines mr-1.5 text-blue-600"></i>Invoice Bill</span>
-                        @if($docType === 'invoice') <i class="fa-solid fa-circle-check text-blue-600"></i> @endif
-                    </button>
-                    <button type="button" onclick="changeDocType('sales_tax_invoice')" class="studio-doc-btn {{ $docType === 'sales_tax_invoice' ? 'active' : '' }}">
-                        <span><i class="fa-solid fa-receipt mr-1.5 text-emerald-600"></i>Sales Tax Invoice</span>
-                        @if($docType === 'sales_tax_invoice') <i class="fa-solid fa-circle-check text-blue-600"></i> @endif
-                    </button>
-                    <button type="button" onclick="changeDocType('delivery_challan')" class="studio-doc-btn {{ $docType === 'delivery_challan' ? 'active' : '' }}">
-                        <span><i class="fa-solid fa-truck mr-1.5 text-amber-600"></i>Delivery Challan</span>
-                        @if($docType === 'delivery_challan') <i class="fa-solid fa-circle-check text-blue-600"></i> @endif
-                    </button>
-                    <a href="{{ route('bills.comparative-statement', $bill) }}" class="studio-doc-btn no-underline">
-                        <span><i class="fa-solid fa-scale-balanced mr-1.5 text-indigo-600"></i>Comparative Statement</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
-                    </a>
+                <div class="studio-card-body space-y-1.5" id="studio_doc_buttons">
+                    @php
+                        $docIcons = [
+                            'bill' => 'fa-regular fa-file-lines text-blue-600',
+                            'fuel_bill' => 'fa-solid fa-gas-pump text-blue-600',
+                            'sales_tax_invoice' => 'fa-solid fa-receipt text-emerald-600',
+                            'sindh_sales_tax_invoice' => 'fa-solid fa-file-invoice-dollar text-emerald-600',
+                            'delivery_challan' => 'fa-solid fa-truck text-amber-600',
+                            'work_completion' => 'fa-solid fa-certificate text-indigo-600',
+                            'comparative_statement' => 'fa-solid fa-scale-balanced text-indigo-600',
+                        ];
+                        $curKey = $activeDocKey ?? ($docType === 'invoice' ? 'bill' : $docType);
+                    @endphp
+                    @foreach(($availableDocs ?? []) as $docOpt)
+                        @php $isActDoc = ($curKey === $docOpt['key']); @endphp
+                        <button type="button"
+                                data-doc-key="{{ $docOpt['key'] }}"
+                                onclick="switchDocument('{{ $docOpt['key'] }}')"
+                                class="studio-doc-btn {{ $isActDoc ? 'active' : '' }}">
+                            <span><i class="{{ $docIcons[$docOpt['key']] ?? 'fa-regular fa-file-lines text-blue-600' }} mr-1.5"></i>{{ $docOpt['label'] }}</span>
+                            <i class="fa-solid fa-circle-check text-blue-600 doc-check-icon" style="{{ $isActDoc ? '' : 'display:none;' }}"></i>
+                        </button>
+                    @endforeach
                 </div>
             </div>
 
@@ -495,8 +641,8 @@
                     <div>
                         <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">Orientation</label>
                         <select id="studio_orientation" onchange="updatePageLayout()" class="studio-select">
-                            <option value="portrait" selected>Auto (Portrait)</option>
-                            <option value="portrait_strict">Portrait</option>
+                            <option value="auto" selected id="opt_auto_orient">Auto ({{ ucfirst($activeDocMeta['orientation'] ?? 'portrait') }})</option>
+                            <option value="portrait">Portrait</option>
                             <option value="landscape">Landscape</option>
                         </select>
                     </div>
@@ -583,8 +729,13 @@
                     <div>
                         <label style="display:block;font-size:10.5px;font-weight:800;margin-bottom:3px;">Preview Font</label>
                         <select id="studio_font_family" onchange="applyFontSettings()" class="studio-select">
-                            <option value="Arial, 'Helvetica Neue', sans-serif" selected>Arial / Sans</option>
+                            <option value="company_default" selected>Company Original Font</option>
+                            <option value="Arial, 'Helvetica Neue', sans-serif">Arial / Sans</option>
                             <option value="'Inter', Arial, sans-serif">Inter / Modern</option>
+                            <option value="'Open Sans', Arial, sans-serif">Open Sans</option>
+                            <option value="'Roboto', Arial, sans-serif">Roboto</option>
+                            <option value="'Poppins', Arial, sans-serif">Poppins</option>
+                            <option value="'Lora', Georgia, serif">Lora</option>
                             <option value="'Times New Roman', Times, serif">Times New Roman</option>
                             <option value="'Courier New', monospace">Courier New</option>
                         </select>
@@ -592,9 +743,10 @@
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                         <span style="font-size:10.5px;font-weight:800;">Size:</span>
                         <div style="display:flex;gap:4px;">
+                            <button type="button" onclick="setFontSizePx('default', this)" class="studio-size-pill active">Default</button>
                             <button type="button" onclick="setFontSizePx('11px', this)" class="studio-size-pill">11px</button>
                             <button type="button" onclick="setFontSizePx('12px', this)" class="studio-size-pill">12px</button>
-                            <button type="button" onclick="setFontSizePx('13px', this)" class="studio-size-pill active">13px</button>
+                            <button type="button" onclick="setFontSizePx('13px', this)" class="studio-size-pill">13px</button>
                         </div>
                     </div>
                 </div>
@@ -602,87 +754,249 @@
         </div>
 
         <!-- CENTER LIVE PREVIEW SHEET -->
+        @php
+            $initOrient = ($activeDocMeta['orientation'] ?? 'portrait') === 'landscape' ? 'landscape' : 'portrait';
+            $isInitCs = (($activeDocKey ?? '') === 'comparative_statement');
+        @endphp
         <div class="studio-preview-shell">
             <div class="studio-preview-meta no-print">
-                <span>Template: <strong style="color:#0866D9;">{{ $resolution['template_name'] ?? ($company?->company_name ?: 'Standard') }}</strong></span>
-                <span id="studio_page_badge">A4 &bull; Portrait</span>
+                <span id="studio_template_banner">
+                    @if($isInitCs)
+                        Document: <strong style="color:#0866D9;">Comparative Statement — White Paper</strong>
+                    @elseif(($activeDocKey ?? '') === 'quotation')
+                        Quotation Preview: <strong style="color:#0866D9;">{{ $chosenCompany?->company_name ?: 'Quotation' }}</strong>
+                    @else
+                        Template: <strong style="color:#0866D9;">{{ ($selectedBillingCompany ?? $company)?->company_name ?: 'Standard' }}</strong>
+                    @endif
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                    <button type="button" id="btn_back_from_quote" onclick="switchDocument('{{ ($availableDocs[0]['key'] ?? 'bill') }}')"
+                            style="{{ ($activeDocKey ?? '') === 'quotation' ? 'display:inline-flex;' : 'display:none;' }}padding:2px 8px;border-radius:6px;border:1px solid #93C5FD;background:#EFF6FF;color:#0B2863;font-size:11px;font-weight:800;cursor:pointer;">
+                        &larr; Back to Bill
+                    </button>
+                    <span id="studio_page_badge">A4 &bull; {{ ucfirst($initOrient) }}</span>
+                </span>
             </div>
             <div class="studio-preview-scroll">
-                <div class="invoice-sheet" id="studio_invoice_sheet">
+                <div class="invoice-sheet {{ $initOrient === 'landscape' ? 'is-landscape' : '' }} {{ $isInitCs ? 'is-white-paper' : '' }}" id="studio_invoice_sheet">
                     @if($isDuplicate)
                         <div class="studio-dup-watermark">DUPLICATE</div>
                     @endif
-                    @if(!empty($resolution['is_original_company_template']))
-                        @include('bills.partials.company_original_templates')
-                    @else
-                        @include('bills.partials.invoice_template_body')
-                    @endif
+                    <div id="studio_invoice_inner">
+                        {!! $initialPrimaryHtml !!}
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- RIGHT SIDEBAR: COMPANY TEMPLATE SWITCHER & VALIDATION -->
+        <!-- RIGHT SIDEBAR: QUOTATION STUDIO -->
         <div class="no-print space-y-3">
             <div class="studio-card">
                 <div class="studio-card-head">
-                    <span><i class="fa-solid fa-building mr-1.5"></i>Company Template</span>
+                    <span><i class="fa-solid fa-file-invoice mr-1.5"></i>Quotation</span>
+                    <i class="fa-solid fa-gear" style="opacity:0.85;"></i>
                 </div>
-                <div class="studio-card-body space-y-1.5" style="max-height:360px;overflow-y:auto;">
-                    @foreach($allCompanies as $c)
-                        @php $isCur = $company && (int) $company->id === (int) $c->id; @endphp
-                        <button type="button" onclick="changeCompany({{ $c->id }})" class="studio-doc-btn {{ $isCur ? 'active' : '' }}">
-                            <span style="display:flex;align-items:center;gap:6px;min-width:0;">
-                                <span style="width:8px;height:8px;border-radius:50%;background:{{ $isCur ? '#16A34A' : '#CBD5E1' }};flex-shrink:0;"></span>
-                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $c->company_name }}</span>
-                            </span>
-                        </button>
-                    @endforeach
+                <div class="studio-card-body">
+                    <div class="space-y-1.5" id="studio_quotation_list" style="max-height:310px;overflow-y:auto;padding-right:2px;">
+                        @php $qTargetId = ($chosenCompany ?? $company)?->id; @endphp
+                        @foreach($allCompanies as $c)
+                            @php $isQ = (int) $qTargetId === (int) $c->id; @endphp
+                            <button type="button"
+                                    data-qcompany-id="{{ $c->id }}"
+                                    onclick="selectQuotationCompany({{ $c->id }})"
+                                    class="studio-doc-btn {{ $isQ ? 'active' : '' }}">
+                                <span style="display:flex;align-items:center;gap:7px;min-width:0;">
+                                    <span class="qco-dot" style="width:9px;height:9px;border-radius:50%;background:{{ $isQ ? '#16A34A' : '#CBD5E1' }};flex-shrink:0;transition:background 0.15s;"></span>
+                                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $c->company_name }}</span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="q-markup-wrap" title="Quotation Rate Markup vs Original Bill Unit Rate">
+                        <label for="quotation_markup_input" class="q-markup-label">Quotation Markup (%):</label>
+                        <div class="q-markup-box">
+                            <input type="number"
+                                   id="quotation_markup_input"
+                                   step="0.01"
+                                   min="0"
+                                   value="{{ number_format((float) ($markupPercent ?? 0), 2, '.', '') }}"
+                                   oninput="handleMarkupInput(this.value)"
+                                   onchange="updateQuotationMarkup(this.value)">
+                            <span>%</span>
+                        </div>
+                    </div>
+
+                    <label class="q-switch-row" for="include_quotation_toggle">
+                        <span>Include Quotation with Print</span>
+                        <input type="checkbox" id="include_quotation_toggle" style="display:none;" onchange="rebuildPrintOutput()">
+                        <span class="q-switch-track"></span>
+                    </label>
+
+                    <button type="button"
+                            id="btn_preview_quotation"
+                            onclick="previewSelectedQuotation()"
+                            class="q-preview-btn {{ ($activeDocKey ?? '') === 'quotation' ? 'active' : '' }}">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Preview Quotation</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="studio-card">
-                <div class="studio-card-head">
-                    <span><i class="fa-solid fa-shield-check mr-1.5"></i>Print Audit Check</span>
+            @if(!empty($isAlMehran))
+                <div style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:12px;padding:10px 12px;font-size:11.5px;color:#0B2863;line-height:1.45;">
+                    <strong>Al-Mehran Gasoline Active:</strong> Tax regime is fixed at <strong>0% (Tax Exempt)</strong>. Only <strong>Fuel / POL Bill</strong> is enabled.
                 </div>
-                <div class="studio-card-body space-y-2 text-[11.5px]">
-                    <div style="display:flex;justify-content:space-between;font-weight:700;">
-                        <span>Line Items ({{ $bill->items->count() }})</span>
-                        <span style="color:{{ $hasItems ? '#15803D' : '#DC2626' }};">{{ $hasItems ? 'Ready' : 'Missing' }}</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;font-weight:700;">
-                        <span>Vendor #</span>
-                        <span style="color:{{ $hasVendorNo ? '#15803D' : '#DC2626' }};">{{ $hasVendorNo ? ($bill->vendor_number ?: $company?->vendor_no) : 'Missing' }}</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;font-weight:700;">
-                        <span>NTN #</span>
-                        <span style="color:{{ $hasNtn ? '#15803D' : '#DC2626' }};">{{ $hasNtn ? ($bill->ntn_number ?: $company?->ntn) : 'Missing' }}</span>
-                    </div>
-                    <div style="padding-top:6px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;font-weight:800;color:#0B2863;">
-                        <span>Grand Total</span>
-                        <span>PKR {{ number_format((float) ($bill->net_amount ?: $bill->gross_amount), 2) }}</span>
-                    </div>
-                </div>
-            </div>
+            @endif
         </div>
     </div>
 
+    <!-- HIDDEN PRINT / PDF OUTPUT CONTAINER (Supports Multi-Copy + Bundled Quotation) -->
+    <div id="print-output-area"></div>
+
     <script>
-        function changeDocType(docType) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('doc_type', docType);
-            url.searchParams.delete('template');
-            window.location.href = url.toString();
+        const studioState = {
+            billId: {{ (int) $bill->id }},
+            billNumber: @json($bill->bill_number),
+            billingCompanyName: @json(($selectedBillingCompany ?? $company)?->company_name ?: 'Standard'),
+            quotationCompanyName: @json(($chosenCompany ?? $company)?->company_name ?: 'Quotation'),
+            docKey: @json($activeDocKey ?? ($docType === 'invoice' ? 'bill' : $docType)),
+            defaultDocKey: @json($availableDocs[0]['key'] ?? 'bill'),
+            autoOrientation: @json($activeDocMeta['orientation'] ?? 'portrait'),
+            quotationCompanyId: {{ (int) (($chosenCompany ?? $company)?->id ?? 1) }},
+            markup: {{ (float) ($markupPercent ?? 0) }},
+            printMode: @json($printMode ?? 'letterhead'),
+            stamp: {{ !empty($showStamp) ? 'true' : 'false' }},
+            taxMode: @json(request()->query('tax_mode', '')),
+            primaryHtml: @json($initialPrimaryHtml ?? ''),
+            quotationHtml: @json($initialQuotationHtml ?? ''),
+            docLabel: @json($activeDocMeta['label'] ?? 'Invoice Bill'),
+            isDuplicate: @json($isDuplicate),
+        };
+
+        const previewEndpoint = @json(route('bills.preview-document', $bill));
+        let markupDebounceTimer = null;
+
+        function syncStudioButtonsUI() {
+            document.querySelectorAll('#studio_doc_buttons button[data-doc-key]').forEach(btn => {
+                const isAct = btn.getAttribute('data-doc-key') === studioState.docKey;
+                btn.classList.toggle('active', isAct);
+                const icon = btn.querySelector('.doc-check-icon');
+                if (icon) icon.style.display = isAct ? 'inline-block' : 'none';
+            });
+
+            document.querySelectorAll('#studio_quotation_list button[data-qcompany-id]').forEach(btn => {
+                const isAct = Number(btn.getAttribute('data-qcompany-id')) === Number(studioState.quotationCompanyId);
+                btn.classList.toggle('active', isAct);
+                const dot = btn.querySelector('.qco-dot');
+                if (dot) dot.style.background = isAct ? '#16A34A' : '#CBD5E1';
+            });
+
+            const previewQBtn = document.getElementById('btn_preview_quotation');
+            if (previewQBtn) previewQBtn.classList.toggle('active', studioState.docKey === 'quotation');
+
+            const backBtn = document.getElementById('btn_back_from_quote');
+            if (backBtn) backBtn.style.display = studioState.docKey === 'quotation' ? 'inline-flex' : 'none';
+
+            const banner = document.getElementById('studio_template_banner');
+            if (banner) {
+                if (studioState.docKey === 'comparative_statement') {
+                    banner.innerHTML = 'Document: <strong style="color:#0866D9;">Comparative Statement — White Paper</strong>';
+                } else if (studioState.docKey === 'quotation') {
+                    const pctTxt = Number(studioState.markup) > 0 ? ` (+${Number(studioState.markup)}%)` : '';
+                    banner.innerHTML = `Quotation Preview: <strong style="color:#0866D9;">${studioState.quotationCompanyName}${pctTxt}</strong>`;
+                } else {
+                    banner.innerHTML = `Template: <strong style="color:#0866D9;">${studioState.billingCompanyName}</strong>`;
+                }
+            }
         }
 
-        function changeCompany(compId) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('company_id', compId);
-            url.searchParams.delete('template');
-            window.location.href = url.toString();
+        async function fetchStudioPreview() {
+            clearTimeout(markupDebounceTimer);
+            const params = new URLSearchParams({
+                doc: studioState.docKey,
+                quotation_company_id: String(studioState.quotationCompanyId),
+                markup: String(studioState.markup),
+                print_mode: studioState.printMode,
+                stamp: studioState.stamp ? '1' : '0',
+            });
+            if (studioState.taxMode) params.set('tax_mode', studioState.taxMode);
+
+            try {
+                const res = await fetch(`${previewEndpoint}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Preview update failed');
+                const data = await res.json();
+
+                studioState.primaryHtml = data.html || '';
+                if (typeof data.quotation_html === 'string' && data.quotation_html.length > 0) {
+                    studioState.quotationHtml = data.quotation_html;
+                } else if (studioState.docKey === 'quotation') {
+                    studioState.quotationHtml = data.html || '';
+                }
+                studioState.docLabel = data.doc_label || studioState.docLabel;
+                studioState.autoOrientation = data.orientation || 'portrait';
+                if (data.quotation_company_name) {
+                    studioState.quotationCompanyName = data.quotation_company_name;
+                }
+
+                const inner = document.getElementById('studio_invoice_inner');
+                if (inner) inner.innerHTML = studioState.primaryHtml;
+
+                const autoOpt = document.getElementById('opt_auto_orient');
+                if (autoOpt) {
+                    const label = studioState.autoOrientation === 'landscape' ? 'Auto (Landscape)' : 'Auto (Portrait)';
+                    autoOpt.textContent = label;
+                }
+
+                const sheet = document.getElementById('studio_invoice_sheet');
+                if (sheet) {
+                    sheet.classList.toggle('is-white-paper', studioState.docKey === 'comparative_statement');
+                }
+
+                syncStudioButtonsUI();
+                updatePageLayout();
+                rebuildPrintOutput();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function switchDocument(docKey) {
+            studioState.docKey = docKey;
+            syncStudioButtonsUI();
+            fetchStudioPreview();
+        }
+
+        function selectQuotationCompany(compId) {
+            studioState.quotationCompanyId = Number(compId);
+            syncStudioButtonsUI();
+            fetchStudioPreview();
+        }
+
+        function handleMarkupInput(val) {
+            clearTimeout(markupDebounceTimer);
+            markupDebounceTimer = setTimeout(() => {
+                updateQuotationMarkup(val);
+            }, 220);
+        }
+
+        function updateQuotationMarkup(val) {
+            const parsed = Math.max(0, parseFloat(val === '' || val === null ? '0' : val) || 0);
+            studioState.markup = parsed;
+            fetchStudioPreview();
+        }
+
+        function previewSelectedQuotation() {
+            studioState.docKey = 'quotation';
+            syncStudioButtonsUI();
+            fetchStudioPreview();
         }
 
         function setPrintMode(mode) {
             const isBodyOnly = mode === 'body_only';
+            studioState.printMode = isBodyOnly ? 'body_only' : 'letterhead';
             document.body.classList.toggle('body-only-mode', isBodyOnly);
             document.getElementById('mode-btn-letterhead')?.classList.toggle('active', !isBodyOnly);
             document.getElementById('mode-btn-body_only')?.classList.toggle('active', isBodyOnly);
@@ -690,25 +1004,30 @@
             if (isBodyOnly) url.searchParams.set('print_mode', 'body_only');
             else url.searchParams.delete('print_mode');
             window.history.replaceState({}, '', url.toString());
+            rebuildPrintOutput();
         }
 
         function toggleStampMode(checked) {
             const on = Boolean(checked);
+            studioState.stamp = on;
             document.body.classList.toggle('show-stamp-mode', on);
             const url = new URL(window.location.href);
             if (on) url.searchParams.set('stamp', '1');
             else url.searchParams.delete('stamp');
             window.history.replaceState({}, '', url.toString());
+            rebuildPrintOutput();
         }
 
         function updatePageLayout() {
             const size = document.getElementById('studio_page_size')?.value || 'A4';
-            const orientRaw = document.getElementById('studio_orientation')?.value || 'portrait';
-            const orient = orientRaw === 'landscape' ? 'landscape' : 'portrait';
-            document.getElementById('studio_page_badge').textContent = `${size} • ${orient.charAt(0).toUpperCase() + orient.slice(1)}`;
+            const rawOrient = document.getElementById('studio_orientation')?.value || 'auto';
+            const orient = rawOrient === 'auto' ? (studioState.autoOrientation || 'portrait') : rawOrient;
+            const badge = document.getElementById('studio_page_badge');
+            if (badge) badge.textContent = `${size} • ${orient.charAt(0).toUpperCase() + orient.slice(1)}`;
             document.getElementById('studio_invoice_sheet')?.classList.toggle('is-landscape', orient === 'landscape');
             const st = document.getElementById('studio-page-style');
             if (st) st.textContent = `@page { size: ${size} ${orient}; margin: 6mm 8mm; }`;
+            rebuildPrintOutput();
         }
 
         const naturalHeaderH = {{ (int) $natHeaderH }};
@@ -733,14 +1052,18 @@
             document.getElementById('val_bot_m').textContent = `${bm}px`;
             document.getElementById('val_side_m').textContent = `${sm}px`;
 
-            const sheet = document.getElementById('studio_invoice_sheet');
-            if (sheet) {
+            const targets = [
+                document.getElementById('studio_invoice_sheet'),
+                ...document.querySelectorAll('#print-output-area .invoice-sheet')
+            ].filter(Boolean);
+
+            targets.forEach(sheet => {
                 sheet.style.setProperty('--studio-header-h', headerHeightOverridden ? `${hh}px` : 'none');
                 sheet.style.setProperty('--studio-footer-h', footerHeightOverridden ? `${fh}px` : 'none');
                 sheet.style.setProperty('--studio-top-m', `${tm}px`);
                 sheet.style.setProperty('--studio-bot-m', `${bm}px`);
                 sheet.style.setProperty('--studio-side-m', `${sm}px`);
-            }
+            });
         }
 
         function resetMarginSliders() {
@@ -784,15 +1107,71 @@
         }
 
         function applyFontSettings() {
-            const sheet = document.getElementById('studio_invoice_sheet');
-            const fam = document.getElementById('studio_font_family')?.value;
-            if (sheet && fam) sheet.style.setProperty('--studio-font-family', fam);
+            const fam = document.getElementById('studio_font_family')?.value || 'company_default';
+            const isCustom = fam !== 'company_default';
+            document.body.classList.toggle('studio-custom-font', isCustom);
+
+            const targets = [
+                document.getElementById('studio_invoice_sheet'),
+                ...document.querySelectorAll('#print-output-area .invoice-sheet')
+            ].filter(Boolean);
+
+            targets.forEach(sheet => {
+                if (isCustom) sheet.style.setProperty('--studio-font-family', fam);
+                else sheet.style.removeProperty('--studio-font-family');
+            });
         }
 
         function setFontSizePx(sz, btn) {
             document.querySelectorAll('.studio-size-pill').forEach(b => b.classList.remove('active'));
             btn?.classList.add('active');
-            document.getElementById('studio_invoice_sheet')?.style.setProperty('--studio-font-size', sz);
+            const isCustom = sz && sz !== 'default';
+            document.body.classList.toggle('studio-custom-size', isCustom);
+
+            const targets = [
+                document.getElementById('studio_invoice_sheet'),
+                ...document.querySelectorAll('#print-output-area .invoice-sheet')
+            ].filter(Boolean);
+
+            targets.forEach(sheet => {
+                if (isCustom) sheet.style.setProperty('--studio-font-size', sz);
+                else sheet.style.removeProperty('--studio-font-size');
+            });
+        }
+
+        function rebuildPrintOutput() {
+            const out = document.getElementById('print-output-area');
+            if (!out) return;
+
+            const copies = Math.max(1, Math.min(5, parseInt(document.getElementById('studio_copies')?.value || '1', 10) || 1));
+            const includeQuote = Boolean(document.getElementById('include_quotation_toggle')?.checked);
+            const rawOrient = document.getElementById('studio_orientation')?.value || 'auto';
+            const orient = rawOrient === 'auto' ? (studioState.autoOrientation || 'portrait') : rawOrient;
+            const csCls = studioState.docKey === 'comparative_statement' ? ' is-white-paper' : '';
+            const landCls = orient === 'landscape' ? ' is-landscape' : '';
+            const dupHtml = studioState.isDuplicate ? '<div class="studio-dup-watermark">DUPLICATE</div>' : '';
+
+            let html = '';
+            for (let i = 0; i < copies; i++) {
+                if (i > 0) html += '<div class="print-page-break"></div>';
+                html += `<div class="invoice-sheet${landCls}${csCls}">${dupHtml}${studioState.primaryHtml}</div>`;
+            }
+
+            if (includeQuote && studioState.docKey !== 'quotation' && studioState.quotationHtml) {
+                html += '<div class="print-page-break"></div>';
+                html += `<div class="invoice-sheet${orient === 'landscape' ? ' is-landscape' : ''}">${dupHtml}${studioState.quotationHtml}</div>`;
+            }
+
+            out.innerHTML = html;
+            applyMarginSliders(false);
+            applyFontSettings();
+            const activeSizeBtn = document.querySelector('.studio-size-pill.active');
+            const activeSizeText = activeSizeBtn ? activeSizeBtn.textContent.trim().toLowerCase() : 'default';
+            const targets = document.querySelectorAll('#print-output-area .invoice-sheet');
+            targets.forEach(s => {
+                if (activeSizeText !== 'default') s.style.setProperty('--studio-font-size', activeSizeText);
+                else s.style.removeProperty('--studio-font-size');
+            });
         }
 
         async function studioMarkPrintedIfReady() {
@@ -807,7 +1186,7 @@
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
                     body: JSON.stringify({
-                        doc_type: @json($docType),
+                        doc_type: studioState.docKey,
                         copies: document.getElementById('studio_copies')?.value || 1,
                     })
                 });
@@ -815,21 +1194,29 @@
         }
 
         function studioPrintNow() {
+            rebuildPrintOutput();
             window.print();
             studioMarkPrintedIfReady();
         }
 
         function studioDownloadPdf() {
+            rebuildPrintOutput();
             const origTitle = document.title;
-            document.title = @json(preg_replace('/[^A-Za-z0-9_-]+/', '_', ($company?->company_name ?: 'Company')) . '_' . $bill->bill_number . '_' . $docType);
+            const cleanComp = (studioState.docKey === 'quotation' ? studioState.quotationCompanyName : studioState.billingCompanyName).replace(/[^A-Za-z0-9_-]+/g, '_');
+            document.title = `${cleanComp}_${studioState.billNumber}_${studioState.docKey}`;
             window.print();
             document.title = origTitle;
             studioMarkPrintedIfReady();
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            applyMarginSliders();
+            const copiesEl = document.getElementById('studio_copies');
+            if (copiesEl) copiesEl.addEventListener('change', rebuildPrintOutput);
+            syncStudioButtonsUI();
+            updatePageLayout();
+            applyMarginSliders(false);
             applyFontSettings();
+            rebuildPrintOutput();
             if (@json($autoPrint) && !@json($printBlocked)) {
                 setTimeout(() => studioPrintNow(), 350);
             }

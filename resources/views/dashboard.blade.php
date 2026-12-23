@@ -19,26 +19,54 @@
 <x-app-layout>
     <style>
         /* =========================================================================
-           MAIN DASHBOARD — LOCKED BLUE & WHITE THEME + ANIMATED 6-SECTION LAYOUT
+           MAIN DASHBOARD — GLOWING ELECTRIC ROYAL BLUE & LOGIN NIGHT MODE
            Font Family: Inter (Strict No-Italic Policy)
            ========================================================================= */
         .erp-dash-shell {
             font-family: var(--erp-font-family, 'Inter', system-ui, -apple-system, sans-serif);
             font-style: normal;
-            background: linear-gradient(180deg, #E2EEFB 0%, #F5F8FE 50%, #E7F1FC 100%);
+            position: relative;
             min-height: calc(100vh - 64px);
-            padding: 18px 20px 36px;
+            padding: 16px 18px 38px;
             color: #0B2863;
-            transition: background 0.35s ease;
+            overflow-x: clip;
+            background:
+                radial-gradient(ellipse 68% 58% at 22% 16%, rgba(56, 189, 248, 0.34) 0%, transparent 62%),
+                radial-gradient(ellipse 58% 54% at 84% 78%, rgba(14, 165, 233, 0.28) 0%, transparent 60%),
+                linear-gradient(180deg, #042566 0%, #0A4DC0 46%, #04225E 100%);
+            transition: background 0.45s ease, color 0.35s ease;
         }
         .erp-dash-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             box-sizing: border-box;
             font-style: normal !important;
         }
-        .erp-dash-shell.lights-off {
-            background: #EDF3FA;
+        /* Flowing Luminous Cyan Glow Canvas Behind Dashboard Cards (Day / Light On) */
+        .dash-ambient-canvas {
+            position: fixed;
+            inset: 62px 0 0 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle 420px at 26% 24%, rgba(56, 189, 248, 0.22) 0%, transparent 72%),
+                radial-gradient(circle 380px at 78% 28%, rgba(250, 204, 21, 0.09) 0%, transparent 70%);
+            opacity: 1;
+            transition: opacity 0.45s ease;
         }
+        /* Night / Light OFF State (Matches Portal Login Night Sky across ALL Color Themes) */
+        .erp-dash-shell.lights-off {
+            background:
+                radial-gradient(ellipse 60% 56% at 28% 36%, rgba(11, 63, 152, 0.26) 0%, transparent 72%),
+                radial-gradient(ellipse 52% 52% at 78% 72%, rgba(7, 50, 128, 0.22) 0%, transparent 70%),
+                linear-gradient(180deg, #021132 0%, #010A20 58%, #010614 100%) !important;
+            color: #E2EEFF !important;
+        }
+        .erp-dash-shell.lights-off .dash-ambient-canvas {
+            opacity: 0 !important;
+        }
+
         .erp-dash-wrap {
+            position: relative;
+            z-index: 2;
             max-width: 1460px;
             margin: 0 auto;
             display: flex;
@@ -57,65 +85,87 @@
             }
         }
 
-        /* Lock PDF Rounded Container Card + Ambient Light Toggle Support */
+        /* Glowing Neon-Rimmed Dashboard Cards (Day Bright Glow -> Night Login Card) */
         .dash-lock-card {
-            background: #FFFFFF;
-            border: 2px solid #1565C0;
-            border-radius: 16px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 100%);
+            border: 2px solid #7DD3FC;
+            border-radius: 18px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: box-shadow 0.35s ease, transform 0.25s ease, border-color 0.25s ease;
+            box-shadow:
+                0 0 24px rgba(56, 189, 248, 0.50),
+                0 14px 30px rgba(2, 16, 52, 0.34),
+                inset 0 1px 0 #FFFFFF;
+            transition: box-shadow 0.35s ease, transform 0.25s ease, border-color 0.3s ease, background 0.35s ease;
         }
-        .erp-dash-shell.lights-on .dash-lock-card {
-            box-shadow: 0 10px 26px rgba(8, 102, 217, 0.14), 0 0 0 1px rgba(56, 189, 248, 0.22);
+        .dash-lock-card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 0 30px rgba(56, 189, 248, 0.68),
+                0 18px 34px rgba(2, 16, 52, 0.42),
+                inset 0 1px 0 #FFFFFF;
         }
         .erp-dash-shell.lights-off .dash-lock-card {
-            box-shadow: none !important;
-            border-color: #93B8E4;
+            background: linear-gradient(165deg, rgba(6, 34, 92, 0.95) 0%, rgba(3, 19, 58, 0.97) 58%, rgba(2, 12, 42, 0.98) 100%);
+            border: 1.5px solid #229BFF;
+            box-shadow:
+                0 0 24px rgba(0, 150, 255, 0.32),
+                0 18px 36px rgba(0, 4, 18, 0.72),
+                inset 0 0 24px rgba(14, 114, 232, 0.18);
+            color: #F0F7FF;
         }
 
-        /* Lock PDF Curved Section Tab Header */
+        /* Luminous Royal Header Strip across All Dashboard Cards */
         .dash-section-bar {
-            background: linear-gradient(90deg, #EAF3FE 0%, #F5F8FE 100%);
-            border-bottom: 2px solid #1565C0;
+            background: linear-gradient(180deg, #1E82F5 0%, #095CD0 54%, #053A96 100%);
+            border-bottom: 1.5px solid rgba(125, 211, 252, 0.75);
             min-height: 46px;
             display: flex;
-            align-items: stretch;
+            align-items: center;
             justify-content: space-between;
             gap: 10px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        .erp-dash-shell.lights-off .dash-section-bar {
+            background: linear-gradient(180deg, rgba(16, 78, 178, 0.85) 0%, rgba(6, 34, 94, 0.96) 100%);
+            border-bottom-color: rgba(56, 189, 248, 0.42);
         }
         .dash-tab-left {
             display: flex;
-            align-items: stretch;
+            align-items: center;
             min-width: 0;
         }
         .dash-curved-tab {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 18px 8px 16px;
-            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            padding: 8px 16px;
+            background: transparent;
             color: #FFFFFF;
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 800;
             white-space: nowrap;
+            text-shadow: 0 1px 3px rgba(0, 12, 42, 0.35);
         }
+        .dash-tab-left > svg,
+        .dash-tab-cap { display: none !important; }
         .dash-tab-ico {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.45);
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.65);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 14px;
             color: #FFFFFF;
             flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 12, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.6);
         }
         .dash-section-right {
-            padding: 7px 14px;
+            padding: 6px 14px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -126,32 +176,43 @@
             align-items: center;
             gap: 6px;
             padding: 6px 13px;
-            border-radius: 8px;
-            background: #FFFFFF;
-            border: 1.5px solid #9DC0EC;
-            color: #0052B4;
-            font-size: 12.5px;
-            font-weight: 700;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%);
+            border: 1.5px solid #BAE6FD;
+            color: #072A6E;
+            font-size: 12px;
+            font-weight: 800;
             text-decoration: none;
             cursor: pointer;
+            box-shadow: 0 3px 10px rgba(2, 16, 52, 0.24), inset 0 1px 0 #FFFFFF;
             transition: all 0.2s ease;
             white-space: nowrap;
         }
         .dash-view-btn:hover {
-            background: #0866D9;
-            border-color: #0866D9;
-            color: #FFFFFF;
+            background: #FFFFFF;
+            border-color: #FFFFFF;
+            color: #0052B4;
+            box-shadow: 0 0 14px rgba(186, 230, 253, 0.90);
             transform: translateY(-1px);
         }
+        .erp-dash-shell.lights-off .dash-view-btn {
+            background: rgba(14, 165, 233, 0.22);
+            border-color: rgba(103, 210, 255, 0.65);
+            color: #E0F2FE;
+        }
+        .erp-dash-shell.lights-off .dash-view-btn:hover {
+            background: #0EA5E9;
+            color: #FFFFFF;
+        }
 
-        /* SECTION 01: Welcome Banner Card with Lamp + Floating Icons + Fade-In */
+        /* SECTION 01: Welcome Banner Card with 3D Lamp + Orbit Icons + Day/Night Light Switch */
         @keyframes dashFadeUp {
             0% { opacity: 0; transform: translateY(10px); }
             100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes floatParticle {
             0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
-            50% { transform: translateY(-9px) scale(1.12); opacity: 0.9; }
+            50% { transform: translateY(-9px) scale(1.16); opacity: 0.95; }
         }
         @keyframes floatIconBob {
             0%, 100% { transform: translateY(0px); }
@@ -162,25 +223,34 @@
         }
         .dash-welcome-banner {
             position: relative;
-            border-radius: 16px;
-            border: 2px solid #1565C0;
-            background: linear-gradient(125deg, #004DA8 0%, #0866D9 52%, #0EA5E9 100%);
+            border-radius: 18px;
+            border: 2px solid #7DD3FC;
+            background:
+                radial-gradient(circle 260px at 78% 48%, rgba(250, 204, 21, 0.34) 0%, rgba(245, 158, 11, 0.16) 28%, rgba(14, 165, 233, 0.28) 56%, transparent 82%),
+                linear-gradient(135deg, #052D78 0%, #0D62DE 50%, #05317B 100%);
             padding: 20px 22px;
             color: #FFFFFF;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            min-height: 204px;
-            transition: box-shadow 0.35s ease, filter 0.35s ease, background 0.35s ease;
-        }
-        .erp-dash-shell.lights-on .dash-welcome-banner {
-            box-shadow: 0 14px 32px rgba(8, 102, 217, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            gap: 14px;
+            min-height: 222px;
+            box-shadow:
+                0 0 32px rgba(56, 189, 248, 0.62),
+                0 16px 34px rgba(2, 18, 56, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.68);
+            transition: box-shadow 0.4s ease, border-color 0.4s ease, background 0.45s ease;
         }
         .erp-dash-shell.lights-off .dash-welcome-banner {
-            box-shadow: none !important;
-            background: linear-gradient(125deg, #1E3A6D 0%, #274C8B 100%);
+            background:
+                radial-gradient(circle 220px at 78% 48%, rgba(14, 92, 204, 0.22) 0%, transparent 74%),
+                linear-gradient(145deg, #031B4E 0%, #021238 58%, #010922 100%);
+            border-color: #229BFF;
+            box-shadow:
+                0 0 26px rgba(0, 142, 245, 0.34),
+                0 18px 40px rgba(0, 4, 18, 0.80),
+                inset 0 0 24px rgba(14, 114, 232, 0.20);
         }
         .dash-welcome-waves {
             position: absolute;
@@ -191,19 +261,19 @@
         .dash-particle {
             position: absolute;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.32);
+            background: radial-gradient(circle, #FFFFFF 0%, #7DD3FC 100%);
+            box-shadow: 0 0 10px rgba(186, 230, 253, 0.9);
             pointer-events: none;
             z-index: 1;
             animation: floatParticle 4.2s ease-in-out infinite;
         }
         .erp-dash-shell.lights-off .dash-particle {
-            opacity: 0 !important;
-            animation: none !important;
+            opacity: 0.20 !important;
         }
         .dash-welcome-left {
             position: relative;
             z-index: 4;
-            flex: 1 1 280px;
+            flex: 1 1 260px;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -218,57 +288,71 @@
             width: 48px;
             height: 48px;
             border-radius: 13px;
-            background: rgba(255, 255, 255, 0.18);
-            border: 1.5px solid rgba(255, 255, 255, 0.52);
+            background: radial-gradient(circle at 35% 35%, rgba(254, 240, 138, 0.38) 0%, rgba(255, 255, 255, 0.14) 100%);
+            border: 1.5px solid rgba(253, 224, 71, 0.72);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 23px;
+            font-size: 24px;
             color: #FDE047;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
             flex-shrink: 0;
+            transition: all 0.35s ease;
+        }
+        .erp-dash-shell.lights-off .dash-greeting-icon-box {
+            background: rgba(30, 58, 138, 0.48);
+            border-color: rgba(125, 211, 252, 0.55);
+            color: #BAE6FD;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
         }
         .dash-greeting-text {
             font-size: 28px;
-            font-weight: 800;
-            line-height: 1.15;
+            font-weight: 900;
+            line-height: 1.12;
             letter-spacing: -0.02em;
-            color: #FFFFFF;
+            color: #FDE047;
+            text-shadow: 0 2px 14px rgba(250, 204, 21, 0.45), 0 2px 4px rgba(0, 12, 42, 0.45);
             margin: 0;
+            transition: color 0.35s ease, text-shadow 0.35s ease;
+        }
+        .erp-dash-shell.lights-off .dash-greeting-text {
+            color: #E0F2FE;
+            text-shadow: 0 2px 12px rgba(56, 189, 248, 0.45);
         }
         .dash-welcome-sub {
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 600;
             color: #E0F2FE;
             margin: 0;
-            line-height: 1.35;
+            line-height: 1.4;
+            text-shadow: 0 1px 3px rgba(0, 12, 42, 0.45);
         }
         .dash-company-btn {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 16px;
-            border-radius: 11px;
-            background: #FFFFFF;
-            border: 2px solid #DBEAFE;
-            color: #0B2863;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #DFF1FF 100%);
+            border: 1.5px solid #BAE6FD;
+            color: #072A6E;
             font-size: 13.5px;
             font-weight: 800;
             text-decoration: none;
             width: fit-content;
-            box-shadow: 0 6px 16px rgba(7, 25, 61, 0.20);
+            box-shadow: 0 6px 18px rgba(2, 16, 52, 0.30), 0 0 14px rgba(125, 211, 252, 0.55), inset 0 1px 0 #FFFFFF;
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
         .dash-company-btn:hover {
             transform: translateY(-2px);
-            background: #EFF6FF;
-            box-shadow: 0 10px 22px rgba(7, 25, 61, 0.26);
+            background: #FFFFFF;
+            box-shadow: 0 0 22px rgba(186, 230, 253, 0.90), 0 10px 24px rgba(2, 16, 52, 0.34);
         }
         .dash-company-btn-ico {
             width: 26px;
             height: 26px;
-            border-radius: 7px;
-            background: #0866D9;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #1E88E5 0%, #0052B4 100%);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
@@ -279,20 +363,21 @@
         /* Light On/Off Switch inside Welcome Banner */
         .dash-light-toggle-wrap {
             position: absolute;
-            top: 14px;
-            right: 16px;
-            z-index: 6;
+            top: 13px;
+            right: 15px;
+            z-index: 8;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 4px 8px 4px 12px;
             border-radius: 999px;
-            background: rgba(7, 25, 61, 0.55);
-            border: 1.5px solid rgba(186, 230, 253, 0.5);
+            background: rgba(5, 22, 62, 0.72);
+            border: 1.5px solid rgba(125, 211, 252, 0.72);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
             backdrop-filter: blur(4px);
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 11.5px;
+            font-weight: 800;
             color: #FFFFFF;
         }
         .dash-toggle-track {
@@ -302,9 +387,11 @@
             background: #22C55E;
             position: relative;
             transition: background 0.25s ease;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
         }
         .dash-toggle-track.is-off {
-            background: #64748B;
+            background: #475569;
+            box-shadow: none;
         }
         .dash-toggle-knob {
             width: 15px;
@@ -320,12 +407,12 @@
             left: 2px;
         }
 
-        /* Right Welcome Stage: Interactive Lamp + Floating Orbit Icons */
+        /* Right Welcome Stage: 3D Desk Lamp SVG + Glowing Orbit Tiles */
         .dash-welcome-stage {
             position: relative;
             z-index: 3;
-            width: 240px;
-            height: 162px;
+            width: 248px;
+            height: 176px;
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
@@ -336,43 +423,62 @@
                 display: none;
             }
         }
-        .dash-lamp-glow {
+        .dash-lamp-backdrop-orb {
             position: absolute;
-            top: 28px;
+            top: 24px;
             left: 50%;
             transform: translateX(-50%);
-            width: 175px;
-            height: 125px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(254, 240, 138, 0.72) 0%, rgba(250, 204, 21, 0.24) 45%, rgba(250, 204, 21, 0) 75%);
-            pointer-events: none;
-            transition: opacity 0.35s ease;
+            width: 154px;
+            height: 154px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(14, 118, 255, 0.35) 55%, rgba(5, 36, 108, 0.08) 100%);
+            border: 1.5px solid rgba(110, 210, 255, 0.56);
+            box-shadow: 0 0 38px rgba(14, 175, 255, 0.48), inset 0 0 24px rgba(125, 211, 252, 0.30);
+            transition: all 0.4s ease;
         }
-        .erp-dash-shell.lights-off .dash-lamp-glow {
-            opacity: 0 !important;
+        .erp-dash-shell.lights-off .dash-lamp-backdrop-orb {
+            background: radial-gradient(circle, rgba(14, 65, 148, 0.22) 0%, rgba(4, 24, 68, 0.14) 70%, transparent 100%);
+            border-color: rgba(56, 189, 248, 0.22);
+            box-shadow: 0 0 18px rgba(13, 71, 161, 0.22);
         }
         .dash-float-badge {
             position: absolute;
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.45);
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, rgba(37, 138, 245, 0.92) 0%, rgba(6, 40, 112, 0.96) 100%);
+            border: 1.5px solid rgba(125, 211, 252, 0.92);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 14px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+            box-shadow: 0 0 16px rgba(0, 184, 255, 0.58), 0 6px 12px rgba(0, 10, 32, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
             animation: floatIconBob 3.6s ease-in-out infinite;
+            transition: all 0.35s ease;
         }
         .erp-dash-shell.lights-off .dash-float-badge {
-            box-shadow: none !important;
+            background: rgba(8, 34, 88, 0.85);
+            border-color: rgba(56, 189, 248, 0.32);
+            box-shadow: 0 0 8px rgba(14, 165, 233, 0.22);
+            color: #7DD3FC;
         }
+        .erp-dash-shell.lights-off #dLampWarmCone,
+        .erp-dash-shell.lights-off #dLampBasePool,
+        .erp-dash-shell.lights-off #dLampBulbGlow,
+        .erp-dash-shell.lights-off #dLampHoodGlow,
+        .erp-dash-shell.lights-off #dLampInnerOn {
+            opacity: 0 !important;
+        }
+        .erp-dash-shell.lights-off #dLampBulbOn { opacity: 0; }
+        .erp-dash-shell #dLampBulbOff { opacity: 0; transition: opacity 0.35s ease; }
+        .erp-dash-shell.lights-off #dLampBulbOff { opacity: 1; }
+        .erp-dash-shell #dLampPullCord { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .erp-dash-shell #dLampPullCord.is-pulled { transform: translateY(10px); }
 
-        /* SECTION 02: Quick Access 3D Buttons */
+        /* SECTION 02: Quick Access Glossy 3D Tiles */
         .dash-quick-grid {
-            padding: 16px;
+            padding: 15px 16px;
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 11px;
@@ -385,70 +491,98 @@
             }
         }
         .dash-qa-btn {
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
             padding: 12px 8px;
-            border-radius: 12px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);
-            border: 1.5px solid #C9E1FF;
-            border-bottom: 3.5px solid #93C5FD;
+            border-radius: 13px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E7F2FF 100%);
+            border: 1.5px solid #93C5FD;
+            border-bottom: 3.5px solid #3B82F6;
             text-decoration: none;
-            color: #0B2863;
-            font-size: 12.5px;
-            font-weight: 700;
+            color: #072A6E;
+            font-size: 12.2px;
+            font-weight: 800;
             text-align: center;
+            box-shadow: 0 5px 14px rgba(8, 102, 217, 0.14), inset 0 1.5px 0 #FFFFFF;
             transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
             min-height: 82px;
         }
-        .erp-dash-shell.lights-on .dash-qa-btn {
-            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.10);
-        }
-        .erp-dash-shell.lights-off .dash-qa-btn {
-            box-shadow: none !important;
+        .dash-qa-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 8%;
+            right: 8%;
+            height: 40%;
+            border-radius: 0 0 50% 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
         }
         .dash-qa-btn:hover {
             transform: translateY(-3px);
-            border-color: #0866D9;
-            background: linear-gradient(180deg, #FFFFFF 0%, #DBEAFE 100%);
+            border-color: #0EA5E9;
+            background: linear-gradient(180deg, #FFFFFF 0%, #D8ECFF 100%);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), 0 8px 18px rgba(8, 102, 217, 0.20);
         }
         .dash-qa-btn:active {
             transform: translateY(1px);
             border-bottom-width: 2px;
         }
+        .erp-dash-shell.lights-off .dash-qa-btn {
+            background: linear-gradient(180deg, rgba(16, 62, 152, 0.82) 0%, rgba(6, 30, 86, 0.94) 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            border-bottom: 3px solid rgba(14, 165, 233, 0.78);
+            color: #F0F7FF;
+            box-shadow: 0 4px 14px rgba(0, 8, 28, 0.55);
+        }
+        .erp-dash-shell.lights-off .dash-qa-btn::before {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+        }
+        .erp-dash-shell.lights-off .dash-qa-btn:hover {
+            border-color: #7DD3FC;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+        }
         .dash-qa-ico {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            position: relative;
+            z-index: 1;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+            font-size: 16.5px;
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            box-shadow: 0 5px 12px rgba(7, 25, 61, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
             transition: transform 0.2s ease;
         }
         .dash-qa-btn:hover .dash-qa-ico {
-            transform: scale(1.08);
+            transform: scale(1.09) rotate(-3deg);
         }
         .dash-qa-title {
-            line-height: 1.25;
+            position: relative;
+            z-index: 1;
+            line-height: 1.2;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: 100%;
         }
 
-        /* SECTION 03: To-Do List 4 Mini KPI Cards (Lock PDF Shadow Icon Style) */
+        /* SECTION 03: To-Do List 4 Mini KPI Cards (No Overflow / Non-Overlapping Fit) */
         .dash-todo-kpis {
             padding: 14px 14px 10px;
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 10px;
         }
-        @media (max-width: 640px) {
+        @media (max-width: 680px) {
             .dash-todo-kpis {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -456,46 +590,63 @@
         .dash-mini-kpi {
             background: #FFFFFF;
             border: 1.5px solid #C9E1FF;
-            border-radius: 12px;
-            padding: 10px 11px;
+            border-radius: 13px;
+            padding: 9px 9px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            min-width: 0;
+            box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08), inset 0 1px 0 #FFFFFF;
             transition: transform 0.22s ease, box-shadow 0.25s ease;
         }
         .dash-mini-kpi:hover {
             transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(8, 102, 217, 0.16);
         }
-        .dash-mini-kpi.is-blue { background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%); border-color: #93C5FD; }
-        .dash-mini-kpi.is-green { background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%); border-color: #86EFAC; }
-        .dash-mini-kpi.is-amber { background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%); border-color: #FDE68A; }
-        .dash-mini-kpi.is-red { background: linear-gradient(180deg, #FFFFFF 0%, #FEF2F2 100%); border-color: #FCA5A5; }
+        .dash-mini-kpi.is-blue { background: linear-gradient(180deg, #FFFFFF 0%, #E7F2FF 100%); border-color: #7DD3FC; }
+        .dash-mini-kpi.is-green { background: linear-gradient(180deg, #FFFFFF 0%, #E8FDF0 100%); border-color: #6EE7B7; }
+        .dash-mini-kpi.is-amber { background: linear-gradient(180deg, #FFFFFF 0%, #FEF5D8 100%); border-color: #FCD34D; }
+        .dash-mini-kpi.is-red { background: linear-gradient(180deg, #FFFFFF 0%, #FFEBEB 100%); border-color: #FCA5A5; }
+        .erp-dash-shell.lights-off .dash-mini-kpi.is-blue { background: rgba(14, 65, 148, 0.45); border-color: rgba(56, 189, 248, 0.55); }
+        .erp-dash-shell.lights-off .dash-mini-kpi.is-green { background: rgba(6, 78, 59, 0.45); border-color: rgba(52, 211, 153, 0.50); }
+        .erp-dash-shell.lights-off .dash-mini-kpi.is-amber { background: rgba(120, 53, 15, 0.45); border-color: rgba(251, 191, 36, 0.50); }
+        .erp-dash-shell.lights-off .dash-mini-kpi.is-red { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.50); }
+
         .dash-mini-ico {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 10px;
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
+            font-size: 14px;
             flex-shrink: 0;
-            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.16);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        .dash-mini-meta {
+            min-width: 0;
+            flex: 1 1 auto;
         }
         .dash-mini-lbl {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #334155;
+            line-height: 1.15;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .dash-mini-val {
-            font-size: 21px;
-            font-weight: 800;
+            font-size: 20px;
+            font-weight: 900;
             line-height: 1.1;
             margin-top: 2px;
         }
+        .erp-dash-shell.lights-off .dash-mini-lbl { color: #CBD5E1; }
+        .erp-dash-shell.lights-off .dash-mini-val { color: #FFFFFF !important; }
 
-        /* Lock PDF Compact Table inside Sections 03, 05 & 06 */
+        /* Clean Non-Overlapping Tables inside Sections 03, 05 & 06 */
         .dash-table-pad {
             padding: 0 14px 14px;
             flex: 1 1 auto;
@@ -503,43 +654,62 @@
             flex-direction: column;
         }
         .dash-table-box {
-            border: 1.5px solid #9DC0EC;
-            border-radius: 10px;
+            border: 1.5px solid #93C5FD;
+            border-radius: 12px;
             overflow-x: auto;
             background: #FFFFFF;
             flex: 1 1 auto;
+            box-shadow: 0 3px 10px rgba(8, 102, 217, 0.08);
+        }
+        .dash-table-box::-webkit-scrollbar { height: 6px; width: 6px; }
+        .dash-table-box::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.45); border-radius: 999px; }
+        .dash-table-box::-webkit-scrollbar-track { background: transparent; }
+        .dash-table-advance thead th { font-size: 11px; padding: 8px 5px; }
+        .dash-table-advance tbody td { font-size: 11.5px; padding: 7.5px 5px; }
+        .erp-dash-shell.lights-off .dash-table-box {
+            background: rgba(5, 24, 68, 0.90);
+            border-color: rgba(56, 189, 248, 0.45);
         }
         .dash-table {
             width: 100%;
             border-collapse: collapse;
-            table-layout: fixed;
+            table-layout: auto;
         }
         .dash-table thead th {
-            background: linear-gradient(180deg, #EAF3FE 0%, #DCEBFA 100%);
-            color: #0B2863;
-            font-size: 12px;
+            background: linear-gradient(180deg, #1E7BE5 0%, #0858C8 100%);
+            color: #FFFFFF;
+            font-size: 11.5px;
             font-weight: 700;
-            padding: 9px 8px;
-            border-bottom: 1.5px solid #9DC0EC;
-            border-right: 1px solid #D5E5F7;
+            padding: 8.5px 7px;
+            border-bottom: 1.5px solid #0284C7;
+            border-right: 1px solid rgba(255, 255, 255, 0.20);
             text-align: center;
             white-space: nowrap;
+            line-height: 1.25;
         }
         .dash-table thead th:last-child {
             border-right: 0;
         }
+        .erp-dash-shell.lights-off .dash-table thead th {
+            background: linear-gradient(180deg, rgba(16, 76, 174, 0.95) 0%, rgba(8, 42, 112, 0.98) 100%);
+            border-bottom-color: rgba(56, 189, 248, 0.42);
+        }
         .dash-table tbody td {
-            padding: 8px 8px;
-            font-size: 12.5px;
+            padding: 8px 7px;
+            font-size: 12px;
             font-weight: 600;
-            color: #1F2937;
+            color: #1E293B;
             border-bottom: 1px solid #E5EEF9;
             border-right: 1px solid #EDF3FC;
             text-align: center;
             white-space: nowrap;
+            transition: background 0.16s ease;
+        }
+        .dash-table tbody td.dash-td-trunc {
+            max-width: 155px;
             overflow: hidden;
             text-overflow: ellipsis;
-            transition: background 0.16s ease;
+            white-space: nowrap;
         }
         .dash-table tbody td:last-child {
             border-right: 0;
@@ -548,7 +718,19 @@
             border-bottom: 0;
         }
         .dash-table tbody tr:hover td {
-            background: #EAF3FF;
+            background: #EFF6FF;
+        }
+        .erp-dash-shell.lights-off .dash-table tbody td {
+            background-color: transparent !important;
+            color: #E2EEFF !important;
+            border-bottom-color: rgba(56, 189, 248, 0.16) !important;
+            border-right-color: rgba(56, 189, 248, 0.14) !important;
+        }
+        .erp-dash-shell.lights-off .dash-table tbody tr:hover td {
+            background-color: rgba(14, 165, 233, 0.16) !important;
+        }
+        .erp-dash-shell.lights-off .dash-table tbody td a {
+            color: #7DD3FC !important;
         }
         .dash-badge {
             display: inline-flex;
@@ -556,25 +738,26 @@
             gap: 4px;
             padding: 2.5px 9px;
             border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 10.5px;
+            font-weight: 800;
             white-space: nowrap;
         }
 
-        /* SECTION 04: Budget Utilization Overview */
+        /* SECTION 04: 3D Budget Utilization Overview */
         .dash-budget-body {
-            padding: 16px 18px 18px;
+            padding: 18px 20px 20px;
             flex: 1 1 auto;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 14px;
+            gap: 16px;
         }
         .dash-budget-top {
             display: grid;
-            grid-template-columns: 190px minmax(0, 1fr);
-            gap: 18px;
+            grid-template-columns: 204px minmax(0, 1fr);
+            gap: 20px;
             align-items: center;
+            flex: 1 1 auto;
         }
         @media (max-width: 600px) {
             .dash-budget-top {
@@ -584,50 +767,92 @@
         }
         .dash-donut-box {
             position: relative;
-            width: 170px;
-            height: 170px;
+            width: 196px;
+            height: 196px;
+            border-radius: 999px;
             display: flex;
             align-items: center;
             justify-content: center;
+            background: radial-gradient(circle, rgba(224, 242, 254, 0.65) 0%, rgba(255, 255, 255, 0) 72%);
+            box-shadow: inset 0 0 22px rgba(56, 189, 248, 0.22);
         }
         .dash-donut-center {
             position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EEF6FF 100%);
+            border: 2px solid #BFDBFE;
+            box-shadow: 0 5px 14px rgba(8, 102, 217, 0.14), inset 0 1px 0 #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
         }
+        .erp-dash-shell.lights-off .dash-donut-center {
+            background: linear-gradient(180deg, #072259 0%, #04153D 100%);
+            border-color: rgba(56, 189, 248, 0.48);
+        }
+        .erp-dash-shell.lights-off .dash-donut-pct { color: #FFFFFF !important; }
+        .erp-dash-shell.lights-off .dash-donut-sub { color: #93C5FD !important; }
+
         .dash-budget-cards {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            justify-content: center;
+            gap: 16px;
         }
         .dash-budget-stat {
-            background: #F8FBFF;
-            border: 1.5px solid #C9E1FF;
-            border-radius: 12px;
-            padding: 12px 14px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EDF5FF 100%);
+            border: 1.5px solid #93C5FD;
+            border-radius: 14px;
+            padding: 18px 18px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
+            box-shadow: 0 6px 16px rgba(8, 102, 217, 0.11), inset 0 1px 0 #FFFFFF;
         }
         .dash-progress-row {
-            background: #F5F8FE;
-            border: 1.5px solid #C9E1FF;
-            border-radius: 12px;
-            padding: 10px 14px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FE 100%);
+            border: 1.5px solid #93C5FD;
+            border-radius: 14px;
+            padding: 13px 16px;
             display: flex;
             align-items: center;
             gap: 12px;
+            box-shadow: 0 4px 12px rgba(8, 102, 217, 0.08);
+        }
+        .erp-dash-shell.lights-off .dash-budget-stat,
+        .erp-dash-shell.lights-off .dash-progress-row {
+            background: rgba(10, 42, 108, 0.72);
+            border-color: rgba(56, 189, 248, 0.42);
+            box-shadow: 0 4px 14px rgba(0, 6, 22, 0.45);
+        }
+        .erp-dash-shell.lights-off .dash-budget-lbl,
+        .erp-dash-shell.lights-off .dash-budget-val,
+        .erp-dash-shell.lights-off .dash-progress-lbl {
+            color: #F0F7FF !important;
         }
         .dash-progress-track {
             flex: 1 1 auto;
-            height: 12px;
+            height: 14px;
             background: #DCEBFA;
+            border: 1px solid #93C5FD;
             border-radius: 999px;
             overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(15, 41, 74, 0.12);
+        }
+        .erp-dash-shell.lights-off .dash-progress-track {
+            background: rgba(4, 18, 52, 0.90);
+            border-color: rgba(56, 189, 248, 0.35);
         }
         .dash-progress-fill {
+            position: relative;
             height: 100%;
             border-radius: 999px;
             background: linear-gradient(90deg, #16A34A 0%, #22C55E 65%, #F59E0B 100%);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.60);
             transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -720,6 +945,31 @@
             background: #EFF6FF;
             border-color: #0866D9;
         }
+        .qa-vis-switch {
+            position: relative;
+            width: 38px;
+            height: 22px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+        .qa-vis-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.26);
+            pointer-events: none;
+            transition: left 0.2s ease;
+        }
         .qa-avail-grid {
             padding: 12px;
             display: grid;
@@ -772,12 +1022,14 @@
     @php
         $circ = 2 * pi() * 58;
         $dashLen = ($budgetSummary['utilization_pct'] / 100) * $circ;
+        $isDaytimePkt = $hour >= 6 && $hour < 18;
     @endphp
 
-    <div class="erp-dash-shell"
+    <div class="erp-dash-shell {{ $isDaytimePkt ? 'lights-on' : 'lights-off' }}"
          :class="lightOn ? 'lights-on' : 'lights-off'"
          x-data="erpDashboardApp({
             initialGreeting: '{{ $serverGreeting }}',
+            initialLightOn: {{ $isDaytimePkt ? 'true' : 'false' }},
             buttons: {{ Js::from($quickAccessButtons->values()) }},
             catalog: {{ Js::from($quickAccessCatalog) }},
             routeUrls: {{ Js::from(collect($quickAccessCatalog)->mapWithKeys(fn($i) => [$i['route_name'] => \Illuminate\Support\Facades\Route::has($i['route_name']) ? route($i['route_name']) : url('/dashboard')])) }},
@@ -785,6 +1037,7 @@
             resetUrl: '{{ route('dashboard.quick-access.reset') }}',
             csrfToken: '{{ csrf_token() }}'
          })">
+        <div class="dash-ambient-canvas" aria-hidden="true"></div>
         <div class="erp-dash-wrap">
 
             @if(session('success'))
@@ -843,37 +1096,98 @@
                         </a>
                     </div>
 
-                    <!-- Right: Animated Desk Lamp & Floating ERP Feature Icons -->
+                    <!-- Right: 3D Articulated Desk Lamp (Synced with Login Page) & Orbit Nodes -->
                     <div class="dash-welcome-stage" aria-hidden="true">
-                        <div class="dash-lamp-glow"></div>
+                        <div class="dash-lamp-backdrop-orb"></div>
 
-                        <!-- Floating Feature Nodes -->
-                        <span class="dash-float-badge" style="top:16px;left:18px;animation-delay:0s;"><i class="fa-solid fa-cart-shopping"></i></span>
-                        <span class="dash-float-badge" style="top:64px;left:4px;animation-delay:0.5s;"><i class="fa-solid fa-file-invoice"></i></span>
-                        <span class="dash-float-badge" style="bottom:14px;left:22px;animation-delay:1.1s;"><i class="fa-solid fa-chart-line"></i></span>
-                        <span class="dash-float-badge" style="top:18px;right:20px;animation-delay:0.3s;"><i class="fa-solid fa-gear"></i></span>
-                        <span class="dash-float-badge" style="top:66px;right:4px;animation-delay:0.9s;"><i class="fa-solid fa-users"></i></span>
-                        <span class="dash-float-badge" style="bottom:14px;right:20px;animation-delay:1.4s;"><i class="fa-solid fa-coins"></i></span>
+                        <!-- Floating Neon 3D Orbit Icons -->
+                        <span class="dash-float-badge" style="top:14px;left:16px;animation-delay:0s;"><i class="fa-solid fa-cart-shopping"></i></span>
+                        <span class="dash-float-badge" style="top:64px;left:2px;animation-delay:0.5s;"><i class="fa-solid fa-cubes"></i></span>
+                        <span class="dash-float-badge" style="bottom:14px;left:18px;animation-delay:1.1s;"><i class="fa-solid fa-chart-line"></i></span>
+                        <span class="dash-float-badge" style="top:14px;right:18px;animation-delay:0.3s;"><i class="fa-solid fa-gear"></i></span>
+                        <span class="dash-float-badge" style="top:64px;right:2px;animation-delay:0.9s;"><i class="fa-solid fa-users"></i></span>
+                        <span class="dash-float-badge" style="bottom:14px;right:18px;animation-delay:1.4s;"><i class="fa-solid fa-coins"></i></span>
 
-                        <!-- Sleek Vector Desk Lamp -->
-                        <svg width="120" height="122" viewBox="0 0 120 122" fill="none" style="position:relative;z-index:2;cursor:pointer;" @click="toggleLight()">
-                            <!-- Desk Base -->
-                            <ellipse cx="60" cy="112" rx="34" ry="7" fill="#071A42"/>
-                            <rect x="46" y="104" width="28" height="8" rx="4" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.2"/>
-                            <!-- Articulated Arm -->
-                            <path d="M60 105 L44 68 L64 38" stroke="#CBD5E1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="44" cy="68" r="4.5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="1.5"/>
-                            <!-- Shade -->
-                            <path d="M52 24 L82 32 L78 52 L44 42 Z" fill="#0F172A" stroke="#93C5FD" stroke-width="1.5"/>
-                            <!-- Bulb Light Beam -->
-                            <circle cx="62" cy="48" r="9" :fill="lightOn ? '#FEF08A' : '#475569'"/>
-                            <path x-show="lightOn" d="M48 48 L22 106 L96 106 L74 52 Z" fill="url(#lampCone)" opacity="0.55"/>
+                        <!-- Detailed 3D Desk Lamp SVG (Click Lamp or Pull Cord to Switch Day Glow / Login Night) -->
+                        <svg viewBox="0 0 220 230" width="166" height="172" fill="none" style="position:relative;z-index:3;cursor:pointer;overflow:visible;" @click="toggleLight()">
                             <defs>
-                                <linearGradient id="lampCone" x1="60" y1="48" x2="60" y2="108" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/>
-                                    <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                                <radialGradient id="dWarmCone" cx="52%" cy="10%" r="80%">
+                                    <stop offset="0%" stop-color="#FFF8D6" stop-opacity="0.96"/>
+                                    <stop offset="32%" stop-color="#FFB638" stop-opacity="0.72"/>
+                                    <stop offset="68%" stop-color="#EA760D" stop-opacity="0.28"/>
+                                    <stop offset="100%" stop-color="#C2410C" stop-opacity="0"/>
+                                </radialGradient>
+                                <radialGradient id="dBasePool" cx="50%" cy="50%" r="58%">
+                                    <stop offset="0%" stop-color="#FFDFA0" stop-opacity="0.95"/>
+                                    <stop offset="42%" stop-color="#FB923C" stop-opacity="0.70"/>
+                                    <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="dDomeGrad" x1="25%" y1="5%" x2="80%" y2="95%">
+                                    <stop offset="0%" stop-color="#4E678F"/>
+                                    <stop offset="35%" stop-color="#1D2F4D"/>
+                                    <stop offset="100%" stop-color="#050C1C"/>
                                 </linearGradient>
+                                <radialGradient id="dInnerOn" cx="50%" cy="32%" r="64%">
+                                    <stop offset="0%" stop-color="#FFFFFF"/>
+                                    <stop offset="28%" stop-color="#FFE18C"/>
+                                    <stop offset="65%" stop-color="#FF991A"/>
+                                    <stop offset="100%" stop-color="#9A3412"/>
+                                </radialGradient>
+                                <radialGradient id="dBulbOnGrad" cx="50%" cy="50%" r="55%">
+                                    <stop offset="0%" stop-color="#FFFFFF"/>
+                                    <stop offset="42%" stop-color="#FFF4C4" stop-opacity="0.96"/>
+                                    <stop offset="72%" stop-color="#FFB238" stop-opacity="0.75"/>
+                                    <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="dOrangeJoint" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFC15E"/>
+                                    <stop offset="50%" stop-color="#FF7B00"/>
+                                    <stop offset="100%" stop-color="#B43C00"/>
+                                </linearGradient>
+                                <filter id="dNeonBase" x="-30%" y="-40%" width="160%" height="180%">
+                                    <feGaussianBlur stdDeviation="3" result="b"/>
+                                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                </filter>
                             </defs>
+                            <!-- Glowing Plinth Base -->
+                            <ellipse cx="110" cy="204" rx="74" ry="15" fill="#02102D" stroke="#0EA5E9" stroke-width="2" filter="url(#dNeonBase)"/>
+                            <ellipse cx="110" cy="200" rx="68" ry="12.5" fill="#081C4A" stroke="#7DD3FC" stroke-width="1.5"/>
+                            <ellipse cx="110" cy="191" rx="38" ry="7.5" fill="#0E2C66" stroke="#38BDF8" stroke-width="1.2"/>
+                            <ellipse id="dLampBasePool" cx="116" cy="192" rx="34" ry="8" fill="url(#dBasePool)"/>
+
+                            <!-- Warm Radiance Cone (Light ON Only) -->
+                            <ellipse id="dLampHoodGlow" cx="116" cy="105" rx="68" ry="52" fill="#FF9F1C" opacity="0.28"/>
+                            <path id="dLampWarmCone" d="M80 96 L156 96 L165 196 L72 196 Z" fill="url(#dWarmCone)"/>
+
+                            <!-- Articulated Arms + Orange Joints -->
+                            <line x1="98" y1="184" x2="62" y2="132" stroke="#020612" stroke-width="11" stroke-linecap="round"/>
+                            <line x1="98" y1="184" x2="62" y2="132" stroke="#607BA8" stroke-width="7" stroke-linecap="round"/>
+                            <circle cx="98" cy="184" r="10.5" fill="#050B18" stroke="url(#dOrangeJoint)" stroke-width="3.6"/>
+                            <line x1="62" y1="132" x2="108" y2="52" stroke="#020612" stroke-width="9.5" stroke-linecap="round"/>
+                            <line x1="62" y1="132" x2="108" y2="52" stroke="#7592C2" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="62" cy="132" r="9" fill="#050B18" stroke="url(#dOrangeJoint)" stroke-width="3.2"/>
+
+                            <!-- Dome Shade -->
+                            <ellipse cx="110" cy="49" rx="6" ry="3.2" fill="url(#dOrangeJoint)"/>
+                            <path d="M70 95 C70 43, 150 41, 158 93 Z" fill="url(#dDomeGrad)" stroke="#4A6B9B" stroke-width="1.4"/>
+                            <ellipse cx="114" cy="94" rx="44" ry="16" fill="#0D182D" stroke="#F97316" stroke-width="2"/>
+                            <ellipse id="dLampInnerOn" cx="114" cy="94" rx="42" ry="14.5" fill="url(#dInnerOn)"/>
+
+                            <!-- Glowing vs Off Bulb -->
+                            <circle id="dLampBulbGlow" cx="118" cy="95" r="28" fill="url(#dBulbOnGrad)"/>
+                            <g id="dLampBulbOn">
+                                <circle cx="118" cy="94" r="11.5" fill="#FFFFFF" filter="drop-shadow(0 0 10px #FBBF24)"/>
+                            </g>
+                            <g id="dLampBulbOff">
+                                <circle cx="118" cy="94" r="11" fill="#94A3B8" stroke="#64748B" stroke-width="1"/>
+                                <ellipse cx="114" cy="90" rx="3.5" ry="2.2" fill="#FFFFFF" opacity="0.72"/>
+                            </g>
+
+                            <!-- Hanging Pull Cord -->
+                            <g id="dLampPullCord" :class="{ 'is-pulled': cordPulled }">
+                                <line x1="122" y1="104" x2="122" y2="152" stroke="#FEF3C7" stroke-width="2"/>
+                                <circle cx="122" cy="157" r="5.5" fill="none" stroke="#FF7B00" stroke-width="2.6"/>
+                            </g>
                         </svg>
                     </div>
                 </div>
@@ -949,9 +1263,9 @@
                     <!-- 4 Animated Counter Mini Cards -->
                     <div class="dash-todo-kpis">
                         <div class="dash-mini-kpi is-blue">
-                            <span class="dash-mini-ico" style="background:#0866D9;"><i class="fa-solid fa-clipboard-list"></i></span>
-                            <div>
-                                <div class="dash-mini-lbl">Total Tasks</div>
+                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#1E88E5 0%,#0866D9 100%);"><i class="fa-solid fa-clipboard-list"></i></span>
+                            <div class="dash-mini-meta">
+                                <div class="dash-mini-lbl" title="Total Tasks">Total Tasks</div>
                                 <div class="dash-mini-val text-[#0B2863]" data-dash-count="{{ $todosStats['total'] }}">
                                     {{ str_pad((string) $todosStats['total'], 2, '0', STR_PAD_LEFT) }}
                                 </div>
@@ -959,9 +1273,9 @@
                         </div>
 
                         <div class="dash-mini-kpi is-green">
-                            <span class="dash-mini-ico" style="background:#16A34A;"><i class="fa-solid fa-check"></i></span>
-                            <div>
-                                <div class="dash-mini-lbl">Completed</div>
+                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#22C55E 0%,#15803D 100%);"><i class="fa-solid fa-check"></i></span>
+                            <div class="dash-mini-meta">
+                                <div class="dash-mini-lbl" title="Completed">Completed</div>
                                 <div class="dash-mini-val text-[#15803D]" data-dash-count="{{ $todosStats['completed'] }}">
                                     {{ str_pad((string) $todosStats['completed'], 2, '0', STR_PAD_LEFT) }}
                                 </div>
@@ -969,9 +1283,9 @@
                         </div>
 
                         <div class="dash-mini-kpi is-amber">
-                            <span class="dash-mini-ico" style="background:#F59E0B;"><i class="fa-solid fa-hourglass-half"></i></span>
-                            <div>
-                                <div class="dash-mini-lbl">In Progress</div>
+                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#FBBF24 0%,#D97706 100%);"><i class="fa-solid fa-hourglass-half"></i></span>
+                            <div class="dash-mini-meta">
+                                <div class="dash-mini-lbl" title="In Progress">In Progress</div>
                                 <div class="dash-mini-val text-[#B45309]" data-dash-count="{{ $todosStats['in_progress'] }}">
                                     {{ str_pad((string) $todosStats['in_progress'], 2, '0', STR_PAD_LEFT) }}
                                 </div>
@@ -979,9 +1293,9 @@
                         </div>
 
                         <div class="dash-mini-kpi is-red">
-                            <span class="dash-mini-ico" style="background:#DC2626;"><i class="fa-solid fa-calendar-xmark"></i></span>
-                            <div>
-                                <div class="dash-mini-lbl">Overdue</div>
+                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#EF4444 0%,#DC2626 100%);"><i class="fa-solid fa-calendar-xmark"></i></span>
+                            <div class="dash-mini-meta">
+                                <div class="dash-mini-lbl" title="Overdue">Overdue</div>
                                 <div class="dash-mini-val text-[#DC2626]" data-dash-count="{{ $todosStats['overdue'] }}">
                                     {{ str_pad((string) $todosStats['overdue'], 2, '0', STR_PAD_LEFT) }}
                                 </div>
@@ -992,14 +1306,14 @@
                     <!-- 5-Row Strictly Single-Line To-Do Table -->
                     <div class="dash-table-pad">
                         <div class="dash-table-box">
-                            <table class="dash-table">
+                            <table class="dash-table dash-table-advance">
                                 <thead>
                                     <tr>
-                                        <th style="width:52px;">Sr. No.</th>
-                                        <th style="width:auto;text-align:left;padding-left:10px;">Task / Activity</th>
-                                        <th style="width:94px;">Priority</th>
-                                        <th style="width:104px;">Due Date</th>
-                                        <th style="width:112px;">Status</th>
+                                        <th>Sr. No.</th>
+                                        <th style="text-align:left;padding-left:10px;">Task / Activity</th>
+                                        <th>Priority</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1024,7 +1338,7 @@
                                         @endphp
                                         <tr>
                                             <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;" title="{{ $todo->title }}">
+                                            <td class="dash-td-trunc" style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;max-width:190px;" title="{{ $todo->title }}">
                                                 {{ $todo->title }}
                                             </td>
                                             <td style="font-weight:700;color:{{ $prioColor }};">
@@ -1073,43 +1387,48 @@
                         <div class="dash-budget-top">
                             <!-- 3D Ring Donut Chart -->
                             <div class="dash-donut-box">
-                                <svg width="168" height="168" viewBox="0 0 156 156" style="transform: rotate(-90deg);">
+                                <svg width="196" height="196" viewBox="0 0 156 156" style="transform: rotate(-90deg);filter:drop-shadow(0 6px 16px rgba(14,165,233,0.32));">
                                     <defs>
                                         <linearGradient id="budgetRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                             <stop offset="0%" stop-color="#16A34A"/>
-                                            <stop offset="65%" stop-color="#22C55E"/>
-                                            <stop offset="100%" stop-color="#F59E0B"/>
+                                            <stop offset="55%" stop-color="#22C55E"/>
+                                            <stop offset="100%" stop-color="#FACC15"/>
+                                        </linearGradient>
+                                        <linearGradient id="budgetTrackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#CFE2F7"/>
+                                            <stop offset="50%" stop-color="#E7F1FD"/>
+                                            <stop offset="100%" stop-color="#BDD7F5"/>
                                         </linearGradient>
                                     </defs>
-                                    <circle cx="78" cy="78" r="58" fill="none" stroke="#E2EEF9" stroke-width="20"/>
-                                    <circle cx="78" cy="78" r="58" fill="none"
+                                    <circle cx="78" cy="78" r="56" fill="none" stroke="url(#budgetTrackGrad)" stroke-width="25"/>
+                                    <circle cx="78" cy="78" r="56" fill="none"
                                             stroke="url(#budgetRingGrad)"
-                                            stroke-width="20"
+                                            stroke-width="25"
                                             stroke-linecap="round"
                                             stroke-dasharray="{{ number_format($circ, 2, '.', '') }}"
                                             stroke-dashoffset="{{ number_format($circ - $dashLen, 2, '.', '') }}"/>
                                 </svg>
                                 <div class="dash-donut-center">
-                                    <div style="font-size:24px;font-weight:800;color:#0B2863;line-height:1.1;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</div>
-                                    <div style="font-size:12px;font-weight:700;color:#475569;margin-top:2px;">Utilization</div>
+                                    <div class="dash-donut-pct" style="font-size:25px;font-weight:900;color:#0B2863;line-height:1.1;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</div>
+                                    <div class="dash-donut-sub" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:3px;">Utilization</div>
                                 </div>
                             </div>
 
                             <!-- Utilized & Remaining Budget Cards -->
                             <div class="dash-budget-cards">
                                 <div class="dash-budget-stat">
-                                    <span class="dash-mini-ico" style="background:#16A34A;"><i class="fa-solid fa-money-bill-trend-up"></i></span>
+                                    <span class="dash-mini-ico" style="background:linear-gradient(180deg,#22C55E 0%,#15803D 100%);width:48px;height:48px;font-size:20px;border-radius:12px;"><i class="fa-solid fa-money-bill-trend-up"></i></span>
                                     <div class="min-w-0 flex-1">
-                                        <div style="font-size:13px;font-weight:700;color:#334155;">Utilized Amount</div>
-                                        <div style="font-size:21px;font-weight:800;color:#0B2863;margin-top:2px;">PKR {{ number_format($budgetSummary['utilized'], 0) }}</div>
+                                        <div class="dash-budget-lbl" style="font-size:13.5px;font-weight:800;color:#334155;">Utilized Amount</div>
+                                        <div class="dash-budget-val" style="font-size:23px;font-weight:900;color:#0B2863;margin-top:3px;">PKR {{ number_format($budgetSummary['utilized'], 0) }}</div>
                                     </div>
                                 </div>
 
                                 <div class="dash-budget-stat">
-                                    <span class="dash-mini-ico" style="background:#F59E0B;"><i class="fa-solid fa-piggy-bank"></i></span>
+                                    <span class="dash-mini-ico" style="background:linear-gradient(180deg,#FBBF24 0%,#EA580C 100%);width:48px;height:48px;font-size:20px;border-radius:12px;"><i class="fa-solid fa-piggy-bank"></i></span>
                                     <div class="min-w-0 flex-1">
-                                        <div style="font-size:13px;font-weight:700;color:#334155;">Remaining Budget</div>
-                                        <div style="font-size:21px;font-weight:800;color:#DC2626;margin-top:2px;">PKR {{ number_format($budgetSummary['remaining'], 0) }}</div>
+                                        <div class="dash-budget-lbl" style="font-size:13.5px;font-weight:800;color:#334155;">Remaining Budget</div>
+                                        <div class="dash-budget-val" style="font-size:23px;font-weight:900;color:#DC2626;margin-top:3px;">PKR {{ number_format($budgetSummary['remaining'], 0) }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -1118,10 +1437,10 @@
                         <!-- Bottom Budget vs Utilization Progress Bar -->
                         <div class="dash-progress-row">
                             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                                <span style="width:28px;height:28px;border-radius:8px;background:#DBEAFE;color:#0866D9;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">
+                                <span style="width:32px;height:32px;border-radius:9px;background:linear-gradient(180deg,#38BDF8 0%,#0866D9 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 8px rgba(8,102,217,0.3);">
                                     <i class="fa-solid fa-bullseye"></i>
                                 </span>
-                                <span style="font-size:12.5px;font-weight:700;color:#0B2863;line-height:1.2;">
+                                <span class="dash-progress-lbl" style="font-size:13.5px;font-weight:800;color:#0B2863;line-height:1.2;">
                                     Budget Vs Utilization (Overall)
                                 </span>
                             </div>
@@ -1130,7 +1449,7 @@
                                 <div class="dash-progress-fill" style="width: {{ min(100, $budgetSummary['utilization_pct']) }}%;"></div>
                             </div>
 
-                            <strong style="font-size:16px;font-weight:800;color:#0B2863;flex-shrink:0;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</strong>
+                            <strong class="dash-progress-lbl" style="font-size:18px;font-weight:900;color:#0B2863;flex-shrink:0;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</strong>
                         </div>
                     </div>
                 </div>
@@ -1168,14 +1487,14 @@
 
                     <div class="dash-table-pad" style="padding-top:14px;">
                         <div class="dash-table-box">
-                            <table class="dash-table">
+                            <table class="dash-table dash-table-advance">
                                 <thead>
                                     <tr>
-                                        <th style="width:54px;">Sr. No.</th>
-                                        <th style="width:112px;">Invoice No.</th>
-                                        <th style="width:105px;">Invoice Date</th>
-                                        <th style="width:auto;text-align:left;padding-left:10px;">Department / Customer</th>
-                                        <th style="width:128px;">Bill Amount</th>
+                                        <th>Sr. No.</th>
+                                        <th>Invoice No.</th>
+                                        <th>Invoice Date</th>
+                                        <th style="text-align:left;padding-left:10px;">Department / Customer</th>
+                                        <th>Bill Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1188,7 +1507,7 @@
                                                 </a>
                                             </td>
                                             <td style="font-size:12px;">{{ $bill->invoice_date ? $bill->invoice_date->format('d-M-Y') : ($bill->created_at?->format('d-M-Y') ?? '-') }}</td>
-                                            <td style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;" title="{{ $bill->department?->name ?? 'General' }}">
+                                            <td class="dash-td-trunc" style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;" title="{{ $bill->department?->name ?? 'General' }}">
                                                 {{ $bill->department?->name ?? ($bill->company?->name ?? 'General Department') }}
                                             </td>
                                             <td style="font-weight:800;color:#0F172A;">Rs. {{ number_format((float) $bill->net_amount, 0) }}</td>
@@ -1229,16 +1548,16 @@
 
                     <div class="dash-table-pad" style="padding-top:14px;">
                         <div class="dash-table-box">
-                            <table class="dash-table">
+                            <table class="dash-table dash-table-advance">
                                 <thead>
                                     <tr>
-                                        <th style="width:48px;">Sr. No.</th>
-                                        <th style="width:94px;">Advance Date</th>
-                                        <th style="width:auto;text-align:left;padding-left:8px;">Department / Project</th>
-                                        <th style="width:104px;">Advance Amt</th>
-                                        <th style="width:104px;">Adjusted Amt</th>
-                                        <th style="width:96px;">Outstanding</th>
-                                        <th style="width:86px;">Status</th>
+                                        <th>Sr. No.</th>
+                                        <th>Advance Date</th>
+                                        <th style="text-align:left;padding-left:8px;">Department / Project</th>
+                                        <th>Advance Amt</th>
+                                        <th>Adjusted Amt</th>
+                                        <th>Outstanding</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1253,7 +1572,7 @@
                                         <tr>
                                             <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                             <td style="font-size:11.5px;">{{ $adv->advance_date }}</td>
-                                            <td style="text-align:left;padding-left:8px;font-weight:700;color:#0B2863;" title="{{ $adv->department_name }}">
+                                            <td class="dash-td-trunc" style="text-align:left;padding-left:8px;font-weight:700;color:#0B2863;max-width:130px;" title="{{ $adv->department_name }}">
                                                 {{ $adv->department_name }}
                                             </td>
                                             <td style="font-weight:700;">Rs. {{ number_format($adv->advance_amount, 0) }}</td>
@@ -1351,11 +1670,11 @@
                                     <!-- Show / Hide Switch -->
                                     <button type="button"
                                             @click="item.is_visible = !item.is_visible"
-                                            class="w-9 h-5 rounded-full relative transition cursor-pointer border-0"
+                                            class="qa-vis-switch"
                                             :style="'background:' + (item.is_visible ? '#16A34A' : '#94A3B8')"
                                             :title="item.is_visible ? 'Visible' : 'Hidden'">
-                                        <span class="w-4 h-4 rounded-full bg-white absolute top-0.5 transition-all"
-                                              :style="'left:' + (item.is_visible ? '18px' : '2px')"></span>
+                                        <span class="qa-vis-knob"
+                                              :style="'left:' + (item.is_visible ? '19px' : '3px')"></span>
                                     </button>
 
                                     <!-- Remove Button -->
@@ -1443,7 +1762,8 @@
             let uidSeq = 1;
 
             return {
-                lightOn: localStorage.getItem('erp_dashboard_lights') !== '0',
+                lightOn: !!cfg.initialLightOn,
+                cordPulled: false,
                 greeting: cfg.initialGreeting || 'Good Morning',
                 greetingIcon: 'fa-sun',
                 buttons: (cfg.buttons || []).map(b => ({ ...b, _uid: 'b-' + (uidSeq++) })),
@@ -1457,8 +1777,8 @@
                 saving: false,
 
                 init() {
-                    this.updateGreetingByPkt();
-                    setInterval(() => this.updateGreetingByPkt(), 60000);
+                    this.updateGreetingAndLightByPkt(true);
+                    setInterval(() => this.updateGreetingAndLightByPkt(false), 60000);
                     this.animateCounters();
                 },
 
@@ -1472,33 +1792,64 @@
                     return this.catalog.filter(m => m.title.toLowerCase().includes(q));
                 },
 
-                updateGreetingByPkt() {
+                currentPktHour() {
                     try {
-                        const hr = parseInt(new Intl.DateTimeFormat('en-US', {
+                        return parseInt(new Intl.DateTimeFormat('en-US', {
                             timeZone: 'Asia/Karachi',
                             hour: '2-digit',
                             hour12: false
                         }).format(new Date()), 10);
+                    } catch (e) {
+                        return new Date().getHours();
+                    }
+                },
 
-                        if (hr >= 5 && hr < 12) {
-                            this.greeting = 'Good Morning';
-                            this.greetingIcon = 'fa-sun';
-                        } else if (hr >= 12 && hr < 17) {
-                            this.greeting = 'Good Afternoon';
-                            this.greetingIcon = 'fa-sun';
-                        } else if (hr >= 17 && hr < 21) {
-                            this.greeting = 'Good Evening';
-                            this.greetingIcon = 'fa-cloud-sun';
-                        } else {
-                            this.greeting = 'Good Night';
-                            this.greetingIcon = 'fa-moon';
+                syncBodyNightClass() {
+                    document.body.classList.toggle('dash-night-shell', !this.lightOn);
+                },
+
+                updateGreetingAndLightByPkt(isInit) {
+                    const hr = this.currentPktHour();
+                    const phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
+
+                    if (hr >= 5 && hr < 12) {
+                        this.greeting = 'Good Morning';
+                        this.greetingIcon = 'fa-sun';
+                    } else if (hr >= 12 && hr < 17) {
+                        this.greeting = 'Good Afternoon';
+                        this.greetingIcon = 'fa-sun';
+                    } else if (hr >= 17 && hr < 21) {
+                        this.greeting = 'Good Evening';
+                        this.greetingIcon = hr >= 18 ? 'fa-moon' : 'fa-cloud-sun';
+                    } else {
+                        this.greeting = 'Good Night';
+                        this.greetingIcon = 'fa-moon';
+                    }
+
+                    const savedPhase = localStorage.getItem('erp_dashboard_lights_phase');
+                    const savedOverride = localStorage.getItem('erp_dashboard_lights');
+                    if (savedPhase === phase && (savedOverride === '1' || savedOverride === '0')) {
+                        if (isInit) {
+                            this.lightOn = (savedOverride === '1');
                         }
-                    } catch (e) {}
+                    } else {
+                        // Phase changed (Morning -> Night or Night -> Morning) or first visit: follow time of day automatically!
+                        this.lightOn = (phase === 'day');
+                        localStorage.setItem('erp_dashboard_lights_phase', phase);
+                        localStorage.removeItem('erp_dashboard_lights');
+                    }
+                    this.syncBodyNightClass();
                 },
 
                 toggleLight() {
+                    const hr = this.currentPktHour();
+                    const phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
                     this.lightOn = !this.lightOn;
+                    localStorage.setItem('erp_dashboard_lights_phase', phase);
                     localStorage.setItem('erp_dashboard_lights', this.lightOn ? '1' : '0');
+                    this.cordPulled = true;
+                    setTimeout(() => { this.cordPulled = false; }, 240);
+                    this.syncBodyNightClass();
                 },
 
                 animateCounters() {

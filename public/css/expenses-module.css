@@ -174,10 +174,10 @@
 .exp-stat-grid-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-@media (max-width: 1280px) {
+@media (max-width: 1460px) {
     .exp-stat-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
     .exp-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .exp-stat-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1144,13 +1144,20 @@
 }
 .exp-carousel-track {
     display: grid;
-    grid-template-columns: repeat(5, minmax(210px, 1fr));
-    gap: 16px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
     padding: 8px 4px 12px;
-    scrollbar-width: none;
     flex: 1;
+}
+@media (max-width: 1480px) {
+    .exp-carousel-track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 960px) {
+    .exp-carousel-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 .exp-carousel-track::-webkit-scrollbar { display: none; }
 .exp-carousel-arrow {
@@ -1893,13 +1900,13 @@
 .exp-wave-kpi {
     position: relative;
     overflow: hidden;
-    background: #FFFFFF;
-    border: 1.5px solid #C4B5FD;
-    border-radius: 14px;
-    padding: 16px 18px 20px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4ECFF 100%);
+    border: 2px solid #A855F7;
+    border-radius: 20px;
+    padding: 15px 14px 22px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 11px;
     min-height: 102px;
     box-shadow: 0 4px 12px rgba(15, 41, 74, 0.06);
     transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -1908,12 +1915,12 @@
     transform: translateY(-2px);
     box-shadow: 0 8px 18px rgba(15, 41, 74, 0.10);
 }
-.exp-wave-kpi.kpi-purple { border-color: #C4B5FD; --kw-icon-bg: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-wave: #EDE9FE; --kw-wave2: #DDD6FE; }
-.exp-wave-kpi.kpi-green  { border-color: #86EFAC; --kw-icon-bg: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-wave: #DCFCE7; --kw-wave2: #BBF7D0; }
-.exp-wave-kpi.kpi-amber  { border-color: #FCD34D; --kw-icon-bg: #F59E0B; --kw-icon-bot: #B45309; --kw-icon-shadow: rgba(245, 158, 11, 0.35); --kw-wave: #FEF3C7; --kw-wave2: #FDE68A; }
-.exp-wave-kpi.kpi-blue   { border-color: #93C5FD; --kw-icon-bg: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-wave: #DBEAFE; --kw-wave2: #BFDBFE; }
-.exp-wave-kpi.kpi-orange { border-color: #FDBA74; --kw-icon-bg: #E85B00; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(232, 91, 0, 0.35); --kw-wave: #FFEDD5; --kw-wave2: #FED7AA; }
-.exp-wave-kpi.kpi-maroon { border-color: #FDA4AF; --kw-icon-bg: #8E002D; --kw-icon-bot: #4C0519; --kw-icon-shadow: rgba(142, 0, 45, 0.35); --kw-wave: #FFE4E6; --kw-wave2: #FECDD3; }
+.exp-wave-kpi.kpi-purple { background: linear-gradient(180deg, #FFFFFF 0%, #F3E8FF 100%); border-color: #7C3AED; --kw-icon-bg: #7C3AED; --kw-icon-bot: #4C1D95; --kw-icon-shadow: rgba(124, 58, 237, 0.35); --kw-wave: #EDE9FE; --kw-wave2: #DDD6FE; }
+.exp-wave-kpi.kpi-green  { background: linear-gradient(180deg, #FFFFFF 0%, #E9FBF0 100%); border-color: #16A34A; --kw-icon-bg: #16A34A; --kw-icon-bot: #064E3B; --kw-icon-shadow: rgba(22, 163, 74, 0.35); --kw-wave: #DCFCE7; --kw-wave2: #BBF7D0; }
+.exp-wave-kpi.kpi-amber  { background: linear-gradient(180deg, #FFFFFF 0%, #FFF8E1 100%); border-color: #D97706; --kw-icon-bg: #F59E0B; --kw-icon-bot: #B45309; --kw-icon-shadow: rgba(245, 158, 11, 0.35); --kw-wave: #FEF3C7; --kw-wave2: #FDE68A; }
+.exp-wave-kpi.kpi-blue   { background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FF 100%); border-color: #1D4ED8; --kw-icon-bg: #1D4ED8; --kw-icon-bot: #07255E; --kw-icon-shadow: rgba(29, 78, 216, 0.35); --kw-wave: #DBEAFE; --kw-wave2: #BFDBFE; }
+.exp-wave-kpi.kpi-orange { background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%); border-color: #B94E00; --kw-icon-bg: #E85B00; --kw-icon-bot: #9A3412; --kw-icon-shadow: rgba(232, 91, 0, 0.35); --kw-wave: #FFEDD5; --kw-wave2: #FED7AA; }
+.exp-wave-kpi.kpi-maroon { background: linear-gradient(180deg, #FFFFFF 0%, #FCEBF0 100%); border-color: #881E3F; --kw-icon-bg: #8E002D; --kw-icon-bot: #4C0519; --kw-icon-shadow: rgba(142, 0, 45, 0.35); --kw-wave: #FFE4E6; --kw-wave2: #FECDD3; }
 
 .exp-wave-kpi-ico {
     position: relative;
@@ -1941,6 +1948,7 @@
     z-index: 2;
     min-width: 0;
     flex: 1 1 auto;
+    text-align: center;
 }
 .exp-wave-kpi-lbl {
     font-size: 13.5px;

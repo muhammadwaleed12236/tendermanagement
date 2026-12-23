@@ -9,6 +9,10 @@ class CompanyProfileController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+        if ($user && !$user->hasPermission('company.profile')) {
+            abort(403, 'Unauthorized access to Company Profile.');
+        }
         $profile = self::defaultProfileData();
         $departmentsCount = Department::where('status', 'active')->count();
         return view('company_profile.index', compact('profile', 'departmentsCount'));
@@ -16,6 +20,10 @@ class CompanyProfileController extends Controller
 
     public function downloadPdf()
     {
+        $user = auth()->user();
+        if ($user && !$user->hasPermission('company.profile')) {
+            abort(403, 'Unauthorized access to Company Profile.');
+        }
         $candidates = [
             public_path('docs/Al-Madina Enterprises Final Profile.pdf'),
             storage_path('app/public/company_profile/Al-Madina Enterprises Final Profile.pdf'),

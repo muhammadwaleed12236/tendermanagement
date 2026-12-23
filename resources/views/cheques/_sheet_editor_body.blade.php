@@ -2,21 +2,25 @@
     $departmentsMap = $departments->mapWithKeys(fn($d) => [
         (string) $d->id => [
             'name' => $d->name,
-            'cost_center' => $d->cost_center_description ?: $d->code ?: '',
+            'cost_center' => strtoupper(trim((string) ($d->code ?: $d->cost_center_description ?: ''))),
         ]
     ])->toArray();
 
     $costCenterOptions = $departments
-        ->map(fn($d) => $d->cost_center_description ?: $d->code)
+        ->map(fn($d) => strtoupper(trim((string) ($d->code ?: $d->cost_center_description ?: ''))))
         ->filter()
         ->unique()
         ->values();
 
     $costCenterToDeptId = [];
     foreach ($departments as $d) {
-        $cc = $d->cost_center_description ?: $d->code;
-        if ($cc && !isset($costCenterToDeptId[$cc])) {
-            $costCenterToDeptId[$cc] = (string) $d->id;
+        $ccCode = strtoupper(trim((string) ($d->code ?: '')));
+        if ($ccCode !== '' && !isset($costCenterToDeptId[$ccCode])) {
+            $costCenterToDeptId[$ccCode] = (string) $d->id;
+        }
+        $ccDesc = trim((string) ($d->cost_center_description ?: ''));
+        if ($ccDesc !== '' && !isset($costCenterToDeptId[strtoupper($ccDesc)])) {
+            $costCenterToDeptId[strtoupper($ccDesc)] = (string) $d->id;
         }
     }
 
@@ -56,15 +60,15 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .chq-excel-actions-row {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
     @media (min-width: 1120px) {
         .chq-top2-compact {
-            grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.9fr);
         }
         .chq-basic-fields-row {
-            grid-template-columns: 0.9fr 1.05fr 1.15fr 0.9fr 1.25fr;
+            grid-template-columns: 0.9fr 118px 1.65fr 0.9fr 1.05fr;
         }
         .chq-edit-bottom-split {
             grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -190,18 +194,27 @@
                             @endif
                         </div>
 
-                        <!-- Cost Centre * -->
+                        <!-- Cost Centre * (Compact XX-0000 Width + Auto-Sync) -->
                         <div>
                             <label class="chq-label">Cost Centre <span class="text-red-600">*</span></label>
-                            <select name="cost_center" x-model="costCenter" @change="onCostCenterChange()" required class="chq-input">
-                                <option value="">Select Cost Centre</option>
+                            <input type="text"
+                                   name="cost_center"
+                                   list="chq-cost-centers-list"
+                                   x-model="costCenter"
+                                   @input="onCostCenterChange()"
+                                   @change="onCostCenterChange()"
+                                   placeholder="XX-0000"
+                                   required
+                                   class="chq-input"
+                                   style="width:100%;font-weight:800;text-transform:uppercase;text-align:center;letter-spacing:0.02em;">
+                            <datalist id="chq-cost-centers-list">
                                 @foreach($costCenterOptions as $ccOpt)
-                                    <option value="{{ $ccOpt }}">{{ $ccOpt }}</option>
+                                    <option value="{{ $ccOpt }}">
                                 @endforeach
-                                @if($isEdit && !empty($batch->cost_center) && !$costCenterOptions->contains($batch->cost_center))
-                                    <option value="{{ $batch->cost_center }}">{{ $batch->cost_center }}</option>
+                                @if($isEdit && !empty($batch->cost_center) && !$costCenterOptions->contains(strtoupper(trim($batch->cost_center))))
+                                    <option value="{{ $batch->cost_center }}">
                                 @endif
-                            </select>
+                            </datalist>
                         </div>
 
                         <!-- Department * -->
@@ -236,7 +249,7 @@
                     <div class="chq-tab-wrap">
                         <div class="chq-tab-pill is-blue">
                             <span class="chq-tab-ico" style="font-weight:900;">2</span>
-                            <span>{{ $isEdit ? 'Excel Update (Optional)' : 'Excel Import & Template' }}</span>
+                            <span>{{ $isEdit ? 'Excel Update (Optional)' : 'Excel Import' }}</span>
                         </div>
                         <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
@@ -246,22 +259,17 @@
                 </div>
                 <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:center;flex:1;">
                     <div class="chq-excel-actions-row">
-                        <label class="chq-btn chq-btn-green" style="padding:8px 10px;font-size:11.5px;justify-content:center;margin:0;text-align:center;">
+                        <label class="chq-btn chq-btn-green" style="padding:8px 10px;font-size:11.5px;justify-content:center;margin:0;text-align:center;white-space:nowrap;">
                             <i class="fa-solid fa-file-excel"></i>
                             <span x-text="importingSheet1 ? 'Reading S1...' : 'Import Dept Copy (S1)'"></span>
                             <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'department_copy')">
                         </label>
 
-                        <label class="chq-btn chq-btn-blue" style="padding:8px 10px;font-size:11.5px;justify-content:center;margin:0;text-align:center;">
+                        <label class="chq-btn chq-btn-blue" style="padding:8px 10px;font-size:11.5px;justify-content:center;margin:0;text-align:center;white-space:nowrap;">
                             <i class="fa-solid fa-file-excel"></i>
                             <span x-text="importingSheet2 ? 'Reading S2...' : 'Import Office Record (S2)'"></span>
                             <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'office_record')">
                         </label>
-
-                        <a href="{{ route('cheques.template') }}" class="chq-btn chq-btn-light" style="padding:8px 10px;font-size:11.5px;justify-content:center;text-align:center;">
-                            <i class="fa-solid fa-download text-emerald-700"></i>
-                            <span>Excel Template</span>
-                        </a>
                     </div>
                 </div>
             </div>

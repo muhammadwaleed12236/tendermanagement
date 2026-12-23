@@ -243,22 +243,28 @@
             background: #FFFFFF;
         }
 
-        /* 3. LOCKED CURVED WAVE SUMMARY CARDS (Pages 9-11) */
+        /* 3. LOCKED CURVED WAVE SUMMARY CARDS (Pages 9-11 — Sidebar-Aware Balanced Grid) */
         .tcm-kpi-grid {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
         }
 
-        @media (max-width: 1280px) {
+        @media (min-width: 1560px) {
             .tcm-kpi-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-columns: repeat(6, minmax(0, 1fr));
             }
         }
 
-        @media (max-width: 680px) {
+        @media (max-width: 820px) {
             .tcm-kpi-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tcm-kpi-grid {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
@@ -272,15 +278,15 @@
         .tcm-fin-card {
             position: relative;
             overflow: hidden;
-            border-radius: 22px;
-            padding: 13px 11px 17px;
+            border-radius: 20px;
+            padding: 15px 14px 22px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             border: 2px solid #5900B8;
             background: #FFFFFF;
             text-decoration: none;
-            min-height: 98px;
+            min-height: 102px;
             transition: transform 0.15s ease, box-shadow 0.15s ease;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
@@ -411,14 +417,14 @@
         }
 
         .tcm-card-title {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 2px;
+            line-height: 1.25;
+            margin-bottom: 3px;
         }
 
         .tcm-card-val {
-            font-size: 23px;
+            font-size: 24px;
             font-weight: 800;
             color: #111111;
             line-height: 1.1;
@@ -426,7 +432,7 @@
         }
 
         .tcm-card-val-sm {
-            font-size: 15.5px;
+            font-size: 16.5px;
             font-weight: 800;
             color: #111111;
             line-height: 1.2;
@@ -435,10 +441,11 @@
         }
 
         .tcm-card-sub {
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 600;
             color: #0B2863;
-            line-height: 1.2;
+            line-height: 1.25;
+            margin-top: 2px;
         }
 
         /* 6-Control Filter Bar */

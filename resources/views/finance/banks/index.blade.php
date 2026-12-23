@@ -169,6 +169,7 @@
                                                 <form id="{{ $delFormId }}" method="POST" action="{{ route('banks.destroy', $acc) }}" style="display:inline;">
                                                     @csrf
                                                     @method('DELETE')
+                                                    <input type="hidden" name="redirect_to" value="{{ request()->fullUrl() }}">
                                                     <button type="button" onclick="confirmBankDelete('{{ $delFormId }}', @js($acc->account_title))" class="bnk-circle-act bnk-circle-del" title="Delete">
                                                         <i class="fa-solid fa-trash-can"></i>
                                                     </button>

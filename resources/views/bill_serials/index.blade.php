@@ -161,7 +161,7 @@
         /* 4 Lock PDF Wave KPI Cards */
         .bsn-kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
         .bsn-kpi-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        @media (max-width: 1100px) { .bsn-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 1220px) { .bsn-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 680px) { .bsn-kpi-4, .bsn-kpi-3 { grid-template-columns: 1fr; } }
 
         .bsn-wave-kpi {
@@ -170,7 +170,7 @@
             background: #EFF6FF;
             border: 1.5px solid #93C5FD;
             border-radius: 16px;
-            padding: 15px 16px 19px;
+            padding: 15px 15px 22px;
             display: flex;
             align-items: center;
             gap: 14px;
@@ -442,6 +442,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            flex-shrink: 0;
         }
         .bsn-modal-body {
             padding: 16px 20px;
@@ -451,6 +452,10 @@
             flex-direction: column;
             gap: 14px;
             flex: 1 1 auto;
+            min-height: 0;
+        }
+        .bsn-modal-body > * {
+            flex-shrink: 0 !important;
         }
         .bsn-paste-area {
             width: 100%;
@@ -855,20 +860,21 @@
                                 </div>
                             </div>
 
-                            <div style="padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:12px;align-items:stretch;">
+                            <div style="padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:12px;align-items:stretch;">
                                 <textarea name="raw_text"
                                           x-model="rawText"
                                           placeholder="1001&#9;5001&#10;1002&#9;5002&#10;1003&#9;5003&#10;1004&#9;5004"
                                           class="bsn-paste-area"
+                                          style="min-height:118px;"
                                           required></textarea>
 
-                                <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                                <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:118px;">
                                     <div style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:10px;padding:10px 12px;text-align:center;">
                                         <div style="font-size:12.5px;font-weight:800;color:#0052B4;"><i class="fa-solid fa-circle-info" style="margin-right:4px;"></i>Format Guide:</div>
                                         <div style="font-size:12px;font-weight:700;color:#0B2863;margin-top:4px;">Bill No. \t Serial No.</div>
-                                        <div style="font-size:11px;color:#475569;margin-top:2px;">(Separate with Tab, Comma or Space)</div>
+                                        <div style="font-size:11px;color:#475569;margin-top:2px;line-height:1.35;">(Separate with Tab, Comma or Space)</div>
                                     </div>
-                                    <button type="button" @click="parseLines()" class="bsn-btn bsn-btn-blue" style="width:100%;height:38px;" :disabled="parsing">
+                                    <button type="button" @click="parseLines()" class="bsn-btn bsn-btn-blue" style="width:100%;height:38px;flex-shrink:0;" :disabled="parsing">
                                         <i class="fa-solid fa-table"></i>
                                         <span x-text="parsing ? 'Parsing...' : 'Load from Excel'"></span>
                                     </button>

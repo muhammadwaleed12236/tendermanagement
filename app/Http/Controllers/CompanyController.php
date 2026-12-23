@@ -306,14 +306,15 @@ class CompanyController extends Controller
      */
     public function update(Request $request, Company $company)
     {
-        if ($company->isOfficialFixedCompany()) {
-            $user = Auth::user();
+        $user = Auth::user();
+        if ($company->isOfficialFixedCompany() || ($user && $user->isSecondaryAdmin())) {
             if (!$user || !$user->isAdmin()) {
-                return back()->with('error', "Access Denied: Only Administrators can modify official fixed company '{$company->company_name}'.");
+                return back()->with('error', "Access Denied: Only Administrators can modify company '{$company->company_name}'.");
             }
+            $primaryAdmin = \App\Models\User::primaryAdmin() ?: $user;
             $adminPassword = (string) $request->input('admin_password', '');
-            if ($adminPassword === '' || !Hash::check($adminPassword, (string) $user->password)) {
-                return back()->with('error', "Invalid or missing Admin password. '{$company->company_name}' changes were not saved.");
+            if ($adminPassword === '' || !$primaryAdmin || !Hash::check($adminPassword, (string) $primaryAdmin->password)) {
+                return back()->with('error', "Invalid or missing Main System Admin password. '{$company->company_name}' changes were not saved.");
             }
         }
 
@@ -407,14 +408,18 @@ class CompanyController extends Controller
      */
     public function destroy(Request $request, Company $company)
     {
+        $user = Auth::user();
+        if ($user && $user->isSecondaryAdmin()) {
+            return back()->with('error', "Access Denied: Only the Primary System Administrator can delete bidding companies.");
+        }
         if ($company->isOfficialFixedCompany()) {
-            $user = Auth::user();
             if (!$user || !$user->isAdmin()) {
                 return back()->with('error', "Access Denied: Only Administrators can delete official fixed company '{$company->company_name}'.");
             }
+            $primaryAdmin = \App\Models\User::primaryAdmin() ?: $user;
             $adminPassword = (string) $request->input('admin_password', '');
-            if ($adminPassword === '' || !Hash::check($adminPassword, (string) $user->password)) {
-                return back()->with('error', "Invalid or missing Admin password. '{$company->company_name}' was not deleted.");
+            if ($adminPassword === '' || !$primaryAdmin || !Hash::check($adminPassword, (string) $primaryAdmin->password)) {
+                return back()->with('error', "Invalid or missing Main System Admin password. '{$company->company_name}' was not deleted.");
             }
         }
 
@@ -440,15 +445,16 @@ class CompanyController extends Controller
         if (!$user || !$user->isAdmin()) {
             return response()->json([
                 'valid' => false,
-                'message' => 'Only Administrators can unlock official fixed companies.',
+                'message' => 'Only Administrators can unlock protected companies.',
             ], 403);
         }
 
+        $primaryAdmin = \App\Models\User::primaryAdmin() ?: $user;
         $password = (string) $request->input('password', '');
-        if ($password === '' || !Hash::check($password, (string) $user->password)) {
+        if ($password === '' || !$primaryAdmin || !Hash::check($password, (string) $primaryAdmin->password)) {
             return response()->json([
                 'valid' => false,
-                'message' => 'Incorrect Admin password. Please try again.',
+                'message' => 'Incorrect Main System Admin password. Please try again.',
             ], 422);
         }
 

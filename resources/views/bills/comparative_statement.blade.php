@@ -225,7 +225,7 @@
             <a href="{{ route('bills.quotation', [$bill, 1]) }}" class="btn btn-outline">Quotation 1</a>
             <a href="{{ route('bills.quotation', [$bill, 2]) }}" class="btn btn-outline">Quotation 2</a>
             <a href="{{ route('bills.quotation', [$bill, 3]) }}" class="btn btn-outline">Quotation 3</a>
-            <a href="{{ route('bills.invoice-design', $bill) }}" class="btn btn-outline" style="color: #0056d2; font-weight: bold; border-color: #bfdbfe; background: #eff6ff;">🎨 Invoice Designs (7 Patterns)</a>
+            <a href="{{ route('bills.invoice-design', $bill) }}" class="btn btn-outline" style="color: #0056d2; font-weight: bold; border-color: #bfdbfe; background: #eff6ff;">🎨 Print Preview Studio</a>
         </div>
     </div>
 
@@ -315,17 +315,19 @@
                     <td colspan="2" style="text-align: right; font-family: monospace;">PKR {{ number_format($totalQ3, 2) }}</td>
                 </tr>
 
-                <!-- GST Row -->
+                <!-- Tax Row -->
+                @if(!empty($showTaxRow) && $gstRate > 0)
                 <tr style="background: #fafafa;">
-                    <td colspan="3" style="text-align: right;">Sales Tax GST ({{ $gstRate }}%):</td>
+                    <td colspan="3" style="text-align: right;">Sales Tax ({{ $taxLabel ?? ($gstRate . '%') }}):</td>
                     <td colspan="2" class="l1-cell" style="text-align: right; font-family: monospace;">PKR {{ number_format($gst1, 2) }}</td>
                     <td colspan="2" style="text-align: right; font-family: monospace;">PKR {{ number_format($gst2, 2) }}</td>
                     <td colspan="2" style="text-align: right; font-family: monospace;">PKR {{ number_format($gst3, 2) }}</td>
                 </tr>
+                @endif
 
                 <!-- Grand Total Row -->
                 <tr style="font-weight: 900; font-size: 12.5px; border-top: 2px solid #0f172a;">
-                    <td colspan="3" style="text-align: right;">GRAND TOTAL (Incl. Tax):</td>
+                    <td colspan="3" style="text-align: right;">{{ (!empty($showTaxRow) && $gstRate > 0) ? 'GRAND TOTAL (Incl. Tax):' : 'GRAND TOTAL:' }}</td>
                     <td colspan="2" class="l1-cell" style="text-align: right; font-family: monospace; color: #15803d; font-size: 13px;">
                         PKR {{ number_format($net1, 2) }}<br>
                         <span style="font-size: 9px; color: #166534; text-transform: uppercase;">(Lowest - L1)</span>
@@ -345,7 +347,7 @@
             <strong style="color: #14532d; font-size: 12.5px;">EVALUATION & RECOMMENDATION:</strong><br>
             After thorough scrutiny and comparative examination of the above 03 (three) competitive quotations received, 
             <strong>{{ $vendor1Name }}</strong> has offered the lowest evaluated competitive rate totaling 
-            <strong>PKR {{ number_format($net1, 2) }}</strong> (including {{ $gstRate }}% Sales Tax). 
+            <strong>PKR {{ number_format($net1, 2) }}</strong> ({{ (!empty($showTaxRow) && $gstRate > 0) ? ('including ' . ($taxLabel ?? ($gstRate . '% Sales Tax'))) : 'Without Tax' }}). 
             The rates quoted by <strong>{{ $vendor1Name }}</strong> are reasonable, economical, and strictly in compliance with market standards and procurement regulations. 
             Therefore, it is unanimously recommended to award the purchase / supply order to <strong>{{ $vendor1Name }} (Lowest Evaluated Bidder - L1)</strong>.
         </div>

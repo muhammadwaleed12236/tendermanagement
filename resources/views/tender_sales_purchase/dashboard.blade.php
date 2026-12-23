@@ -216,55 +216,58 @@
             </div>
 
             {{-- 6 LOCK PDF WAVE KPI CARDS --}}
+            @php
+                $kpiTenderParams = $selectedTender ? ['tender_id' => $selectedTender->id] : [];
+            @endphp
             <div class="tsp-kpi-row-6">
-                <div class="tsp-kpi-box tsp-kpi-1">
+                <a href="{{ route('tsp.purchases.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-1" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Purchase Register">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="tsp-kpi-body">
                         <div class="tsp-kpi-label">Total Purchase</div>
                         <div class="tsp-kpi-val">Rs. {{ number_format($totalPurchase, 0) }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </div>
-                <div class="tsp-kpi-box tsp-kpi-2">
+                </a>
+                <a href="{{ route('tsp.sales.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-2" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Sales Register">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
                     <div class="tsp-kpi-body">
                         <div class="tsp-kpi-label">Total Sales (Supply)</div>
                         <div class="tsp-kpi-val">Rs. {{ number_format($totalSales, 0) }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </div>
-                <div class="tsp-kpi-box tsp-kpi-3">
+                </a>
+                <a href="{{ route('tsp.purchases.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-3" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Vendor Payments in Purchase Register">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></div>
                     <div class="tsp-kpi-body">
                         <div class="tsp-kpi-label">Vendor Payments</div>
                         <div class="tsp-kpi-val">Rs. {{ number_format($totalVendorPaid, 0) }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </div>
-                <div class="tsp-kpi-box tsp-kpi-4">
+                </a>
+                <a href="{{ route('tsp.purchases.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-4" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Remaining Payable in Purchase Register">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
                     <div class="tsp-kpi-body">
                         <div class="tsp-kpi-label">Remaining Payable</div>
                         <div class="tsp-kpi-val">Rs. {{ number_format($remainingPayable, 0) }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </div>
-                <div class="tsp-kpi-box tsp-kpi-5">
+                </a>
+                <a href="{{ route('tsp.profitability', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-5" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Value Summary & Profitability">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></div>
                     <div class="tsp-kpi-body">
                         <div class="tsp-kpi-label">Gross Profit</div>
                         <div class="tsp-kpi-val">Rs. {{ number_format($grossProfit, 0) }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </div>
-                <div class="tsp-kpi-box tsp-kpi-6">
+                </a>
+                <a href="{{ route('tsp.profitability', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-6" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Profit Margin in Profitability Summary">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-percent"></i></div>
                     <div class="tsp-kpi-body">
                         <div class="tsp-kpi-label">Profit Margin</div>
                         <div class="tsp-kpi-val">{{ $profitMargin !== null ? number_format($profitMargin, 2) . '%' : '-' }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </div>
+                </a>
             </div>
 
             @php

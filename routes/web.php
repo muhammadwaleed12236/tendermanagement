@@ -111,6 +111,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Screen 5.7, 5.8, 5.9: Profitability, Analysis & Complete Report
         Route::get('/profitability', [TenderSalesPurchaseController::class, 'profitability'])->name('profitability');
+        Route::delete('/profitability/tender/{tender}', [TenderSalesPurchaseController::class, 'destroyProfitabilityTender'])->name('profitability.destroy-tender');
         Route::get('/profitability/export', [TenderSalesPurchaseController::class, 'exportProfitability'])->name('profitability.export');
         Route::get('/analysis', [TenderSalesPurchaseController::class, 'analysis'])->name('analysis');
         Route::get('/analysis/export', [TenderSalesPurchaseController::class, 'exportAnalysis'])->name('analysis.export');
@@ -198,6 +199,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/fuel-rates/import/undo', [\App\Http\Controllers\FuelRateController::class, 'undoImport'])->name('fuel-rates.import.undo');
         Route::get('/fuel-rates/sample', [\App\Http\Controllers\FuelRateController::class, 'sampleDownload'])->name('fuel-rates.sample');
         Route::post('/fuel-rates', [\App\Http\Controllers\FuelRateController::class, 'store'])->name('fuel-rates.store');
+        Route::delete('/fuel-rates/bulk-destroy', [\App\Http\Controllers\FuelRateController::class, 'bulkDestroy'])->name('fuel-rates.bulk-destroy');
         Route::put('/fuel-rates/{fuelRate}', [\App\Http\Controllers\FuelRateController::class, 'update'])->name('fuel-rates.update');
         Route::delete('/fuel-rates/{fuelRate}', [\App\Http\Controllers\FuelRateController::class, 'destroy'])->name('fuel-rates.destroy');
         Route::post('/fuel-rates/import/parse', [\App\Http\Controllers\FuelRateController::class, 'parseImport'])->name('fuel-rates.import.parse');

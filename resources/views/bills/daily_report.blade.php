@@ -193,7 +193,7 @@
             }
         }
 
-        @media (min-width: 1024px) {
+        @media (min-width: 1200px) {
             .dbr-kpi-grid {
                 grid-template-columns: repeat(4, minmax(0, 1fr));
             }
@@ -203,7 +203,7 @@
             position: relative;
             overflow: hidden;
             border-radius: 16px;
-            padding: 11px 14px 14px;
+            padding: 12px 14px 20px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -445,8 +445,8 @@
 
         /* Circular Pastel Action Buttons & Dispatch Toggle */
         .tr-act-btn {
-            width: 32px;
-            height: 32px;
+            width: 33px;
+            height: 33px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -454,13 +454,14 @@
             border: none;
             cursor: pointer;
             text-decoration: none;
-            font-size: 13.5px;
+            font-size: 14px;
             transition: transform 0.12s ease, filter 0.12s ease;
         }
 
         .tr-act-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
-        .tr-act-edit { background: #FEF9C3; color: #B45309; }
-        .tr-act-print { background: #DBEAFE; color: #1D4ED8; }
+        .tr-act-edit { background: #FEF9C3; color: #B45309; border: 1px solid #FDE047; }
+        .tr-act-print { background: #DBEAFE; color: #1D4ED8; border: 1px solid #93C5FD; }
+        .tr-act-del { background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; }
 
         .dbr-dispatch-pending {
             width: 30px;
@@ -826,7 +827,7 @@
                                 <th style="white-space:nowrap;min-width:118px;">Head<br>Description</th>
                                 <th style="white-space:nowrap;">GST/SST</th>
                                 <th style="white-space:nowrap;min-width:92px;">Bill<br>Amount</th>
-                                <th style="white-space:nowrap;min-width:110px;">Action<br>(Edit &amp; Print)</th>
+                                <th style="white-space:nowrap;min-width:126px;">Action<br>(Edit, Print &amp; Delete)</th>
                                 <th style="white-space:nowrap;min-width:104px;">Bill Dispatch<br>Date</th>
                                 <th style="white-space:nowrap;min-width:95px;">Remarks</th>
                                 <th style="white-space:nowrap;">Dispatch</th>
@@ -857,15 +858,28 @@
                                     <td class="whitespace-nowrap font-semibold">{{ $bill->head_code_display }}</td>
                                     <td>{{ $bill->head_description_display }}</td>
                                     <td class="whitespace-nowrap">{{ $bill->gst_display }}</td>
-                                    <td class="whitespace-nowrap font-extrabold text-[#0B2863]">PKR {{ number_format($amount, 0) }}</td>
+                                    <td class="whitespace-nowrap font-extrabold text-[#0B2863]" style="font-weight:800 !important;color:#0B2863 !important;font-size:13px;">PKR {{ number_format($amount, 0) }}</td>
                                     <td class="whitespace-nowrap">
                                         <div class="inline-flex items-center justify-center gap-2">
                                             <a href="{{ route('bills.edit', $bill) }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
-                                                <i class="fa-solid fa-pen text-[13px]"></i>
+                                                <i class="fa-solid fa-pen text-[14px]"></i>
                                             </a>
                                             <a href="{{ route('bills.invoice-design', $bill) }}" target="_blank" class="tr-act-btn tr-act-print" title="Open Print Preview Studio">
-                                                <i class="fa-solid fa-print text-[13px]"></i>
+                                                <i class="fa-solid fa-print text-[14px]"></i>
                                             </a>
+                                            @if(Auth::user()?->isAdmin() || Auth::user()?->hasPermission('bills.delete'))
+                                                <form id="del-dbr-bill-{{ $bill->id }}" action="{{ route('bills.destroy', $bill) }}" method="POST" style="display:inline;margin:0;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="redirect_to" value="{{ request()->fullUrl() }}">
+                                                    <button type="button"
+                                                            class="tr-act-btn tr-act-del"
+                                                            title="Delete Bill"
+                                                            onclick="const f=document.getElementById('del-dbr-bill-{{ $bill->id }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Bill #{{ addslashes($bill->bill_number) }}?',()=>f.submit());}else if(confirm('Delete Bill #{{ addslashes($bill->bill_number) }}?')){f.submit();}">
+                                                        <i class="fa-regular fa-trash-can text-[13.5px]"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="whitespace-nowrap">

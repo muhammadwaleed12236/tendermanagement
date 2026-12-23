@@ -36,9 +36,8 @@ class DepartmentBudgetAllocationController extends Controller
             $releasedBalance = $dept->releasedBalanceTotal();
             $baseForPct = $originalBudget > 0 ? $originalBudget : $releasedBudget;
             $utilizationPct = $baseForPct > 0 ? round(($expenditure / $baseForPct) * 100, 2) : 0;
-            $isOverutilized = ($releasedBudget > 0 && $expenditure > $releasedBudget)
-                || ($originalBudget > 0 && $expenditure > $originalBudget)
-                || $utilizationPct >= 98;
+            $isOverutilized = ($releasedBudget > 0 && $expenditure > ($releasedBudget + 0.009))
+                || ($originalBudget > 0 && $expenditure > ($originalBudget + 0.009));
 
             $displayStatus = $isOverutilized ? 'Overutilized' : ucfirst($dept->status);
 

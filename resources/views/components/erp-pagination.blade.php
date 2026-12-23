@@ -48,7 +48,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </a>
             @for($p = $startPg; $p <= $endPg; $p++)
-                <a href="{{ $paginator->url($p) }}" style="{{ $p === $cur ? $btnActive : $btnNormal }}">{{ $p }}</a>
+                <a href="{{ $paginator->url($p) }}" class="erp-pagi-btn {{ $p === $cur ? 'is-active' : '' }}" style="{{ $p === $cur ? $btnActive : $btnNormal }}">{{ $p }}</a>
             @endfor
             <a href="{{ $paginator->nextPageUrl() ?: '#' }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Next page" title="Next">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>

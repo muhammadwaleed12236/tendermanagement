@@ -202,6 +202,12 @@
          })">
         <div class="ts-wrap">
 
+            @if(!empty($isFrozenForUser))
+                <div class="px-4 py-3 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-800 text-xs font-extrabold flex items-center gap-2.5">
+                    <i class="fa-solid fa-lock text-rose-600 text-base"></i>
+                    <span>Frozen for 2nd Administrator: Primary System Administrator must enable &ldquo;Color Theme Setting&rdquo; under Users &amp; Permissions &rarr; System Settings before theme changes can be saved.</span>
+                </div>
+            @endif
             @if(session('success'))
                 <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
                     <i class="fa-solid fa-circle-check text-emerald-600"></i>
@@ -535,8 +541,8 @@
                                 </span>
 
                                 <div class="flex flex-wrap items-center gap-2.5">
-                                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] text-white text-xs font-extrabold border-0 cursor-pointer inline-flex items-center gap-2">
-                                        <i class="fa-solid fa-floppy-disk"></i>
+                                    <button type="submit" @if(!empty($isFrozenForUser)) disabled style="opacity:0.48;cursor:not-allowed;" title="Frozen for 2nd Admin" @endif class="ts-btn-primary px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] text-white text-xs font-extrabold border-0 cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fa-solid {{ !empty($isFrozenForUser) ? 'fa-lock' : 'fa-floppy-disk' }}"></i>
                                         <span>{{ $page === '3' ? 'Apply To All Modules' : ($page === '2' ? 'Save Module Theme' : 'Save Theme') }}</span>
                                     </button>
                                     <button type="button" @click="resetUnsaved()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100">
@@ -598,8 +604,8 @@
 
                                 <div class="flex justify-end gap-3 pt-2 border-t border-slate-200">
                                     <a href="{{ route('settings.color-theme', ['page' => '1']) }}" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold no-underline">Cancel</a>
-                                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
-                                        <i class="fa-solid fa-rotate-left"></i> Restore Default Theme
+                                    <button type="submit" @if(!empty($isFrozenForUser)) disabled style="opacity:0.48;cursor:not-allowed;" title="Frozen for 2nd Admin" @endif class="ts-btn-primary px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fa-solid {{ !empty($isFrozenForUser) ? 'fa-lock' : 'fa-rotate-left' }}"></i> Restore Default Theme
                                     </button>
                                 </div>
                             </form>

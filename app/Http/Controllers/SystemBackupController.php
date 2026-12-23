@@ -44,8 +44,8 @@ class SystemBackupController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
-            abort(403, 'Only administrators can access Data Backup, Export & Safe Restore.');
+        if (!$user->hasPermission('settings.backup')) {
+            abort(403, 'Only authorized administrators can access Data Backup, Export & Safe Restore.');
         }
 
         $page = (string) $request->query('page', 'dashboard');
@@ -145,7 +145,7 @@ class SystemBackupController extends Controller
     public function createBackup(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -205,7 +205,7 @@ class SystemBackupController extends Controller
     public function download(ErpBackup $backup)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -226,7 +226,7 @@ class SystemBackupController extends Controller
     public function inspect(ErpBackup $backup)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -266,7 +266,7 @@ class SystemBackupController extends Controller
     public function restore(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -380,7 +380,7 @@ class SystemBackupController extends Controller
     public function saveSchedule(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -445,7 +445,7 @@ class SystemBackupController extends Controller
     public function toggleSchedule(ErpBackupSchedule $schedule)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -456,7 +456,7 @@ class SystemBackupController extends Controller
     public function destroySchedule(ErpBackupSchedule $schedule)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 
@@ -468,7 +468,7 @@ class SystemBackupController extends Controller
     public function destroy(ErpBackup $backup)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
+        if (!$user->hasPermission('settings.backup')) {
             abort(403, 'Unauthorized.');
         }
 

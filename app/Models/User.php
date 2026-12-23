@@ -66,6 +66,25 @@ class User extends Authenticatable
         ];
     }
 
+    public static function primaryAdmin(): ?self
+    {
+        return static::where('role', 'admin')->orderBy('id')->first();
+    }
+
+    public function isPrimaryAdmin(): bool
+    {
+        if (!$this->isAdmin()) {
+            return false;
+        }
+        $primary = static::primaryAdmin();
+        return $primary ? ((int) $this->id === (int) $primary->id) : true;
+    }
+
+    public function isSecondaryAdmin(): bool
+    {
+        return $this->isAdmin() && !$this->isPrimaryAdmin();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -116,8 +135,22 @@ class User extends Authenticatable
             return false;
         }
 
-        // Super Admin has all permissions automatically
-        if ($this->isAdmin()) {
+        // Primary System Admin has all permissions automatically
+        if ($this->isPrimaryAdmin()) {
+            return true;
+        }
+
+        // 2nd Admin respects explicit custom_permissions (Color Theme & Font System frozen by default unless explicitly allowed)
+        if ($this->isSecondaryAdmin()) {
+            if (is_array($this->custom_permissions)) {
+                if (in_array("!{$permission}", $this->custom_permissions, true)) {
+                    return false;
+                }
+                return in_array($permission, $this->custom_permissions, true);
+            }
+            if (in_array($permission, ['settings.color_theme', 'settings.font_system'], true)) {
+                return false;
+            }
             return true;
         }
 

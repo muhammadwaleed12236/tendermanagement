@@ -13,9 +13,10 @@ class ThemeSettingsController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
-            abort(403, 'Unauthorized access to System Settings.');
+        if (!$user->isAdmin() && !$user->hasPermission('settings.color_theme')) {
+            abort(403, 'Unauthorized access to Color Theme Settings.');
         }
+        $isFrozenForUser = !$user->hasPermission('settings.color_theme');
 
         $page = (string) $request->query('page', '1');
         if (!in_array($page, ['1', '2', '3', '4'], true)) {
@@ -61,15 +62,16 @@ class ThemeSettingsController extends Controller
             'currentColors',
             'fonts',
             'configuredModules',
-            'applyAllSubPages'
+            'applyAllSubPages',
+            'isFrozenForUser'
         ));
     }
 
     public function save(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
-            abort(403, 'Unauthorized.');
+        if (!$user->hasPermission('settings.color_theme')) {
+            abort(403, 'Frozen: Color Theme Setting requires Primary Administrator permission.');
         }
 
         $validated = $request->validate([
@@ -142,8 +144,8 @@ class ThemeSettingsController extends Controller
     public function restoreDefault(Request $request)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->hasPermission('users.manage')) {
-            abort(403, 'Unauthorized.');
+        if (!$user->hasPermission('settings.color_theme')) {
+            abort(403, 'Frozen: Color Theme Setting requires Primary Administrator permission.');
         }
 
         $request->validate([

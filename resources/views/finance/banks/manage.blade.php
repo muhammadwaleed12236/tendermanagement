@@ -21,29 +21,6 @@
                 'unlockRemaining' => $unlockRemaining,
             ])
 
-            {{-- Section Switcher & Breadcrumb --}}
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-                <div style="display:inline-flex;align-items:center;gap:8px;">
-                    <a href="{{ route('banks.manage', ['section' => 'bank']) }}"
-                       class="bnk-tab-pill {{ $focusSection !== 'vault' ? 'is-active' : '' }}">
-                        <i class="fa-solid fa-building-columns"></i>
-                        <span>Bank Account</span>
-                    </a>
-                    <a href="{{ route('banks.manage', ['section' => 'vault']) }}"
-                       class="bnk-tab-pill {{ $focusSection === 'vault' ? 'is-active' : '' }}">
-                        <i class="fa-solid fa-vault"></i>
-                        <span>Cash Vault</span>
-                    </a>
-                </div>
-
-                <div style="font-size:12.5px;font-weight:700;color:#475569;display:flex;align-items:center;gap:7px;">
-                    <i class="fa-solid fa-house" style="color:#0052B4;"></i>
-                    <a href="{{ route('banks.index') }}" style="color:#0052B4;text-decoration:none;">Bank Accounts &amp; Vaults</a>
-                    <span>&rsaquo;</span>
-                    <span style="color:#0B2863;">{{ $focusSection === 'vault' ? 'Cash Vaults Management' : 'Add / Manage Bank Accounts' }}</span>
-                </div>
-            </div>
-
             @if($focusSection !== 'vault')
             {{-- ======================================================= --}}
             {{-- BANK ACCOUNT FORM + BANK ACCOUNTS REGISTER (5 ROWS/PG)  --}}

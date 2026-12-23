@@ -69,43 +69,81 @@
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
         }
-        @media (max-width: 980px) {
+        @media (max-width: 1180px) {
             .bk-launcher-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         .bk-launch-card {
-            background: #FFFFFF;
-            border: 1.5px solid #9DC0EC;
-            border-radius: 12px;
-            padding: 13px 14px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%);
+            border: 2px solid #173870;
+            border-radius: 20px;
+            padding: 15px 14px 23px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
+            min-height: 98px;
             text-decoration: none;
             color: #0B2863;
-            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
         }
         .bk-launch-card:hover {
             transform: translateY(-2px);
-            border-color: #0866D9;
-            box-shadow: 0 6px 14px rgba(8, 102, 217, 0.15);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
         }
-        .bk-launch-card.is-active {
-            border-color: #0866D9;
-            background: #EFF6FF;
-            box-shadow: 0 6px 16px rgba(8, 102, 217, 0.18);
+        .bk-launch-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 25px;
+            pointer-events: none;
+            z-index: 1;
         }
         .bk-launch-ico {
-            width: 44px;
-            height: 44px;
-            border-radius: 11px;
+            position: relative;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 19px;
+            font-size: 20px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
+        .bk-launch-card:hover .bk-launch-ico {
+            transform: scale(1.08) rotate(-4deg);
+        }
+        .bk-launch-body {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+        }
+        .bk-launch-lbl { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+        .bk-launch-sub { font-size: 11px; font-weight: 600; color: #0B2863; line-height: 1.25; margin-top: 3px; opacity: 0.88; }
+        .bk-pal-navy { background: linear-gradient(180deg, #FFFFFF 0%, #EAF0FA 100%); border-color: #173870; }
+        .bk-pal-navy .bk-launch-ico { background: #173870; border-bottom: 4px solid #0b1c3b; box-shadow: 0 8px 18px rgba(23, 56, 112, 0.35); }
+        .bk-pal-navy .bk-launch-lbl { color: #173870; }
+
+        .bk-pal-green { background: linear-gradient(180deg, #FFFFFF 0%, #EDF5E9 100%); border-color: #315D32; }
+        .bk-pal-green .bk-launch-ico { background: #315D32; border-bottom: 4px solid #183219; box-shadow: 0 8px 18px rgba(49, 93, 50, 0.35); }
+        .bk-pal-green .bk-launch-lbl { color: #315D32; }
+
+        .bk-pal-orange { background: linear-gradient(180deg, #FFFFFF 0%, #FFF0DF 100%); border-color: #B94E00; }
+        .bk-pal-orange .bk-launch-ico { background: #B94E00; border-bottom: 4px solid #6b2b00; box-shadow: 0 8px 18px rgba(185, 78, 0, 0.35); }
+        .bk-pal-orange .bk-launch-lbl { color: #B94E00; }
+
+        .bk-pal-purple { background: linear-gradient(180deg, #FFFFFF 0%, #F3E8FF 100%); border-color: #5900B8; }
+        .bk-pal-purple .bk-launch-ico { background: #5900B8; border-bottom: 4px solid #300066; box-shadow: 0 8px 18px rgba(89, 0, 184, 0.35); }
+        .bk-pal-purple .bk-launch-lbl { color: #5900B8; }
         .bk-grid-2 {
             display: grid;
             grid-template-columns: 1.35fr 1fr;
@@ -244,35 +282,51 @@
                  PAGE 01: MAIN BACKUP DASHBOARD
                  ================================================================= -->
             @if($page === 'dashboard')
-                <!-- 4 Launcher Action Cards -->
+                <!-- 4 Launcher Action Cards (Tender Register Lock PDF Curved-Wave Standard) -->
                 <div class="bk-launcher-grid">
-                    <a href="{{ route('system.backup.index', ['page' => 'create']) }}" class="bk-launch-card">
-                        <span class="bk-launch-ico" style="background:#0866D9;"><i class="fa-solid fa-database"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-extrabold text-[#0B2863]">Create New Backup</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Take full or module-wise backup now</div>
+                    <a href="{{ route('system.backup.index', ['page' => 'create']) }}" class="bk-launch-card bk-pal-navy">
+                        <span class="bk-launch-ico"><i class="fa-solid fa-database"></i></span>
+                        <div class="bk-launch-body">
+                            <div class="bk-launch-lbl">Create New Backup</div>
+                            <div class="bk-launch-sub">Take full or module backup now</div>
                         </div>
+                        <svg class="bk-launch-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.65"/>
+                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.95"/>
+                        </svg>
                     </a>
-                    <a href="{{ route('system.backup.index', ['page' => 'export']) }}" class="bk-launch-card">
-                        <span class="bk-launch-ico" style="background:#16A34A;"><i class="fa-solid fa-download"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-extrabold text-[#0B2863]">Export &amp; Download</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Download backup (.zip / .sql) to PC</div>
+                    <a href="{{ route('system.backup.index', ['page' => 'export']) }}" class="bk-launch-card bk-pal-green">
+                        <span class="bk-launch-ico"><i class="fa-solid fa-download"></i></span>
+                        <div class="bk-launch-body">
+                            <div class="bk-launch-lbl">Export &amp; Download</div>
+                            <div class="bk-launch-sub">Download backup (.zip / .sql)</div>
                         </div>
+                        <svg class="bk-launch-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
+                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
+                        </svg>
                     </a>
-                    <a href="{{ route('system.backup.index', ['page' => 'restore']) }}" class="bk-launch-card">
-                        <span class="bk-launch-ico" style="background:#EA580C;"><i class="fa-solid fa-rotate-left"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-extrabold text-[#0B2863]">Safe Restore Data</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Restore state with atomic safety checks</div>
+                    <a href="{{ route('system.backup.index', ['page' => 'restore']) }}" class="bk-launch-card bk-pal-orange">
+                        <span class="bk-launch-ico"><i class="fa-solid fa-rotate-left"></i></span>
+                        <div class="bk-launch-body">
+                            <div class="bk-launch-lbl">Safe Restore Data</div>
+                            <div class="bk-launch-sub">Restore state safely</div>
                         </div>
+                        <svg class="bk-launch-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
+                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
+                        </svg>
                     </a>
-                    <a href="{{ route('system.backup.index', ['page' => 'schedule']) }}" class="bk-launch-card">
-                        <span class="bk-launch-ico" style="background:#7C3AED;"><i class="fa-solid fa-gear"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-extrabold text-[#0B2863]">Automatic Backup Settings</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Configure daily schedules &amp; retention</div>
+                    <a href="{{ route('system.backup.index', ['page' => 'schedule']) }}" class="bk-launch-card bk-pal-purple">
+                        <span class="bk-launch-ico"><i class="fa-solid fa-gear"></i></span>
+                        <div class="bk-launch-body">
+                            <div class="bk-launch-lbl">Automatic Backup</div>
+                            <div class="bk-launch-sub">Daily schedule &amp; retention</div>
                         </div>
+                        <svg class="bk-launch-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.65"/>
+                            <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#E2CCFA" fill-opacity="0.95"/>
+                        </svg>
                     </a>
                 </div>
 

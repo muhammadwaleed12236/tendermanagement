@@ -79,10 +79,11 @@ class UserController extends Controller
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        if ($validated['role'] === 'admin') {
-            $validated['custom_permissions'] = null;
-        } elseif ($request->boolean('custom_permissions_submitted')) {
+        if ($request->boolean('custom_permissions_submitted')) {
             $validated['custom_permissions'] = array_values($request->input('custom_permissions', []));
+        } elseif ($validated['role'] === 'admin') {
+            $all = array_keys(PermissionService::getAllPermissionsFlat());
+            $validated['custom_permissions'] = array_values(array_diff($all, ['settings.color_theme', 'settings.font_system']));
         } else {
             $validated['custom_permissions'] = $request->input('custom_permissions', null);
         }
@@ -154,10 +155,14 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
-        if ($validated['role'] === 'admin') {
+        if ($validated['role'] === 'admin' && $user->isPrimaryAdmin()) {
             $validated['custom_permissions'] = null;
         } elseif ($request->boolean('custom_permissions_submitted')) {
             $validated['custom_permissions'] = array_values($request->input('custom_permissions', []));
+        } elseif ($validated['role'] === 'admin') {
+            $validated['custom_permissions'] = is_array($user->custom_permissions)
+                ? $user->custom_permissions
+                : array_values(array_diff(array_keys(PermissionService::getAllPermissionsFlat()), ['settings.color_theme', 'settings.font_system']));
         } else {
             $validated['custom_permissions'] = $request->input('custom_permissions', null);
         }
