@@ -165,8 +165,8 @@
             padding: 14px 13px 22px;
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            gap: 11px;
+            justify-content: center;
+            gap: 12px;
             border: 2px solid #93C5FD;
             text-decoration: none;
             min-height: 100px;
@@ -231,7 +231,7 @@
         .tdl-stat-body {
             position: relative;
             z-index: 2;
-            flex: 1;
+            flex: 0 1 auto;
             min-width: 0;
             text-align: center;
         }

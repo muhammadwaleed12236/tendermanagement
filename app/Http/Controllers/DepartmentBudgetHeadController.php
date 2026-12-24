@@ -70,6 +70,7 @@ class DepartmentBudgetHeadController extends Controller
     {
         $validated = $request->validate([
             'year' => 'nullable|string|max:20',
+            'quarter' => 'nullable|string|max:30',
             'head_code' => 'nullable|string|max:50',
             'head_name' => 'required|string|max:255',
             'original_budget' => 'nullable|numeric|min:0',
@@ -80,13 +81,23 @@ class DepartmentBudgetHeadController extends Controller
         ]);
 
         $year = DepartmentBudgetHeadQuarter::stripFyPrefix($validated['year'] ?? '2026-2027') ?: '2026-2027';
+        $qNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($validated['quarter'] ?? '1st Qtr') ?? 1;
+        $canonicalQuarter = DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum);
         $headName = trim($validated['head_name']);
-        $headCode = trim($validated['head_code'] ?? '');
+        $headCode = strtoupper(trim($validated['head_code'] ?? ''));
 
         // If head_code is empty, try to extract from head_name (e.g. "A03302-WATER" -> "A03302")
         if (empty($headCode) && preg_match('/^([A-Z0-9]+)\s*[-]/i', $headName, $matches)) {
-            $headCode = $matches[1];
+            $headCode = strtoupper(trim($matches[1]));
+            $trimmedDesc = trim(preg_replace('/^[A-Z0-9]+\s*[-]\s*/i', '', $headName));
+            if ($trimmedDesc !== '') {
+                $headName = $trimmedDesc;
+            }
         }
+
+        $origVal = isset($validated['original_budget']) ? (float) $validated['original_budget'] : 0.0;
+        $relVal = isset($validated['released_budget']) ? (float) $validated['released_budget'] : 0.0;
+        $expVal = isset($validated['expenditure']) ? (float) $validated['expenditure'] : 0.0;
 
         $existing = null;
         if ($headCode !== '') {
@@ -100,10 +111,12 @@ class DepartmentBudgetHeadController extends Controller
 
         if ($existing) {
             $existing->update([
+                'quarter' => $canonicalQuarter,
                 'head_name' => $headName,
-                'original_budget' => isset($validated['original_budget']) ? (float) $validated['original_budget'] : $existing->original_budget,
-                'released_budget' => isset($validated['released_budget']) ? (float) $validated['released_budget'] : $existing->released_budget,
-                'expenditure' => isset($validated['expenditure']) ? (float) $validated['expenditure'] : $existing->expenditure,
+                'original_budget' => isset($validated['original_budget']) ? $origVal : $existing->original_budget,
+                'released_budget' => isset($validated['released_budget']) ? $relVal : $existing->released_budget,
+                'expenditure' => isset($validated['expenditure']) ? $expVal : $existing->expenditure,
+                'client_released_balance' => null,
                 'max_one_bill_limit' => array_key_exists('max_one_bill_limit', $validated)
                     ? ((isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null)
                     : $existing->max_one_bill_limit,
@@ -114,15 +127,38 @@ class DepartmentBudgetHeadController extends Controller
             $head = DepartmentBudgetHead::create([
                 'department_id' => $department->id,
                 'year' => $year,
+                'quarter' => $canonicalQuarter,
                 'head_code' => $headCode,
                 'head_name' => $headName,
-                'original_budget' => isset($validated['original_budget']) ? (float)$validated['original_budget'] : 0,
-                'released_budget' => isset($validated['released_budget']) ? (float)$validated['released_budget'] : 0,
-                'expenditure' => isset($validated['expenditure']) ? (float)$validated['expenditure'] : 0,
+                'original_budget' => $origVal,
+                'released_budget' => $relVal,
+                'expenditure' => $expVal,
                 'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
                 'notes' => $validated['notes'] ?? null,
             ]);
         }
+
+        DepartmentBudgetHeadQuarter::updateOrCreate(
+            [
+                'department_budget_head_id' => $head->id,
+                'quarter_number' => $qNum,
+            ],
+            [
+                'department_id' => $department->id,
+                'financial_year' => $year,
+                'quarter_label' => $canonicalQuarter,
+                'released_budget' => (float) $head->released_budget,
+                'ytd_released_budget' => $head->import_mode === 'cumulative_ytd' ? (float) $head->released_budget : null,
+                'expenditure' => (float) $head->expenditure,
+                'ytd_expenditure' => $head->import_mode === 'cumulative_ytd' ? (float) $head->expenditure : null,
+                'released_budget_balance' => max(0, (float) $head->released_budget - (float) $head->expenditure),
+                'remarks' => "Direct row allocation added for {$canonicalQuarter}.",
+            ]
+        );
+
+        $department->update([
+            'budget_allocated' => (float) $department->budgetHeads()->sum('original_budget'),
+        ]);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -132,7 +168,7 @@ class DepartmentBudgetHeadController extends Controller
             ]);
         }
 
-        return back()->with('success', "Budget head '{$head->head_name}' added successfully!");
+        return back()->with('success', "Budget head '{$head->head_code} - {$head->head_name}' ({$canonicalQuarter}) added successfully!");
     }
 
     /**
@@ -152,15 +188,37 @@ class DepartmentBudgetHeadController extends Controller
 
         $budgetHead->update([
             'head_name' => trim($validated['head_name']),
-            'head_code' => isset($validated['head_code']) ? trim($validated['head_code']) : $budgetHead->head_code,
+            'head_code' => isset($validated['head_code']) ? strtoupper(trim($validated['head_code'])) : $budgetHead->head_code,
             'original_budget' => isset($validated['original_budget']) ? (float)$validated['original_budget'] : $budgetHead->original_budget,
             'released_budget' => isset($validated['released_budget']) ? (float)$validated['released_budget'] : $budgetHead->released_budget,
             'expenditure' => isset($validated['expenditure']) ? (float)$validated['expenditure'] : $budgetHead->expenditure,
+            'client_released_balance' => null,
             'max_one_bill_limit' => array_key_exists('max_one_bill_limit', $validated)
                 ? ((isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null)
                 : $budgetHead->max_one_bill_limit,
             'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $budgetHead->notes,
         ]);
+
+        $qNum = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($budgetHead->quarter) ?? 1;
+        DepartmentBudgetHeadQuarter::updateOrCreate(
+            [
+                'department_budget_head_id' => $budgetHead->id,
+                'quarter_number' => $qNum,
+            ],
+            [
+                'department_id' => $budgetHead->department_id,
+                'financial_year' => $budgetHead->year ?: '2026-2027',
+                'quarter_label' => DepartmentBudgetHeadQuarter::canonicalQuarterLabel($qNum),
+                'released_budget' => (float) $budgetHead->released_budget,
+                'expenditure' => (float) $budgetHead->expenditure,
+                'released_budget_balance' => max(0, (float) $budgetHead->released_budget - (float) $budgetHead->expenditure),
+            ]
+        );
+        if ($budgetHead->department) {
+            $budgetHead->department->update([
+                'budget_allocated' => (float) $budgetHead->department->budgetHeads()->sum('original_budget'),
+            ]);
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

@@ -497,20 +497,21 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 7px;
-            padding: 12px 8px;
+            gap: 8px;
+            padding: 12px 4px 10px;
             border-radius: 13px;
             background: linear-gradient(180deg, #FFFFFF 0%, #E7F2FF 100%);
             border: 1.5px solid #93C5FD;
             border-bottom: 3.5px solid #3B82F6;
             text-decoration: none;
             color: #072A6E;
-            font-size: 12.2px;
+            font-size: 11.4px;
+            letter-spacing: -0.015em;
             font-weight: 800;
             text-align: center;
             box-shadow: 0 5px 14px rgba(8, 102, 217, 0.14), inset 0 1.5px 0 #FFFFFF;
             transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-            min-height: 82px;
+            min-height: 100px;
         }
         .dash-qa-btn::before {
             content: '';
@@ -550,20 +551,27 @@
         .dash-qa-ico {
             position: relative;
             z-index: 1;
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            color: #FFFFFF;
+            width: 56px;
+            height: 54px;
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 16.5px;
-            border: 1px solid rgba(255, 255, 255, 0.52);
-            box-shadow: 0 5px 12px rgba(7, 25, 61, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-            transition: transform 0.2s ease;
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: visible;
+        }
+        .dash-qa-ico svg {
+            position: relative;
+            z-index: 2;
+            width: 50px;
+            height: 50px;
+            filter: drop-shadow(0 5px 7px rgba(7, 36, 94, 0.28));
         }
         .dash-qa-btn:hover .dash-qa-ico {
-            transform: scale(1.09) rotate(-3deg);
+            transform: translateY(-3px) scale(1.10);
         }
         .dash-qa-title {
             position: relative;
@@ -577,10 +585,10 @@
 
         /* SECTION 03: To-Do List 4 Mini KPI Cards (No Overflow / Non-Overlapping Fit) */
         .dash-todo-kpis {
-            padding: 14px 14px 10px;
+            padding: 12px 12px 10px;
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 10px;
+            gap: 7px;
         }
         @media (max-width: 680px) {
             .dash-todo-kpis {
@@ -591,10 +599,11 @@
             background: #FFFFFF;
             border: 1.5px solid #C9E1FF;
             border-radius: 13px;
-            padding: 9px 9px;
+            padding: 8px 6px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            gap: 7px;
             min-width: 0;
             box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08), inset 0 1px 0 #FFFFFF;
             transition: transform 0.22s ease, box-shadow 0.25s ease;
@@ -613,24 +622,28 @@
         .erp-dash-shell.lights-off .dash-mini-kpi.is-red { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.50); }
 
         .dash-mini-ico {
-            width: 34px;
-            height: 34px;
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
+            font-size: 16px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-bottom: 3px solid rgba(0, 0, 0, 0.22);
+            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.58);
         }
         .dash-mini-meta {
             min-width: 0;
-            flex: 1 1 auto;
+            flex: 0 1 auto;
+            text-align: center;
         }
         .dash-mini-lbl {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
+            letter-spacing: -0.02em;
             color: #334155;
             line-height: 1.15;
             white-space: nowrap;
@@ -638,7 +651,7 @@
             text-overflow: ellipsis;
         }
         .dash-mini-val {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 900;
             line-height: 1.1;
             margin-top: 2px;
@@ -1037,6 +1050,58 @@
             resetUrl: '{{ route('dashboard.quick-access.reset') }}',
             csrfToken: '{{ csrf_token() }}'
          })">
+        <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+            <defs>
+                <linearGradient id="qa3dWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="65%" stop-color="#E0F2FE"/>
+                    <stop offset="100%" stop-color="#93C5FD"/>
+                </linearGradient>
+                <linearGradient id="qa3dPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="70%" stop-color="#F1F5F9"/>
+                    <stop offset="100%" stop-color="#CBD5E1"/>
+                </linearGradient>
+                <linearGradient id="qa3dSide" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#60A5FA"/>
+                    <stop offset="100%" stop-color="#1E40AF"/>
+                </linearGradient>
+                <linearGradient id="qa3dBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38BDF8"/>
+                    <stop offset="50%" stop-color="#0284C7"/>
+                    <stop offset="100%" stop-color="#1D4ED8"/>
+                </linearGradient>
+                <linearGradient id="qa3dBlueDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2563EB"/>
+                    <stop offset="100%" stop-color="#0B2863"/>
+                </linearGradient>
+                <linearGradient id="qa3dPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#A78BFA"/>
+                    <stop offset="55%" stop-color="#7C3AED"/>
+                    <stop offset="100%" stop-color="#4C1D95"/>
+                </linearGradient>
+                <linearGradient id="qa3dGold" x1="10%" y1="0%" x2="90%" y2="100%">
+                    <stop offset="0%" stop-color="#FEF08A"/>
+                    <stop offset="45%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+                <linearGradient id="qa3dMint" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#86EFAC"/>
+                    <stop offset="45%" stop-color="#22C55E"/>
+                    <stop offset="100%" stop-color="#15803D"/>
+                </linearGradient>
+                <linearGradient id="qa3dSky" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7DD3FC"/>
+                    <stop offset="50%" stop-color="#0EA5E9"/>
+                    <stop offset="100%" stop-color="#0369A1"/>
+                </linearGradient>
+                <linearGradient id="qa3dCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FDA4AF"/>
+                    <stop offset="50%" stop-color="#F43F5E"/>
+                    <stop offset="100%" stop-color="#9F1239"/>
+                </linearGradient>
+            </defs>
+        </svg>
         <div class="dash-ambient-canvas" aria-hidden="true"></div>
         <div class="erp-dash-wrap">
 
@@ -1220,9 +1285,7 @@
                     <div class="dash-quick-grid">
                         <template x-for="btn in visibleButtons" :key="btn.module_key + '-' + btn.sort_order">
                             <a :href="routeUrls[btn.route_name] || '/dashboard'" class="dash-qa-btn" :title="btn.title">
-                                <span class="dash-qa-ico" :style="'background:' + (btn.accent_color || '#0866D9')">
-                                    <i :class="btn.icon_class"></i>
-                                </span>
+                                <span class="dash-qa-ico" x-html="qa3dSvg(btn, 50)"></span>
                                 <span class="dash-qa-title" x-text="btn.title"></span>
                             </a>
                         </template>
@@ -1633,9 +1696,8 @@
                                      @drop="reorderDraft(idx)">
                                     <span class="text-slate-400 text-xs px-1" title="Drag to reorder"><i class="fa-solid fa-grip-vertical"></i></span>
 
-                                    <span class="w-8 h-8 rounded-lg text-white flex items-center justify-center text-sm shrink-0"
-                                          :style="'background:' + (item.accent_color || '#0866D9')">
-                                        <i :class="item.icon_class"></i>
+                                    <span class="w-9 h-9 flex items-center justify-center shrink-0"
+                                          x-html="qa3dSvg(item, 30)">
                                     </span>
 
                                     <div class="flex-1 min-w-0">
@@ -1703,9 +1765,8 @@
                             <template x-for="mod in filteredCatalog" :key="mod.module_key">
                                 <button type="button" @click="addFromCatalog(mod)" class="qa-avail-card">
                                     <span class="qa-add-dot"><i class="fa-solid fa-plus"></i></span>
-                                    <span class="w-10 h-10 rounded-xl text-white flex items-center justify-center text-base shadow-sm"
-                                          :style="'background:' + mod.accent_color">
-                                        <i :class="mod.icon_class"></i>
+                                    <span class="w-11 h-11 flex items-center justify-center shrink-0"
+                                          x-html="qa3dSvg(mod, 36)">
                                     </span>
                                     <span class="text-[11.5px] font-bold text-[#0B2863] leading-tight" x-text="mod.title"></span>
                                 </button>
@@ -1887,6 +1948,179 @@
                     const cur = this.draftButtons[idx].icon_class;
                     const pos = iconCycle.indexOf(cur);
                     this.draftButtons[idx].icon_class = iconCycle[(pos + 1) % iconCycle.length];
+                },
+
+                qaPedestalStyle() {
+                    return '';
+                },
+
+                qa3dSvg(btn, sz = 50) {
+                    const ic = (btn && btn.icon_class) ? btn.icon_class : '';
+                    const mk = (btn && btn.module_key) ? btn.module_key : '';
+                    const wrap = (body) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" aria-hidden="true">${body}</svg>`;
+
+                    if (ic.includes('box-open') || mk === 'add_product') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28" rx="9.5" ry="2.2" fill="#0B2863" opacity="0.16"/>
+                            <polygon points="16,4 27,9.5 16,15 5,9.5" fill="url(#qa3dWhite)" stroke="#60A5FA" stroke-width="0.6"/>
+                            <polygon points="5,9.5 16,15 16,27.5 5,22" fill="url(#qa3dSky)"/>
+                            <polygon points="16,15 27,9.5 27,22 16,27.5" fill="url(#qa3dBlueDark)"/>
+                            <polygon points="13,5.5 19,8.5 16,10 10,7" fill="url(#qa3dGold)"/>
+                            <path d="M5 9.5l11 5.5 11-5.5M16 15v12.5" stroke="#BAE6FD" stroke-width="0.9" opacity="0.9"/>
+                            <circle cx="24.2" cy="8.5" r="4.6" fill="url(#qa3dGold)" stroke="#ffffff" stroke-width="1.1"/>
+                            <path d="M24.2 6.4v4.2M22.1 8.5h4.2" stroke="#78350F" stroke-width="1.8" stroke-linecap="round"/>
+                        `);
+                    }
+                    if (ic.includes('cart') || mk === 'add_purchase') {
+                        return wrap(`
+                            <ellipse cx="17" cy="28" rx="9" ry="2" fill="#0B2863" opacity="0.15"/>
+                            <path d="M3 6h4.2l2.7 12.6h14.4l2.9-9.4H8.5" stroke="url(#qa3dBlueDark)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polygon points="9,9.3 26.8,9.3 24.2,18.2 10.5,18.2" fill="url(#qa3dBlue)"/>
+                            <path d="M12 12.2h11.5M11.5 15.2h11.5" stroke="#E0F2FE" stroke-width="1.1" opacity="0.85"/>
+                            <circle cx="12" cy="23.6" r="2.8" fill="url(#qa3dBlueDark)"/>
+                            <circle cx="12" cy="23.6" r="1.2" fill="#BAE6FD"/>
+                            <circle cx="22.5" cy="23.6" r="2.8" fill="url(#qa3dBlueDark)"/>
+                            <circle cx="22.5" cy="23.6" r="1.2" fill="#BAE6FD"/>
+                            <circle cx="22.5" cy="7.5" r="4.6" fill="url(#qa3dMint)" stroke="#ffffff" stroke-width="1.1"/>
+                            <path d="M22.5 5.4v4.2M20.4 7.5h4.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                        `);
+                    }
+                    if (ic.includes('hand-holding') || mk === 'receive_payment') {
+                        return wrap(`
+                            <ellipse cx="15.5" cy="27.8" rx="9.5" ry="2" fill="#064E3B" opacity="0.15"/>
+                            <rect x="7.5" y="4" width="17.5" height="10.5" rx="2.4" fill="url(#qa3dMint)" stroke="#15803D" stroke-width="0.7"/>
+                            <circle cx="16.2" cy="9.2" r="3.4" fill="url(#qa3dGold)" stroke="#FEF9C3" stroke-width="0.6"/>
+                            <text x="16.2" y="11" text-anchor="middle" font-size="5.4" font-weight="900" fill="#78350F">Rs</text>
+                            <path d="M3.5 19.2h6.2l5.2 2.4h8.6a2 2 0 0 1 0 4H12.2l-5.6-2H3.5v-4.4z" fill="url(#qa3dBlue)"/>
+                            <path d="M3.5 23.2h9l9.8 1.9H12.2l-5.6-1.5H3.5z" fill="url(#qa3dBlueDark)" opacity="0.85"/>
+                        `);
+                    }
+                    if (ic.includes('gavel') || mk === 'create_tender') {
+                        return wrap(`
+                            <ellipse cx="17" cy="28" rx="9.5" ry="2" fill="#3B0764" opacity="0.15"/>
+                            <rect x="10.5" y="23.2" width="16" height="4" rx="1.8" fill="url(#qa3dPurple)"/>
+                            <rect x="12" y="21.2" width="13" height="2.4" rx="1" fill="url(#qa3dGold)"/>
+                            <g transform="rotate(-38 14 14)">
+                                <rect x="7.5" y="5.8" width="13" height="7.4" rx="2.2" fill="url(#qa3dPurple)"/>
+                                <rect x="6.5" y="6.6" width="2.5" height="5.8" rx="1" fill="url(#qa3dGold)"/>
+                                <rect x="19" y="6.6" width="2.5" height="5.8" rx="1" fill="url(#qa3dGold)"/>
+                                <rect x="12.4" y="13.2" width="3.2" height="11.5" rx="1.5" fill="url(#qa3dGold)"/>
+                            </g>
+                        `);
+                    }
+                    if (ic.includes('coins') || mk === 'advance_payment') {
+                        return wrap(`
+                            <ellipse cx="16" cy="27.8" rx="10" ry="2.2" fill="#78350F" opacity="0.16"/>
+                            <path d="M4.5 17.5v4.5c0 1.8 4 3.2 8.8 3.2s8.8-1.4 8.8-3.2v-4.5" fill="url(#qa3dGold)" stroke="#92400E" stroke-width="0.6"/>
+                            <ellipse cx="13.3" cy="17.5" rx="8.8" ry="3.2" fill="#FDE047" stroke="#B45309" stroke-width="0.9"/>
+                            <path d="M8.5 11.5v4c0 1.6 3.5 2.8 7.8 2.8s7.8-1.2 7.8-2.8v-4" fill="url(#qa3dGold)" stroke="#92400E" stroke-width="0.6"/>
+                            <ellipse cx="16.3" cy="11.5" rx="7.8" ry="2.8" fill="#FEF08A" stroke="#B45309" stroke-width="0.9"/>
+                            <path d="M11.8 6.5v3.4c0 1.4 2.9 2.4 6.5 2.4s6.5-1 6.5-2.4V6.5" fill="url(#qa3dGold)" stroke="#92400E" stroke-width="0.6"/>
+                            <ellipse cx="18.3" cy="6.5" rx="6.5" ry="2.4" fill="#FEF9C3" stroke="#D97706" stroke-width="0.9"/>
+                            <text x="18.3" y="7.8" text-anchor="middle" font-size="3.9" font-weight="900" fill="#92400E">Rs</text>
+                        `);
+                    }
+                    if (ic.includes('book-open') || mk === 'ledger') {
+                        return wrap(`
+                            <ellipse cx="16" cy="27.5" rx="10.5" ry="2" fill="#0B2863" opacity="0.16"/>
+                            <path d="M3.5 8.5C7 7 12 7.2 16 9.8 20 7.2 25 7 28.5 8.5v16c-3.5-1.5-8.5-1.2-12.5 1.3-4-2.5-9-2.8-12.5-1.3V8.5z" fill="url(#qa3dBlueDark)"/>
+                            <path d="M5.2 6.8C8.8 5.3 12.8 5.6 16 8 19.2 5.6 23.2 5.3 26.8 6.8v14.8c-3.6-1.4-7.6-1.2-10.8 1.2-3.2-2.4-7.2-2.6-10.8-1.2V6.8z" fill="url(#qa3dPaper)" stroke="#60A5FA" stroke-width="0.8"/>
+                            <line x1="16" y1="8" x2="16" y2="22.8" stroke="#2563EB" stroke-width="1.4"/>
+                            <path d="M8 10.8h4.8M8 14h4.8M8 17.2h4.8M19.2 10.8H24M19.2 14H24M19.2 17.2H24" stroke="#0284C7" stroke-width="1.5" stroke-linecap="round"/>
+                            <polygon points="20.5,6 23.8,6 23.8,12 22.1,10.3 20.5,12" fill="url(#qa3dCoral)"/>
+                        `);
+                    }
+                    if (ic.includes('chart-column') || mk === 'reports') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28" rx="10.5" ry="1.8" fill="#064E3B" opacity="0.16"/>
+                            <rect x="4" y="25.5" width="24" height="2.4" rx="1.2" fill="url(#qa3dBlueDark)"/>
+                            <rect x="5.2" y="16" width="5.6" height="9.6" rx="1.4" fill="url(#qa3dSky)"/>
+                            <rect x="13.2" y="10.5" width="5.6" height="15.1" rx="1.4" fill="url(#qa3dMint)"/>
+                            <rect x="21.2" y="5.5" width="5.6" height="20.1" rx="1.4" fill="url(#qa3dGold)"/>
+                            <path d="M6.5 12.2l6.5-4 5.5 2 6.5-5.2" stroke="url(#qa3dBlueDark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="25" cy="5" r="2.3" fill="url(#qa3dMint)" stroke="#ffffff" stroke-width="0.9"/>
+                        `);
+                    }
+                    if (ic.includes('database') || mk === 'data_backup') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28" rx="9.5" ry="2" fill="#881337" opacity="0.16"/>
+                            <path d="M6 18.5v5c0 2 4.5 3.6 10 3.6s10-1.6 10-3.6v-5" fill="url(#qa3dCoral)"/>
+                            <ellipse cx="16" cy="18.5" rx="10" ry="3.4" fill="url(#qa3dPaper)" stroke="#E11D48" stroke-width="0.6"/>
+                            <path d="M6 12.2v5c0 2 4.5 3.5 10 3.5s10-1.5 10-3.5v-5" fill="url(#qa3dCoral)"/>
+                            <ellipse cx="16" cy="12.2" rx="10" ry="3.4" fill="url(#qa3dPaper)" stroke="#E11D48" stroke-width="0.6"/>
+                            <path d="M6 7.5v3.8c0 1.9 4.5 3.4 10 3.4s10-1.5 10-3.4V7.5" fill="url(#qa3dCoral)"/>
+                            <ellipse cx="16" cy="7.5" rx="10" ry="3.3" fill="#FFE4E6" stroke="#E11D48" stroke-width="0.8"/>
+                            <circle cx="10" cy="14.7" r="1.1" fill="#FEF08A"/><circle cx="10" cy="21" r="1.1" fill="#4ADE80"/>
+                        `);
+                    }
+                    if (ic.includes('cubes') || mk === 'inventory') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28" rx="9.5" ry="1.9" fill="#0B2863" opacity="0.15"/>
+                            <polygon points="16,4 22.5,7.4 16,10.8 9.5,7.4" fill="url(#qa3dWhite)" stroke="#60A5FA" stroke-width="0.5"/>
+                            <polygon points="9.5,7.4 16,10.8 16,16.8 9.5,13.4" fill="url(#qa3dSky)"/>
+                            <polygon points="16,10.8 22.5,7.4 22.5,13.4 16,16.8" fill="url(#qa3dBlueDark)"/>
+                            <polygon points="9.5,14.5 15.5,17.7 9.5,21 3.5,17.7" fill="#FEF08A"/>
+                            <polygon points="3.5,17.7 9.5,21 9.5,27 3.5,23.7" fill="url(#qa3dGold)"/>
+                            <polygon points="9.5,21 15.5,17.7 15.5,23.7 9.5,27" fill="url(#qa3dMint)"/>
+                            <polygon points="22.5,14.5 28.5,17.7 22.5,21 16.5,17.7" fill="url(#qa3dWhite)" stroke="#60A5FA" stroke-width="0.5"/>
+                            <polygon points="16.5,17.7 22.5,21 22.5,27 16.5,23.7" fill="url(#qa3dSky)"/>
+                            <polygon points="22.5,21 28.5,17.7 28.5,23.7 22.5,27" fill="url(#qa3dBlueDark)"/>
+                        `);
+                    }
+                    if (ic.includes('building-columns') || mk === 'bank_accounts') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28" rx="10.5" ry="1.8" fill="#0B2863" opacity="0.16"/>
+                            <polygon points="16,4 3.5,10.8 28.5,10.8" fill="url(#qa3dBlue)"/>
+                            <rect x="5.8" y="12" width="3.6" height="10.4" rx="0.9" fill="url(#qa3dSky)"/>
+                            <rect x="11.4" y="12" width="3.6" height="10.4" rx="0.9" fill="url(#qa3dBlueDark)"/>
+                            <rect x="17" y="12" width="3.6" height="10.4" rx="0.9" fill="url(#qa3dSky)"/>
+                            <rect x="22.6" y="12" width="3.6" height="10.4" rx="0.9" fill="url(#qa3dBlueDark)"/>
+                            <rect x="3.5" y="23.5" width="25" height="3.8" rx="1.2" fill="url(#qa3dGold)"/>
+                        `);
+                    }
+                    if (ic.includes('gas-pump') || mk === 'pol_bill') {
+                        return wrap(`
+                            <ellipse cx="14" cy="28" rx="9.5" ry="1.8" fill="#0B2863" opacity="0.15"/>
+                            <rect x="5.5" y="4.8" width="14.5" height="21" rx="2.6" fill="url(#qa3dBlue)"/>
+                            <rect x="8.2" y="7.5" width="9" height="6" rx="1.2" fill="#FEF08A"/>
+                            <path d="M20 9.5l4.4 3v9.5a2 2 0 0 1-4 0V15h-2" stroke="url(#qa3dGold)" stroke-width="2.4" stroke-linecap="round"/>
+                            <rect x="4" y="24.8" width="17.5" height="2.8" rx="1.2" fill="url(#qa3dBlueDark)"/>
+                        `);
+                    }
+                    if (ic.includes('file-invoice') || ic.includes('file-contract') || ic.includes('receipt') || mk === 'create_invoice') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28" rx="9.5" ry="1.8" fill="#0B2863" opacity="0.15"/>
+                            <path d="M7.5 4h11l6.2 6.2v17a2 2 0 0 1-2 2H7.5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="url(#qa3dPaper)" stroke="#3B82F6" stroke-width="1"/>
+                            <polygon points="18.5,4 24.7,10.2 18.5,10.2" fill="url(#qa3dSky)"/>
+                            <path d="M9.5 14h11M9.5 18h11M9.5 22h7" stroke="#0284C7" stroke-width="1.9" stroke-linecap="round"/>
+                            <circle cx="22.8" cy="22.8" r="5" fill="url(#qa3dGold)" stroke="#ffffff" stroke-width="1.1"/>
+                            <text x="22.8" y="24.5" text-anchor="middle" font-size="5.2" font-weight="900" fill="#78350F">Rs</text>
+                        `);
+                    }
+                    if (ic.includes('list-check') || mk === 'todos') {
+                        return wrap(`
+                            <ellipse cx="16" cy="28.2" rx="9.5" ry="1.8" fill="#0B2863" opacity="0.15"/>
+                            <rect x="6" y="5" width="20" height="23" rx="3.2" fill="url(#qa3dPaper)" stroke="#2563EB" stroke-width="1.1"/>
+                            <rect x="10.5" y="2.8" width="11" height="4" rx="1.6" fill="url(#qa3dGold)"/>
+                            <path d="M10 12.5l1.8 1.8 3.2-3.2M17 13h5M10 19l1.8 1.8 3.2-3.2M17 19.5h5" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                        `);
+                    }
+                    if (ic.includes('users') || ic.includes('building-user')) {
+                        return wrap(`
+                            <ellipse cx="16" cy="27.5" rx="9" ry="1.8" fill="#0B2863" opacity="0.15"/>
+                            <circle cx="16" cy="10.2" r="4.3" fill="url(#qa3dBlue)"/>
+                            <path d="M8 24.5c0-3.9 3.5-6.7 8-6.7s8 2.8 8 6.7v1.5H8v-1.5z" fill="url(#qa3dBlueDark)"/>
+                            <circle cx="7.2" cy="13.5" r="2.9" fill="url(#qa3dGold)"/>
+                            <circle cx="24.8" cy="13.5" r="2.9" fill="url(#qa3dGold)"/>
+                        `);
+                    }
+                    // High-depth default 3D jewel glyph for remaining modules
+                    return wrap(`
+                        <ellipse cx="16" cy="28" rx="9.5" ry="1.8" fill="#0B2863" opacity="0.15"/>
+                        <rect x="5" y="5" width="22" height="22" rx="6" fill="url(#qa3dBlue)"/>
+                        <path d="M10 11h12M10 16h12M10 21h8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="23.5" cy="22.5" r="4.6" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="1"/>
+                    `);
                 },
 
                 removeDraft(idx) {

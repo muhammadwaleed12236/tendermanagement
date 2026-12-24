@@ -103,7 +103,7 @@
 
                                 {{-- Row 4: Debit Amount (PKR) | Credit Amount (PKR) --}}
                                 <div>
-                                    <label class="adv-label">Debit Amount (PKR) <span class="req">*</span></label>
+                                    <label class="adv-label">Debit Amount (PKR)</label>
                                     <div class="adv-input-ico-wrap">
                                         <i class="fa-solid fa-coins"></i>
                                         <input type="number" step="0.01" min="0" name="debit_amount" value="{{ old('debit_amount', $isEdit ? number_format($transaction->debit_value, 2, '.', '') : '0.00') }}" class="adv-input" style="font-weight:800;" placeholder="0.00">

@@ -84,6 +84,7 @@
             moduleId: '{{ $selectedModule }}',
             fonts: {{ Js::from($currentFonts) }},
             saved: {{ Js::from($currentFonts) }},
+            uploadModalOpen: false,
             resetUnsaved() { this.fonts = { ...this.saved }; }
          }">
         <div class="fs-wrap">
@@ -252,7 +253,15 @@
                                         @endif
 
                                         <div>
-                                            <label class="block text-xs font-bold mb-1">Font Family</label>
+                                            <div class="flex items-center justify-between gap-2 mb-1">
+                                                <label class="block text-xs font-bold m-0">Font Family</label>
+                                                @if(empty($isFrozenForUser))
+                                                    <button type="button" @click="uploadModalOpen = true"
+                                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 border border-[#93C5FD] text-[#0052B4] text-[10.5px] font-extrabold cursor-pointer">
+                                                        <i class="fa-solid fa-plus"></i><span>Add Custom Font</span>
+                                                    </button>
+                                                @endif
+                                            </div>
                                             <select name="fonts[font_family]" x-model="fonts.font_family" class="fs-select">
                                                 @foreach($families as $fk => $fl)
                                                     <option value="{{ $fk }}">{{ $fl }}</option>
@@ -449,6 +458,79 @@
                         </div>
                     @endif
                 </div>
+            </div>
+        </div>
+
+        @if(!empty($customFonts))
+            <div class="fs-wrap" style="margin-top: 14px;">
+                <div class="fs-card">
+                    <div class="fs-sec-bar">
+                        <div class="flex items-stretch">
+                            <div class="fs-curved-tab"><i class="fa-solid fa-upload"></i><span>Uploaded Custom Fonts ({{ count($customFonts) }})</span></div>
+                            <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                        @if(empty($isFrozenForUser))
+                            <div class="px-3 flex items-center">
+                                <button type="button" @click="uploadModalOpen = true" class="px-3 py-1.5 rounded-lg bg-[#0866D9] text-white border-0 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Upload New Font
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="p-3.5 flex flex-wrap gap-2.5">
+                        @foreach($customFonts as $cf)
+                            <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F5F8FE] border border-[#9DC0EC]">
+                                <span style="font-family: '{{ $cf['name'] }}', sans-serif; font-size: 13px; font-weight: 700; color: #0B2863;">
+                                    {{ $cf['name'] }}
+                                </span>
+                                <span class="text-[10.5px] font-semibold text-slate-500">({{ $cf['original_name'] ?? basename($cf['file_path']) }})</span>
+                                @if(empty($isFrozenForUser))
+                                    <form method="POST" action="{{ route('settings.font-system.delete-font', $cf['slug']) }}" style="margin:0;">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" title="Remove Custom Font" class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 border-0 text-[11px] font-bold cursor-pointer flex items-center justify-center">&times;</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <!-- Upload Custom Downloaded Font Modal -->
+        <div x-show="uploadModalOpen"
+             x-cloak
+             @click.self="uploadModalOpen = false"
+             class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+             style="display:none;">
+            <div class="bg-white rounded-2xl border-2 border-[#1565C0] shadow-2xl w-full max-w-md overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-[#0052B4] to-[#0866D9] text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-font"></i>
+                        <span class="font-extrabold text-sm">Upload Downloaded Custom Font</span>
+                    </div>
+                    <button type="button" @click="uploadModalOpen = false" class="bg-white/20 border-0 text-white w-7 h-7 rounded-full cursor-pointer font-bold">&times;</button>
+                </div>
+                <form method="POST" action="{{ route('settings.font-system.upload') }}" enctype="multipart/form-data" class="p-5 space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Font Family Name</label>
+                        <input type="text" name="font_name" placeholder="e.g. Montserrat or Century Gothic"
+                               class="w-full h-9 px-3 rounded-lg border border-[#9DC0EC] text-xs font-semibold text-slate-900">
+                        <p class="text-[11px] text-slate-500 mt-1 mb-0">Leave blank to auto-detect name from the font filename.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Downloaded Font File (.ttf, .otf, .woff, .woff2) <span class="text-rose-600">*</span></label>
+                        <input type="file" name="font_file" accept=".ttf,.otf,.woff,.woff2" required
+                               class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#9DC0EC] file:bg-[#EFF6FF] file:text-[#0052B4] file:font-bold">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                        <button type="button" @click="uploadModalOpen = false" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-[#0866D9] text-white border-0 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Upload &amp; Add Font
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

@@ -2198,7 +2198,7 @@ class BillController extends Controller
         $quarterRow = $qNum !== null
             ? $head->quarters()->where('quarter_number', $qNum)->first()
             : null;
-        if (!$quarterRow) {
+        if (!$quarterRow && $quarterLabel === null) {
             $quarterRow = $head->quarters()->reorder('quarter_number', 'desc')->first();
         }
 

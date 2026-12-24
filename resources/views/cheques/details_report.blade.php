@@ -46,11 +46,41 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 8px 12px;
+            padding: 7px 11px;
             border-radius: 9px;
             border: 1.5px solid #E2E8F0;
             background: #FFFFFF;
             font-size: 13px;
+        }
+        .chq-adv-table-wrap {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            border: 1.5px solid #DDD6FE;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+        .chq-adv-table-wrap table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+        }
+        .chq-adv-table-wrap tbody {
+            height: 100%;
+        }
+        .chq-logic-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px 13px;
+            border-radius: 10px;
+            border: 1.5px solid #DCE7F5;
+            background: #F8FBFF;
+            flex: 1 1 0;
+            font-size: 13px;
+            line-height: 1.45;
+            color: #1E293B;
         }
         .chq-ps-left {
             display: inline-flex;
@@ -346,8 +376,8 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:10px;">
-                <div class="tr-table-wrap">
+            <div class="chq-card-body" style="display:flex;flex-direction:column;flex:1 1 auto;gap:10px;">
+                <div class="tr-table-wrap chq-adv-table-wrap">
                     <table class="chq-table-navy" style="font-size:12px;">
                         <thead>
                             <tr>
@@ -359,13 +389,13 @@
                         <tbody>
                             @forelse(($advanceData['rows'] ?? []) as $advRow)
                                 <tr>
-                                    <td style="white-space:nowrap;font-weight:600;">{{ $advRow['date'] }}</td>
-                                    <td style="font-weight:600;color:#0F172A;">{{ $advRow['description'] }}</td>
-                                    <td style="font-weight:800;color:#0B2863;">{{ number_format((float) $advRow['amount'], 0) }}</td>
+                                    <td style="white-space:nowrap;font-weight:600;vertical-align:middle;">{{ $advRow['date'] }}</td>
+                                    <td style="font-weight:600;color:#0F172A;vertical-align:middle;">{{ $advRow['description'] }}</td>
+                                    <td style="font-weight:800;color:#0B2863;vertical-align:middle;">{{ number_format((float) $advRow['amount'], 0) }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" style="padding:18px;color:#94A3B8;font-weight:600;">No advance ledger entries found for selected filter.</td>
+                                    <td colspan="3" style="padding:18px;color:#94A3B8;font-weight:600;vertical-align:middle;">No advance ledger entries found for selected filter.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -377,7 +407,7 @@
                         </tfoot>
                     </table>
                 </div>
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:9px;background:#FAF5FF;border:1px solid #DDD6FE;font-size:12px;font-weight:700;color:#5B21B6;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:9px;background:#FAF5FF;border:1.5px solid #DDD6FE;font-size:12px;font-weight:700;color:#5B21B6;">
                     <span><i class="fa-solid fa-wallet mr-1.5"></i>Net Remaining Advance Balance</span>
                     <strong style="font-size:13px;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</strong>
                 </div>
@@ -385,7 +415,7 @@
         </div>
 
         <!-- Key Logic (Applied) -->
-        <div class="chq-section-card">
+        <div class="chq-section-card" style="display:flex;flex-direction:column;">
             <div class="chq-section-bar">
                 <div class="chq-tab-wrap">
                     <div class="chq-tab-pill is-navy">
@@ -397,17 +427,17 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;flex-direction:column;gap:14px;font-size:13px;color:#1E293B;">
-                <div style="display:flex;align-items:flex-start;gap:10px;">
-                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base"></i>
+            <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;gap:10px;">
+                <div class="chq-logic-item">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
                     <span><strong>Online Payment (Cheque Fee)</strong> is calculated at Rs. 100 per cheque ({{ $summary['count'] }} &times; 100 = Rs. {{ number_format($summary['online_fee'], 0) }}).</span>
                 </div>
-                <div style="display:flex;align-items:flex-start;gap:10px;">
-                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base"></i>
+                <div class="chq-logic-item">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
                     <span><strong>Advance Payment</strong> is auto-fetched from Advance Payment Module (Department-wise).</span>
                 </div>
-                <div style="display:flex;align-items:flex-start;gap:10px;">
-                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base"></i>
+                <div class="chq-logic-item">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
                     <span><strong>Balance Amount =</strong> Net Payable (Department) &minus; Advance Payment.</span>
                 </div>
             </div>

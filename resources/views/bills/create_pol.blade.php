@@ -513,6 +513,24 @@
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
                                         <option value="">-- Select Organization --</option>
                                         @foreach($departments as $dept)
+                                            @php
+                                                $polHeadsJson = $dept->budgetHeads->map(function ($h) {
+                                                    $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
+                                                        ?? ($h->quarters
+                                                            ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
+                                                            ->first()?->quarter_number ?? 1);
+                                                    $primaryQtrLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(max(1, min(4, (int) $primaryQtrNum)));
+                                                    return [
+                                                        'id' => $h->id,
+                                                        'code' => (string) ($h->head_code ?? ''),
+                                                        'name' => (string) ($h->head_name ?? ''),
+                                                        'released_budget' => (float) ($h->released_budget ?? 0),
+                                                        'spent' => (float) ($h->expenditure ?? 0),
+                                                        'quarter' => $primaryQtrLabel,
+                                                        'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
+                                                    ];
+                                                })->values();
+                                            @endphp
                                             <option value="{{ $dept->id }}"
                                                     data-name="{{ $dept->name }}"
                                                     data-code="{{ $dept->code }}"
@@ -523,7 +541,7 @@
                                                     data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
                                                     data-comm-rate="{{ (float) ($dept->commission_rate ?? 0) }}"
                                                     data-comm-fixed="{{ (float) ($dept->commission_fixed_amount ?? 0) }}"
-                                                    data-heads='@json($dept->budgetHeads)'
+                                                    data-heads='@json($polHeadsJson)'
                                                     {{ (string) old('department_id', $selectedDeptId) === (string) $dept->id ? 'selected' : '' }}>
                                                 {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
                                             </option>
@@ -715,6 +733,7 @@
                     o.setAttribute('data-code', h.code || '');
                     o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
                     o.setAttribute('data-spent', h.spent ?? 0);
+                    o.setAttribute('data-quarter', h.quarter || '');
                     o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     headSel.appendChild(o);
                 });
@@ -732,6 +751,16 @@
                 activeHeadBalance = Math.max(0, rel - spent);
                 const hc = opt.getAttribute('data-code') || '';
                 if (hc) document.getElementById('head_code_input').value = hc;
+                const rawQtr = (opt.getAttribute('data-quarter') || '').trim().toLowerCase();
+                let hQtr = '';
+                if (rawQtr.includes('1st') || rawQtr === 'q1' || rawQtr === '1') hQtr = '1st Qtr';
+                else if (rawQtr.includes('2nd') || rawQtr === 'q2' || rawQtr === '2') hQtr = '2nd Qtr';
+                else if (rawQtr.includes('3rd') || rawQtr === 'q3' || rawQtr === '3') hQtr = '3rd Qtr';
+                else if (rawQtr.includes('4th') || rawQtr === 'q4' || rawQtr === '4') hQtr = '4th Qtr';
+                const qSel = document.getElementById('quarter_select');
+                if (qSel && hQtr) {
+                    qSel.value = hQtr;
+                }
             } else {
                 activeHeadBalance = null;
             }

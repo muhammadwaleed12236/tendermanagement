@@ -136,13 +136,16 @@ class TenderSalesPurchaseController extends Controller
 
     public function dashboard(Request $request)
     {
-        $awardedTenders = $this->awardedTendersQuery($request->input('search'))->get();
+        $excludedIds = $this->excludedProfitabilityTenderIds();
+        $awardedTenders = $this->awardedTendersQuery($request->input('search'))
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
+            ->get();
 
         $selectedTender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
             : $this->defaultActiveTender($awardedTenders);
 
-        if (!$selectedTender && $request->filled('tender_id')) {
+        if (!$selectedTender && $request->filled('tender_id') && !in_array((int) $request->tender_id, $excludedIds, true)) {
             $selectedTender = $this->awardedTendersQuery()->get()->firstWhere('id', (int) $request->tender_id);
         }
 
@@ -173,6 +176,8 @@ class TenderSalesPurchaseController extends Controller
         $remainingPayable = max(0, $totalPurchase - $totalVendorPaid);
 
         $totalSales = (float) $sales->sum(fn ($s) => $s->total_amount);
+        $totalDeptReceived = (float) $sales->sum(fn ($s) => $s->total_received + (float) $s->advance_amount);
+        $remainingDeptPayable = max(0, $totalSales - $totalDeptReceived);
         $grossProfit = $totalSales - $totalPurchase;
         $profitMargin = $totalSales > 0 ? ($grossProfit / $totalSales) * 100 : null;
 
@@ -188,6 +193,8 @@ class TenderSalesPurchaseController extends Controller
             'totalPurchase',
             'totalVendorPaid',
             'remainingPayable',
+            'totalDeptReceived',
+            'remainingDeptPayable',
             'totalSales',
             'grossProfit',
             'profitMargin',
@@ -198,12 +205,15 @@ class TenderSalesPurchaseController extends Controller
 
     public function exportDashboard(Request $request)
     {
-        $awardedTenders = $this->awardedTendersQuery($request->input('search'))->get();
+        $excludedIds = $this->excludedProfitabilityTenderIds();
+        $awardedTenders = $this->awardedTendersQuery($request->input('search'))
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
+            ->get();
         $selectedTender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
             : $this->defaultActiveTender($awardedTenders);
 
-        if (!$selectedTender && $request->filled('tender_id')) {
+        if (!$selectedTender && $request->filled('tender_id') && !in_array((int) $request->tender_id, $excludedIds, true)) {
             $selectedTender = $this->awardedTendersQuery()->get()->firstWhere('id', (int) $request->tender_id);
         }
 
@@ -313,8 +323,8 @@ class TenderSalesPurchaseController extends Controller
             $margin = $totalSales > 0 ? round(($grossProfit / $totalSales) * 100, 2) . '%' : '-';
 
             $rows[] = ['Summary', $tNo, '-', 'Total Award Value', $selectedTender->title, '-', '-', '-', $awardValue, '-', '-'];
-            $rows[] = ['Summary', $tNo, '-', 'Total Purchase', '-', '-', '-', '-', $totalPurchase, $totalVendorPaid, max(0, $totalPurchase - $totalVendorPaid)];
-            $rows[] = ['Summary', $tNo, '-', 'Total Sales (Supply)', '-', '-', '-', '-', $totalSales, $totalDeptRec, max(0, $totalSales - $totalDeptRec)];
+            $rows[] = ['Summary', $tNo, '-', 'Total Purchase (Remaining Purchase Payable)', '-', '-', '-', '-', $totalPurchase, $totalVendorPaid, max(0, $totalPurchase - $totalVendorPaid)];
+            $rows[] = ['Summary', $tNo, '-', 'Total Sales / Supply (Remaining Department Payable)', '-', '-', '-', '-', $totalSales, $totalDeptRec, max(0, $totalSales - $totalDeptRec)];
             $rows[] = ['Summary', $tNo, '-', 'Gross Profit & Margin', 'Margin: ' . $margin, '-', '-', '-', $grossProfit, '-', '-'];
         }
 
@@ -1136,7 +1146,10 @@ class TenderSalesPurchaseController extends Controller
     public function analysis(Request $request)
     {
         $rows = $this->buildProfitabilityRows($request);
-        $awardedTenders = $this->awardedTendersQuery()->get();
+        $excludedIds = $this->excludedProfitabilityTenderIds();
+        $awardedTenders = $this->awardedTendersQuery()
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
+            ->get();
         $departments = Department::where('status', 'active')->orderBy('name')->get();
 
         $totalPurchase = (float) $rows->sum('purchase_cost');
@@ -1192,7 +1205,10 @@ class TenderSalesPurchaseController extends Controller
 
     public function completeReport(Request $request)
     {
-        $awardedTenders = $this->awardedTendersQuery()->get();
+        $excludedIds = $this->excludedProfitabilityTenderIds();
+        $awardedTenders = $this->awardedTendersQuery()
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
+            ->get();
         $selectedTender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
             : $this->defaultActiveTender($awardedTenders);
@@ -1251,7 +1267,10 @@ class TenderSalesPurchaseController extends Controller
 
     public function exportCompleteReport(Request $request)
     {
-        $awardedTenders = $this->awardedTendersQuery()->get();
+        $excludedIds = $this->excludedProfitabilityTenderIds();
+        $awardedTenders = $this->awardedTendersQuery()
+            ->when(!empty($excludedIds), fn ($q) => $q->whereNotIn('id', $excludedIds))
+            ->get();
         $tender = $request->filled('tender_id')
             ? $awardedTenders->firstWhere('id', (int) $request->tender_id)
             : $this->defaultActiveTender($awardedTenders);

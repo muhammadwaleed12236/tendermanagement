@@ -465,8 +465,12 @@ class BankAccountController extends Controller
      */
     public function destroy(Request $request, BankAccount $bank)
     {
-        if (!Auth::user()->isAdmin()) {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
             return back()->with('error', 'Only System Administrators can delete accounts or vaults.');
+        }
+        if ($user->isSecondaryAdmin()) {
+            return back()->with('error', 'Access Denied: Only the Primary System Administrator can delete bank accounts or vaults.');
         }
 
         $label = $bank->account_title;

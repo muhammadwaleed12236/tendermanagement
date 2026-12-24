@@ -11,6 +11,8 @@
               });
         })->exists();
     $selectedFontFamily = $erpFonts['font_family'] ?? 'Inter';
+    $erpCustomFonts = \App\Services\ErpThemeService::getCustomUploadedFonts();
+    $erpGoogleFontFamilies = \App\Services\ErpThemeService::googleFontFamilies();
     $erpActivePreset = strtolower((string) ($erpColors['active_preset'] ?? 'blue'));
     $erpHasColorOverrides = ($erpActivePreset !== 'blue');
     if (!$erpHasColorOverrides) {
@@ -44,8 +46,21 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-        @if($selectedFontFamily !== 'Inter')
+        @if($selectedFontFamily !== 'Inter' && in_array($selectedFontFamily, $erpGoogleFontFamilies, true))
             <link href="https://fonts.googleapis.com/css2?family={{ urlencode($selectedFontFamily) }}:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        @endif
+        @if(!empty($erpCustomFonts))
+            <style id="erp-custom-uploaded-fonts">
+                @foreach($erpCustomFonts as $cf)
+                    @@font-face {
+                        font-family: '{{ $cf['name'] }}';
+                        src: url('{{ asset($cf['file_path']) }}') format('{{ $cf['format'] ?? 'truetype' }}');
+                        font-weight: 100 900;
+                        font-style: normal;
+                        font-display: swap;
+                    }
+                @endforeach
+            </style>
         @endif
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
@@ -469,13 +484,14 @@
                 justify-content: center;
             }
             .erp-sidebar.is-collapsed .erp-nav-ico,
-            .erp-sidebar.is-collapsed .erp-nav-item.is-active .erp-nav-ico {
+            .erp-sidebar.is-collapsed .erp-nav-item.is-active .erp-nav-ico,
+            .erp-sidebar.is-collapsed .erp-nav-item.is-flyout-open .erp-nav-ico {
                 background: transparent !important;
                 border: 0 !important;
                 box-shadow: none !important;
-                width: 26px;
-                height: 26px;
-                font-size: 18px;
+                width: 30px;
+                height: 30px;
+                font-size: 20px;
             }
             .erp-sidebar-scroll {
                 flex: 1 1 auto;
@@ -530,7 +546,7 @@
                 background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
                 pointer-events: none;
             }
-            .erp-nav-item:hover:not(.is-active) {
+            .erp-nav-item:hover:not(.is-active):not(.is-flyout-open) {
                 transform: translateX(4px);
                 background: linear-gradient(180deg, rgba(37, 138, 245, 0.96) 0%, rgba(10, 68, 168, 0.96) 100%);
                 border-color: #BAE6FD;
@@ -541,24 +557,27 @@
                     inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
             }
             .erp-nav-item.is-active {
-                background: linear-gradient(180deg, #5FD5FF 0%, #14A8F0 46%, #0372C2 100%);
-                border: 1.5px solid #E0F2FE;
+                background:
+                    radial-gradient(78% 120% at 50% 8%, rgba(44, 214, 255, 0.94) 0%, rgba(11, 152, 255, 0.42) 56%, rgba(0, 68, 214, 0) 100%),
+                    linear-gradient(180deg, #16B8FF 0%, #0588FF 45%, #004AD9 100%);
+                border: 1.5px solid #96E8FF;
                 color: #FFFFFF;
                 box-shadow:
-                    0 0 22px rgba(56, 189, 248, 0.85),
-                    0 6px 18px rgba(2, 132, 199, 0.55),
-                    inset 0 2px 0 rgba(255, 255, 255, 0.72);
+                    0 0 20px rgba(14, 178, 255, 0.78),
+                    0 5px 14px rgba(0, 56, 185, 0.45),
+                    inset 0 2px 1px rgba(235, 252, 255, 0.85),
+                    inset 0 -2px 5px rgba(0, 32, 140, 0.28);
             }
             .erp-nav-ico {
-                width: 30px;
-                height: 30px;
-                border-radius: 9px;
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
                 background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
                 border: 1px solid rgba(186, 230, 253, 0.45);
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 16px;
+                font-size: 18px;
                 color: #E0F2FE;
                 flex-shrink: 0;
                 box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -605,69 +624,241 @@
                 color: #FFFFFF;
             }
 
-            /* Subnavigation Items */
-            .erp-subnav {
-                margin: 2px 0 4px 14px;
-                padding-left: 10px;
-                border-left: 1.5px solid rgba(125, 211, 252, 0.35);
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-                min-width: 0;
-                flex-shrink: 0;
+            .erp-sidebar-footer {
+                position: relative;
+                z-index: 2;
+                padding: 10px;
+                border-top: 1px solid rgba(147, 197, 253, 0.22);
+                background: rgba(3, 15, 42, 0.62);
+                backdrop-filter: blur(4px);
             }
-            .erp-sub-item {
+            .erp-sidebar-scroll {
+                position: relative;
+                z-index: 2;
+            }
+            .erp-sidebar-skyline {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 52px;
+                height: 225px;
+                pointer-events: none;
+                z-index: 1;
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                overflow: hidden;
+                background: radial-gradient(ellipse 90% 62% at 50% 92%, rgba(0, 198, 255, 0.34) 0%, rgba(14, 165, 233, 0.14) 48%, transparent 78%);
+            }
+            .erp-sidebar-skyline img {
+                width: 100%;
+                height: auto;
+                max-height: 215px;
+                object-fit: cover;
+                object-position: bottom center;
+                opacity: 0.94;
+                filter: drop-shadow(0 0 10px rgba(0, 224, 255, 0.42));
+            }
+            .erp-sidebar.is-collapsed .erp-sidebar-skyline {
+                display: none !important;
+            }
+            .erp-nav-item.is-flyout-open {
+                background:
+                    radial-gradient(78% 120% at 50% 8%, rgba(44, 214, 255, 0.94) 0%, rgba(11, 152, 255, 0.42) 56%, rgba(0, 68, 214, 0) 100%),
+                    linear-gradient(180deg, #16B8FF 0%, #0588FF 45%, #004AD9 100%) !important;
+                border: 1.5px solid #96E8FF !important;
+                color: #FFFFFF !important;
+                box-shadow:
+                    0 0 20px rgba(14, 178, 255, 0.78),
+                    0 5px 14px rgba(0, 56, 185, 0.45),
+                    inset 0 2px 1px rgba(235, 252, 255, 0.85),
+                    inset 0 -2px 5px rgba(0, 32, 140, 0.28) !important;
+            }
+            .erp-nav-item.is-flyout-open .erp-nav-ico {
+                background: rgba(255, 255, 255, 0.30) !important;
+                border-color: rgba(255, 255, 255, 0.82) !important;
+                color: #FFFFFF !important;
+                box-shadow: 0 0 10px rgba(255, 255, 255, 0.38) !important;
+            }
+
+            /* Floating Right-Side Popover Submenu Card (Exact Blue & White Reference Design) */
+            .erp-flyout-card {
+                position: fixed;
+                z-index: 9990;
+                width: 416px;
+                max-width: calc(100vw - 24px);
+                background: #FFFFFF;
+                border: 1.5px solid #1D64D8;
+                border-radius: 16px;
+                box-shadow:
+                    0 22px 52px rgba(2, 24, 72, 0.36),
+                    0 0 24px rgba(14, 165, 233, 0.24);
+                overflow: hidden;
+                font-family: var(--erp-font-family);
+            }
+            .erp-flyout-card.is-wide {
+                width: 446px;
+            }
+            .erp-flyout-head {
+                position: relative;
+                min-height: 56px;
+                padding: 11px 18px;
+                background: linear-gradient(125deg, #003594 0%, #0057C8 56%, #007CE6 100%);
+                color: #FFFFFF;
                 display: flex;
                 align-items: center;
-                gap: 9px;
-                width: 100%;
-                min-width: 0;
-                padding: 7.5px 13px;
-                border-radius: 999px;
-                border: 1px solid transparent;
-                font-size: 12px;
-                font-weight: 600;
-                color: #CBDDF8;
-                text-decoration: none;
-                white-space: nowrap;
+                justify-content: space-between;
+                gap: 10px;
                 overflow: hidden;
-                flex-shrink: 0;
-                transition: all 0.16s ease;
             }
-            .erp-sub-item > span {
-                flex: 1 1 auto;
+            .erp-flyout-waves {
+                position: absolute;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                width: 190px;
+                pointer-events: none;
+                z-index: 1;
+            }
+            .erp-flyout-head-left {
+                position: relative;
+                z-index: 2;
+                display: flex;
+                align-items: center;
+                gap: 12px;
                 min-width: 0;
+            }
+            .erp-flyout-head-ico {
+                width: 34px;
+                height: 34px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #FFFFFF;
+                flex-shrink: 0;
+            }
+            .erp-flyout-head-ico svg {
+                width: 30px;
+                height: 30px;
+                display: block;
+            }
+            .erp-flyout-head-title {
+                font-size: 17px;
+                font-weight: 800;
+                color: #FFFFFF;
+                letter-spacing: -0.01em;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
-            .erp-sub-item i {
-                width: 16px;
-                text-align: center;
+            .erp-flyout-close {
+                position: relative;
+                z-index: 2;
+                width: 26px;
+                height: 26px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                background: rgba(255, 255, 255, 0.14);
+                color: #FFFFFF;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
                 font-size: 13px;
-                color: #7DD3FC;
+                cursor: pointer;
+                flex-shrink: 0;
+                transition: background 0.15s ease;
+            }
+            .erp-flyout-close:hover {
+                background: rgba(255, 255, 255, 0.28);
+            }
+            .erp-flyout-body {
+                padding: 14px 16px;
+                background: #FFFFFF;
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                max-height: calc(100vh - 135px);
+                overflow-y: auto;
+            }
+            .erp-flyout-body.is-compact {
+                padding: 11px 14px;
+                gap: 7px;
+            }
+            .erp-flyout-item {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                padding: 7px 15px 7px 8px;
+                border-radius: 12px;
+                background: linear-gradient(180deg, #FFFFFF 0%, #EEF6FF 62%, #DBEAFE 100%);
+                border: 1px solid #93C5FD;
+                box-shadow: 0 2px 6px rgba(15, 41, 74, 0.08), inset 0 1px 0 #FFFFFF;
+                text-decoration: none;
+                transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+            }
+            .erp-flyout-body.is-compact .erp-flyout-item {
+                padding: 5.5px 14px 5.5px 8px;
+                gap: 12px;
+            }
+            .erp-flyout-item:hover,
+            .erp-flyout-item.is-sub-active {
+                transform: translateX(3px);
+                background: linear-gradient(180deg, #F0F9FF 0%, #CFE5FF 100%);
+                border-color: #1D4ED8;
+                box-shadow: 0 4px 12px rgba(29, 78, 216, 0.18), inset 0 1px 0 #FFFFFF;
+            }
+            .erp-flyout-ico {
+                width: 52px;
+                height: 40px;
+                border-radius: 10px;
+                background: linear-gradient(180deg, #E0F2FE 0%, #BFDBFE 100%);
+                color: #0052CC;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
                 flex-shrink: 0;
             }
-            .erp-sub-item:hover {
-                transform: translateX(3px);
-                background: rgba(255, 255, 255, 0.13);
-                border-color: rgba(125, 211, 252, 0.28);
-                border-radius: 999px;
-                color: #FFFFFF;
+            .erp-flyout-ico svg {
+                width: 30px;
+                height: 30px;
+                display: block;
             }
-            .erp-sub-item.is-sub-active {
-                background: rgba(14, 165, 233, 0.34);
-                border: 1px solid rgba(125, 211, 252, 0.55);
-                border-radius: 999px;
-                box-shadow: 0 0 12px rgba(14, 165, 233, 0.28);
-                color: #FFFFFF;
-                font-weight: 700;
+            .erp-flyout-body.is-compact .erp-flyout-ico {
+                width: 48px;
+                height: 37px;
             }
-
-            .erp-sidebar-footer {
-                padding: 10px;
-                border-top: 1px solid rgba(147, 197, 253, 0.2);
-                background: rgba(4, 16, 42, 0.45);
+            .erp-flyout-body.is-compact .erp-flyout-ico svg {
+                width: 28px;
+                height: 28px;
+            }
+            .erp-flyout-sep {
+                width: 3px;
+                height: 28px;
+                border-radius: 999px;
+                background: #1D4ED8;
+                flex-shrink: 0;
+            }
+            .erp-flyout-body.is-compact .erp-flyout-sep {
+                height: 25px;
+            }
+            .erp-flyout-label {
+                flex: 1 1 auto;
+                min-width: 0;
+                color: #091B49;
+                font-size: 14.5px;
+                font-weight: 800;
+                line-height: 1.25;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            @media (max-width: 1023px) {
+                .erp-flyout-card,
+                .erp-flyout-card.is-wide {
+                    left: 12px !important;
+                    right: 12px !important;
+                    width: auto !important;
+                }
             }
             .erp-sidebar-firm-card {
                 display: flex;
@@ -739,11 +930,12 @@
                         border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 72%, #FFFFFF) !important;
                         box-shadow: 0 0 24px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 38%, transparent), 0 10px 26px rgba(2, 14, 48, 0.36), inset 0 1.5px 0 rgba(255,255,255,0.34) !important;
                     }
-                    .erp-nav-item:not(.is-active) {
+                    .erp-nav-item:not(.is-active):not(.is-flyout-open) {
                         border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 52%, rgba(255,255,255,0.45)) !important;
                         background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 72%, #071426) 0%, color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 64%, #040b18) 100%) !important;
                     }
-                    .erp-nav-item.is-active {
+                    .erp-nav-item.is-active,
+                    .erp-nav-item.is-flyout-open {
                         background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 78%, #FFFFFF) 0%, {{ $erpColors['section_heading_bg'] }} 50%, {{ $erpColors['top_main_heading'] }} 100%) !important;
                         border-color: rgba(255, 255, 255, 0.85) !important;
                         box-shadow: 0 0 20px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 68%, transparent), inset 0 1.5px 0 rgba(255,255,255,0.65) !important;

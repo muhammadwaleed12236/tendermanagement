@@ -1,7 +1,12 @@
 <x-app-layout>
+    @php
+        $lhdTplFonts = \App\Services\ErpThemeService::companyTemplateFontFamilies();
+        $lhdCustomFonts = \App\Services\ErpThemeService::getCustomUploadedFonts();
+        $lhdCanUploadFont = Auth::user()?->hasPermission('settings.font_system') ?? false;
+    @endphp
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Carlito:wght@400;700&family=Figtree:wght@400;600;700&family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
         .lhd-shell {
@@ -1207,65 +1212,31 @@
                             <div style="margin-top: 12px; padding: 11px 12px; border-radius: 9px; background: #f8fafd; border: 1px solid #d5e0ec;">
                                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;">
                                     <div>
-                                        <label class="lhd-label">Preview Font</label>
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
+                                            <label class="lhd-label" style="margin: 0;">Preview Font</label>
+                                            @if($lhdCanUploadFont)
+                                                <button type="button" @click="uploadFontModalOpen = true"
+                                                        style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #93C5FD; background: #EFF6FF; color: #0052B4; font-size: 11px; font-weight: 800; cursor: pointer;">
+                                                    <i class="fa-solid fa-plus"></i><span>Add Custom Font</span>
+                                                </button>
+                                            @endif
+                                        </div>
                                         <select x-model="previewFontFamily" @change="activePreviewSource = 'custom'" class="lhd-select" style="padding: 5px 8px;">
                                             <optgroup label="Theme Fonts">
-                                                <option value="'Calibri Light', 'Segoe UI', Arial, sans-serif">Calibri Light (Headings)</option>
-                                                <option value="Calibri, 'Segoe UI', Arial, sans-serif">Calibri (Body)</option>
+                                                <option value="'Calibri Light', 'Carlito', 'Segoe UI', Arial, sans-serif">Calibri Light (Headings)</option>
+                                                <option value="Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif">Calibri (Body)</option>
                                                 <option value="'Inter', system-ui, sans-serif">Inter (Modern Default)</option>
                                             </optgroup>
-                                            <optgroup label="All MS Word Fonts">
-                                                <option value="'Agency FB', Arial, sans-serif">Agency FB</option>
-                                                <option value="Algerian, Georgia, serif">Algerian</option>
-                                                <option value="Arial, Helvetica, sans-serif">Arial</option>
-                                                <option value="'Arial Black', Gadget, sans-serif">Arial Black</option>
-                                                <option value="'Arial Narrow', Arial, sans-serif">Arial Narrow</option>
-                                                <option value="'Arial Rounded MT Bold', Arial, sans-serif">Arial Rounded MT Bold</option>
-                                                <option value="'Arial Unicode MS', Arial, sans-serif">Arial Unicode MS</option>
-                                                <option value="Bahnschrift, 'Segoe UI', sans-serif">Bahnschrift</option>
-                                                <option value="'Bahnschrift Condensed', Bahnschrift, sans-serif">Bahnschrift Condensed</option>
-                                                <option value="'Bahnschrift Light', Bahnschrift, sans-serif">Bahnschrift Light</option>
-                                                <option value="'Bahnschrift SemiBold', Bahnschrift, sans-serif">Bahnschrift SemiBold</option>
-                                                <option value="'Baskerville Old Face', Georgia, serif">Baskerville Old Face</option>
-                                                <option value="'Berlin Sans FB', Arial, sans-serif">Berlin Sans FB</option>
-                                                <option value="'Book Antiqua', Palatino, serif">Book Antiqua</option>
-                                                <option value="'Bookman Old Style', Georgia, serif">Bookman Old Style</option>
-                                                <option value="'Britannic Bold', Impact, sans-serif">Britannic Bold</option>
-                                                <option value="Broadway, Impact, sans-serif">Broadway</option>
-                                                <option value="Cambria, Georgia, serif">Cambria</option>
-                                                <option value="Candara, 'Trebuchet MS', sans-serif">Candara</option>
-                                                <option value="Century, Georgia, serif">Century</option>
-                                                <option value="'Century Gothic', Futura, sans-serif">Century Gothic</option>
-                                                <option value="'Century Schoolbook', Georgia, serif">Century Schoolbook</option>
-                                                <option value="'Comic Sans MS', cursive, sans-serif">Comic Sans MS</option>
-                                                <option value="Consolas, 'Courier New', monospace">Consolas</option>
-                                                <option value="Constantia, Georgia, serif">Constantia</option>
-                                                <option value="Corbel, 'Segoe UI', sans-serif">Corbel</option>
-                                                <option value="'Courier New', Courier, monospace">Courier New</option>
-                                                <option value="Ebrima, 'Segoe UI', sans-serif">Ebrima</option>
-                                                <option value="'Franklin Gothic Medium', Arial, sans-serif">Franklin Gothic Medium</option>
-                                                <option value="Garamond, Georgia, serif">Garamond</option>
-                                                <option value="Georgia, serif">Georgia</option>
-                                                <option value="'Gill Sans MT', 'Gill Sans', sans-serif">Gill Sans MT</option>
-                                                <option value="Impact, Charcoal, sans-serif">Impact</option>
-                                                <option value="'Lucida Bright', Georgia, serif">Lucida Bright</option>
-                                                <option value="'Lucida Calligraphy', cursive">Lucida Calligraphy</option>
-                                                <option value="'Lucida Console', Monaco, monospace">Lucida Console</option>
-                                                <option value="'Lucida Fax', serif">Lucida Fax</option>
-                                                <option value="'Lucida Sans', Arial, sans-serif">Lucida Sans</option>
-                                                <option value="'Microsoft Sans Serif', Arial, sans-serif">Microsoft Sans Serif</option>
-                                                <option value="'Monotype Corsiva', cursive">Monotype Corsiva</option>
-                                                <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino Linotype</option>
-                                                <option value="'Plus Jakarta Sans', 'Inter', sans-serif">Plus Jakarta Sans</option>
-                                                <option value="Roboto, Arial, sans-serif">Roboto</option>
-                                                <option value="Rockwell, 'Courier Bold', serif">Rockwell</option>
-                                                <option value="'Segoe Print', cursive">Segoe Print</option>
-                                                <option value="'Segoe Script', cursive">Segoe Script</option>
-                                                <option value="'Segoe UI', Tahoma, Geneva, sans-serif">Segoe UI</option>
-                                                <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
-                                                <option value="'Times New Roman', Times, serif">Times New Roman</option>
-                                                <option value="'Trebuchet MS', Helvetica, sans-serif">Trebuchet MS</option>
-                                                <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                                            <optgroup label="Company Letterhead &amp; Invoice Fonts">
+                                                @foreach($lhdTplFonts as $fontKey => $fontMeta)
+                                                    @continue(in_array($fontKey, ['Calibri Light', 'Calibri', 'Inter'], true))
+                                                    <option value="{{ $fontMeta['css'] }}">{{ $fontMeta['label'] }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                            <optgroup label="Uploaded Custom Fonts" x-show="uploadedCustomFonts.length > 0">
+                                                <template x-for="cf in uploadedCustomFonts" :key="cf.slug">
+                                                    <option :value="'\'' + cf.name + '\', Arial, sans-serif'" x-text="cf.name + ' (Uploaded)'"></option>
+                                                </template>
                                             </optgroup>
                                         </select>
                                     </div>
@@ -1301,6 +1272,38 @@
                 </div>
             </form>
 
+            <!-- Custom Font Upload Modal inside Letterhead Designer -->
+            <div x-show="uploadFontModalOpen"
+                 x-cloak
+                 @click.self="uploadFontModalOpen = false"
+                 style="display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 16px;"
+                 :style="uploadFontModalOpen ? 'display: flex;' : 'display: none;'">
+                <div style="width: 100%; max-width: 420px; background: #FFFFFF; border: 2px solid #1565C0; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 44px rgba(11, 40, 99, 0.28);">
+                    <div style="padding: 13px 18px; background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 14px; font-weight: 800;"><i class="fa-solid fa-font mr-1.5"></i> Upload Downloaded Font</span>
+                        <button type="button" @click="uploadFontModalOpen = false" style="background: rgba(255,255,255,0.2); border: 0; color: #FFFFFF; width: 26px; height: 26px; border-radius: 999px; font-weight: 700; cursor: pointer;">&times;</button>
+                    </div>
+                    <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+                        <div x-show="uploadFontErr" style="padding: 8px 10px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #B91C1C; font-size: 11.5px; font-weight: 700;" x-text="uploadFontErr"></div>
+                        <div>
+                            <label class="lhd-label">Font Name (Optional — Auto-detects from File)</label>
+                            <input type="text" x-model="newFontName" placeholder="e.g. Montserrat" style="width: 100%; height: 34px; padding: 0 10px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 12px; font-weight: 600;">
+                        </div>
+                        <div>
+                            <label class="lhd-label">Font File (.ttf, .otf, .woff, .woff2) <span style="color:#DC2626;">*</span></label>
+                            <input type="file" id="lhdCustomFontInput" accept=".ttf,.otf,.woff,.woff2" style="width: 100%; font-size: 12px; color: #334155;">
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0;">
+                            <button type="button" @click="uploadFontModalOpen = false" class="lhd-btn lhd-btn-white" style="height: 34px; font-size: 12px;">Cancel</button>
+                            <button type="button" @click="submitCustomFontUpload()" :disabled="uploadFontBusy" class="lhd-btn lhd-btn-primary" style="height: 34px; font-size: 12px;">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span x-text="uploadFontBusy ? 'Uploading...' : 'Upload & Preview'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -1315,6 +1318,56 @@
                 activePreviewSource: hasOriginalTemplate ? 'official' : 'custom',
                 previewFontFamily: 'Arial, Helvetica, sans-serif',
                 previewFontSize: 12,
+                uploadedCustomFonts: @js($lhdCustomFonts),
+                uploadFontModalOpen: false,
+                newFontName: '',
+                uploadFontErr: '',
+                uploadFontBusy: false,
+                async submitCustomFontUpload() {
+                    const input = document.getElementById('lhdCustomFontInput');
+                    const file = input?.files?.[0];
+                    if (!file) {
+                        this.uploadFontErr = 'Please select a .ttf, .otf, .woff, or .woff2 font file.';
+                        return;
+                    }
+                    this.uploadFontErr = '';
+                    this.uploadFontBusy = true;
+                    const fd = new FormData();
+                    fd.append('font_name', this.newFontName || '');
+                    fd.append('font_file', file);
+                    try {
+                        const res = await fetch('{{ route("settings.font-system.upload") }}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: fd
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            this.uploadFontErr = data.message || 'Unable to upload custom font.';
+                            return;
+                        }
+                        if (data.font) {
+                            const fUrl = '{{ url('/') }}/' + String(data.font.file_path || '').replace(/^\/+/, '');
+                            const st = document.createElement('style');
+                            st.textContent = `@font-face { font-family: '${data.font.name}'; src: url('${fUrl}') format('${data.font.format || 'truetype'}'); font-weight: 100 900; font-style: normal; }`;
+                            document.head.appendChild(st);
+                            this.uploadedCustomFonts = this.uploadedCustomFonts.filter(x => x.name !== data.font.name);
+                            this.uploadedCustomFonts.push(data.font);
+                            this.previewFontFamily = "'" + data.font.name + "', Arial, sans-serif";
+                            this.activePreviewSource = 'custom';
+                        }
+                        this.newFontName = '';
+                        if (input) input.value = '';
+                        this.uploadFontModalOpen = false;
+                    } catch (e) {
+                        this.uploadFontErr = 'Upload error: ' + e.message;
+                    } finally {
+                        this.uploadFontBusy = false;
+                    }
+                },
                 form: {
                     letterhead_type: '{{ $company->letterhead_type ?: "system_default" }}',
                     body_style: '{{ $company->body_style ?: "corporate_navy" }}',

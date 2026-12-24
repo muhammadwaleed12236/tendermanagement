@@ -320,6 +320,7 @@
 
                     <div class="usrf-body" style="display:flex;flex-direction:column;gap:12px;">
                         @foreach($permissionGroups as $groupName => $perms)
+                            @continue($groupName === 'System Settings')
                             <div class="usrf-perm-group">
                                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
                                     <div style="display:flex;align-items:center;gap:8px;">
@@ -330,10 +331,6 @@
                                         @if(str_contains($groupName, 'Finance'))
                                             <span style="padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;">
                                                 <i class="fa-solid fa-shield-check" style="margin-right:4px;"></i>Bank Accounts &amp; Vaults Security Included
-                                            </span>
-                                        @elseif($groupName === 'System Settings')
-                                            <span style="padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5;">
-                                                <i class="fa-solid fa-lock" style="margin-right:4px;"></i>2nd Admin: Color Theme &amp; Font Settings Frozen by Default
                                             </span>
                                         @endif
                                     </div>
@@ -362,6 +359,51 @@
                         @endforeach
                     </div>
                 </div>
+
+                @if(isset($permissionGroups['System Settings']))
+                    @php
+                        $sysSettingsPerms = $permissionGroups['System Settings'];
+                    @endphp
+                    <!-- Section 4: Dedicated System Settings Access Control -->
+                    <div class="usrf-lock-card">
+                        <div class="usrf-lock-strip">
+                            <div class="usrf-tab-group">
+                                <div class="usrf-section-tab">
+                                    <span class="usrf-tab-ico">4</span>
+                                    <span>System Settings</span>
+                                </div>
+                                <svg class="usrf-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                            </div>
+                            <div class="usrf-strip-right">
+                                <span style="padding:3px 11px;border-radius:999px;font-size:11px;font-weight:700;background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5;">
+                                    <i class="fa-solid fa-lock" style="margin-right:4px;"></i>2nd Admin: Color Theme &amp; Font System Settings Frozen by Default
+                                </span>
+                                <button type="button" onclick="toggleGroupCheckboxes('system-settings')"
+                                        style="font-size:11.5px;font-weight:700;color:#0052B4;border:1px solid #93C5FD;background:#FFFFFF;padding:4px 12px;border-radius:999px;cursor:pointer;">
+                                    Toggle System Settings
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="usrf-body">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 group-container-system-settings">
+                                @foreach($sysSettingsPerms as $permKey => $permLabel)
+                                    @php
+                                        $isFreezeSensitive = in_array($permKey, ['settings.color_theme', 'settings.font_system'], true);
+                                    @endphp
+                                    <label class="usrf-perm-item {{ $isFreezeSensitive ? 'is-sensitive' : '' }}">
+                                        <input type="checkbox" name="custom_permissions[]" value="{{ $permKey }}" class="perm-checkbox mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                               {{ is_array($defaultCreatePerms) && in_array($permKey, $defaultCreatePerms, true) ? 'checked' : '' }}>
+                                        <div class="flex-1 leading-tight">
+                                            <div style="font-size:12.5px;font-weight:700;color:#0B2863;">{{ $permLabel }}</div>
+                                            <div style="font-size:11px;font-family:ui-monospace,monospace;color:#64748B;margin-top:2px;">{{ $permKey }}</div>
+                                        </div>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Footer Bar -->
                 <div style="background:#FFFFFF;border:2px solid #1565C0;border-radius:14px;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">

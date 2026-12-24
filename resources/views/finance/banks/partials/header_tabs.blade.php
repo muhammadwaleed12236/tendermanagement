@@ -79,7 +79,9 @@
     .bnk-tabs-bar {
         display: flex !important;
         align-items: center !important;
+        justify-content: space-between !important;
         flex-wrap: nowrap !important;
+        width: 100% !important;
         gap: 6px !important;
         padding: 7px 10px !important;
         overflow-x: auto;
@@ -87,11 +89,15 @@
     }
     .bnk-tabs-bar::-webkit-scrollbar { display: none; }
     .bnk-tabs-bar .bnk-tab-pill {
-        padding: 7px 11px !important;
+        flex: 1 1 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 7px 10px !important;
         font-size: 12px !important;
         gap: 6px !important;
         white-space: nowrap !important;
-        flex-shrink: 0 !important;
     }
     @media (max-width: 1120px) {
         .bnk-tabs-bar { flex-wrap: wrap !important; }
@@ -126,15 +132,13 @@
         <i class="fa-solid fa-clipboard-list"></i>
         <span>Audit Logs</span>
     </a>
-    @if($activeTab === 'overview')
-        <form method="GET" action="{{ route('banks.index') }}" style="margin:0 0 0 auto;display:flex;align-items:center;flex-shrink:0;">
-            <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:34px;min-width:136px;width:136px;font-size:12px;font-weight:700;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;color:#0B2863;padding-left:10px;padding-right:26px;">
-                <option value="">All Accounts</option>
-                <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Banks Only</option>
-                <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Vaults Only</option>
-            </select>
-        </form>
-    @endif
+    <form method="GET" action="{{ route('banks.index') }}" style="margin:0;display:flex;align-items:center;flex-shrink:0;">
+        <select name="filter_type" onchange="this.form.submit()" class="bnk-select" style="height:34px;min-width:136px;width:136px;font-size:12px;font-weight:700;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;color:#0B2863;padding-left:10px;padding-right:26px;">
+            <option value="">All Accounts</option>
+            <option value="bank" {{ request('filter_type') === 'bank' ? 'selected' : '' }}>Banks Only</option>
+            <option value="vault" {{ request('filter_type') === 'vault' ? 'selected' : '' }}>Vaults Only</option>
+        </select>
+    </form>
 </div>
 
 @if(session('success'))

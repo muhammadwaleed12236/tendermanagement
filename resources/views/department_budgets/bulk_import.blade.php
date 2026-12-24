@@ -147,11 +147,11 @@
         .bi-banner-btn:hover { background: #EFF6FF; transform: translateY(-1px); text-decoration: none !important; }
         .bi-banner-pill {
             position: relative;
-            width: 144px;
-            min-width: 144px;
-            max-width: 144px;
-            flex: 0 0 144px;
-            height: 44px;
+            width: 158px;
+            min-width: 158px;
+            max-width: 158px;
+            flex: 0 0 158px;
+            height: 50px;
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
@@ -162,13 +162,14 @@
         }
         .bi-banner-pill-lbl {
             position: absolute;
-            top: 5px;
-            left: 11px;
+            top: 6px;
+            left: 8px;
             right: 26px;
             display: block;
             font-size: 10px;
             font-weight: 700;
             color: #475569;
+            text-align: center;
             line-height: 1.1;
             margin: 0;
             pointer-events: none;
@@ -177,8 +178,8 @@
         }
         .bi-banner-pill-sel {
             width: 100% !important;
-            height: 44px !important;
-            padding: 18px 28px 5px 11px !important;
+            height: 50px !important;
+            padding: 19px 26px 5px 8px !important;
             margin: 0 !important;
             border: none !important;
             border-radius: 10px !important;
@@ -193,8 +194,8 @@
             line-height: 1.2 !important;
             display: flex !important;
             align-items: center !important;
-            justify-content: flex-start !important;
-            text-align: left !important;
+            justify-content: center !important;
+            text-align: center !important;
             box-shadow: none !important;
             cursor: pointer;
             outline: none !important;
@@ -215,20 +216,25 @@
             gap: 2px;
         }
         .bi-banner-opt {
+            position: relative;
             width: 100%;
             border: none;
             background: transparent;
             color: #0F172A;
             font-size: 13px;
             font-weight: 700;
-            text-align: left;
-            padding: 8px 10px;
+            text-align: center;
+            padding: 8px 24px 8px 24px;
             border-radius: 7px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             transition: background 0.12s ease, color 0.12s ease;
+        }
+        .bi-banner-opt i {
+            position: absolute;
+            right: 8px;
         }
         .bi-banner-opt:hover { background: #EFF6FF; color: #0052B4; }
         .bi-banner-opt.is-selected { background: #0066CC; color: #FFFFFF; }

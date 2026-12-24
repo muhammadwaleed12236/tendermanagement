@@ -371,20 +371,20 @@
                             <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
-                    <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:12px;">
-                        <div class="exp-desc-box">
+                    <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:12px;flex:1 1 auto;">
+                        <div class="exp-desc-box" style="flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;">
                             <div class="exp-desc-title">
                                 <i class="fa-solid fa-align-left"></i>
                                 <span>{{ rtrim($detailsHeading, ':') }}:</span>
                             </div>
-                            <div class="exp-desc-text">{{ $detailBodyText }}</div>
+                            <div class="exp-desc-text" style="white-space:pre-line;">{{ $detailBodyText }}</div>
                         </div>
-                        <div class="exp-desc-box is-remarks">
+                        <div class="exp-desc-box is-remarks" style="flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;">
                             <div class="exp-desc-title">
                                 <i class="fa-regular fa-comment-dots"></i>
                                 <span>Remarks:</span>
                             </div>
-                            <div class="exp-desc-text" style="color:#334155;">{{ $remarksText }}</div>
+                            <div class="exp-desc-text" style="color:#334155;white-space:pre-line;">{{ $remarksText }}</div>
                         </div>
                     </div>
                 </div>

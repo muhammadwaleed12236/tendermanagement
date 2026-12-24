@@ -141,16 +141,18 @@
         padding: 0;
     }
 
-    /* Module Sub-Navigation Strip (Single Row Fit All 8 Tabs) */
+    /* Module Sub-Navigation Strip (Evenly Stretched Left-to-Right, Zero Overflow at 1440px) */
     .tsp-subnav {
         display: flex;
         flex-wrap: nowrap;
         align-items: center;
-        gap: 5px;
+        justify-content: space-between;
+        width: 100%;
+        gap: 4px;
         background: #FFFFFF;
         border: 1.5px solid #BFDBFE;
         border-radius: 12px;
-        padding: 7px 9px;
+        padding: 6px 7px;
         box-shadow: 0 2px 8px rgba(21, 101, 192, 0.05);
         overflow-x: auto;
         scrollbar-width: none;
@@ -159,21 +161,24 @@
     .tsp-nav-pill {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        height: 32px;
-        padding: 0 9px;
+        justify-content: center;
+        text-align: center;
+        flex: 1 1 auto;
+        gap: 4px;
+        height: 33px;
+        padding: 0 6px;
         border-radius: 9px;
-        font-size: 11.5px;
+        font-size: 10.75px;
+        letter-spacing: -0.015em;
         font-weight: 700;
         color: #0B2863;
         background: #F8FAFC;
         border: 1px solid #D1E2F8;
         text-decoration: none;
         white-space: nowrap;
-        flex-shrink: 0;
         transition: all 0.14s ease;
     }
-    .tsp-nav-pill svg { flex-shrink: 0; }
+    .tsp-nav-pill svg { flex-shrink: 0; width: 13px; height: 13px; }
     .tsp-nav-pill:hover { background: #EFF6FF; border-color: #93C5FD; }
     .tsp-nav-pill.active {
         background: linear-gradient(180deg, #1D75F0 0%, #0C52C9 100%);
@@ -326,10 +331,23 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 13px;
     }
+    .tsp-kpi-row-7 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
     .tsp-kpi-row-5 {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 13px;
+    }
+    @media (min-width: 1260px) {
+        .tsp-kpi-row-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px; }
+        .tsp-kpi-row-7 .tsp-kpi-box { padding: 12px 9px 20px; gap: 8px; }
+        .tsp-kpi-row-7 .tsp-kpi-ico { width: 38px; height: 38px; border-radius: 11px; }
+        .tsp-kpi-row-7 .tsp-kpi-ico i { font-size: 17px; }
+        .tsp-kpi-row-7 .tsp-kpi-label { font-size: 11.5px; }
+        .tsp-kpi-row-7 .tsp-kpi-val { font-size: 15px; }
     }
     @media (min-width: 1540px) {
         .tsp-kpi-row-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -338,10 +356,10 @@
         .tsp-kpi-row-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
-        .tsp-kpi-row-6, .tsp-kpi-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tsp-kpi-row-6, .tsp-kpi-row-7, .tsp-kpi-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 480px) {
-        .tsp-kpi-row-6, .tsp-kpi-row-5 { grid-template-columns: minmax(0, 1fr); }
+        .tsp-kpi-row-6, .tsp-kpi-row-7, .tsp-kpi-row-5 { grid-template-columns: minmax(0, 1fr); }
     }
     .tsp-kpi-box {
         position: relative;
@@ -425,6 +443,10 @@
     .tsp-kpi-6 { background: #FCEBF0; border-color: #881E3F; }
     .tsp-kpi-6 .tsp-kpi-ico { background: #881E3F; border-bottom: 4px solid #4c0d21; box-shadow: 0 8px 18px rgba(136, 30, 63, 0.35); }
     .tsp-kpi-6 .tsp-kpi-label, .tsp-kpi-6 .tsp-kpi-wave { color: #881E3F; }
+
+    .tsp-kpi-7 { background: #FEF2F2; border-color: #DC2626; }
+    .tsp-kpi-7 .tsp-kpi-ico { background: #DC2626; border-bottom: 4px solid #991B1B; box-shadow: 0 8px 18px rgba(220, 38, 38, 0.32); }
+    .tsp-kpi-7 .tsp-kpi-label, .tsp-kpi-7 .tsp-kpi-wave { color: #B91C1C; }
 
     /* 3. LOCKED CURVED TAB CARD (Equal Width Per Page via --tsp-tab-w) */
     .tsp-card {

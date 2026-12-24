@@ -31,6 +31,7 @@ class FontSettingsController extends Controller
 
         $defaults = ErpThemeService::defaultFonts();
         $families = ErpThemeService::supportedFontFamilies();
+        $customFonts = ErpThemeService::getCustomUploadedFonts();
         $weights = ErpThemeService::fontWeights();
         $sizes = ErpThemeService::fontSizes();
 
@@ -59,6 +60,7 @@ class FontSettingsController extends Controller
             'selectedModule',
             'defaults',
             'families',
+            'customFonts',
             'weights',
             'sizes',
             'currentFonts',
@@ -190,6 +192,139 @@ class FontSettingsController extends Controller
 
         return redirect()->route('settings.font-system', ['page' => '1'])
             ->with('success', 'Default Inter Font System configuration has been restored across all modules.');
+    }
+
+    public function uploadFont(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user->hasPermission('settings.font_system')) {
+            abort(403, 'Frozen: Font System Setting requires Primary Administrator permission.');
+        }
+
+        $validated = $request->validate([
+            'font_name' => 'nullable|string|max:80',
+            'font_file' => 'required|file|max:6144',
+        ]);
+
+        $file = $request->file('font_file');
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        if (!in_array($ext, ['ttf', 'otf', 'woff', 'woff2'], true)) {
+            return back()->withErrors(['font_file' => 'Invalid font file. Please upload a .ttf, .otf, .woff, or .woff2 file.']);
+        }
+
+        $rawName = trim((string) ($validated['font_name'] ?? ''));
+        if ($rawName === '') {
+            $rawName = pathinfo((string) $file->getClientOriginalName(), PATHINFO_FILENAME);
+            $rawName = str_replace(['_', '-'], ' ', $rawName);
+            $rawName = trim(preg_replace('/\s+/', ' ', $rawName));
+        }
+        $fontName = preg_replace('/[^A-Za-z0-9 \-_.]/', '', $rawName) ?: 'Custom Font ' . date('His');
+        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $fontName), '-')) ?: 'font';
+
+        $dir = public_path('uploads/fonts');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = $slug . '-' . time() . '.' . $ext;
+        $file->move($dir, $filename);
+
+        $formatMap = [
+            'ttf' => 'truetype',
+            'otf' => 'opentype',
+            'woff' => 'woff',
+            'woff2' => 'woff2',
+        ];
+
+        $existing = ErpThemeService::getCustomUploadedFonts();
+        $filtered = array_values(array_filter($existing, fn ($f) => strcasecmp((string) ($f['name'] ?? ''), $fontName) !== 0));
+        $filtered[] = [
+            'name' => $fontName,
+            'slug' => $slug . '-' . substr((string) time(), -4),
+            'file_path' => 'uploads/fonts/' . $filename,
+            'format' => $formatMap[$ext] ?? 'truetype',
+            'original_name' => $file->getClientOriginalName(),
+        ];
+
+        ErpSystemSetting::updateOrCreate(
+            [
+                'category' => 'font_system',
+                'scope_type' => 'custom_fonts',
+                'module_id' => 'uploaded_fonts',
+                'setting_key' => 'list_json',
+            ],
+            [
+                'sub_pages_scope' => true,
+                'setting_value' => json_encode(array_values($filtered)),
+                'updated_by' => $user->id,
+            ]
+        );
+
+        ActivityLog::record(
+            action: 'created',
+            module: 'Font System Settings',
+            description: "Uploaded custom font '{$fontName}' ({$filename})."
+        );
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "Custom font '{$fontName}' uploaded successfully.",
+                'font' => end($filtered),
+            ]);
+        }
+
+        return back()->with('success', "Custom font '{$fontName}' uploaded and added to font selection list!");
+    }
+
+    public function deleteUploadedFont(string $slug)
+    {
+        $user = Auth::user();
+        if (!$user->hasPermission('settings.font_system')) {
+            abort(403, 'Frozen: Font System Setting requires Primary Administrator permission.');
+        }
+
+        $existing = ErpThemeService::getCustomUploadedFonts();
+        $removed = null;
+        $remaining = [];
+        foreach ($existing as $item) {
+            if (($item['slug'] ?? '') === $slug) {
+                $removed = $item;
+            } else {
+                $remaining[] = $item;
+            }
+        }
+
+        if ($removed && !empty($removed['file_path'])) {
+            $abs = public_path($removed['file_path']);
+            if (is_file($abs)) {
+                @unlink($abs);
+            }
+        }
+
+        ErpSystemSetting::updateOrCreate(
+            [
+                'category' => 'font_system',
+                'scope_type' => 'custom_fonts',
+                'module_id' => 'uploaded_fonts',
+                'setting_key' => 'list_json',
+            ],
+            [
+                'sub_pages_scope' => true,
+                'setting_value' => json_encode(array_values($remaining)),
+                'updated_by' => $user->id,
+            ]
+        );
+
+        if ($removed) {
+            ActivityLog::record(
+                action: 'deleted',
+                module: 'Font System Settings',
+                description: "Removed custom uploaded font '" . ($removed['name'] ?? $slug) . "'."
+            );
+        }
+
+        return back()->with('success', 'Custom font removed successfully.');
     }
 
     private function persistFontScope(string $scopeType, string $moduleId, bool $subPagesScope, array $fonts, int $userId): void

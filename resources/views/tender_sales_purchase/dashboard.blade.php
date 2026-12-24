@@ -215,11 +215,11 @@
                 </div>
             </div>
 
-            {{-- 6 LOCK PDF WAVE KPI CARDS --}}
+            {{-- 7 LOCK PDF WAVE KPI CARDS --}}
             @php
                 $kpiTenderParams = $selectedTender ? ['tender_id' => $selectedTender->id] : [];
             @endphp
-            <div class="tsp-kpi-row-6">
+            <div class="tsp-kpi-row-7">
                 <a href="{{ route('tsp.purchases.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-1" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Purchase Register">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></div>
                     <div class="tsp-kpi-body">
@@ -244,11 +244,19 @@
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </a>
-                <a href="{{ route('tsp.purchases.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-4" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Remaining Payable in Purchase Register">
+                <a href="{{ route('tsp.purchases.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-4" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Remaining Purchase Payable in Purchase Register">
                     <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
                     <div class="tsp-kpi-body">
-                        <div class="tsp-kpi-label">Remaining Payable</div>
+                        <div class="tsp-kpi-label">Remaining Purchase Payable</div>
                         <div class="tsp-kpi-val">Rs. {{ number_format($remainingPayable, 0) }}</div>
+                    </div>
+                    <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
+                </a>
+                <a href="{{ route('tsp.sales.index', $kpiTenderParams) }}" class="tsp-kpi-box tsp-kpi-7" style="text-decoration:none; color:inherit; cursor:pointer;" title="View Remaining Department Payable in Sales Register">
+                    <div class="tsp-kpi-ico" aria-hidden="true"><i class="fa-solid fa-building-circle-exclamation"></i></div>
+                    <div class="tsp-kpi-body">
+                        <div class="tsp-kpi-label">Remaining Department Payable</div>
+                        <div class="tsp-kpi-val">Rs. {{ number_format($remainingDeptPayable ?? 0, 0) }}</div>
                     </div>
                     <svg class="tsp-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.14"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.22"/></svg>
                 </a>
@@ -488,7 +496,8 @@
                                     <tr><td class="left">Total Purchase Cost</td><td class="right">Rs. {{ number_format($totalPurchase, 0) }}</td></tr>
                                     <tr><td class="left">Total Sales (Supply)</td><td class="right">Rs. {{ number_format($totalSales, 0) }}</td></tr>
                                     <tr><td class="left">Vendor Payments</td><td class="right">Rs. {{ number_format($totalVendorPaid, 0) }}</td></tr>
-                                    <tr><td class="left">Remaining Payable</td><td class="right">Rs. {{ number_format($remainingPayable, 0) }}</td></tr>
+                                    <tr><td class="left">Remaining Purchase Payable</td><td class="right">Rs. {{ number_format($remainingPayable, 0) }}</td></tr>
+                                    <tr><td class="left">Remaining Department Payable</td><td class="right" style="color:{{ ($remainingDeptPayable ?? 0) > 0 ? '#DC2626' : '#0F172A' }}; font-weight:{{ ($remainingDeptPayable ?? 0) > 0 ? '700' : '600' }};">Rs. {{ number_format($remainingDeptPayable ?? 0, 0) }}</td></tr>
                                     <tr>
                                         <td class="left" style="background:#DCFCE7; font-weight:600; color:#14532D;">Gross Profit</td>
                                         <td class="right" style="background:#DCFCE7; font-weight:600; color:#14532D;">Rs. {{ number_format($grossProfit, 0) }}</td>

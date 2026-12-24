@@ -381,14 +381,111 @@ class ErpThemeService
 
     public static function supportedFontFamilies(): array
     {
-        return [
+        $fonts = [
+            // Existing System & Modern Fonts
             'Inter' => 'Inter (System Default)',
             'Plus Jakarta Sans' => 'Plus Jakarta Sans',
             'Roboto' => 'Roboto',
             'Poppins' => 'Poppins',
             'Open Sans' => 'Open Sans',
             'Figtree' => 'Figtree',
+            // Company Letterhead & Invoice Template Fonts
+            'Arial' => 'Arial',
+            'Arial Narrow' => 'Arial Narrow',
+            'Bahnschrift' => 'Bahnschrift',
+            'Bahnschrift SemiBold' => 'Bahnschrift SemiBold',
+            'Barlow Semi Condensed' => 'Barlow Semi Condensed',
+            'Calibri' => 'Calibri',
+            'Calibri Light' => 'Calibri Light',
+            'Carlito' => 'Carlito (Calibri Match)',
+            'Eras Demi ITC' => 'Eras Demi ITC',
+            'Eras Medium ITC' => 'Eras Medium ITC',
+            'Gadugi' => 'Gadugi',
+            'Georgia' => 'Georgia',
+            'Lora' => 'Lora',
+            'Maiandra GD' => 'Maiandra GD',
+            'Myriad Pro' => 'Myriad Pro',
+            'Noto Sans' => 'Noto Sans',
+            'Segoe UI' => 'Segoe UI',
+            'Times New Roman' => 'Times New Roman',
+            'Trebuchet MS' => 'Trebuchet MS',
         ];
+
+        foreach (self::getCustomUploadedFonts() as $cf) {
+            if (!empty($cf['name'])) {
+                $fonts[$cf['name']] = $cf['name'] . ' (Uploaded Font)';
+            }
+        }
+
+        return $fonts;
+    }
+
+    public static function companyTemplateFontFamilies(): array
+    {
+        return [
+            'Calibri Light' => ['label' => 'Calibri Light (Headings)', 'css' => "'Calibri Light', 'Carlito', 'Segoe UI', Arial, sans-serif"],
+            'Calibri' => ['label' => 'Calibri (Body)', 'css' => "Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif"],
+            'Inter' => ['label' => 'Inter (Modern Default)', 'css' => "'Inter', system-ui, sans-serif"],
+            'Plus Jakarta Sans' => ['label' => 'Plus Jakarta Sans', 'css' => "'Plus Jakarta Sans', 'Inter', sans-serif"],
+            'Roboto' => ['label' => 'Roboto', 'css' => "Roboto, Arial, sans-serif"],
+            'Poppins' => ['label' => 'Poppins', 'css' => "'Poppins', 'Segoe UI', Arial, sans-serif"],
+            'Open Sans' => ['label' => 'Open Sans', 'css' => "'Open Sans', 'Segoe UI', Arial, sans-serif"],
+            'Figtree' => ['label' => 'Figtree', 'css' => "'Figtree', 'Inter', sans-serif"],
+            'Myriad Pro' => ['label' => 'Myriad Pro (Al-Madina)', 'css' => "'Myriad Pro', 'Open Sans', 'Segoe UI', Arial, sans-serif"],
+            'Gadugi' => ['label' => 'Gadugi (Al-Mehran Enterprises)', 'css' => "'Gadugi', 'Noto Sans', 'Segoe UI', Arial, sans-serif"],
+            'Noto Sans' => ['label' => 'Noto Sans', 'css' => "'Noto Sans', 'Segoe UI', Arial, sans-serif"],
+            'Maiandra GD' => ['label' => 'Maiandra GD (Al-Mehran Enterprises)', 'css' => "'Maiandra GD', 'Trebuchet MS', 'Segoe UI', sans-serif"],
+            'Trebuchet MS' => ['label' => 'Trebuchet MS', 'css' => "'Trebuchet MS', Helvetica, sans-serif"],
+            'Arial' => ['label' => 'Arial', 'css' => "Arial, Helvetica, sans-serif"],
+            'Arial Narrow' => ['label' => 'Arial Narrow', 'css' => "'Arial Narrow', 'Barlow Semi Condensed', Arial, sans-serif"],
+            'Carlito' => ['label' => 'Carlito', 'css' => "'Carlito', Calibri, Arial, sans-serif"],
+            'Bahnschrift' => ['label' => 'Bahnschrift (Comzon)', 'css' => "'Bahnschrift', 'Barlow Semi Condensed', sans-serif"],
+            'Bahnschrift SemiBold' => ['label' => 'Bahnschrift SemiBold (Comzon)', 'css' => "'Bahnschrift SemiBold', 'Bahnschrift', 'Barlow Semi Condensed', sans-serif"],
+            'Barlow Semi Condensed' => ['label' => 'Barlow Semi Condensed', 'css' => "'Barlow Semi Condensed', Arial, sans-serif"],
+            'Eras Demi ITC' => ['label' => 'Eras Demi ITC (Hayah)', 'css' => "'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif"],
+            'Eras Medium ITC' => ['label' => 'Eras Medium ITC (Hayah)', 'css' => "'Eras Medium ITC', 'Trebuchet MS', Arial, sans-serif"],
+            'Lora' => ['label' => 'Lora (Shaheen)', 'css' => "'Lora', Georgia, 'Times New Roman', serif"],
+            'Georgia' => ['label' => 'Georgia', 'css' => "Georgia, serif"],
+            'Times New Roman' => ['label' => 'Times New Roman', 'css' => "'Times New Roman', Times, serif"],
+            'Segoe UI' => ['label' => 'Segoe UI', 'css' => "'Segoe UI', Tahoma, Geneva, sans-serif"],
+        ];
+    }
+
+    public static function googleFontFamilies(): array
+    {
+        return [
+            'Inter',
+            'Plus Jakarta Sans',
+            'Roboto',
+            'Poppins',
+            'Open Sans',
+            'Figtree',
+            'Noto Sans',
+            'Carlito',
+            'Barlow Semi Condensed',
+            'Lora',
+        ];
+    }
+
+    public static function getCustomUploadedFonts(): array
+    {
+        try {
+            if (!Schema::hasTable('erp_system_settings')) {
+                return [];
+            }
+            $raw = ErpSystemSetting::where('category', 'font_system')
+                ->where('scope_type', 'custom_fonts')
+                ->where('module_id', 'uploaded_fonts')
+                ->where('setting_key', 'list_json')
+                ->value('setting_value');
+            $decoded = $raw ? json_decode($raw, true) : [];
+            if (!is_array($decoded)) {
+                return [];
+            }
+            return array_values(array_filter($decoded, fn ($item) => is_array($item) && !empty($item['name']) && !empty($item['file_path'])));
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 
     public static function fontWeights(): array

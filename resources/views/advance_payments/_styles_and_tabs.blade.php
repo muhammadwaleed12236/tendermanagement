@@ -148,27 +148,31 @@
         font-size: 13px;
     }
 
-    /* Two-column Workspace + Light Polished Colorful Sidebar */
-    .adv-layout { display: flex; align-items: flex-start; gap: 16px; }
+    /* Top Horizontal Navigation Strip (Replaces redundant left mini-sidebar) */
+    .adv-layout { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
     .adv-sidebar {
-        width: 236px;
-        flex-shrink: 0;
+        width: 100%;
         background: #FFFFFF;
         border: 2px solid #1565C0;
         border-radius: 14px;
-        padding: 12px;
+        padding: 9px 11px;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
         gap: 9px;
-        position: sticky;
-        top: 18px;
+        overflow-x: auto;
+        scrollbar-width: none;
         box-shadow: 0 4px 14px rgba(21, 101, 192, 0.11);
     }
+    .adv-sidebar::-webkit-scrollbar { display: none; }
     .adv-side-pill {
+        flex: 1 1 auto;
         display: flex;
         align-items: center;
-        gap: 11px;
-        padding: 10px 12px;
+        justify-content: center;
+        gap: 10px;
+        padding: 9px 14px;
         border-radius: 11px;
         background: #F8FBFF;
         border: 1.5px solid #DCE7F5;
@@ -176,16 +180,17 @@
         font-size: 13.5px;
         font-weight: 700;
         text-decoration: none;
+        white-space: nowrap;
         transition: all 0.15s ease;
     }
     .adv-side-pill-ico {
-        width: 34px;
-        height: 34px;
+        width: 32px;
+        height: 32px;
         border-radius: 9px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 15px;
         flex-shrink: 0;
         transition: all 0.15s ease;
     }
@@ -196,7 +201,7 @@
     .adv-side-pill.tone-red .adv-side-pill-ico     { background: #FEE2E2; color: #DC2626; }
 
     .adv-side-pill:hover {
-        transform: translateX(2px);
+        transform: translateY(-1px);
         border-color: #60A5FA;
         background: #EFF6FF;
         box-shadow: 0 3px 8px rgba(21, 101, 192, 0.10);
@@ -216,7 +221,7 @@
         color: #FFFFFF;
     }
 
-    .adv-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .adv-main { width: 100%; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 
     /* Lock PDF Curved-Tab Section Card (2px solid #1565C0) */
     .adv-panel {
@@ -511,8 +516,8 @@
 
     @media (max-width: 1240px) {
         .adv-layout { flex-direction: column; }
-        .adv-sidebar { width: 100%; position: static; flex-direction: row; flex-wrap: wrap; }
-        .adv-side-pill { flex: 1 1 180px; }
+        .adv-sidebar { width: 100%; flex-wrap: wrap; }
+        .adv-side-pill { flex: 1 1 170px; }
         .adv-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .adv-masthead-left { max-width: 100%; }
     }

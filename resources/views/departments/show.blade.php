@@ -91,12 +91,21 @@
             background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
             box-shadow: 0px 4px 14px rgba(0, 65, 130, 0.18);
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+            z-index: 20;
+        }
+        .ds-banner-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
         }
         .ds-banner-wave {
             position: absolute;
@@ -185,38 +194,42 @@
         }
         .ds-banner-pill {
             position: relative;
-            width: 168px;
-            min-width: 168px;
-            height: 56px;
+            width: 158px;
+            min-width: 158px;
+            max-width: 158px;
+            flex: 0 0 158px;
+            height: 50px;
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
             border: 1px solid rgba(255, 255, 255, 0.96);
             color: #000000;
             box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
-            overflow: hidden;
+            overflow: visible;
         }
         .ds-banner-pill-body {
             position: relative;
             width: 100%;
             height: 100%;
             min-width: 0;
-            text-align: left;
+            text-align: center;
         }
         .ds-banner-pill-lbl {
             position: absolute;
-            top: 8px;
-            left: 14px;
-            right: 34px;
+            top: 6px;
+            left: 8px;
+            right: 26px;
             display: block;
-            font-size: 11.5px;
-            font-weight: 500;
-            color: #1E293B;
+            font-size: 10px;
+            font-weight: 700;
+            color: #475569;
+            text-align: center;
             letter-spacing: 0;
-            line-height: 1.2;
+            line-height: 1.1;
             margin: 0;
             pointer-events: none;
             z-index: 2;
+            white-space: nowrap;
         }
         .ds-banner-pill-btn {
             text-decoration: none;
@@ -226,24 +239,27 @@
         .ds-banner-pill-btn:hover { background: #EFF6FF; transform: translateY(-1px); color: #0052B4; }
         .ds-year-inline-sel {
             width: 100% !important;
-            height: 56px !important;
-            padding: 25px 34px 7px 14px !important;
+            height: 50px !important;
+            padding: 19px 26px 5px 8px !important;
             margin: 0 !important;
             border: none !important;
             border-radius: 10px !important;
             background-color: transparent !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.6' stroke='%230B1E5B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
             background-repeat: no-repeat !important;
-            background-position: right 14px center !important;
-            background-size: 13px 13px !important;
+            background-position: right 10px center !important;
+            background-size: 12px 12px !important;
             appearance: none !important;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             color: #000000 !important;
-            font-size: 14.5px !important;
+            font-size: 13.5px !important;
             font-weight: 800 !important;
-            line-height: 1.25 !important;
-            display: block !important;
+            line-height: 1.2 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
             box-shadow: none !important;
             cursor: pointer;
             outline: none !important;
@@ -252,6 +268,41 @@
             outline: none !important;
             box-shadow: none !important;
         }
+        .ds-banner-menu {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            background: #FFFFFF;
+            border: 1.5px solid #93C5FD;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+            padding: 4px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .ds-banner-opt {
+            position: relative;
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #0F172A;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            padding: 8px 24px 8px 24px;
+            border-radius: 7px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .ds-banner-opt i { position: absolute; right: 8px; font-size: 11px; }
+        .ds-banner-opt:hover { background: #EFF6FF; color: #0052B4; }
+        .ds-banner-opt.is-selected { background: #0066CC; color: #FFFFFF; }
 
         /* Alerts */
         .ds-alert-success {
@@ -903,27 +954,29 @@
 
             <!-- Lock PDF Master Header Banner (Matching Page 04 Specification) -->
             <div class="ds-master-banner">
-                <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
-                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
-                </svg>
-
-                <div class="ds-banner-secretariat" aria-hidden="true">
-                    <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
-                        <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
-                        <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
-                        <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
-                        <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
-                        <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
-                        <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
-                        <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
-                        <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
-                        <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                <div class="ds-banner-bg" aria-hidden="true">
+                    <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none">
+                        <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                        <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
                     </svg>
+
+                    <div class="ds-banner-secretariat">
+                        <svg width="210" height="86" viewBox="0 0 240 90" fill="none">
+                            <path d="M120 12L120 6M120 12C100 12 86 24 84 42H156C154 24 140 12 120 12Z" stroke="#FFFFFF" stroke-width="2" fill="#FFFFFF" fill-opacity="0.2"/>
+                            <rect x="82" y="42" width="76" height="6" fill="#FFFFFF" />
+                            <rect x="88" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="102" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="118" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="134" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="144" y="51" width="5" height="21" fill="#FFFFFF" />
+                            <rect x="84" y="72" width="72" height="14" fill="#FFFFFF" />
+                            <path d="M114 86V78C114 74.8 116.7 72.5 120 72.5C123.3 72.5 126 74.8 126 78V86H114Z" fill="#0066CC" />
+                            <rect x="38" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="36" y="51" width="48" height="3" fill="#FFFFFF" />
+                            <rect x="156" y="54" width="46" height="32" fill="#FFFFFF" fill-opacity="0.92" />
+                            <rect x="156" y="51" width="48" height="3" fill="#FFFFFF" />
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="ds-banner-left">
@@ -940,37 +993,52 @@
                 </div>
 
                 <div class="ds-banner-actions no-print">
-                    <div class="ds-banner-pill">
+                    @php
+                        $yrOpts = $availableYears->isNotEmpty() ? $availableYears->values()->all() : [$selectedYear];
+                    @endphp
+                    <div class="ds-banner-pill" @click.outside="if (openBannerMenu === 'year') openBannerMenu = ''">
                         <div class="ds-banner-pill-body">
                             <span class="ds-banner-pill-lbl">Financial Year</span>
-                            <form method="GET" action="{{ route('departments.show', $department) }}" style="margin: 0; width: 100%; height: 100%;">
-                                @if(!empty($fromContext))
-                                    <input type="hidden" name="from" value="{{ $fromContext }}">
-                                @endif
-                                @if(!empty($backUrl))
-                                    <input type="hidden" name="return_to" value="{{ $backUrl }}">
-                                @endif
-                                <select name="year" onchange="this.form.submit()" class="ds-year-inline-sel">
-                                    @forelse($availableYears as $yrOption)
-                                        <option value="{{ $yrOption }}" {{ $selectedYear === $yrOption ? 'selected' : '' }}>{{ $yrOption }}</option>
-                                    @empty
-                                        <option value="{{ $selectedYear }}" selected>{{ $selectedYear }}</option>
-                                    @endforelse
-                                </select>
-                            </form>
+                            <button type="button"
+                                    @click="openBannerMenu = (openBannerMenu === 'year' ? '' : 'year')"
+                                    class="ds-year-inline-sel"
+                                    aria-haspopup="listbox"
+                                    :aria-expanded="openBannerMenu === 'year'">
+                                <span>{{ $selectedYear }}</span>
+                            </button>
+                            <div x-show="openBannerMenu === 'year'" x-cloak class="ds-banner-menu" role="listbox">
+                                @foreach($yrOpts as $yrOption)
+                                    <a href="{{ route('departments.show', array_filter(['department' => $department->id, 'year' => $yrOption, 'from' => $fromContext ?: null, 'return_to' => $backUrl ?: null])) }}"
+                                       class="ds-banner-opt {{ $selectedYear === $yrOption ? 'is-selected' : '' }}" style="text-decoration:none;">
+                                        <span>{{ $yrOption }}</span>
+                                        @if($selectedYear === $yrOption)<i class="fa-solid fa-check"></i>@endif
+                                    </a>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 
-                    <div class="ds-banner-pill">
+                    <div class="ds-banner-pill" @click.outside="if (openBannerMenu === 'quarter') openBannerMenu = ''">
                         <div class="ds-banner-pill-body">
                             <span class="ds-banner-pill-lbl">Quarter</span>
-                            <select x-model="selectedQuarter" @change="currentPage = 1" class="ds-year-inline-sel">
-                                <option value="all">All Quarters</option>
-                                <option value="1st Qtr">1st Qtr</option>
-                                <option value="2nd Qtr">2nd Qtr</option>
-                                <option value="3rd Qtr">3rd Qtr</option>
-                                <option value="4th Qtr">4th Qtr</option>
-                            </select>
+                            <button type="button"
+                                    @click="openBannerMenu = (openBannerMenu === 'quarter' ? '' : 'quarter')"
+                                    class="ds-year-inline-sel"
+                                    aria-haspopup="listbox"
+                                    :aria-expanded="openBannerMenu === 'quarter'">
+                                <span x-text="selectedQuarter === 'all' ? 'All Quarters' : selectedQuarter">All Quarters</span>
+                            </button>
+                            <div x-show="openBannerMenu === 'quarter'" x-cloak class="ds-banner-menu" role="listbox">
+                                @foreach(['all' => 'All Quarters', '1st Qtr' => '1st Qtr', '2nd Qtr' => '2nd Qtr', '3rd Qtr' => '3rd Qtr', '4th Qtr' => '4th Qtr'] as $qVal => $qLbl)
+                                    <button type="button"
+                                            @click="selectedQuarter = '{{ $qVal }}'; currentPage = 1; openBannerMenu = ''"
+                                            class="ds-banner-opt"
+                                            :class="{ 'is-selected': selectedQuarter === '{{ $qVal }}' }">
+                                        <span>{{ $qLbl }}</span>
+                                        <i x-show="selectedQuarter === '{{ $qVal }}'" class="fa-solid fa-check"></i>
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1295,8 +1363,14 @@
                     </div>
 
                     <div class="ds-strip-right no-print">
+                        <button type="button"
+                                onclick="openBudgetDetailModal({{ $department->id }}, '{{ addslashes($department->name) }}', '{{ $department->code }}', {{ $totalAllocated }}, window.__activeQuarterFilter || '1st Qtr')"
+                                class="ds-btn ds-btn-primary" style="height: 32px; padding: 0 12px; font-size: 12px;">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Account Head</span>
+                        </button>
                         <span style="font-size: 12px; font-weight: 700; color: #0B2863;">Quarter:</span>
-                        <select x-model="selectedQuarter" @change="currentPage = 1" class="ds-cselect-filter" style="font-weight: 600;">
+                        <select x-model="selectedQuarter" @change="currentPage = 1; window.__activeQuarterFilter = selectedQuarter" class="ds-cselect-filter" style="font-weight: 600;">
                             <option value="all">All Quarters ({{ $selectedYear }})</option>
                             <option value="1st Qtr">1st Qtr</option>
                             <option value="2nd Qtr">2nd Qtr</option>
@@ -1643,6 +1717,16 @@
                         <input type="hidden" id="form-dept-id" value="{{ $department->id }}">
 
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Quarter</label>
+                                <select id="form-head-quarter" class="ds-cselect-filter w-full h-9">
+                                    <option value="1st Qtr">1st Qtr</option>
+                                    <option value="2nd Qtr">2nd Qtr</option>
+                                    <option value="3rd Qtr">3rd Qtr</option>
+                                    <option value="4th Qtr">4th Qtr</option>
+                                </select>
+                            </div>
+
                             <div class="sm:col-span-4">
                                 <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Select Detail Object Desc / Head</label>
                                 <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="ds-cselect-filter w-full">
@@ -1678,14 +1762,15 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1" title="Leave blank for no bill limit">Max 1-Bill Limit</label>
-                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#B45309] h-9">
-                            </div>
-
-                            <div class="sm:col-span-2">
                                 <button type="submit" id="btn-save-head" class="ds-btn ds-btn-primary w-full" style="background: #087A20; justify-content: center;">
                                     + Add Head
                                 </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1" title="Leave blank for no bill limit">Max 1-Bill Limit (Optional)</label>
+                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#B45309] h-8">
                             </div>
                         </div>
                     </form>
@@ -2097,9 +2182,11 @@
     <!-- Script for Page 04 Budget Details, Print Preview, Row Quarter View & Dynamic Budget Heads Modal -->
     <script>
         function departmentBudgetDetailsPage(headsList, initialQuarter) {
+            window.__activeQuarterFilter = initialQuarter || 'all';
             return {
                 allHeads: headsList || [],
                 selectedQuarter: initialQuarter || 'all',
+                openBannerMenu: '',
                 searchQuery: '',
                 currentPage: 1,
                 pageSize: 5,
@@ -2243,12 +2330,17 @@
 
         let currentModalDeptId = {{ $department->id }};
 
-        function openBudgetDetailModal(deptId, deptName, deptCode, originalBudget) {
+        function openBudgetDetailModal(deptId, deptName, deptCode, originalBudget, targetQuarter = null) {
             currentModalDeptId = deptId;
             document.getElementById('form-dept-id').value = deptId;
             document.getElementById('modal-head-dept-name').textContent = deptName;
             document.getElementById('modal-head-dept-code').textContent = deptCode;
             document.getElementById('modal-dept-allocated-badge').textContent = 'PKR ' + Number(originalBudget).toLocaleString();
+            const qSel = document.getElementById('form-head-quarter');
+            if (qSel) {
+                const chosen = (targetQuarter && targetQuarter !== 'all') ? targetQuarter : '1st Qtr';
+                qSel.value = chosen;
+            }
 
             document.getElementById('budget-detail-modal-overlay').classList.remove('hidden');
             loadBudgetHeads(deptId);
@@ -2416,6 +2508,7 @@
             const originalBudget = document.getElementById('form-head-original').value;
             const releasedBudget = document.getElementById('form-head-released').value || 0;
             const maxOneBillLimit = document.getElementById('form-head-bill-limit').value || null;
+            const quarterVal = document.getElementById('form-head-quarter')?.value || '1st Qtr';
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
             const btn = document.getElementById('btn-save-head');
@@ -2437,6 +2530,7 @@
                     original_budget: originalBudget,
                     released_budget: releasedBudget,
                     max_one_bill_limit: maxOneBillLimit,
+                    quarter: quarterVal,
                     year: @json($selectedYear)
                 })
             })

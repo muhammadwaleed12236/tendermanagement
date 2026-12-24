@@ -467,6 +467,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/settings/font-system', [\App\Http\Controllers\FontSettingsController::class, 'index'])->name('settings.font-system');
     Route::post('/settings/font-system/save', [\App\Http\Controllers\FontSettingsController::class, 'save'])->name('settings.font-system.save');
     Route::post('/settings/font-system/restore', [\App\Http\Controllers\FontSettingsController::class, 'restoreDefault'])->name('settings.font-system.restore');
+    Route::post('/settings/font-system/upload-font', [\App\Http\Controllers\FontSettingsController::class, 'uploadFont'])->name('settings.font-system.upload');
+    Route::delete('/settings/font-system/delete-font/{slug}', [\App\Http\Controllers\FontSettingsController::class, 'deleteUploadedFont'])->name('settings.font-system.delete-font');
 
     // Complete Data Backup, Export & Safe Restore
     Route::get('/system/backup', [\App\Http\Controllers\SystemBackupController::class, 'index'])->name('system.backup.index');

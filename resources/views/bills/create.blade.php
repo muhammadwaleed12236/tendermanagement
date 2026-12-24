@@ -269,6 +269,38 @@
         @media (min-width: 1120px) {
             .bill-top-grid {
                 grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.0fr) minmax(0, 0.96fr);
+                grid-auto-rows: auto;
+                align-items: stretch;
+            }
+
+            .bill-top-grid > div:nth-of-type(1) {
+                grid-column: 1;
+                grid-row: 1 / 3;
+            }
+
+            .bill-top-grid > div:nth-of-type(2),
+            .bill-top-grid > div:nth-of-type(3) {
+                display: contents;
+            }
+
+            .bill-top-grid > div:nth-of-type(2) > .bill-card:nth-of-type(1) {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .bill-top-grid > div:nth-of-type(2) > .bill-card:nth-of-type(2) {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .bill-top-grid > div:nth-of-type(3) > .bill-card:nth-of-type(1) {
+                grid-column: 3;
+                grid-row: 1;
+            }
+
+            .bill-top-grid > div:nth-of-type(3) > .bill-card:nth-of-type(2) {
+                grid-column: 3;
+                grid-row: 2;
             }
         }
 
@@ -279,6 +311,10 @@
         .bill-card-body .grid > *,
         .bill-row-c-grid > div {
             min-width: 0;
+        }
+
+        .bill-card {
+            height: 100%;
         }
 
         /* Lock Row C spacing inside Department & Invoice Details */
@@ -919,10 +955,16 @@
                                         @foreach($departments as $dept)
                                             @php
                                                 $deptHeadsJson = $dept->budgetHeads->map(function ($h) {
+                                                    $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
+                                                        ?? ($h->quarters
+                                                            ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
+                                                            ->first()?->quarter_number ?? 1);
+                                                    $primaryQtrLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(max(1, min(4, (int) $primaryQtrNum)));
                                                     return [
                                                         'id' => $h->id,
                                                         'code' => (string) ($h->head_code ?? ''),
                                                         'name' => (string) ($h->head_name ?? ''),
+                                                        'primary_quarter' => $primaryQtrLabel,
                                                         'original_budget' => (float) ($h->original_budget ?? 0),
                                                         'released_budget' => (float) ($h->released_budget ?? 0),
                                                         'spent' => (float) ($h->expenditure ?? 0),
@@ -1742,7 +1784,7 @@
             if (hidden) hidden.value = hc ? `${hc}${hd ? ' - ' + hd : ''}` : hd;
         }
 
-        function populateHeadAndDescriptionSelectors(preserveSelection = false) {
+        function populateHeadAndDescriptionSelectors(preserveSelection = false, autoSyncQuarter = true) {
             const deptSel = document.getElementById('department_select');
             const headSel = document.getElementById('budget_head_select');
             const descSelect = document.getElementById('head_desc_select');
@@ -1779,6 +1821,7 @@
                     o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(bal)}`;
                     o.setAttribute('data-code', h.code || '');
                     o.setAttribute('data-name', h.name || '');
+                    o.setAttribute('data-quarter', h.primary_quarter || '');
                     o.setAttribute('data-released', rel);
                     o.setAttribute('data-spent', spent);
                     o.setAttribute('data-balance', bal);
@@ -1861,7 +1904,7 @@
                 headSel.value = String(activeHeadEntries[0].head.id);
             }
 
-            handleBudgetHeadChange();
+            handleBudgetHeadChange(autoSyncQuarter);
         }
 
         function updateDepartmentDetails() {
@@ -1891,21 +1934,30 @@
         }
 
         function refreshQuarterHeadOptions() {
-            populateHeadAndDescriptionSelectors(true);
+            populateHeadAndDescriptionSelectors(true, false);
             calcTotals();
             formDirty = true;
         }
 
-        function handleBudgetHeadChange() {
+        function handleBudgetHeadChange(autoSyncQuarter = true) {
             const headSel = document.getElementById('budget_head_select');
             const codeInput = document.getElementById('head_code_input');
             const descSelect = document.getElementById('head_desc_select');
             const banner = document.getElementById('head-active-banner');
+            const quarterSel = document.getElementById('quarter_select');
             const opt = headSel?.options[headSel.selectedIndex];
 
             if (opt && opt.value && !opt.disabled) {
                 const hCode = opt.getAttribute('data-code') || '';
                 const hName = opt.getAttribute('data-name') || '';
+                const hQuarter = opt.getAttribute('data-quarter') || '';
+                if (autoSyncQuarter && hQuarter && quarterSel && quarterSel.value !== hQuarter) {
+                    const hasMatchingOpt = Array.from(quarterSel.options || []).some(qo => qo.value === hQuarter);
+                    if (hasMatchingOpt) {
+                        quarterSel.value = hQuarter;
+                        populateHeadAndDescriptionSelectors(true, false);
+                    }
+                }
                 const balAttr = opt.getAttribute('data-balance');
                 const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
                 const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
