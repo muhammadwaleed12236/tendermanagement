@@ -178,7 +178,7 @@
         white-space: nowrap;
         transition: all 0.14s ease;
     }
-    .tsp-nav-pill svg { flex-shrink: 0; width: 13px; height: 13px; }
+    .tsp-nav-pill svg, .tsp-nav-pill i { flex-shrink: 0; font-size: 13px; }
     .tsp-nav-pill:hover { background: #EFF6FF; border-color: #93C5FD; }
     .tsp-nav-pill.active {
         background: linear-gradient(180deg, #1D75F0 0%, #0C52C9 100%);
@@ -264,7 +264,7 @@
         white-space: nowrap;
         transition: filter 0.14s ease, background 0.14s ease;
     }
-    .tsp-btn svg { flex-shrink: 0; }
+    .tsp-btn svg, .tsp-btn i { flex-shrink: 0; }
     .tsp-btn:hover { filter: brightness(1.05); }
     .tsp-btn-sm { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
     .tsp-btn-blue   { background: linear-gradient(180deg, #1D75F0, #0C52C9); border-color: #0B4AB8; color: #FFFFFF; box-shadow: 0 2px 6px rgba(13, 82, 201, 0.22); }
@@ -483,7 +483,8 @@
         font-size: 14.5px;
         font-weight: 700;
         line-height: 20px;
-        width: var(--tsp-tab-w, 340px);
+        width: auto;
+        min-width: min(var(--tsp-tab-w, 320px), calc(100% - 34px));
         max-width: calc(100% - 34px);
         white-space: nowrap;
         overflow: hidden;
@@ -622,7 +623,7 @@
         text-decoration: none;
         transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .tsp-circle-btn svg { width: 15px; height: 15px; display: block; }
+    .tsp-circle-btn svg, .tsp-circle-btn i { font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
     .tsp-circle-btn:hover { transform: scale(1.08); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14); }
     .tsp-circle-view  { background: #DCFCE7; border: 1px solid #86EFAC; color: #15803D; }
     .tsp-circle-edit  { background: #FEF9C3; border: 1px solid #FDE047; color: #B45309; }
@@ -669,11 +670,7 @@
 
     <div class="tsp-banner-left">
         <div class="tsp-banner-icon" aria-hidden="true">
-            <svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="20" r="1.6" fill="#FFFFFF" stroke="none"/>
-                <circle cx="17" cy="20" r="1.6" fill="#FFFFFF" stroke="none"/>
-                <path d="M2 3h2.8l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.8a1.6 1.6 0 0 0 1.6-1.2L20.5 7H6"/>
-            </svg>
+            <x-master-icon type="tender_sales" />
         </div>
         <div class="tsp-banner-divider" aria-hidden="true"></div>
         <div style="min-width: 0;">
@@ -687,43 +684,43 @@
     <form method="GET" action="{{ $searchAction ?? route('tsp.dashboard') }}" class="tsp-banner-search">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ $searchPlaceholder ?? 'Search Tender No., Title, Department...' }}">
         <button type="submit" aria-label="Search">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <i class="fa-solid fa-magnifying-glass" style="font-size:15px;" aria-hidden="true"></i>
         </button>
     </form>
 </div>
 
-{{-- MODULE NAVIGATION STRIP (All Tabs With Crisp Icons) --}}
+{{-- MODULE NAVIGATION STRIP (All Tabs With Crisp Filled Icons) --}}
 <div class="tsp-subnav tsp-no-print">
     <a href="{{ route('tsp.dashboard') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.dashboard') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <i class="fa-solid fa-table-cells-large" style="font-size:14px;" aria-hidden="true"></i>
         <span>Tender Detail Dashboard</span>
     </a>
     <a href="{{ route('tsp.purchases.index') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.purchases.index') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <i class="fa-solid fa-file-lines" style="font-size:14px;" aria-hidden="true"></i>
         <span>Purchase Register</span>
     </a>
     <a href="{{ route('tsp.purchases.create') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.purchases.create') || request()->routeIs('tsp.purchases.edit') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <i class="fa-solid fa-circle-plus" style="font-size:14px;" aria-hidden="true"></i>
         <span>Purchase Entry</span>
     </a>
     <a href="{{ route('tsp.sales.index') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.sales.index') || request()->routeIs('tsp.sales.show') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8l-6-6z"/><path d="M8 10h8M8 14h6"/></svg>
+        <i class="fa-solid fa-file-invoice-dollar" style="font-size:14px;" aria-hidden="true"></i>
         <span>Sales Register</span>
     </a>
     <a href="{{ route('tsp.sales.create') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.sales.create') || request()->routeIs('tsp.sales.edit') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <i class="fa-solid fa-circle-plus" style="font-size:14px;" aria-hidden="true"></i>
         <span>Sales Entry</span>
     </a>
     <a href="{{ route('tsp.profitability') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.profitability') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+        <i class="fa-solid fa-chart-line" style="font-size:14px;" aria-hidden="true"></i>
         <span>Value Summary &amp; Profitability</span>
     </a>
     <a href="{{ route('tsp.analysis') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.analysis') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20h-19"/></svg>
+        <i class="fa-solid fa-chart-column" style="font-size:14px;" aria-hidden="true"></i>
         <span>Sales &amp; Purchase Analysis</span>
     </a>
     <a href="{{ route('tsp.complete-report') }}" class="tsp-nav-pill {{ request()->routeIs('tsp.complete-report') ? 'active' : '' }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <i class="fa-solid fa-clipboard-check" style="font-size:14px;" aria-hidden="true"></i>
         <span>Complete Report</span>
     </a>
 </div>

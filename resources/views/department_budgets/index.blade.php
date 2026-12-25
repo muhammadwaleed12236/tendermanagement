@@ -834,7 +834,7 @@
 
                 <div class="dba-banner-left">
                     <div class="dba-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-building-columns"></i>
+                        <x-master-icon type="budget_alloc" />
                     </div>
                     <div class="dba-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -1200,7 +1200,7 @@
                                         <td>
                                             <div class="dba-act-group">
                                                 <a href="{{ $showDeptUrl }}" class="dba-circle-btn dba-circle-view" title="View Details">
-                                                    <i class="fa-regular fa-eye"></i>
+                                                    <i class="fa-solid fa-eye"></i>
                                                 </a>
                                                 @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
                                                     <a href="{{ $editHeadUrl }}" class="dba-circle-btn dba-circle-edit" title="Edit / Release Individual Budget">

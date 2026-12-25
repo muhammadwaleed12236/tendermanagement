@@ -19,7 +19,7 @@
 
             <div class="flex items-center gap-2">
                 <a href="{{ route('tenders.show', $tender) }}" class="px-3.5 py-2 text-xs font-bold bg-white hover:bg-stone-50 text-stone-700 border border-[#e5ded4] rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <i class="fa-solid fa-eye text-stone-500" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>View Tender Details</span>
                 </a>
             </div>
@@ -113,7 +113,7 @@
                     <div class="p-6 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] shadow-2xs space-y-4">
                         <div class="flex items-center gap-2 pb-2 border-b border-[#e5ded4]">
                             <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <i class="fa-solid fa-circle-info" style="font-size:13.5px;" aria-hidden="true"></i>
                             </div>
                             <h3 class="font-black text-sm text-stone-900 tracking-tight">General Information</h3>
                         </div>
@@ -179,7 +179,7 @@
                                 </label>
                                 <div class="relative rounded-xl shadow-2xs">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                        <i class="fa-solid fa-user" style="font-size:13.5px;" aria-hidden="true"></i>
                                     </div>
                                     <input type="text" name="contact_person" id="input_contact_person" value="{{ old('contact_person', $tender->contact_person) }}" 
                                            placeholder="e.g. Engr. Tariq (XEN) - 0300-1234567" 
@@ -195,7 +195,7 @@
                     <div class="p-6 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] shadow-2xs space-y-4">
                         <div class="flex items-center gap-2 pb-2 border-b border-[#e5ded4]">
                             <div class="w-6 h-6 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center font-black text-xs">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <i class="fa-solid fa-calendar-days" style="font-size:13.5px;" aria-hidden="true"></i>
                             </div>
                             <h3 class="font-black text-sm text-stone-900 tracking-tight">Schedule & Timeline</h3>
                         </div>
@@ -265,7 +265,7 @@
                     <div class="p-6 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] shadow-2xs space-y-4">
                         <div class="flex items-center gap-2 pb-2 border-b border-[#e5ded4]">
                             <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-xs">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <i class="fa-solid fa-file-lines" style="font-size:13.5px;" aria-hidden="true"></i>
                             </div>
                             <h3 class="font-black text-sm text-stone-900 tracking-tight">Eligibility & Documentation</h3>
                         </div>
@@ -298,12 +298,12 @@
                                 <div class="flex items-center gap-2 shrink-0">
                                     <button type="button" onclick="previewExistingDoc('{{ asset('storage/' . $tender->document_path) }}', '{{ basename($tender->document_path) }}')" 
                                             class="px-3.5 py-1.5 bg-white hover:bg-stone-50 border border-emerald-300 text-emerald-800 rounded-xl text-xs font-bold shadow-2xs transition flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        <i class="fa-solid fa-eye text-emerald-600" style="font-size:12px;" aria-hidden="true"></i>
                                         <span>Preview Current File</span>
                                     </button>
                                     <a href="{{ route('tenders.download-document', $tender) }}" target="_blank" 
                                        class="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                        <i class="fa-solid fa-download text-orange-400" style="font-size:12px;" aria-hidden="true"></i>
                                         <span>Download</span>
                                     </a>
                                 </div>
@@ -323,7 +323,7 @@
                                 <label for="tender_document_file" id="tender_file_empty_box" 
                                      class="border-2 border-dashed border-[#d8d0c5] hover:border-orange-400 rounded-2xl p-6 text-center bg-white hover:bg-orange-50/20 transition group cursor-pointer flex flex-col items-center justify-center space-y-2">
                                     <div class="w-10 h-10 rounded-full bg-orange-100/70 text-orange-600 flex items-center justify-center pointer-events-none">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                        <i class="fa-solid fa-cloud-arrow-up" style="font-size:17px;" aria-hidden="true"></i>
                                     </div>
                                     <div class="text-xs font-bold text-stone-800 pointer-events-none">
                                         Drag & drop files here or <span class="text-orange-600 underline">click to upload</span>
@@ -350,7 +350,7 @@
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <!-- Eye icon button for preview -->
                                         <button type="button" onclick="previewUploadedFile()" class="p-2 text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100 rounded-xl border border-emerald-300 transition flex items-center gap-1.5 text-xs font-bold shadow-2xs" title="Preview Replacement File">
-                                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            <i class="fa-solid fa-eye text-emerald-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                             <span>Preview</span>
                                         </button>
                                         <!-- Change File Button -->
@@ -359,7 +359,7 @@
                                         </label>
                                         <!-- Remove Button -->
                                         <button type="button" onclick="removeSelectedFile()" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Cancel replacement">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <i class="fa-solid fa-xmark" style="font-size:13.5px;" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -373,7 +373,7 @@
                     <div class="p-6 rounded-2xl bg-[#FCFAF7] border border-[#e5ded4] shadow-2xs space-y-4">
                         <div class="flex items-center gap-2 pb-2 border-b border-[#e5ded4]">
                             <div class="w-6 h-6 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-black text-xs">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                <i class="fa-solid fa-building" style="font-size:13.5px;" aria-hidden="true"></i>
                             </div>
                             <h3 class="font-black text-sm text-stone-900 tracking-tight">Bidding Details</h3>
                         </div>
@@ -383,7 +383,7 @@
                                 <label class="block text-xs font-bold text-stone-700 mb-1.5">Our Bidding Firm</label>
                                 <div class="relative rounded-xl shadow-2xs">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                        <i class="fa-solid fa-building" style="font-size:13.5px;" aria-hidden="true"></i>
                                     </div>
                                     <select name="company_id" 
                                             class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-white pl-10 pr-3.5 py-2.5 focus:border-orange-500 focus:ring-orange-500 transition">
@@ -401,7 +401,7 @@
                                 <label class="block text-xs font-bold text-stone-700 mb-1.5">Category</label>
                                 <div class="relative rounded-xl shadow-2xs">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                                        <i class="fa-solid fa-tag" style="font-size:13.5px;" aria-hidden="true"></i>
                                     </div>
                                     <input type="text" name="category" id="input_category" value="{{ old('category', $tender->category ?: 'Audio-Video & IT Systems') }}" list="cat_list" 
                                            class="w-full text-xs font-semibold rounded-xl border-[#e5ded4] bg-white pl-10 pr-3.5 py-2.5 focus:border-orange-500 focus:ring-orange-500 transition">
@@ -427,7 +427,7 @@
 
                             @if($tender->status === 'draft' || $tender->is_draft)
                                 <button type="button" onclick="confirmDeleteDraft()" class="px-4 py-2.5 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition flex items-center gap-1.5 shadow-2xs">
-                                    <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    <i class="fa-solid fa-trash text-rose-500" style="font-size:13.5px;" aria-hidden="true"></i>
                                     <span>Delete Draft Tender</span>
                                 </button>
                             @endif
@@ -436,7 +436,7 @@
                         <div class="flex items-center gap-3 w-full sm:w-auto justify-end pr-1 sm:pr-2">
                             <button type="submit" 
                                     class="px-8 py-2.5 bg-orange-600 hover:bg-orange-500 text-white text-xs font-black rounded-xl shadow-xs transition flex items-center gap-2">
-                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <i class="fa-solid fa-check text-white" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>Save Changes</span>
                             </button>
                         </div>
@@ -471,7 +471,7 @@
         <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col h-[90vh] max-h-[92vh]">
             <div class="p-4 px-6 bg-stone-100/90 border-b border-stone-200 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
-                    <svg class="w-5 h-5 text-orange-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <i class="fa-solid fa-file-lines text-orange-600 shrink-0" style="font-size:17px;" aria-hidden="true"></i>
                     <span id="modalDocTitle" class="font-black text-sm text-stone-900 truncate">Document Preview</span>
                 </div>
                 <button type="button" onclick="closeDocPreviewModal()" class="text-stone-400 hover:text-stone-800 p-1 font-bold text-xl leading-none">&times;</button>
@@ -612,7 +612,7 @@
                 body.innerHTML = `
                     <div class="text-center py-10 space-y-3">
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-black text-stone-900 text-sm">${selectedFileBlob.name}</h4>
                         <p class="text-xs text-stone-500 max-w-sm mx-auto">This replacement document will be saved upon clicking Save Changes.</p>
@@ -641,7 +641,7 @@
                 body.innerHTML = `
                     <div class="text-center py-10 space-y-3">
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-black text-stone-900 text-sm">${filename}</h4>
                         <p class="text-xs text-stone-500 max-w-sm mx-auto">Attached official tender document file.</p>

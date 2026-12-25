@@ -108,7 +108,7 @@
                             <input type="hidden" name="purchase_date" value="{{ old('purchase_date', $isEdit ? optional($purchase->purchase_date)->format('Y-m-d') : now()->format('Y-m-d')) }}">
                             <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:#0B2863;">
                                 <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                    <i class="fa-regular fa-user"></i>
+                                    <i class="fa-solid fa-user"></i>
                                 </span>
                                 <span>Contact Person: <span id="purTenderContact" style="color:#0F172A; font-weight:700;">{{ $selectedTender?->contact_person ?: ($selectedTender?->department?->head_of_department ?? '—') }}</span></span>
                             </div>
@@ -134,7 +134,7 @@
                         </div>
                         <div class="tsp-strip-actions">
                             <button type="button" onclick="document.getElementById('addVendorModal').style.display='flex'" class="tsp-btn tsp-btn-blue tsp-btn-sm">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>Add Vendor / Shop</span>
                             </button>
                         </div>
@@ -193,7 +193,7 @@
                             </div>
                             <div class="tsp-strip-actions">
                                 <button type="button" onclick="purAddItemRow()" class="tsp-btn tsp-btn-green tsp-btn-sm">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                                     <span>Add Item</span>
                                 </button>
                             </div>
@@ -230,10 +230,10 @@
                                                 <td>
                                                     <div class="tsp-act-group">
                                                         <button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Item">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                            <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         </button>
                                                         <button type="button" onclick="purRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                            <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -289,7 +289,7 @@
                             </div>
                             <div class="tsp-strip-actions">
                                 <button type="button" onclick="purAddPaymentRow()" class="tsp-btn tsp-btn-blue tsp-btn-sm">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                                     <span>Add Payment</span>
                                 </button>
                             </div>
@@ -326,10 +326,10 @@
                                                 <td>
                                                     <div class="tsp-act-group">
                                                         <button type="button" onclick="purEditRow(this)" class="tsp-circle-btn tsp-circle-edit" title="Edit Payment">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                            <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         </button>
                                                         <button type="button" onclick="purRemoveRow(this, 'payments')" class="tsp-circle-btn tsp-circle-del" title="Remove Payment">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                            <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -374,7 +374,7 @@
                             <span>Save</span>
                         </button>
                         <a href="{{ route('tsp.purchases.index') }}" class="tsp-btn tsp-btn-white" style="height:40px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                            <i class="fa-solid fa-circle-xmark" style="font-size:14.5px;" aria-hidden="true"></i>
                             <span>Cancel</span>
                         </a>
                     </div>
@@ -397,7 +397,7 @@
                 <div><label class="tsp-f-label">Contact Number</label><input type="text" id="newVPhone" class="tsp-input"></div>
                 <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px;">
                     <button type="button" onclick="document.getElementById('addVendorModal').style.display='none'" class="tsp-btn tsp-btn-white">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                        <i class="fa-solid fa-circle-xmark" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Cancel</span>
                     </button>
                     <button type="button" onclick="purCreateVendor()" class="tsp-btn-save-doc">
@@ -436,8 +436,8 @@
             document.getElementById('purVendorPhone').value = v.phone;
         }
 
-        var purEditSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>';
-        var purTrashSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+        var purEditSvg = '<i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>';
+        var purTrashSvg = '<i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>';
 
         function purEditRow(btn) {
             var tr = btn.closest('tr');

@@ -12,7 +12,7 @@
         }
         .tsp-top-grid {
             display: grid;
-            grid-template-columns: 2.15fr 0.85fr;
+            grid-template-columns: 1.85fr 1fr;
             gap: 14px;
             --tsp-tab-w: 445px;
         }
@@ -23,7 +23,7 @@
         }
         .tsp-mid-grid {
             display: grid;
-            grid-template-columns: 1.38fr 1fr;
+            grid-template-columns: 1.48fr 1fr;
             gap: 14px;
             --tsp-tab-w: 390px;
         }
@@ -125,12 +125,12 @@
 
                 @if($selectedTender)
                     <a href="{{ route('tsp.dashboard.export', array_filter(['tender_id' => $selectedTender->id, 'vendor_id' => request('vendor_id'), 'search' => request('search')])) }}" class="tsp-btn tsp-btn-green">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l4 4m0-4-4 4"/></svg>
+                        <i class="fa-solid fa-file-excel" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Export</span>
                     </a>
                 @endif
                 <a href="{{ route('tenders.reports') }}" class="tsp-btn tsp-btn-white">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                     <span>Back to List</span>
                 </a>
             </div>
@@ -201,13 +201,13 @@
                     <div style="padding: 16px 18px; font-size: 13px; font-weight: 600; display: grid; gap: 11px; color:#0B2863;">
                         <div style="display:flex; align-items:center; gap:9px;">
                             <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <i class="fa-solid fa-user" style="font-size:14.5px;" aria-hidden="true"></i>
                             </span>
                             <span>Contact Person: <span style="color:#0F172A; font-weight:700;">{{ $selectedTender?->contact_person ?: ($selectedTender?->department?->head_of_department ?? '—') }}</span></span>
                         </div>
                         <div style="display:flex; align-items:center; gap:9px;">
                             <span style="width:30px; height:30px; border-radius:50%; background:#EEF4FF; color:#0052B4; display:inline-flex; align-items:center; justify-content:center;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                <i class="fa-solid fa-phone" style="font-size:14.5px;" aria-hidden="true"></i>
                             </span>
                             <span>Contact Number: <span style="color:#0F172A; font-weight:700;">{{ $selectedTender?->department?->contact_no ?? '—' }}</span></span>
                         </div>
@@ -304,12 +304,12 @@
                             <span style="font-size:11.5px; font-weight:700; color:#0B2863;">Vendor: {{ $firstPurchase?->vendor?->name ?? '—' }}</span>
                             @if($firstPurchase)
                                 <a href="{{ route('tsp.purchases.edit', $firstPurchase) }}" class="tsp-circle-btn tsp-circle-edit tsp-no-print" title="Edit Purchase">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                    <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                 </a>
                                 <form method="POST" action="{{ route('tsp.purchases.destroy', $firstPurchase) }}" data-confirm-delete="Are you sure you want to delete this record?" style="display:inline;">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="tsp-circle-btn tsp-circle-del tsp-no-print" title="Delete Purchase">
-                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                     </button>
                                 </form>
                             @endif
@@ -428,10 +428,10 @@
                         @if($firstSale)
                             <div class="tsp-strip-actions">
                                 <a href="{{ route('tsp.sales.edit', $firstSale) }}" class="tsp-circle-btn tsp-circle-edit tsp-no-print" title="Edit Sale">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                    <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                 </a>
                                 <a href="{{ route('tsp.sales.show', $firstSale) }}" class="tsp-circle-btn tsp-circle-view tsp-no-print" title="View Sales Invoice">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                 </a>
                             </div>
                         @endif

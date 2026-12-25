@@ -42,19 +42,19 @@
         @endphp
         <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <a href="{{ $onFirst ? '#' : $paginator->url(1) }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="First page" title="First">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                <i class="fa-solid fa-angles-left" style="font-size:16px;" aria-hidden="true"></i>
             </a>
             <a href="{{ $paginator->previousPageUrl() ?: '#' }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="Previous page" title="Previous">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <i class="fa-solid fa-angle-left" style="font-size:16px;" aria-hidden="true"></i>
             </a>
             @for($p = $startPg; $p <= $endPg; $p++)
                 <a href="{{ $paginator->url($p) }}" class="erp-pagi-btn {{ $p === $cur ? 'is-active' : '' }}" style="{{ $p === $cur ? $btnActive : $btnNormal }}">{{ $p }}</a>
             @endfor
             <a href="{{ $paginator->nextPageUrl() ?: '#' }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Next page" title="Next">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                <i class="fa-solid fa-angle-right" style="font-size:16px;" aria-hidden="true"></i>
             </a>
             <a href="{{ !$hasMore ? '#' : $paginator->url($lastPg) }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Last page" title="Last">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>
+                <i class="fa-solid fa-angles-right" style="font-size:16px;" aria-hidden="true"></i>
             </a>
         </div>
     @endif

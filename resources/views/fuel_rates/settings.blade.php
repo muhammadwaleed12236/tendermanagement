@@ -157,7 +157,7 @@
                 </svg>
                 <div class="flex items-center gap-3.5 relative z-10">
                     <div class="fs-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-gear"></i>
+                        <x-master-icon type="fuel_settings" />
                     </div>
                     <div class="w-0.5 h-9 bg-white/55"></div>
                     <div>
@@ -181,7 +181,7 @@
                     <div class="fs-section-bar">
                         <div class="flex items-stretch">
                             <div class="fs-curved-tab">
-                                <span class="fs-tab-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                                <span class="fs-tab-ico"><i class="fa-solid fa-calendar-check"></i></span>
                                 <span>Weekly Off Days</span>
                             </div>
                             <svg width="26" height="42" viewBox="0 0 34 48" preserveAspectRatio="none" style="margin-left:-1px;"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
@@ -264,7 +264,7 @@
                     <div class="fs-section-bar">
                         <div class="flex items-stretch">
                             <div class="fs-curved-tab">
-                                <span class="hl-tab-ico fs-tab-ico"><i class="fa-regular fa-calendar"></i></span>
+                                <span class="hl-tab-ico fs-tab-ico"><i class="fa-solid fa-calendar"></i></span>
                                 <span>Holiday Calendar</span>
                             </div>
                             <svg width="26" height="42" viewBox="0 0 34 48" preserveAspectRatio="none" style="margin-left:-1px;"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>
@@ -320,7 +320,7 @@
                                                       onsubmit="return window.confirmDelete(this, 'Remove this holiday entry?')">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="tr-act-btn tr-act-delete"><i class="fa-regular fa-trash-can text-[12px]"></i></button>
+                                                    <button type="submit" class="tr-act-btn tr-act-delete"><i class="fa-solid fa-trash-can text-[12px]"></i></button>
                                                 </form>
                                             </td>
                                         </tr>

@@ -547,7 +547,7 @@
 <div class="adv-masthead no-print">
     <div class="adv-masthead-left">
         <div class="adv-masthead-icon" aria-hidden="true">
-            <i class="fa-solid fa-coins"></i>
+            <x-master-icon type="advance_payment" />
         </div>
         <div class="adv-masthead-divider" aria-hidden="true"></div>
         <div>

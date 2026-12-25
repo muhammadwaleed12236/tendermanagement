@@ -197,7 +197,7 @@
                     </a>
 
                     <button type="submit" class="px-6 py-2.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <i class="fa-solid fa-check" style="font-size:13.5px;" aria-hidden="true"></i>
                         <span>Record Expense & Deduct</span>
                     </button>
                 </div>

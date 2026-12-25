@@ -34,7 +34,7 @@
             <span>Print / Save PDF</span>
         </button>
         <a href="{{ route('epads.index') }}" class="btn">
-            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+            <i class="fa-solid fa-arrow-left" style="font-size:13.5px;" aria-hidden="true"></i>
             <span>Back to List</span>
         </a>
     </div>

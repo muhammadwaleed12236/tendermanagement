@@ -37,19 +37,19 @@
                 <button type="button" onclick="openTenderInfoModal()" 
                         class="px-3.5 py-2 bg-white hover:bg-stone-50 text-stone-700 border border-[#e5ded4] text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5"
                         title="Tender Specifications & Info">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <i class="fa-solid fa-circle-info text-blue-600" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Tender Info</span>
                 </button>
 
                 @if(Auth::check() && Auth::user()->isAdmin())
                     <a href="{{ route('tenders.edit', $tender) }}" class="px-4 py-2 bg-white hover:bg-stone-50 text-stone-700 border border-[#e5ded4] text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        <i class="fa-solid fa-pen text-stone-500" style="font-size:13.5px;" aria-hidden="true"></i>
                         <span>Edit Tender</span>
                     </a>
 
                     @if($tender->status === 'draft' || $tender->is_draft)
                         <button type="button" onclick="confirmDeleteDraftShow()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <i class="fa-solid fa-trash text-rose-500" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Delete Draft</span>
                         </button>
                         <form id="deleteDraftFormShow" action="{{ route('tenders.destroy', $tender) }}" method="POST" class="hidden">
@@ -331,7 +331,7 @@
                                     <div class="flex justify-end">
                                         <button type="submit" class="px-5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2">
                                             <span>Submit Stage 1 Decision</span>
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                            <i class="fa-solid fa-arrow-right" style="font-size:13.5px;" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                 </form>
@@ -371,7 +371,7 @@
                                     <div id="win_docs_panel" class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-3">
                                         <div class="flex items-center justify-between">
                                             <div class="font-bold text-xs text-amber-950 flex items-center gap-1.5">
-                                                <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                                <i class="fa-solid fa-file-lines text-amber-700" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 <span>Post-Award Documents Submission (2 Required Letters):</span>
                                             </div>
                                             <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
@@ -674,7 +674,7 @@
                                                class="w-full text-xs text-stone-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-orange-800">
                                         @if($tender->letter_of_intent_file)
                                             <div class="mt-1 flex items-center gap-1.5">
-                                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                                <i class="fa-solid fa-file-lines text-emerald-600" style="font-size:12px;" aria-hidden="true"></i>
                                                 <a href="{{ asset('storage/' . $tender->letter_of_intent_file) }}" target="_blank" class="text-xs font-bold text-orange-700 hover:underline">
                                                     View / Download Uploaded LOI Document
                                                 </a>
@@ -726,7 +726,7 @@
                                                class="w-full text-xs text-stone-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-50 file:text-orange-800">
                                         @if($tender->award_letter_file)
                                             <div class="mt-1 flex items-center gap-1.5">
-                                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                                <i class="fa-solid fa-file-lines text-emerald-600" style="font-size:12px;" aria-hidden="true"></i>
                                                 <a href="{{ asset('storage/' . $tender->award_letter_file) }}" target="_blank" class="text-xs font-bold text-orange-700 hover:underline">
                                                     View / Download Uploaded Award Document
                                                 </a>
@@ -764,7 +764,7 @@
                                 Both checkboxes must be ticked to transition status to <strong>Documents Completed</strong>.
                             </div>
                             <button type="submit" class="px-6 py-2.5 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <i class="fa-solid fa-check" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>Save & Update Documentation Status</span>
                             </button>
                         </div>
@@ -858,7 +858,7 @@
                     @if(Auth::check() && Auth::user()->isAdmin())
                         <button type="button" onclick="document.getElementById('edit_financials_form').classList.toggle('hidden')" 
                                 class="px-4 py-2 text-xs font-bold bg-[#fcfaf7] hover:bg-stone-100 text-stone-700 border border-[#e5ded4] rounded-xl shadow-xs transition flex items-center gap-1.5 self-start sm:self-auto">
-                            <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <i class="fa-solid fa-pen text-orange-600" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Update Fees / Bid Security</span>
                         </button>
                     @endif
@@ -919,7 +919,7 @@
                             @if($tender->tender_fee_receipt_file)
                                 <div class="pt-1">
                                     <a href="{{ asset('storage/' . $tender->tender_fee_receipt_file) }}" target="_blank" class="text-xs font-bold text-orange-700 hover:underline flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <i class="fa-solid fa-download" style="font-size:12px;" aria-hidden="true"></i>
                                         <span>Download Tender Fee Payment Receipt</span>
                                     </a>
                                 </div>
@@ -983,7 +983,7 @@
                             <div class="pt-1 flex items-center justify-between">
                                 @if($tender->bid_security_file)
                                     <a href="{{ asset('storage/' . $tender->bid_security_file) }}" target="_blank" class="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <i class="fa-solid fa-download" style="font-size:12px;" aria-hidden="true"></i>
                                         <span>Download CDR / Pay Order Scan</span>
                                     </a>
                                 @else
@@ -1215,7 +1215,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-2xl bg-orange-100/70 border border-orange-200/60 flex items-center justify-center text-orange-600 shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <i class="fa-solid fa-file-lines" style="font-size:17px;" aria-hidden="true"></i>
                             </div>
                             <div>
                                 <div class="text-sm font-bold text-stone-900">Tender Document</div>
@@ -1229,7 +1229,7 @@
                             </div>
                         </div>
                         <a href="{{ route('tenders.download-document', $tender) }}" download class="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-2 shadow-xs shrink-0">
-                            <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <i class="fa-solid fa-download text-orange-400" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Download Tender Document</span>
                         </a>
                     </div>
@@ -1357,7 +1357,7 @@
             <!-- Bottom Navigation: Back to Tenders Register / Management -->
             <div class="flex items-center justify-between pt-2">
                 <a href="{{ $backUrl }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white border border-[#e5ded4] text-stone-700 hover:text-stone-900 hover:bg-stone-50 font-bold text-xs shadow-xs transition">
-                    <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    <i class="fa-solid fa-arrow-left text-stone-500" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>{{ $backBottomText }}</span>
                 </a>
             </div>
@@ -1372,7 +1372,7 @@
             <div class="p-4 px-6 bg-white/80 backdrop-blur-xs border-b border-[#e5ded4] flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-bold shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <i class="fa-solid fa-circle-info" style="font-size:13.5px;" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h4 class="font-black text-sm text-stone-900 truncate">Tender Specifications & Scope of Work</h4>
@@ -1412,7 +1412,7 @@
                         <div class="flex items-center justify-between gap-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-2xl bg-orange-100/70 border border-orange-200/60 flex items-center justify-center text-orange-600 shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <div>
                                     <div class="text-sm font-bold text-stone-900">Tender Document</div>
@@ -1426,7 +1426,7 @@
                                 </div>
                             </div>
                             <a href="{{ route('tenders.download-document', $tender) }}" target="_blank" class="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-2 shadow-xs shrink-0">
-                                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                <i class="fa-solid fa-download text-orange-400" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>Download Tender Document</span>
                             </a>
                         </div>

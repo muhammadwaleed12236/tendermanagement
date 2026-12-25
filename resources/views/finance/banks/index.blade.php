@@ -19,7 +19,7 @@
                         <div class="bnk-wave-val">
                             <span>{{ $isUnlocked ? 'Rs. ' . number_format($bankBalance, 2) : 'Rs. ********' }}</span>
                             @if(!$isUnlocked)
-                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-solid fa-eye-slash"></i></button>
                             @endif
                         </div>
                     </div>
@@ -33,7 +33,7 @@
                         <div class="bnk-wave-val" style="color:#15803D;">
                             <span>{{ $isUnlocked ? 'Rs. ' . number_format($cashBalance, 2) : 'Rs. ********' }}</span>
                             @if(!$isUnlocked)
-                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-solid fa-eye-slash"></i></button>
                             @endif
                         </div>
                     </div>
@@ -47,7 +47,7 @@
                         <div class="bnk-wave-val" style="color:#C2410C;">
                             <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayInflow, 2) : 'Rs. ********' }}</span>
                             @if(!$isUnlocked)
-                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-solid fa-eye-slash"></i></button>
                             @endif
                         </div>
                     </div>
@@ -61,7 +61,7 @@
                         <div class="bnk-wave-val" style="color:#B91C1C;">
                             <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayOutflow, 2) : 'Rs. ********' }}</span>
                             @if(!$isUnlocked)
-                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-solid fa-eye-slash"></i></button>
                             @endif
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                         <div class="bnk-wave-val" style="color:#6D28D9;">
                             <span>{{ $isUnlocked ? 'Rs. ' . number_format($netPosition, 2) : 'Rs. ********' }}</span>
                             @if(!$isUnlocked)
-                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-regular fa-eye-slash"></i></button>
+                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password to view"><i class="fa-solid fa-eye-slash"></i></button>
                             @endif
                         </div>
                     </div>
@@ -145,7 +145,7 @@
                                                 Rs. {{ number_format($acc->opening_balance, 2) }}
                                             @else
                                                 <span>Rs. ********</span>
-                                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password"><i class="fa-regular fa-eye-slash"></i></button>
+                                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password"><i class="fa-solid fa-eye-slash"></i></button>
                                             @endif
                                         </td>
                                         <td style="font-weight:800;color:#0B2863;">
@@ -153,7 +153,7 @@
                                                 Rs. {{ number_format($acc->current_balance, 2) }}
                                             @else
                                                 <span>Rs. ********</span>
-                                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password"><i class="fa-regular fa-eye-slash"></i></button>
+                                                <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn" title="Verify password"><i class="fa-solid fa-eye-slash"></i></button>
                                             @endif
                                         </td>
                                         <td>
@@ -206,11 +206,11 @@
 
                     <div style="padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;" class="bnk-sec-items-grid">
                         @foreach([
-                            ['fa-regular fa-eye-slash', 'Hide / Show Balance (Password Verified)'],
+                            ['fa-solid fa-eye-slash', 'Hide / Show Balance (Password Verified)'],
                             ['fa-solid fa-shield-halved', 'Two-Factor Authentication (2FA)'],
                             ['fa-solid fa-users-gear', 'Role-Based Access & Permissions'],
                             ['fa-solid fa-lock', 'Auto Session Lock (Inactivity)'],
-                            ['fa-regular fa-credit-card', 'Account Number Masking (****5678)'],
+                            ['fa-solid fa-credit-card', 'Account Number Masking (****5678)'],
                             ['fa-solid fa-database', 'Data Encryption (At Rest & In Transit)'],
                             ['fa-solid fa-clipboard-list', 'Activity Logs (View, Add, Edit, Transfer)'],
                             ['fa-solid fa-arrows-rotate', 'Automatic Data Backup (Daily)'],
@@ -245,7 +245,7 @@
                                     <i class="fa-solid fa-cloud" style="font-size:15px;"></i>
                                     <span>Online (Cloud) &ndash; Recommended</span>
                                 </span>
-                                <i :class="storageMode === 'cloud' ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"
+                                <i :class="storageMode === 'cloud' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle'"
                                    style="color:#16A34A;font-size:17px;flex-shrink:0;"></i>
                             </div>
                             <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#1E293B;font-weight:600;">
@@ -263,7 +263,7 @@
                                     <i class="fa-solid fa-desktop" style="font-size:14px;"></i>
                                     <span>Offline (Local)</span>
                                 </span>
-                                <i :class="storageMode === 'local' ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"
+                                <i :class="storageMode === 'local' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle'"
                                    style="color:#0052B4;font-size:17px;flex-shrink:0;"></i>
                             </div>
                             <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#334155;font-weight:600;">

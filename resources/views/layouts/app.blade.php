@@ -1155,7 +1155,222 @@
                 }
             @endif
 
-            @if($erpHasFontOverrides)
+                /* Global UI Consistency Rules: Boxless 3D Master Header Icons, Uniform Section Tabs & Form Labels */
+                .erp-master-3d-ico,
+                .erp-main-content .tr-header-icon,
+                .erp-main-content .tender-banner-icon-box,
+                .erp-main-content .tcm-header-icon,
+                .erp-main-content .td-banner-icon,
+                .erp-main-content .ad-banner-icon,
+                .erp-main-content .tsp-banner-icon,
+                .erp-main-content .epf-banner-icon,
+                .erp-main-content .epe-banner-icon,
+                .erp-main-content .ep-banner-icon,
+                .erp-main-content .epr-banner-icon,
+                .erp-main-content .eps-banner-icon,
+                .erp-main-content .bill-header-icon,
+                .erp-main-content .pol-header-icon,
+                .erp-main-content .dbr-header-icon,
+                .erp-main-content .rtp-header-icon,
+                .erp-main-content .fr-header-icon,
+                .erp-main-content .hl-banner-icon,
+                .erp-main-content .fs-banner-icon,
+                .erp-main-content .chq-topbar-icon,
+                .erp-main-content .dcf-banner-icon,
+                .erp-main-content .dcc-header-icon,
+                .erp-main-content .ds-banner-icon,
+                .erp-main-content .pic-header-icon,
+                .erp-main-content .dbl-header-icon,
+                .erp-main-content .dba-banner-icon,
+                .erp-main-content .bi-banner-icon,
+                .erp-main-content .ii-banner-icon,
+                .erp-main-content .rs-banner-icon,
+                .erp-main-content .bnk-banner-icon,
+                .erp-main-content .exp-master-icon,
+                .erp-main-content .cmp-banner-icon,
+                .erp-main-content .lhd-banner-icon,
+                .erp-main-content .lh-banner-icon,
+                .erp-main-content .bsn-banner-icon,
+                .erp-main-content .usr-banner-icon,
+                .erp-main-content .usrf-banner-icon,
+                .erp-main-content .rol-banner-icon,
+                .erp-main-content .act-banner-icon,
+                .erp-main-content .adv-masthead-icon,
+                .erp-main-content .tdl-banner-icon {
+                    width: 54px !important;
+                    height: 54px !important;
+                    padding: 0 !important;
+                    border: none !important;
+                    border-radius: 0 !important;
+                    background: transparent !important;
+                    box-shadow: none !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    flex-shrink: 0 !important;
+                }
+                .erp-master-3d-ico-sm {
+                    width: 42px !important;
+                    height: 42px !important;
+                    padding: 0 !important;
+                    border: none !important;
+                    border-radius: 0 !important;
+                    background: transparent !important;
+                    box-shadow: none !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    flex-shrink: 0 !important;
+                }
+
+                /* Uniform Section Tab Font Size (16px) & Icon Circle Size (30px / 15px) Across Software */
+                .erp-main-content [class*="-section-bar"]:not(.chq-section-bar),
+                .erp-main-content [class*="-section-strip"],
+                .erp-main-content .adv-panel-head {
+                    min-height: 46px !important;
+                }
+                .erp-main-content [class*="-curved-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content .adv-panel-title,
+                .erp-main-content .ts-curved-tab {
+                    font-size: 16px !important;
+                    font-weight: 700 !important;
+                    line-height: 22px !important;
+                    gap: 10px !important;
+                }
+                .erp-main-content [class*="-curved-tab-cap"],
+                .erp-main-content svg[class*="-curved-cap"],
+                .erp-main-content [class*="-curved-tab"] + svg[viewBox="0 0 34 48"],
+                .erp-main-content [class*="-section-tab"] + svg[viewBox="0 0 34 48"] {
+                    height: auto !important;
+                    min-height: 46px !important;
+                }
+                .erp-main-content [class*="-curved-tab"] [class*="-tab-circle"],
+                .erp-main-content [class*="-curved-tab"] [class*="-tab-ico"],
+                .erp-main-content [class*="-curved-tab"] [class*="-tab-icon"],
+                .erp-main-content [class*="-section-tab"] [class*="-tab-circle"],
+                .erp-main-content [class*="-section-tab"] [class*="-tab-ico"],
+                .erp-main-content [class*="-section-tab"] [class*="-tab-icon"],
+                .erp-main-content .adv-panel-title .adv-tab-ico,
+                .erp-main-content .ts-curved-tab .ts-tab-ico,
+                .erp-main-content .chq-tab-pill .chq-tab-ico {
+                    width: 30px !important;
+                    height: 30px !important;
+                    min-width: 30px !important;
+                    min-height: 30px !important;
+                    border-radius: 50% !important;
+                    background: #FFFFFF !important;
+                    border: none !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    flex-shrink: 0 !important;
+                    font-size: 15px !important;
+                    line-height: 1 !important;
+                    box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16) !important;
+                }
+                .erp-main-content [class*="-curved-tab"]:not(.dash-curved-tab):not(.epf-section-tab-green):not(.epe-section-tab-green) [class*="-tab-circle"],
+                .erp-main-content [class*="-section-tab"]:not(.epf-section-tab-green):not(.epe-section-tab-green) [class*="-tab-ico"],
+                .erp-main-content [class*="-section-tab"]:not(.epf-section-tab-green):not(.epe-section-tab-green) [class*="-tab-icon"],
+                .erp-main-content .adv-panel-title .adv-tab-ico {
+                    color: #0866D9 !important;
+                }
+                .erp-main-content .dash-curved-tab .dash-tab-ico {
+                    width: 30px !important;
+                    height: 30px !important;
+                    min-width: 30px !important;
+                    min-height: 30px !important;
+                    border-radius: 50% !important;
+                    background: #FFFFFF !important;
+                    color: #0866D9 !important;
+                    border: none !important;
+                    font-size: 15px !important;
+                    box-shadow: 0 2px 6px rgba(0, 18, 52, 0.22) !important;
+                }
+                .erp-main-content [class*="-tab-circle"] i,
+                .erp-main-content [class*="-tab-ico"] i,
+                .erp-main-content [class*="-tab-icon"] i {
+                    font-size: 15px !important;
+                    line-height: 1 !important;
+                }
+                .erp-main-content [class*="-curved-tab"] > i,
+                .erp-main-content [class*="-section-tab"] > i,
+                .erp-main-content .adv-panel-title > i {
+                    width: 30px !important;
+                    height: 30px !important;
+                    min-width: 30px !important;
+                    min-height: 30px !important;
+                    border-radius: 50% !important;
+                    background: #FFFFFF !important;
+                    color: #0866D9 !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    flex-shrink: 0 !important;
+                    font-size: 15px !important;
+                    line-height: 1 !important;
+                    box-shadow: 0 1px 4px rgba(0, 38, 100, 0.16) !important;
+                }
+                .erp-main-content [class*="-tab-circle"] svg,
+                .erp-main-content [class*="-tab-ico"] svg,
+                .erp-main-content [class*="-tab-icon"] svg {
+                    width: 15px !important;
+                    height: 15px !important;
+                }
+
+                /* Uniform Form Field Label Size Software-Wide (Matches Create New Tender 13px / 700) */
+                .erp-main-content .tender-label,
+                .erp-main-content .bill-field-label,
+                .erp-main-content .pol-field-label,
+                .erp-main-content .dbr-field-label,
+                .erp-main-content .cmp-field-label,
+                .erp-main-content .act-field-label,
+                .erp-main-content .bsn-filter-lbl,
+                .erp-main-content .pic-form-label,
+                .erp-main-content .epf-field label,
+                .erp-main-content .epe-field label,
+                .erp-main-content .ep-field label,
+                .erp-main-content .epr-lbl,
+                .erp-main-content .td-field-label,
+                .erp-main-content .td-inline-label,
+                .erp-main-content .dcf-label,
+                .erp-main-content .dcc-field-label,
+                .erp-main-content .ds-label,
+                .erp-main-content .adv-label,
+                .erp-main-content .adv-field label,
+                .erp-main-content .chq-label,
+                .erp-main-content .chq-field label,
+                .erp-main-content .fr-label,
+                .erp-main-content .fs-label,
+                .erp-main-content .hl-label,
+                .erp-main-content .tdl-label,
+                .erp-main-content .tdl-field-box label,
+                .erp-main-content .usrf-label,
+                .erp-main-content .rs-label,
+                .erp-main-content .bi-label,
+                .erp-main-content .bi-field label,
+                .erp-main-content .ii-label,
+                .erp-main-content .ii-field label,
+                .erp-main-content .dba-label,
+                .erp-main-content .dba-field label,
+                .erp-main-content .bnk-label,
+                .erp-main-content .bnk-field label,
+                .erp-main-content .exp-label,
+                .erp-main-content .ad-label,
+                .erp-main-content .lhd-label,
+                .erp-main-content .dbl-field-label,
+                .erp-main-content .tsp-f-label,
+                .erp-main-content .prof-label,
+                .erp-main-content .cp-label,
+                .erp-main-content [class*="-field-label"],
+                .erp-main-content [class*="-form-label"] {
+                    font-size: 13px !important;
+                    font-weight: 700 !important;
+                    line-height: 1.35 !important;
+                    white-space: normal !important;
+                }
+
+                @if($erpHasFontOverrides)
                 /* Dynamic Centralized Font System Variable Overrides (Zero Italic) */
                 .erp-main-content,
                 .erp-main-content *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
@@ -1441,6 +1656,7 @@
         </style>
     </head>
     <body class="font-sans antialiased text-slate-800 bg-[#F5F8FE] {{ request()->routeIs('dashboard') ? 'is-erp-dashboard' : '' }}" x-data="{ sidebarOpen: false, sidebarCollapsed: localStorage.getItem('erp_sidebar_collapsed') === '1' }">
+        @include('partials.svg_3d_defs')
         <div class="min-h-screen flex flex-col w-full erp-app-root bg-[#F5F8FE]">
             <!-- Top Executive Header Bar -->
             @include('layouts.navigation')
@@ -1474,10 +1690,7 @@
             <div style="width:100%; max-width:342px; background:#FFFFFF; border:1.5px solid #BFD7F4; border-radius:16px; overflow:hidden; box-shadow:0 18px 40px rgba(15, 23, 42, 0.30), 0 6px 18px rgba(37, 99, 235, 0.14); font-family:'Inter', system-ui, -apple-system, sans-serif;">
                 <div style="background:linear-gradient(180deg, #EC1C24 0%, #C40808 100%); padding:11px 16px; display:flex; align-items:center; justify-content:space-between; color:#FFFFFF;">
                     <div style="display:flex; align-items:center; gap:9px;">
-                        <svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5h17M8.5 6.5V4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2m2.2 0v12.2a1.8 1.8 0 0 1-1.8 1.8H8.1a1.8 1.8 0 0 1-1.8-1.8V6.5h11.4z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 10.2v6.6M14 10.2v6.6"/>
-                        </svg>
+                        <i class="fa-solid fa-trash-can" style="font-size:19px;" aria-hidden="true"></i>
                         <span id="globalConfirmDeleteTitle" style="font-size:16px; font-weight:700; letter-spacing:-0.01em;">Confirm Delete</span>
                     </div>
                     <button type="button" id="globalConfirmDeleteClose" aria-label="Close"
@@ -1486,10 +1699,7 @@
 
                 <div style="background:#FFFFFF; padding:22px 24px 20px; text-align:center;">
                     <div style="width:68px; height:68px; border-radius:50%; background:linear-gradient(180deg, #FF535D 0%, #EE2430 100%); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; box-shadow:0 6px 16px rgba(238, 36, 48, 0.30);">
-                        <svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5h17M8.5 6.5V4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2m2.2 0v12.2a1.8 1.8 0 0 1-1.8 1.8H8.1a1.8 1.8 0 0 1-1.8-1.8V6.5h11.4z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 10.2v6.6M14 10.2v6.6"/>
-                        </svg>
+                        <i class="fa-solid fa-trash-can" style="font-size:28px;" aria-hidden="true"></i>
                     </div>
                     <p id="globalConfirmDeleteMsg" style="margin:0 auto 19px; max-width:255px; font-size:14px; font-weight:600; color:#0F172A; line-height:1.45;">
                         Are you sure you want to delete this record?

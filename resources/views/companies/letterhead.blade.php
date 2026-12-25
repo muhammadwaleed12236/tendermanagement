@@ -521,7 +521,7 @@
 
                 <div class="lhd-banner-left">
                     <div class="lhd-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-file-lines"></i>
+                        <x-master-icon type="letterheads" />
                     </div>
                     <div class="lhd-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -572,7 +572,7 @@
             <!-- Alerts -->
             @if(session('success'))
                 <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 8px;">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <i class="fa-solid fa-check" style="font-size:16px;" aria-hidden="true"></i>
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
@@ -617,7 +617,7 @@
                                        :style="form.letterhead_type === 'header_footer' ? 'border-color: #1f62d6; background: #eff6ff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'"
                                        @click="activePreviewSource = 'custom'">
                                     <input type="radio" name="letterhead_type" value="header_footer" x-model="form.letterhead_type" class="sr-only">
-                                    <svg width="18" height="18" style="color: #1f62d6; margin-bottom: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 19h16M4 12h16"/></svg>
+                                    <i class="fa-solid fa-bars" style="color: #1f62d6; margin-bottom: 4px; font-size:16px;" aria-hidden="true"></i>
                                     <div style="font-size: 0.7rem; font-weight: 800; line-height: 1.2;">Header &amp; Footer</div>
                                     <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">2 Banners</div>
                                 </label>
@@ -627,7 +627,7 @@
                                        :style="form.letterhead_type === 'full_page' ? 'border-color: #1f62d6; background: #eff6ff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'"
                                        @click="activePreviewSource = 'custom'">
                                     <input type="radio" name="letterhead_type" value="full_page" x-model="form.letterhead_type" class="sr-only">
-                                    <svg width="18" height="18" style="color: #1f62d6; margin-bottom: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <i class="fa-solid fa-image" style="color: #1f62d6; margin-bottom: 4px; font-size:16px;" aria-hidden="true"></i>
                                     <div style="font-size: 0.7rem; font-weight: 800; line-height: 1.2;">Full A4 Sheet</div>
                                     <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">1 Full Image</div>
                                 </label>
@@ -636,7 +636,7 @@
                                        style="border: 2px solid;"
                                        :style="form.letterhead_type === 'system_default' ? 'border-color: #1f62d6; background: #eff6ff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'">
                                     <input type="radio" name="letterhead_type" value="system_default" x-model="form.letterhead_type" class="sr-only">
-                                    <svg width="18" height="18" style="color: #1f62d6; margin-bottom: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                                    <i class="fa-solid fa-code" style="color: #1f62d6; margin-bottom: 4px; font-size:16px;" aria-hidden="true"></i>
                                     <div style="font-size: 0.7rem; font-weight: 800; line-height: 1.2;">Built-in Layout</div>
                                     <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">Official / HTML</div>
                                 </label>

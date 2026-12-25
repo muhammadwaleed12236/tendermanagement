@@ -40,13 +40,13 @@
     <!-- Top Action Bar (hidden when printing) -->
     <div class="max-w-4xl mx-auto mb-6 flex items-center justify-between no-print">
         <a href="{{ route('tenders.show', $tender) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-300 text-stone-700 hover:text-stone-900 hover:bg-stone-50 font-bold text-xs shadow-sm transition">
-            <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            <i class="fa-solid fa-arrow-left text-stone-500" style="font-size:13.5px;" aria-hidden="true"></i>
             <span>Back to Tender</span>
         </a>
 
         <div class="flex items-center gap-3">
             <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-xs shadow-md transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <i class="fa-solid fa-print" style="font-size:13.5px;" aria-hidden="true"></i>
                 <span>Print / Save as PDF</span>
             </button>
         </div>
@@ -112,7 +112,7 @@
             <!-- Key Tender Parameters Table -->
             <div>
                 <h3 class="text-xs font-black tracking-wider text-stone-900 mb-3 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <i class="fa-solid fa-calendar-days text-orange-600" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Critical Dates & Financial Deadlines</span>
                 </h3>
 

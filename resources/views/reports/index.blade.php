@@ -9,7 +9,7 @@
                 </div>
                 <h2 class="font-extrabold text-2xl text-slate-900 tracking-tight flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200 shadow-2xs">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        <i class="fa-solid fa-chart-column" style="font-size:17px;" aria-hidden="true"></i>
                     </span>
                     <span>Reports & Analytics</span>
                 </h2>
@@ -21,7 +21,7 @@
             <!-- Quick Action -->
             <div class="flex items-center gap-2">
                 <a href="{{ route('reports.master-data') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <i class="fa-solid fa-chart-column" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Open Master Data Management</span>
                 </a>
             </div>
@@ -46,10 +46,10 @@
                     <div class="pt-2 flex flex-wrap items-center gap-3">
                         <a href="{{ route('reports.master-data') }}" class="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-md hover:bg-amber-50 transition inline-flex items-center gap-2">
                             <span>Open Master Data Report</span>
-                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            <i class="fa-solid fa-arrow-right text-amber-600" style="font-size:13.5px;" aria-hidden="true"></i>
                         </a>
                         <a href="{{ route('reports.master-data.export', ['format' => 'xls']) }}" class="px-4 py-2.5 rounded-xl bg-amber-900/40 hover:bg-amber-900/60 text-white font-bold text-xs border border-white/20 transition inline-flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <i class="fa-solid fa-download" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Download Full Excel (.xls)</span>
                         </a>
                     </div>
@@ -76,7 +76,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shadow-2xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    <i class="fa-solid fa-chart-column" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-800">Core</span>
                             </div>
@@ -91,7 +91,7 @@
                             <span class="text-[11px] font-bold text-amber-700 font-mono">{{ number_format($totalItemsCount) }} Records</span>
                             <a href="{{ route('reports.master-data') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
                                 <span>Open Report</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -101,7 +101,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold shadow-2xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    <i class="fa-solid fa-calendar-days" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">Daily</span>
                             </div>
@@ -116,7 +116,7 @@
                             <span class="text-[11px] font-bold text-slate-600 font-mono">{{ number_format($totalBillsCount) }} Bills</span>
                             <a href="{{ route('bills.daily-report') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
                                 <span>Open Report</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -126,7 +126,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shadow-2xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">Tenders</span>
                             </div>
@@ -141,7 +141,7 @@
                             <span class="text-[11px] font-bold text-slate-600">Procurement</span>
                             <a href="{{ route('tenders.reports') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
                                 <span>Open Tender &amp; Contract Management</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -151,7 +151,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shadow-2xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <i class="fa-solid fa-sack-dollar" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800">Finance</span>
                             </div>
@@ -166,7 +166,7 @@
                             <span class="text-[11px] font-bold text-slate-600 font-mono">{{ $totalDepartments }} Departments</span>
                             <a href="{{ route('releases.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
                                 <span>Open Report</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -176,7 +176,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold shadow-2xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                    <i class="fa-solid fa-money-bill-wave" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800">Payments</span>
                             </div>
@@ -191,7 +191,7 @@
                             <span class="text-[11px] font-bold text-slate-600">Disbursements</span>
                             <a href="{{ route('cheques.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
                                 <span>Open Report</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -201,7 +201,7 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold shadow-2xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <i class="fa-solid fa-clock" style="font-size:17px;" aria-hidden="true"></i>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">Security</span>
                             </div>
@@ -216,7 +216,7 @@
                             <span class="text-[11px] font-bold text-slate-600">Security</span>
                             <a href="{{ route('activity-logs.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
                                 <span>Open Report</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>

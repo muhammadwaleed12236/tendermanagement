@@ -67,7 +67,7 @@
 
                 <div class="exp-master-left">
                     <div class="exp-master-icon" aria-hidden="true">
-                        @include('expenses_module.partials.icon', ['name' => $meta['icon'] ?? 'office', 'variant' => 'outline'])
+                        <x-master-icon type="expenses" />
                     </div>
                     <div class="exp-master-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
@@ -139,7 +139,7 @@
 
                 <div class="exp-wave-kpi kpi-amber">
                     <div class="exp-wave-kpi-ico" aria-hidden="true">
-                        <i class="fa-regular fa-clock"></i>
+                        <i class="fa-solid fa-clock"></i>
                     </div>
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">{{ $isBillLedger ? 'Outstanding / Due' : 'Pending / Upcoming' }}</div>
@@ -222,7 +222,7 @@
                                     @click="$dispatch('open-expense-create', { category: '{{ $category }}' })"
                                     class="exp-btn-outline"
                                     style="height:34px;font-size:12.5px;border-color:#9DC0EC;color:#0B2863;">
-                                <i class="fa-regular fa-square-plus"></i>
+                                <i class="fa-solid fa-square-plus"></i>
                                 <span>Add Entry</span>
                             </button>
                         @endif
@@ -475,11 +475,11 @@
                                                 @endif
                                             </td>
                                             <td style="white-space:nowrap;">
-                                                <i class="fa-regular fa-calendar" style="color:#64748B;margin-right:4px;"></i>
+                                                <i class="fa-solid fa-calendar" style="color:#64748B;margin-right:4px;"></i>
                                                 {{ !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('M d, Y') : ($e->expense_date ? $e->expense_date->format('M d, Y') : '-') }}
                                             </td>
                                             <td style="white-space:nowrap;">
-                                                <i class="fa-regular fa-calendar-check" style="color:#64748B;margin-right:4px;"></i>
+                                                <i class="fa-solid fa-calendar-check" style="color:#64748B;margin-right:4px;"></i>
                                                 {{ $e->due_date ? $e->due_date->format('M d, Y') : '-' }}
                                             </td>
                                             <td><strong style="color:var(--cat-text);">PKR {{ number_format($e->amount, 0) }}</strong></td>
@@ -547,7 +547,7 @@
                                             @elseif($isPartial)
                                                 <span class="exp-badge exp-badge-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partial</span>
                                             @else
-                                                <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> {{ $isBillLedger ? 'Outstanding' : 'Pending' }}</span>
+                                                <span class="exp-badge exp-badge-pending"><i class="fa-solid fa-clock"></i> {{ $isBillLedger ? 'Outstanding' : 'Pending' }}</span>
                                             @endif
                                             @if($category === 'department_daily_expenses')
                                                 @php $et = strtolower((string) ($m['entry_type'] ?? 'debit')); @endphp

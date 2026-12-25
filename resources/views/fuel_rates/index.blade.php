@@ -560,7 +560,7 @@
 
                 <div class="fr-header-left">
                     <div class="fr-header-icon" aria-hidden="true">
-                        <i class="fa-solid fa-gas-pump"></i>
+                        <x-master-icon type="fuel_rates" />
                     </div>
                     <div class="fr-banner-divider"></div>
                     <div>
@@ -662,7 +662,7 @@
                     <div class="fr-section-bar">
                         <div class="fr-tab-left">
                             <div class="fr-curved-tab">
-                                <span class="fr-tab-circle"><i class="fa-regular fa-calendar-days"></i></span>
+                                <span class="fr-tab-circle"><i class="fa-solid fa-calendar-days"></i></span>
                                 <span>Daily Fuel Rates</span>
                             </div>
                             <svg class="fr-curved-tab-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
@@ -710,8 +710,8 @@
                                             <th style="width:38px;"><input type="checkbox" id="frSelectAll" onclick="toggleAllFuelChecks(this)" title="Select All Rows" style="width:15px;height:15px;accent-color:#1565C0;cursor:pointer;"></th>
                                         @endif
                                         <th style="width:64px;white-space:nowrap;">Sr. No.</th>
-                                        <th><i class="fa-regular fa-calendar mr-1 text-blue-700"></i>Date</th>
-                                        <th><i class="fa-regular fa-clock mr-1 text-blue-700"></i>Day</th>
+                                        <th><i class="fa-solid fa-calendar mr-1 text-blue-700"></i>Date</th>
+                                        <th><i class="fa-solid fa-clock mr-1 text-blue-700"></i>Day</th>
                                         <th><i class="fa-solid fa-gas-pump mr-1 text-blue-700"></i>Petrol Rate (Rs.)</th>
                                         <th><i class="fa-solid fa-oil-can mr-1 text-blue-700"></i>Diesel Rate (Rs.)</th>
                                         <th><i class="fa-solid fa-fire-flame-simple mr-1 text-blue-700"></i>CNG Rate (Rs.)</th>
@@ -757,7 +757,7 @@
                                                                 class="tr-act-btn tr-act-delete"
                                                                 title="Delete Rate"
                                                                 onclick="const f=document.getElementById('{{ $delFuelFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete fuel rate record for {{ $r->rate_date->format('d-m-Y') }}?',()=>f.submit());}else if(confirm('Are you sure you want to delete this fuel rate record?')){f.submit();}">
-                                                            <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                            <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                         </button>
                                                     </form>
                                                 </div>
@@ -939,7 +939,7 @@
                             <i class="fa-solid fa-cloud-arrow-up text-2xl text-blue-600"></i>
                             <span class="text-[11px] font-bold text-slate-700">Drag &amp; Drop Excel File or</span>
                             <span class="px-3 py-1.5 rounded-lg bg-[#0866D9] text-white text-[11px] font-bold inline-flex items-center gap-1">
-                                <i class="fa-regular fa-folder-open"></i> Browse File
+                                <i class="fa-solid fa-folder-open"></i> Browse File
                             </span>
                             <span id="chosen_file_name" class="text-[10px] font-semibold text-slate-500 mt-0.5 truncate max-w-full">Supported: .xlsx, .csv (Max 10 MB)</span>
                             <input type="file" name="rate_file" id="rate_file_input" accept=".xlsx,.csv,.txt" required class="hidden"
@@ -993,7 +993,7 @@
                                 <table class="tr-table">
                                     <thead>
                                         <tr>
-                                            <th><i class="fa-regular fa-calendar-days text-[#0866D9] mr-1"></i>Date</th>
+                                            <th><i class="fa-solid fa-calendar-days text-[#0866D9] mr-1"></i>Date</th>
                                             <th><i class="fa-solid fa-gas-pump text-[#0866D9] mr-1"></i>Petrol Rate</th>
                                             <th><i class="fa-solid fa-oil-can text-[#0866D9] mr-1"></i>Diesel Rate</th>
                                             <th><i class="fa-solid fa-signal text-[#0866D9] mr-1"></i>Status</th>
@@ -1134,13 +1134,13 @@
                         <thead>
                             <tr>
                                 <th style="width:54px;">#</th>
-                                <th><i class="fa-regular fa-calendar-days text-[#0866D9] mr-1"></i>Date</th>
-                                <th><i class="fa-regular fa-calendar text-[#0866D9] mr-1"></i>Day</th>
+                                <th><i class="fa-solid fa-calendar-days text-[#0866D9] mr-1"></i>Date</th>
+                                <th><i class="fa-solid fa-calendar text-[#0866D9] mr-1"></i>Day</th>
                                 <th><i class="fa-solid fa-gas-pump text-[#0866D9] mr-1"></i>Petrol Rate (Rs.)</th>
                                 <th><i class="fa-solid fa-oil-can text-[#0866D9] mr-1"></i>Diesel Rate (Rs.)</th>
                                 <th><i class="fa-solid fa-fire-flame-simple text-[#0866D9] mr-1"></i>CNG Rate (Rs.)</th>
                                 <th><i class="fa-solid fa-signal text-[#0866D9] mr-1"></i>Status</th>
-                                <th><i class="fa-regular fa-note-sticky text-[#0866D9] mr-1"></i>Remarks</th>
+                                <th><i class="fa-solid fa-note-sticky text-[#0866D9] mr-1"></i>Remarks</th>
                             </tr>
                         </thead>
                         <tbody id="rep_table_body">

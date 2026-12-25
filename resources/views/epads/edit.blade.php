@@ -607,14 +607,7 @@
 
                 <div class="epe-banner-left">
                     <div class="epe-banner-icon" aria-hidden="true">
-                        <svg width="31" height="31" viewBox="0 0 28 28" fill="none">
-                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="epads_create" />
                     </div>
                     <div class="epe-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -625,7 +618,7 @@
                 <div class="epe-banner-right">
                     <span class="epe-ref-pill">e-PADS Ref.: {{ $epad->displayRefNo() }}</span>
                     <a href="{{ route('epads.index') }}" @click.prevent="confirmCancel('{{ route('epads.index') }}')" class="epe-ref-pill">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+                        <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>EPADS Records &amp; Reports</span>
                     </a>
                 </div>
@@ -670,7 +663,7 @@
                         <div class="epe-top-grid">
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <i class="fa-solid fa-users" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Vendor Name <span class="epe-req">*</span></label>
@@ -687,7 +680,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                    <i class="fa-solid fa-building" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Department Name <span class="epe-req">*</span></label>
@@ -704,7 +697,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+                                    <i class="fa-solid fa-layer-group" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Procurement Type <span class="epe-req">*</span></label>
@@ -727,7 +720,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>e-PADS Reference / Bid ID <span class="epe-req">*</span></label>
@@ -738,7 +731,7 @@
 
                         <div class="epe-field-with-icon">
                             <div class="epe-field-ico" style="margin-top:18px;">
-                                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                <i class="fa-solid fa-clipboard-list" style="font-size:14.5px;" aria-hidden="true"></i>
                             </div>
                             <div class="epe-field-inner">
                                 <label>Items / Work Description <span class="epe-req">*</span></label>
@@ -749,7 +742,7 @@
                         <div class="epe-two-grid">
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                    <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Closing Date &amp; Time <span class="epe-req">*</span></label>
@@ -759,7 +752,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.657 3.134 3 7 3s7-1.343 7-3V6M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6"/></svg>
+                                    <i class="fa-solid fa-database" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Bid Amount (PKR) <span class="epe-req">*</span></label>
@@ -817,7 +810,7 @@
                         <div class="epe-award-grid">
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico epe-field-ico-green">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                    <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Award Date <span class="epe-req">*</span></label>
@@ -827,7 +820,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico epe-field-ico-green">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.657 3.134 3 7 3s7-1.343 7-3V6M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6"/></svg>
+                                    <i class="fa-solid fa-database" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Award Value (PKR) <span class="epe-req">*</span></label>
@@ -840,7 +833,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico epe-field-ico-green">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>LOI Reference No. <span class="epe-req">*</span></label>
@@ -851,7 +844,7 @@
 
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico epe-field-ico-green">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                    <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>LOI Issue Date <span class="epe-req">*</span></label>
@@ -863,7 +856,7 @@
                         <div style="max-width:540px;">
                             <div class="epe-field-with-icon">
                                 <div class="epe-field-ico epe-field-ico-green">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </div>
                                 <div class="epe-field-inner">
                                     <label>Contract / Work Order No.</label>
@@ -888,7 +881,7 @@
                             </div>
                         </div>
                         <button type="button" class="epe-btn-add-doc" @click="addNewDocRow()">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v8m4-4H8"/></svg>
+                            <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Add Document</span>
                         </button>
                     </div>
@@ -930,21 +923,21 @@
                                             <label class="epe-upload-btn" :class="{ 'has-file': !!replaceNames[{{ $att->id }}] }">
                                                 <input type="file" name="replace_files[{{ $att->id }}]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;"
                                                        @change="replaceNames[{{ $att->id }}] = $event.target.files[0]?.name || ''">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                                <i class="fa-solid fa-cloud-arrow-up" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 <span x-text="replaceNames[{{ $att->id }}] ? replaceNames[{{ $att->id }}] : 'Choose File / Replace'"></span>
                                             </label>
                                         </td>
                                         <td style="text-align:center;">
                                             <div style="display:inline-flex; gap:6px;">
                                                 <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank" class="epe-act-pill epe-pill-view">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                    <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     <span>View</span>
                                                 </a>
                                                 <button type="button" class="epe-act-pill epe-pill-remove"
                                                         data-url="{{ route('epads.attachments.destroy', [$epad, $att]) }}"
                                                         data-title="{{ $att->title }}"
                                                         @click="deleteAttachment($el.dataset.url, $el.dataset.title)">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                                                    <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     <span>Remove</span>
                                                 </button>
                                             </div>
@@ -972,13 +965,13 @@
                                             <label class="epe-upload-btn" :class="{ 'has-file': !!row.pickedName }">
                                                 <input type="file" :name="`new_documents[${rIdx}][file]`" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" style="display:none;"
                                                        @change="row.pickedName = $event.target.files[0]?.name || ''">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                                <i class="fa-solid fa-cloud-arrow-up" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 <span x-text="row.pickedName ? row.pickedName : 'Choose File (Max 10 MB)'"></span>
                                             </label>
                                         </td>
                                         <td style="text-align:center;">
                                             <button type="button" class="epe-act-pill epe-pill-remove" @click="removeNewDocRow(rIdx)">
-                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                                                <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 <span>Remove</span>
                                             </button>
                                         </td>
@@ -1012,7 +1005,7 @@
                 <!-- Footer -->
                 <div class="epe-footer">
                     <button type="button" class="epe-btn epe-btn-cancel" @click="confirmCancel('{{ route('epads.index') }}')">
-                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9l-6 6M9 9l6 6"/></svg>
+                        <i class="fa-solid fa-circle-xmark" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Cancel</span>
                     </button>
 

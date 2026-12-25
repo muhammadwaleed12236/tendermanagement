@@ -587,7 +587,7 @@
                         @if(isset($icon))
                             {{ $icon }}
                         @else
-                            <i class="fa-solid fa-money-check-dollar text-[#0052B4] text-lg"></i>
+                            <x-master-icon type="cheques" />
                         @endif
                     </div>
                     <div class="chq-topbar-divider"></div>
@@ -606,7 +606,7 @@
 
                     @if($periodLabel)
                         <span class="chq-top-pill">
-                            <i class="fa-regular fa-calendar text-blue-700"></i>
+                            <i class="fa-solid fa-calendar text-blue-700"></i>
                             <span>Period: {{ $periodLabel }}</span>
                         </span>
                     @endif

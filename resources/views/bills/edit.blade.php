@@ -29,7 +29,7 @@
             <!-- Flash Error -->
             @if(session('error'))
                 <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm font-semibold flex items-center gap-2">
-                    <svg class="w-5 h-5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <i class="fa-solid fa-triangle-exclamation text-rose-500 shrink-0" style="font-size:17px;" aria-hidden="true"></i>
                     <span>{{ session('error') }}</span>
                 </div>
             @endif
@@ -37,7 +37,7 @@
             @if($errors->any())
                 <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm space-y-1.5 shadow-xs">
                     <div class="flex items-center gap-2 font-bold text-rose-900">
-                        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <i class="fa-solid fa-circle-exclamation text-rose-600 shrink-0" style="font-size:17px;" aria-hidden="true"></i>
                         <span>Please correct the following fields before saving:</span>
                     </div>
                     <ul class="list-disc list-inside text-xs font-semibold text-rose-700 pl-2 space-y-0.5">
@@ -223,7 +223,7 @@
 
                         <div class="flex items-center gap-2 shrink-0 self-start md:self-auto">
                             <button type="button" onclick="autoFillBillFromHead()" class="px-4 py-2 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                <i class="fa-solid fa-bolt" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>⚡ 1-Click: Re-Fill Bill for this Head (<span id="btn-head-amount">PKR 20,000</span>)</span>
                             </button>
                         </div>
@@ -247,7 +247,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                                    <i class="fa-solid fa-building" style="font-size:12px;" aria-hidden="true"></i>
                                 </span>
                                 <div>
                                     <label class="text-xs font-bold text-slate-800 tracking-wider block">
@@ -259,7 +259,7 @@
 
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="openNewCompanyModal()" class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition shadow-2xs">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                    <i class="fa-solid fa-plus" style="font-size:12px;" aria-hidden="true"></i>
                                     <span>+ New Company</span>
                                 </button>
                                 <a href="{{ route('companies.index') }}" target="_blank" class="text-[11px] text-slate-500 hover:text-blue-600 font-semibold underline">
@@ -356,19 +356,19 @@
                                 {{ count($bill->items) }} Item{{ count($bill->items) > 1 ? 's' : '' }}
                             </span>
                             <button type="button" onclick="showUnitColumn()" id="show-unit-btn" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 shadow-2xs transition flex items-center gap-1.5" title="Show unit column for line items" style="display: none;">
-                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                <i class="fa-solid fa-plus text-slate-500" style="font-size:12px;" aria-hidden="true"></i>
                                 <span>+ Add Unit Column</span>
                             </button>
                             <button type="button" onclick="openCatalogModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-200 transition flex items-center gap-1.5 shadow-2xs">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                                <i class="fa-solid fa-boxes-stacked" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>Pick from Catalog</span>
                             </button>
                             <button type="button" onclick="togglePastePanel()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200 transition flex items-center gap-1.5 shadow-2xs">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                                <i class="fa-solid fa-clipboard-list" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>Paste from Excel</span>
                             </button>
                             <button type="button" onclick="addProductRow()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                <i class="fa-solid fa-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <span>+ Add Item</span>
                             </button>
                         </div>
@@ -379,7 +379,7 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:13.5px;" aria-hidden="true"></i>
                                 </span>
                                 <div>
                                     <h4 class="text-xs font-bold text-emerald-950 flex items-center gap-2">
@@ -415,7 +415,7 @@
                                     <span id="paste-live-status" class="text-xs font-bold text-emerald-800 font-mono"></span>
                                     <button type="button" onclick="clearPasteInput()" class="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-800 font-bold">Clear</button>
                                     <button type="button" onclick="applyExcelPasteToInvoice()" id="apply-paste-btn" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                        <i class="fa-solid fa-check" style="font-size:12px;" aria-hidden="true"></i>
                                         <span>Insert into Invoice</span>
                                     </button>
                                 </div>
@@ -504,7 +504,7 @@
                                         </td>
                                         <td class="p-3 text-center">
                                             <button type="button" onclick="removeRow(this)" class="text-slate-300 hover:text-rose-500 transition remove-btn" title="Remove item">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -575,7 +575,7 @@
                                         </td>
                                         <td class="p-3 text-center">
                                             <button type="button" onclick="removeRow(this)" class="text-slate-300 hover:text-rose-500 transition remove-btn" title="Remove item">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -598,7 +598,7 @@
                         <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                             <div class="flex items-center gap-2.5">
                                 <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-                                    <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                                    <i class="fa-solid fa-cube" style="font-size:17px;" aria-hidden="true"></i>
                                 </span>
                                 <div>
                                     <h4 class="text-sm font-bold text-slate-900">Select Products From Catalog</h4>
@@ -606,7 +606,7 @@
                                 </div>
                             </div>
                             <button type="button" onclick="closeCatalogModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <i class="fa-solid fa-xmark" style="font-size:17px;" aria-hidden="true"></i>
                             </button>
                         </div>
 
@@ -614,7 +614,7 @@
                         <div class="p-3 bg-white border-b border-slate-100 flex items-center justify-between gap-3">
                             <div class="relative flex-1">
                                 <input type="text" id="catalog-search" oninput="filterCatalogModal()" placeholder="Search product description..." class="w-full text-xs rounded-xl border-slate-300 pl-8 py-2">
-                                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="font-size:12px;" aria-hidden="true"></i>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <button type="button" onclick="toggleSelectAllCatalog(true)" class="text-[11px] font-bold text-blue-600 hover:underline">Select All</button>
@@ -866,7 +866,7 @@
                     <div class="flex items-center gap-3">
                         <button type="submit" id="submit-btn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-2">
                             <span>Update & Save Bill</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <i class="fa-solid fa-check" style="font-size:13.5px;" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -880,16 +880,7 @@
             <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="w-9 h-9 rounded-xl bg-indigo-600 from-indigo-500 via-indigo-600 to-blue-700 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                             width="20" height="20" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor"
-                             stroke-width="1.8" stroke-linecap="round"
-                             stroke-linejoin="round">
-                            <rect x="3" y="5" width="18" height="15" rx="2"/>
-                            <path d="M3 9h18"/>
-                            <path d="M16 14h.01"/>
-                            <path d="M7 5V3h10v2"/>
-                        </svg>
+                        <i class="fa-solid fa-wallet" style="font-size:17px;" aria-hidden="true"></i>
                     </span>
                     <div>
                         <h3 class="text-sm font-bold tracking-tight">Account Head & Budget Management</h3>
@@ -970,7 +961,7 @@
             <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                        <i class="fa-solid fa-building" style="font-size:13.5px;" aria-hidden="true"></i>
                     </span>
                     <div>
                         <h3 class="text-sm font-bold tracking-tight">Register New Company / Supplier</h3>
@@ -1170,7 +1161,7 @@
                 </td>
                 <td class="p-3 text-center">
                     <button type="button" onclick="removeRow(this)" class="text-slate-300 hover:text-rose-500 transition remove-btn" title="Remove item">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                     </button>
                 </td>
             `;

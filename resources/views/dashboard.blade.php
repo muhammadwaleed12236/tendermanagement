@@ -1081,58 +1081,6 @@
                 } catch (e) {}
             })();
         </script>
-        <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
-            <defs>
-                <linearGradient id="qa3dWhite" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="65%" stop-color="#E0F2FE"/>
-                    <stop offset="100%" stop-color="#93C5FD"/>
-                </linearGradient>
-                <linearGradient id="qa3dPaper" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="70%" stop-color="#F1F5F9"/>
-                    <stop offset="100%" stop-color="#CBD5E1"/>
-                </linearGradient>
-                <linearGradient id="qa3dSide" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#60A5FA"/>
-                    <stop offset="100%" stop-color="#1E40AF"/>
-                </linearGradient>
-                <linearGradient id="qa3dBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38BDF8"/>
-                    <stop offset="50%" stop-color="#0284C7"/>
-                    <stop offset="100%" stop-color="#1D4ED8"/>
-                </linearGradient>
-                <linearGradient id="qa3dBlueDark" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#2563EB"/>
-                    <stop offset="100%" stop-color="#0B2863"/>
-                </linearGradient>
-                <linearGradient id="qa3dPurple" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#A78BFA"/>
-                    <stop offset="55%" stop-color="#7C3AED"/>
-                    <stop offset="100%" stop-color="#4C1D95"/>
-                </linearGradient>
-                <linearGradient id="qa3dGold" x1="10%" y1="0%" x2="90%" y2="100%">
-                    <stop offset="0%" stop-color="#FEF08A"/>
-                    <stop offset="45%" stop-color="#F59E0B"/>
-                    <stop offset="100%" stop-color="#B45309"/>
-                </linearGradient>
-                <linearGradient id="qa3dMint" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#86EFAC"/>
-                    <stop offset="45%" stop-color="#22C55E"/>
-                    <stop offset="100%" stop-color="#15803D"/>
-                </linearGradient>
-                <linearGradient id="qa3dSky" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#7DD3FC"/>
-                    <stop offset="50%" stop-color="#0EA5E9"/>
-                    <stop offset="100%" stop-color="#0369A1"/>
-                </linearGradient>
-                <linearGradient id="qa3dCoral" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FDA4AF"/>
-                    <stop offset="50%" stop-color="#F43F5E"/>
-                    <stop offset="100%" stop-color="#9F1239"/>
-                </linearGradient>
-            </defs>
-        </svg>
         <div class="dash-ambient-canvas" aria-hidden="true"></div>
         <div class="erp-dash-wrap">
 
@@ -1757,7 +1705,7 @@
                                             @click="cycleIcon(idx)"
                                             class="w-7 h-7 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-xs cursor-pointer"
                                             title="Cycle Icon Style">
-                                        <i class="fa-regular fa-image"></i>
+                                        <i class="fa-solid fa-image"></i>
                                     </button>
 
                                     <!-- Show / Hide Switch -->

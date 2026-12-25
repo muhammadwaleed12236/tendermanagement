@@ -207,35 +207,298 @@ class BillController extends Controller
     }
 
     /**
-     * Bulk Print view (each selected invoice starts on its own page).
+     * Bulk Print Studio view (Company-wise expandable document & print controls + combined print sequence).
      */
     public function bulkPrint(Request $request)
     {
-        $ids = collect(explode(',', (string) $request->query('ids', '')))
+        $user = Auth::user();
+        $orderedIds = collect(explode(',', (string) $request->query('ids', '')))
             ->map(fn ($id) => (int) trim($id))
             ->filter(fn ($id) => $id > 0)
             ->unique()
             ->values();
 
-        if ($ids->isEmpty()) {
+        if ($orderedIds->isEmpty()) {
             return redirect()->route('bills.ready-to-print')->with('error', 'Please select at least one bill to bulk print.');
         }
 
-        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
-        $showStamp = $request->boolean('stamp');
-        $bills = Bill::with(['tender', 'vendor', 'company', 'department', 'creator', 'items'])
-            ->whereIn('id', $ids)
-            ->orderByDesc('invoice_date')
-            ->get();
+        $query = Bill::with(['tender', 'vendor', 'company', 'department', 'creator', 'items'])
+            ->whereIn('id', $orderedIds);
+        if ($user && $user->isVendor()) {
+            $query->where('vendor_id', $user->id);
+        }
 
-        $allCompanies = Company::selectable()->get();
-        $preparedDocs = $bills->map(function ($bill) use ($allCompanies) {
-            $company = $bill->company ?: $allCompanies->first();
-            $ctx = $this->prepareDocumentContext($bill, $company, 0, 'invoice', null, null);
-            return array_merge($ctx, compact('bill', 'company'));
-        });
+        $billsById = $query->get()->keyBy('id');
+        $bills = $orderedIds->map(fn ($id) => $billsById->get($id))->filter()->values();
 
-        return view('bills.bulk_print', compact('preparedDocs', 'printMode', 'showStamp'));
+        if ($bills->isEmpty()) {
+            return redirect()->route('bills.ready-to-print')->with('error', 'No accessible bills found for bulk printing.');
+        }
+
+        $defaultPrintMode = $request->query('print_mode') === 'letterhead' ? 'letterhead' : 'body_only';
+        $defaultStamp = $request->boolean('stamp');
+
+        $payload = $this->buildBulkPrintPayload($bills, [], $defaultPrintMode, $defaultStamp);
+
+        return view('bills.bulk_print', array_merge($payload, [
+            'billIdsCsv' => $bills->pluck('id')->implode(','),
+            'defaultPrintMode' => $defaultPrintMode,
+            'defaultStamp' => $defaultStamp,
+        ]));
+    }
+
+    /**
+     * Validate and re-render bulk print sheets server-side based on company-wise user selections.
+     */
+    public function bulkPrintRender(Request $request)
+    {
+        $user = Auth::user();
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|min:1',
+            'selections' => 'nullable|array',
+        ]);
+
+        $orderedIds = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+
+        $query = Bill::with(['tender', 'vendor', 'company', 'department', 'creator', 'items'])
+            ->whereIn('id', $orderedIds);
+        if ($user && $user->isVendor()) {
+            $query->where('vendor_id', $user->id);
+        }
+
+        $billsById = $query->get()->keyBy('id');
+        $bills = $orderedIds->map(fn ($id) => $billsById->get($id))->filter()->values();
+
+        if ($bills->isEmpty()) {
+            return response()->json(['message' => 'No accessible bills selected.'], 422);
+        }
+
+        $selections = is_array($validated['selections'] ?? null) ? $validated['selections'] : [];
+        $payload = $this->buildBulkPrintPayload($bills, $selections, 'body_only', false);
+
+        return response()->json([
+            'success' => true,
+            'sheets' => $payload['orderedSheets'],
+            'mark_printed_bills' => $payload['markPrintedBills'],
+            'total_sheets' => count($payload['orderedSheets']),
+        ]);
+    }
+
+    /**
+     * Build company-grouped accordion config, pre-rendered sheet catalog, and strictly validated sheet sequence.
+     */
+    protected function buildBulkPrintPayload($bills, array $selections = [], string $defaultPrintMode = 'body_only', bool $defaultStamp = false): array
+    {
+        $resolver = app(CompanyTemplateResolver::class);
+        $allCompanies = Company::selectable()->orderBy('id')->get();
+        $fallbackCompany = $allCompanies->firstWhere('is_default', true) ?: $allCompanies->first();
+
+        $companyGroupsMap = [];
+        $billCatalog = [];
+        $orderedSheets = [];
+        $markPrintedBills = [];
+
+        foreach ($bills as $bill) {
+            $company = $bill->company ?: $fallbackCompany;
+            if (!$company) {
+                continue;
+            }
+
+            $compId = (int) $company->id;
+            $compCfg = is_array($selections[(string) $compId] ?? ($selections[$compId] ?? null))
+                ? ($selections[(string) $compId] ?? $selections[$compId])
+                : [];
+
+            $availableDocs = $resolver->availableDocumentsForBill($bill, $company);
+            $validDocKeys = array_column($availableDocs, 'key');
+            $stampMeta = $resolver->resolveStampForCompany($company);
+            $hasStamp = !empty($stampMeta['available']);
+
+            $compPrintMode = array_key_exists('print_mode', $compCfg)
+                ? ($compCfg['print_mode'] === 'letterhead' ? 'letterhead' : 'body_only')
+                : $defaultPrintMode;
+
+            $compStamp = array_key_exists('stamp', $compCfg)
+                ? ($hasStamp && filter_var($compCfg['stamp'], FILTER_VALIDATE_BOOLEAN))
+                : ($hasStamp && $defaultStamp);
+
+            $billsCfgMap = is_array($compCfg['bills'] ?? null) ? $compCfg['bills'] : [];
+            $billCfg = is_array($billsCfgMap[(string) $bill->id] ?? ($billsCfgMap[$bill->id] ?? null))
+                ? ($billsCfgMap[(string) $bill->id] ?? $billsCfgMap[$bill->id])
+                : $compCfg;
+
+            if (array_key_exists('docs', $billCfg) && is_array($billCfg['docs'])) {
+                $requestedKeys = array_map('strval', $billCfg['docs']);
+                $selectedDocKeys = array_values(array_intersect($validDocKeys, $requestedKeys));
+            } else {
+                $selectedDocKeys = $validDocKeys;
+            }
+
+            $includeQuotation = array_key_exists('include_quotation', $billCfg)
+                ? filter_var($billCfg['include_quotation'], FILTER_VALIDATE_BOOLEAN)
+                : true;
+
+            $markupPercent = max(0.0, min(500.0, (float) ($billCfg['markup'] ?? 0)));
+            $isAlreadyPrinted = in_array(strtolower((string) $bill->status), ['printed', 'paid'], true);
+            $isAlMehran = $resolver->isAlMehranGasoline($company);
+
+            $margins = [
+                'top' => (int) ($company->body_top_margin ?? 170),
+                'bottom' => (int) ($company->body_bottom_margin ?? 98),
+                'side' => (int) ($company->body_side_margin ?? 45),
+            ];
+
+            if (!isset($companyGroupsMap[$compId])) {
+                $companyGroupsMap[$compId] = [
+                    'company' => $company,
+                    'company_id' => $compId,
+                    'company_name' => $company->company_name,
+                    'vendor_no' => $company->vendor_no ?: ($company->vendor_ag_sindh ?: '—'),
+                    'ntn' => $company->ntn ?: '—',
+                    'has_stamp' => $hasStamp,
+                    'default_print_mode' => $compPrintMode,
+                    'default_stamp' => $compStamp,
+                    'margins' => $margins,
+                    'bills' => [],
+                ];
+            }
+
+            $renderedDocs = [];
+            foreach ($availableDocs as $docOpt) {
+                $dKey = $docOpt['key'];
+                $mType = $this->mapStudioDocType($dKey);
+                $dCtx = $this->prepareDocumentContext($bill, $company, 0.0, $mType, null, null);
+                $dHtml = view('bills.partials.preview_fragment', array_merge($dCtx, [
+                    'bill' => $bill,
+                    'company' => $company,
+                    'allCompanies' => $allCompanies,
+                    'printMode' => $compPrintMode,
+                    'showStamp' => $compStamp,
+                    'vendorNum' => 1,
+                    'markupPercent' => 0.0,
+                    'docType' => $mType,
+                ]))->render();
+
+                $renderedDocs[$dKey] = [
+                    'key' => $dKey,
+                    'label' => $docOpt['label'],
+                    'orientation' => $docOpt['orientation'] ?? 'portrait',
+                    'is_white_paper' => ($dKey === 'comparative_statement'),
+                    'html' => $dHtml,
+                ];
+            }
+
+            $qCtx = $this->prepareDocumentContext($bill, $company, $markupPercent, 'quotation', null, null);
+            $qHtml = view('bills.partials.preview_fragment', array_merge($qCtx, [
+                'bill' => $bill,
+                'company' => $company,
+                'allCompanies' => $allCompanies,
+                'printMode' => $compPrintMode,
+                'showStamp' => $compStamp,
+                'vendorNum' => 1,
+                'markupPercent' => $markupPercent,
+                'docType' => 'quotation',
+            ]))->render();
+
+            $taxSummary = $resolver->resolveTaxConfiguration($bill);
+            $billHead = strtoupper((string) ($bill->head_description_display ?: ($bill->head_of_account ?: 'Procurement')));
+            $billAmount = (float) ($bill->net_amount ?: $bill->gross_amount);
+
+            $billEntry = [
+                'bill_id' => (int) $bill->id,
+                'bill_number' => $bill->bill_number,
+                'subject' => $billHead,
+                'tax_label' => $taxSummary['label'] ?? 'Without Tax',
+                'amount' => $billAmount,
+                'is_printed' => $isAlreadyPrinted,
+                'is_al_mehran' => $isAlMehran,
+                'available_docs' => $availableDocs,
+                'selected_docs' => $selectedDocKeys,
+                'include_quotation' => $includeQuotation,
+                'markup' => $markupPercent,
+            ];
+
+            $companyGroupsMap[$compId]['bills'][] = $billEntry;
+
+            $billCatalog[$bill->id] = [
+                'bill_id' => (int) $bill->id,
+                'company_id' => $compId,
+                'company_name' => $company->company_name,
+                'bill_number' => $bill->bill_number,
+                'is_printed' => $isAlreadyPrinted,
+                'has_stamp' => $hasStamp,
+                'margins' => $margins,
+                'docs' => $renderedDocs,
+                'quotation' => [
+                    'key' => 'quotation',
+                    'label' => 'Quotation',
+                    'orientation' => $isAlMehran ? 'landscape' : 'portrait',
+                    'is_white_paper' => false,
+                    'html' => $qHtml,
+                ],
+            ];
+
+            $printedKeysForBill = [];
+            foreach ($selectedDocKeys as $sKey) {
+                if (!isset($renderedDocs[$sKey])) {
+                    continue;
+                }
+                $d = $renderedDocs[$sKey];
+                $orderedSheets[] = [
+                    'bill_id' => (int) $bill->id,
+                    'company_id' => $compId,
+                    'company_name' => $company->company_name,
+                    'bill_number' => $bill->bill_number,
+                    'doc_key' => $sKey,
+                    'doc_label' => $d['label'],
+                    'print_mode' => $compPrintMode,
+                    'stamp' => $compStamp,
+                    'orientation' => $d['orientation'],
+                    'is_white_paper' => $d['is_white_paper'],
+                    'margins' => $margins,
+                    'is_printed' => $isAlreadyPrinted,
+                    'html' => $d['html'],
+                ];
+                $printedKeysForBill[] = $sKey;
+            }
+
+            if ($includeQuotation) {
+                $orderedSheets[] = [
+                    'bill_id' => (int) $bill->id,
+                    'company_id' => $compId,
+                    'company_name' => $company->company_name,
+                    'bill_number' => $bill->bill_number,
+                    'doc_key' => 'quotation',
+                    'doc_label' => 'Quotation',
+                    'print_mode' => $compPrintMode,
+                    'stamp' => $compStamp,
+                    'orientation' => $isAlMehran ? 'landscape' : 'portrait',
+                    'is_white_paper' => false,
+                    'margins' => $margins,
+                    'is_printed' => $isAlreadyPrinted,
+                    'html' => $qHtml,
+                ];
+                $printedKeysForBill[] = 'quotation';
+            }
+
+            if (!empty($printedKeysForBill)) {
+                $markPrintedBills[] = [
+                    'bill_id' => (int) $bill->id,
+                    'is_printed' => $isAlreadyPrinted,
+                    'doc_types' => implode(',', $printedKeysForBill),
+                ];
+            }
+        }
+
+        $companyGroups = [];
+        $cSeq = 1;
+        foreach ($companyGroupsMap as $group) {
+            $group['company_index'] = $cSeq++;
+            $companyGroups[] = $group;
+        }
+
+        return compact('companyGroups', 'billCatalog', 'orderedSheets', 'markPrintedBills');
     }
 
     public function create(Request $request)
@@ -1070,7 +1333,7 @@ class BillController extends Controller
 
         $vendorName = $company?->company_name ?: ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON');
         $vendorAddress = $company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi';
-        $vendorPhone = $company?->contact_number ?: ($bill->vendor?->phone ?: '0331-2449892');
+        $vendorPhone = $company?->contact_number ?: ($bill->vendor?->phone ?: '-');
         $vendorEmail = $company?->email ?: 'info@company.com';
 
         $companyPreferredVendorNo = ($isSameCompanyAsBill && $bill->vendor_type === 'AG Sindh')
@@ -1093,6 +1356,7 @@ class BillController extends Controller
         $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi';
         $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi';
         $customerDept = $bill->department ? $bill->department->name : 'Department of Stores';
+        $customerPhone = $bill->department ? ($bill->department->contact_no ?: '') : '';
 
         $items = [];
         $grossTotal = 0.0;
@@ -1146,6 +1410,7 @@ class BillController extends Controller
             'customerName',
             'customerAddress',
             'customerDept',
+            'customerPhone',
             'items',
             'grossTotal',
             'gstRate',
@@ -1561,6 +1826,10 @@ class BillController extends Controller
         $resolver = app(CompanyTemplateResolver::class);
 
         $billCompany = $bill->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
+        $overrideCompanyId = $request->query('company_id');
+        if ($overrideCompanyId) {
+            $billCompany = ($allCompanies->firstWhere('id', $overrideCompanyId) ?: Company::find($overrideCompanyId)) ?: $billCompany;
+        }
         $taxModeOverride = $request->query('tax_mode');
         $availableDocs = $resolver->availableDocumentsForBill($bill, $billCompany, $taxModeOverride);
         $validDocKeys = array_column($availableDocs, 'key');
@@ -1581,7 +1850,7 @@ class BillController extends Controller
         $quotationCompany = $quotationCompany ?: $billCompany;
 
         $markupPercent = max(0.0, (float) $request->query('markup', 0));
-        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $printMode = $request->query('print_mode') === 'letterhead' ? 'letterhead' : 'body_only';
         $showStamp = $request->boolean('stamp');
         $vendorNum = 1;
 
@@ -1813,9 +2082,45 @@ class BillController extends Controller
 
         $overrideGalleryTemplate = $template ?: $request->query('template');
         $markupPercent = max(0.0, (float) $request->query('markup', 0));
-        $printMode = $request->query('print_mode') === 'body_only' ? 'body_only' : 'letterhead';
+        $printMode = $request->query('print_mode') === 'letterhead' ? 'letterhead' : 'body_only';
         $showStamp = $request->boolean('stamp');
+        $includeQuotation = $request->query('include_quotation', '1') !== '0';
         $vendorNum = 1;
+
+        if ($request->has('docs')) {
+            $requestedDocs = array_map('trim', explode(',', (string) $request->query('docs', '')));
+            $defaultSelectedDocs = array_values(array_intersect($validDocKeys, $requestedDocs));
+        } else {
+            $defaultSelectedDocs = $validDocKeys;
+        }
+
+        $initialDocsData = [];
+        foreach ($availableDocs as $docOpt) {
+            $dKey = $docOpt['key'];
+            $mType = $this->mapStudioDocType($dKey);
+            $dCtx = $this->prepareDocumentContext(
+                $bill,
+                $selectedBillingCompany,
+                0.0,
+                $mType,
+                $taxModeOverride,
+                $overrideGalleryTemplate
+            );
+            $dHtml = view('bills.partials.preview_fragment', array_merge($dCtx, compact(
+                'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum'
+            ), [
+                'markupPercent' => 0.0,
+                'company' => $selectedBillingCompany,
+                'docType' => $mType,
+            ]))->render();
+
+            $initialDocsData[$dKey] = [
+                'key' => $dKey,
+                'label' => $docOpt['label'],
+                'orientation' => $docOpt['orientation'] ?? 'portrait',
+                'html' => $dHtml,
+            ];
+        }
 
         $primaryCompany = ($activeDocKey === 'quotation') ? $chosenCompany : $selectedBillingCompany;
         $primaryMarkup = ($activeDocKey === 'quotation') ? $markupPercent : 0.0;
@@ -1838,20 +2143,22 @@ class BillController extends Controller
             $taxModeOverride
         );
 
-        $initialPrimaryHtml = view('bills.partials.preview_fragment', array_merge($ctx, compact(
-            'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum'
-        ), [
-            'markupPercent' => $primaryMarkup,
-            'company' => $primaryCompany,
-            'docType' => $mappedDocType,
-        ]))->render();
-
         $initialQuotationHtml = view('bills.partials.preview_fragment', array_merge($quotationCtx, compact(
             'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum', 'markupPercent'
         ), [
             'company' => $chosenCompany,
             'docType' => 'quotation',
         ]))->render();
+
+        $initialPrimaryHtml = ($activeDocKey === 'quotation')
+            ? $initialQuotationHtml
+            : ($initialDocsData[$activeDocKey]['html'] ?? view('bills.partials.preview_fragment', array_merge($ctx, compact(
+                'bill', 'allCompanies', 'printMode', 'showStamp', 'vendorNum'
+            ), [
+                'markupPercent' => $primaryMarkup,
+                'company' => $primaryCompany,
+                'docType' => $mappedDocType,
+            ]))->render());
 
         $isAlMehran = $resolver->isAlMehranGasoline($selectedBillingCompany);
         $activeDocMeta = collect($availableDocs)->firstWhere('key', $activeDocKey) ?? [
@@ -1873,6 +2180,7 @@ class BillController extends Controller
             'allCompanies',
             'templateOptions',
             'availableDocs',
+            'defaultSelectedDocs',
             'activeDocKey',
             'activeDocMeta',
             'isAlMehran',
@@ -1880,6 +2188,8 @@ class BillController extends Controller
             'markupPercent',
             'printMode',
             'showStamp',
+            'includeQuotation',
+            'initialDocsData',
             'initialPrimaryHtml',
             'initialQuotationHtml'
         )));

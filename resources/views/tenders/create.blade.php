@@ -749,20 +749,9 @@
                 </svg>
 
                 <div class="tender-banner-left">
-                    <!-- Left Orange Icon Box (#FF9800, 48x48, Radius 10px, White Doc + Checkmark) -->
+                    <!-- Left 3D Icon (Quick Access 3D Style, No Box) -->
                     <div class="tender-banner-icon-box" aria-hidden="true">
-                        <svg width="38" height="38" viewBox="0 0 28 28" fill="none">
-                            <path
-                                d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z"
-                                fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="create_tender" />
                     </div>
 
                     <!-- Vertical Divider (1px x 44px, White 35% Opacity, Margin 16px) -->
@@ -935,11 +924,7 @@
                                             @endforeach
                                         </select>
                                         <span class="tender-select-chevron" aria-hidden="true">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                                    d="M19 9l-7 7-7-7" />
-                                            </svg>
+                                            <i class="fa-solid fa-chevron-down" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </span>
                                     </div>
                                     <span id="department_error" class="tender-field-error is-hidden"
@@ -1010,11 +995,7 @@
                                     </label>
                                     <div class="tender-icon-field">
                                         <span class="tender-icon-left" style="pointer-events: none;">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                            </svg>
+                                            <i class="fa-solid fa-user" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </span>
                                         <input type="text" name="contact_person" id="input_contact_person"
                                             value="{{ $valContact }}" maxlength="150"
@@ -1057,11 +1038,7 @@
                                     <button type="button" onclick="toggleDtPopover('sub_1e', 'date')"
                                         class="tender-icon-left" style="cursor:pointer;"
                                         aria-label="Choose submission date">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
+                                        <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                     </button>
                                     <input type="hidden" name="submission_deadline" id="input_submission_deadline"
                                         value="{{ $valSub }}">
@@ -1071,11 +1048,7 @@
                                         style="cursor:pointer;">
                                     <button type="button" onclick="toggleDtPopover('sub_1e', 'time')"
                                         class="tender-icon-right" aria-label="Choose submission time">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
+                                        <i class="fa-solid fa-clock" style="font-size:14.5px;" aria-hidden="true"></i>
                                     </button>
 
                                     <div id="popover_sub_1e" class="tender-dt-popover is-hidden">
@@ -1118,11 +1091,7 @@
                                     <button type="button" onclick="toggleDtPopover('open_1e', 'date')"
                                         class="tender-icon-left" style="cursor:pointer;"
                                         aria-label="Choose opening date">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
+                                        <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                     </button>
                                     <input type="hidden" name="opening_date" id="input_opening_date"
                                         value="{{ $valOpen }}">
@@ -1132,11 +1101,7 @@
                                         style="cursor:pointer;">
                                     <button type="button" onclick="toggleDtPopover('open_1e', 'time')"
                                         class="tender-icon-right" aria-label="Choose opening time">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
+                                        <i class="fa-solid fa-clock" style="font-size:14.5px;" aria-hidden="true"></i>
                                     </button>
 
                                     <div id="popover_open_1e" class="tender-dt-popover is-hidden">
@@ -1183,11 +1148,7 @@
                                         <button type="button" onclick="toggleDtPopover('sub_2e', 'date')"
                                             class="tender-icon-left" style="cursor:pointer;"
                                             aria-label="Choose 2E submission date">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
+                                            <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </button>
                                         <input type="hidden" name="submission_deadline_2e"
                                             id="input_submission_deadline_2e" value="{{ $valSub }}">
@@ -1198,11 +1159,7 @@
                                             style="cursor:pointer;">
                                         <button type="button" onclick="toggleDtPopover('sub_2e', 'time')"
                                             class="tender-icon-right" aria-label="Choose 2E submission time">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
+                                            <i class="fa-solid fa-clock" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </button>
 
                                         <div id="popover_sub_2e" class="tender-dt-popover is-hidden">
@@ -1245,11 +1202,7 @@
                                         <button type="button" onclick="toggleDtPopover('tech_2e', 'date')"
                                             class="tender-icon-left" style="cursor:pointer;"
                                             aria-label="Choose technical opening date">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
+                                            <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </button>
                                         <input type="hidden" name="technical_opening_date"
                                             id="input_technical_opening_date"
@@ -1261,11 +1214,7 @@
                                             style="cursor:pointer;">
                                         <button type="button" onclick="toggleDtPopover('tech_2e', 'time')"
                                             class="tender-icon-right" aria-label="Choose technical opening time">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
+                                            <i class="fa-solid fa-clock" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </button>
 
                                         <div id="popover_tech_2e" class="tender-dt-popover is-hidden">
@@ -1308,11 +1257,7 @@
                                         <button type="button" onclick="toggleDtPopover('fin_2e', 'date')"
                                             class="tender-icon-left" style="cursor:pointer;"
                                             aria-label="Choose financial opening date">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
+                                            <i class="fa-solid fa-calendar-days" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </button>
                                         <input type="hidden" name="financial_opening_date"
                                             id="input_financial_opening_date"
@@ -1324,11 +1269,7 @@
                                             style="cursor:pointer;">
                                         <button type="button" onclick="toggleDtPopover('fin_2e', 'time')"
                                             class="tender-icon-right" aria-label="Choose financial opening time">
-                                            <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
+                                            <i class="fa-solid fa-clock" style="font-size:14.5px;" aria-hidden="true"></i>
                                         </button>
 
                                         <div id="popover_fin_2e" class="tender-dt-popover is-hidden">
@@ -1423,12 +1364,7 @@
                                         ondragleave="this.classList.remove('is-dragover');"
                                         ondrop="event.preventDefault(); this.classList.remove('is-dragover'); handleFileDrop(event);"
                                         class="tender-dropzone {{ $hasExistingDoc ? 'is-hidden' : '' }}">
-                                        <svg width="32" height="32"
-                                            style="color:#0866D9; margin-bottom:4px; pointer-events:none;" fill="none"
-                                            stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M12 13v6m0-6l-2.5 2.5M12 13l2.5 2.5" />
-                                        </svg>
+                                        <i class="fa-solid fa-cloud-arrow-up" style="color:#0866D9; margin-bottom:4px; pointer-events:none; font-size:26px;" aria-hidden="true"></i>
                                         <div
                                             style="font-size:13px; font-weight:600; color:#0b2863; pointer-events:none;">
                                             Drag &amp; drop files here or <span
@@ -1475,17 +1411,13 @@
                                             @if($hasExistingDoc)
                                                 <a id="existing_doc_download" href="{{ route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document']) }}"
                                                     style="padding:6px 10px; background:#ffffff; border:1px solid #6ee7b7; border-radius:8px; color:#065f46; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; text-decoration:none;">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-download" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     <span>Download</span>
                                                 </a>
                                             @else
                                                 <button type="button" onclick="downloadSelectedFile()"
                                                     style="padding:6px 10px; background:#ffffff; border:1px solid #6ee7b7; border-radius:8px; color:#065f46; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-download" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     <span>Download</span>
                                                 </button>
                                             @endif
@@ -1496,11 +1428,7 @@
                                             <button type="button" onclick="removeSelectedFile()"
                                                 style="padding:6px; background:transparent; border:none; color:#64748b; border-radius:8px; cursor:pointer;"
                                                 title="Remove file" aria-label="Remove selected file">
-                                                <svg width="16" height="16" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
+                                                <i class="fa-solid fa-xmark" style="font-size:14.5px;" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -1547,11 +1475,7 @@
                                         @endforeach
                                     </select>
                                     <span class="tender-select-chevron" aria-hidden="true">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                                d="M19 9l-7 7-7-7" />
-                                        </svg>
+                                        <i class="fa-solid fa-chevron-down" style="font-size:14.5px;" aria-hidden="true"></i>
                                     </span>
                                 </div>
                                 @error('company_id')<span class="tender-field-error">{{ $message }}</span>@enderror
@@ -1572,11 +1496,7 @@
                                         <option value="__custom__">+ Add Custom Category...</option>
                                     </select>
                                     <span class="tender-select-chevron" aria-hidden="true">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                                d="M19 9l-7 7-7-7" />
-                                        </svg>
+                                        <i class="fa-solid fa-chevron-down" style="font-size:14.5px;" aria-hidden="true"></i>
                                     </span>
                                 </div>
                                 <input type="hidden" name="category" id="input_category" value="{{ $selectedCategory }}">
@@ -1601,10 +1521,7 @@
                      ============================================================= -->
                 <div class="tender-footer">
                     <a href="{{ $cancelUrl }}" id="cancelReturnLink" class="tender-btn-secondary">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
+                        <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>{{ $cancelLabel }}</span>
                     </a>
 

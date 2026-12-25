@@ -480,7 +480,8 @@
             box-shadow: 0 2px 5px rgba(21, 101, 192, 0.06);
         }
 
-        .tcm-input-wrap svg.tcm-field-icon {
+        .tcm-input-wrap svg.tcm-field-icon,
+        .tcm-input-wrap i.tcm-field-icon {
             color: #16489E;
             flex-shrink: 0;
             margin-right: 8px;
@@ -825,7 +826,8 @@
             background: #BBF7D0;
             border-color: #4ADE80;
         }
-        .awarded-btn svg {
+        .awarded-btn svg,
+        .awarded-btn i {
             width: 13px;
             height: 13px;
             color: #15803D;
@@ -1366,18 +1368,7 @@
 
                 <div class="tcm-header-left">
                     <div class="tcm-header-icon" aria-hidden="true">
-                        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
-                            <path
-                                d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z"
-                                fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="contract_reports" />
                     </div>
                     <div class="tcm-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -1686,9 +1677,7 @@
                         <input type="hidden" name="department_id" id="tcmDeptInput" value="{{ request('department_id') }}">
                         <button type="button" class="tcm-cselect-btn" onclick="tcmToggleCSelect('tcmDeptDropdown')" aria-haspopup="listbox" aria-expanded="false">
                             <span class="tcm-cselect-text" id="tcmDeptLabel">{{ $repDeptLbl }}</span>
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <i class="fa-solid fa-chevron-down" style="flex-shrink:0; font-size:13.5px;" aria-hidden="true"></i>
                         </button>
                         <div class="tcm-cselect-menu" role="listbox">
                             <button type="button" class="tcm-cselect-opt {{ !request('department_id') ? 'is-selected' : '' }}" onclick="tcmPickCSelect('tcmDeptDropdown', 'tcmDeptInput', 'tcmDeptLabel', '', 'All Departments', this)">All Departments</button>
@@ -1704,9 +1693,7 @@
                         <input type="hidden" name="status" id="tcmStatusInput" value="{{ $repCurStatus }}">
                         <button type="button" class="tcm-cselect-btn" onclick="tcmToggleCSelect('tcmStatusDropdown')" aria-haspopup="listbox" aria-expanded="false">
                             <span class="tcm-cselect-text" id="tcmStatusLabel">{{ $repStatusLbl }}</span>
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <i class="fa-solid fa-chevron-down" style="flex-shrink:0; font-size:13.5px;" aria-hidden="true"></i>
                         </button>
                         <div class="tcm-cselect-menu" role="listbox">
                             @foreach($repStatusOpts as $sKey => $sLbl)
@@ -1972,10 +1959,7 @@
                                                             <button type="button" onclick="tcmToggleInvMenu(this)"
                                                                 class="tcm-inv-btn {{ $invStatus === 'completed' ? 'tcm-inv-completed' : 'tcm-inv-generated' }}">
                                                                 <span class="tcm-inv-label">{{ ucfirst($invStatus) }}</span>
-                                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                                                                    stroke="currentColor" stroke-width="2.5">
-                                                                    <path d="M6 9l6 6 6-6" />
-                                                                </svg>
+                                                                <i class="fa-solid fa-chevron-down" style="font-size:11.5px;" aria-hidden="true"></i>
                                                             </button>
                                                             <div class="tcm-inv-menu">
                                                                 <button type="button"
@@ -2031,34 +2015,17 @@
                                                     onclick="tcmOpenViewModal(this)"
                                                     data-view='@json($tcmViewPayload)'
                                                     class="tcm-circle-btn tcm-circle-view" title="View Tender / Contract Details">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </button>
                                                 <a href="{{ route('tenders.bidding-prep', $tender) }}"
                                                     class="tcm-circle-btn tcm-circle-edit"
                                                     title="Edit Tender Details & Securities">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </a>
                                                 <a href="{{ route('tenders.award-documents', $tender) }}"
                                                     class="tcm-circle-btn tcm-circle-doc"
                                                     title="Award Documents & Contract">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-file-lines" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </a>
                                                 @if(Auth::check() && Auth::user()->isAdmin())
                                                     <form method="POST" action="{{ route('tenders.destroy', $tender) }}"
@@ -2068,12 +2035,7 @@
                                                         @method('DELETE')
                                                         <button type="submit" class="tcm-circle-btn tcm-circle-del"
                                                             title="Delete Record">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                                viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                                    stroke-width="2"
-                                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                            </svg>
+                                                            <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                 @endif
@@ -2215,7 +2177,7 @@
 
                     <div style="display:flex; flex-direction:column; gap:14px;">
                         <div class="tcm-view-card">
-                            <div class="tcm-view-card-head"><i class="fa-regular fa-calendar-check"></i><span>Status &amp; Dates</span></div>
+                            <div class="tcm-view-card-head"><i class="fa-solid fa-calendar-check"></i><span>Status &amp; Dates</span></div>
                             <table class="tcm-view-kv">
                                 <tbody>
                                     <tr><td>Tender Status</td><td id="tcmVKvStatus">—</td></tr>
@@ -2429,7 +2391,7 @@
                     tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
                         '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
                         '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
-                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
+                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
                         '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
                         '</div></td>';
                     docsBody.appendChild(tr);

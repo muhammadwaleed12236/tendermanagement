@@ -13,7 +13,7 @@
                         <div class="adv-panel-head no-print">
                             <div class="adv-tab-group">
                                 <h2 class="adv-panel-title">
-                                    <span class="adv-tab-ico"><i class="fa-regular fa-file-lines"></i></span>
+                                    <span class="adv-tab-ico"><i class="fa-solid fa-file-lines"></i></span>
                                     <span>Advance Details</span>
                                 </h2>
                                 <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -87,7 +87,7 @@
                                                 <tr>
                                                     <td style="font-weight:700;">01</td>
                                                     <td style="white-space:nowrap;">
-                                                        <i class="fa-regular fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $transaction->transaction_date?->format('d-M-Y') ?? '-' }}
+                                                        <i class="fa-solid fa-calendar" style="color:#0052B4;margin-right:5px;"></i>{{ $transaction->transaction_date?->format('d-M-Y') ?? '-' }}
                                                     </td>
                                                     <td style="text-align:left;">{{ $transaction->description }}</td>
                                                     <td class="adv-num adv-debit">{{ number_format($transaction->debit_value, 2) }}</td>

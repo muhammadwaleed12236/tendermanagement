@@ -398,7 +398,7 @@
 
                 <div class="lh-banner-left">
                     <div class="lh-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-file-signature"></i>
+                        <x-master-icon type="letterheads" />
                     </div>
                     <div class="lh-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -558,9 +558,7 @@
                             <div class="lh-preview-col">
                                 <div class="lh-preview-bar">
                                     <span class="lh-preview-label">
-                                        <svg width="15" height="15" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                        </svg>
+                                        <i class="fa-solid fa-file-lines" style="color: #1f62d6; font-size:13.5px;" aria-hidden="true"></i>
                                         <span>Blank Company Letterhead</span>
                                     </span>
                                     <span class="lh-preview-tag">Official Header &amp; Footer</span>
@@ -613,9 +611,7 @@
                             <div class="lh-preview-col">
                                 <div class="lh-preview-bar">
                                     <span class="lh-preview-label">
-                                        <svg width="15" height="15" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                        </svg>
+                                        <i class="fa-solid fa-table" style="color: #1f62d6; font-size:13.5px;" aria-hidden="true"></i>
                                         <span>Company Template With Table</span>
                                     </span>
                                     <span class="lh-preview-tag">Invoice / Quotation Body</span>

@@ -23,7 +23,7 @@
             <!-- Header Quick Actions -->
             <div class="flex items-center gap-2">
                 <a href="{{ route('tenders.index') }}" class="px-4 py-2 text-xs font-bold bg-white hover:bg-stone-50 text-stone-700 border border-[#e5ded4] rounded-full shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <i class="fa-solid fa-clipboard-list text-blue-600" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Tenders Register</span>
                 </a>
 
@@ -34,7 +34,7 @@
 
                 @if(Auth::check() && Auth::user()->isAdmin())
                     <a href="{{ route('tenders.create') }}" class="px-4 py-2 text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white rounded-full shadow-xs transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <i class="fa-solid fa-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                         <span>+ Create New Tender</span>
                     </a>
                 @endif
@@ -62,7 +62,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-blue">
                         <div class="stat-candy-icon candy-icon-blue">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <i class="fa-solid fa-bolt" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
                             <span class="stat-card-label text-left">Active Pipeline</span>
@@ -85,7 +85,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-navy">
                         <div class="stat-candy-icon candy-icon-navy">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <i class="fa-solid fa-file-lines" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
                             <span class="stat-card-label text-left" style="color: #2B2D4B !important;">Stage 1 (Technical)</span>
@@ -108,7 +108,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-green">
                         <div class="stat-candy-icon candy-icon-green">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <i class="fa-solid fa-sack-dollar" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
                             <span class="stat-card-label text-left">Stage 2 (Financial)</span>
@@ -131,7 +131,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-orange">
                         <div class="stat-candy-icon candy-icon-orange">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <i class="fa-solid fa-calendar-days" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
                             <span class="stat-card-label text-left">Upcoming Openings</span>
@@ -385,7 +385,7 @@
                                                class="px-2.5 py-1 text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white rounded-full transition shadow-xs flex items-center gap-1"
                                                title="View & Manage Bidding Stages">
                                                 <span>Manage</span>
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                                <i class="fa-solid fa-chevron-right" style="font-size:12px;" aria-hidden="true"></i>
                                             </a>
                                         </div>
                                     </td>
@@ -395,7 +395,7 @@
                                     <td colspan="9" class="py-12 text-center text-stone-500">
                                         <div class="flex flex-col items-center justify-center">
                                             <div class="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center text-stone-400 mb-2">
-                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <i class="fa-solid fa-clock" style="font-size:20px;" aria-hidden="true"></i>
                                             </div>
                                             <div class="font-bold text-stone-700 text-sm">No active pipeline tenders found</div>
                                             <div class="text-xs text-stone-500 mt-0.5">Tenders currently in bidding and evaluation will appear here.</div>

@@ -62,7 +62,7 @@
                         {{-- Prompt Header Box --}}
                         <div style="display:flex;align-items:center;gap:12px;">
                             <div style="width:48px;height:48px;border-radius:12px;background:#f3e8ff;color:#52008F;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #d8b4fe;">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <i class="fa-solid fa-calendar-days" style="font-size:19px;" aria-hidden="true"></i>
                             </div>
                             <div style="min-width:0;flex:1;">
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">

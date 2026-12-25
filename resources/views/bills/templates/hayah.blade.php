@@ -2,95 +2,263 @@
     use App\Services\CompanyTemplateResolver;
 
     $bNo = $billNo ?? ($invoiceNo ?? ($billNumber ?? ($bill->invoice_number ?? ($bill->bill_number ?? ''))));
-    $bDate = $invDateStr ?? ($billDate ?? (!empty($bill->invoice_date) ? \Carbon\Carbon::parse($bill->invoice_date)->format('d-m-Y') : (!empty($bill->bill_date) ? \Carbon\Carbon::parse($bill->bill_date)->format('d-m-Y') : now()->format('d-m-Y'))));
     $subj = $subjectText ?? ($subject ?? ($bill->head_of_account ?? ($bill->subject ?? ($bill->description ?? 'General Supply & Services'))));
 
     $cName = $customerName ?? ($customerDept ?? ($bill->department_name ?? ($bill->department->name ?? '')));
     $cAddr = $customerAddress ?? ($bill->department_address ?? ($bill->department->address ?? ''));
+    $cPhone = $customerPhone ?? ($bill->department->contact_no ?? '');
     $cNtn = $customerNtn ?? ($bill->customer_ntn ?? '');
     $cStrn = $customerStrn ?? ($bill->customer_strn ?? '');
 
-    $vName = $vendorName ?? ($company->name ?? ($chosenCompany->name ?? 'Hayah Enterprises'));
+    $vName = $vendorName ?? ($company->company_name ?? ($company->name ?? ($chosenCompany->company_name ?? 'Hayah Enterprises')));
     $vAddr = $vendorAddress ?? ($company->address ?? ($chosenCompany->address ?? ''));
-    $vPhone = $vendorPhone ?? ($company->phone ?? ($chosenCompany->phone ?? ''));
-    $vNtn = $vendorNtn ?? ($company->ntn_number ?? ($chosenCompany->ntn_number ?? ''));
-    $vStrn = $vendorStrn ?? ($company->gst_number ?? ($chosenCompany->gst_number ?? ''));
-    $vSst = $vendorSst ?? ($company->sst_number ?? ($chosenCompany->sst_number ?? ''));
-    $vNo = $vendorNo ?? ($company->vendor_number ?? ($chosenCompany->vendor_number ?? ''));
+    $vPhone = $vendorPhone ?? ($company->contact_number ?? ($company->phone ?? ($chosenCompany->contact_number ?? '')));
+    $vNtn = $vendorNtn ?? ($company->ntn ?? ($company->ntn_number ?? ($chosenCompany->ntn ?? '')));
+    $vStrn = $vendorStrn ?? ($company->gst ?? ($company->gst_number ?? ($chosenCompany->gst ?? '')));
+    $vSst = $vendorSst ?? ($company->sst ?? ($company->sst_number ?? ($chosenCompany->sst ?? '')));
+    $vNo = $vendorNo ?? ($company->vendor_no ?? ($company->vendor_number ?? ($chosenCompany->vendor_no ?? '')));
 
     $taxModeResolved = $taxInfo['mode'] ?? ($taxMode ?? ($taxType ?? ''));
     $isSstDoc = ($docType === 'sindh_sales_tax_invoice')
         || ($taxModeResolved === 'sst_15')
         || (stripos($taxLabelShort ?? ($taxLabel ?? ''), 'SST') !== false);
     $taxShort = $isSstDoc ? 'SST' : 'GST';
+    $taxFull = $isSstDoc ? 'Sindh Sales Tax' : 'Sales Tax';
     $salesTaxNo = $isSstDoc ? ($vSst ?: $vStrn) : ($vStrn ?: $vSst);
     $fmtRate = CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxRate ?? 0), false);
     $taxRateLabel = $fmtRate . '%';
+    $vUpper = strtoupper((string) $vName);
+    $buyerLine = trim($cName . ($cAddr ? ', ' . $cAddr : ''));
 @endphp
 
 <style>
     .tpl-hayah-ent {
-        font-family: 'Eras Demi ITC', 'Eras Medium ITC', 'Trebuchet MS', Arial, sans-serif;
-        color: #111827;
+        font-family: 'Eras Medium ITC', 'Trebuchet MS', Arial, sans-serif;
+        color: #000000;
         font-size: 10.5pt;
-        line-height: 1.4;
+        line-height: 1.38;
     }
     .tpl-hayah-ent * { box-sizing: border-box; }
-    .tpl-hayah-ent .hy-heading {
-        text-align: center;
-        font-size: 17pt;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        text-decoration: underline;
-        margin: 12px 0 12px;
-        color: #000;
+    .tpl-hayah-ent .hy-demi {
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        color: #000000;
     }
-    .tpl-hayah-ent table.hy-table {
+
+    /* Outer double-frame box used in Bill, Quotation, Delivery Challan & Work Completion */
+    .tpl-hayah-ent .hy-dbl-outer {
+        border: 1.25px solid #000000;
+        padding: 2.5px;
+        background: #ffffff;
+        margin-bottom: 18px;
+    }
+    .tpl-hayah-ent table.hy-dbl-inner {
         width: 100%;
         border-collapse: collapse;
-        border: 1.5px solid #000;
-        margin-bottom: 10px;
+        border: 1.25px solid #000000;
+        background: #ffffff;
     }
-    .tpl-hayah-ent table.hy-table th,
-    .tpl-hayah-ent table.hy-table td {
-        border: 1px solid #000;
-        padding: 6px 8px;
+    .tpl-hayah-ent table.hy-dbl-inner td {
+        border: 1.25px solid #000000;
+        padding: 12px 14px;
+        vertical-align: middle;
+        color: #000000;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 10.5pt;
+        line-height: 1.45;
+    }
+
+    /* Centered Underlined Headings */
+    .tpl-hayah-ent .hy-title-wrap {
+        text-align: center;
+        margin: 8px 0 18px;
+    }
+    .tpl-hayah-ent .hy-main-title {
+        display: inline-block;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 18.5pt;
+        text-transform: uppercase;
+        color: #000000;
+        border-bottom: 1.8px solid #000000;
+        padding: 0 12px 2px;
+        line-height: 1.15;
+    }
+    .tpl-hayah-ent .hy-sub-title {
+        display: inline-block;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 13pt;
+        color: #000000;
+        border-bottom: 1.6px solid #000000;
+        padding: 0 10px 2px;
+        margin-top: 4px;
+        line-height: 1.2;
+    }
+
+    /* Solid-bordered Grid Tables (Bill, Quotation, DC, WC) */
+    .tpl-hayah-ent table.hy-grid-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1.25px solid #000000;
+        background: #ffffff;
+        margin-bottom: 12px;
+    }
+    .tpl-hayah-ent table.hy-grid-tbl thead th {
+        border: 1.25px solid #000000;
+        background: #ffffff;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 10pt;
+        color: #000000;
+        text-align: center;
+        padding: 7px 6px;
         vertical-align: middle;
     }
-    .tpl-hayah-ent table.hy-table thead th {
-        background: #f3f4f6;
-        font-weight: 800;
+    .tpl-hayah-ent table.hy-grid-tbl th.hy-sr-col {
+        white-space: nowrap;
+        padding: 7px 4px;
+    }
+    .tpl-hayah-ent table.hy-grid-tbl tbody td {
+        border: 1.25px solid #000000;
+        background: #ffffff;
+        font-family: 'Eras Medium ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 400;
         font-size: 10pt;
-        text-align: center;
-        color: #000;
+        color: #000000;
+        padding: 9px 8px;
+        vertical-align: middle;
     }
-    .tpl-hayah-ent .hy-meta-tbl {
-        border-collapse: collapse;
-        border: 1.5px solid #000;
-        font-size: 9.5pt;
-        width: 100%;
-    }
-    .tpl-hayah-ent .hy-meta-tbl td {
-        border: 1px solid #000;
-        padding: 4px 8px;
-    }
-    .tpl-hayah-ent .hy-sum-wrap {
+
+    /* Right Summary Table (Bill / Quotation) */
+    .tpl-hayah-ent .hy-sum-right {
         display: flex;
         justify-content: flex-end;
         margin-top: 6px;
-        margin-bottom: 20px;
+        margin-bottom: 34px;
     }
-    .tpl-hayah-ent table.hy-sum-tbl {
+    .tpl-hayah-ent table.hy-sum-box {
+        width: 39%;
         border-collapse: collapse;
-        border: 1.5px solid #000;
-        min-width: 270px;
+        border: 1.25px solid #000000;
+        background: #ffffff;
     }
-    .tpl-hayah-ent table.hy-sum-tbl td {
-        border: 1px solid #000;
-        padding: 6px 10px;
-        font-weight: 800;
+    .tpl-hayah-ent table.hy-sum-box td {
+        border: 1.25px solid #000000;
+        padding: 5px 10px;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 10pt;
+        color: #000000;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    /* Bottom Underlined Signature Text */
+    .tpl-hayah-ent .hy-sign-underlined {
+        display: inline-block;
+        position: relative;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
         font-size: 10.5pt;
+        text-transform: uppercase;
+        color: #000000;
+        border-bottom: 1.5px solid #000000;
+        padding: 0 22px 2px 0;
+    }
+
+    /* Sindh Sales Tax Invoice Specific Styles (Dashed Borders + Gray Header) */
+    .tpl-hayah-ent .hy-sti-party-box {
+        border: 1.5px dashed #000000;
+        background: #ffffff;
+        display: flex;
+        align-items: stretch;
+        margin-bottom: 14px;
+    }
+    .tpl-hayah-ent .hy-sti-party-col {
+        width: 50%;
+        padding: 8px 10px 6px;
+    }
+    .tpl-hayah-ent .hy-sti-party-col + .hy-sti-party-col {
+        border-left: 1.5px dashed #000000;
+    }
+    .tpl-hayah-ent table.hy-sti-kv {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .tpl-hayah-ent table.hy-sti-kv td {
+        border: none;
+        padding: 3px 4px;
+        font-size: 9pt;
+        color: #000000;
+        vertical-align: middle;
+        line-height: 1.3;
+    }
+    .tpl-hayah-ent table.hy-sti-kv td.hy-kv-lbl {
+        width: 40%;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        white-space: nowrap;
+        text-align: left;
+    }
+    .tpl-hayah-ent table.hy-sti-kv td.hy-kv-val {
+        width: 60%;
+        text-align: center;
+    }
+    .tpl-hayah-ent .hy-val-line {
+        border-bottom: 1px solid #000000;
+        padding-bottom: 2px;
+        display: block;
+        width: 100%;
+    }
+    .tpl-hayah-ent table.hy-sti-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1.5px dashed #000000;
+        margin-top: 10px;
+        margin-bottom: 24px;
+    }
+    .tpl-hayah-ent table.hy-sti-tbl thead th {
+        border: 1.5px dashed #000000;
+        background: #e5e7eb;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 9pt;
+        color: #000000;
+        text-align: center;
+        padding: 8px 5px;
+        vertical-align: middle;
+        line-height: 1.25;
+    }
+    .tpl-hayah-ent table.hy-sti-tbl tbody td {
+        border: 1.5px dashed #000000;
+        background: #ffffff;
+        font-family: 'Eras Medium ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 400;
+        font-size: 9pt;
+        color: #000000;
+        padding: 12px 6px;
+        vertical-align: middle;
+        line-height: 1.38;
+    }
+    .tpl-hayah-ent .hy-sti-sign-box {
+        width: 34%;
+        min-height: 62px;
+        margin-left: auto;
+        border: 1.5px dashed #000000;
+        padding: 16px 14px;
+        display: flex;
+        align-items: center;
+        position: relative;
+        font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 9.5pt;
+        color: #000000;
+    }
+    body.show-stamp-mode .tpl-hayah-ent .lh-sig-spaced.is-dcwc,
+    .show-stamp-mode .tpl-hayah-ent .lh-sig-spaced.is-dcwc {
+        margin-top: 132px !important;
     }
 </style>
 
@@ -98,104 +266,133 @@
     @if(in_array($docType, ['sales_tax_invoice', 'sindh_sales_tax_invoice'], true))
         @php
             $stiHeading = $docType === 'sindh_sales_tax_invoice' ? 'SINDH SALES TAX INVOICE' : 'SALES TAX INVOICE';
+            $itemList = collect($items)->values();
+            $itemCount = max(1, $itemList->count());
+            $stiUnitMerged = CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false);
         @endphp
-        <div class="hy-heading" style="letter-spacing: 0.08em; text-decoration: none; font-size: 16pt;">{{ $stiHeading }}</div>
 
-        <div style="display: flex; justify-content: space-between; font-size: 10pt; font-weight: 700; margin-bottom: 10px;">
-            <div>Serial #: <span style="text-decoration: underline;">{{ $bNo }}</span></div>
-            <div>Date: <span style="text-decoration: underline;">{{ $bDate }}</span></div>
+        <div class="hy-title-wrap" style="margin: 4px 0 18px;">
+            <span class="hy-main-title">{{ $stiHeading }}</span>
         </div>
 
-        <table class="hy-table" style="margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; font-size: 10pt;">
+            <div>
+                <span class="hy-demi">S. NO.</span>
+                <span class="hy-demi" style="display: inline-block; min-width: 72px; text-align: center; border-bottom: 1.5px solid #000000; margin-left: 8px; padding: 0 6px 1px;">{{ $bNo ?: '-' }}</span>
+            </div>
+            <div>
+                <span class="hy-demi">DATE.</span>
+                <span style="display: inline-block; width: 112px; border-bottom: 1.25px solid #000000; margin-left: 4px; height: 12px;">&nbsp;</span>
+            </div>
+        </div>
+
+        <div class="hy-sti-party-box">
+            <div class="hy-sti-party-col">
+                <table class="hy-sti-kv">
+                    <tr>
+                        <td class="hy-kv-lbl">Name of Supplier's</td>
+                        <td class="hy-kv-val hy-demi">{{ $vName }}</td>
+                    </tr>
+                    <tr>
+                        <td class="hy-kv-lbl" style="vertical-align: top; padding-top: 6px;">Address</td>
+                        <td class="hy-kv-val">
+                            <span class="hy-val-line">{{ $vAddr ?: '-' }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="hy-kv-lbl">Telephone #.</td>
+                        <td class="hy-kv-val">
+                            <span class="hy-val-line">{{ $vPhone ?: '-' }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="hy-kv-lbl">ST Registration #.</td>
+                        <td class="hy-kv-val">{{ $salesTaxNo ?: '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="hy-sti-party-col">
+                <table class="hy-sti-kv">
+                    <tr>
+                        <td class="hy-kv-lbl">Name of Buyer's</td>
+                        <td class="hy-kv-val hy-demi">{{ $cName ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="hy-kv-lbl" style="vertical-align: top; padding-top: 6px;">Address</td>
+                        <td class="hy-kv-val">
+                            <span class="hy-val-line">{{ $cAddr ?: '-' }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="hy-kv-lbl">Telephone #.</td>
+                        <td class="hy-kv-val">
+                            <span class="hy-val-line">{{ $cPhone ?: '-' }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="hy-kv-lbl">ST Registration #.</td>
+                        <td class="hy-kv-val">{{ $cStrn ?: '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 10px;">
+            <span class="hy-demi" style="font-size: 10pt; white-space: nowrap; margin-right: 14px; line-height: 1.2;">Sale :</span>
+            <div style="flex: 1; text-align: center; border-bottom: 1.5px dashed #000000; padding-bottom: 3px;">
+                <span class="hy-demi" style="font-size: 10.5pt; text-transform: uppercase; border-bottom: 1.5px solid #000000; padding: 0 8px 1px;">{{ strtoupper($subj) }}</span>
+            </div>
+        </div>
+
+        <table class="hy-sti-tbl">
             <thead>
                 <tr>
-                    <th style="width: 50%; text-align: left;">SUPPLIER</th>
-                    <th style="width: 50%; text-align: left;">BUYER / RECIPIENT</th>
+                    <th style="width: 8%;">Quantity</th>
+                    <th style="width: 31%;">Particular of Goods</th>
+                    <th style="width: 11%;">Unit Price</th>
+                    <th style="width: 14%;">Value Excluding<br>{{ $taxFull }}</th>
+                    <th style="width: 11%;">Rate of<br>{{ $taxFull }}<br>{{ $taxRateLabel }}</th>
+                    <th style="width: 12%;">Total {{ $taxFull }}<br>Payable</th>
+                    <th style="width: 13%;">Value including<br>{{ $taxFull }}</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td style="vertical-align: top;">
-                        <div style="font-weight: 800; font-size: 10.5pt;">M/s. {{ strtoupper($vName) }}</div>
-                        @if($vAddr)<div>{{ $vAddr }}</div>@endif
-                        @if($vPhone)<div>Tel: {{ $vPhone }}</div>@endif
-                        <div>
-                            @if($vNtn)<strong>NTN #:</strong> {{ $vNtn }} @endif
-                            @if($salesTaxNo) | <strong>{{ $taxShort }} #:</strong> {{ $salesTaxNo }} @endif
-                        </div>
-                    </td>
-                    <td style="vertical-align: top;">
-                        <div style="font-weight: 800; font-size: 10.5pt;">{{ $cName }}</div>
-                        @if($cAddr)<div>{{ $cAddr }}</div>@endif
-                        @if($cNtn || $cStrn)
-                            <div>@if($cNtn)<strong>NTN #:</strong> {{ $cNtn }} @endif @if($cStrn) | <strong>STRN #:</strong> {{ $cStrn }} @endif</div>
-                        @endif
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div style="font-weight: 700; font-size: 10.5pt; margin-bottom: 10px;">
-            Subject: <span style="text-decoration: underline;">{{ $subj }}</span>
-        </div>
-
-        <table class="hy-table">
-            <thead>
-                <tr>
-                    <th style="width: 7%;">S. #.</th>
-                    <th style="width: 31%;">DESCRIPTION</th>
-                    <th style="width: 9%;">QTY</th>
-                    <th style="width: 12%;">RATE</th>
-                    <th style="width: 14%;">EXCL. VALUE</th>
-                    <th style="width: 13%;">{{ $taxShort }} ({{ $taxRateLabel }})</th>
-                    <th style="width: 14%;">INCL. VALUE</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($items as $idx => $item)
+                @forelse($itemList as $idx => $item)
                     @php
                         $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
                         $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                        $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
-                        $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
-                        $excl = round($qty * $rate, 2);
-                        $rTax = round($excl * (((float) ($effectiveTaxRate ?? 0)) / 100), 2);
-                        $incl = round($excl + $rTax, 2);
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
                     <tr>
-                        <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: left;">{{ $desc }}</td>
-                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($excl, true) }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTax, true) }}</td>
-                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($incl, true) }}</td>
+                        @if($idx === 0)
+                            <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ $stiUnitMerged }}</td>
+                            <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                            <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ $taxRateLabel }}</td>
+                            <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                            <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                        @endif
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td style="text-align: center;">-</td>
+                        <td style="text-align: left;">No items found.</td>
+                        <td style="text-align: center;">0</td>
+                        <td style="text-align: center;">0</td>
+                        <td style="text-align: center;">{{ $taxRateLabel }}</td>
+                        <td style="text-align: center;">0</td>
+                        <td style="text-align: center;">0</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
 
-        <div class="hy-sum-wrap">
-            <table class="hy-sum-tbl">
-                <tr>
-                    <td>SUB TOTAL</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
-                </tr>
-                <tr>
-                    <td>{{ $taxRateLabel }} {{ $taxShort }}</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
-                </tr>
-                <tr style="background: #e5e7eb;">
-                    <td>TOTAL AMOUNT</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</td>
-                </tr>
-            </table>
-        </div>
-
-        <div style="margin-top: 28px; display: flex; justify-content: flex-end; position: relative;">
-            <div style="border-top: 1.5px solid #000; padding-top: 5px; min-width: 210px; text-align: center; font-weight: 800; position: relative;">
-                @include('bills.partials.stamp_overlay')
-                For {{ $vName }}
+        <div class="lh-sig-spaced" style="margin-top: 34px; display: flex; justify-content: flex-end;">
+            <div class="hy-sti-sign-box">
+                @include('bills.partials.stamp_overlay', ['bottom' => 6, 'width' => 86, 'align' => 'right'])
+                <span>Signature:</span>
             </div>
         </div>
 
@@ -203,29 +400,34 @@
         @php
             $dcHeading = $docType === 'work_completion' ? 'WORK COMPLETION' : 'DELIVERY CHALLAN';
         @endphp
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-            <div>
-                <div style="font-weight: 700;">To,</div>
-                <div style="font-size: 11.5pt; font-weight: 800; padding-left: 16px;">{{ $cName }}</div>
-                @if($cAddr)<div style="font-size: 10pt; padding-left: 16px;">{{ $cAddr }}</div>@endif
-            </div>
-            <div style="font-size: 10pt; font-weight: 700;">
-                Date: <span style="text-decoration: underline;">{{ $bDate }}</span>
-            </div>
+
+        <div style="text-align: right; margin-bottom: 14px; font-size: 10pt;">
+            <span class="hy-demi">Dated:-</span>
+            <span style="display: inline-block; width: 140px; border-bottom: 1.5px solid #000000; margin-left: 6px; height: 12px;">&nbsp;</span>
         </div>
 
-        <div class="hy-heading">{{ $dcHeading }}</div>
-
-        <div style="font-weight: 700; font-size: 10.5pt; margin-bottom: 10px;">
-            Subject: <span style="text-decoration: underline;">{{ $subj }}</span>
+        <div class="hy-dbl-outer" style="margin-bottom: 16px;">
+            <table class="hy-dbl-inner">
+                <tr>
+                    <td style="text-align: left;">{{ $buyerLine ?: '-' }}</td>
+                </tr>
+            </table>
         </div>
 
-        <table class="hy-table">
+        <div class="hy-title-wrap" style="margin: 6px 0 14px;">
+            <span class="hy-main-title" style="font-size: 18pt;">{{ $dcHeading }}</span>
+        </div>
+
+        <p class="hy-demi" style="font-size: 10pt; margin: 0 0 14px; line-height: 1.38; text-align: left;">
+            This is to certify that the following repair / service work has been completed and the item have been repaired satisfactorily.
+        </p>
+
+        <table class="hy-grid-tbl" style="margin-bottom: 24px;">
             <thead>
                 <tr>
-                    <th style="width: 10%;">S. #.</th>
-                    <th style="width: 72%;">{{ $docType === 'work_completion' ? 'DESCRIPTION OF WORK' : 'DESCRIPTION OF ITEMS' }}</th>
-                    <th style="width: 18%;">QTY</th>
+                    <th class="hy-sr-col" style="width: 9.5%;">S. #.</th>
+                    <th style="width: 73.5%;">Items</th>
+                    <th style="width: 17%;">Quantity</th>
                 </tr>
             </thead>
             <tbody>
@@ -233,69 +435,51 @@
                     @php
                         $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
                         $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                        $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
                     <tr>
-                        <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
+                        <td class="hy-demi" style="text-align: center;">{{ $idx + 1 }}</td>
                         <td style="text-align: left;">{{ $desc }}</td>
-                        <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
 
-        <div style="display: flex; justify-content: space-between; margin-top: 38px; position: relative;">
-            <div style="border-top: 1.5px solid #000; padding-top: 5px; min-width: 210px; font-weight: 800; position: relative;">
-                @include('bills.partials.stamp_overlay', ['bottom' => 12, 'align' => 'left'])
-                M/S. {{ strtoupper($vName) }}
+        <div class="lh-sig-spaced is-dcwc" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 66px; position: relative;">
+            <div style="position: relative;">
+                @include('bills.partials.stamp_overlay', ['bottom' => 24, 'width' => 86, 'align' => 'left'])
+                <span class="hy-sign-underlined">M/S. {{ $vUpper }}</span>
             </div>
-            <div style="border-top: 1.5px solid #000; padding-top: 5px; min-width: 210px; text-align: center; font-weight: 800;">
-                RECEIVING SIGNATURE
-            </div>
-        </div>
-
-    @else
-        {{-- BILL (With Tax / Without Tax) OR QUOTATION --}}
-        @php
-            $isQuote = ($docType === 'quotation');
-            $heading = $isQuote ? 'QUOTATION' : 'BILL';
-        @endphp
-        <div style="display: table; width: 100%; margin-bottom: 10px;">
-            <div style="display: table-cell; width: 58%; vertical-align: top; padding-right: 14px;">
-                <div style="font-weight: 700;">To,</div>
-                <div style="font-size: 11.5pt; font-weight: 800; padding-left: 16px;">{{ $cName }}</div>
-                @if($cAddr)<div style="font-size: 10pt; padding-left: 16px;">{{ $cAddr }}</div>@endif
-            </div>
-            <div style="display: table-cell; width: 42%; vertical-align: top;">
-                <table class="hy-meta-tbl">
-                    @if($isQuote)
-                        <tr><td style="font-weight: 700; width: 44%;">Date</td><td>{{ $bDate }}</td></tr>
-                        @if($vNtn)<tr><td style="font-weight: 700;">NTN #</td><td>{{ $vNtn }}</td></tr>@endif
-                        @if($salesTaxNo)<tr><td style="font-weight: 700;">{{ $taxShort }} #</td><td>{{ $salesTaxNo }}</td></tr>@endif
-                    @else
-                        <tr><td style="font-weight: 700; width: 44%;">Bill #</td><td>{{ $bNo }}</td></tr>
-                        @if($vNo)<tr><td style="font-weight: 700;">Vendor #</td><td>{{ $vNo }}</td></tr>@endif
-                        @if($vNtn)<tr><td style="font-weight: 700;">NTN #</td><td>{{ $vNtn }}</td></tr>@endif
-                        @if($salesTaxNo)<tr><td style="font-weight: 700;">{{ $taxShort }} #</td><td>{{ $salesTaxNo }}</td></tr>@endif
-                    @endif
-                </table>
+            <div>
+                <span class="hy-sign-underlined" style="padding: 0 8px 2px;">RECEIVING SIGNATURE</span>
             </div>
         </div>
 
-        <div class="hy-heading">{{ $heading }}</div>
-
-        <div style="font-weight: 700; font-size: 10.5pt; margin-bottom: 10px;">
-            Subject: <span style="text-decoration: underline;">{{ $subj }}</span>
+    @elseif($docType === 'quotation')
+        <div class="hy-dbl-outer">
+            <table class="hy-dbl-inner">
+                <tr>
+                    <td style="width: 60%; text-align: left;">{{ $buyerLine ?: '-' }}</td>
+                    <td style="width: 40%; text-align: center; font-size: 18pt; letter-spacing: 0.02em;">QUOTATION</td>
+                </tr>
+            </table>
         </div>
 
-        <table class="hy-table">
+        <div class="hy-title-wrap" style="margin: 14px 0 20px;">
+            <span class="hy-sub-title" style="font-size: 13.5pt;">{{ $subj }}</span>
+        </div>
+
+        <table class="hy-grid-tbl">
             <thead>
                 <tr>
-                    <th style="width: 8%;">S. #.</th>
-                    <th style="width: 48%;">PARTICULARS</th>
-                    <th style="width: 12%;">QTY</th>
-                    <th style="width: 15%;">RATE</th>
-                    <th style="width: 17%;">AMOUNT</th>
+                    <th class="hy-sr-col" style="width: 9.5%;">S. #.</th>
+                    <th style="width: 43.5%;">Particulars of Items</th>
+                    <th style="width: 9%;">Qty</th>
+                    <th style="width: 13%;">Months</th>
+                    <th style="width: 12%;">Rate</th>
+                    <th style="width: 13%;">Amount</th>
                 </tr>
             </thead>
             <tbody>
@@ -303,49 +487,133 @@
                     @php
                         $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
                         $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                        $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $monthsCell = ($unit !== '' && strtolower($unit) !== 'nos') ? $unit : '-';
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
                     <tr>
-                        <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
                         <td style="text-align: left;">{{ $desc }}</td>
-                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}</td>
+                        <td style="text-align: center;">{{ $monthsCell }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
 
-        <div class="hy-sum-wrap">
-            <table class="hy-sum-tbl">
+        <div class="hy-sum-right">
+            <table class="hy-sum-box">
                 @if(!empty($showTaxRow))
                     <tr>
-                        <td>SUB TOTAL</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
+                        <td style="width: 64%;">TOTAL AMOUNT</td>
+                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                     </tr>
                     <tr>
                         <td>{{ $taxRateLabel }} {{ $taxShort }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
+                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
                     </tr>
-                    <tr style="background: #e5e7eb;">
+                    <tr>
                         <td>TOTAL AMOUNT</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</td>
+                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                     </tr>
                 @else
-                    <tr style="background: #e5e7eb;">
-                        <td>AMOUNT</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</td>
+                    <tr>
+                        <td style="width: 64%;">TOTAL AMOUNT</td>
+                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                     </tr>
                 @endif
             </table>
         </div>
 
-        <div style="margin-top: 32px; display: flex; justify-content: flex-end; position: relative;">
-            <div style="border-top: 1.5px solid #000; padding-top: 5px; min-width: 210px; text-align: center; font-weight: 800; position: relative;">
-                @include('bills.partials.stamp_overlay')
-                For {{ $vName }}
+        <div class="lh-sig-spaced" style="margin-top: 46px; position: relative;">
+            <div style="display: inline-block; position: relative;">
+                @include('bills.partials.stamp_overlay', ['bottom' => 24, 'width' => 90, 'align' => 'left'])
+                <span class="hy-sign-underlined">M/S. {{ $vUpper }}</span>
+            </div>
+        </div>
+
+    @else
+        {{-- BILL / CASH MEMO (With Tax / Without Tax) --}}
+        <div class="hy-dbl-outer" style="margin-bottom: 12px;">
+            <table class="hy-dbl-inner">
+                <tr>
+                    <td style="width: 59%; text-align: left;">{{ $buyerLine ?: '-' }}</td>
+                    <td style="width: 41%; text-align: center; padding: 8px 12px;">
+                        <div>Bill #. {{ $bNo ?: '-' }}</div>
+                        <div>NTN #. {{ $vNtn ?: '-' }}</div>
+                        <div>Vendor #. {{ $vNo ?: '-' }}</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="hy-title-wrap" style="margin: 8px 0 14px;">
+            <div><span class="hy-main-title">BILL / CASH MEMO</span></div>
+            <div style="margin-top: 2px;"><span class="hy-sub-title">{{ strtoupper($subj) }}</span></div>
+        </div>
+
+        <table class="hy-grid-tbl">
+            <thead>
+                <tr>
+                    <th class="hy-sr-col" style="width: 9.5%;">S. #.</th>
+                    <th style="width: 54.5%;">Particulars of Items</th>
+                    <th style="width: 11%;">Quantity</th>
+                    <th style="width: 11%;">Rate</th>
+                    <th style="width: 14%;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($items as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
+                        $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
+                    @endphp
+                    <tr>
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div class="hy-sum-right">
+            <table class="hy-sum-box">
+                @if(!empty($showTaxRow))
+                    <tr>
+                        <td style="width: 64%;">AMOUNT</td>
+                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                    </tr>
+                    <tr>
+                        <td>{{ $taxRateLabel }} {{ $taxShort }}</td>
+                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                    </tr>
+                    <tr>
+                        <td>TOTAL AMOUNT</td>
+                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                    </tr>
+                @else
+                    <tr>
+                        <td style="width: 64%;">AMOUNT</td>
+                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                    </tr>
+                @endif
+            </table>
+        </div>
+
+        <div class="lh-sig-spaced" style="margin-top: 42px; position: relative;">
+            <div style="display: inline-block; position: relative;">
+                @include('bills.partials.stamp_overlay', ['bottom' => 24, 'width' => 90, 'align' => 'left'])
+                <span class="hy-sign-underlined">M/S. {{ $vUpper }}</span>
             </div>
         </div>
     @endif

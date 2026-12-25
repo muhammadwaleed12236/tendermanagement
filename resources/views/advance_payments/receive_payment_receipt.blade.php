@@ -42,7 +42,7 @@
                             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px;background:#F4F8FF;border:1.5px solid #B6D4F6;border-radius:12px;">
                                 <div style="display:flex;align-items:center;gap:12px;">
                                     <div style="width:46px;height:46px;border-radius:10px;background:#DBEAFE;color:#0052B4;display:flex;align-items:center;justify-content:center;font-size:21px;">
-                                        <i class="fa-regular fa-file-lines"></i>
+                                        <i class="fa-solid fa-file-lines"></i>
                                     </div>
                                     <div>
                                         <h3 style="margin:0;font-size:18px;font-weight:800;color:#0B2863;">Payment Receipt</h3>
@@ -135,7 +135,7 @@
                             {{-- Remarks, PAID Stamp & Authorized Signature --}}
                             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:8px;">
                                 <div style="flex:1 1 280px;padding:12px 14px;background:#F4F8FF;border:1.5px solid #B6D4F6;border-radius:10px;">
-                                    <div style="font-size:12px;font-weight:800;color:#0052B4;"><i class="fa-regular fa-comment-dots" style="margin-right:5px;"></i>Remarks:</div>
+                                    <div style="font-size:12px;font-weight:800;color:#0052B4;"><i class="fa-solid fa-comment-dots" style="margin-right:5px;"></i>Remarks:</div>
                                     <div style="font-size:13px;color:#334155;margin-top:4px;">{{ $transaction->remarks ?: 'Payment received as per request.' }}</div>
                                 </div>
 

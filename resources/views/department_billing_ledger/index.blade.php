@@ -598,7 +598,7 @@
                 </div>
 
                 <div class="dbl-header-left">
-                    <div class="dbl-header-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="dbl-header-icon"><x-master-icon type="billing_ledger" /></div>
                     <div class="dbl-banner-divider"></div>
                     <div>
                         <h1 class="dbl-title">Department Billing Ledger</h1>
@@ -670,7 +670,7 @@
                         <div class="dbl-kpi-sub">Periods Tracked In Current Dataset</div>
                     </div>
                     <div class="dbl-kpi-icon">
-                        <i class="fa-regular fa-calendar-check"></i>
+                        <i class="fa-solid fa-calendar-check"></i>
                     </div>
                     <svg class="dbl-kpi-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#99F6E4" fill-opacity="0.65"/>

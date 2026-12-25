@@ -12,8 +12,9 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-        <!-- Tailwind Play CDN -->
+        <!-- Tailwind Play CDN + Font Awesome Classic Solid -->
         <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
         <style>
             *, *::before, *::after {
@@ -667,17 +668,7 @@
             <div class="topbar-datetime-group">
                 <!-- Live Date (Asia/Karachi) -->
                 <span class="topbar-dt-item topbar-dt-date-hide-xs">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));">
-                        <rect x="3" y="4" width="18" height="17" rx="3"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                        <rect x="7" y="13" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="11" y="13" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="15" y="13" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="7" y="16.5" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="11" y="16.5" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                    </svg>
+                    <i class="fa-solid fa-calendar-days" style="font-size:17px;color:#ffffff;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));" aria-hidden="true"></i>
                     <span id="liveDateText">{{ now('Asia/Karachi')->format('l, d F Y') }}</span>
                 </span>
 
@@ -685,10 +676,7 @@
 
                 <!-- Live Digital Clock (12-Hour Asia/Karachi, No PKT Text) -->
                 <span class="topbar-dt-item">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));">
-                        <circle cx="12" cy="12" r="9.5"></circle>
-                        <polyline points="12 6.8 12 12 15.6 13.8"></polyline>
-                    </svg>
+                    <i class="fa-solid fa-clock" style="font-size:17px;color:#ffffff;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));" aria-hidden="true"></i>
                     <span id="liveTimeText">{{ now('Asia/Karachi')->format('h:i A') }}</span>
                 </span>
             </div>
@@ -712,25 +700,14 @@
                     </svg>
                 </div>
 
-                <!-- 2. Mid-Left: Settings / Dual Gears -->
+                <!-- 2. Mid-Left: Settings / Dual Gears (Font Awesome Classic Filled — Zero Broken Overlap) -->
                 <div class="orbit-tile tile-mid-l" title="System Configuration">
-                    <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M10.1 8.4l.4-1.4c.1-.3.4-.5.7-.5h1.6c.3 0 .6.2.7.5l.4 1.4c.4.1.7.3 1 .5l1.3-.7c.3-.2.7-.1.9.1l1.1 1.1c.2.2.3.6.1.9l-.7 1.3c.2.3.4.6.5 1l1.4.4c.3.1.5.4.5.7v1.6c0 .3-.2.6-.5.7l-1.4.4c-.1.4-.3.7-.5 1l.7 1.3c.2.3.1.7-.1.9l-1.1 1.1c-.2.2-.6.3-.9.1l-1.3-.7c-.3.2-.6.4-1 .5l-.4 1.4c-.1.3-.4.5-.7.5h-1.6c-.3 0-.6-.2-.7-.5l-.4-1.4c-.4-.1-.7-.3-1-.5l-1.3.7c-.3.2-.7.1-.9-.1L6.7 19c-.2-.2-.3-.6-.1-.9l.7-1.3c-.2-.3-.4-.6-.5-1l-1.4-.4c-.3-.1-.5-.4-.5-.7v-1.6c0-.3.2-.6.5-.7l1.4-.4c.1-.4.3-.7.5-1l-.7-1.3c-.2-.3-.1-.7.1-.9l1.1-1.1c.2-.2.6-.3.9-.1l1.3.7c.3-.2.7-.4 1-.5zM12 16.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" transform="translate(-1.8 1.2) scale(0.86)"/>
-                        <path d="M10.1 8.4l.4-1.4c.1-.3.4-.5.7-.5h1.6c.3 0 .6.2.7.5l.4 1.4c.4.1.7.3 1 .5l1.3-.7c.3-.2.7-.1.9.1l1.1 1.1c.2.2.3.6.1.9l-.7 1.3c.2.3.4.6.5 1l1.4.4c.3.1.5.4.5.7v1.6c0 .3-.2.6-.5.7l-1.4.4c-.1.4-.3.7-.5 1l.7 1.3c.2.3.1.7-.1.9l-1.1 1.1c-.2.2-.6.3-.9.1l-1.3-.7c-.3.2-.6.4-1 .5l-.4 1.4c-.1.3-.4.5-.7.5h-1.6c-.3 0-.6-.2-.7-.5l-.4-1.4c-.4-.1-.7-.3-1-.5l-1.3.7c-.3.2-.7.1-.9-.1L6.7 19c-.2-.2-.3-.6-.1-.9l.7-1.3c-.2-.3-.4-.6-.5-1l-1.4-.4c-.3-.1-.5-.4-.5-.7v-1.6c0-.3.2-.6.5-.7l1.4-.4c.1-.4.3-.7.5-1l-.7-1.3c-.2-.3-.1-.7.1-.9l1.1-1.1c.2-.2.6-.3.9-.1l1.3.7c.3-.2.7-.4 1-.5zM12 16.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" transform="translate(8.5 1.2) scale(0.56)"/>
-                    </svg>
+                    <i class="fa-solid fa-gears" style="font-size:35px;line-height:1;" aria-hidden="true"></i>
                 </div>
 
-                <!-- 3. Upper-Left: Procurement / Shopping Cart -->
+                <!-- 3. Upper-Left: Procurement / Shopping Cart (Font Awesome Classic Filled) -->
                 <div class="orbit-tile tile-upper-l" title="Procurement & Purchases">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9.2" cy="19.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                        <circle cx="17.8" cy="19.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                        <path d="M2.5 4.2h2.8l2.2 10.6a1.4 1.4 0 0 0 1.4 1.1h8.8a1.4 1.4 0 0 0 1.35-1.05l1.55-5.9H6.2"></path>
-                        <line x1="9.2" y1="8.9" x2="8.8" y2="14"></line>
-                        <line x1="13" y1="8.9" x2="13" y2="14"></line>
-                        <line x1="16.8" y1="8.9" x2="17.1" y2="14"></line>
-                        <line x1="7" y1="11.4" x2="19.2" y2="11.4"></line>
-                    </svg>
+                    <i class="fa-solid fa-cart-shopping" style="font-size:34px;line-height:1;" aria-hidden="true"></i>
                 </div>
 
                 <!-- 4. Top Center: Inventory / Stacked 3D Isometric Cubes -->
@@ -748,13 +725,9 @@
                     </svg>
                 </div>
 
-                <!-- 5. Upper-Right: Checklist / Tender Tasks -->
+                <!-- 5. Upper-Right: Checklist / Tender Tasks (Font Awesome Classic Filled) -->
                 <div class="orbit-tile tile-upper-r" title="Tenders & Tasks">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 4.5H7.2A2.2 2.2 0 0 0 5 6.7v11.6a2.2 2.2 0 0 0 2.2 2.2h9.6a2.2 2.2 0 0 0 2.2-2.2V6.7a2.2 2.2 0 0 0-2.2-2.2H15"></path>
-                        <rect x="9" y="2.8" width="6" height="3.2" rx="1"></rect>
-                        <polyline points="8.8 12.8 11 15 15.6 10.2" stroke-width="2.2"></polyline>
-                    </svg>
+                    <i class="fa-solid fa-clipboard-check" style="font-size:36px;line-height:1;" aria-hidden="true"></i>
                 </div>
 
                 <!-- 6. Mid-Right: Reports & Analytics -->

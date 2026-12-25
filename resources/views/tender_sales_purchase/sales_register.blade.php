@@ -45,11 +45,11 @@
 
                 <div style="display:flex; gap:8px;">
                     <button type="submit" class="tsp-btn tsp-btn-blue">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                        <i class="fa-solid fa-magnifying-glass" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Search</span>
                     </button>
                     <a href="{{ route('tsp.sales.export', request()->query()) }}" class="tsp-btn tsp-btn-green">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l4 4m0-4-4 4"/></svg>
+                        <i class="fa-solid fa-file-excel" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Excel</span>
                     </a>
                 </div>
@@ -98,7 +98,7 @@
                     </div>
                     <div class="tsp-strip-actions">
                         <a href="{{ route('tsp.sales.create', ['tender_id' => request('tender_id')]) }}" class="tsp-btn tsp-btn-blue tsp-no-print">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                            <i class="fa-solid fa-circle-plus" style="font-size:14.5px;" aria-hidden="true"></i>
                             <span>New Sales Entry</span>
                         </a>
                     </div>
@@ -144,15 +144,15 @@
                                         <td class="tsp-no-print">
                                             <div class="tsp-act-group">
                                                 <a href="{{ route('tsp.sales.show', $s) }}" class="tsp-circle-btn tsp-circle-view" title="View / Print Sales Invoice">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                                    <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </a>
                                                 <a href="{{ route('tsp.sales.edit', $s) }}" class="tsp-circle-btn tsp-circle-edit" title="Edit Sales Entry">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                    <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </a>
                                                 <form method="POST" action="{{ route('tsp.sales.destroy', $s) }}" data-confirm-delete="Are you sure you want to delete this record?" style="display:inline;">
                                                     @csrf @method('DELETE')
                                                     <button type="submit" class="tsp-circle-btn tsp-circle-del" title="Delete Invoice">
-                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                        <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     </button>
                                                 </form>
                                             </div>
@@ -185,7 +185,7 @@
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
                                 <span class="tsp-curved-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/><polyline points="14 2.5 14 8.5 20 8.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                                    <i class="fa-solid fa-file-lines" style="font-size:11.5px;" aria-hidden="true"></i>
                                 </span>
                                 <span>Tender Wise Sales Summary</span>
                             </div>
@@ -231,7 +231,7 @@
                         <div class="tsp-tab-group">
                             <div class="tsp-curved-tab">
                                 <span class="tsp-curved-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20h-19"/></svg>
+                                    <i class="fa-solid fa-chart-column" style="font-size:11.5px;" aria-hidden="true"></i>
                                 </span>
                                 <span>Sales vs Receipt</span>
                             </div>

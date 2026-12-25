@@ -99,7 +99,7 @@
                                 <button type="button" @click="showBankOpen = !showBankOpen"
                                         style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;"
                                         title="Toggle amount visibility">
-                                    <i class="fa-regular" :class="showBankOpen ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                    <i class="fa-solid" :class="showBankOpen ? 'fa-eye' : 'fa-eye-slash'"></i>
                                 </button>
                             </div>
                         </div>
@@ -214,14 +214,14 @@
                                                 @if($isUnlocked)
                                                     Rs. {{ number_format($b->opening_balance, 2) }}
                                                 @else
-                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>
+                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
                                                 @endif
                                             </td>
                                             <td style="font-weight:700;color:#0B2863;">
                                                 @if($isUnlocked)
                                                     Rs. {{ number_format($b->current_balance, 2) }}
                                                 @else
-                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>
+                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
                                                 @endif
                                             </td>
                                             <td><span class="bnk-badge {{ $b->status === 'active' ? 'bnk-badge-active' : 'bnk-badge-inactive' }}">{{ ucfirst($b->status) }}</span></td>
@@ -317,7 +317,7 @@
                                 <button type="button" @click="showVaultOpen = !showVaultOpen"
                                         style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;"
                                         title="Toggle amount visibility">
-                                    <i class="fa-regular" :class="showVaultOpen ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                    <i class="fa-solid" :class="showVaultOpen ? 'fa-eye' : 'fa-eye-slash'"></i>
                                 </button>
                             </div>
                         </div>
@@ -427,14 +427,14 @@
                                                 @if($isUnlocked)
                                                     Rs. {{ number_format($v->opening_balance, 2) }}
                                                 @else
-                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>
+                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
                                                 @endif
                                             </td>
                                             <td style="font-weight:700;color:#0B2863;">
                                                 @if($isUnlocked)
                                                     Rs. {{ number_format($v->current_balance, 2) }}
                                                 @else
-                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>
+                                                    Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
                                                 @endif
                                             </td>
                                             <td><span class="bnk-badge {{ $v->status === 'active' ? 'bnk-badge-active' : 'bnk-badge-inactive' }}">{{ ucfirst($v->status) }}</span></td>

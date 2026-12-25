@@ -688,8 +688,8 @@
                 </div>
 
                 <div class="bi-banner-left" style="flex: 1 1 380px;">
-                    <div class="bi-banner-icon" style="background: #16A34A;" aria-hidden="true">
-                        <i class="fa-solid fa-file-excel"></i>
+                    <div class="bi-banner-icon" aria-hidden="true">
+                        <x-master-icon type="budget_import" />
                     </div>
                     <div class="bi-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -706,7 +706,7 @@
                     </label>
 
                     <button type="button" @click="$refs.pasteTextarea?.focus()" class="bi-banner-btn">
-                        <i class="fa-regular fa-paste" style="color: #0052B4;"></i>
+                        <i class="fa-solid fa-paste" style="color: #0052B4;"></i>
                         <span>Paste Excel Data</span>
                     </button>
 
@@ -804,7 +804,7 @@
 
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="width: 38px; height: 38px; border-radius: 10px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
-                        <i class="fa-regular fa-calendar-check"></i>
+                        <i class="fa-solid fa-calendar-check"></i>
                     </span>
                     <div style="flex: 1; min-width: 0;">
                         <label style="display: block; font-size: 11px; font-weight: 800; color: #0B2863; margin-bottom: 3px;">Budget Type</label>

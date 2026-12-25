@@ -455,7 +455,7 @@
 
                 <div class="rs-banner-left">
                     <div class="rs-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <x-master-icon type="releases" />
                     </div>
                     <div class="rs-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -657,7 +657,7 @@
                                         <td class="no-print" style="white-space:nowrap;">
                                             <div style="display:inline-flex;align-items:center;gap:6px;justify-content:center;">
                                                 <a href="{{ route('departments.show', ['department' => $row['department'], 'from' => 'releases']) }}" class="rs-circle-act rs-act-view" title="View Department Budget Details">
-                                                    <i class="fa-regular fa-eye"></i>
+                                                    <i class="fa-solid fa-eye"></i>
                                                 </a>
                                                 <button type="button" onclick="openBudgetDetailModal({{ $row['department']->id }}, '{{ addslashes($row['name']) }}', '{{ $row['code'] }}', {{ $row['original_budget'] }})" class="rs-circle-act rs-act-edit" title="Manage Object Heads">
                                                     <i class="fa-solid fa-pen-to-square"></i>

@@ -9,7 +9,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('bills.daily-report') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
-                    <svg class="w-4 h-4 text-orange-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <i class="fa-solid fa-chart-column text-orange-200" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Daily Billing Report</span>
                 </a>
                 <a href="{{ route('bills.create') }}" class="inline-flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
@@ -61,7 +61,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-blue">
                         <div class="stat-candy-icon candy-icon-blue">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <i class="fa-solid fa-sack-dollar" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Bill Amount</span>
@@ -84,7 +84,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-green">
                         <div class="stat-candy-icon candy-icon-green">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <i class="fa-solid fa-file-lines" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Nos. Of Bills Generated</span>
@@ -108,7 +108,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-orange">
                         <div class="stat-candy-icon candy-icon-orange">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <i class="fa-solid fa-clock" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Pending Bills</span>
@@ -132,7 +132,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-purple">
                         <div class="stat-candy-icon candy-icon-purple">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            <i class="fa-solid fa-print" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Bills Printed</span>
@@ -282,7 +282,7 @@
                                         <div class="relative inline-block text-left" x-data="{ open: false }" @click.outside="open = false">
                                             <button @click="open = !open" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 shadow-2xs transition">
                                                 <span>Actions</span>
-                                                <svg class="w-3.5 h-3.5 text-blue-600 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                                <i class="fa-solid fa-chevron-down text-blue-600 transition-transform duration-150" :class="open ? 'rotate-180' : ''" style="font-size:12px;" aria-hidden="true"></i>
                                             </button>
 
                                             <div x-show="open" 
@@ -296,28 +296,28 @@
                                                  style="display: none;">
                                                 <div class="py-1">
                                                     <a href="{{ route('bills.edit', $bill) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold transition mb-0.5">
-                                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                        <i class="fa-solid fa-pen text-emerald-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Edit Bill</span>
                                                     </a>
                                                     <a href="{{ route('bills.show', $bill) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-semibold transition">
-                                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                                        <i class="fa-solid fa-eye text-slate-400" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>View Bill Voucher</span>
                                                     </a>
                                                     <a href="{{ route('bills.quotation', [$bill, 1]) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-bold transition">
-                                                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                                        <i class="fa-solid fa-print text-indigo-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Print Preview Studio</span>
                                                     </a>
                                                     <a href="{{ route('bills.print', $bill) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-semibold transition">
-                                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                                        <i class="fa-solid fa-print text-slate-400" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Print Cash Memo Bill</span>
                                                     </a>
                                                     <a href="{{ route('bills.sales-tax-invoice', $bill) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100 font-bold transition">
-                                                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                                        <i class="fa-solid fa-file-lines text-indigo-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Sales Tax Invoice</span>
                                                     </a>
                                                     <a href="{{ route('bills.invoice-design', $bill) }}" target="_blank" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-rose-700 bg-rose-50/60 hover:bg-rose-100 font-bold transition mt-0.5">
                                                         <span class="flex items-center gap-2">
-                                                            <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                                                            <i class="fa-solid fa-palette text-rose-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                             <span>Invoice Designs</span>
                                                         </span>
                                                         <span class="text-[9px] bg-rose-100 text-rose-700 px-1 py-0.2 rounded font-extrabold">7 Patterns</span>
@@ -379,7 +379,7 @@
                                                             class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg hover:bg-blue-50 font-bold transition text-xs mt-0.5"
                                                             style="color: #1f62d6;">
                                                         <span class="flex items-center gap-1.5">
-                                                            <svg class="w-3.5 h-3.5" style="color: #1f62d6;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                                                            <i class="fa-solid fa-building" style="color: #1f62d6; font-size:12px;" aria-hidden="true"></i>
                                                             <span>Print by Company Letterhead</span>
                                                         </span>
                                                         <span class="text-[9px] bg-blue-100 px-1.5 py-0.5 rounded font-bold" style="color: #1f62d6;">Open</span>
@@ -388,7 +388,7 @@
 
                                                 <div class="pt-1">
                                                     <a href="{{ route('bills.comparative-statement', $bill) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-bold transition">
-                                                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                                        <i class="fa-solid fa-chart-column text-emerald-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Comparative Statement</span>
                                                     </a>
                                                 </div>
@@ -428,7 +428,7 @@
                 <div class="p-4 text-white flex items-center justify-between" style="background: #0e2443;">
                     <div class="flex items-center gap-2.5">
                         <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background: #1f62d6;">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                            <i class="fa-solid fa-building" style="font-size:13.5px;" aria-hidden="true"></i>
                         </span>
                         <div>
                             <h3 class="text-sm font-bold tracking-tight">Print Quotation by Company Letterhead</h3>
@@ -506,7 +506,7 @@
                            @click.prevent="const targetUrl = '/bills/' + modalBillId + '/invoice-design?doc_type=quotation&quotation_company_id=' + modalCompanyId + '&markup=' + (modalMarkup || 0) + '&print_mode=' + modalPrintMode; qtnModalOpen = false; window.location.href = targetUrl;"
                            class="px-5 py-2.5 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
                            style="background: #1f62d6; color: #ffffff;">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <i class="fa-solid fa-print" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Open &amp; Print Preview</span>
                         </a>
                     </div>

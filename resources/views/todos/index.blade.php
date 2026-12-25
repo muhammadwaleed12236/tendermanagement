@@ -604,7 +604,7 @@
 
                 <div class="tdl-banner-left">
                     <div class="tdl-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-calendar-check"></i>
+                        <x-master-icon type="todos" />
                     </div>
                     <div class="tdl-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -868,7 +868,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="7" style="padding:32px; color:#64748B; font-weight:500;">
-                                            <i class="fa-regular fa-folder-open" style="margin-right:6px;"></i>No tasks found matching the selected filters.
+                                            <i class="fa-solid fa-folder-open" style="margin-right:6px;"></i>No tasks found matching the selected filters.
                                         </td>
                                     </tr>
                                 @endforelse

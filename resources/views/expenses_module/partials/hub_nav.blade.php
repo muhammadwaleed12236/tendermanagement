@@ -30,7 +30,7 @@
 
     <div class="exp-master-left">
         <div class="exp-master-icon" aria-hidden="true">
-            <i class="{{ $hubIcon }}"></i>
+            <x-master-icon type="expenses" />
         </div>
         <div class="exp-master-divider" aria-hidden="true"></div>
         <div style="min-width:0;">

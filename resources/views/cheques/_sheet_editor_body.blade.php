@@ -317,7 +317,7 @@
                     <button type="button" @click="activeSheetView='department_copy'; activeSheet='department_copy'"
                         :style="activeSheetView==='department_copy' ? 'background:#16a34a;color:#ffffff;border-color:#15803d;' : 'background:#ffffff;color:#065f46;border-color:#86efac;'"
                         style="padding:6px 13px;border-radius:8px;border:1.5px solid;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fa-regular fa-file-lines"></i>
+                        <i class="fa-solid fa-file-lines"></i>
                         <span>Department Copy (Sheet-1)</span>
                         <span style="padding:1px 7px;border-radius:9999px;font-size:11px;background:rgba(0,0,0,0.14);" x-text="sheet1.length"></span>
                     </button>
@@ -325,7 +325,7 @@
                     <button type="button" @click="activeSheetView='office_record'; activeSheet='office_record'"
                         :style="activeSheetView==='office_record' ? 'background:#0d62d9;color:#ffffff;border-color:#1e40af;' : 'background:#ffffff;color:#1e40af;border-color:#93c5fd;'"
                         style="padding:6px 13px;border-radius:8px;border:1.5px solid;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fa-regular fa-folder-open"></i>
+                        <i class="fa-solid fa-folder-open"></i>
                         <span>Office Record (Sheet-2)</span>
                         <span style="padding:1px 7px;border-radius:9999px;font-size:11px;background:rgba(0,0,0,0.14);" x-text="sheet2.length"></span>
                     </button>
@@ -400,7 +400,7 @@
                                                         <i class="fa-solid fa-pen text-[11px]"></i>
                                                     </button>
                                                     <button type="button" @click="removeRow(idx, 'department_copy')" title="Delete Row" class="tr-act-btn tr-act-delete">
-                                                        <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                        <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                     </button>
                                                 </div>
                                             </td>
@@ -491,7 +491,7 @@
                                                         <i class="fa-solid fa-pen text-[11px]"></i>
                                                     </button>
                                                     <button type="button" @click="removeRow(idx, 'office_record')" title="Delete Row" class="tr-act-btn tr-act-delete">
-                                                        <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                        <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                     </button>
                                                 </div>
                                             </td>

@@ -496,14 +496,7 @@
 
                 <div class="eps-banner-left">
                     <div class="eps-banner-icon" aria-hidden="true">
-                        <svg width="31" height="31" viewBox="0 0 28 28" fill="none">
-                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="epads_records" />
                     </div>
                     <div class="eps-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -514,7 +507,7 @@
                 <div class="eps-banner-right">
                     <span class="eps-ref-pill">Ref. / Bid ID: {{ $epad->displayRefNo() }}</span>
                     <a href="{{ $backUrl ?? route('epads.index') }}" class="eps-ref-pill no-print">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+                        <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>EPADS Records</span>
                     </a>
                 </div>
@@ -752,11 +745,11 @@
                                         <td class="no-print" style="text-align:center;">
                                             <div style="display:inline-flex; gap:6px;">
                                                 <a href="{{ route('epads.attachments.view', [$epad, $att]) }}" target="_blank" class="eps-doc-btn">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                    <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     <span>View</span>
                                                 </a>
                                                 <a href="{{ route('epads.attachments.download', [$epad, $att]) }}" class="eps-doc-btn">
-                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+                                                    <i class="fa-solid fa-download" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     <span>Download</span>
                                                 </a>
                                             </div>
@@ -830,14 +823,14 @@
                 <!-- Footer Action Buttons -->
                 <div class="eps-footer no-print">
                     <a href="{{ $backUrl ?? route('epads.index') }}" class="eps-btn eps-btn-back">
-                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+                        <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Back to List</span>
                     </a>
 
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                         @if($canEdit)
                             <a href="{{ route('epads.edit', $epad) }}" class="eps-btn eps-btn-edit">
-                                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                <i class="fa-solid fa-pen" style="font-size:14.5px;" aria-hidden="true"></i>
                                 <span>Edit Record</span>
                             </a>
                         @endif

@@ -21,17 +21,17 @@
             <!-- Header Quick Actions -->
             <div class="flex items-center gap-2">
                 <button type="button" onclick="document.getElementById('transferModal').classList.remove('hidden')" class="px-3 py-2 text-xs font-bold bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    <i class="fa-solid fa-right-left text-indigo-600" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Fund Transfer</span>
                 </button>
 
                 <a href="{{ route('banks.index') }}" class="px-3 py-2 text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                    <i class="fa-solid fa-credit-card text-slate-500" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Bank Accounts</span>
                 </a>
 
                 <a href="{{ route('expenses.create') }}" class="px-3.5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <i class="fa-solid fa-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>+ Record Expense</span>
                 </a>
             </div>
@@ -74,7 +74,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-green">
                         <div class="stat-candy-icon candy-icon-green">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <i class="fa-solid fa-sack-dollar" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Liquid Treasury</span>
@@ -97,7 +97,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-orange">
                         <div class="stat-candy-icon candy-icon-orange">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <i class="fa-solid fa-money-bill-wave" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Petty Cash In Hand</span>
@@ -121,7 +121,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-blue">
                         <div class="stat-candy-icon candy-icon-blue">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            <i class="fa-solid fa-building" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Bank Accounts</span>
@@ -145,7 +145,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-maroon">
                         <div class="stat-candy-icon candy-icon-maroon">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+                            <i class="fa-solid fa-chart-line" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Expenses (This Month)</span>

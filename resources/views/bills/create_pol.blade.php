@@ -293,7 +293,7 @@
         .bill-comp-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 8px;
+            gap: 6px;
             margin-top: 10px;
         }
 
@@ -307,13 +307,14 @@
             position: relative;
             overflow: hidden;
             border-radius: 16px;
-            padding: 10px 8px 14px;
+            padding: 9px 5px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            min-height: 82px;
+            min-height: 80px;
+            min-width: 0;
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
         }
 
@@ -375,19 +376,24 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            letter-spacing: 0.01em;
-            white-space: nowrap;
+            line-height: 1.2;
+            letter-spacing: 0.005em;
+            white-space: normal;
+            text-align: center;
         }
 
         .bill-comp-v {
             position: relative;
             z-index: 2;
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 800;
             margin-top: 2px;
             white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .tr-act-btn {
@@ -449,7 +455,7 @@
 
                 <div class="pol-header-left">
                     <div class="pol-header-icon" aria-hidden="true">
-                        <i class="fa-solid fa-gas-pump"></i>
+                        <x-master-icon type="pol_bill" />
                     </div>
                     <div class="pol-banner-divider"></div>
                     <div>
@@ -673,7 +679,7 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <button type="button" onclick="submitPolWithStatus('pending')"
                                 style="background:#FFFFFF;border:1.5px solid #F59E0B;color:#B45309;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-                            <i class="fa-regular fa-clock"></i>
+                            <i class="fa-solid fa-clock"></i>
                             <span>Save Draft</span>
                         </button>
                         <button type="button" onclick="submitPolWithStatus('approved')" id="pol_approve_btn"

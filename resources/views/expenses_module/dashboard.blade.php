@@ -105,7 +105,7 @@
                         <div class="exp-lock-tab-group">
                             <div class="exp-lock-tab">
                                 <span class="exp-lock-tab-ico" aria-hidden="true">
-                                    <i class="fa-regular fa-calendar-check"></i>
+                                    <i class="fa-solid fa-calendar-check"></i>
                                 </span>
                                 <span>Upcoming Payment Reminders</span>
                             </div>
@@ -159,7 +159,7 @@
                                             </td>
                                             <td>
                                                 <span class="exp-badge {{ $row['is_overdue'] ? 'exp-badge-overdue' : 'exp-badge-pending' }}">
-                                                    <i class="fa-regular fa-clock"></i>
+                                                    <i class="fa-solid fa-clock"></i>
                                                     {{ $row['status_label'] }}
                                                 </span>
                                             </td>
@@ -169,7 +169,7 @@
                                                         title="Open Reminder Popup"
                                                         x-data
                                                         @click="$dispatch('open-reminder-modal', { id: {{ $row['id'] }} })">
-                                                    <i class="fa-regular fa-calendar"></i>
+                                                    <i class="fa-solid fa-calendar"></i>
                                                 </button>
                                             </td>
                                         </tr>
@@ -297,7 +297,7 @@
 
                 <div class="exp-wave-kpi kpi-amber">
                     <div class="exp-wave-kpi-ico" aria-hidden="true">
-                        <i class="fa-regular fa-clock"></i>
+                        <i class="fa-solid fa-clock"></i>
                     </div>
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">Pending Amount</div>

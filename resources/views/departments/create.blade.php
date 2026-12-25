@@ -143,8 +143,8 @@
                 </svg>
 
                 <div class="flex items-center gap-3.5 relative z-10">
-                    <div class="w-11 h-11 rounded-xl bg-white border border-blue-200 flex items-center justify-center text-[#0052B4] text-xl shadow" style="background:#FFFFFF;color:#0052B4;border:1.5px solid #DBEAFE;">
-                        <i class="fa-solid fa-building-user"></i>
+                    <div class="erp-master-3d-ico" aria-hidden="true">
+                        <x-master-icon type="department_create" />
                     </div>
                     <div class="w-0.5 h-9 bg-white/55"></div>
                     <div>

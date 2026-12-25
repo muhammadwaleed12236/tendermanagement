@@ -11,7 +11,7 @@
                 </div>
                 <h2 class="font-extrabold text-2xl text-slate-900 tracking-tight flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200 shadow-2xs">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <i class="fa-solid fa-chart-column" style="font-size:17px;" aria-hidden="true"></i>
                     </span>
                     <span>Master Data Management Report</span>
                 </h2>
@@ -23,12 +23,12 @@
             <!-- Export & Action Buttons -->
             <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 shadow-2xs transition">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <i class="fa-solid fa-print text-slate-500" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Print Report</span>
                 </button>
                 <a href="{{ route('reports.master-data.export', array_merge(request()->query(), ['format' => 'xls'])) }}" 
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <i class="fa-solid fa-download" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Export Excel (.xls)</span>
                 </a>
                 <a href="{{ route('reports.master-data.export', array_merge(request()->query(), ['format' => 'csv'])) }}" 
@@ -48,7 +48,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-blue">
                         <div class="stat-candy-icon candy-icon-blue">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                            <i class="fa-solid fa-clipboard-list" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Line Items</span>
@@ -71,7 +71,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-purple">
                         <div class="stat-candy-icon candy-icon-purple">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                            <i class="fa-solid fa-cube" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Total Quantity</span>
@@ -94,7 +94,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-green">
                         <div class="stat-candy-icon candy-icon-green">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <i class="fa-solid fa-sack-dollar" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Procurement Value</span>
@@ -117,7 +117,7 @@
                 <div class="stat-card-3d-wrap group">
                     <div class="stat-card-3d stat-card-orange">
                         <div class="stat-candy-icon candy-icon-orange">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                            <i class="fa-solid fa-building" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <span class="stat-card-label">Active Departments</span>
@@ -148,7 +148,7 @@
                             <input type="text" name="search" value="{{ request('search') }}" 
                                    placeholder="Item desc, head code, vendor, dept..." 
                                    class="w-full text-xs rounded-xl border-slate-300 focus:border-blue-500 pl-8 py-1.5">
-                            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="font-size:12px;" aria-hidden="true"></i>
                         </div>
                     </div>
 
@@ -189,7 +189,7 @@
                     <!-- Action Buttons (2 cols) -->
                     <div class="lg:col-span-2 flex items-center gap-2">
                         <button type="submit" class="flex-1 py-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                            <i class="fa-solid fa-filter" style="font-size:12px;" aria-hidden="true"></i>
                             <span>Filter</span>
                         </button>
                         @if(request()->hasAny(['search', 'year', 'quarter', 'department_id']))
@@ -216,7 +216,7 @@
                 @if($items->isEmpty())
                     <div class="p-12 text-center">
                         <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <i class="fa-solid fa-file-lines" style="font-size:20px;" aria-hidden="true"></i>
                         </div>
                         <h4 class="text-sm font-bold text-slate-700">No Master Data Records Found</h4>
                         <p class="text-xs text-slate-400 mt-1">Try adjusting your filters or date range.</p>

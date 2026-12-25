@@ -37,7 +37,7 @@
 
     <div class="bnk-banner-left">
         <div class="bnk-banner-icon" aria-hidden="true">
-            <i class="fa-solid fa-building-columns"></i>
+            <x-master-icon type="banks" />
         </div>
         <div class="bnk-banner-divider" aria-hidden="true"></div>
         <div style="min-width:0;">

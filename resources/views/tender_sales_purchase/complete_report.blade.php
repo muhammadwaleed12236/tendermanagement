@@ -24,7 +24,7 @@
 
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                     <button type="button" onclick="window.print()" class="tsp-btn tsp-btn-green">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        <i class="fa-solid fa-print" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Print</span>
                     </button>
                     <button type="button" onclick="window.print()" class="tsp-btn-pdf-doc" title="Download / Print PDF">
@@ -33,11 +33,11 @@
                         <span>PDF</span>
                     </button>
                     <a href="{{ route('tsp.complete-report.export', ['tender_id' => optional($selectedTender)->id]) }}" class="tsp-btn tsp-btn-blue">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l4 4m0-4-4 4"/></svg>
+                        <i class="fa-solid fa-file-excel" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Excel</span>
                     </a>
                     <a href="{{ route('tsp.dashboard', ['tender_id' => optional($selectedTender)->id]) }}" class="tsp-btn tsp-btn-white">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Back</span>
                     </a>
                 </div>

@@ -170,6 +170,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/bills', [BillController::class, 'index'])->name('bills.index');
         Route::get('/bills/ready-to-print', [BillController::class, 'readyToPrint'])->name('bills.ready-to-print');
         Route::get('/bills/bulk-print', [BillController::class, 'bulkPrint'])->name('bills.bulk-print');
+        Route::post('/bills/bulk-print/render', [BillController::class, 'bulkPrintRender'])->name('bills.bulk-print.render');
         Route::get('/bills/daily-report', [BillController::class, 'dailyReport'])->name('bills.daily-report');
         Route::get('/bills/daily-report/export', [BillController::class, 'exportDailyReport'])->name('bills.daily-report.export');
         Route::get('/bills/{bill}', [BillController::class, 'show'])->name('bills.show');

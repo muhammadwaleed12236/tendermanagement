@@ -40,7 +40,7 @@
 
                 <div class="exp-master-left">
                     <div class="exp-master-icon" aria-hidden="true">
-                        <i class="fa-solid fa-bell"></i>
+                        <x-master-icon type="expenses" />
                     </div>
                     <div class="exp-master-divider" aria-hidden="true"></div>
                     <div>
@@ -91,7 +91,7 @@
 
                 <div class="exp-wave-kpi kpi-amber">
                     <div class="exp-wave-kpi-ico" aria-hidden="true">
-                        <i class="fa-regular fa-clock"></i>
+                        <i class="fa-solid fa-clock"></i>
                     </div>
                     <div class="exp-wave-kpi-body">
                         <div class="exp-wave-kpi-lbl">Snoozed</div>
@@ -111,7 +111,7 @@
                     <div class="exp-lock-tab-group">
                         <div class="exp-lock-tab">
                             <span class="exp-lock-tab-ico" aria-hidden="true">
-                                <i class="fa-regular fa-calendar-check"></i>
+                                <i class="fa-solid fa-calendar-check"></i>
                             </span>
                             <span>Payment Reminders Schedule</span>
                         </div>
@@ -187,7 +187,7 @@
                                             @if($overdue)<span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>
                                             @elseif($r->status === 'paid')<span class="exp-badge exp-badge-paid"><i class="fa-solid fa-circle-check"></i> Paid</span>
                                             @elseif($r->status === 'cancelled')<span class="exp-badge exp-badge-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
-                                            @else<span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> Pending</span>@endif
+                                            @else<span class="exp-badge exp-badge-pending"><i class="fa-solid fa-clock"></i> Pending</span>@endif
                                         </td>
                                         <td style="white-space:nowrap;">
                                             <div class="exp-actions" style="justify-content:center;">
@@ -196,7 +196,7 @@
                                                         title="Manage Reminder"
                                                         x-data
                                                         @click="$dispatch('open-reminder-modal', { id: {{ $r->id }} })">
-                                                    <i class="fa-regular fa-calendar-check"></i>
+                                                    <i class="fa-solid fa-calendar-check"></i>
                                                 </button>
                                                 <a href="{{ route('expenses.module.show', [$r->module_category, $r->id]) }}" class="exp-circle-act is-view" title="View Details">
                                                     <i class="fa-solid fa-eye"></i>

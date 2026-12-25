@@ -109,7 +109,7 @@
                 </svg>
 
                 <div class="rol-banner-left">
-                    <div class="rol-banner-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="rol-banner-icon" aria-hidden="true"><x-master-icon type="roles" /></div>
                     <div class="rol-banner-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
                         <h1 class="rol-title">Role &amp; Permission Management Matrix</h1>

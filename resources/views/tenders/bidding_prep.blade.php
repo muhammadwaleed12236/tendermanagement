@@ -754,18 +754,7 @@
 
                 <div class="td-banner-left">
                     <div class="td-banner-icon" aria-hidden="true">
-                        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
-                            <path
-                                d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z"
-                                fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="bidding_prep" />
                     </div>
                     <div class="td-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -954,7 +943,7 @@
                                         {{ $hasBidSecSaved ? 'readonly' : '' }}>
                                 </div>
                                 <div class="td-bs-row">
-                                    <label for="tdDepositDate" class="td-inline-label"><i class="fa-regular fa-calendar-days" style="color:#0866D9;" aria-hidden="true"></i><span>Deposit Date</span><span class="td-req">*</span></label>
+                                    <label for="tdDepositDate" class="td-inline-label"><i class="fa-solid fa-calendar-days" style="color:#0866D9;" aria-hidden="true"></i><span>Deposit Date</span><span class="td-req">*</span></label>
                                     <input type="date" name="bid_security_date" id="tdDepositDate"
                                         value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}"
                                         class="td-input td-bs-mid-input" style="padding-left:10px;"

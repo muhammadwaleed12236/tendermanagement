@@ -1071,7 +1071,7 @@
 
                     <div class="cmp-banner-left">
                         <div class="cmp-banner-icon" aria-hidden="true">
-                            <i class="fa-solid fa-building"></i>
+                            <x-master-icon type="companies" />
                         </div>
                         <div class="cmp-banner-divider" aria-hidden="true"></div>
                         <div style="min-width: 0;">
@@ -1285,7 +1285,7 @@
                                                     @method('PATCH')
                                                     <button type="submit"
                                                             style="height: 29px; padding: 0 11px; border-radius: 7px; border: 1px solid #93C5FD; background: #EFF6FF; color: #0052B4; font-size: 11.5px; font-weight: 700; cursor: pointer;">
-                                                        <i class="fa-regular fa-star" style="margin-right:4px;"></i>Set Default
+                                                        <i class="fa-solid fa-star" style="margin-right:4px;"></i>Set Default
                                                     </button>
                                                 </form>
                                             @else

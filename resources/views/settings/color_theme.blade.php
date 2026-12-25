@@ -225,8 +225,8 @@
             <!-- Master Banner -->
             <div class="ts-banner">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/40 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-palette"></i>
+                    <div class="erp-master-3d-ico" aria-hidden="true">
+                        <x-master-icon type="color_theme" />
                     </div>
                     <div>
                         <h1 class="text-xl font-extrabold m-0">Color Theme Setting</h1>

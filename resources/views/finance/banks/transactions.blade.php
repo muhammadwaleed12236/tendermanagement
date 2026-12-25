@@ -82,7 +82,7 @@
                                 <div style="position:relative;">
                                     <input :type="showTxnAmt ? 'number' : 'password'" step="0.01" min="0.01" name="amount" required placeholder="Enter Amount" class="bnk-input" style="padding-right:36px;">
                                     <button type="button" @click="showTxnAmt = !showTxnAmt" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;">
-                                        <i class="fa-regular" :class="showTxnAmt ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                        <i class="fa-solid" :class="showTxnAmt ? 'fa-eye' : 'fa-eye-slash'"></i>
                                     </button>
                                 </div>
                             </div>
@@ -157,7 +157,7 @@
                                         <div style="position:relative;">
                                             <input :type="showTrfAmt ? 'number' : 'password'" step="0.01" min="0.01" name="amount" required placeholder="Enter Amount" class="bnk-input" style="padding-right:36px;">
                                             <button type="button" @click="showTrfAmt = !showTrfAmt" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;">
-                                                <i class="fa-regular" :class="showTrfAmt ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                                <i class="fa-solid" :class="showTrfAmt ? 'fa-eye' : 'fa-eye-slash'"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -181,7 +181,7 @@
                                     <div class="bnk-wave-lbl">Today Deposits</div>
                                     <div class="bnk-wave-val">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayDeposits, 2) : 'Rs. *******' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -193,7 +193,7 @@
                                     <div class="bnk-wave-lbl">Today Withdrawals</div>
                                     <div class="bnk-wave-val" style="color:#B91C1C;">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayWithdrawals, 2) : 'Rs. *******' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -205,7 +205,7 @@
                                     <div class="bnk-wave-lbl">Today Transfers</div>
                                     <div class="bnk-wave-val" style="color:#15803D;">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($todayTransfers, 2) : 'Rs. *******' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -317,14 +317,14 @@
                                             @if($isUnlocked)
                                                 Rs. {{ number_format($t->amount, 2) }}
                                             @else
-                                                Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>
+                                                Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
                                             @endif
                                         </td>
                                         <td style="font-weight:700;color:#0B2863;">
                                             @if($isUnlocked)
                                                 Rs. {{ number_format($t->balance_after, 2) }}
                                             @else
-                                                Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-regular fa-eye-slash"></i></button>
+                                                Rs. ******* <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
                                             @endif
                                         </td>
                                         <td style="white-space:nowrap;">

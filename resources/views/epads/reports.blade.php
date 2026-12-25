@@ -408,14 +408,7 @@
 
                 <div class="epr-banner-left">
                     <div class="epr-banner-icon" aria-hidden="true">
-                        <svg width="31" height="31" viewBox="0 0 28 28" fill="none">
-                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="epads_reports" />
                     </div>
                     <div class="epr-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -426,15 +419,15 @@
 
                 <div class="epr-banner-actions">
                     <a href="{{ route('epads.reports.export', request()->query()) }}" class="epr-hdr-btn epr-hdr-btn-green">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <i class="fa-solid fa-download" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Export CSV / Excel</span>
                     </a>
                     <button type="button" onclick="window.print()" class="epr-hdr-btn">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <i class="fa-solid fa-print" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Print Report</span>
                     </button>
                     <a href="{{ route('epads.index') }}" class="epr-hdr-btn">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+                        <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>EPADS Records &amp; Reports</span>
                     </a>
                 </div>
@@ -553,11 +546,11 @@
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by items, description, or Ref #..." class="epr-input" style="flex:1; min-width:260px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <button type="submit" class="epr-btn epr-btn-blue">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                                <i class="fa-solid fa-magnifying-glass" style="font-size:14.5px;" aria-hidden="true"></i>
                                 <span>Generate Report</span>
                             </button>
                             <a href="{{ route('epads.reports') }}" class="epr-btn epr-btn-white">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <i class="fa-solid fa-rotate-left" style="font-size:14.5px;" aria-hidden="true"></i>
                                 <span>Reset</span>
                             </a>
                         </div>
@@ -628,7 +621,7 @@
                                                 </span>
                                             @else
                                                 <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; background:#FEF2F2; color:#B91C1C; border:1px solid #FCA5A5;">
-                                                    <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    <i class="fa-solid fa-xmark" style="font-size:11.5px;" aria-hidden="true"></i>
                                                     <span>Rejected</span>
                                                 </span>
                                             @endif

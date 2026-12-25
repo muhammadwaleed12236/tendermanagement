@@ -812,7 +812,7 @@
                 </div>
 
                 <div class="pic-header-left">
-                    <div class="pic-header-icon"><i class="fa-solid fa-cubes"></i></div>
+                    <div class="pic-header-icon"><x-master-icon type="products" /></div>
                     <div class="pic-banner-divider"></div>
                     <div>
                         <h1 class="pic-title">Product &amp; Item Catalog</h1>
@@ -1088,7 +1088,7 @@
                                                         class="tr-act-btn tr-act-copy"
                                                         data-action="copy-product-row"
                                                         title="Copy Complete Row">
-                                                    <i class="fa-regular fa-copy text-[12px]"></i>
+                                                    <i class="fa-solid fa-copy text-[12px]"></i>
                                                 </button>
 
                                                 <button type="button"
@@ -1105,7 +1105,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="tr-act-btn tr-act-delete" title="Delete Product">
-                                                        <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                        <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                     </button>
                                                 </form>
                                             </div>
@@ -1472,7 +1472,7 @@
                                 <button type="button"
                                         @click="$refs.bulkFileInput.click()"
                                         class="mt-1 h-9 px-4 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-[12.5px] font-bold inline-flex items-center gap-2 cursor-pointer hover:bg-emerald-100">
-                                    <i class="fa-regular fa-folder-open"></i>
+                                    <i class="fa-solid fa-folder-open"></i>
                                     <span>Choose File</span>
                                 </button>
 

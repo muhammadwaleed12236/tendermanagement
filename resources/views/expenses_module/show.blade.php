@@ -38,7 +38,7 @@
             $paymentInfoRows[] = ['label' => 'Bill Amount', 'value' => 'PKR ' . number_format($expense->amount, 2), 'icon' => 'fa-solid fa-coins', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8', 'pill' => 'blue'];
             $paymentInfoRows[] = ['label' => 'Paid Amount', 'value' => 'PKR ' . number_format($expense->paid_amount_value, 2), 'icon' => 'fa-solid fa-circle-check', 'ico_bg' => '#DCFCE7', 'ico_color' => '#16A34A', 'pill' => 'green'];
             $paymentInfoRows[] = ['label' => 'Remaining Balance', 'value' => $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2), 'icon' => 'fa-solid fa-wallet', 'ico_bg' => $remSigned < 0 ? '#FEE2E2' : '#F1F5F9', 'ico_color' => $remSigned < 0 ? '#DC2626' : '#475569', 'pill' => $remSigned < 0 ? 'red' : 'neutral'];
-            $paymentInfoRows[] = ['label' => 'Payment Date', 'value' => $paymentDateLabel, 'icon' => 'fa-regular fa-calendar', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Date', 'value' => $paymentDateLabel, 'icon' => 'fa-solid fa-calendar', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
             $paymentInfoRows[] = ['label' => 'Payment Source', 'value' => $expense->payment_source ?: '-', 'icon' => 'fa-solid fa-building-columns', 'ico_bg' => '#DCFCE7', 'ico_color' => '#15803D', 'pill' => 'mint'];
             $paymentInfoRows[] = ['label' => 'Payment Status', 'type' => 'status', 'icon' => 'fa-solid fa-shield-halved', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8'];
             $paymentInfoRows[] = ['label' => 'Payment Reference', 'value' => $paymentRefValue, 'icon' => 'fa-solid fa-hashtag', 'ico_bg' => '#F1F5F9', 'ico_color' => '#334155', 'pill' => 'neutral'];
@@ -60,7 +60,7 @@
             $paymentInfoRows[] = ['label' => 'Paid Amount', 'value' => 'PKR ' . number_format($expense->paid_amount_value, 2), 'icon' => 'fa-solid fa-circle-check', 'ico_bg' => '#DCFCE7', 'ico_color' => '#16A34A', 'pill' => 'green'];
             $paymentInfoRows[] = ['label' => 'Remaining Balance', 'value' => $remSigned < 0 ? 'PKR -' . number_format(abs($remSigned), 2) : 'PKR ' . number_format($remSigned, 2), 'icon' => 'fa-solid fa-wallet', 'ico_bg' => $remSigned < 0 ? '#FEE2E2' : '#F1F5F9', 'ico_color' => $remSigned < 0 ? '#DC2626' : '#475569', 'pill' => $remSigned < 0 ? 'red' : 'neutral'];
             $paymentInfoRows[] = ['label' => 'Payment Source', 'value' => $expense->payment_source ?: 'Cash', 'icon' => 'fa-solid fa-building-columns', 'ico_bg' => '#DCFCE7', 'ico_color' => '#15803D', 'pill' => 'mint'];
-            $paymentInfoRows[] = ['label' => 'Payment Date', 'value' => $paymentDateLabel, 'icon' => 'fa-regular fa-calendar', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
+            $paymentInfoRows[] = ['label' => 'Payment Date', 'value' => $paymentDateLabel, 'icon' => 'fa-solid fa-calendar', 'ico_bg' => '#E0F2FE', 'ico_color' => '#0284C7', 'pill' => 'neutral'];
             $paymentInfoRows[] = ['label' => 'Payment Status', 'type' => 'status', 'icon' => 'fa-solid fa-shield-halved', 'ico_bg' => '#DBEAFE', 'ico_color' => '#1D4ED8'];
             $paymentInfoRows[] = ['label' => 'Payment Reference', 'value' => $paymentRefValue, 'icon' => 'fa-solid fa-hashtag', 'ico_bg' => '#F1F5F9', 'ico_color' => '#334155', 'pill' => 'neutral'];
         }
@@ -71,28 +71,28 @@
             $cardTitle = $m['card_name'] ?? $expense->payee_name ?? '-';
             $kpiCards = [
                 ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
-                ['label' => 'Payment Date', 'value' => !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-'), 'icon' => 'fa-regular fa-calendar', 'bank' => null],
-                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar-check', 'bank' => null],
+                ['label' => 'Payment Date', 'value' => !empty($m['payment_date']) ? \Carbon\Carbon::parse($m['payment_date'])->format('d-m-Y') : ($expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-'), 'icon' => 'fa-solid fa-calendar', 'bank' => null],
+                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-solid fa-calendar-check', 'bank' => null],
                 ['label' => 'Card Bank Name', 'value' => $cardTitle, 'icon' => 'fa-solid fa-building-columns', 'bank' => $cardTitle],
             ];
         } elseif ($category === 'department_daily_expenses') {
             $kpiCards = [
                 ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
-                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-solid fa-calendar', 'bank' => null],
                 ['label' => 'Cost Center', 'value' => $expense->cost_centre ?: '-', 'icon' => 'fa-solid fa-sitemap', 'bank' => null],
                 ['label' => 'Department Name', 'value' => $expense->department?->name ?? '-', 'icon' => 'fa-solid fa-building-columns', 'bank' => null],
             ];
         } elseif ($category === 'home_expenses') {
             $kpiCards = [
                 ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
-                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-solid fa-calendar', 'bank' => null],
                 ['label' => 'Expense Category', 'value' => $m['expense_type'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-cart-shopping', 'bank' => null],
                 ['label' => 'Household Member', 'value' => $m['household_member'] ?? 'Family', 'icon' => 'fa-solid fa-users', 'bank' => null],
             ];
         } elseif ($category === 'office_expenses') {
             $kpiCards = [
                 ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
-                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
+                ['label' => 'Date', 'value' => $expense->expense_date ? $expense->expense_date->format('d-m-Y') : '-', 'icon' => 'fa-solid fa-calendar', 'bank' => null],
                 ['label' => 'Expense Category', 'value' => $m['expense_category'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-chair', 'bank' => null],
                 ['label' => 'Department Name', 'value' => $expense->department?->name ?? ($m['department'] ?? 'Admin'), 'icon' => 'fa-solid fa-users', 'bank' => null],
             ];
@@ -101,8 +101,8 @@
                 ['label' => 'Form ID', 'value' => $expense->voucher_no, 'icon' => 'fa-solid fa-file-lines', 'bank' => null],
                 ['label' => 'Utility Type', 'value' => $m['utility_type'] ?? $expense->title ?? '-', 'icon' => 'fa-solid fa-fire-flame-curved', 'bank' => null],
                 ['label' => 'Consumer / Account #.', 'value' => $m['consumer_number'] ?? '-', 'icon' => 'fa-solid fa-id-card', 'bank' => null],
-                ['label' => 'Billing Month', 'value' => $m['billing_month'] ?? '-', 'icon' => 'fa-regular fa-calendar', 'bank' => null],
-                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-regular fa-calendar-check', 'bank' => null],
+                ['label' => 'Billing Month', 'value' => $m['billing_month'] ?? '-', 'icon' => 'fa-solid fa-calendar', 'bank' => null],
+                ['label' => 'Due Date', 'value' => $expense->due_date ? $expense->due_date->format('d-m-Y') : '-', 'icon' => 'fa-solid fa-calendar-check', 'bank' => null],
             ];
         }
 
@@ -248,7 +248,7 @@
 
                 <div class="exp-master-left">
                     <div class="exp-master-icon" aria-hidden="true">
-                        @include('expenses_module.partials.icon', ['name' => $meta['icon'] ?? 'office', 'variant' => 'outline'])
+                        <x-master-icon type="expenses" />
                     </div>
                     <div class="exp-master-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
@@ -336,7 +336,7 @@
                                                 @elseif($isPartial)
                                                     <span class="exp-badge exp-badge-partial"><i class="fa-solid fa-circle-half-stroke"></i> Partially Paid</span>
                                                 @else
-                                                    <span class="exp-badge exp-badge-pending"><i class="fa-regular fa-clock"></i> Pending</span>
+                                                    <span class="exp-badge exp-badge-pending"><i class="fa-solid fa-clock"></i> Pending</span>
                                                 @endif
                                                 @if($isOverpaid)
                                                     <span class="exp-badge exp-badge-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overpaid</span>
@@ -364,7 +364,7 @@
                         <div class="exp-lock-tab-group">
                             <div class="exp-lock-tab is-themed" style="min-width:215px;">
                                 <span class="exp-lock-tab-ico" aria-hidden="true">
-                                    <i class="fa-regular fa-file-lines"></i>
+                                    <i class="fa-solid fa-file-lines"></i>
                                 </span>
                                 <span>Description &amp; Details</span>
                             </div>
@@ -381,7 +381,7 @@
                         </div>
                         <div class="exp-desc-box is-remarks" style="flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;">
                             <div class="exp-desc-title">
-                                <i class="fa-regular fa-comment-dots"></i>
+                                <i class="fa-solid fa-comment-dots"></i>
                                 <span>Remarks:</span>
                             </div>
                             <div class="exp-desc-text" style="color:#334155;white-space:pre-line;">{{ $remarksText }}</div>

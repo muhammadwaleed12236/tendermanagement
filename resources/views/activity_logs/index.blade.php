@@ -215,7 +215,7 @@
                 </svg>
 
                 <div class="act-banner-left">
-                    <div class="act-banner-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div class="act-banner-icon" aria-hidden="true"><x-master-icon type="activity_logs" /></div>
                     <div class="act-banner-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
                         <h1 class="act-title">Activity Log &amp; Audit Trail</h1>
@@ -267,7 +267,7 @@
                         <div class="act-stat-val" style="color:#15803D;">{{ str_pad((string) $todayCount, 2, '0', STR_PAD_LEFT) }}</div>
                         <div class="act-stat-sub">{{ now()->format('d M, Y') }}</div>
                     </div>
-                    <div class="act-wave-ico"><i class="fa-regular fa-clock"></i></div>
+                    <div class="act-wave-ico"><i class="fa-solid fa-clock"></i></div>
                     <svg class="act-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
                 </div>
 

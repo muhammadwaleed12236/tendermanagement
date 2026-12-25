@@ -980,8 +980,8 @@
                 </div>
 
                 <div class="ds-banner-left">
-                    <div class="ds-banner-icon" style="background: #06B6D4;" aria-hidden="true">
-                        <i class="fa-solid fa-layer-group"></i>
+                    <div class="ds-banner-icon" aria-hidden="true">
+                        <x-master-icon type="department_detail" />
                     </div>
                     <div class="ds-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -1073,7 +1073,7 @@
 
                     <div class="ds-strip-right">
                         <span class="ds-qtr-pill" style="font-size: 12px; padding: 4px 12px;">
-                            <i class="fa-regular fa-clock" style="margin-right: 5px;"></i>Updated as of {{ $latestQuarterText }}
+                            <i class="fa-solid fa-clock" style="margin-right: 5px;"></i>Updated as of {{ $latestQuarterText }}
                         </span>
                     </div>
                 </div>
@@ -1267,7 +1267,7 @@
                     <button type="button"
                             onclick="openPrintPreviewReportModal()"
                             class="ds-btn ds-btn-white">
-                        <i class="fa-regular fa-file-lines" style="color: #0052B4;"></i>
+                        <i class="fa-solid fa-file-lines" style="color: #0052B4;"></i>
                         <span>Summary</span>
                     </button>
                 </div>
@@ -1278,7 +1278,7 @@
                 <div class="ds-section-strip">
                     <div class="ds-tab-group">
                         <div class="ds-section-tab">
-                            <span class="ds-tab-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                            <span class="ds-tab-ico"><i class="fa-solid fa-calendar-check"></i></span>
                             <span>Four-Quarter Budget Summary</span>
                         </div>
                         <svg class="ds-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
@@ -1323,7 +1323,7 @@
                                                 </span>
                                             @else
                                                 <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; white-space: nowrap;">
-                                                    <i class="fa-regular fa-clock"></i> Pending
+                                                    <i class="fa-solid fa-clock"></i> Pending
                                                 </span>
                                             @endif
                                         </td>
@@ -1496,7 +1496,7 @@
                     <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
                 </svg>
                 <div class="ds-banner-left">
-                    <div class="ds-banner-icon" style="width: 42px; height: 42px; font-size: 18px;"><i class="fa-regular fa-file-lines"></i></div>
+                    <div class="ds-banner-icon" style="width: 42px; height: 42px; font-size: 18px;"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="ds-banner-divider" style="height: 36px;"></div>
                     <div>
                         <h3 class="ds-banner-title" style="font-size: 17px;">Budget Summary &amp; Print Preview</h3>
@@ -1570,7 +1570,7 @@
                         @endphp
                         <div style="margin-bottom: 18px; border: 1.5px solid #9DC0EC; border-radius: 12px; overflow: hidden;">
                             <div style="background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px;">
-                                <span><i class="fa-regular fa-calendar-check" style="margin-right:6px;"></i>{{ $qLabel }} ({{ $selectedYear }})</span>
+                                <span><i class="fa-solid fa-calendar-check" style="margin-right:6px;"></i>{{ $qLabel }} ({{ $selectedYear }})</span>
                                 <span style="font-size: 11.5px; opacity: 0.9;">{{ count($qItems) }} Account Head(s)</span>
                             </div>
                             <table class="ds-lock-table" style="min-width: 100%; font-size: 12px;">
@@ -1900,7 +1900,7 @@
                     <div class="ds-section-strip" style="min-height: 42px;">
                         <div class="ds-tab-group">
                             <div class="ds-section-tab" style="font-size: 13px; padding: 6px 12px; min-width: 240px;">
-                                <span class="ds-tab-ico" style="width: 26px; height: 26px; font-size: 13px;"><i class="fa-regular fa-calendar-check"></i></span>
+                                <span class="ds-tab-ico" style="width: 26px; height: 26px; font-size: 13px;"><i class="fa-solid fa-calendar-check"></i></span>
                                 <span>Quarter-by-Quarter Breakdown</span>
                             </div>
                             <svg class="ds-curved-cap" style="min-height: 42px;" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
@@ -1989,7 +1989,7 @@
                 <div style="padding: 8px 12px; background: #FFFFFF; border: 1.5px solid #B6D4F6; border-radius: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
                     <div style="display: flex; align-items: center; gap: 9px;">
                         <span style="width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
-                            <i class="fa-regular fa-calendar"></i>
+                            <i class="fa-solid fa-calendar"></i>
                         </span>
                         <div style="flex: 1; min-width: 0;">
                             <label for="qu_financial_year" style="display: block; font-size: 10.5px; font-weight: 700; color: #0052B4; margin-bottom: 2px;">Financial Year</label>
@@ -2002,7 +2002,7 @@
                     </div>
                     <div style="display: flex; align-items: center; gap: 9px;">
                         <span style="width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #0052B4; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
-                            <i class="fa-regular fa-calendar-check"></i>
+                            <i class="fa-solid fa-calendar-check"></i>
                         </span>
                         <div style="flex: 1; min-width: 0;">
                             <label for="qu_quarter" style="display: block; font-size: 10.5px; font-weight: 700; color: #0052B4; margin-bottom: 2px;">Target Quarter</label>
@@ -2025,7 +2025,7 @@
                             <input type="file" accept=".xlsx,.csv,.txt,.tsv" @change="uploadExcel($event)" class="hidden">
                         </label>
                         <button type="button" @click="activatePasteMode()" class="ds-btn ds-btn-white" style="height: 33px; font-size: 12px;">
-                            <i class="fa-regular fa-paste" style="color: #0052B4;"></i>
+                            <i class="fa-solid fa-paste" style="color: #0052B4;"></i>
                             <span>Paste Excel Data</span>
                         </button>
                     </div>
@@ -2283,7 +2283,7 @@
             tbody.innerHTML = (head.quarters || []).map(q => {
                 const statusBadge = q.has_data
                     ? '<span class="ds-status-imported"><i class="fa-solid fa-circle-check"></i> Imported</span>'
-                    : '<span class="ds-status-pending"><i class="fa-regular fa-clock"></i> Not Available</span>';
+                    : '<span class="ds-status-pending"><i class="fa-solid fa-clock"></i> Not Available</span>';
                 return `
                     <tr>
                         <td><span class="ds-qtr-pill">${escapeHtml(q.short_label)}</span></td>

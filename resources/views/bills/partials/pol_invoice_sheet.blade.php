@@ -79,7 +79,7 @@
             <div>
                 <span style="display:inline-flex;align-items:center;gap:10px;padding:7px 18px;border-radius:10px;border:1.5px solid #9DC0EC;background:#FFFFFF;box-shadow:0 2px 6px rgba(21,101,192,0.08);font-size:13.5px;font-weight:700;color:#0F172A;">
                     <span id="pol_period_label">Bill for the Month of {{ now()->format('F-Y') }}</span>
-                    <i class="fa-regular fa-calendar text-blue-600"></i>
+                    <i class="fa-solid fa-calendar text-blue-600"></i>
                 </span>
             </div>
             <div style="font-size:11.5px;color:#475569;font-weight:600;">*(Auto-updated based on dates in the current bill)</div>
@@ -137,7 +137,7 @@
                 <table class="pol-grid-table" id="pol-invoice-table">
                     <thead>
                         <tr>
-                            <th style="min-width:116px;"><i class="fa-regular fa-calendar mr-1"></i>Date</th>
+                            <th style="min-width:116px;"><i class="fa-solid fa-calendar mr-1"></i>Date</th>
                             <th style="min-width:130px;position:relative;">
                                 <input type="hidden" id="pol_global_vehicle_type" value="Vehicle #.">
                                 <button type="button" id="pol_vtype_header_btn" onclick="togglePolVehicleMenu(event)"

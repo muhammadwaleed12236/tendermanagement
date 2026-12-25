@@ -110,7 +110,7 @@
                                     <div class="bnk-wave-lbl">Opening Balance</div>
                                     <div class="bnk-wave-val">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($openingBalance, 2) : 'Rs. ********' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -122,7 +122,7 @@
                                     <div class="bnk-wave-lbl">Total Deposits</div>
                                     <div class="bnk-wave-val" style="color:#15803D;">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($totalDeposits, 2) : 'Rs. ********' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -134,7 +134,7 @@
                                     <div class="bnk-wave-lbl">Total Withdrawals</div>
                                     <div class="bnk-wave-val" style="color:#B91C1C;">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($totalWithdrawals, 2) : 'Rs. ********' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -146,7 +146,7 @@
                                     <div class="bnk-wave-lbl">Total Transfers</div>
                                     <div class="bnk-wave-val" style="color:#6D28D9;">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($totalTransfers, 2) : 'Rs. ********' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -158,7 +158,7 @@
                                     <div class="bnk-wave-lbl">Closing Balance</div>
                                     <div class="bnk-wave-val">
                                         <span>{{ $isUnlocked ? 'Rs. ' . number_format($closingBalance, 2) : 'Rs. ********' }}</span>
-                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>@endif
+                                        @if(!$isUnlocked)<button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>@endif
                                     </div>
                                 </div>
                                 <svg class="bnk-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -212,7 +212,7 @@
                                                     @if($isUnlocked)
                                                         Rs. {{ number_format($openingBalance, 2) }}
                                                     @else
-                                                        Rs. ******** <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>
+                                                        Rs. ******** <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -243,7 +243,7 @@
                                                         @if($isUnlocked)
                                                             Rs. {{ number_format($row['balance'], 2) }}
                                                         @else
-                                                            Rs. ******** <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-regular fa-eye-slash"></i></button>
+                                                            Rs. ******** <button type="button" onclick="openUnlockBalanceModal()" class="bnk-eye-btn no-print"><i class="fa-solid fa-eye-slash"></i></button>
                                                         @endif
                                                     </td>
                                                 </tr>

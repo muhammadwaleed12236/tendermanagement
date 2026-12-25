@@ -50,17 +50,7 @@
             <div class="erp-login-dt-group">
                 <!-- Live Date (Asia/Karachi) -->
                 <span class="erp-login-dt-item erp-login-dt-date-hide" title="Current Date">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="17" rx="3"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                        <rect x="7" y="13" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="11" y="13" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="15" y="13" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="7" y="16.5" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                        <rect x="11" y="16.5" width="2" height="2" fill="#ffffff" stroke="none"></rect>
-                    </svg>
+                    <i class="fa-solid fa-calendar-days" style="font-size:17px;color:#ffffff;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));" aria-hidden="true"></i>
                     <span id="erpLiveDate">{{ $pktNow->format('l, d F Y') }}</span>
                 </span>
 
@@ -68,10 +58,7 @@
 
                 <!-- Live Digital Clock (12-Hour Asia/Karachi) -->
                 <span class="erp-login-dt-item" title="Pakistan Standard Time">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9.5"></circle>
-                        <polyline points="12 6.8 12 12 15.6 13.8"></polyline>
-                    </svg>
+                    <i class="fa-solid fa-clock" style="font-size:17px;color:#ffffff;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));" aria-hidden="true"></i>
                     <span id="erpLiveTime">{{ $pktNow->format('h:i A') }}</span>
                 </span>
             </div>

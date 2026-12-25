@@ -51,7 +51,7 @@
                                     <div style="font-size:16px;font-weight:800;color:#0B2863;">Drag &amp; Drop Excel File Here</div>
                                     <div style="font-size:13px;color:#64748B;">or</div>
                                     <label class="adv-btn adv-btn-blue" style="cursor:pointer;">
-                                        <i class="fa-regular fa-folder-open"></i>
+                                        <i class="fa-solid fa-folder-open"></i>
                                         <span>Choose File</span>
                                         <input type="file" name="excel_file" accept=".xlsx,.xls,.csv" required style="display:none;" @change="fileName = $event.target.files[0]?.name || ''">
                                     </label>

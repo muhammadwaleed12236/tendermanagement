@@ -409,7 +409,7 @@
 
                 <div class="tdl-banner-left">
                     <div class="tdl-banner-icon" aria-hidden="true">
-                        <i class="fa-solid {{ $isEdit ? 'fa-pen-to-square' : 'fa-calendar-plus' }}"></i>
+                        <x-master-icon type="todo_form" />
                     </div>
                     <div class="tdl-banner-divider" aria-hidden="true"></div>
                     <div>

@@ -197,7 +197,7 @@
                             <td class="no-print" style="white-space:nowrap;">
                                 <div style="display:inline-flex;align-items:center;justify-content:center;gap:5px;">
                                     <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id]) }}" title="View Details" class="tr-act-btn tr-act-view">
-                                        <i class="fa-regular fa-eye text-[12px]"></i>
+                                        <i class="fa-solid fa-eye text-[12px]"></i>
                                     </a>
                                     <a href="{{ route('cheques.batch.edit', $b) }}" title="Edit Batch" class="tr-act-btn tr-act-edit">
                                         <i class="fa-solid fa-pen text-[11px]"></i>
@@ -210,7 +210,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" title="Delete Batch" class="tr-act-btn tr-act-delete">
-                                            <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                            <i class="fa-solid fa-trash-can text-[12px]"></i>
                                         </button>
                                     </form>
                                 </div>

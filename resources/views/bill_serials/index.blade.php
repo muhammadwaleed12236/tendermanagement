@@ -522,7 +522,7 @@
 
                 <div class="bsn-banner-left">
                     <div class="bsn-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-list-ol"></i>
+                        <x-master-icon type="bill_serials" />
                     </div>
                     <div class="bsn-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -573,7 +573,7 @@
                 </div>
 
                 <div class="bsn-wave-kpi kpi-amber">
-                    <div class="bsn-wave-ico"><i class="fa-regular fa-clock"></i></div>
+                    <div class="bsn-wave-ico"><i class="fa-solid fa-clock"></i></div>
                     <div class="bsn-wave-body">
                         <div class="bsn-wave-lbl">Available Numbers</div>
                         <div class="bsn-wave-val" style="color:#C2410C;">{{ str_pad((string) $availableCount, 2, '0', STR_PAD_LEFT) }}</div>
@@ -888,7 +888,7 @@
                                 <div class="bsn-lock-strip" style="min-height:40px;">
                                     <div class="bsn-tab-group">
                                         <div class="bsn-section-tab" style="font-size:13px;padding:5px 12px;min-width:170px;">
-                                            <span class="bsn-tab-ico" style="width:26px;height:26px;font-size:12px;"><i class="fa-regular fa-eye"></i></span>
+                                            <span class="bsn-tab-ico" style="width:26px;height:26px;font-size:12px;"><i class="fa-solid fa-eye"></i></span>
                                             <span>Preview</span>
                                         </div>
                                         <svg class="bsn-curved-cap" style="min-height:40px;" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
@@ -899,7 +899,7 @@
                                             <span style="color:#DC2626;" x-text="parsedSummary.duplicates + ' Blocked'"></span>
                                         </span>
                                         <button type="button" @click="fullPreviewOpen = true" :disabled="previewRows.length === 0" class="bsn-btn bsn-btn-blue" style="height:29px;padding:0 11px;font-size:11.5px;">
-                                            <i class="fa-regular fa-eye"></i><span>View</span>
+                                            <i class="fa-solid fa-eye"></i><span>View</span>
                                         </button>
                                     </div>
                                 </div>
@@ -979,7 +979,7 @@
         <div x-show="fullPreviewOpen" x-cloak class="bsn-modal-backdrop" style="z-index:70;display:none;">
             <div @click.outside="fullPreviewOpen = false" class="bsn-modal-dialog" style="max-width:780px;">
                 <div class="bsn-modal-head">
-                    <h3 style="margin:0;font-size:16px;font-weight:800;"><i class="fa-regular fa-eye" style="margin-right:8px;"></i>Full Excel Import Preview</h3>
+                    <h3 style="margin:0;font-size:16px;font-weight:800;"><i class="fa-solid fa-eye" style="margin-right:8px;"></i>Full Excel Import Preview</h3>
                     <button type="button" @click="fullPreviewOpen = false"
                             style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.16);color:#FFFFFF;font-size:18px;cursor:pointer;">&times;</button>
                 </div>

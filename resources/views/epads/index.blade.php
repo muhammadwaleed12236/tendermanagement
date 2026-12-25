@@ -377,7 +377,8 @@
             position: relative;
             flex: 1;
         }
-        .ep-search-wrap svg {
+        .ep-search-wrap svg,
+        .ep-search-wrap i {
             position: absolute;
             left: 11px;
             top: 50%;
@@ -747,14 +748,7 @@
 
                 <div class="ep-banner-left">
                     <div class="ep-banner-icon" aria-hidden="true">
-                        <svg width="31" height="31" viewBox="0 0 28 28" fill="none">
-                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="epads_records" />
                     </div>
                     <div class="ep-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -765,12 +759,12 @@
 
                 <div class="ep-banner-actions">
                     <a href="{{ route('epads.reports') }}" class="ep-btn-create">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/></svg>
+                        <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
                         <span>EPADS Reports</span>
                     </a>
                     @if($canEdit)
                         <a href="{{ route('epads.create') }}" class="ep-btn-create">
-                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m4-4H8"/></svg>
+                            <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
                             <span>Create e-PADS</span>
                         </a>
                     @endif
@@ -939,16 +933,16 @@
 
                         <div class="ep-search-row">
                             <div class="ep-search-wrap">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                                <i class="fa-solid fa-magnifying-glass" style="font-size:13.5px;" aria-hidden="true"></i>
                                 <input type="text" name="search" value="{{ request('search') }}" class="ep-search-input"
                                        placeholder="Search by Ref. No. / Bid ID / Vendor / Department / Keywords...">
                             </div>
                             <a href="{{ route('epads.index') }}" class="ep-btn-reset">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <i class="fa-solid fa-rotate-left" style="font-size:14.5px;" aria-hidden="true"></i>
                                 <span>Reset</span>
                             </a>
                             <button type="submit" class="ep-btn-search">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                                <i class="fa-solid fa-magnifying-glass" style="font-size:14.5px;" aria-hidden="true"></i>
                                 <span>Search</span>
                             </button>
                         </div>
@@ -970,9 +964,9 @@
 
                         <div class="ep-export-wrap" @click.outside="exportOpen = false">
                             <button type="button" class="ep-btn-export" @click="exportOpen = !exportOpen">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <i class="fa-solid fa-download" style="font-size:14.5px;" aria-hidden="true"></i>
                                 <span>Export</span>
-                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                                <i class="fa-solid fa-chevron-down" style="font-size:11.5px;" aria-hidden="true"></i>
                             </button>
                             <div class="ep-export-menu" x-show="exportOpen" x-cloak style="display:none;">
                                 <a href="{{ route('epads.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}" class="ep-export-item">
@@ -1049,7 +1043,7 @@
                                                             {{ $primaryDoc->file_name }}
                                                         </a>
                                                         <a href="{{ route('epads.attachments.download', [$epad, $primaryDoc]) }}" class="ep-doc-dl" title="Download {{ $primaryDoc->file_name }}">
-                                                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+                                                            <i class="fa-solid fa-download" style="font-size:12px;" aria-hidden="true"></i>
                                                         </a>
                                                     </div>
                                                     @if($extraDocsCount > 0)
@@ -1060,7 +1054,7 @@
                                                         <x-doc-badge :ext="$ext ?: 'PDF'" />
                                                         <a href="{{ route('epads.download-loi', $epad) }}" class="ep-doc-name">{{ basename($epad->letter_of_intent_file) }}</a>
                                                         <a href="{{ route('epads.download-loi', $epad) }}" class="ep-doc-dl" title="Download Document">
-                                                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+                                                            <i class="fa-solid fa-download" style="font-size:12px;" aria-hidden="true"></i>
                                                         </a>
                                                     </div>
                                                 @else
@@ -1070,7 +1064,7 @@
                                             <td style="text-align:center;">
                                                 @if($epad->isDraft())
                                                     <span class="ep-status-pill ep-st-draft">
-                                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                        <i class="fa-solid fa-file-lines" style="font-size:11px;" aria-hidden="true"></i>
                                                         <span>Draft</span>
                                                     </span>
                                                 @elseif($epad->isAccepted())
@@ -1082,12 +1076,12 @@
                                                     </span>
                                                 @elseif($epad->isRejected())
                                                     <span class="ep-status-pill ep-st-rejected">
-                                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                        <i class="fa-solid fa-xmark" style="font-size:11.5px;" aria-hidden="true"></i>
                                                         <span>Rejected /<br>Disqualified</span>
                                                     </span>
                                                 @else
                                                     <span class="ep-status-pill ep-st-pending">
-                                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                                                        <i class="fa-solid fa-clock" style="font-size:11.5px;" aria-hidden="true"></i>
                                                         <span>Under<br>Evaluation</span>
                                                     </span>
                                                 @endif
@@ -1095,16 +1089,11 @@
                                             <td style="text-align:center;">
                                                 <div class="ep-actions-wrap">
                                                     <a href="{{ route('epads.show', $epad) }}" class="ep-act-btn ep-act-view" title="View Record Details">
-                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                        </svg>
+                                                        <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     </a>
                                                     @if($canEdit)
                                                         <a href="{{ route('epads.edit', $epad) }}" class="ep-act-btn ep-act-edit" title="Edit Record">
-                                                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                            </svg>
+                                                            <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         </a>
                                                     @endif
                                                     @if($canDelete)
@@ -1112,9 +1101,7 @@
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="ep-act-btn ep-act-del" title="Delete Record">
-                                                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                                </svg>
+                                                                <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                             </button>
                                                         </form>
                                                     @endif

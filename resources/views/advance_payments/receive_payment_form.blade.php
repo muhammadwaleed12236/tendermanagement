@@ -65,7 +65,7 @@
                                 <div>
                                     <label class="adv-label">Payment Date <span class="req">*</span></label>
                                     <div class="adv-input-ico-wrap">
-                                        <i class="fa-regular fa-calendar-days"></i>
+                                        <i class="fa-solid fa-calendar-days"></i>
                                         <input type="date" name="transaction_date" required value="{{ old('transaction_date', $payment?->transaction_date?->toDateString() ?? now()->toDateString()) }}" class="adv-input">
                                     </div>
                                 </div>

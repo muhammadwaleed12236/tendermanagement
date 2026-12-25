@@ -185,7 +185,7 @@
                 </svg>
 
                 <div class="usrf-banner-left">
-                    <div class="usrf-banner-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
+                    <div class="usrf-banner-icon" aria-hidden="true"><x-master-icon type="user_create" /></div>
                     <div class="usrf-banner-divider" aria-hidden="true"></div>
                     <div style="min-width:0;">
                         <h1 class="usrf-title">Create New User Account</h1>
@@ -235,7 +235,7 @@
                                 <label class="usrf-label">Account Password <span style="color:#DC2626;">*</span></label>
                                 <div class="usrf-pwd-wrap">
                                     <input type="password" id="create_pwd" name="password" placeholder="At least 6 characters" required class="usrf-input" style="padding-right:36px;">
-                                    <button type="button" onclick="togglePwd('create_pwd', this)" class="usrf-pwd-eye" title="Show/Hide Password"><i class="fa-regular fa-eye"></i></button>
+                                    <button type="button" onclick="togglePwd('create_pwd', this)" class="usrf-pwd-eye" title="Show/Hide Password"><i class="fa-solid fa-eye"></i></button>
                                 </div>
                                 @error('password')<span style="font-size:11.5px;color:#DC2626;margin-top:3px;display:block;font-weight:700;">{{ $message }}</span>@enderror
                             </div>
@@ -243,7 +243,7 @@
                                 <label class="usrf-label">Confirm Password <span style="color:#DC2626;">*</span></label>
                                 <div class="usrf-pwd-wrap">
                                     <input type="password" id="create_pwd_confirm" name="password_confirmation" placeholder="Re-enter password" required class="usrf-input" style="padding-right:36px;">
-                                    <button type="button" onclick="togglePwd('create_pwd_confirm', this)" class="usrf-pwd-eye" title="Show/Hide Password"><i class="fa-regular fa-eye"></i></button>
+                                    <button type="button" onclick="togglePwd('create_pwd_confirm', this)" class="usrf-pwd-eye" title="Show/Hide Password"><i class="fa-solid fa-eye"></i></button>
                                 </div>
                             </div>
                             <div>
@@ -313,7 +313,7 @@
                                 <i class="fa-solid fa-square-check" style="color:#1565C0;"></i><span>Check All</span>
                             </button>
                             <button type="button" onclick="selectAllPermissions(false)" class="usrf-btn usrf-btn-white" style="height:32px;padding:0 11px;font-size:12px;">
-                                <i class="fa-regular fa-square" style="color:#64748B;"></i><span>Uncheck All</span>
+                                <i class="fa-solid fa-square" style="color:#64748B;"></i><span>Uncheck All</span>
                             </button>
                         </div>
                     </div>
@@ -424,7 +424,7 @@
             if (!input) return;
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+            btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
         }
         function selectAllPermissions(check) {
             document.querySelectorAll('.perm-checkbox').forEach(cb => cb.checked = check);

@@ -122,14 +122,8 @@
                         aria-label="Show or hide password"
                         title="Toggle password view"
                         style="position:absolute; right:11px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:4px; cursor:pointer; color:#0b3b96; display:flex; align-items:center;">
-                    <svg id="eyeIconOpen" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M1.8 12s3.8-6.8 10.2-6.8S22.2 12 22.2 12s-3.8 6.8-10.2 6.8S1.8 12 1.8 12z"></path>
-                        <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
-                    </svg>
-                    <svg id="eyeIconClosed" width="21" height="21" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19.6c-6.4 0-10.2-6.8-10.2-6.8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.54A9.12 9.12 0 0 1 12 4.4c6.4 0 10.2 6.8 10.2 6.8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                        <line x1="2" y1="2" x2="22" y2="22"></line>
-                    </svg>
+                    <i id="eyeIconOpen" class="fa-solid fa-eye" style="font-size:17px;" aria-hidden="true"></i>
+                    <i id="eyeIconClosed" class="fa-solid fa-eye-slash hidden" style="font-size:17px;" aria-hidden="true"></i>
                 </button>
             </div>
         </div>

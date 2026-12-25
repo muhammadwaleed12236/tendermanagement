@@ -65,7 +65,7 @@
                         <div class="adv-panel-head">
                             <div class="adv-tab-group">
                                 <h2 class="adv-panel-title">
-                                    <span class="adv-tab-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                                    <span class="adv-tab-ico"><i class="fa-solid fa-calendar-check"></i></span>
                                     <span>Recent Advance Transactions</span>
                                 </h2>
                                 <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>

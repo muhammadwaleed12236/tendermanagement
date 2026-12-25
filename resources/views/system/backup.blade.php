@@ -243,8 +243,8 @@
             <!-- Master Header -->
             <div class="bk-banner">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/40 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-database"></i>
+                    <div class="erp-master-3d-ico" aria-hidden="true">
+                        <x-master-icon type="data_backup" />
                     </div>
                     <div>
                         <h1 class="text-xl font-extrabold m-0">Data Backup, Export &amp; Safe Restore</h1>
@@ -587,7 +587,7 @@
 
                         <div class="p-4 text-xs font-mono text-slate-700 space-y-1.5 bg-[#F8FBFF]">
                             <div class="font-bold text-[#0B2863]"><i class="fa-solid fa-file-zipper text-amber-500 mr-1.5"></i> AlMadinaERP_Backup_{{ now('Asia/Karachi')->format('Y-m-d') }}.zip</div>
-                            <div class="pl-5"><i class="fa-regular fa-file-code text-[#0866D9] mr-1"></i> manifest.json (Metadata &amp; Table Counts)</div>
+                            <div class="pl-5"><i class="fa-solid fa-file-code text-[#0866D9] mr-1"></i> manifest.json (Metadata &amp; Table Counts)</div>
                             <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> database/</div>
                             <div class="pl-10 text-[11px] text-slate-600">erp_snapshot.json &bull; erp_dump.sql</div>
                             <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> files/</div>

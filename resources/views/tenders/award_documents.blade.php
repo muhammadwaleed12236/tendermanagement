@@ -299,15 +299,15 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .ad-tab-btn svg { flex-shrink: 0; }
+        .ad-tab-btn svg, .ad-tab-btn i { flex-shrink: 0; }
         .ad-tab-loi-idle      { background: linear-gradient(180deg, #F8FBFF 0%, #EDF4FF 100%); border-color: #BFDBFE; color: #0B2863; }
-        .ad-tab-loi-idle svg  { color: #0052B4; }
+        .ad-tab-loi-idle svg, .ad-tab-loi-idle i  { color: #0052B4; }
         .ad-tab-ps-idle       { background: linear-gradient(180deg, #F4FDF8 0%, #E8FAF0 100%); border-color: #A7F3D0; color: #064E3B; }
-        .ad-tab-ps-idle svg   { color: #15803D; }
+        .ad-tab-ps-idle svg, .ad-tab-ps-idle i   { color: #15803D; }
         .ad-tab-award-idle    { background: linear-gradient(180deg, #FFFDF7 0%, #FFF3E0 100%); border-color: #FED7AA; color: #7C2D12; }
-        .ad-tab-award-idle svg{ color: #EA580C; }
+        .ad-tab-award-idle svg, .ad-tab-award-idle i{ color: #EA580C; }
         .ad-tab-contract-idle { background: linear-gradient(180deg, #FCF9FF 0%, #F3EBFF 100%); border-color: #DDD6FE; color: #4C1D95; }
-        .ad-tab-contract-idle svg { color: #7E22CE; }
+        .ad-tab-contract-idle svg, .ad-tab-contract-idle i { color: #7E22CE; }
 
         .ad-tab-btn.active-loi,
         .ad-tab-btn.active-ps,
@@ -318,7 +318,11 @@
         .ad-tab-btn.active-loi svg,
         .ad-tab-btn.active-ps svg,
         .ad-tab-btn.active-award svg,
-        .ad-tab-btn.active-contract svg {
+        .ad-tab-btn.active-contract svg,
+        .ad-tab-btn.active-loi i,
+        .ad-tab-btn.active-ps i,
+        .ad-tab-btn.active-award i,
+        .ad-tab-btn.active-contract i {
             color: #FFFFFF;
         }
         .ad-tab-btn.active-loi::after,
@@ -761,15 +765,7 @@
 
                 <div class="ad-banner-left">
                     <div class="ad-banner-icon" aria-hidden="true">
-                        <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
-                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="award_docs" />
                     </div>
                     <div class="ad-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -873,40 +869,22 @@
                 <div class="ad-tabs-bar">
                     <button type="button" onclick="adSwitchTab('loi')" id="tabBtn-loi"
                             class="ad-tab-btn {{ $activeTab === 'loi' ? 'active-loi' : 'ad-tab-loi-idle' }}">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8.5" r="5.5"/>
-                            <path d="M12 6v2.5l1.5 1"/>
-                            <path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/>
-                        </svg>
+                        <i class="fa-solid fa-award" style="font-size:18px;" aria-hidden="true"></i>
                         <span>Letter of Intent (LOI)</span>
                     </button>
                     <button type="button" onclick="adSwitchTab('performance-security')" id="tabBtn-performance-security"
                             class="ad-tab-btn {{ $activeTab === 'performance-security' ? 'active-ps' : 'ad-tab-ps-idle' }}">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 2.5 4.5 5.5v6c0 5.1 3.3 9.7 7.5 10.9 4.2-1.2 7.5-5.8 7.5-10.9v-6L12 2.5z"/>
-                            <path d="m9 12 2.2 2.2 4-4.2"/>
-                        </svg>
+                        <i class="fa-solid fa-shield-halved" style="font-size:18px;" aria-hidden="true"></i>
                         <span>Performance Security</span>
                     </button>
                     <button type="button" onclick="adSwitchTab('award-letter')" id="tabBtn-award-letter"
                             class="ad-tab-btn {{ $activeTab === 'award-letter' ? 'active-award' : 'ad-tab-award-idle' }}">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-                            <path d="M7 21h10"/>
-                            <path d="M12 15v6"/>
-                            <path d="M17.5 3h-11v6.5a5.5 5.5 0 0 0 11 0V3z"/>
-                        </svg>
+                        <i class="fa-solid fa-trophy" style="font-size:18px;" aria-hidden="true"></i>
                         <span>Award Letter</span>
                     </button>
                     <button type="button" onclick="adSwitchTab('contract-details')" id="tabBtn-contract-details"
                             class="ad-tab-btn {{ $activeTab === 'contract-details' ? 'active-contract' : 'ad-tab-contract-idle' }}">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14 2.5z"/>
-                            <path d="M14 2.5v6h6"/>
-                            <path d="M8 10.5h3.5M8 14h3.5"/>
-                            <path d="m14.5 18.5 4.2-4.2a1.3 1.3 0 0 1 1.8 1.8l-4.2 4.2-2.4.6.6-2.4z"/>
-                        </svg>
+                        <i class="fa-solid fa-file-signature" style="font-size:18px;" aria-hidden="true"></i>
                         <span>Contract Details</span>
                     </button>
                 </div>
@@ -997,8 +975,8 @@
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Letter Type</span></span><span class="ad-detail-val ad-badge-blue">Letter of Intent (LOI)</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val" id="loiVendorSummary">{{ $tender->loiCompany ? ($tender->loiCompany->company_name ?: $tender->loiCompany->name) : $vendorDisplay }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Issue Date</span></span><span class="ad-detail-val" id="loiIssueSummary">{{ \Carbon\Carbon::parse($loiDateDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Response Due (Security)</span></span><span class="ad-detail-val ad-badge-amber" id="loiDueSummary">{{ $loiDueDefault }} (7 Days)</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>Issue Date</span></span><span class="ad-detail-val" id="loiIssueSummary">{{ \Carbon\Carbon::parse($loiDateDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>Response Due (Security)</span></span><span class="ad-detail-val ad-badge-amber" id="loiDueSummary">{{ $loiDueDefault }} (7 Days)</span></div>
                                 </div>
                             </div>
 
@@ -1028,7 +1006,7 @@
 
                             <div class="ad-action-bar">
                                 <button type="button" class="ad-btn-preview" onclick="adOpenPreview('Letter of Intent (LOI)', document.getElementById('loiEditor').innerHTML)">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <i class="fa-solid fa-eye" style="font-size:14.5px;" aria-hidden="true"></i>
                                     <span>Preview</span>
                                 </button>
                                 <button type="submit" class="ad-btn-save" title="Save Record">
@@ -1168,13 +1146,13 @@
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Security Amount</span></span><span class="ad-detail-val ad-badge-green" id="psAmountSummary">PKR {{ number_format($psAmount, 0) }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Response Due</span></span><span class="ad-detail-val ad-badge-amber">{{ $loiDueDefault }} (7 Days)</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>Response Due</span></span><span class="ad-detail-val ad-badge-amber">{{ $loiDueDefault }} (7 Days)</span></div>
                                 </div>
                             </div>
 
                             <div class="ad-action-bar">
                                 <button type="button" class="ad-btn-preview" onclick="adOpenPreview('Performance Security Details', '<p><strong>Security Reference:</strong> {{ $psRef }}</p><p><strong>Type:</strong> ' + document.getElementById('psTypeSummary').textContent + '</p><p><strong>Amount:</strong> ' + document.getElementById('psAmountSummary').textContent + '</p><p><strong>Beneficiary:</strong> {{ e($tender->performance_security_beneficiary ?: $deptDisplay) }}</p>')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <i class="fa-solid fa-eye" style="font-size:14.5px;" aria-hidden="true"></i>
                                     <span>Preview</span>
                                 </button>
                                 <button type="submit" class="ad-btn-save" title="Save Details">
@@ -1290,9 +1268,9 @@
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val" id="awardVendorSummary">{{ $tender->awardCompany ? ($tender->awardCompany->company_name ?: $tender->awardCompany->name) : $vendorDisplay }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-barcode" aria-hidden="true"></i><span>LOI Reference</span></span><span class="ad-detail-val">{{ $loiRefDefault }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Perf. Security PO No.</span></span><span class="ad-detail-val" id="awardPsPoSummary">{{ $psRef }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Contract Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardStartDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Completion Period</span></span><span class="ad-detail-val ad-badge-amber" id="awardDaysSummary">{{ $awardDaysDefault }} Days</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>Contract Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardStartDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>Completion Period</span></span><span class="ad-detail-val ad-badge-amber" id="awardDaysSummary">{{ $awardDaysDefault }} Days</span></div>
                                 </div>
                             </div>
 
@@ -1322,7 +1300,7 @@
 
                             <div class="ad-action-bar">
                                 <button type="button" class="ad-btn-preview" onclick="adOpenPreview('Award Letter', document.getElementById('awardEditor').innerHTML)">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <i class="fa-solid fa-eye" style="font-size:14.5px;" aria-hidden="true"></i>
                                     <span>Preview</span>
                                 </button>
                                 <button type="submit" name="action" value="issue" class="ad-btn-save" title="Save Record">
@@ -1440,19 +1418,19 @@
                                 <div class="ad-panel-body" style="gap:2px; padding:12px 15px;">
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tender No.</span></span><span class="ad-detail-val">{{ $tNo }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-building" aria-hidden="true"></i><span>Awarded Vendor</span></span><span class="ad-detail-val">{{ $vendorDisplay }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Award Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($awardDateDefault)->format('d-M-Y') }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-file-signature" aria-hidden="true"></i><span>Contract No.</span></span><span class="ad-detail-val ad-badge-purple" id="conNoSummary">{{ $contractNoDefault }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Contract Value</span></span><span class="ad-detail-val ad-badge-green" id="conValSummary">PKR {{ number_format((float) $contractValueDefault, 2) }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>Contract Period</span></span><span class="ad-detail-val ad-badge-amber">{{ \Carbon\Carbon::parse($contractStartDefault)->diffInDays(\Carbon\Carbon::parse($contractEndDefault)) }} Days</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractStartDefault)->format('d-M-Y') }}</span></div>
-                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Completion Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractEndDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>Contract Period</span></span><span class="ad-detail-val ad-badge-amber">{{ \Carbon\Carbon::parse($contractStartDefault)->diffInDays(\Carbon\Carbon::parse($contractEndDefault)) }} Days</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>Start Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractStartDefault)->format('d-M-Y') }}</span></div>
+                                    <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Completion Date</span></span><span class="ad-detail-val">{{ \Carbon\Carbon::parse($contractEndDefault)->format('d-M-Y') }}</span></div>
                                     <div class="ad-detail-row"><span class="ad-detail-key"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Performance Security</span></span><span class="ad-detail-val ad-badge-purple">PKR {{ number_format($psAmount, 0) }}</span></div>
                                 </div>
                             </div>
 
                             <div class="ad-action-bar">
                                 <button type="button" class="ad-btn-preview" onclick="adOpenPreview('Contract Details Summary', '<p><strong>Contract No.:</strong> ' + document.getElementById('conNoSummary').textContent + '</p><p><strong>Vendor:</strong> {{ e($vendorDisplay) }}</p><p><strong>Value:</strong> ' + document.getElementById('conValSummary').textContent + '</p><p><strong>Title:</strong> {{ e($tender->contract_title ?: $tender->title) }}</p>')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <i class="fa-solid fa-eye" style="font-size:14.5px;" aria-hidden="true"></i>
                                     <span>Preview</span>
                                 </button>
                                 <button type="submit" class="ad-btn-save" title="Save Record">

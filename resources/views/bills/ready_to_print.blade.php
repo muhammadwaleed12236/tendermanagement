@@ -455,7 +455,7 @@
 
                 <div class="rtp-header-left">
                     <div class="rtp-header-icon" aria-hidden="true">
-                        <i class="fa-solid fa-print"></i>
+                        <x-master-icon type="ready_print" />
                     </div>
                     <div class="rtp-banner-divider"></div>
                     <div>
@@ -466,7 +466,7 @@
 
                 <div class="flex items-center gap-2 relative z-10">
                     <button type="button" onclick="toggleSelectAllReady()" class="px-3 py-2 rounded-lg bg-white/15 border border-white/40 text-white text-xs font-bold hover:bg-white/25 cursor-pointer">
-                        <i class="fa-regular fa-square-check mr-1"></i> Select All Ready ({{ $totalPrintReadyCount }})
+                        <i class="fa-solid fa-square-check mr-1"></i> Select All Ready ({{ $totalPrintReadyCount }})
                     </button>
                     <button type="button" id="bulk_print_btn" onclick="openBulkConfirmModal()" disabled class="rtp-bulk-btn">
                         <i class="fa-solid fa-print text-blue-700"></i>
@@ -640,12 +640,12 @@
                                     <a href="javascript:void(0)"
                                        onclick="openPreviewWithCardMode('{{ route('bills.invoice-design', $readyFirst) }}', {{ $co->id }})"
                                        class="w-full py-1.5 px-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0B2863] text-[11px] font-bold text-center no-underline inline-flex items-center justify-center gap-1.5">
-                                        <i class="fa-regular fa-eye text-blue-700"></i>
+                                        <i class="fa-solid fa-eye text-blue-700"></i>
                                         <span>Ready Preview</span>
                                     </a>
                                 @else
                                     <span class="w-full py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[11px] font-bold text-center inline-flex items-center justify-center gap-1">
-                                        <i class="fa-regular fa-eye-slash"></i>
+                                        <i class="fa-solid fa-eye-slash"></i>
                                         <span>None Ready</span>
                                     </span>
                                 @endif
@@ -723,7 +723,7 @@
                         <!-- Card Footer (Real Database Counts + Print Mode Switch) -->
                         <div class="rtp-card-footer">
                             <div class="flex items-center gap-2">
-                                <i class="fa-regular fa-file-lines text-blue-700"></i>
+                                <i class="fa-solid fa-file-lines text-blue-700"></i>
                                 <span>{{ $card['ready_count'] }} Pending Print</span>
                                 <span class="text-slate-300">&bull;</span>
                                 <span class="text-emerald-700">{{ $card['printed_count'] }} Printed</span>

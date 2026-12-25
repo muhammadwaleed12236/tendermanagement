@@ -663,14 +663,7 @@
 
                 <div class="epf-banner-left">
                     <div class="epf-banner-icon" aria-hidden="true">
-                        <svg width="31" height="31" viewBox="0 0 28 28" fill="none">
-                            <path d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z" fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="epads_create" />
                     </div>
                     <div class="epf-banner-divider" aria-hidden="true"></div>
                     <div>
@@ -679,7 +672,7 @@
                     </div>
                 </div>
                 <a href="{{ route('epads.index') }}" @click.prevent="confirmCancel('{{ route('epads.index') }}')" class="epf-ref-pill">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/></svg>
+                    <i class="fa-solid fa-arrow-left" style="font-size:14.5px;" aria-hidden="true"></i>
                     <span>EPADS Records &amp; Reports</span>
                 </a>
             </div>
@@ -750,7 +743,7 @@
                         <label>e-PADS Reference / Bid ID <span class="epf-req">*</span></label>
                         <div class="epf-icon-input-wrap">
                             <input type="text" name="ref_no" value="{{ old('ref_no', $suggestedRefNo) }}" class="epf-input" placeholder="e.g., EP-2026-9842">
-                            <svg class="epf-input-right-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <i class="fa-solid fa-pen epf-input-right-icon" style="font-size:13.5px;" aria-hidden="true"></i>
                         </div>
                         <div class="epf-hint">Unique ID in format EP-YYYY-NNNN</div>
                     </div>
@@ -883,7 +876,7 @@
                             <span class="epf-section-note">Upload Letter of Intent (LOI) or supporting documents.</span>
                         </div>
                         <button type="button" class="epf-btn-sm epf-btn-sm-blue" @click="addEmptyDocRow()">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v8m4-4H8"/></svg>
+                            <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Add Document Row</span>
                         </button>
                     </div>
@@ -936,7 +929,7 @@
                                                 <td style="text-align:center; color:#475569;" x-text="row.fileSizeText || '—'"></td>
                                                 <td style="text-align:center;">
                                                     <button type="button" class="epf-btn-sm epf-btn-sm-red" @click="removeDocRow(idx)">
-                                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                                                        <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Remove</span>
                                                     </button>
                                                 </td>
@@ -971,7 +964,7 @@
                 <!-- Footer Buttons -->
                 <div class="epf-footer">
                     <button type="button" class="epf-btn epf-btn-cancel" @click="confirmCancel('{{ route('epads.index') }}')">
-                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9l-6 6M9 9l6 6"/></svg>
+                        <i class="fa-solid fa-circle-xmark" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Cancel</span>
                     </button>
 

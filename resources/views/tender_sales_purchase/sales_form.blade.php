@@ -162,7 +162,7 @@
                             </div>
                             <div class="tsp-strip-actions">
                                 <button type="button" onclick="salAddItemRow()" class="tsp-btn tsp-btn-green tsp-btn-sm">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                                     <span>Add Item</span>
                                 </button>
                             </div>
@@ -198,7 +198,7 @@
                                                 <td class="right sal-line-amt" style="font-weight:500;">0</td>
                                                 <td>
                                                     <button type="button" onclick="salRemoveRow(this, 'items')" class="tsp-circle-btn tsp-circle-del" title="Remove Item">
-                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                        <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -258,7 +258,7 @@
                             </div>
                             <div class="tsp-strip-actions">
                                 <button type="button" onclick="salAddReceiptRow()" class="tsp-btn tsp-btn-blue tsp-btn-sm">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    <i class="fa-solid fa-circle-plus" style="font-size:13.5px;" aria-hidden="true"></i>
                                     <span>Add Receipt</span>
                                 </button>
                             </div>
@@ -294,7 +294,7 @@
                                                 <td class="left"><input type="text" name="receipts[{{ $rIdx }}][remarks]" value="{{ $rec['remarks'] ?? '' }}" placeholder="Part / Balance Payment" class="tsp-input"></td>
                                                 <td>
                                                     <button type="button" onclick="salRemoveRow(this, 'receipts')" class="tsp-circle-btn tsp-circle-del" title="Remove Receipt">
-                                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                        <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -338,7 +338,7 @@
                             <span>Save</span>
                         </button>
                         <a href="{{ route('tsp.sales.index') }}" class="tsp-btn tsp-btn-white" style="height:40px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                            <i class="fa-solid fa-circle-xmark" style="font-size:14.5px;" aria-hidden="true"></i>
                             <span>Cancel</span>
                         </a>
                     </div>
@@ -369,7 +369,7 @@
             }
         }
 
-        var salTrashSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+        var salTrashSvg = '<i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>';
 
         function salAddItemRow() {
             var tbody = document.getElementById('salItemsBody');

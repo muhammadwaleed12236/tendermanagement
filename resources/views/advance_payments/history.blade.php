@@ -181,7 +181,7 @@
                                                             <i class="fa-solid fa-eye"></i>
                                                         </button>
                                                         <button type="button" title="Source Document" class="adv-icon-action adv-act-doc" @click="openSource({{ $tx->id }})">
-                                                            <i class="fa-regular fa-file-lines"></i>
+                                                            <i class="fa-solid fa-file-lines"></i>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -258,11 +258,11 @@
                     </div>
 
                     <div style="padding:10px 14px;background:#F4F8FF;border:1.5px solid #B6D4F6;border-radius:10px;font-size:13px;">
-                        <strong><i class="fa-regular fa-comment-dots" style="color:#0052B4;margin-right:5px;"></i>Remarks:</strong> <span x-text="item?.remarks"></span>
+                        <strong><i class="fa-solid fa-comment-dots" style="color:#0052B4;margin-right:5px;"></i>Remarks:</strong> <span x-text="item?.remarks"></span>
                     </div>
 
                     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1.5px solid #E2EBF6;">
-                        <button type="button" class="adv-btn adv-btn-white" @click="modalMode = 'source'"><i class="fa-regular fa-file-lines" style="color:#0052B4;"></i><span>View Source Document</span></button>
+                        <button type="button" class="adv-btn adv-btn-white" @click="modalMode = 'source'"><i class="fa-solid fa-file-lines" style="color:#0052B4;"></i><span>View Source Document</span></button>
                         <div style="display:flex;gap:8px;">
                             <a :href="item?.print_url" target="_blank" class="adv-btn adv-btn-blue"><i class="fa-solid fa-print"></i><span>Print</span></a>
                             <a :href="item?.print_url" target="_blank" class="adv-btn adv-btn-red"><i class="fa-solid fa-file-pdf"></i><span>Export to PDF</span></a>
@@ -278,7 +278,7 @@
             <div style="background:#fff;border-radius:16px;border:2px solid #1565C0;width:100%;max-width:820px;overflow:hidden;box-shadow:0 24px 50px rgba(11,40,99,0.3);">
                 <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">
                     <h3 style="margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px;">
-                        <i class="fa-regular fa-file-lines"></i><span>Source Document &ndash; Original Entry</span>
+                        <i class="fa-solid fa-file-lines"></i><span>Source Document &ndash; Original Entry</span>
                     </h3>
                     <button type="button" @click="modalMode = null" style="background:rgba(255,255,255,0.18);border:none;border-radius:8px;width:32px;height:32px;color:#fff;font-size:18px;font-weight:700;cursor:pointer;">&times;</button>
                 </div>

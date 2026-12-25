@@ -476,7 +476,7 @@
                 </div>
 
                 <div class="dcc-header-left">
-                    <div class="dcc-header-icon"><i class="fa-solid fa-building-columns"></i></div>
+                    <div class="dcc-header-icon"><x-master-icon type="departments" /></div>
                     <div class="dcc-banner-divider"></div>
                     <div>
                         <h1 class="dcc-title">Departments &amp; Cost Centers Details</h1>
@@ -599,14 +599,14 @@
                                 </div>
 
                                 <div x-show="viewMode === 'grid'" class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-                                    <a href="{{ route('departments.show', $dept) }}" class="tr-act-btn tr-act-view" title="View"><i class="fa-regular fa-eye text-[12px]"></i></a>
+                                    <a href="{{ route('departments.show', $dept) }}" class="tr-act-btn tr-act-view" title="View"><i class="fa-solid fa-eye text-[12px]"></i></a>
                                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
                                         <a href="{{ route('departments.edit', $dept) }}" class="tr-act-btn tr-act-edit" title="Edit"><i class="fa-solid fa-pen text-[11px]"></i></a>
                                         <form method="POST" action="{{ route('departments.destroy', $dept) }}"
                                               onsubmit="return window.confirmDelete(this, 'Are you sure you want to delete {{ $dept->name }}?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="tr-act-btn tr-act-delete" title="Delete"><i class="fa-regular fa-trash-can text-[12px]"></i></button>
+                                            <button type="submit" class="tr-act-btn tr-act-delete" title="Delete"><i class="fa-solid fa-trash-can text-[12px]"></i></button>
                                         </form>
                                     @endif
                                 </div>
@@ -656,7 +656,7 @@
                                     <td>
                                         <div class="inline-flex items-center justify-center gap-1.5">
                                             <a href="{{ route('departments.show', $dept) }}" class="tr-act-btn tr-act-view" title="View Department">
-                                                <i class="fa-regular fa-eye text-[12px]"></i>
+                                                <i class="fa-solid fa-eye text-[12px]"></i>
                                             </a>
                                             @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
                                                 <a href="{{ route('departments.edit', $dept) }}" class="tr-act-btn tr-act-edit" title="Edit Department">
@@ -667,7 +667,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="tr-act-btn tr-act-delete" title="Delete Department">
-                                                        <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                        <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                     </button>
                                                 </form>
                                             @endif

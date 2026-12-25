@@ -5,7 +5,7 @@
     'backLabel' => 'Back to Cheque List',
 ])
     @slot('icon')
-        <i class="fa-solid fa-database text-[#0052B4] text-lg"></i>
+        <x-master-icon type="data_backup" />
     @endslot
 
     <!-- Top 4 Quick Action Cards (7 Colorful ERP Data Backup Dashboard) -->
@@ -112,7 +112,7 @@
                                                     <form method="POST" action="{{ route('cheques.backup.destroy', $f['name']) }}" onsubmit="return window.confirmDelete(this, 'Delete backup {{ $f['name'] }}?')" style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" title="Delete" class="tr-act-btn tr-act-delete"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
+                                                        <button type="submit" title="Delete" class="tr-act-btn tr-act-delete"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
                                                     </form>
                                                 </div>
                                             </td>

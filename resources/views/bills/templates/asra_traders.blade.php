@@ -2,21 +2,21 @@
     use App\Services\CompanyTemplateResolver;
 
     $bNo = $billNo ?? ($invoiceNo ?? ($billNumber ?? ($bill->invoice_number ?? ($bill->bill_number ?? ''))));
-    $bDate = $invDateStr ?? ($billDate ?? (!empty($bill->invoice_date) ? \Carbon\Carbon::parse($bill->invoice_date)->format('d-m-Y') : (!empty($bill->bill_date) ? \Carbon\Carbon::parse($bill->bill_date)->format('d-m-Y') : now()->format('d-m-Y'))));
-    $subj = $subjectText ?? ($subject ?? ($bill->head_of_account ?? ($bill->subject ?? ($bill->description ?? 'General Supply & Services'))));
+    $subj = $subjectText ?? ($subject ?? ($bill->head_of_account ?? ($bill->subject ?? ($bill->description ?? 'Repair Furniture'))));
 
     $cName = $customerName ?? ($customerDept ?? ($bill->department_name ?? ($bill->department->name ?? '')));
     $cAddr = $customerAddress ?? ($bill->department_address ?? ($bill->department->address ?? ''));
+    $cPhone = $customerPhone ?? ($bill->department->contact_no ?? '');
     $cNtn = $customerNtn ?? ($bill->customer_ntn ?? '');
     $cStrn = $customerStrn ?? ($bill->customer_strn ?? '');
 
-    $vName = $vendorName ?? ($company->name ?? ($chosenCompany->name ?? 'Asra Traders'));
+    $vName = $vendorName ?? ($company->company_name ?? ($company->name ?? ($chosenCompany->company_name ?? 'Asra Traders')));
     $vAddr = $vendorAddress ?? ($company->address ?? ($chosenCompany->address ?? ''));
-    $vPhone = $vendorPhone ?? ($company->phone ?? ($chosenCompany->phone ?? ''));
-    $vNtn = $vendorNtn ?? ($company->ntn_number ?? ($chosenCompany->ntn_number ?? ''));
-    $vStrn = $vendorStrn ?? ($company->gst_number ?? ($chosenCompany->gst_number ?? ''));
-    $vSst = $vendorSst ?? ($company->sst_number ?? ($chosenCompany->sst_number ?? ''));
-    $vNo = $vendorNo ?? ($company->vendor_number ?? ($chosenCompany->vendor_number ?? ''));
+    $vPhone = $vendorPhone ?? ($company->contact_number ?? ($company->phone ?? ($chosenCompany->contact_number ?? '')));
+    $vNtn = $vendorNtn ?? ($company->ntn ?? ($company->ntn_number ?? ($chosenCompany->ntn ?? '')));
+    $vStrn = $vendorStrn ?? ($company->gst ?? ($company->gst_number ?? ($chosenCompany->gst ?? '')));
+    $vSst = $vendorSst ?? ($company->sst ?? ($company->sst_number ?? ($chosenCompany->sst ?? '')));
+    $vNo = $vendorNo ?? ($company->vendor_no ?? ($company->vendor_number ?? ($chosenCompany->vendor_no ?? '')));
 
     $taxModeResolved = $taxInfo['mode'] ?? ($taxMode ?? ($taxType ?? ''));
     $isSstDoc = ($docType === 'sindh_sales_tax_invoice')
@@ -26,139 +26,280 @@
     $salesTaxNo = $isSstDoc ? ($vSst ?: $vStrn) : ($vStrn ?: $vSst);
     $fmtRate = CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxRate ?? 0), false);
     $taxRateLabel = $fmtRate . '%';
+    $vUpper = strtoupper((string) $vName);
 @endphp
 
 <style>
     .tpl-asra-traders {
-        font-family: 'Roboto', 'Arial', 'Inter', sans-serif;
+        font-family: 'Roboto', Arial, 'Inter', sans-serif;
         color: #111827;
         font-size: 10pt;
-        line-height: 1.4;
+        line-height: 1.36;
     }
     .tpl-asra-traders * { box-sizing: border-box; }
+
+    /* Top Row */
     .tpl-asra-traders .as-top-row {
         display: table;
         width: 100%;
-        margin-bottom: 12px;
+        table-layout: fixed;
+        margin-bottom: 10px;
     }
     .tpl-asra-traders .as-top-left {
         display: table-cell;
-        width: 58%;
-        vertical-align: top;
-        padding-right: 14px;
+        width: 63%;
+        vertical-align: middle;
+        padding-right: 16px;
     }
     .tpl-asra-traders .as-top-right {
         display: table-cell;
-        width: 42%;
+        width: 37%;
         vertical-align: top;
     }
     .tpl-asra-traders .as-heading {
-        font-size: 16pt;
-        font-weight: 800;
+        font-size: 19pt;
+        font-weight: 700;
         text-decoration: underline;
         text-transform: uppercase;
-        color: #111827;
-        margin: 0 0 4px;
+        color: #000000;
+        margin: 0;
+        line-height: 1.15;
     }
     .tpl-asra-traders .as-sub-reg {
         font-size: 8.5pt;
-        font-weight: 700;
-        color: #4b5563;
-        letter-spacing: 0.04em;
+        font-weight: 600;
+        color: #1f2937;
+        letter-spacing: 0.02em;
         text-transform: uppercase;
+        margin-top: 3px;
     }
+
+    /* Info Cards */
     .tpl-asra-traders .as-card {
-        border: 1.5px solid #1f2937;
+        border: 1.25px solid #1f2937;
         border-radius: 6px;
         overflow: hidden;
-        margin-bottom: 10px;
-        background: #fff;
+        margin-bottom: 8px;
+        background: #ffffff;
     }
     .tpl-asra-traders .as-card-hdr {
         background: #e5e7eb;
         padding: 4px 10px;
-        font-size: 8.5pt;
-        font-weight: 800;
+        font-size: 10pt;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        border-bottom: 1px solid #9ca3af;
-        color: #111827;
+        letter-spacing: 0.02em;
+        border-bottom: 1px solid #4b5563;
+        color: #000000;
+        text-align: left;
+    }
+    .tpl-asra-traders .as-card-hdr--center {
+        text-align: center;
     }
     .tpl-asra-traders .as-card-body {
-        padding: 7px 10px;
+        padding: 6px 10px;
         font-size: 9.5pt;
+        line-height: 1.38;
+        color: #000000;
     }
-    .tpl-asra-traders .as-sale-bar {
-        background: #e5e7eb;
-        border-left: 5px solid #111827;
-        clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%);
-        padding: 5px 14px;
-        font-size: 9.5pt;
-        font-weight: 800;
-        text-transform: uppercase;
-        margin-bottom: 10px;
-        color: #111827;
-    }
-    .tpl-asra-traders .as-tbl-wrap {
-        border: 1.5px solid #1f2937;
-        border-radius: 6px;
-        overflow: hidden;
-        margin-bottom: 0;
-    }
-    .tpl-asra-traders table.as-table {
+    .tpl-asra-traders table.as-kv-grid {
         width: 100%;
         border-collapse: collapse;
     }
+    .tpl-asra-traders table.as-kv-grid td {
+        border: none;
+        padding: 1.5px 2px;
+        vertical-align: top;
+        font-size: 9.5pt;
+        color: #000000;
+        line-height: 1.35;
+    }
+    .tpl-asra-traders .as-kv-lbl {
+        width: 118px;
+        white-space: nowrap;
+        font-weight: 400;
+    }
+    .tpl-asra-traders .as-icon-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 2px 0;
+    }
+    .tpl-asra-traders .as-icon-line svg {
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        color: #111827;
+    }
+
+    /* Iconic Rounded-Left / Chamfered-Right Sale Type Pill + Trailing Line */
+    .tpl-asra-traders .as-sale-wrap {
+        display: flex;
+        align-items: center;
+        margin: 10px 0;
+        width: 100%;
+    }
+    .tpl-asra-traders .as-sale-pill {
+        display: inline-flex;
+        align-items: stretch;
+        max-width: 85%;
+    }
+    .tpl-asra-traders .as-sale-label {
+        background: #e5e7eb;
+        border: 1.25px solid #1f2937;
+        border-right: none;
+        border-radius: 6px 0 0 6px;
+        padding: 3.5px 10px 3.5px 12px;
+        font-size: 10pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #000000;
+        line-height: 1.25;
+        display: inline-flex;
+        align-items: center;
+    }
+    .tpl-asra-traders .as-sale-cap {
+        display: block;
+        width: 22px;
+        flex-shrink: 0;
+        margin-left: -1px;
+    }
+    .tpl-asra-traders .as-sale-line {
+        flex: 1;
+        border-top: 1px solid #374151;
+        height: 0;
+        margin-left: -5px;
+    }
+
+    /* Bordered Rounded Table With Seamless Hanging Right Summary */
+    .tpl-asra-traders table.as-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-bottom: 12px;
+        background: transparent;
+    }
     .tpl-asra-traders table.as-table th,
     .tpl-asra-traders table.as-table td {
-        border: 1px solid #9ca3af;
+        border-right: 1px solid #1f2937;
+        border-bottom: 1px solid #1f2937;
         padding: 6px 8px;
         vertical-align: middle;
+        color: #000000;
     }
     .tpl-asra-traders table.as-table thead th {
         background: #e5e7eb;
-        font-weight: 800;
-        font-size: 9pt;
-        text-align: center;
-        color: #111827;
-        border-top: none;
-    }
-    .tpl-asra-traders table.as-table thead th:first-child,
-    .tpl-asra-traders table.as-table tbody td:first-child { border-left: none; }
-    .tpl-asra-traders table.as-table thead th:last-child,
-    .tpl-asra-traders table.as-table tbody td:last-child { border-right: none; }
-    .tpl-asra-traders table.as-table tbody tr:last-child td { border-bottom: none; }
-    .tpl-asra-traders .as-sum-wrap {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 16px;
-    }
-    .tpl-asra-traders table.as-sum-tbl {
-        border-collapse: collapse;
-        border: 1.5px solid #1f2937;
-        border-top: none;
-        min-width: 280px;
-    }
-    .tpl-asra-traders table.as-sum-tbl td {
-        border: 1px solid #9ca3af;
-        padding: 5px 10px;
-        font-size: 9.5pt;
+        border-top: 1.25px solid #1f2937;
         font-weight: 700;
+        font-size: 9.5pt;
+        text-align: center;
+        text-transform: uppercase;
+        line-height: 1.2;
     }
-    .tpl-asra-traders table.as-sum-tbl tr.as-tot-row td {
+    .tpl-asra-traders table.as-table thead th:first-child {
+        border-left: 1.25px solid #1f2937;
+        border-top-left-radius: 6px;
+    }
+    .tpl-asra-traders table.as-table thead th:last-child {
+        border-right: 1.25px solid #1f2937;
+        border-top-right-radius: 6px;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-item-row td {
+        background: #ffffff;
+        font-size: 9.5pt;
+        font-weight: 400;
+        line-height: 1.3;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-item-row td:first-child {
+        border-left: 1.25px solid #1f2937;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-item-row td:last-child {
+        border-right: 1.25px solid #1f2937;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-item-row.is-last-item td:first-child {
+        border-bottom-left-radius: 6px;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-item-row.is-last-item.no-summary-row td:last-child {
+        border-bottom-right-radius: 6px;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-sum-row td.as-sum-spacer {
+        border: none !important;
+        background: transparent !important;
+        padding: 0;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-sum-row td.as-sum-lbl {
+        border-left: 1.25px solid #1f2937;
+        background: #ffffff;
+        text-align: right;
+        font-weight: 600;
+        font-size: 9.5pt;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-sum-row td.as-sum-val {
+        border-right: 1.25px solid #1f2937;
+        background: #ffffff;
+        text-align: right;
+        font-weight: 700;
+        font-size: 10pt;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+    .tpl-asra-traders table.as-table tbody tr.as-sum-row.is-total td.as-sum-lbl {
         background: #e5e7eb;
-        font-weight: 800;
+        font-weight: 700;
         font-size: 10.5pt;
-        color: #000;
+        text-transform: uppercase;
+        border-bottom-left-radius: 6px;
     }
+    .tpl-asra-traders table.as-table tbody tr.as-sum-row.is-total td.as-sum-val {
+        background: #e5e7eb;
+        font-weight: 700;
+        font-size: 10.5pt;
+        border-bottom-right-radius: 6px;
+    }
+
+    /* Left-Aligned Signature Block */
+    .tpl-asra-traders .as-auth-sign {
+        margin-top: 22px;
+        position: relative;
+        font-size: 10pt;
+        color: #000000;
+    }
+    .tpl-asra-traders .as-sign-pair {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .tpl-asra-traders .as-sign-line-col {
+        position: relative;
+        width: 225px;
+        text-align: center;
+        padding-top: 11px;
+    }
+    .tpl-asra-traders .as-sign-rule {
+        border-top: 1.25px solid #1f2937;
+        margin-bottom: 4px;
+    }
+
+    /* Delivery Challan / Work Completion */
     .tpl-asra-traders .as-date-pill {
         display: inline-block;
         background: #e5e7eb;
-        border: 1.5px solid #1f2937;
+        border: 1.25px solid #1f2937;
         border-radius: 6px;
         padding: 5px 14px;
-        font-size: 9.5pt;
-        font-weight: 800;
+        font-size: 10pt;
+        font-weight: 700;
+        color: #000000;
+    }
+    .tpl-asra-traders .as-date-blank {
+        display: inline-block;
+        width: 118px;
+        border-bottom: 1.25px solid #111827;
+        height: 13px;
+        margin-left: 6px;
+        vertical-align: baseline;
     }
 </style>
 
@@ -166,19 +307,30 @@
     @if(in_array($docType, ['sales_tax_invoice', 'sindh_sales_tax_invoice'], true))
         @php
             $stiHeading = $docType === 'sindh_sales_tax_invoice' ? 'SINDH SALES TAX INVOICE' : 'SALES TAX INVOICE';
-            $stiSub = $docType === 'sindh_sales_tax_invoice' ? 'GOVERNMENT OF SINDH REGISTERED' : 'GOVERNMENT OF PAKISTAN (FBR) REGISTERED';
+            $stiSub = $docType === 'sindh_sales_tax_invoice' ? 'SALES TAX INVOICE • GOVERNMENT OF SINDH REGISTERED' : 'SALES TAX INVOICE • GOVERNMENT OF PAKISTAN REGISTERED';
+            $itemList = collect($items)->values();
+            $itemCount = $itemList->count();
+            $midIdx = $itemCount > 0 ? (int) floor(($itemCount - 1) / 2) : 0;
+            $taxWord = $docType === 'sindh_sales_tax_invoice' ? 'Sindh Sales Tax' : 'Sales Tax';
         @endphp
+
         <div class="as-top-row">
-            <div class="as-top-left" style="vertical-align: middle;">
-                <div class="as-heading" style="text-decoration: none;">{{ $stiHeading }}</div>
+            <div class="as-top-left">
+                <div class="as-heading" style="text-decoration: none; font-size: 18pt;">{{ $stiHeading }}</div>
                 <div class="as-sub-reg">{{ $stiSub }}</div>
             </div>
             <div class="as-top-right">
                 <div class="as-card" style="margin-bottom: 0;">
-                    <div class="as-card-hdr">INVOICE DETAILS</div>
+                    <div class="as-card-hdr as-card-hdr--center">INVOICE DETAILS</div>
                     <div class="as-card-body">
-                        <div><strong>S. No.:</strong> {{ $bNo }}</div>
-                        <div><strong>Date:</strong> {{ $bDate }}</div>
+                        <div class="as-icon-line">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                            <span>S. No.: <strong>{{ $bNo ?: '-' }}</strong></span>
+                        </div>
+                        <div class="as-icon-line">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span>Date: <span class="as-date-blank" style="width: 112px;">&nbsp;</span></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -187,252 +339,324 @@
         <div class="as-card">
             <div class="as-card-hdr">SUPPLIER / ISSUER</div>
             <div class="as-card-body">
-                <div style="font-weight: 800; font-size: 10.5pt;">{{ strtoupper($vName) }}</div>
-                @if($vAddr)<div>{{ $vAddr }}</div>@endif
-                @if($vPhone)<div>Tel: {{ $vPhone }}</div>@endif
-                <div>
-                    @if($vNtn)<strong>NTN #:</strong> {{ $vNtn }} @endif
-                    @if($salesTaxNo) | <strong>{{ $taxShort }} #:</strong> {{ $salesTaxNo }} @endif
-                </div>
+                <table class="as-kv-grid">
+                    <tr>
+                        <td class="as-kv-lbl">Company Name:</td>
+                        <td style="font-weight: 700;">{{ $vUpper }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Address:</td>
+                        <td>{{ $vAddr ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Phone:</td>
+                        <td>
+                            <span>{{ $vPhone ?: '-' }}</span>
+                            <span style="display:inline-block; width: 34px;"></span>
+                            <span>ST Registration No.</span>
+                            <span style="display:inline-block; width: 10px;"></span>
+                            <span>{{ $salesTaxNo ?: '-' }}</span>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </div>
 
         <div class="as-card">
             <div class="as-card-hdr">BILL TO / BUYER</div>
             <div class="as-card-body">
-                <div style="font-weight: 800; font-size: 10.5pt;">{{ $cName }}</div>
-                @if($cAddr)<div>{{ $cAddr }}</div>@endif
-                @if($cNtn || $cStrn)
-                    <div>@if($cNtn)<strong>NTN #:</strong> {{ $cNtn }} @endif @if($cStrn) | <strong>STRN #:</strong> {{ $cStrn }} @endif</div>
-                @endif
+                <table class="as-kv-grid">
+                    <tr>
+                        <td class="as-kv-lbl">Buyer of Buyers:</td>
+                        <td style="font-weight: 700;">{{ $cName }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Address:</td>
+                        <td>{{ $cAddr ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Phone:</td>
+                        <td>
+                            <span>{{ $cPhone ?: '-' }}</span>
+                            <span style="display:inline-block; width: 96px;"></span>
+                            <span>ST Registration No.</span>
+                            <span style="display:inline-block; width: 10px;"></span>
+                            <span>{{ $cStrn ?: '-' }}</span>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </div>
 
-        <div class="as-sale-bar">SALE TYPE: {{ strtoupper($subj) }}</div>
+        <div class="as-sale-wrap">
+            <div class="as-sale-pill">
+                <span class="as-sale-label">SALE TYPE: {{ strtoupper($subj) }}</span>
+                <svg class="as-sale-cap" viewBox="0 0 22 28" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="0,0.6 21,0.6 9,27.4 0,27.4" fill="#e5e7eb"/>
+                    <polyline points="0,0.6 21,0.6 9,27.4 0,27.4" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="as-sale-line"></div>
+        </div>
 
-        <div class="as-tbl-wrap">
-            <table class="as-table">
-                <thead>
-                    <tr>
-                        <th style="width: 6%;">S. #</th>
-                        <th style="width: 30%;">PARTICULARS OF ITEMS</th>
-                        <th style="width: 10%;">QUANTITY</th>
-                        <th style="width: 12%;">RATE</th>
-                        <th style="width: 14%;">EXCL. VALUE</th>
-                        <th style="width: 13%;">{{ $taxShort }} ({{ $taxRateLabel }})</th>
-                        <th style="width: 15%;">TOTAL AMOUNT</th>
+        <table class="as-table">
+            <thead>
+                <tr>
+                    <th style="width: 6.5%;">QTY</th>
+                    <th style="width: 31.5%;">PARTICULAR OF GOODS</th>
+                    <th style="width: 10%;">UNIT<br>PRICE</th>
+                    <th style="width: 13%;">VALUE<br>EXCLUDING<br>{{ strtoupper($taxWord) }}</th>
+                    <th style="width: 13%;">RATE OF<br>{{ strtoupper($taxWord) }}<br>({{ $taxRateLabel }})</th>
+                    <th style="width: 13%;">TOTAL<br>{{ strtoupper($taxWord) }}<br>PAYABLE</th>
+                    <th style="width: 13%;">VALUE<br>INCLUDING<br>{{ strtoupper($taxWord) }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($itemList as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $isLast = ($idx === $itemCount - 1);
+                    @endphp
+                    <tr class="as-item-row {{ $isLast ? 'is-last-item' : '' }}">
+                        <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: center;">{{ $idx === $midIdx ? CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) : '' }}</td>
+                        <td style="text-align: center;">{{ $idx === $midIdx ? CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) : '' }}</td>
+                        <td style="text-align: center;">{{ $idx === $midIdx ? $taxRateLabel : '' }}</td>
+                        <td style="text-align: center;">{{ $idx === $midIdx ? CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) : '' }}</td>
+                        <td style="text-align: center;">{{ $idx === $midIdx ? CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) : '' }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach($items as $idx => $item)
-                        @php
-                            $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
-                            $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                            $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
-                            $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
-                            $excl = round($qty * $rate, 2);
-                            $rTax = round($excl * (((float) ($effectiveTaxRate ?? 0)) / 100), 2);
-                            $incl = round($excl + $rTax, 2);
-                        @endphp
-                        <tr>
-                            <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($excl, true) }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTax, true) }}</td>
-                            <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($incl, true) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr class="as-item-row is-last-item">
+                        <td style="text-align: center;">-</td>
+                        <td>No items found.</td>
+                        <td style="text-align: center;">0</td>
+                        <td style="text-align: center;">0</td>
+                        <td style="text-align: center;">{{ $taxRateLabel }}</td>
+                        <td style="text-align: center;">0</td>
+                        <td style="text-align: center;">0</td>
+                    </tr>
+                @endforelse
+                <tr class="as-sum-row">
+                    <td colspan="4" class="as-sum-spacer"></td>
+                    <td colspan="2" class="as-sum-lbl">Sub Total (Excl. Tax):</td>
+                    <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                </tr>
+                <tr class="as-sum-row">
+                    <td colspan="4" class="as-sum-spacer"></td>
+                    <td colspan="2" class="as-sum-lbl">{{ $taxWord }} ({{ $taxRateLabel }}):</td>
+                    <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                </tr>
+                <tr class="as-sum-row is-total">
+                    <td colspan="4" class="as-sum-spacer"></td>
+                    <td colspan="2" class="as-sum-lbl">TOTAL PAYABLE:</td>
+                    <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                </tr>
+            </tbody>
+        </table>
 
-        <div class="as-sum-wrap">
-            <table class="as-sum-tbl">
-                <tr>
-                    <td>Sub Total (Excl. Tax):</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
-                </tr>
-                <tr>
-                    <td>Tax ({{ $taxRateLabel }}):</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
-                </tr>
-                <tr class="as-tot-row">
-                    <td>TOTAL PAYABLE:</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</td>
-                </tr>
-            </table>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; margin-top: 20px; position: relative;">
-            <div style="text-align: center; min-width: 220px; position: relative;">
-                @include('bills.partials.stamp_overlay')
-                <div style="font-size: 9.5pt;">Authorized Signature: ___________________</div>
-                <div style="font-weight: 800; font-size: 10pt; margin-top: 4px;">For {{ strtoupper($vName) }}</div>
+        <div class="as-auth-sign lh-sig-spaced">
+            <div class="as-sign-pair">
+                <span>Authorized Signature:</span>
+                <div class="as-sign-line-col">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 28, 'width' => 114, 'align' => 'center'])
+                    <div class="as-sign-rule"></div>
+                    <div style="font-weight: 700; font-size: 9.5pt;">For {{ $vUpper }}</div>
+                </div>
             </div>
         </div>
 
     @elseif(in_array($docType, ['delivery_challan', 'work_completion'], true))
         @php
             $dcHeading = $docType === 'work_completion' ? 'WORK COMPLETION' : 'DELIVERY CHALLAN';
+            $itemList = collect($items)->values();
+            $itemCount = $itemList->count();
         @endphp
         <div style="text-align: right; margin-bottom: 10px;">
-            <span class="as-date-pill">DATE: {{ $bDate }}</span>
+            <span class="as-date-pill">DATE: <span class="as-date-blank">&nbsp;</span></span>
         </div>
 
         <div style="font-size: 10.5pt; margin-bottom: 10px;">
-            <div>To,</div>
-            <div style="font-weight: 800; padding-left: 16px;">{{ $cName }}</div>
-            @if($cAddr)<div style="padding-left: 16px;">{{ $cAddr }}</div>@endif
+            <div style="font-weight: 700; font-style: italic;">To,</div>
+            <div style="font-weight: 700; padding-left: 36px; line-height: 1.35;">
+                {{ $cName }}@if($cAddr)<br>{{ $cAddr }}@endif
+            </div>
         </div>
 
-        <hr style="border: none; border-top: 1.5px solid #111827; margin: 10px 0;">
+        <hr style="border: none; border-top: 1.5px solid #1f2937; margin: 10px 0 12px;">
 
-        <div style="text-align: center; font-size: 15pt; font-weight: 800; text-decoration: underline; margin-bottom: 10px;">
+        <div style="text-align: center; font-size: 16pt; font-weight: 700; text-decoration: underline; margin-bottom: 12px; color: #000000;">
             {{ $dcHeading }}
         </div>
 
-        <div class="as-sale-bar">SUBJECT: {{ strtoupper($subj) }}</div>
-
-        <div class="as-tbl-wrap" style="margin-bottom: 24px;">
-            <table class="as-table">
-                <thead>
-                    <tr>
-                        <th style="width: 10%;">S. #</th>
-                        <th style="width: 72%;">{{ $docType === 'work_completion' ? 'PARTICULARS OF WORK' : 'PARTICULARS OF ITEMS' }}</th>
-                        <th style="width: 18%;">QUANTITY</th>
+        <table class="as-table" style="margin-bottom: 24px;">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">S. #</th>
+                    <th style="width: 72%;">PARTICULARS OF ITEMS</th>
+                    <th style="width: 18%;">QUANTITY</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($itemList as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $isLast = ($idx === $itemCount - 1);
+                    @endphp
+                    <tr class="as-item-row {{ $isLast ? 'is-last-item no-summary-row' : '' }}">
+                        <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
+                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach($items as $idx => $item)
-                        @php
-                            $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
-                            $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                            $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
-                        @endphp
-                        <tr>
-                            <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
-                            <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr class="as-item-row is-last-item no-summary-row">
+                        <td style="text-align: center;">-</td>
+                        <td>No items found.</td>
+                        <td style="text-align: center;">-</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
 
-        <div style="display: flex; justify-content: space-between; margin-top: 30px; position: relative;">
-            <div style="border-top: 1.5px solid #111827; padding-top: 5px; min-width: 200px; font-weight: 800; font-size: 10pt; position: relative;">
-                @include('bills.partials.stamp_overlay')
-                M/S. {{ strtoupper($vName) }}
+        <div class="lh-sig-spaced" style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 64px; position: relative;">
+            <div style="border-top: 1.5px solid #1f2937; padding-top: 5px; width: 225px; font-weight: 700; font-size: 10pt; position: relative; text-align: left;">
+                @include('bills.partials.stamp_overlay', ['bottom' => 28, 'width' => 114, 'align' => 'center'])
+                M/S. {{ $vUpper }}
             </div>
-            <div style="border-top: 1.5px solid #111827; padding-top: 5px; min-width: 200px; text-align: center; font-weight: 800; font-size: 10pt;">
+            <div style="border-top: 1.5px solid #1f2937; padding-top: 5px; width: 225px; text-align: center; font-weight: 700; font-size: 10pt;">
                 RECEIVING SIGNATURE
             </div>
         </div>
 
+        <hr style="border: none; border-top: 1.5px solid #1f2937; margin: 28px 0 0;">
+
     @elseif($docType === 'quotation')
+        @php
+            $itemList = collect($items)->values();
+            $itemCount = $itemList->count();
+        @endphp
         <div class="as-top-row">
-            <div class="as-top-left" style="vertical-align: middle;">
+            <div class="as-top-left" style="text-align: left;">
                 <div class="as-heading">QUOTATION / ESTIMATE</div>
             </div>
             <div class="as-top-right">
                 <div class="as-card" style="margin-bottom: 0;">
-                    <div class="as-card-hdr">ESTIMATE DETAILS</div>
+                    <div class="as-card-hdr as-card-hdr--center">ESTIMATE DETAILS</div>
                     <div class="as-card-body">
-                        @if($vNtn)<div><strong>NTN #:</strong> {{ $vNtn }}</div>@endif
-                        @if($salesTaxNo)<div><strong>Sale Tax #:</strong> {{ $salesTaxNo }}</div>@endif
-                        <div><strong>Date:</strong> {{ $bDate }}</div>
+                        <div>NTN #: {{ $vNtn ?: '-' }}</div>
+                        <div>Sale Tax #: {{ $salesTaxNo ?: '-' }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div style="font-size: 10pt; margin-bottom: 8px;">
-            <div>To, <strong style="font-size: 10.5pt;">{{ $cName }}</strong></div>
-            @if($cAddr)<div style="padding-left: 20px;">{{ $cAddr }}</div>@endif
-        </div>
-
-        <hr style="border: none; border-top: 1.5px solid #111827; margin: 8px 0;">
-
-        <div style="text-align: center; font-weight: 800; font-size: 10.5pt; margin-bottom: 10px;">
-            SUBJECT: {{ strtoupper($subj) }}
-        </div>
-
-        <div class="as-tbl-wrap">
-            <table class="as-table">
-                <thead>
-                    <tr>
-                        <th style="width: 8%;">S. #</th>
-                        <th style="width: 48%;">PARTICULARS OF ITEMS</th>
-                        <th style="width: 12%;">QUANTITY</th>
-                        <th style="width: 15%;">RATE</th>
-                        <th style="width: 17%;">AMOUNT</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($items as $idx => $item)
-                        @php
-                            $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
-                            $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                            $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
-                            $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
-                            $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
-                        @endphp
-                        <tr>
-                            <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                            <td style="text-align: right; font-weight: 600;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="as-sum-wrap">
-            <table class="as-sum-tbl">
-                @if(!empty($showTaxRow))
-                    <tr>
-                        <td>Sub Total (Amount):</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
-                    </tr>
-                    <tr>
-                        <td>{{ $taxRateLabel }} {{ $taxShort }}:</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
-                    </tr>
-                @endif
-                <tr class="as-tot-row">
-                    <td>TOTAL AMOUNT:</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</td>
-                </tr>
-            </table>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; margin-top: 22px; position: relative;">
-            <div style="text-align: center; min-width: 220px; position: relative;">
-                @include('bills.partials.stamp_overlay')
-                <div style="font-size: 9.5pt;">Authorized Signature: ___________________</div>
-                <div style="font-weight: 800; font-size: 10pt; margin-top: 4px;">For {{ strtoupper($vName) }}</div>
+        <div style="font-size: 10pt; margin-bottom: 10px;">
+            <div style="font-weight: 400;">To,</div>
+            <div style="font-weight: 700; padding-left: 36px; line-height: 1.35;">
+                {{ $cName }}@if($cAddr)<br>{{ $cAddr }}@endif
             </div>
         </div>
 
+        <hr style="border: none; border-top: 1.25px solid #1f2937; margin: 8px 0 8px;">
+
+        <div style="text-align: center; font-weight: 700; font-size: 11pt; margin-bottom: 10px; color: #000000; text-transform: uppercase;">
+            SUBJECT: {{ strtoupper($subj) }}
+        </div>
+
+        <table class="as-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">S. #</th>
+                    <th style="width: 52%;">PARTICULARS</th>
+                    <th style="width: 13%;">QUANTITY</th>
+                    <th style="width: 13%;">RATE</th>
+                    <th style="width: 14%;">AMOUNT</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($itemList as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
+                        $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
+                        $isLast = ($idx === $itemCount - 1);
+                    @endphp
+                    <tr class="as-item-row {{ $isLast ? 'is-last-item' : '' }}">
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
+                    </tr>
+                @empty
+                    <tr class="as-item-row is-last-item">
+                        <td style="text-align: center;">-</td>
+                        <td>No items found.</td>
+                        <td style="text-align: center;">-</td>
+                        <td style="text-align: right;">0</td>
+                        <td style="text-align: right;">0</td>
+                    </tr>
+                @endforelse
+                @if(!empty($showTaxRow))
+                    <tr class="as-sum-row">
+                        <td colspan="2" class="as-sum-spacer"></td>
+                        <td colspan="2" class="as-sum-lbl">Sub Total (Amount):</td>
+                        <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                    </tr>
+                    <tr class="as-sum-row">
+                        <td colspan="2" class="as-sum-spacer"></td>
+                        <td colspan="2" class="as-sum-lbl">{{ $taxRateLabel }} {{ $taxShort }}:</td>
+                        <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                    </tr>
+                @endif
+                <tr class="as-sum-row is-total">
+                    <td colspan="2" class="as-sum-spacer"></td>
+                    <td colspan="2" class="as-sum-lbl">TOTAL AMOUNT:</td>
+                    <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="as-auth-sign lh-sig-spaced">
+            <div class="as-sign-pair">
+                <span>Authorized Signature:</span>
+                <div class="as-sign-line-col">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 28, 'width' => 114, 'align' => 'center'])
+                    <div class="as-sign-rule"></div>
+                    <div style="font-weight: 700; font-size: 9.5pt;">For {{ $vUpper }}</div>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: none; border-top: 1.5px solid #1f2937; margin: 24px 0 0;">
+
     @else
-        {{-- Standard Bill (With Tax / Without Tax) --}}
+        {{-- Standard Bill / Cash Memo (With Tax / Without Tax) --}}
+        @php
+            $itemList = collect($items)->values();
+            $itemCount = $itemList->count();
+        @endphp
         <div class="as-top-row">
-            <div class="as-top-left" style="vertical-align: middle;">
+            <div class="as-top-left" style="text-align: center;">
                 <div class="as-heading">BILL / CASH MEMO</div>
             </div>
             <div class="as-top-right">
                 <div class="as-card" style="margin-bottom: 0;">
-                    <div class="as-card-hdr">BILL DETAILS</div>
+                    <div class="as-card-hdr as-card-hdr--center">BILL DETAILS</div>
                     <div class="as-card-body">
-                        <div><strong>Bill #:</strong> {{ $bNo }} &nbsp;|&nbsp; <strong>Date:</strong> {{ $bDate }}</div>
-                        @if($vNo)<div><strong>Vendor #:</strong> {{ $vNo }}</div>@endif
-                        @if($vNtn || $salesTaxNo)
-                            <div>@if($vNtn)<strong>NTN #:</strong> {{ $vNtn }} @endif @if($salesTaxNo) | <strong>{{ $taxShort }} #:</strong> {{ $salesTaxNo }} @endif</div>
-                        @endif
+                        <div>S. No.: <strong>{{ $bNo ?: '-' }}</strong></div>
+                        <div>NTN #: {{ $vNtn ?: '-' }}</div>
+                        <div>Sale Tax #: {{ $salesTaxNo ?: '-' }}</div>
+                        <div>Vendor #: {{ $vNo ?: '-' }}</div>
                     </div>
                 </div>
             </div>
@@ -441,78 +665,131 @@
         <div class="as-card">
             <div class="as-card-hdr">SUPPLIER / ISSUER</div>
             <div class="as-card-body">
-                <div style="font-weight: 800; font-size: 10.5pt;">{{ strtoupper($vName) }}</div>
-                @if($vAddr)<div>{{ $vAddr }}</div>@endif
-                @if($vPhone)<div>Tel: {{ $vPhone }}</div>@endif
+                <table class="as-kv-grid">
+                    <tr>
+                        <td class="as-kv-lbl">Company Name:</td>
+                        <td style="font-weight: 700;">{{ $vUpper }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Address:</td>
+                        <td>{{ $vAddr ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Phone:</td>
+                        <td>
+                            <span>{{ $vPhone ?: '-' }}</span>
+                            <span style="display:inline-block; width: 34px;"></span>
+                            <span>ST Registration No.</span>
+                            <span style="display:inline-block; width: 10px;"></span>
+                            <span>{{ $salesTaxNo ?: '-' }}</span>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </div>
 
         <div class="as-card">
             <div class="as-card-hdr">BILL TO / BUYER</div>
             <div class="as-card-body">
-                <div style="font-weight: 800; font-size: 10.5pt;">{{ $cName }}</div>
-                @if($cAddr)<div>{{ $cAddr }}</div>@endif
+                <table class="as-kv-grid">
+                    <tr>
+                        <td class="as-kv-lbl">Buyer of Buyers:</td>
+                        <td style="font-weight: 700;">{{ $cName }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Address:</td>
+                        <td>{{ $cAddr ?: '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="as-kv-lbl">Phone:</td>
+                        <td>
+                            <span>{{ $cPhone ?: '-' }}</span>
+                            <span style="display:inline-block; width: 96px;"></span>
+                            <span>ST Registration No.</span>
+                            <span style="display:inline-block; width: 10px;"></span>
+                            <span>{{ $cStrn ?: '-' }}</span>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </div>
 
-        <div class="as-sale-bar">SALE TYPE: {{ strtoupper($subj) }}</div>
-
-        <div class="as-tbl-wrap">
-            <table class="as-table">
-                <thead>
-                    <tr>
-                        <th style="width: 8%;">S. #</th>
-                        <th style="width: 48%;">PARTICULARS OF ITEMS</th>
-                        <th style="width: 12%;">QUANTITY</th>
-                        <th style="width: 15%;">RATE</th>
-                        <th style="width: 17%;">AMOUNT</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($items as $idx => $item)
-                        @php
-                            $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
-                            $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                            $unit = is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '');
-                            $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
-                            $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
-                        @endphp
-                        <tr>
-                            <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                            <td style="text-align: right; font-weight: 600;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="as-sale-wrap">
+            <div class="as-sale-pill">
+                <span class="as-sale-label">SALE TYPE: {{ strtoupper($subj) }}</span>
+                <svg class="as-sale-cap" viewBox="0 0 22 28" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="0,0.6 21,0.6 9,27.4 0,27.4" fill="#e5e7eb"/>
+                    <polyline points="0,0.6 21,0.6 9,27.4 0,27.4" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="as-sale-line"></div>
         </div>
 
-        <div class="as-sum-wrap">
-            <table class="as-sum-tbl">
-                @if(!empty($showTaxRow))
-                    <tr>
-                        <td>Sub Total (Amount):</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
+        <table class="as-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">S. #</th>
+                    <th style="width: 52%;">PARTICULARS OF ITEMS</th>
+                    <th style="width: 13%;">QUANTITY</th>
+                    <th style="width: 13%;">RATE</th>
+                    <th style="width: 14%;">AMOUNT</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($itemList as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
+                        $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
+                        $isLast = ($idx === $itemCount - 1);
+                    @endphp
+                    <tr class="as-item-row {{ $isLast ? 'is-last-item' : '' }}">
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
-                    <tr>
-                        <td>{{ $taxRateLabel }} {{ $taxShort }}:</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
+                @empty
+                    <tr class="as-item-row is-last-item">
+                        <td style="text-align: center;">-</td>
+                        <td>No items found.</td>
+                        <td style="text-align: center;">-</td>
+                        <td style="text-align: right;">0</td>
+                        <td style="text-align: right;">0</td>
+                    </tr>
+                @endforelse
+                @if(!empty($showTaxRow))
+                    <tr class="as-sum-row">
+                        <td colspan="2" class="as-sum-spacer"></td>
+                        <td colspan="2" class="as-sum-lbl">Sub Total (Amount):</td>
+                        <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                    </tr>
+                    <tr class="as-sum-row">
+                        <td colspan="2" class="as-sum-spacer"></td>
+                        <td colspan="2" class="as-sum-lbl">{{ $taxRateLabel }} {{ $taxShort }}:</td>
+                        <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
                     </tr>
                 @endif
-                <tr class="as-tot-row">
-                    <td>TOTAL AMOUNT:</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</td>
+                <tr class="as-sum-row is-total">
+                    <td colspan="2" class="as-sum-spacer"></td>
+                    <td colspan="2" class="as-sum-lbl">TOTAL AMOUNT:</td>
+                    <td class="as-sum-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                 </tr>
-            </table>
-        </div>
+            </tbody>
+        </table>
 
-        <div style="display: flex; justify-content: flex-end; margin-top: 22px; position: relative;">
-            <div style="text-align: center; min-width: 220px; position: relative;">
-                @include('bills.partials.stamp_overlay')
-                <div style="font-size: 9.5pt;">Authorized Signature: ___________________</div>
-                <div style="font-weight: 800; font-size: 10pt; margin-top: 4px;">For {{ strtoupper($vName) }}</div>
+        <div class="as-auth-sign lh-sig-spaced">
+            <div class="as-sign-pair">
+                <span>Authorized Signature:</span>
+                <div class="as-sign-line-col">
+                    @include('bills.partials.stamp_overlay', ['bottom' => 28, 'width' => 114, 'align' => 'center'])
+                    <div class="as-sign-rule"></div>
+                    <div style="font-weight: 700; font-size: 9.5pt;">For {{ $vUpper }}</div>
+                </div>
             </div>
         </div>
     @endif

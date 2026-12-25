@@ -392,7 +392,7 @@
 
                 <div class="usr-banner-left">
                     <div class="usr-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-users"></i>
+                        <x-master-icon type="users" />
                     </div>
                     <div class="usr-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">

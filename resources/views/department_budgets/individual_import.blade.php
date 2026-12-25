@@ -448,7 +448,7 @@
 
                 <div class="ii-banner-left">
                     <div class="ii-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <x-master-icon type="individual_import" />
                     </div>
                     <div class="ii-banner-divider" aria-hidden="true"></div>
                     <div>

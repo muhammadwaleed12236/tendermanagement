@@ -647,7 +647,7 @@
 
                 <div class="dbr-header-left">
                     <div class="dbr-header-icon" aria-hidden="true">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <x-master-icon type="daily_report" />
                     </div>
                     <div class="dbr-banner-divider"></div>
                     <div>
@@ -876,7 +876,7 @@
                                                             class="tr-act-btn tr-act-del"
                                                             title="Delete Bill"
                                                             onclick="const f=document.getElementById('del-dbr-bill-{{ $bill->id }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Bill #{{ addslashes($bill->bill_number) }}?',()=>f.submit());}else if(confirm('Delete Bill #{{ addslashes($bill->bill_number) }}?')){f.submit();}">
-                                                        <i class="fa-regular fa-trash-can text-[13.5px]"></i>
+                                                        <i class="fa-solid fa-trash-can text-[13.5px]"></i>
                                                     </button>
                                                 </form>
                                             @endif

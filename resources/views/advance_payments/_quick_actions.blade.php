@@ -7,7 +7,7 @@
     <div class="adv-card-body">
         <div class="adv-quick-actions">
             <a href="{{ route('advance-payments.register') }}#tx-form" class="adv-btn adv-btn-primary">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 New Advance Transaction
             </a>
             <a href="{{ route('advance-payments.register') }}" class="adv-btn adv-btn-navy">
@@ -20,7 +20,7 @@
                 View Ledger
             </a>
             <a href="{{ route('advance-payments.history') }}" class="adv-btn adv-btn-red">
-                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <i class="fa-solid fa-clock" aria-hidden="true"></i>
                 Transaction History
             </a>
         </div>

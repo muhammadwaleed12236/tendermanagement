@@ -39,11 +39,11 @@
                 </div>
                 <div style="display:flex; gap:8px;">
                     <button type="submit" class="tsp-btn tsp-btn-blue">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                        <i class="fa-solid fa-magnifying-glass" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Search</span>
                     </button>
                     <a href="{{ route('tsp.profitability.export', request()->query()) }}" class="tsp-btn tsp-btn-green">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l4 4m0-4-4 4"/></svg>
+                        <i class="fa-solid fa-file-excel" style="font-size:14.5px;" aria-hidden="true"></i>
                         <span>Excel</span>
                     </a>
                 </div>
@@ -154,7 +154,7 @@
                                                         style="width:30px;height:30px;background:#FEE2E2;border-color:#FCA5A5;color:#DC2626;"
                                                         title="Delete from Tender Summary"
                                                         onclick="const f=document.getElementById('{{ $delProfFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Tender #{{ addslashes($r['tender_no']) }} and clear its summary data?',()=>f.submit());}else if(confirm('Delete {{ addslashes($r['tender_no']) }} from summary?')){f.submit();}">
-                                                    <i class="fa-regular fa-trash-can" style="font-size:13px;"></i>
+                                                    <i class="fa-solid fa-trash-can" style="font-size:13px;"></i>
                                                 </button>
                                             </form>
                                         </td>

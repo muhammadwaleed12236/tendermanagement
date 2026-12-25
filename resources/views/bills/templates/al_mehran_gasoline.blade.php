@@ -1,38 +1,207 @@
 @php
-    $billingPeriod = \App\Services\CompanyTemplateResolver::billingPeriodLabel($bill);
+    use App\Services\CompanyTemplateResolver;
+
     $billItems = $bill->items ?? collect();
+    $itemDates = $billItems
+        ->pluck('item_date')
+        ->filter()
+        ->map(fn ($d) => $d instanceof \Carbon\Carbon ? $d : \Carbon\Carbon::parse($d))
+        ->sort();
+
+    if ($itemDates->isEmpty()) {
+        $billingPeriod = 'Bill for the Month of ____________________';
+    } else {
+        $firstPeriod = $itemDates->first()->format('F-Y');
+        $lastPeriod = $itemDates->last()->format('F-Y');
+        $billingPeriod = $firstPeriod === $lastPeriod
+            ? 'Bill for the Month of ' . $firstPeriod
+            : 'Bill for the Month of ' . $firstPeriod . ' to ' . $lastPeriod;
+    }
+
     $hasPolColumns = $billItems->contains(fn ($it) => !empty($it->item_date) || !empty($it->vehicle_type) || !empty($it->vehicle_no) || !empty($it->fuel_type));
+
+    $distinctVTypes = $billItems->pluck('vehicle_type')->filter()->unique()->values();
+    $vehColHeader = ($distinctVTypes->count() === 1 && $distinctVTypes[0] !== '')
+        ? $distinctVTypes[0]
+        : 'Vehicle #';
+
+    $vName = $vendorName ?? ($company->company_name ?? 'Al-Mehran Gasoline & Petroleum Service');
 @endphp
 
-<div class="tpl-gasoline" style="font-family: Arial, Helvetica, sans-serif; color: #000000; padding: 16px 28px 24px;">
+<style>
+    .tpl-gasoline {
+        font-family: 'Inter', 'Segoe UI', Arial, Helvetica, sans-serif;
+        color: #111827;
+        font-size: 9.5pt;
+        line-height: 1.32;
+        max-width: 100%;
+    }
+    .tpl-gasoline * { box-sizing: border-box; }
+
+    .tpl-gasoline .gs-heading {
+        text-align: center;
+        font-size: 18pt;
+        font-weight: 700;
+        text-decoration: underline;
+        letter-spacing: 0.03em;
+        color: #000000;
+        margin-bottom: 10px;
+    }
+    .tpl-gasoline .gs-period-pill {
+        display: inline-block;
+        padding: 5px 18px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        font-size: 11pt;
+        font-weight: 600;
+        color: #111827;
+    }
+    .tpl-gasoline .gs-vendor-line {
+        font-size: 12pt;
+        font-weight: 700;
+        color: #000000;
+        margin-bottom: 5px;
+    }
+    .tpl-gasoline .gs-ntn-pill {
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 10.5pt;
+        margin-bottom: 12px;
+        width: auto;
+    }
+    .tpl-gasoline .gs-ntn-lbl {
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 700;
+        padding: 4px 14px;
+        border-right: 1px solid #cbd5e1;
+        white-space: nowrap;
+    }
+    .tpl-gasoline .gs-ntn-val {
+        background: #ffffff;
+        color: #111827;
+        font-weight: 600;
+        padding: 4px 16px;
+        white-space: nowrap;
+    }
+
+    .tpl-gasoline .gs-meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 12px;
+        font-size: 10pt;
+        font-weight: 700;
+        color: #000000;
+        width: 100%;
+    }
+    .tpl-gasoline .gs-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+    }
+    .tpl-gasoline .gs-meta-item--org {
+        flex: 1 1 220px;
+        min-width: 0;
+    }
+    .tpl-gasoline .gs-field-box {
+        display: inline-block;
+        border: 1px solid #9ca3af;
+        border-radius: 6px;
+        background: #ffffff;
+        padding: 3px 9px;
+        min-width: 64px;
+        min-height: 24px;
+        font-size: 9.5pt;
+        font-weight: 700;
+        color: #111827;
+        text-align: center;
+    }
+    .tpl-gasoline .gs-field-box--org {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        font-weight: 600;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .tpl-gasoline table.gs-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        border: 1.5px solid #1f2937;
+        background: #ffffff;
+        font-size: 8.5pt;
+    }
+    .tpl-gasoline table.gs-table th,
+    .tpl-gasoline table.gs-table td {
+        border: 1px solid #6b7280;
+        padding: 6px 4px;
+        vertical-align: middle;
+        text-align: center;
+        color: #000000;
+    }
+    .tpl-gasoline table.gs-table thead th {
+        background: #e5e7eb;
+        font-weight: 700;
+        font-size: 9.5pt;
+        border-bottom: 1.5px solid #1f2937;
+        line-height: 1.22;
+    }
+    .tpl-gasoline .gs-cell-pill {
+        display: inline-block;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        background: #ffffff;
+        padding: 2px 6px;
+        font-size: 8.8pt;
+        font-weight: 500;
+        color: #111827;
+        white-space: nowrap;
+    }
+    .tpl-gasoline table.gs-table tr.gs-total-row td {
+        background: #f3f4f6;
+        border-top: 1.5px solid #1f2937;
+        font-weight: 700;
+        font-size: 9.5pt;
+        padding: 7px 5px;
+        color: #000000;
+    }
+</style>
+
+<div class="tpl-gasoline">
     <div style="text-align: center; margin-bottom: 14px;">
-        <div style="font-size: 18pt; font-weight: 700; text-decoration: underline; letter-spacing: 0.4px;">
-            BILL / INVOICE
-        </div>
-        <div style="display: inline-block; margin-top: 6px; padding: 4px 16px; border: 1.2px solid #9ca3af; border-radius: 6px; font-size: 11.5pt; font-weight: 700;">
-            {{ $billingPeriod }}
+        <div class="gs-heading">BILL / INVOICE</div>
+        <div class="gs-period-pill">{{ $billingPeriod }}</div>
+    </div>
+
+    <div>
+        <div class="gs-vendor-line">VENDOR #. {{ $vendorNo ?: '-' }} ({{ strtoupper($bill->vendor_type ?: 'AGPR') }})</div>
+        <div class="gs-ntn-pill">
+            <span class="gs-ntn-lbl">NTN #.</span>
+            <span class="gs-ntn-val">{{ $vendorNtn ?: '-' }}</span>
         </div>
     </div>
 
-    <div style="margin-bottom: 10px;">
-        <div style="font-size: 12pt; font-weight: 800; margin-bottom: 4px;">VENDOR #. {{ $vendorNo }} ({{ $bill->vendor_type ?: 'AGPR' }})</div>
-        <table style="width: 240px; border-collapse: collapse; font-size: 10.5pt;">
-            <tr>
-                <td style="border: 1.2px solid #000; background: #f3f4f6; padding: 4px 10px; font-weight: 700; width: 42%;">NTN #.</td>
-                <td style="border: 1.2px solid #000; padding: 4px 10px; font-weight: 700;">{{ $vendorNtn }}</td>
-            </tr>
-        </table>
-    </div>
-
-    <div style="display: grid; grid-template-columns: 0.8fr 1fr 2fr; gap: 14px; font-size: 10.5pt; font-weight: 700; margin-bottom: 12px; align-items: end;">
-        <div>
-            Bill No. <span style="border-bottom: 1.2px solid #000; padding: 0 14px; font-weight: 800;">{{ $bill->bill_number }}</span>
+    <div class="gs-meta-bar">
+        <div class="gs-meta-item">
+            <span>Bill No.</span>
+            <span class="gs-field-box">{{ $bill->bill_number ?: '-' }}</span>
         </div>
-        <div>
-            Cost Centre: <span style="border-bottom: 1.2px solid #000; padding: 0 12px; font-weight: 800;">{{ $bill->cost_center ?: ($bill->department?->code ?: '-') }}</span>
+        <div class="gs-meta-item">
+            <span>Cost Centre:</span>
+            <span class="gs-field-box">{{ $bill->cost_center ?: ($bill->department?->code ?: '-') }}</span>
         </div>
-        <div>
-            Organization Name: <span style="border-bottom: 1.2px solid #000; padding: 0 8px;">{{ $customerName }}</span>
+        <div class="gs-meta-item gs-meta-item--org">
+            <span>Organization Name:</span>
+            <span class="gs-field-box gs-field-box--org">{{ $customerName }}</span>
         </div>
     </div>
 
@@ -44,19 +213,19 @@
             $totalBrakeOil = 0;
             $totalAccessories = 0;
         @endphp
-        <table class="gs-table" style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+        <table class="gs-table">
             <thead>
-                <tr style="background: #e5e7eb; font-weight: 700;">
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 9%;">Date</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 11%;">Vehicle #</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 10%;">Amount</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 10%;">Qty In Ltr.</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 9%;">Rate</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 10%;">Premier<br>Rate Per Ltr.</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 10%;">Diesel<br>Rate Per Ltr.</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 7%;">Oil</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px; width: 8%;">Brake Oil</th>
-                    <th style="border: 1px solid #000; padding: 6px 4px;">Accessories<br><span style="font-size:7.5pt;font-weight:400;">(Oil Filter, Air Filter, Diesel Filter)</span></th>
+                <tr>
+                    <th style="width: 8.5%;">Date</th>
+                    <th style="width: 11.5%;">{{ $vehColHeader }}</th>
+                    <th style="width: 9%;">Amount</th>
+                    <th style="width: 10.5%;">Qty In Ltr.</th>
+                    <th style="width: 8.5%;">Rate</th>
+                    <th style="width: 10%;">Premier<br>Rate Per Ltr.</th>
+                    <th style="width: 10%;">Diesel<br>Rate Per Ltr.</th>
+                    <th style="width: 7%;">Oil</th>
+                    <th style="width: 8%;">Brake Oil</th>
+                    <th style="width: 17%;">Accessories<br><span style="font-size: 7.5pt; font-weight: 400;">(Oil Filter, Air Filter, Diesel Filter)</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -74,80 +243,98 @@
                         $totalBrakeOil += $rowBrake;
                         $totalAccessories += $rowAcc;
 
-                        $vehLabel = trim(implode(' ', array_filter([$bi->vehicle_type !== 'Vehicle #' ? $bi->vehicle_type : '', $bi->vehicle_no ?: '']))) ?: $bi->item_name;
+                        $qtyFormatted = number_format($rowQty, 3, '.', '');
+                        if ($rowQty < 10) {
+                            $qtyFormatted = str_pad($qtyFormatted, 6, '0', STR_PAD_LEFT);
+                        }
+                        $vehLabel = trim(implode(' ', array_filter([
+                            ($bi->vehicle_type && $bi->vehicle_type !== 'Vehicle #' && $bi->vehicle_type !== $vehColHeader) ? $bi->vehicle_type : '',
+                            $bi->vehicle_no ?: '',
+                        ]))) ?: ($bi->vehicle_no ?: ($bi->item_name ?: '-'));
                     @endphp
                     <tr>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: center; white-space: nowrap;">{{ $bi->item_date ? $bi->item_date->format('d-m-y') : $invDateStr }}</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: center; font-weight: 700;">{{ $vehLabel }}</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right; font-weight: 700;">{{ number_format($rowAmt, 0) }}/-</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: center;">{{ number_format($rowQty, 3) }} Ltrs.</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right;">{{ number_format((float) $bi->unit_price, 2) }}/-</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right;">{{ $bi->premier_rate !== null ? number_format((float) $bi->premier_rate, 2) . '/-' : '-' }}</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right;">{{ $bi->diesel_rate !== null ? number_format((float) $bi->diesel_rate, 2) . '/-' : '-' }}</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right;">{{ $rowOil > 0 ? number_format($rowOil, 0) . '/-' : '-' }}</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right;">{{ $rowBrake > 0 ? number_format($rowBrake, 0) . '/-' : '-' }}</td>
-                        <td style="border: 1px solid #000; padding: 6px 4px; text-align: right;">{{ $rowAcc > 0 ? number_format($rowAcc, 0) . '/-' : '-' }}</td>
+                        <td>
+                            @if($bi->item_date)
+                                <span class="gs-cell-pill">{{ $bi->item_date->format('d-m-y') }}</span>
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td><span class="gs-cell-pill" style="font-weight: 600;">{{ $vehLabel }}</span></td>
+                        <td><span class="gs-cell-pill">{{ number_format($rowAmt, 0) }}/-</span></td>
+                        <td><span class="gs-cell-pill">{{ $qtyFormatted }} Ltrs.</span></td>
+                        <td><span class="gs-cell-pill">{{ number_format((float) $bi->unit_price, 2) }}/-</span></td>
+                        <td>{{ $bi->premier_rate !== null ? number_format((float) $bi->premier_rate, 2) . '/-' : '-' }}</td>
+                        <td>{{ $bi->diesel_rate !== null ? number_format((float) $bi->diesel_rate, 2) . '/-' : '-' }}</td>
+                        <td>{{ $rowOil > 0 ? number_format($rowOil, 0) . '/-' : '-' }}</td>
+                        <td>{{ $rowBrake > 0 ? number_format($rowBrake, 0) . '/-' : '-' }}</td>
+                        <td>{{ $rowAcc > 0 ? number_format($rowAcc, 0) . '/-' : '-' }}</td>
                     </tr>
                 @endforeach
-                <tr style="background: #f3f4f6; font-weight: 800;">
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: center;">TOTAL</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: center;">-</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: right;">{{ number_format($totalAmount, 0) }}/-</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: center;">{{ number_format($totalQty, 3) }} Ltrs.</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: center;">-</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: center;">-</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: center;">-</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: right;">{{ $totalOil > 0 ? number_format($totalOil, 0) . '/-' : '-' }}</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: right;">{{ $totalBrakeOil > 0 ? number_format($totalBrakeOil, 0) . '/-' : '-' }}</td>
-                    <td style="border: 1px solid #000; padding: 7px 4px; text-align: right;">{{ $totalAccessories > 0 ? number_format($totalAccessories, 0) . '/-' : '-' }}</td>
+                <tr class="gs-total-row">
+                    <td>TOTAL</td>
+                    <td>-</td>
+                    <td>{{ number_format($totalAmount, 0) }}/-</td>
+                    <td>{{ number_format($totalQty, 3) }} Ltrs.</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>{{ $totalOil > 0 ? number_format($totalOil, 0) . '/-' : '-' }}</td>
+                    <td>{{ $totalBrakeOil > 0 ? number_format($totalBrakeOil, 0) . '/-' : '-' }}</td>
+                    <td>{{ $totalAccessories > 0 ? number_format($totalAccessories, 0) . '/-' : '-' }}</td>
                 </tr>
             </tbody>
         </table>
     @else
-        {{-- Legacy non-POL item rows fallback strictly without GST/SST/Deductions --}}
-        <table class="gs-table" style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+        <table class="gs-table">
             <thead>
-                <tr style="background: #e5e7eb; font-weight: 700;">
-                    <th style="border: 1px solid #000; padding: 6px; width: 7%;">S.#</th>
-                    <th style="border: 1px solid #000; padding: 6px; width: 12%;">Date</th>
-                    <th style="border: 1px solid #000; padding: 6px; text-align: left;">Fuel / Item Description (Petrol / Diesel / CNG / Oil)</th>
-                    <th style="border: 1px solid #000; padding: 6px; width: 14%;">Qty In Ltr.</th>
-                    <th style="border: 1px solid #000; padding: 6px; width: 14%;">Rate</th>
-                    <th style="border: 1px solid #000; padding: 6px; width: 16%;">Amount (Rs.)</th>
+                <tr>
+                    <th style="width: 7%;">S.#</th>
+                    <th style="width: 12%;">Date</th>
+                    <th style="text-align: left; padding-left: 8px;">Fuel / Item Description (Petrol / Diesel / CNG / Oil)</th>
+                    <th style="width: 15%;">Qty In Ltr.</th>
+                    <th style="width: 14%;">Rate</th>
+                    <th style="width: 16%;">Amount (Rs.)</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($items as $idx => $item)
+                    @php
+                        $rowQty = (float) ($item['qty'] ?? 0);
+                        $qtyFormatted = number_format($rowQty, 3, '.', '');
+                        if ($rowQty < 10) {
+                            $qtyFormatted = str_pad($qtyFormatted, 6, '0', STR_PAD_LEFT);
+                        }
+                    @endphp
                     <tr>
-                        <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $invDateStr }}</td>
-                        <td style="border: 1px solid #000; padding: 6px; text-align: left; font-weight: 600;">{{ $item['name'] }}</td>
-                        <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ number_format($item['qty'], 3) }} {{ $item['unit'] }}</td>
-                        <td style="border: 1px solid #000; padding: 6px; text-align: right;">{{ number_format($item['unit_price'], 2) }}/-</td>
-                        <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: 700;">{{ number_format($item['total_price'], 0) }}/-</td>
+                        <td>{{ $idx + 1 }}</td>
+                        <td>{{ !empty($item['item_date']) ? \Carbon\Carbon::parse($item['item_date'])->format('d-m-y') : '-' }}</td>
+                        <td style="text-align: left; padding-left: 8px; font-weight: 600;">{{ $item['name'] }}</td>
+                        <td><span class="gs-cell-pill">{{ $qtyFormatted }} {{ $item['unit'] }}</span></td>
+                        <td><span class="gs-cell-pill">{{ number_format((float) $item['unit_price'], 2) }}/-</span></td>
+                        <td><span class="gs-cell-pill" style="font-weight: 700;">{{ number_format((float) $item['total_price'], 0) }}/-</span></td>
                     </tr>
                 @endforeach
-                <tr style="font-weight: 800; background: #f3f4f6;">
-                    <td colspan="3" style="border: 1px solid #000; padding: 7px; text-align: right;">TOTAL</td>
-                    <td style="border: 1px solid #000; padding: 7px; text-align: center;">{{ number_format(collect($items)->sum('qty'), 3) }} Ltrs.</td>
-                    <td style="border: 1px solid #000; padding: 7px; text-align: center;">-</td>
-                    <td style="border: 1px solid #000; padding: 7px; text-align: right;">{{ number_format($grossTotal, 0) }}/-</td>
+                <tr class="gs-total-row">
+                    <td colspan="3" style="text-align: right; padding-right: 10px;">TOTAL</td>
+                    <td>{{ number_format((float) collect($items)->sum('qty'), 3) }} Ltrs.</td>
+                    <td>-</td>
+                    <td>{{ number_format((float) $grossTotal, 0) }}/-</td>
                 </tr>
             </tbody>
         </table>
     @endif
 
-    {{-- Total Amount Notice strictly without GST / SST / Deductions --}}
-    <div class="orig-avoid-break" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 8px 4px; font-size: 11pt;">
-        <div><strong>Amount in Words:</strong> {{ \App\Services\CompanyTemplateResolver::amountToWords($grossTotal) }}</div>
-        <div style="font-size: 13pt; font-weight: 800;">NET PAYABLE: PKR {{ number_format($grossTotal, 2) }}/-</div>
+    <div class="orig-avoid-break" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid #1f2937; border-bottom: 1.5px solid #1f2937; padding: 8px 4px; font-size: 10.5pt;">
+        <div><strong>Amount in Words:</strong> {{ CompanyTemplateResolver::amountToWords((float) $grossTotal) }}</div>
+        <div style="font-size: 12.5pt; font-weight: 800;">NET PAYABLE: PKR {{ CompanyTemplateResolver::fmtAmount((float) $grossTotal, false) }}/-</div>
     </div>
 
-    <div class="orig-avoid-break lh-sig-spaced-tall" style="display: flex; justify-content: flex-end; margin-top: 64px; font-size: 11pt; font-weight: 700;">
-        <div style="position: relative; width: 280px; border-top: 1.5px solid #000; text-align: center; padding-top: 6px;">
-            @include('bills.partials.stamp_overlay', ['bottom' => 14, 'align' => 'center'])
-            FOR {{ strtoupper($vendorName) }}<br>
-            <span style="font-size: 9.5pt; font-weight: 600;">PROPRIETOR</span>
+    <div class="orig-avoid-break lh-sig-spaced-tall" style="display: flex; justify-content: flex-end; margin-top: 96px; font-size: 10.5pt; font-weight: 700;">
+        <div style="position: relative; width: 280px; border-top: 1.5px solid #000000; text-align: center; padding-top: 6px;">
+            @include('bills.partials.stamp_overlay', ['bottom' => 54, 'width' => 118, 'align' => 'center'])
+            FOR {{ strtoupper((string) $vName) }}<br>
+            <span style="font-size: 9pt; font-weight: 600;">PROPRIETOR</span>
         </div>
     </div>
 </div>

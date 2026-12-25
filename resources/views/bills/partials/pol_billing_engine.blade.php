@@ -461,7 +461,7 @@
                 <button type="button" onclick="openPolCalendar(this)" class="pol-date-btn"
                         style="padding:5px 9px;border-radius:7px;border:1.5px solid ${isoDate ? '#1565C0' : '#9DC0EC'};background:#FFFFFF;color:#0F172A;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
                     <span class="pol-date-txt">${formatIsoToDmyShort(isoDate)}</span>
-                    <i class="fa-regular fa-calendar text-blue-600 text-[11px]"></i>
+                    <i class="fa-solid fa-calendar text-blue-600 text-[11px]"></i>
                 </button>
                 <div class="pol-date-warn text-[10px] text-rose-600 font-bold mt-0.5 hidden"></div>
             </td>
@@ -525,7 +525,7 @@
             </td>
             <td>
                 <button type="button" onclick="removePolRow(this)" class="tr-act-btn tr-act-delete" title="Remove Row">
-                    <i class="fa-regular fa-trash-can text-[13px]"></i>
+                    <i class="fa-solid fa-trash-can text-[13px]"></i>
                 </button>
             </td>
         `;

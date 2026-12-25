@@ -270,8 +270,8 @@
             <div class="prof-card">
                 <div class="prof-card-banner">
                     <div class="flex items-center gap-3">
-                        <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/40 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-user"></i>
+                        <span class="erp-master-3d-ico-sm" aria-hidden="true">
+                            <x-master-icon type="my_profile" size="42" />
                         </span>
                         <div>
                             <h1 class="text-[18px] font-extrabold m-0 leading-tight">My Profile</h1>

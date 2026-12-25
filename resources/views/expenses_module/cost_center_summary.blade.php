@@ -44,7 +44,7 @@
 
                     <div class="exp-lock-strip-right">
                         <span class="exp-badge exp-badge-blue" style="padding:5px 12px;font-size:12px;">
-                            <i class="fa-regular fa-calendar"></i>
+                            <i class="fa-solid fa-calendar"></i>
                             <span>As of: {{ $asOfDisplay }}</span>
                         </span>
                     </div>

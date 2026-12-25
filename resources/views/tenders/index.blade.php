@@ -1423,18 +1423,7 @@
 
                 <div class="tr-header-left">
                     <div class="tr-header-icon" aria-hidden="true">
-                        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
-                            <path
-                                d="M6.5 4.5C6.5 3.67157 7.17157 3 8 3H16L21 8V22C21 22.8284 20.3284 23.5 19.5 23.5H8C7.17157 23.5 6.5 22.8284 6.5 22V4.5Z"
-                                fill="#FFFFFF" />
-                            <path d="M16 3L21 8H17C16.4477 8 16 7.55228 16 7V3Z" fill="#FFE0B2" />
-                            <rect x="9.5" y="10.5" width="7.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="14" width="5.5" height="1.8" rx="0.9" fill="#FF9800" />
-                            <rect x="9.5" y="17.5" width="4" height="1.8" rx="0.9" fill="#FF9800" />
-                            <circle cx="19.5" cy="19.5" r="5" fill="#FFFFFF" stroke="#FF9800" stroke-width="1.5" />
-                            <path d="M17.3 19.5L18.9 21.1L21.9 18.1" stroke="#FF9800" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <x-master-icon type="tender_register" />
                     </div>
                     <div class="tr-banner-divider" aria-hidden="true"></div>
                     <div style="min-width: 0;">
@@ -1455,10 +1444,7 @@
 
                     @if(Auth::check() && Auth::user()->isAdmin())
                         <a href="{{ route('tenders.create') }}" class="tr-btn-primary">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
+                            <i class="fa-solid fa-plus" style="font-size:14.5px;" aria-hidden="true"></i>
                             <span>Create New Tender</span>
                         </a>
                     @endif
@@ -1559,10 +1545,7 @@
                     <!-- Keyword Search -->
                     <div class="tr-filter-field">
                         <span class="tr-filter-icon">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                    d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-                            </svg>
+                            <i class="fa-solid fa-magnifying-glass" style="font-size:14.5px;" aria-hidden="true"></i>
                         </span>
                         <input type="text" name="search" value="{{ request('search') }}"
                             placeholder="Search by Tender No., Reference, Title or Department..."
@@ -1593,18 +1576,13 @@
                         <div class="tr-cselect" id="trDeptDropdown">
                             <input type="hidden" name="department_id" id="trDeptInput" value="{{ request('department_id') }}">
                             <span class="tr-filter-icon">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1" />
-                                </svg>
+                                <i class="fa-solid fa-building" style="font-size:13.5px;" aria-hidden="true"></i>
                             </span>
                             <button type="button" class="tr-cselect-btn" onclick="trToggleCSelect('trDeptDropdown')" aria-haspopup="listbox" aria-expanded="false">
                                 <span class="tr-cselect-text" id="trDeptLabel">{{ $selDeptLabel }}</span>
                             </button>
                             <span class="tr-select-chevron" aria-hidden="true">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
-                                </svg>
+                                <i class="fa-solid fa-chevron-down" style="font-size:13.5px;" aria-hidden="true"></i>
                             </span>
                             <div class="tr-cselect-menu" role="listbox">
                                 <button type="button" class="tr-cselect-opt {{ !request('department_id') ? 'is-selected' : '' }}" onclick="trPickCSelect('trDeptDropdown', 'trDeptInput', 'trDeptLabel', '', 'All Departments', this)">All Departments</button>
@@ -1620,18 +1598,13 @@
                         <div class="tr-cselect" id="trStatusDropdown">
                             <input type="hidden" name="status" id="trStatusInput" value="{{ $curStatusVal }}">
                             <span class="tr-filter-icon">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
-                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                                <i class="fa-solid fa-circle-check" style="font-size:13.5px;" aria-hidden="true"></i>
                             </span>
                             <button type="button" class="tr-cselect-btn" onclick="trToggleCSelect('trStatusDropdown')" aria-haspopup="listbox" aria-expanded="false">
                                 <span class="tr-cselect-text" id="trStatusLabel">{{ $selStatusLabel }}</span>
                             </button>
                             <span class="tr-select-chevron" aria-hidden="true">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
-                                </svg>
+                                <i class="fa-solid fa-chevron-down" style="font-size:13.5px;" aria-hidden="true"></i>
                             </span>
                             <div class="tr-cselect-menu" role="listbox">
                                 @foreach($statusOpts as $sKey => $sLbl)
@@ -1643,11 +1616,7 @@
 
                     <!-- Date Range Picker (From Date - To Date) -->
                     <div class="tr-date-range-wrap" title="Filter Submission Date Range (From Date - To Date)">
-                        <svg width="16" height="16" style="color:#0b2863; flex-shrink:0;" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
+                        <i class="fa-solid fa-calendar-days" style="color:#0b2863; flex-shrink:0; font-size:14.5px;" aria-hidden="true"></i>
                         <input type="text" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'"
                             name="from_date" value="{{ request('from_date') }}" placeholder="From Date"
                             class="tr-date-mini" aria-label="From Date">
@@ -1659,19 +1628,13 @@
 
                     <!-- Search Button -->
                     <button type="submit" class="tr-btn-search">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"
-                                d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-                        </svg>
+                        <i class="fa-solid fa-magnifying-glass" style="font-size:13.5px;" aria-hidden="true"></i>
                         <span>Search</span>
                     </button>
 
                     <!-- Reset Button -->
                     <a href="{{ route('tenders.index') }}" class="tr-btn-reset">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
+                        <i class="fa-solid fa-rotate-left" style="font-size:13.5px;" aria-hidden="true"></i>
                         <span>Reset</span>
                     </a>
                 </form>
@@ -1877,31 +1840,17 @@
                                                 data-view='@json($trViewPayload)'
                                                 class="tr-act-btn tr-act-view"
                                                 title="View Tender / Contract Details">
-                                                <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
-                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
-                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                </svg>
+                                                <i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i>
                                             </button>
                                             @if(Auth::check() && Auth::user()->isAdmin())
                                                 <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit"
                                                     title="Edit Tender">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
-                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </a>
                                                 <button type="button"
                                                     onclick="openDeleteTenderModal('{{ route('tenders.destroy', $tender) }}', '{{ addslashes($tender->effective_tender_no) }}')"
                                                     class="tr-act-btn tr-act-delete" title="Delete Tender">
-                                                    <svg width="15" height="15" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
-                                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                    </svg>
+                                                    <i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i>
                                                 </button>
                                             @endif
                                         </div>
@@ -1973,27 +1922,13 @@
                                     @php $trMobPayload = $trViewPayloads[$tender->id] ?? []; @endphp
                                     <button type="button" onclick="trOpenViewModal(this)"
                                         data-view='@json($trMobPayload)'
-                                        class="tr-act-btn tr-act-view" title="View"><svg width="15" height="15" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg></button>
+                                        class="tr-act-btn tr-act-view" title="View"><i class="fa-solid fa-eye" style="font-size:13.5px;" aria-hidden="true"></i></button>
                                     @if(Auth::check() && Auth::user()->isAdmin())
                                         <a href="{{ route('tenders.edit', $tender) }}" class="tr-act-btn tr-act-edit"
-                                            title="Edit"><svg width="15" height="15" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg></a>
+                                            title="Edit"><i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i></a>
                                         <button type="button"
                                             onclick="openDeleteTenderModal('{{ route('tenders.destroy', $tender) }}', '{{ addslashes($tender->effective_tender_no) }}')"
-                                            class="tr-act-btn tr-act-delete" title="Delete"><svg width="15" height="15"
-                                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg></button>
+                                            class="tr-act-btn tr-act-delete" title="Delete"><i class="fa-solid fa-trash" style="font-size:13.5px;" aria-hidden="true"></i></button>
                                     @endif
                                 </div>
                             </div>
@@ -2055,10 +1990,7 @@
                                 style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding: 12px 16px 8px 16px;border-bottom:1px solid #e7effa; background:#D6E7FA; ">
                                 <div
                                     style="display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:#0b2863;">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
+                                    <i class="fa-solid fa-clock" style="font-size:14.5px;" aria-hidden="true"></i>
                                     <span>Upcoming Tender Deadlines</span>
                                 </div>
                                 <button type="button" id="calClearDateBtn" onclick="clearCalendarDateFilter()"
@@ -2089,10 +2021,7 @@
         <div class="tr-interest-modal">
             <div class="tr-interest-head">
                 <div style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700;">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
+                    <i class="fa-solid fa-file-lines" style="font-size:16px;" aria-hidden="true"></i>
                     <span id="interestModalTitle">Tender Interest Selection</span>
                 </div>
                 <button type="button" onclick="closeInterestModal()"
@@ -2165,10 +2094,7 @@
         <div class="tr-reminder-modal">
             <div class="tr-reminder-head">
                 <div style="display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800;">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
+                    <i class="fa-solid fa-clipboard-check" style="font-size:19px;" aria-hidden="true"></i>
                     <span id="reminderModalTitle">Tender Deadline Reminder</span>
                     <span id="remCounterBadge"
                         style="display:none;font-size:11px;font-weight:700;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:9999px;"></span>
@@ -2262,10 +2188,7 @@
                         <span style="color:#cbd5e1;">|</span>
                         <button type="button" onclick="snoozeReminderModal()"
                             style="background:none;border:none;color:#9f1239;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
-                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+                            <i class="fa-solid fa-clock" style="font-size:13.5px;" aria-hidden="true"></i>
                             <span>Snooze</span>
                         </button>
                     </div>
@@ -2354,7 +2277,7 @@
 
                     <div style="display:flex; flex-direction:column; gap:14px;">
                         <div class="tr-view-card">
-                            <div class="tr-view-card-head"><i class="fa-regular fa-calendar-check"></i><span>Status &amp; Dates</span></div>
+                            <div class="tr-view-card-head"><i class="fa-solid fa-calendar-check"></i><span>Status &amp; Dates</span></div>
                             <table class="tr-view-kv">
                                 <tbody>
                                     <tr><td>Tender Status</td><td id="trVKvStatus">—</td></tr>
@@ -2434,10 +2357,7 @@
             <div style="display:flex; align-items:flex-start; gap:12px;">
                 <div
                     style="width:40px; height:40px; border-radius:10px; background:#fee2e2; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    <i class="fa-solid fa-trash" style="font-size:17px;" aria-hidden="true"></i>
                 </div>
                 <div>
                     <h3 style="font-size:16px; font-weight:800; color:#0b2863; margin:0;">Delete Tender</h3>
@@ -2532,7 +2452,7 @@
                     tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
                         '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
                         '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
-                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-regular fa-eye"></i> View</a>' +
+                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
                         '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
                         '</div></td>';
                     docsBody.appendChild(tr);
@@ -2634,7 +2554,7 @@
                         <div class="tr-deadline-row">
                             <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
                                 <span class="tr-date-badge ${badgeCls}">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <i class="fa-solid fa-calendar-days" style="font-size:13.5px;" aria-hidden="true"></i>
                                     <span>${ev.date_human}</span>
                                 </span>
                                 <div style="min-width:0;">
@@ -2645,7 +2565,7 @@
                             <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
                                 <span class="tr-date-badge ${badgeCls}" style="min-width:auto; justify-content:center; padding:4px 10px;">${ev.type}</span>
                                 <a href="${ev.url}" style="color:#0b2863; display:inline-flex;" title="Open Tender">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:14.5px;" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>

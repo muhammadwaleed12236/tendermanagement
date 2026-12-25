@@ -97,7 +97,7 @@
                 </svg>
                 <div class="flex items-center gap-3.5 relative z-10">
                     <div class="hl-banner-icon" aria-hidden="true">
-                        <i class="fa-solid fa-calendar-xmark"></i>
+                        <x-master-icon type="fuel_holidays" />
                     </div>
                     <div class="w-0.5 h-9 bg-white/55"></div>
                     <div>
@@ -218,7 +218,7 @@
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="tr-act-btn tr-act-delete" title="Delete">
-                                                                <i class="fa-regular fa-trash-can text-[12px]"></i>
+                                                                <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                             </button>
                                                         </form>
                                                     </div>
@@ -241,7 +241,7 @@
                         <div class="hl-section-bar">
                             <div class="flex items-stretch">
                                 <div class="hl-curved-tab">
-                                    <span class="hl-tab-ico"><i class="fa-regular fa-calendar"></i></span>
+                                    <span class="hl-tab-ico"><i class="fa-solid fa-calendar"></i></span>
                                     <span>Holiday Calendar</span>
                                 </div>
                                 <svg width="26" height="42" viewBox="0 0 34 48" preserveAspectRatio="none" style="margin-left:-1px;"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" /></svg>

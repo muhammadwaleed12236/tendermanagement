@@ -207,12 +207,12 @@
         .bill-curved-tab {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 6px 9px 6px 11px;
+            gap: 8px;
+            padding: 6px 12px 6px 12px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 11.5px;
-            font-weight: 800;
+            font-size: 16px;
+            font-weight: 700;
             letter-spacing: 0.01em;
             white-space: nowrap;
         }
@@ -268,11 +268,28 @@
 
         @media (min-width: 1120px) {
             .bill-top-grid {
-                grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.0fr) minmax(0, 0.96fr);
+                grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.05fr) minmax(0, 0.99fr);
                 grid-auto-rows: auto;
                 align-items: stretch;
             }
+        }
 
+        @media (min-width: 1120px) and (max-width: 1380px) {
+            .bill-top-grid {
+                grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.14fr) minmax(0, 0.96fr);
+            }
+            .erp-main-content .bill-top-grid .bill-curved-tab {
+                padding: 6px 7px 6px 9px !important;
+                gap: 6px !important;
+            }
+            .bill-status-btn {
+                font-size: 10px;
+                gap: 2px;
+                padding: 0 2px;
+            }
+        }
+
+        @media (min-width: 1120px) {
             .bill-top-grid > div:nth-of-type(1) {
                 grid-column: 1;
                 grid-row: 1 / 3;
@@ -326,7 +343,12 @@
 
         @media (min-width: 640px) {
             .bill-row-c-grid {
-                grid-template-columns: 82px minmax(146px, 1.05fr) minmax(168px, 1.15fr);
+                grid-template-columns: 56px minmax(98px, 0.86fr) minmax(138px, 1.26fr);
+                gap: 6px;
+            }
+            .bill-row-c-grid .bill-input {
+                padding-left: 7px;
+                padding-right: 7px;
             }
         }
 
@@ -460,27 +482,31 @@
         .bill-status-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 2px;
             background: #F1F5F9;
             border: 1.5px solid #CBD5E1;
             border-radius: 8px;
-            padding: 3px;
+            padding: 2px;
             height: 36px;
             width: 100%;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .bill-status-btn {
             flex: 1;
+            min-width: 0;
             height: 28px;
+            padding: 0 5px;
             border-radius: 6px;
             border: none;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
             transition: all 0.15s ease;
             white-space: nowrap;
             background: transparent;
@@ -556,7 +582,7 @@
         .bill-comp-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 8px;
+            gap: 6px;
             margin-top: 6px;
         }
 
@@ -570,13 +596,14 @@
             position: relative;
             overflow: hidden;
             border-radius: 16px;
-            padding: 10px 8px 14px;
+            padding: 9px 5px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            min-height: 82px;
+            min-height: 80px;
+            min-width: 0;
             box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
         }
 
@@ -638,16 +665,18 @@
         .bill-comp-k {
             position: relative;
             z-index: 2;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            letter-spacing: 0.01em;
-            white-space: nowrap;
+            line-height: 1.2;
+            letter-spacing: 0.005em;
+            white-space: normal;
+            text-align: center;
         }
 
         .bill-comp-v {
             position: relative;
             z-index: 2;
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 800;
             margin-top: 2px;
             white-space: nowrap;
@@ -924,7 +953,7 @@
 
                 <div class="bill-header-left">
                     <div class="bill-header-icon" aria-hidden="true">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <x-master-icon type="create_bill" />
                     </div>
                     <div class="bill-banner-divider"></div>
                     <div>
@@ -1086,7 +1115,7 @@
                                         <button type="button" id="status_btn_pending"
                                                 onclick="setBillStatus('pending')"
                                                 class="bill-status-btn {{ $initialBillStatus === 'pending' ? 'active-pending' : '' }}">
-                                            <i class="fa-regular fa-clock"></i>
+                                            <i class="fa-solid fa-clock"></i>
                                             <span>Pending</span>
                                         </button>
                                     </div>
@@ -1505,7 +1534,7 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <button type="button" onclick="removeItemRow(this)" class="tr-act-btn tr-act-delete" title="Remove Item">
-                                                        <i class="fa-regular fa-trash-can text-[13px]"></i>
+                                                        <i class="fa-solid fa-trash-can text-[13px]"></i>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -2280,7 +2309,7 @@
                 <td class="row-total text-center font-bold text-slate-900 tabular-nums">${fmtMoney(rowTotal)}</td>
                 <td class="text-center">
                     <button type="button" onclick="removeItemRow(this)" class="tr-act-btn tr-act-delete" title="Remove Item">
-                        <i class="fa-regular fa-trash-can text-[13px]"></i>
+                        <i class="fa-solid fa-trash-can text-[13px]"></i>
                     </button>
                 </td>
             `;
