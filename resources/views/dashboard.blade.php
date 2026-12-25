@@ -89,7 +89,7 @@
         .dash-lock-card {
             background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 100%);
             border: 2px solid #7DD3FC;
-            border-radius: 18px;
+            border-radius: 14px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -223,7 +223,7 @@
         }
         .dash-welcome-banner {
             position: relative;
-            border-radius: 18px;
+            border-radius: 14px;
             border: 2px solid #7DD3FC;
             background:
                 radial-gradient(circle 260px at 78% 48%, rgba(250, 204, 21, 0.34) 0%, rgba(245, 158, 11, 0.16) 28%, rgba(14, 165, 233, 0.28) 56%, transparent 82%),
@@ -331,8 +331,8 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 18px;
-            border-radius: 999px;
+            padding: 9px 16px;
+            border-radius: 10px;
             background: linear-gradient(180deg, #FFFFFF 0%, #DFF1FF 100%);
             border: 1.5px solid #BAE6FD;
             color: #072A6E;
@@ -370,7 +370,7 @@
             align-items: center;
             gap: 8px;
             padding: 4px 8px 4px 12px;
-            border-radius: 999px;
+            border-radius: 10px;
             background: rgba(5, 22, 62, 0.72);
             border: 1.5px solid rgba(125, 211, 252, 0.72);
             box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
@@ -1038,8 +1038,9 @@
         $isDaytimePkt = $hour >= 6 && $hour < 18;
     @endphp
 
-    <div class="erp-dash-shell {{ $isDaytimePkt ? 'lights-on' : 'lights-off' }}"
-         :class="lightOn ? 'lights-on' : 'lights-off'"
+    <div id="erpDashShell"
+         class="erp-dash-shell"
+         :class="{ 'lights-on': lightOn, 'lights-off': !lightOn }"
          x-data="erpDashboardApp({
             initialGreeting: '{{ $serverGreeting }}',
             initialLightOn: {{ $isDaytimePkt ? 'true' : 'false' }},
@@ -1050,6 +1051,36 @@
             resetUrl: '{{ route('dashboard.quick-access.reset') }}',
             csrfToken: '{{ csrf_token() }}'
          })">
+        <script>
+            (function() {
+                try {
+                    var shell = document.getElementById('erpDashShell');
+                    if (!shell) return;
+                    var now = new Date();
+                    var parts = new Intl.DateTimeFormat('en-CA', {
+                        timeZone: 'Asia/Karachi',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        hourCycle: 'h23'
+                    }).formatToParts(now).reduce(function(acc, p) { acc[p.type] = p.value; return acc; }, {});
+                    var hr = parseInt(parts.hour || '12', 10) % 24;
+                    var phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
+                    var dKey = parts.year + '-' + parts.month + '-' + parts.day;
+                    if (hr < 6) {
+                        dKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now.getTime() - 86400000));
+                    }
+                    var cycleKey = dKey + '_' + phase;
+                    var savedCycle = localStorage.getItem('erp_dashboard_lights_cycle');
+                    var savedOverride = localStorage.getItem('erp_dashboard_lights');
+                    var on = (savedCycle === cycleKey && (savedOverride === '1' || savedOverride === '0')) ? (savedOverride === '1') : (phase === 'day');
+                    shell.classList.toggle('lights-on', on);
+                    shell.classList.toggle('lights-off', !on);
+                    document.body.classList.toggle('dash-night-shell', !on);
+                } catch (e) {}
+            })();
+        </script>
         <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
             <defs>
                 <linearGradient id="qa3dWhite" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1541,7 +1572,7 @@
                         </div>
 
                         <div class="dash-section-right">
-                            <a href="{{ route('bills.index') }}" class="dash-view-btn">
+                            <a href="{{ route('bills.ready-to-print') }}" class="dash-view-btn">
                                 <span>View All</span>
                                 <i class="fa-solid fa-caret-right"></i>
                             </a>
@@ -1853,25 +1884,51 @@
                     return this.catalog.filter(m => m.title.toLowerCase().includes(q));
                 },
 
-                currentPktHour() {
+                currentPktCycle() {
                     try {
-                        return parseInt(new Intl.DateTimeFormat('en-US', {
+                        const now = new Date();
+                        const parts = new Intl.DateTimeFormat('en-CA', {
                             timeZone: 'Asia/Karachi',
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
                             hour: '2-digit',
-                            hour12: false
-                        }).format(new Date()), 10);
+                            hourCycle: 'h23'
+                        }).formatToParts(now).reduce((acc, p) => {
+                            acc[p.type] = p.value;
+                            return acc;
+                        }, {});
+                        const hr = parseInt(parts.hour || '12', 10) % 24;
+                        const phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
+                        let dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+                        if (hr < 6) {
+                            const prevDay = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+                            dateKey = new Intl.DateTimeFormat('en-CA', {
+                                timeZone: 'Asia/Karachi',
+                                year: 'numeric',
+                                month: '2-digit',
+                                day: '2-digit'
+                            }).format(prevDay);
+                        }
+                        return { hr, phase, cycleKey: `${dateKey}_${phase}` };
                     } catch (e) {
-                        return new Date().getHours();
+                        const d = new Date();
+                        const hr = d.getHours();
+                        const phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
+                        return { hr, phase, cycleKey: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}_${phase}` };
                     }
                 },
 
                 syncBodyNightClass() {
                     document.body.classList.toggle('dash-night-shell', !this.lightOn);
+                    if (this.$el) {
+                        this.$el.classList.toggle('lights-on', !!this.lightOn);
+                        this.$el.classList.toggle('lights-off', !this.lightOn);
+                    }
                 },
 
                 updateGreetingAndLightByPkt(isInit) {
-                    const hr = this.currentPktHour();
-                    const phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
+                    const { hr, phase, cycleKey } = this.currentPktCycle();
 
                     if (hr >= 5 && hr < 12) {
                         this.greeting = 'Good Morning';
@@ -1887,26 +1944,25 @@
                         this.greetingIcon = 'fa-moon';
                     }
 
-                    const savedPhase = localStorage.getItem('erp_dashboard_lights_phase');
+                    const savedCycle = localStorage.getItem('erp_dashboard_lights_cycle');
                     const savedOverride = localStorage.getItem('erp_dashboard_lights');
-                    if (savedPhase === phase && (savedOverride === '1' || savedOverride === '0')) {
+                    if (savedCycle === cycleKey && (savedOverride === '1' || savedOverride === '0')) {
                         if (isInit) {
                             this.lightOn = (savedOverride === '1');
                         }
                     } else {
-                        // Phase changed (Morning -> Night or Night -> Morning) or first visit: follow time of day automatically!
+                        // Day/Night period changed or new cycle started: automatically switch ON in day & OFF at night
                         this.lightOn = (phase === 'day');
-                        localStorage.setItem('erp_dashboard_lights_phase', phase);
+                        localStorage.setItem('erp_dashboard_lights_cycle', cycleKey);
                         localStorage.removeItem('erp_dashboard_lights');
                     }
                     this.syncBodyNightClass();
                 },
 
                 toggleLight() {
-                    const hr = this.currentPktHour();
-                    const phase = (hr >= 6 && hr < 18) ? 'day' : 'night';
+                    const { cycleKey } = this.currentPktCycle();
                     this.lightOn = !this.lightOn;
-                    localStorage.setItem('erp_dashboard_lights_phase', phase);
+                    localStorage.setItem('erp_dashboard_lights_cycle', cycleKey);
                     localStorage.setItem('erp_dashboard_lights', this.lightOn ? '1' : '0');
                     this.cordPulled = true;
                     setTimeout(() => { this.cordPulled = false; }, 240);

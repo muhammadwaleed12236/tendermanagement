@@ -3,7 +3,7 @@
         <div class="flex items-center gap-2 mb-1">
             <a href="{{ route('bills.show', $bill) }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Back to Bill #{{ $bill->bill_number }}</a>
             <span class="text-slate-300">/</span>
-            <a href="{{ route('bills.index') }}" class="text-xs font-semibold text-slate-500 hover:underline">All Bills</a>
+            <a href="{{ route('bills.ready-to-print') }}" class="text-xs font-semibold text-slate-500 hover:underline">Ready-to-Print Queue</a>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>

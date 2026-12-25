@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1">
-                    <a href="{{ route('bills.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Back to Bills Registry</a>
+                    <a href="{{ route('bills.ready-to-print') }}" class="text-xs font-semibold text-indigo-600 hover:underline">&larr; Back to Ready-to-Print Queue</a>
                     <span class="text-slate-300">•</span>
                     <span class="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">BILL #. {{ $bill->bill_number }}</span>
                 </div>

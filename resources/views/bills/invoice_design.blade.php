@@ -530,7 +530,7 @@
             <div style="font-size:11px;font-weight:700;color:#DCEEFF;margin-bottom:3px;display:flex;align-items:center;gap:6px;">
                 <a href="{{ route('dashboard') }}" style="color:#FFFFFF;text-decoration:none;"><i class="fa-solid fa-house mr-1"></i>Dashboard</a>
                 <span>&rsaquo;</span>
-                <a href="{{ route('bills.index') }}" style="color:#FFFFFF;text-decoration:none;">Billing</a>
+                <a href="{{ route('bills.daily-report') }}" style="color:#FFFFFF;text-decoration:none;">Billing</a>
                 <span>&rsaquo;</span>
                 <a href="{{ route('bills.ready-to-print') }}" style="color:#FFFFFF;text-decoration:none;">Ready-to-Print Queue</a>
                 <span>&rsaquo;</span>

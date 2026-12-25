@@ -141,10 +141,10 @@
                             <th style="min-width:130px;position:relative;">
                                 <input type="hidden" id="pol_global_vehicle_type" value="Vehicle #.">
                                 <button type="button" id="pol_vtype_header_btn" onclick="togglePolVehicleMenu(event)"
-                                        style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:none;font-weight:700;color:#FFFFFF;cursor:pointer;font-size:12px;">
-                                    <i class="fa-solid fa-car-side"></i>
-                                    <span id="pol_vtype_header_label">Vehicle #</span>
-                                    <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,0.92);font-size:8px;color:#0052B4;">&#9660;</span>
+                                        style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:none;font-weight:700;color:inherit;cursor:pointer;font-size:12px;">
+                                    <i class="fa-solid fa-car-side" style="color:inherit;"></i>
+                                    <span id="pol_vtype_header_label" style="color:inherit;">Vehicle #</span>
+                                    <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:#FFFFFF;border:1px solid #9DC0EC;font-size:8px;color:#0052B4;">&#9660;</span>
                                 </button>
                                 <div id="pol_vtype_menu" class="hidden" style="position:absolute;top:100%;left:6px;z-index:60;width:148px;background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:8px;box-shadow:0 10px 24px rgba(11,40,99,0.18);text-align:left;padding:4px 0;">
                                     @foreach(['Vehicle #.', 'Generator', 'Motor Cycle', 'CNG'] as $opt)

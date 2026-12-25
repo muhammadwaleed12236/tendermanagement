@@ -17,6 +17,11 @@ class BillController extends Controller
 {
     public function index(Request $request)
     {
+        return redirect()->route('bills.ready-to-print');
+    }
+
+    public function legacyIndex(Request $request)
+    {
         $user = Auth::user();
         $baseQuery = Bill::query();
 
@@ -631,7 +636,7 @@ class BillController extends Controller
         if ($request->input('after_action') === 'print_studio' && $bill->status === 'approved') {
             $redir = redirect()->route('bills.invoice-design', $bill)->with('success', 'POL Bill #' . $billNumber . ' approved and ready for Print Preview Studio.');
         } else {
-            $redir = redirect()->route('bills.show', $bill)->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!');
+            $redir = redirect()->route('bills.ready-to-print')->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!');
         }
 
         if ($complianceSnapshot['bill_limit_exceeded']) {
@@ -961,7 +966,7 @@ class BillController extends Controller
             ]
         );
 
-        $redirectResp = redirect()->route('bills.show', $bill)->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
+        $redirectResp = redirect()->route('bills.ready-to-print')->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
         if ($complianceSnapshot['bill_limit_exceeded']) {
             \App\Models\ActivityLog::record(
                 action: 'warning',
@@ -1036,7 +1041,7 @@ class BillController extends Controller
             return redirect($redirectTo)->with('success', "Bill #{$billNo} deleted successfully.");
         }
 
-        return redirect()->route('bills.index')->with('success', "Bill #{$billNo} deleted successfully.");
+        return redirect()->route('bills.ready-to-print')->with('success', "Bill #{$billNo} deleted successfully.");
     }
 
     /**

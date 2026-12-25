@@ -122,8 +122,8 @@
                 background: linear-gradient(180deg, rgba(18, 108, 226, 0.96) 0%, rgba(8, 70, 178, 0.97) 52%, rgba(4, 42, 118, 0.98) 100%);
                 color: #FFFFFF;
                 border-bottom: 2px solid #30cdff;
-                border-bottom-left-radius: 26px;
-                border-bottom-right-radius: 26px;
+                border-bottom-left-radius: 14px;
+                border-bottom-right-radius: 14px;
                 box-shadow:
                     0 5px 26px rgba(0, 180, 255, 0.50),
                     0 2px 10px rgba(0, 0, 0, 0.48),
@@ -312,7 +312,7 @@
                 align-items: center;
                 gap: 8px;
                 padding: 4px 10px 4px 5px;
-                border-radius: 999px;
+                border-radius: 10px;
                 background: rgba(255, 255, 255, 0.11);
                 border: 1px solid rgba(147, 197, 253, 0.38);
                 cursor: pointer;
@@ -344,7 +344,7 @@
                 top: calc(100% + 8px);
                 background: #FFFFFF;
                 border: 1.5px solid #BFD7F4;
-                border-radius: 14px;
+                border-radius: 12px;
                 box-shadow: 0 18px 40px rgba(11, 40, 99, 0.22);
                 overflow: hidden;
                 z-index: 80;
@@ -442,12 +442,12 @@
                 background: linear-gradient(180deg, #020E2B 0%, #010A22 55%, #010615 100%) !important;
             }
 
-            /* Left Sidebar Shell — Glowing Rounded Pill Container */
+            /* Left Sidebar Shell — Software Standard 14px Corner Radius */
             .erp-sidebar {
                 width: 256px;
                 flex-shrink: 0;
                 margin: 12px 0 12px 12px;
-                border-radius: 18px;
+                border-radius: 14px;
                 background: linear-gradient(180deg, #093E96 0%, #062869 52%, #041845 100%);
                 border: 1.5px solid rgba(96, 200, 255, 0.80);
                 box-shadow:
@@ -519,7 +519,7 @@
                 align-items: center;
                 gap: 10px;
                 padding: 8px 13px;
-                border-radius: 999px;
+                border-radius: 12px;
                 border: 1.5px solid rgba(103, 210, 255, 0.65);
                 background: linear-gradient(180deg, rgba(18, 92, 196, 0.90) 0%, rgba(6, 42, 114, 0.94) 55%, rgba(4, 24, 72, 0.98) 100%);
                 color: #F0F7FF;
@@ -539,10 +539,10 @@
                 content: '';
                 position: absolute;
                 top: 1px;
-                left: 12%;
-                right: 12%;
+                left: 4%;
+                right: 4%;
                 height: 36%;
-                border-radius: 999px;
+                border-radius: 10px;
                 background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
                 pointer-events: none;
             }
@@ -571,7 +571,7 @@
             .erp-nav-ico {
                 width: 34px;
                 height: 34px;
-                border-radius: 10px;
+                border-radius: 8px;
                 background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
                 border: 1px solid rgba(186, 230, 253, 0.45);
                 display: inline-flex;
@@ -607,7 +607,7 @@
             }
             .erp-nav-pill {
                 padding: 1.5px 7px;
-                border-radius: 999px;
+                border-radius: 6px;
                 font-size: 9.5px;
                 font-weight: 800;
                 letter-spacing: 0.03em;
@@ -689,7 +689,7 @@
                 max-width: calc(100vw - 24px);
                 background: #FFFFFF;
                 border: 1.5px solid #1D64D8;
-                border-radius: 16px;
+                border-radius: 14px;
                 box-shadow:
                     0 22px 52px rgba(2, 24, 72, 0.36),
                     0 0 24px rgba(14, 165, 233, 0.24);
@@ -810,7 +810,7 @@
             .erp-flyout-ico {
                 width: 52px;
                 height: 40px;
-                border-radius: 10px;
+                border-radius: 8px;
                 background: linear-gradient(180deg, #E0F2FE 0%, #BFDBFE 100%);
                 color: #0052CC;
                 display: inline-flex;
@@ -896,7 +896,7 @@
                     top: 66px;
                     bottom: 0;
                     margin: 0;
-                    border-radius: 0 18px 18px 0;
+                    border-radius: 0 14px 14px 0;
                     height: calc(100vh - 66px);
                     width: 264px !important;
                     transform: translateX(-105%);

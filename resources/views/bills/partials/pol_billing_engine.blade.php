@@ -44,6 +44,12 @@
         white-space: nowrap;
     }
 
+    .pol-grid-table thead th #pol_vtype_header_btn,
+    .pol-grid-table thead th #pol_vtype_header_label,
+    .pol-grid-table thead th #pol_vtype_header_btn i {
+        color: inherit !important;
+    }
+
     .pol-grid-table tbody tr {
         background: transparent;
         transition: background-color 0.12s ease;

@@ -529,11 +529,35 @@
         }
 
         /* Lock PDF Wave Summary Cards (Budget Compliance) */
+        .bill-comp-alert-box {
+            border-radius: 9px;
+            padding: 13px 15px;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.52;
+            border: 1px solid #BFDBFE;
+            background: rgba(239, 246, 255, 0.92);
+            color: #1E3A8A;
+        }
+
+        .bill-comp-alert-box.is-ok {
+            border-color: #A7F3D0;
+            background: #ECFDF5;
+            color: #064E3B;
+        }
+
+        .bill-comp-alert-box.is-error {
+            border-color: #FCA5A5;
+            background: #FEF2F2;
+            color: #991B1B;
+            font-weight: 700;
+        }
+
         .bill-comp-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
             gap: 8px;
-            margin-top: 10px;
+            margin-top: 6px;
         }
 
         @media (min-width: 520px) {
@@ -1264,8 +1288,8 @@
                                 </div>
                             </div>
 
-                            <div class="bill-card-body flex flex-col gap-2.5">
-                                <div id="budget-alert-banner" class="rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug">
+                            <div class="bill-card-body flex flex-col justify-between gap-2.5">
+                                <div id="budget-alert-banner" class="bill-comp-alert-box">
                                     <span id="budget-alert-text">Please select a target department to verify available (Released) Budget Balance.</span>
                                 </div>
 
@@ -1536,7 +1560,7 @@
 
                 <!-- 3. Bottom Action Footer -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <button type="button" onclick="confirmCancelReturn('{{ route('bills.index') }}')" class="bill-btn-cancel">
+                    <button type="button" onclick="confirmCancelReturn('{{ route('bills.ready-to-print') }}')" class="bill-btn-cancel">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Cancel &amp; Return</span>
                     </button>
@@ -2162,7 +2186,7 @@
             if (!opt || !opt.value) {
                 if (availEl) availEl.textContent = 'PKR 0.00';
                 if (remEl) remEl.textContent = 'PKR 0.00';
-                if (alertBanner) alertBanner.className = 'rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-2 text-[11px] font-semibold text-blue-900 leading-snug';
+                if (alertBanner) alertBanner.className = 'bill-comp-alert-box';
                 if (alertText) alertText.textContent = 'Please select a target department to verify available (Released) Budget Balance.';
                 return;
             }
@@ -2183,7 +2207,7 @@
                 remLabel.className = 'bill-comp-k text-[#881E3F]';
                 remEl.className = 'bill-comp-v text-[#881E3F] tabular-nums';
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F5C2D1" fill-opacity="0.95"/>';
-                alertBanner.className = 'rounded-lg border border-red-300 bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-800 leading-snug';
+                alertBanner.className = 'bill-comp-alert-box is-error';
                 alertText.textContent = releasedPool <= 0.009
                     ? 'Zero Available Released Budget (PKR 0.00): Cannot create a bill until budget funds are released for this department / head.'
                     : 'Budget Exceeded: Net Payable exceeds available Released Budget. Reduce items or release more budget.';
@@ -2192,7 +2216,7 @@
                 remLabel.className = 'bill-comp-k text-[#315D32]';
                 remEl.className = 'bill-comp-v text-[#1B4332] tabular-nums';
                 if (remWave) remWave.innerHTML = '<path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/><path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>';
-                alertBanner.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900 leading-snug';
+                alertBanner.className = 'bill-comp-alert-box is-ok';
                 alertText.textContent = 'Within Budget: Sufficient Released Budget Balance available for this invoice.';
             }
 

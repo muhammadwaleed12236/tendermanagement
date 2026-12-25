@@ -19,7 +19,7 @@
             gap: 16px;
         }
         .cp-banner {
-            border-radius: 16px;
+            border-radius: 14px;
             border: 2px solid #FFFFFF;
             background: linear-gradient(95deg, #0052B4 0%, #0866D9 52%, #0EA5E9 100%);
             padding: 18px 24px;
@@ -45,7 +45,7 @@
         .cp-kpi-card {
             position: relative;
             overflow: hidden;
-            border-radius: 20px;
+            border-radius: 14px;
             padding: 15px 14px 22px;
             display: flex;
             align-items: center;
@@ -75,7 +75,7 @@
             z-index: 2;
             width: 48px;
             height: 48px;
-            border-radius: 14px;
+            border-radius: 10px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             color: #FFFFFF;
             display: flex;
@@ -126,7 +126,7 @@
         .cp-card {
             background: #FFFFFF;
             border: 2px solid #1565C0;
-            border-radius: 16px;
+            border-radius: 14px;
             overflow: hidden;
             box-shadow: 0 6px 18px rgba(21, 101, 192, 0.10);
         }
@@ -164,7 +164,7 @@
             <!-- Corporate Master Header -->
             <div class="cp-banner">
                 <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-16 h-16 rounded-2xl bg-white p-2 flex items-center justify-center shadow shrink-0">
+                    <div class="w-16 h-16 rounded-xl bg-white p-2 flex items-center justify-center shadow shrink-0">
                         @if(file_exists(public_path('images/ame-logo.png')))
                             <img src="{{ asset('images/ame-logo.png') }}" alt="AME Logo" class="max-h-full max-w-full object-contain">
                         @else
@@ -174,7 +174,7 @@
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="text-2xl font-extrabold m-0">{{ $profile['name'] }}</h1>
-                            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-[#0B2863] text-[11px] font-extrabold">Established 2004</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-[#0B2863] text-[11px] font-extrabold">Established 2004</span>
                         </div>
                         <p class="text-sm text-sky-100 font-semibold mt-0.5 mb-0">{{ $profile['tagline'] }} &bull; {{ implode(' | ', $profile['cities']) }}</p>
                     </div>

@@ -441,7 +441,7 @@
             <div class="rtp-breadcrumb">
                 <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house mr-1"></i>Dashboard</a>
                 <span class="text-slate-400">/</span>
-                <a href="{{ route('bills.index') }}">Billing</a>
+                <a href="{{ route('bills.daily-report') }}">Billing</a>
                 <span class="text-slate-400">/</span>
                 <span class="text-[#0B2863]">Ready-to-Print Invoice Center</span>
             </div>

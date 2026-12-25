@@ -463,9 +463,9 @@
                         <i class="fa-solid fa-sliders"></i>
                         <span>Daily Fuel Rates</span>
                     </a>
-                    <a href="{{ route('bills.index') }}" class="pol-hbtn-orange">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Bills Directory</span>
+                    <a href="{{ route('bills.ready-to-print') }}" class="pol-hbtn-orange">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Ready-to-Print Queue</span>
                     </a>
                 </div>
             </div>
@@ -664,7 +664,7 @@
 
                 <!-- Bottom Action Bar (Save Draft / Approve & Submit / Print) -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <a href="{{ route('bills.index') }}"
+                    <a href="{{ route('bills.ready-to-print') }}"
                        style="background:#ffffff;border:1.5px solid #9DC0EC;color:#0B2863;border-radius:10px;padding:10px 18px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 2px 6px rgba(11,40,99,0.08);">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Cancel &amp; Return</span>
