@@ -44,7 +44,7 @@
                     </div>
 
                     <!-- Table -->
-                    <table class="table-navy">
+                    <table class="orig-items-table table-navy">
                         <thead>
                             <tr>
                                 <th style="width: 6%;">SL.</th>
@@ -56,9 +56,9 @@
                         </thead>
                         <tbody>
                             @foreach($items as $i => $item)
-                                <tr>
+                                <tr class="orig-item-row">
                                     <td>{{ $i + 1 }}</td>
-                                    <td><strong>{{ $item['name'] }}</strong></td>
+                                    <td><strong>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</strong></td>
                                     <td style="text-align: center; font-family: monospace;">PKR {{ number_format($item['unit_price'], 2) }}</td>
                                     <td style="text-align: center;">{{ number_format($item['qty']) }} {{ $item['unit'] }}</td>
                                     <td style="text-align: right; font-family: monospace; font-weight: bold;">PKR {{ number_format($item['total_price'], 2) }}</td>
@@ -138,7 +138,7 @@
                     </div>
                 </div>
 
-                <table class="mono-table">
+                <table class="orig-items-table mono-table">
                     <thead>
                         <tr>
                             <th style="width: 48%;">Item Description</th>
@@ -149,8 +149,8 @@
                     </thead>
                     <tbody>
                         @foreach($items as $item)
-                            <tr>
-                                <td><strong>{{ $item['name'] }}</strong></td>
+                            <tr class="orig-item-row">
+                                <td><strong>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</strong></td>
                                 <td style="text-align: center;">{{ number_format($item['qty']) }} {{ $item['unit'] }}</td>
                                 <td style="text-align: right; font-family: monospace;">${{ number_format($item['unit_price'], 2) }}</td>
                                 <td style="text-align: right; font-family: monospace; font-weight: bold;">${{ number_format($item['total_price'], 2) }}</td>
@@ -212,7 +212,7 @@
                     <div style="color: #475569;">{{ $customerAddress }} • {{ $customerDept }}</div>
                 </div>
 
-                <table class="orange-table">
+                <table class="orig-items-table orange-table">
                     <thead>
                         <tr>
                             <th style="width: 10%; text-align: center;">QTY</th>
@@ -223,10 +223,10 @@
                     </thead>
                     <tbody>
                         @foreach($items as $item)
-                            <tr>
+                            <tr class="orig-item-row">
                                 <td style="text-align: center; font-weight: bold;">{{ number_format($item['qty']) }}</td>
                                 <td>
-                                    <strong>{{ $item['name'] }}</strong>
+                                    <strong>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</strong>
                                     <div style="font-size: 10px; color: #64748b;">Unit: {{ $item['unit'] }}</div>
                                 </td>
                                 <td style="text-align: right; font-family: monospace;">${{ number_format($item['unit_price'], 2) }}</td>
@@ -292,7 +292,7 @@
                     </div>
                 </div>
 
-                <table class="rose-table">
+                <table class="orig-items-table rose-table">
                     <thead>
                         <tr>
                             <th style="width: 50%;">DESCRIPTION</th>
@@ -303,8 +303,8 @@
                     </thead>
                     <tbody>
                         @foreach($items as $item)
-                            <tr>
-                                <td>{{ $item['name'] }}</td>
+                            <tr class="orig-item-row">
+                                <td>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</td>
                                 <td style="text-align: right; font-family: monospace;">${{ number_format($item['unit_price'], 2) }}</td>
                                 <td style="text-align: center;">{{ number_format($item['qty']) }}</td>
                                 <td style="text-align: right; font-family: monospace; font-weight: bold;">${{ number_format($item['total_price'], 2) }}</td>
@@ -375,7 +375,7 @@
                     </div>
                 </div>
 
-                <table class="dark-table">
+                <table class="orig-items-table dark-table">
                     <thead>
                         <tr>
                             <th style="width: 50%;">Item Description</th>
@@ -386,8 +386,8 @@
                     </thead>
                     <tbody>
                         @foreach($items as $item)
-                            <tr>
-                                <td><strong>{{ $item['name'] }}</strong></td>
+                            <tr class="orig-item-row">
+                                <td><strong>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</strong></td>
                                 <td style="text-align: right; font-family: monospace;">${{ number_format($item['unit_price'], 2) }}</td>
                                 <td style="text-align: center;">{{ number_format($item['qty']) }}</td>
                                 <td style="text-align: right; font-family: monospace; font-weight: bold;">${{ number_format($item['total_price'], 2) }}</td>
@@ -455,7 +455,7 @@
                         </div>
                     </div>
 
-                    <table class="lime-table">
+                    <table class="orig-items-table lime-table">
                         <thead>
                             <tr>
                                 <th style="width: 50%;">DESCRIPTION</th>
@@ -466,8 +466,8 @@
                         </thead>
                         <tbody>
                             @foreach($items as $item)
-                                <tr>
-                                    <td><strong>{{ $item['name'] }}</strong></td>
+                                <tr class="orig-item-row">
+                                    <td><strong>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</strong></td>
                                     <td style="text-align: right; font-family: monospace;">PKR {{ number_format($item['unit_price'], 2) }}</td>
                                     <td style="text-align: center;">{{ number_format($item['qty']) }}</td>
                                     <td style="text-align: right; font-family: monospace; font-weight: bold;">PKR {{ number_format($item['total_price'], 2) }}</td>
@@ -539,7 +539,7 @@
                     </div>
                 </div>
 
-                <table class="pill-table">
+                <table class="orig-items-table pill-table">
                     <thead>
                         <tr>
                             <th style="width: 50%;">Item</th>
@@ -550,8 +550,8 @@
                     </thead>
                     <tbody>
                         @foreach($items as $item)
-                            <tr>
-                                <td><strong>{{ $item['name'] }}</strong></td>
+                            <tr class="orig-item-row">
+                                <td><strong>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</strong></td>
                                 <td style="text-align: center;">{{ number_format($item['qty']) }}</td>
                                 <td style="text-align: right; font-family: monospace;">${{ number_format($item['unit_price'], 2) }}</td>
                                 <td style="text-align: right; font-family: monospace; font-weight: bold;">${{ number_format($item['total_price'], 2) }}</td>

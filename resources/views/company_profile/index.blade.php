@@ -226,7 +226,7 @@
                     </svg>
                 </div>
                 <div class="cp-kpi-card cp-pal-cyan">
-                    <span class="cp-kpi-ico"><i class="fa-solid fa-building-columns"></i></span>
+                    <span class="cp-kpi-ico"><i class="fa-solid fa-sitemap"></i></span>
                     <div class="cp-kpi-body">
                         <div class="cp-kpi-label">Active ERP Departments</div>
                         <div class="cp-kpi-val">{{ str_pad((string) $departmentsCount, 2, '0', STR_PAD_LEFT) }}</div>

@@ -311,5 +311,45 @@
         <rect x="5" y="4.5" width="22" height="22" rx="5.5" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.9"/>
         <path d="M10 11h12M10 16h12M10 21h8" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round"/>
         <circle cx="23.5" cy="22.5" r="4.6" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="1"/>
+        @break
+
+    @case('dashboard')
+        <ellipse cx="16" cy="28.4" rx="10" ry="1.8" fill="#021236" opacity="0.28"/>
+        <path d="M16 4.2L4.2 14.2h3.1v12.2a1.8 1.8 0 0 0 1.8 1.8h13.8a1.8 1.8 0 0 0 1.8-1.8V14.2h3.1L16 4.2z" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <path d="M16 3.5L3 14.5l2.1 2.2L16 7.4l10.9 9.3L29 14.5 16 3.5z" fill="url(#qa3dGold)" stroke="#FEF9C3" stroke-width="0.7"/>
+        <rect x="13" y="18.2" width="6" height="9.8" rx="1.4" fill="url(#qa3dBlueDark)" stroke="#BAE6FD" stroke-width="0.7"/>
+        <rect x="9.6" y="14" width="3.8" height="3.2" rx="0.8" fill="url(#qa3dSky)"/>
+        <rect x="18.6" y="14" width="3.8" height="3.2" rx="0.8" fill="url(#qa3dSky)"/>
+        @break
+
+    @case('billing_wallet')
+        <ellipse cx="16" cy="28.2" rx="10.5" ry="1.8" fill="#021236" opacity="0.28"/>
+        <rect x="3.5" y="7.5" width="23" height="18" rx="3.4" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <rect x="3.5" y="7.5" width="23" height="5.2" rx="2.8" fill="url(#qa3dSky)"/>
+        <rect x="16.5" y="14.2" width="11.5" height="6.8" rx="2.6" fill="url(#qa3dBlueDark)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <circle cx="20.2" cy="17.6" r="1.7" fill="url(#qa3dGold)"/>
+        <circle cx="23.4" cy="7.2" r="4.8" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="1.1"/>
+        <text x="23.4" y="8.8" text-anchor="middle" font-size="4.9" font-weight="900" fill="#78350F">Rs</text>
+        @break
+
+    @case('budget_finance')
+        <ellipse cx="16" cy="28.2" rx="10.5" ry="1.8" fill="#021236" opacity="0.28"/>
+        <rect x="4" y="5" width="24" height="22" rx="4" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <rect x="7.5" y="15.5" width="4" height="8" rx="1.1" fill="url(#qa3dSky)"/>
+        <rect x="13.5" y="11" width="4" height="12.5" rx="1.1" fill="url(#qa3dMint)"/>
+        <rect x="19.5" y="13.5" width="4" height="10" rx="1.1" fill="url(#qa3dGold)"/>
+        <circle cx="23.2" cy="7.8" r="4.8" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="1.1"/>
+        <text x="23.2" y="9.4" text-anchor="middle" font-size="4.9" font-weight="900" fill="#78350F">Rs</text>
+        @break
+
+    @case('system_settings')
+        <ellipse cx="16" cy="28.2" rx="10.5" ry="1.8" fill="#021236" opacity="0.28"/>
+        <rect x="4" y="4.5" width="24" height="22.5" rx="4.5" fill="url(#qa3dWhite)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <rect x="7.5" y="9.4" width="17" height="2.4" rx="1.2" fill="url(#qa3dBlueDark)"/>
+        <circle cx="12" cy="10.6" r="2.7" fill="url(#qa3dSky)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <rect x="7.5" y="14.9" width="17" height="2.4" rx="1.2" fill="url(#qa3dBlueDark)"/>
+        <circle cx="20" cy="16.1" r="2.7" fill="url(#qa3dGold)" stroke="#FFFFFF" stroke-width="0.9"/>
+        <rect x="7.5" y="20.4" width="17" height="2.4" rx="1.2" fill="url(#qa3dBlueDark)"/>
+        <circle cx="13.8" cy="21.6" r="2.7" fill="url(#qa3dMint)" stroke="#FFFFFF" stroke-width="0.9"/>
 @endswitch
 </svg>

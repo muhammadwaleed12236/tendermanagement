@@ -213,7 +213,7 @@
             $totalBrakeOil = 0;
             $totalAccessories = 0;
         @endphp
-        <table class="gs-table">
+        <table class="orig-items-table gs-table">
             <thead>
                 <tr>
                     <th style="width: 8.5%;">Date</th>
@@ -286,7 +286,7 @@
             </tbody>
         </table>
     @else
-        <table class="gs-table">
+        <table class="orig-items-table gs-table">
             <thead>
                 <tr>
                     <th style="width: 7%;">S.#</th>
@@ -306,10 +306,10 @@
                             $qtyFormatted = str_pad($qtyFormatted, 6, '0', STR_PAD_LEFT);
                         }
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td>{{ $idx + 1 }}</td>
                         <td>{{ !empty($item['item_date']) ? \Carbon\Carbon::parse($item['item_date'])->format('d-m-y') : '-' }}</td>
-                        <td style="text-align: left; padding-left: 8px; font-weight: 600;">{{ $item['name'] }}</td>
+                        <td style="text-align: left; padding-left: 8px; font-weight: 600;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</td>
                         <td><span class="gs-cell-pill">{{ $qtyFormatted }} {{ $item['unit'] }}</span></td>
                         <td><span class="gs-cell-pill">{{ number_format((float) $item['unit_price'], 2) }}/-</span></td>
                         <td><span class="gs-cell-pill" style="font-weight: 700;">{{ number_format((float) $item['total_price'], 0) }}/-</span></td>

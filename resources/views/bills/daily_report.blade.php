@@ -861,7 +861,7 @@
                                     <td class="whitespace-nowrap font-extrabold text-[#0B2863]" style="font-weight:800 !important;color:#0B2863 !important;font-size:13px;">PKR {{ number_format($amount, 0) }}</td>
                                     <td class="whitespace-nowrap">
                                         <div class="inline-flex items-center justify-center gap-2">
-                                            <a href="{{ route('bills.edit', $bill) }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
+                                            <a href="{{ route('bills.create', ['edit' => $bill->id]) }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
                                                 <i class="fa-solid fa-pen text-[14px]"></i>
                                             </a>
                                             <a href="{{ route('bills.invoice-design', $bill) }}" target="_blank" class="tr-act-btn tr-act-print" title="Open Print Preview Studio">

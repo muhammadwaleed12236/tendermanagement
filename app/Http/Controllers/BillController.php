@@ -192,16 +192,29 @@ class BillController extends Controller
             'body_top_margin' => 'required|integer|min:0|max:320',
             'body_bottom_margin' => 'required|integer|min:0|max:280',
             'body_side_margin' => 'required|integer|min:0|max:120',
+            'sig_top_margin' => 'nullable|integer|min:0|max:220',
+            'sig_bottom_margin' => 'nullable|integer|min:0|max:180',
+            'table_row_scale' => 'nullable|integer|min:60|max:300',
         ]);
 
         $company = \App\Models\Company::findOrFail($validated['company_id']);
-        $company->update([
+        $updatePayload = [
             'header_height' => $validated['header_height'],
             'footer_height' => $validated['footer_height'],
             'body_top_margin' => $validated['body_top_margin'],
             'body_bottom_margin' => $validated['body_bottom_margin'],
             'body_side_margin' => $validated['body_side_margin'],
-        ]);
+        ];
+        if (array_key_exists('sig_top_margin', $validated) && $validated['sig_top_margin'] !== null) {
+            $updatePayload['sig_top_margin'] = (int) $validated['sig_top_margin'];
+        }
+        if (array_key_exists('sig_bottom_margin', $validated) && $validated['sig_bottom_margin'] !== null) {
+            $updatePayload['sig_bottom_margin'] = (int) $validated['sig_bottom_margin'];
+        }
+        if (array_key_exists('table_row_scale', $validated) && $validated['table_row_scale'] !== null) {
+            $updatePayload['table_row_scale'] = (int) $validated['table_row_scale'];
+        }
+        $company->update($updatePayload);
 
         return response()->json(['success' => true, 'message' => 'Company print margins saved.']);
     }
@@ -344,9 +357,15 @@ class BillController extends Controller
             $isAlMehran = $resolver->isAlMehranGasoline($company);
 
             $margins = [
-                'top' => (int) ($company->body_top_margin ?? 170),
-                'bottom' => (int) ($company->body_bottom_margin ?? 98),
-                'side' => (int) ($company->body_side_margin ?? 45),
+                'top' => isset($compCfg['margins']['top']) ? max(0, min(320, (int) $compCfg['margins']['top'])) : (int) ($company->body_top_margin ?? 170),
+                'bottom' => isset($compCfg['margins']['bottom']) ? max(0, min(280, (int) $compCfg['margins']['bottom'])) : (int) ($company->body_bottom_margin ?? 98),
+                'side' => isset($compCfg['margins']['side']) ? max(0, min(120, (int) $compCfg['margins']['side'])) : (int) ($company->body_side_margin ?? 45),
+            ];
+
+            $spacing = [
+                'sig_top' => isset($compCfg['spacing']['sig_top']) ? max(0, min(220, (int) $compCfg['spacing']['sig_top'])) : max(0, min(220, (int) ($company->sig_top_margin ?? 0))),
+                'sig_bot' => isset($compCfg['spacing']['sig_bot']) ? max(0, min(180, (int) $compCfg['spacing']['sig_bot'])) : max(0, min(180, (int) ($company->sig_bottom_margin ?? 0))),
+                'row_scale' => isset($compCfg['spacing']['row_scale']) ? max(60, min(300, (int) $compCfg['spacing']['row_scale'])) : max(60, min(300, (int) ($company->table_row_scale ?? 100))),
             ];
 
             if (!isset($companyGroupsMap[$compId])) {
@@ -360,6 +379,7 @@ class BillController extends Controller
                     'default_print_mode' => $compPrintMode,
                     'default_stamp' => $compStamp,
                     'margins' => $margins,
+                    'spacing' => $spacing,
                     'bills' => [],
                 ];
             }
@@ -457,6 +477,7 @@ class BillController extends Controller
                     'orientation' => $d['orientation'],
                     'is_white_paper' => $d['is_white_paper'],
                     'margins' => $margins,
+                    'spacing' => $spacing,
                     'is_printed' => $isAlreadyPrinted,
                     'html' => $d['html'],
                 ];
@@ -476,6 +497,7 @@ class BillController extends Controller
                     'orientation' => $isAlMehran ? 'landscape' : 'portrait',
                     'is_white_paper' => false,
                     'margins' => $margins,
+                    'spacing' => $spacing,
                     'is_printed' => $isAlreadyPrinted,
                     'html' => $qHtml,
                 ];
@@ -504,6 +526,22 @@ class BillController extends Controller
     public function create(Request $request)
     {
         $user = Auth::user();
+        $editId = (int) $request->query('edit', 0);
+        $bill = null;
+
+        if ($editId > 0) {
+            if ($user && method_exists($user, 'hasAnyPermission') && !$user->hasAnyPermission(['bills.edit', 'bills.create'])) {
+                abort(403, 'Unauthorized.');
+            }
+            $bill = Bill::with(['items', 'department', 'company', 'budgetHead', 'vendor'])->findOrFail($editId);
+            if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+                abort(403, 'Unauthorized.');
+            }
+        } else {
+            if ($user && method_exists($user, 'hasAnyPermission') && !$user->hasAnyPermission(['bills.create'])) {
+                abort(403, 'Unauthorized.');
+            }
+        }
 
         if ($user->isVendor()) {
             $vendors = collect([$user]);
@@ -514,8 +552,8 @@ class BillController extends Controller
         // Load departments with released budget info and their budget heads (+ quarterly slices)
         $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads.quarters'])->get();
         $tenders = Tender::with('department')->get();
-        $selectedTenderId = $request->get('tender_id');
-        $selectedDeptId = $request->get('department_id');
+        $selectedTenderId = $request->get('tender_id', $bill?->tender_id);
+        $selectedDeptId = $request->get('department_id', $bill?->department_id);
 
         // Auto-suggest next free Bill & Serial Number if stocked, otherwise next sequential numeric bill number
         $nextFreeSerialNo = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
@@ -525,16 +563,16 @@ class BillController extends Controller
             return (int) $b->bill_number;
         });
 
-        $suggestedBillNumber = $nextFreeSerialNo ?: ($latestNumeric ? ((string) ($latestNumeric + 1)) : '11710');
+        $suggestedBillNumber = $bill?->bill_number ?: ($nextFreeSerialNo ?: ($latestNumeric ? ((string) ($latestNumeric + 1)) : '11710'));
 
         // Load all catalog products for instant datalist autocomplete & line item selection
         $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
 
         // Load configured companies / suppliers (Name, Vendor No, NTN, GST, SST)
         $companies = \App\Models\Company::selectable()->get();
-        $defaultCompany = $companies->firstWhere('is_default', true) ?: $companies->first();
+        $defaultCompany = ($bill?->company) ?: ($companies->firstWhere('is_default', true) ?: $companies->first());
 
-        return view('bills.create', compact('departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany'));
+        return view('bills.create', compact('bill', 'departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany'));
     }
 
     public function createPol(Request $request)
@@ -580,6 +618,9 @@ class BillController extends Controller
             'head_code' => 'nullable|string|max:50',
             'head_description' => 'nullable|string|max:255',
             'cost_center' => 'nullable|string|max:50',
+            'pol_table_type' => 'nullable|string|in:table_01,table_02,table_03',
+            'pol_vehicle_type' => 'nullable|string|max:40',
+            'pol_vehicle_no' => 'nullable|string|max:80',
             'gst_rate' => 'nullable|numeric|min:0',
             'tax_type' => 'nullable|string|max:30',
             'gst_amount' => 'nullable|numeric|min:0',
@@ -599,19 +640,23 @@ class BillController extends Controller
             'attachment' => 'nullable|file|mimes:pdf,docx,zip,jpg,png|max:20480',
             'status' => 'nullable|string|in:pending,draft,approved,confirmed,paid',
             'items' => 'required|array|min:1',
-            'items.*.item_name' => 'required|string|max:255',
+            'items.*.item_name' => 'required|string|max:20000',
             'items.*.unit' => 'nullable|string|max:50',
-            'items.*.quantity' => 'required|numeric|min:0.001',
-            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.quantity' => 'nullable|numeric|min:0',
+            'items.*.qty_label' => 'nullable|string|max:60',
+            'items.*.unit_price' => 'nullable|numeric|min:0',
             'items.*.item_date' => 'nullable|date',
             'items.*.vehicle_type' => 'nullable|string|max:50',
             'items.*.vehicle_no' => 'nullable|string|max:80',
             'items.*.fuel_type' => 'nullable|string|max:30',
             'items.*.premier_rate' => 'nullable|numeric|min:0',
             'items.*.diesel_rate' => 'nullable|numeric|min:0',
+            'items.*.cng_rate' => 'nullable|numeric|min:0',
             'items.*.oil_amount' => 'nullable|numeric|min:0',
             'items.*.brake_oil_amount' => 'nullable|numeric|min:0',
             'items.*.accessories_amount' => 'nullable|numeric|min:0',
+            'items.*.lubricant_text' => 'nullable|string|max:500',
+            'items.*.lubricant_type' => 'nullable|string|max:60',
         ], [
             'department_id.required' => 'Target Department select karna lazmi hai.',
             'items.required' => 'Kam az kam ek product item add karna lazmi hai.',
@@ -634,8 +679,12 @@ class BillController extends Controller
         $gross = 0;
         $itemsData = [];
         foreach ($validated['items'] as $item) {
-            $qty = (float) $item['quantity'];
-            $price = (float) $item['unit_price'];
+            $qty = (float) ($item['quantity'] ?? 0);
+            $price = (float) ($item['unit_price'] ?? 0);
+            $qtyLabel = !empty($item['qty_label']) ? trim((string) $item['qty_label']) : null;
+            if ($qty <= 0 && $qtyLabel !== null && $price > 0) {
+                $qty = 1.0;
+            }
             $oilAmt = round((float) ($item['oil_amount'] ?? 0), 2);
             $brakeAmt = round((float) ($item['brake_oil_amount'] ?? 0), 2);
             $accAmt = round((float) ($item['accessories_amount'] ?? 0), 2);
@@ -643,9 +692,10 @@ class BillController extends Controller
             $gross += $total;
 
             $itemsData[] = [
-                'item_name' => $item['item_name'],
+                'item_name' => \App\Services\CompanyTemplateResolver::normalizeItemDescription($item['item_name']),
                 'unit' => (isset($item['unit']) && trim($item['unit']) !== '') ? trim($item['unit']) : null,
                 'quantity' => $qty,
+                'qty_label' => $qtyLabel,
                 'unit_price' => $price,
                 'total_price' => $total,
                 'item_date' => !empty($item['item_date']) ? $item['item_date'] : null,
@@ -654,9 +704,12 @@ class BillController extends Controller
                 'fuel_type' => !empty($item['fuel_type']) ? trim($item['fuel_type']) : null,
                 'premier_rate' => isset($item['premier_rate']) && $item['premier_rate'] !== '' ? (float) $item['premier_rate'] : null,
                 'diesel_rate' => isset($item['diesel_rate']) && $item['diesel_rate'] !== '' ? (float) $item['diesel_rate'] : null,
+                'cng_rate' => isset($item['cng_rate']) && $item['cng_rate'] !== '' ? (float) $item['cng_rate'] : null,
                 'oil_amount' => $oilAmt,
                 'brake_oil_amount' => $brakeAmt,
                 'accessories_amount' => $accAmt,
+                'lubricant_text' => !empty($item['lubricant_text']) ? trim((string) $item['lubricant_text']) : null,
+                'lubricant_type' => !empty($item['lubricant_type']) ? trim((string) $item['lubricant_type']) : null,
             ];
         }
 
@@ -674,15 +727,22 @@ class BillController extends Controller
             $taxType = 'without_tax';
             $taxDeduction = 0.00;
         } else {
-            // GST Calculation (Support both PKR direct amount or % rate, including explicit 0% Without Tax)
+            // GST / SST Calculation (Preserve user's Tax Mode even if Tax Rate is entered manually under Without Tax)
+            $inputRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : null;
             if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
                 $gstAmount = round((float) $request->gst_amount, 2);
-                $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
+                if ($inputRate !== null && $inputRate > 0 && abs($gstAmount - round(($gross * $inputRate) / 100, 2)) <= 0.02) {
+                    $gstRate = $inputRate;
+                } else {
+                    $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : ($inputRate ?? 18.00);
+                }
             } else {
-                $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 18.00;
+                $gstRate = $inputRate ?? 18.00;
                 $gstAmount = round(($gross * $gstRate) / 100, 2);
             }
-            $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
+            $taxType = !empty($validated['tax_type'])
+                ? $validated['tax_type']
+                : ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
             $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
         }
 
@@ -816,6 +876,9 @@ class BillController extends Controller
             'head_code' => $headCode,
             'head_description' => $headDesc,
             'cost_center' => $costCenter,
+            'pol_table_type' => $validated['pol_table_type'] ?? null,
+            'pol_vehicle_type' => isset($validated['pol_vehicle_type']) ? trim((string) $validated['pol_vehicle_type']) : null,
+            'pol_vehicle_no' => isset($validated['pol_vehicle_no']) && trim((string) $validated['pol_vehicle_no']) !== '' ? trim((string) $validated['pol_vehicle_no']) : null,
             'gross_amount' => $gross,
             'gst_rate' => $gstRate,
             'tax_type' => $taxType,
@@ -930,20 +993,7 @@ class BillController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        $bill->load(['items', 'department', 'company', 'budgetHead', 'vendor']);
-
-        if ($user->isVendor()) {
-            $vendors = collect([$user]);
-        } else {
-            $vendors = User::where('role', 'vendor')->get();
-        }
-
-        $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads.quarters'])->get();
-        $tenders = Tender::with('department')->get();
-        $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
-        $companies = \App\Models\Company::selectable()->get();
-
-        return view('bills.edit', compact('bill', 'departments', 'companies', 'products', 'vendors', 'tenders'));
+        return redirect()->route('bills.create', ['edit' => $bill->id]);
     }
 
     public function update(Request $request, Bill $bill)
@@ -965,6 +1015,9 @@ class BillController extends Controller
             'head_code' => 'nullable|string|max:50',
             'head_description' => 'nullable|string|max:255',
             'cost_center' => 'nullable|string|max:50',
+            'pol_table_type' => 'nullable|string|in:table_01,table_02,table_03',
+            'pol_vehicle_type' => 'nullable|string|max:40',
+            'pol_vehicle_no' => 'nullable|string|max:80',
             'gst_rate' => 'nullable|numeric|min:0',
             'tax_type' => 'nullable|string|max:30',
             'gst_amount' => 'nullable|numeric|min:0',
@@ -984,19 +1037,23 @@ class BillController extends Controller
             'attachment' => 'nullable|file|mimes:pdf,docx,zip,jpg,png|max:20480',
             'status' => 'nullable|string|in:pending,draft,approved,confirmed,paid',
             'items' => 'required|array|min:1',
-            'items.*.item_name' => 'required|string|max:255',
+            'items.*.item_name' => 'required|string|max:20000',
             'items.*.unit' => 'nullable|string|max:50',
-            'items.*.quantity' => 'required|numeric|min:0.001',
-            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.quantity' => 'nullable|numeric|min:0',
+            'items.*.qty_label' => 'nullable|string|max:60',
+            'items.*.unit_price' => 'nullable|numeric|min:0',
             'items.*.item_date' => 'nullable|date',
             'items.*.vehicle_type' => 'nullable|string|max:50',
             'items.*.vehicle_no' => 'nullable|string|max:80',
             'items.*.fuel_type' => 'nullable|string|max:30',
             'items.*.premier_rate' => 'nullable|numeric|min:0',
             'items.*.diesel_rate' => 'nullable|numeric|min:0',
+            'items.*.cng_rate' => 'nullable|numeric|min:0',
             'items.*.oil_amount' => 'nullable|numeric|min:0',
             'items.*.brake_oil_amount' => 'nullable|numeric|min:0',
             'items.*.accessories_amount' => 'nullable|numeric|min:0',
+            'items.*.lubricant_text' => 'nullable|string|max:500',
+            'items.*.lubricant_type' => 'nullable|string|max:60',
         ]);
 
         $department = Department::findOrFail($validated['department_id']);
@@ -1005,8 +1062,12 @@ class BillController extends Controller
         $gross = 0;
         $itemsData = [];
         foreach ($validated['items'] as $item) {
-            $qty = (float) $item['quantity'];
-            $price = (float) $item['unit_price'];
+            $qty = (float) ($item['quantity'] ?? 0);
+            $price = (float) ($item['unit_price'] ?? 0);
+            $qtyLabel = !empty($item['qty_label']) ? trim((string) $item['qty_label']) : null;
+            if ($qty <= 0 && $qtyLabel !== null && $price > 0) {
+                $qty = 1.0;
+            }
             $oilAmt = round((float) ($item['oil_amount'] ?? 0), 2);
             $brakeAmt = round((float) ($item['brake_oil_amount'] ?? 0), 2);
             $accAmt = round((float) ($item['accessories_amount'] ?? 0), 2);
@@ -1014,9 +1075,10 @@ class BillController extends Controller
             $gross += $total;
 
             $itemsData[] = [
-                'item_name' => $item['item_name'],
+                'item_name' => \App\Services\CompanyTemplateResolver::normalizeItemDescription($item['item_name']),
                 'unit' => (isset($item['unit']) && trim($item['unit']) !== '') ? trim($item['unit']) : null,
                 'quantity' => $qty,
+                'qty_label' => $qtyLabel,
                 'unit_price' => $price,
                 'total_price' => $total,
                 'item_date' => !empty($item['item_date']) ? $item['item_date'] : null,
@@ -1025,9 +1087,12 @@ class BillController extends Controller
                 'fuel_type' => !empty($item['fuel_type']) ? trim($item['fuel_type']) : null,
                 'premier_rate' => isset($item['premier_rate']) && $item['premier_rate'] !== '' ? (float) $item['premier_rate'] : null,
                 'diesel_rate' => isset($item['diesel_rate']) && $item['diesel_rate'] !== '' ? (float) $item['diesel_rate'] : null,
+                'cng_rate' => isset($item['cng_rate']) && $item['cng_rate'] !== '' ? (float) $item['cng_rate'] : null,
                 'oil_amount' => $oilAmt,
                 'brake_oil_amount' => $brakeAmt,
                 'accessories_amount' => $accAmt,
+                'lubricant_text' => !empty($item['lubricant_text']) ? trim((string) $item['lubricant_text']) : null,
+                'lubricant_type' => !empty($item['lubricant_type']) ? trim((string) $item['lubricant_type']) : null,
             ];
         }
 
@@ -1044,15 +1109,22 @@ class BillController extends Controller
             $taxType = 'without_tax';
             $taxDeduction = 0.00;
         } else {
-            // GST Calculation
+            // GST / SST Calculation (Preserve user's Tax Mode even if Tax Rate is entered manually under Without Tax)
+            $inputRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : null;
             if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
                 $gstAmount = round((float) $request->gst_amount, 2);
-                $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : (float) ($validated['gst_rate'] ?? 18.00);
+                if ($inputRate !== null && $inputRate > 0 && abs($gstAmount - round(($gross * $inputRate) / 100, 2)) <= 0.02) {
+                    $gstRate = $inputRate;
+                } else {
+                    $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : ($inputRate ?? 18.00);
+                }
             } else {
-                $gstRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : 0.00;
+                $gstRate = $inputRate ?? 0.00;
                 $gstAmount = round(($gross * $gstRate) / 100, 2);
             }
-            $taxType = $validated['tax_type'] ?? ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
+            $taxType = !empty($validated['tax_type'])
+                ? $validated['tax_type']
+                : ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
             $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
         }
 
@@ -1117,9 +1189,14 @@ class BillController extends Controller
             $newHead = \App\Models\DepartmentBudgetHead::find($newHeadId);
             if ($newHead) {
                 if ($oldHeadId == $newHeadId) {
-                    $diff = $totalPayable - $oldNetAmount;
-                    if (abs($diff) > 0.0001) {
-                        $this->adjustBudgetHeadExpenditure($newHead, $diff, $targetQuarterStr);
+                    if ($targetQuarterStr && $bill->quarter && $targetQuarterStr !== $bill->quarter) {
+                        $this->adjustBudgetHeadExpenditure($newHead, -$oldNetAmount, $bill->quarter);
+                        $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
+                    } else {
+                        $diff = $totalPayable - $oldNetAmount;
+                        if (abs($diff) > 0.0001) {
+                            $this->adjustBudgetHeadExpenditure($newHead, $diff, $targetQuarterStr);
+                        }
                     }
                 } else {
                     $this->adjustBudgetHeadExpenditure($newHead, $totalPayable, $targetQuarterStr);
@@ -1180,6 +1257,9 @@ class BillController extends Controller
             'head_code' => $headCode,
             'head_description' => $headDesc,
             'cost_center' => $costCenter,
+            'pol_table_type' => $validated['pol_table_type'] ?? $bill->pol_table_type,
+            'pol_vehicle_type' => isset($validated['pol_vehicle_type']) ? trim((string) $validated['pol_vehicle_type']) : $bill->pol_vehicle_type,
+            'pol_vehicle_no' => array_key_exists('pol_vehicle_no', $validated) ? (trim((string) ($validated['pol_vehicle_no'] ?? '')) !== '' ? trim((string) $validated['pol_vehicle_no']) : null) : $bill->pol_vehicle_no,
             'gross_amount' => $gross,
             'gst_rate' => $gstRate,
             'tax_type' => $taxType,
@@ -1389,8 +1469,16 @@ class BillController extends Controller
             ];
         }
 
-        $gstRate = (float) ($resolution['tax']['rate'] ?? 0.0);
-        $gstAmount = $gstRate > 0 ? round($grossTotal * ($gstRate / 100), 2) : 0.0;
+        $taxInfo = $resolution['tax'] ?? [];
+        $gstRate = (float) ($taxInfo['rate'] ?? 0.0);
+        $hasStoredBillTax = ($markupPercent <= 0.0001)
+            && empty($overrideTaxMode)
+            && empty($taxInfo['is_tax_exempt'])
+            && (float) ($bill->gst_amount ?? 0) > 0
+            && abs($gstRate - (float) ($bill->gst_rate ?? 0)) < 0.02;
+        $gstAmount = $gstRate > 0
+            ? ($hasStoredBillTax ? round((float) $bill->gst_amount, 2) : round($grossTotal * ($gstRate / 100), 2))
+            : 0.0;
         $taxDeduction = (!empty($resolution['is_simple_bill_only']) || $documentType === 'quotation')
             ? 0.0
             : (float) ($bill->tax_deduction ?? 0);

@@ -852,7 +852,8 @@
     flex-direction: column;
 }
 .exp-detail-grid > .exp-lock-card > .dcc-card-body > .exp-desc-box {
-    flex: 1 1 0;
+    flex: 1 0 auto;
+    min-height: 118px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;

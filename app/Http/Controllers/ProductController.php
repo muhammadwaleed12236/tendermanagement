@@ -270,7 +270,7 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'description' => 'required|string|max:1000',
+            'description' => 'required|string|max:20000',
             'head_of_account' => 'nullable|string|max:255',
             'head_description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:product_categories,id',
@@ -320,7 +320,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'description' => 'required|string|max:1000',
+            'description' => 'required|string|max:20000',
             'head_of_account' => 'nullable|string|max:255',
             'head_description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:product_categories,id',

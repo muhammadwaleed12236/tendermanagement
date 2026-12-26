@@ -220,7 +220,7 @@
             </div>
         </div>
 
-        <table class="sh-hr-tbl has-head-div">
+        <table class="orig-items-table sh-hr-tbl has-head-div">
             <thead>
                 <tr>
                     <th style="width: 7%; text-align: center;">Qty</th>
@@ -241,9 +241,9 @@
                         $rTax = round($excl * (((float) ($effectiveTaxRate ?? 0)) / 100), 2);
                         $incl = round($excl + $rTax, 2);
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($excl, false) }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rTax, false) }}</td>
@@ -322,7 +322,7 @@
             </div>
         </div>
 
-        <table class="sh-box-tbl">
+        <table class="orig-items-table sh-box-tbl">
             <thead>
                 <tr>
                     <th style="width: 11%; white-space: nowrap;">S. #</th>
@@ -338,9 +338,9 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
@@ -385,7 +385,7 @@
             </div>
         </div>
 
-        <table class="sh-hr-tbl has-head-div">
+        <table class="orig-items-table sh-hr-tbl has-head-div">
             <thead>
                 <tr>
                     <th style="width: 9%; text-align: center; white-space: nowrap;">S. #</th>
@@ -405,9 +405,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }} {{ $unitText }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
@@ -486,7 +486,7 @@
             </div>
         </div>
 
-        <table class="sh-hr-tbl has-head-div">
+        <table class="orig-items-table sh-hr-tbl has-head-div">
             <thead>
                 <tr>
                     <th style="width: 9%; text-align: center; white-space: nowrap;">S. #</th>
@@ -506,9 +506,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left; font-weight: 700;">{{ $desc }}</td>
+                        <td style="text-align: left; font-weight: 700;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }} {{ $unitText }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>

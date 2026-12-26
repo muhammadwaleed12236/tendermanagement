@@ -588,7 +588,7 @@
             <!-- 2. 4 Lock PDF Wave KPI Cards -->
             <div class="fr-kpi-grid">
                 <div class="tr-kpi-card tr-kpi-blue">
-                    <div class="tr-kpi-icon-box"><i class="fa-solid fa-gas-pump"></i></div>
+                    <div class="tr-kpi-icon-box"><i class="fa-solid fa-database"></i></div>
                     <div class="tr-kpi-content">
                         <div class="tr-kpi-label">Total Records</div>
                         <div class="tr-kpi-val">{{ str_pad((string) ($totalDays ?? 0), 2, '0', STR_PAD_LEFT) }}</div>

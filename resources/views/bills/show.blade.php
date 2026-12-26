@@ -209,7 +209,7 @@
                         <span>Comparative Statement</span>
                     </a>
                 @endif
-                <a href="{{ route('bills.edit', $bill) }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                <a href="{{ route('bills.create', ['edit' => $bill->id]) }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-pen" style="font-size:13.5px;" aria-hidden="true"></i>
                     <span>Edit Bill</span>
                 </a>
@@ -315,7 +315,7 @@
                             @forelse($bill->items as $idx => $item)
                                 <tr class="hover:bg-slate-50/60">
                                     <td class="p-2.5 text-center font-bold text-slate-600 border-r border-slate-200">{{ $idx + 1 }}</td>
-                                    <td class="p-2.5 font-medium text-slate-800 border-r border-slate-200">{{ $item->item_name }}</td>
+                                    <td class="p-2.5 font-medium text-slate-800 border-r border-slate-200">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item->item_name) !!}</td>
                                     @if($hasUnit)
                                         <td class="p-2.5 text-center font-semibold text-slate-700 border-r border-slate-200">{{ $item->unit ?: '-' }}</td>
                                     @endif
@@ -423,7 +423,7 @@
 
                     @if(Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isEvaluator()))
                         <div class="flex items-center gap-2">
-                            <a href="{{ route('bills.edit', $bill) }}" class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold rounded-lg transition flex items-center gap-1">
+                            <a href="{{ route('bills.create', ['edit' => $bill->id]) }}" class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold rounded-lg transition flex items-center gap-1">
                                 <i class="fa-solid fa-pen" style="font-size:12px;" aria-hidden="true"></i>
                                 <span>Edit Bill</span>
                             </a>

@@ -847,16 +847,27 @@
         }
 
         function validateAndSubmitPol(e) {
-            const missingRateRow = Array.from(document.querySelectorAll('#pol-items-body tr.pol-item-row')).some(tr => {
-                const dt = tr.querySelector('.pol-date-iso')?.value;
-                const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value) || 0;
-                const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value) || 0;
-                return dt && qty > 0 && rate <= 0;
-            });
-            if (missingRateRow) {
-                e.preventDefault();
-                alert('Is date ka rate maujood nahi. Please pick a date with a configured fuel rate or enter the rate before submitting.');
-                return false;
+            if (typeof currentPolTableType !== 'undefined' && currentPolTableType === 'table_03') {
+                const hasValidT3 = Array.from(document.querySelectorAll('#pol-t3-items-body tr.pol-t3-row')).some(tr => {
+                    return (parseFloat(tr.querySelector('.pol-t3-amt-input')?.value) || 0) > 0;
+                });
+                if (!hasValidT3) {
+                    e.preventDefault();
+                    alert('Please enter at least one Lubricant row with a valid Amount before submitting.');
+                    return false;
+                }
+            } else {
+                const missingRateRow = Array.from(document.querySelectorAll('#pol-items-body tr.pol-item-row')).some(tr => {
+                    const dt = tr.querySelector('.pol-date-iso')?.value;
+                    const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value) || 0;
+                    const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value) || 0;
+                    return dt && qty > 0 && rate <= 0;
+                });
+                if (missingRateRow) {
+                    e.preventDefault();
+                    alert('Is date ka rate maujood nahi. Please pick a date with a configured fuel rate or enter the rate before submitting.');
+                    return false;
+                }
             }
             const btn = document.getElementById('pol_approve_btn');
             if (btn) btn.disabled = true;

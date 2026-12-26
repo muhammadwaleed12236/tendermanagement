@@ -37,6 +37,10 @@
         $initTopM = (int) ($company?->body_top_margin ?? 170);
         $initBotM = (int) ($company?->body_bottom_margin ?? 98);
         $initSideM = (int) ($company?->body_side_margin ?? 45);
+        $settingsCompany = $selectedBillingCompany ?? $company;
+        $initSigTopM = max(0, min(220, (int) ($settingsCompany?->sig_top_margin ?? 0)));
+        $initSigBotM = max(0, min(180, (int) ($settingsCompany?->sig_bottom_margin ?? 0)));
+        $initRowScale = max(60, min(300, (int) ($settingsCompany?->table_row_scale ?? 100)));
         $docType = $resolution['document_type'] ?? 'invoice';
         $isDuplicate = request()->boolean('duplicate');
         $autoPrint = request()->boolean('auto_print');
@@ -89,10 +93,43 @@
             align-items: start;
         }
 
-        @media (min-width: 1080px) {
+        @media screen and (min-width: 1080px) {
+            html, body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            body {
+                display: flex;
+                flex-direction: column;
+                padding: 12px 14px;
+            }
+            .studio-topbar {
+                width: 100%;
+                flex-shrink: 0;
+                margin-bottom: 12px;
+            }
             .studio-workspace {
                 grid-template-columns: 286px minmax(0, 1fr) 264px;
                 gap: 16px;
+                flex: 1 1 0;
+                min-height: 0;
+                width: 100%;
+                align-items: stretch;
+                overflow: hidden;
+            }
+            .studio-sidebar-col {
+                height: 100%;
+                overflow-y: auto;
+                min-height: 0;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(21, 101, 192, 0.35) transparent;
+            }
+            .studio-left-col {
+                padding-right: 4px;
+            }
+            .studio-right-col {
+                padding-left: 2px;
+                padding-right: 2px;
             }
         }
 
@@ -118,6 +155,7 @@
             border-radius: 14px;
             overflow: hidden;
             box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
+            flex-shrink: 0;
         }
 
         .studio-card-head {
@@ -319,6 +357,20 @@
             border-radius: 14px;
             box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        @media screen and (min-width: 1080px) {
+            .studio-preview-shell {
+                height: 100%;
+            }
+            .studio-preview-scroll {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+            }
         }
 
         .studio-preview-meta {
@@ -331,12 +383,74 @@
             font-size: 12px;
             font-weight: 800;
             color: #0B2863;
+            flex-shrink: 0;
         }
 
         .studio-preview-scroll {
             padding: 16px;
             background: #E2E8F0;
             overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(21, 101, 192, 0.35) rgba(226, 232, 240, 0.6);
+        }
+
+        .studio-pages-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .studio-page-unit {
+            width: 100%;
+        }
+
+        .studio-sheet-header {
+            max-width: 820px;
+            margin: 0 auto 8px;
+            padding: 6px 12px;
+            border-radius: 9px;
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0B2863;
+        }
+
+        .studio-sheet-header.is-landscape {
+            max-width: 1080px;
+        }
+
+        .studio-page-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 9px;
+            border-radius: 9999px;
+            background: #0866D9;
+            color: #FFFFFF;
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+
+        .studio-spacing-box {
+            border-radius: 9px;
+            border: 1.5px solid #CBD5E1;
+            background: #F8FAFC;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .studio-spacing-box.is-stamp-locked {
+            opacity: 0.62;
         }
 
         .invoice-sheet {
@@ -398,18 +512,18 @@
         @include('bills.partials.company_original_templates_css')
 
         /* Apply Studio Font overrides ONLY when user picks a custom font or size */
-        body.studio-custom-font #studio_invoice_sheet .orig-doc-wrap,
-        body.studio-custom-font #studio_invoice_sheet .orig-doc-wrap *:not(i):not(svg),
+        body.studio-custom-font #studio_preview_pages .invoice-sheet .orig-doc-wrap,
+        body.studio-custom-font #studio_preview_pages .invoice-sheet .orig-doc-wrap *:not(i):not(svg),
         body.studio-custom-font #print-output-area .invoice-sheet .orig-doc-wrap,
         body.studio-custom-font #print-output-area .invoice-sheet .orig-doc-wrap *:not(i):not(svg) {
             font-family: var(--studio-font-family) !important;
         }
 
-        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap,
-        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap td,
-        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap th,
-        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap p,
-        body.studio-custom-size #studio_invoice_sheet .orig-doc-wrap div,
+        body.studio-custom-size #studio_preview_pages .invoice-sheet .orig-doc-wrap,
+        body.studio-custom-size #studio_preview_pages .invoice-sheet .orig-doc-wrap td,
+        body.studio-custom-size #studio_preview_pages .invoice-sheet .orig-doc-wrap th,
+        body.studio-custom-size #studio_preview_pages .invoice-sheet .orig-doc-wrap p,
+        body.studio-custom-size #studio_preview_pages .invoice-sheet .orig-doc-wrap div,
         body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap,
         body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap td,
         body.studio-custom-size #print-output-area .invoice-sheet .orig-doc-wrap th,
@@ -418,14 +532,14 @@
             font-size: var(--studio-font-size) !important;
         }
 
-        #studio_invoice_sheet .lh-official-header .lh-plate-img,
+        #studio_preview_pages .invoice-sheet .lh-official-header .lh-plate-img,
         #print-output-area .invoice-sheet .lh-official-header .lh-plate-img {
             width: 100%;
             height: auto;
             max-height: var(--studio-header-h, none);
             object-fit: contain;
         }
-        #studio_invoice_sheet .lh-official-footer .lh-plate-img,
+        #studio_preview_pages .invoice-sheet .lh-official-footer .lh-plate-img,
         #print-output-area .invoice-sheet .lh-official-footer .lh-plate-img {
             width: 100%;
             height: auto;
@@ -561,7 +675,7 @@
         }
 
         @media print {
-            body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            html, body { height: auto !important; overflow: visible !important; display: block !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
             .no-print, .studio-workspace { display: none !important; }
             #print-output-area { display: block !important; }
             #print-output-area .invoice-sheet {
@@ -648,7 +762,7 @@
     <!-- 3-Column Print Preview Studio Workspace -->
     <div class="studio-workspace">
         <!-- LEFT SIDEBAR -->
-        <div class="no-print space-y-3">
+        <div class="no-print space-y-3 studio-sidebar-col studio-left-col">
             <!-- 1. DOCUMENT TYPE (Multi-Select Print Checkboxes + Click to Preview) -->
             <div class="studio-card">
                 <div class="studio-card-head">
@@ -756,6 +870,44 @@
                                style="width:15px;height:15px;accent-color:#0866D9;margin:0;flex-shrink:0;">
                         <span>Add Stamp &amp; Signature</span>
                     </label>
+
+                    <!-- Signature Line Spacing (Top & Bottom Margin — Applies when Stamp is OFF) -->
+                    <div id="sig_spacing_box" class="studio-spacing-box {{ !empty($showStamp) ? 'is-stamp-locked' : '' }}">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span style="font-size:11px;font-weight:800;color:#0B2863;"><i class="fa-solid fa-pen-nib mr-1 text-blue-600"></i>Signature Line Spacing</span>
+                            <span id="sig_lock_note" style="font-size:9.5px;font-weight:700;color:{{ !empty($showStamp) ? '#D97706' : '#64748B' }};">
+                                {{ !empty($showStamp) ? 'Stamp Mode' : 'Optional' }}
+                            </span>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:2px;">
+                                <span>Top Margin</span>
+                                <span id="val_sig_top_m" style="color:#0866D9;">{{ $initSigTopM === 0 ? 'Default (0px)' : '+' . $initSigTopM . 'px' }}</span>
+                            </div>
+                            <input type="range" id="sl_sig_top_m" min="0" max="180" step="2" value="{{ $initSigTopM }}"
+                                   {{ !empty($showStamp) ? 'disabled' : '' }}
+                                   oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:2px;">
+                                <span>Bottom Margin</span>
+                                <span id="val_sig_bot_m" style="color:#0866D9;">{{ $initSigBotM === 0 ? 'Default (0px)' : '+' . $initSigBotM . 'px' }}</span>
+                            </div>
+                            <input type="range" id="sl_sig_bot_m" min="0" max="150" step="2" value="{{ $initSigBotM }}"
+                                   {{ !empty($showStamp) ? 'disabled' : '' }}
+                                   oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
+                        </div>
+                    </div>
+
+                    <!-- Table Row Vertical Spacing / Scale (Optional — Default 1.00x Preserves Approved Layout) -->
+                    <div class="studio-spacing-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#0B2863;">
+                            <span><i class="fa-solid fa-arrows-up-down mr-1 text-blue-600"></i>Table Row Spacing / Scale</span>
+                            <span id="val_row_scale" style="color:#0866D9;">{{ $initRowScale === 100 ? 'Default (1.00x)' : number_format($initRowScale / 100, 2) . 'x' }}</span>
+                        </div>
+                        <input type="range" id="sl_row_scale" min="60" max="280" step="5" value="{{ $initRowScale }}"
+                               oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
+                    </div>
                 </div>
             </div>
 
@@ -863,20 +1015,22 @@
                     <span id="studio_page_badge">A4 &bull; {{ ucfirst($initOrient) }}</span>
                 </span>
             </div>
-            <div class="studio-preview-scroll">
-                <div class="invoice-sheet {{ $initOrient === 'landscape' ? 'is-landscape' : '' }} {{ $isInitCs ? 'is-white-paper' : '' }}" id="studio_invoice_sheet">
-                    @if($isDuplicate)
-                        <div class="studio-dup-watermark">DUPLICATE</div>
-                    @endif
-                    <div id="studio_invoice_inner">
-                        {!! $initialPrimaryHtml !!}
+            <div class="studio-preview-scroll" id="studio_preview_scroll">
+                <div class="studio-pages-stack" id="studio_preview_pages">
+                    <div class="studio-page-unit" data-preview-unit-key="{{ $activeDocKey ?? ($docType === 'invoice' ? 'bill' : $docType) }}">
+                        <div class="invoice-sheet {{ $initOrient === 'landscape' ? 'is-landscape' : '' }} {{ $isInitCs ? 'is-white-paper' : '' }}" data-preview-doc-key="{{ $activeDocKey ?? ($docType === 'invoice' ? 'bill' : $docType) }}">
+                            @if($isDuplicate)
+                                <div class="studio-dup-watermark">DUPLICATE</div>
+                            @endif
+                            {!! $initialPrimaryHtml !!}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- RIGHT SIDEBAR: QUOTATION STUDIO -->
-        <div class="no-print space-y-3">
+        <div class="no-print space-y-3 studio-sidebar-col studio-right-col">
             <div class="studio-card">
                 <div class="studio-card-head">
                     <span><i class="fa-solid fa-file-invoice mr-1.5"></i>Quotation</span>
@@ -1014,22 +1168,122 @@
 
             const banner = document.getElementById('studio_template_banner');
             if (banner) {
+                const pageCount = getSelectedPrintSequenceKeys().length;
+                const countTxt = pageCount === 1 ? '1 Page' : `${pageCount} Pages`;
                 if (studioState.docKey === 'comparative_statement') {
-                    banner.innerHTML = 'Document: <strong style="color:#0866D9;">Comparative Statement — White Paper</strong>';
+                    banner.innerHTML = `Document: <strong style="color:#0866D9;">Comparative Statement — White Paper</strong> (${countTxt})`;
                 } else if (studioState.docKey === 'quotation') {
                     const pctTxt = Number(studioState.markup) > 0 ? ` (+${Number(studioState.markup)}%)` : '';
-                    banner.innerHTML = `Quotation Preview: <strong style="color:#0866D9;">${studioState.quotationCompanyName}${pctTxt}</strong>`;
+                    banner.innerHTML = `Quotation Preview: <strong style="color:#0866D9;">${studioState.quotationCompanyName}${pctTxt}</strong> &bull; ${countTxt}`;
                 } else {
-                    banner.innerHTML = `Template: <strong style="color:#0866D9;">${studioState.billingCompanyName}</strong>`;
+                    banner.innerHTML = `Template: <strong style="color:#0866D9;">${studioState.billingCompanyName}</strong> &bull; ${countTxt} Selected`;
                 }
             }
         }
 
-        async function fetchStudioPreview() {
+        function buildStudioPageUnitsData() {
+            const units = [];
+            studioState.availableOrder.forEach(k => {
+                if (studioState.selectedDocs.includes(k) && studioState.docsData && studioState.docsData[k] && studioState.docsData[k].html) {
+                    units.push({
+                        key: k,
+                        label: studioState.docsData[k].label || k,
+                        orientation: studioState.docsData[k].orientation || 'portrait',
+                        html: studioState.docsData[k].html,
+                        isWhitePaper: k === 'comparative_statement',
+                    });
+                }
+            });
+            const includeQuote = Boolean(document.getElementById('include_quotation_toggle')?.checked);
+            if (includeQuote && studioState.quotationHtml) {
+                const pctTxt = Number(studioState.markup) > 0 ? ` (+${Number(studioState.markup)}%)` : '';
+                units.push({
+                    key: 'quotation',
+                    label: `Quotation — ${studioState.quotationCompanyName}${pctTxt}`,
+                    orientation: studioState.autoOrientation === 'landscape' && studioState.defaultDocKey === 'fuel_bill' ? 'landscape' : 'portrait',
+                    html: studioState.quotationHtml,
+                    isWhitePaper: false,
+                });
+            }
+            return units;
+        }
+
+        function renderAllSelectedPreviews(scrollToKey = null) {
+            const stage = document.getElementById('studio_preview_pages');
+            if (!stage) return;
+
+            const units = buildStudioPageUnitsData();
+            const rawOrient = document.getElementById('studio_orientation')?.value || 'auto';
+            const size = document.getElementById('studio_page_size')?.value || 'A4';
+            const dupHtml = studioState.isDuplicate ? '<div class="studio-dup-watermark">DUPLICATE</div>' : '';
+            const modeLabel = studioState.printMode === 'body_only' ? 'Body Only' : 'With Letterhead';
+            const total = units.length;
+
+            if (!total) {
+                stage.innerHTML = `<div style="max-width:560px;margin:48px auto;background:#FFFFFF;border:1.5px dashed #93C5FD;border-radius:14px;padding:34px 24px;text-align:center;color:#475569;font-weight:700;font-size:13px;">
+                    <i class="fa-regular fa-file-lines" style="font-size:30px;color:#0866D9;margin-bottom:10px;display:block;"></i>
+                    Select at least one Document Type or enable <strong>Include Quotation with Print</strong> to preview pages here.
+                </div>`;
+                const badge = document.getElementById('studio_page_badge');
+                if (badge) badge.textContent = `${size} • 0 Pages`;
+                rebuildPrintOutput();
+                return;
+            }
+
+            let html = '';
+            units.forEach((u, idx) => {
+                const effOrient = rawOrient === 'auto' ? (u.orientation || 'portrait') : rawOrient;
+                const landCls = effOrient === 'landscape' ? ' is-landscape' : '';
+                const wpCls = u.isWhitePaper ? ' is-white-paper' : '';
+                const activeOutline = u.key === studioState.docKey ? 'border-color:#0866D9;' : '';
+                html += `<div class="studio-page-unit" data-preview-unit-key="${u.key}">
+                    <div class="studio-sheet-header no-print${landCls}">
+                        <span style="display:inline-flex;align-items:center;gap:8px;">
+                            <span class="studio-page-badge">Page ${idx + 1} of ${total}</span>
+                            <span>${u.label}</span>
+                        </span>
+                        <span style="font-size:10.5px;color:#475569;font-weight:700;">${modeLabel} &bull; ${size} ${effOrient.charAt(0).toUpperCase() + effOrient.slice(1)}</span>
+                    </div>
+                    <div class="invoice-sheet${landCls}${wpCls}" data-preview-doc-key="${u.key}" style="${activeOutline}">
+                        ${dupHtml}${u.html}
+                    </div>
+                </div>`;
+            });
+
+            stage.innerHTML = html;
+
+            const badge = document.getElementById('studio_page_badge');
+            if (badge) {
+                const orients = new Set(units.map(u => rawOrient === 'auto' ? (u.orientation || 'portrait') : rawOrient));
+                const orientText = orients.size > 1 ? 'Mixed Orientations' : (Array.from(orients)[0].charAt(0).toUpperCase() + Array.from(orients)[0].slice(1));
+                badge.textContent = `${size} • ${orientText} • ${total} ${total === 1 ? 'Page' : 'Pages'}`;
+            }
+
+            applyMarginSliders(false);
+            applyFontSettings();
+            const activeSizeBtn = document.querySelector('.studio-size-pill.active');
+            const activeSizeText = activeSizeBtn ? activeSizeBtn.textContent.trim().toLowerCase() : 'default';
+            document.querySelectorAll('#studio_preview_pages .invoice-sheet').forEach(s => {
+                if (activeSizeText !== 'default') s.style.setProperty('--studio-font-size', activeSizeText);
+                else s.style.removeProperty('--studio-font-size');
+            });
+            applyStudioCustomSpacing();
+            rebuildPrintOutput();
+
+            if (scrollToKey) {
+                const targetUnit = stage.querySelector(`[data-preview-unit-key="${scrollToKey}"]`);
+                if (targetUnit) {
+                    targetUnit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        async function fetchStudioPreview(scrollToKey = null) {
             clearTimeout(markupDebounceTimer);
             pendingMarkupDirty = false;
+            const fetchDoc = studioState.docKey || studioState.defaultDocKey || 'bill';
             const params = new URLSearchParams({
-                doc: studioState.docKey,
+                doc: fetchDoc,
                 quotation_company_id: String(studioState.quotationCompanyId),
                 markup: String(studioState.markup),
                 print_mode: studioState.printMode,
@@ -1047,13 +1301,13 @@
                     const data = await res.json();
 
                     studioState.primaryHtml = data.html || '';
-                    if (studioState.docKey !== 'quotation' && studioState.docsData && studioState.docsData[studioState.docKey]) {
-                        studioState.docsData[studioState.docKey].html = data.html || '';
-                        studioState.docsData[studioState.docKey].orientation = data.orientation || 'portrait';
+                    if (fetchDoc !== 'quotation' && studioState.docsData && studioState.docsData[fetchDoc]) {
+                        studioState.docsData[fetchDoc].html = data.html || '';
+                        studioState.docsData[fetchDoc].orientation = data.orientation || 'portrait';
                     }
                     if (typeof data.quotation_html === 'string' && data.quotation_html.length > 0) {
                         studioState.quotationHtml = data.quotation_html;
-                    } else if (studioState.docKey === 'quotation') {
+                    } else if (fetchDoc === 'quotation') {
                         studioState.quotationHtml = data.html || '';
                     }
                     studioState.docLabel = data.doc_label || studioState.docLabel;
@@ -1062,23 +1316,14 @@
                         studioState.quotationCompanyName = data.quotation_company_name;
                     }
 
-                    const inner = document.getElementById('studio_invoice_inner');
-                    if (inner) inner.innerHTML = studioState.primaryHtml;
-
                     const autoOpt = document.getElementById('opt_auto_orient');
                     if (autoOpt) {
                         const label = studioState.autoOrientation === 'landscape' ? 'Auto (Landscape)' : 'Auto (Portrait)';
                         autoOpt.textContent = label;
                     }
 
-                    const sheet = document.getElementById('studio_invoice_sheet');
-                    if (sheet) {
-                        sheet.classList.toggle('is-white-paper', studioState.docKey === 'comparative_statement');
-                    }
-
                     syncStudioButtonsUI();
-                    updatePageLayout();
-                    rebuildPrintOutput();
+                    renderAllSelectedPreviews(scrollToKey);
                 } catch (e) {
                     console.error(e);
                 } finally {
@@ -1092,23 +1337,17 @@
 
         function switchDocument(docKey) {
             studioState.docKey = docKey;
-            syncStudioButtonsUI();
-            if (docKey !== 'quotation' && studioState.docsData && studioState.docsData[docKey]) {
-                studioState.primaryHtml = studioState.docsData[docKey].html;
-                studioState.autoOrientation = studioState.docsData[docKey].orientation || 'portrait';
-                studioState.docLabel = studioState.docsData[docKey].label || docKey;
-                const inner = document.getElementById('studio_invoice_inner');
-                if (inner) inner.innerHTML = studioState.primaryHtml;
-                const autoOpt = document.getElementById('opt_auto_orient');
-                if (autoOpt) autoOpt.textContent = studioState.autoOrientation === 'landscape' ? 'Auto (Landscape)' : 'Auto (Portrait)';
-                const sheet = document.getElementById('studio_invoice_sheet');
-                if (sheet) sheet.classList.toggle('is-white-paper', docKey === 'comparative_statement');
-                syncStudioButtonsUI();
-                updatePageLayout();
-                rebuildPrintOutput();
-                return;
+            if (docKey !== 'quotation' && !studioState.selectedDocs.includes(docKey) && studioState.availableOrder.includes(docKey)) {
+                const next = new Set(studioState.selectedDocs);
+                next.add(docKey);
+                studioState.selectedDocs = studioState.availableOrder.filter(k => next.has(k));
             }
-            fetchStudioPreview();
+            if (docKey === 'quotation') {
+                const qChk = document.getElementById('include_quotation_toggle');
+                if (qChk && !qChk.checked) qChk.checked = true;
+            }
+            syncStudioButtonsUI();
+            renderAllSelectedPreviews(docKey);
         }
 
         function toggleDocumentSelection(docKey, checked) {
@@ -1116,13 +1355,18 @@
             if (checked) next.add(docKey);
             else next.delete(docKey);
             studioState.selectedDocs = studioState.availableOrder.filter(k => next.has(k));
+            if (checked) studioState.docKey = docKey;
             syncStudioButtonsUI();
-            rebuildPrintOutput();
+            renderAllSelectedPreviews(checked ? docKey : null);
         }
 
         function handleQuotationToggle() {
+            const checked = Boolean(document.getElementById('include_quotation_toggle')?.checked);
+            if (!checked && studioState.docKey === 'quotation') {
+                studioState.docKey = studioState.selectedDocs[0] || studioState.defaultDocKey;
+            }
             syncStudioButtonsUI();
-            rebuildPrintOutput();
+            renderAllSelectedPreviews(checked ? 'quotation' : null);
         }
 
         function selectQuotationCompany(compId) {
@@ -1142,13 +1386,20 @@
         function updateQuotationMarkup(val) {
             const parsed = Math.max(0, parseFloat(val === '' || val === null ? '0' : val) || 0);
             studioState.markup = parsed;
-            return fetchStudioPreview();
+            const prevDoc = studioState.docKey;
+            studioState.docKey = 'quotation';
+            return fetchStudioPreview().finally(() => {
+                studioState.docKey = prevDoc;
+                syncStudioButtonsUI();
+            });
         }
 
         function previewSelectedQuotation() {
             studioState.docKey = 'quotation';
+            const qChk = document.getElementById('include_quotation_toggle');
+            if (qChk && !qChk.checked) qChk.checked = true;
             syncStudioButtonsUI();
-            fetchStudioPreview();
+            fetchStudioPreview('quotation');
         }
 
         function setPrintMode(mode) {
@@ -1161,17 +1412,30 @@
             if (!isBodyOnly) url.searchParams.set('print_mode', 'letterhead');
             else url.searchParams.delete('print_mode');
             window.history.replaceState({}, '', url.toString());
-            rebuildPrintOutput();
+            renderAllSelectedPreviews();
         }
 
         function toggleStampMode(checked) {
             const on = Boolean(checked);
             studioState.stamp = on;
             document.body.classList.toggle('show-stamp-mode', on);
+            const sigBox = document.getElementById('sig_spacing_box');
+            const sigNote = document.getElementById('sig_lock_note');
+            const sigTopEl = document.getElementById('sl_sig_top_m');
+            const sigBotEl = document.getElementById('sl_sig_bot_m');
+            if (sigBox) sigBox.classList.toggle('is-stamp-locked', on);
+            if (sigNote) {
+                sigNote.textContent = on ? 'Stamp Mode' : 'Optional';
+                sigNote.style.color = on ? '#D97706' : '#64748B';
+            }
+            if (sigTopEl) sigTopEl.disabled = on;
+            if (sigBotEl) sigBotEl.disabled = on;
+
             const url = new URL(window.location.href);
             if (on) url.searchParams.set('stamp', '1');
             else url.searchParams.delete('stamp');
             window.history.replaceState({}, '', url.toString());
+            applyStudioCustomSpacing();
             rebuildPrintOutput();
         }
 
@@ -1179,15 +1443,88 @@
             const size = document.getElementById('studio_page_size')?.value || 'A4';
             const rawOrient = document.getElementById('studio_orientation')?.value || 'auto';
             const orient = rawOrient === 'auto' ? (studioState.autoOrientation || 'portrait') : rawOrient;
-            const badge = document.getElementById('studio_page_badge');
-            if (badge) badge.textContent = `${size} • ${orient.charAt(0).toUpperCase() + orient.slice(1)}`;
-            document.getElementById('studio_invoice_sheet')?.classList.toggle('is-landscape', orient === 'landscape');
             const st = document.getElementById('studio-page-style');
             if (st) {
                 const pOrient = rawOrient === 'landscape' ? 'landscape' : 'portrait';
                 const lOrient = rawOrient === 'portrait' ? 'portrait' : 'landscape';
                 st.textContent = `@page { size: ${size} ${orient}; margin: 6mm 8mm; }\n@page studioPortrait { size: ${size} ${pOrient}; margin: 6mm 8mm; }\n@page studioLandscape { size: ${size} ${lOrient}; margin: 6mm 8mm; }`;
             }
+            renderAllSelectedPreviews();
+        }
+
+        function applyStudioCustomSpacing() {
+            const sigTop = Math.max(0, parseInt(document.getElementById('sl_sig_top_m')?.value || '0', 10) || 0);
+            const sigBot = Math.max(0, parseInt(document.getElementById('sl_sig_bot_m')?.value || '0', 10) || 0);
+            const rowScale = Math.max(60, Math.min(300, parseInt(document.getElementById('sl_row_scale')?.value || '100', 10) || 100));
+            const stampOn = Boolean(document.getElementById('toggle_stamp_checkbox')?.checked);
+
+            const vTop = document.getElementById('val_sig_top_m');
+            const vBot = document.getElementById('val_sig_bot_m');
+            const vRow = document.getElementById('val_row_scale');
+            if (vTop) vTop.textContent = sigTop === 0 ? 'Default (0px)' : `+${sigTop}px`;
+            if (vBot) vBot.textContent = sigBot === 0 ? 'Default (0px)' : `+${sigBot}px`;
+            if (vRow) vRow.textContent = rowScale === 100 ? 'Default (1.00x)' : `${(rowScale / 100).toFixed(2)}x`;
+
+            document.querySelectorAll('#studio_preview_pages .invoice-sheet').forEach(sheet => {
+                // 1. Signature Line Spacing (Only when Stamp is disabled & non-zero offset)
+                sheet.querySelectorAll('.lh-sig-spaced, .lh-sig-spaced-tall, .lh-sig-spaced-rz, .orig-sig-block').forEach(el => {
+                    if (el.dataset.origSigMt === undefined) {
+                        const cs = window.getComputedStyle(el);
+                        el.dataset.origSigMt = String(parseFloat(cs.marginTop) || 0);
+                        el.dataset.origSigMb = String(parseFloat(cs.marginBottom) || 0);
+                    }
+                    if (stampOn || (sigTop === 0 && sigBot === 0)) {
+                        el.style.removeProperty('margin-top');
+                        el.style.removeProperty('margin-bottom');
+                    } else {
+                        const baseMt = parseFloat(el.dataset.origSigMt) || 0;
+                        const baseMb = parseFloat(el.dataset.origSigMb) || 0;
+                        if (sigTop !== 0) el.style.setProperty('margin-top', (baseMt + sigTop) + 'px', 'important');
+                        else el.style.removeProperty('margin-top');
+                        if (sigBot !== 0) el.style.setProperty('margin-bottom', (baseMb + sigBot) + 'px', 'important');
+                        else el.style.removeProperty('margin-bottom');
+                    }
+                });
+
+                sheet.querySelectorAll('.orig-sig-pad-cell').forEach(el => {
+                    if (el.dataset.origSigPt === undefined) {
+                        const cs = window.getComputedStyle(el);
+                        el.dataset.origSigPt = String(parseFloat(cs.paddingTop) || 14);
+                        el.dataset.origSigPb = String(parseFloat(cs.paddingBottom) || 44);
+                    }
+                    if (stampOn || (sigTop === 0 && sigBot === 0)) {
+                        el.style.removeProperty('padding-top');
+                        el.style.removeProperty('padding-bottom');
+                    } else {
+                        const basePt = parseFloat(el.dataset.origSigPt) || 14;
+                        const basePb = parseFloat(el.dataset.origSigPb) || 44;
+                        if (sigTop !== 0) el.style.setProperty('padding-top', (basePt + sigTop) + 'px', 'important');
+                        else el.style.removeProperty('padding-top');
+                        if (sigBot !== 0) el.style.setProperty('padding-bottom', (basePb + sigBot) + 'px', 'important');
+                        else el.style.removeProperty('padding-bottom');
+                    }
+                });
+
+                // 2. Table Row Vertical Spacing / Scale (Only item rows; preserves defaults & font size)
+                sheet.querySelectorAll('table.orig-items-table > tbody > tr.orig-item-row > td').forEach(td => {
+                    if (td.dataset.origRowPt === undefined) {
+                        const cs = window.getComputedStyle(td);
+                        td.dataset.origRowPt = String(parseFloat(cs.paddingTop) || 7);
+                        td.dataset.origRowPb = String(parseFloat(cs.paddingBottom) || 7);
+                    }
+                    if (rowScale === 100) {
+                        td.style.removeProperty('padding-top');
+                        td.style.removeProperty('padding-bottom');
+                    } else {
+                        const factor = rowScale / 100;
+                        const basePt = Math.max(4, parseFloat(td.dataset.origRowPt) || 7);
+                        const basePb = Math.max(4, parseFloat(td.dataset.origRowPb) || 7);
+                        td.style.setProperty('padding-top', Math.max(2, Math.round(basePt * factor * 10) / 10) + 'px', 'important');
+                        td.style.setProperty('padding-bottom', Math.max(2, Math.round(basePb * factor * 10) / 10) + 'px', 'important');
+                    }
+                });
+            });
+
             rebuildPrintOutput();
         }
 
@@ -1214,9 +1551,9 @@
             document.getElementById('val_side_m').textContent = `${sm}px`;
 
             const targets = [
-                document.getElementById('studio_invoice_sheet'),
+                ...document.querySelectorAll('#studio_preview_pages .invoice-sheet'),
                 ...document.querySelectorAll('#print-output-area .invoice-sheet')
-            ].filter(Boolean);
+            ];
 
             targets.forEach(sheet => {
                 sheet.style.setProperty('--studio-header-h', headerHeightOverridden ? `${hh}px` : 'none');
@@ -1235,7 +1572,14 @@
             document.getElementById('sl_top_m').value = 170;
             document.getElementById('sl_bot_m').value = 98;
             document.getElementById('sl_side_m').value = 45;
+            const sigTopEl = document.getElementById('sl_sig_top_m');
+            const sigBotEl = document.getElementById('sl_sig_bot_m');
+            const rowScaleEl = document.getElementById('sl_row_scale');
+            if (sigTopEl) sigTopEl.value = 0;
+            if (sigBotEl) sigBotEl.value = 0;
+            if (rowScaleEl) rowScaleEl.value = 100;
             applyMarginSliders(false);
+            applyStudioCustomSpacing();
         }
 
         async function saveStudioMargins(companyId) {
@@ -1255,11 +1599,14 @@
                         body_top_margin: document.getElementById('sl_top_m').value,
                         body_bottom_margin: document.getElementById('sl_bot_m').value,
                         body_side_margin: document.getElementById('sl_side_m').value,
+                        sig_top_margin: document.getElementById('sl_sig_top_m')?.value ?? 0,
+                        sig_bottom_margin: document.getElementById('sl_sig_bot_m')?.value ?? 0,
+                        table_row_scale: document.getElementById('sl_row_scale')?.value ?? 100,
                     })
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message || 'Save failed');
-                msg.textContent = 'Margins saved to company template.';
+                msg.textContent = 'Margins & spacing saved to company template.';
                 msg.style.display = 'block';
                 setTimeout(() => { msg.style.display = 'none'; }, 2500);
             } catch (e) {
@@ -1273,9 +1620,9 @@
             document.body.classList.toggle('studio-custom-font', isCustom);
 
             const targets = [
-                document.getElementById('studio_invoice_sheet'),
+                ...document.querySelectorAll('#studio_preview_pages .invoice-sheet'),
                 ...document.querySelectorAll('#print-output-area .invoice-sheet')
-            ].filter(Boolean);
+            ];
 
             targets.forEach(sheet => {
                 if (isCustom) sheet.style.setProperty('--studio-font-family', fam);
@@ -1290,9 +1637,9 @@
             document.body.classList.toggle('studio-custom-size', isCustom);
 
             const targets = [
-                document.getElementById('studio_invoice_sheet'),
+                ...document.querySelectorAll('#studio_preview_pages .invoice-sheet'),
                 ...document.querySelectorAll('#print-output-area .invoice-sheet')
-            ].filter(Boolean);
+            ];
 
             targets.forEach(sheet => {
                 if (isCustom) sheet.style.setProperty('--studio-font-size', sz);
@@ -1314,41 +1661,16 @@
             if (!out) return;
 
             const copies = Math.max(1, Math.min(5, parseInt(document.getElementById('studio_copies')?.value || '1', 10) || 1));
-            const includeQuote = Boolean(document.getElementById('include_quotation_toggle')?.checked);
-            const rawOrient = document.getElementById('studio_orientation')?.value || 'auto';
-            const dupHtml = studioState.isDuplicate ? '<div class="studio-dup-watermark">DUPLICATE</div>' : '';
+            const previewSheets = Array.from(document.querySelectorAll('#studio_preview_pages .invoice-sheet'));
+            out.innerHTML = '';
 
-            const orderedDocs = studioState.availableOrder
-                .filter(k => studioState.selectedDocs.includes(k))
-                .map(k => ({ key: k, data: studioState.docsData ? studioState.docsData[k] : null }))
-                .filter(item => item.data && item.data.html);
-
-            let html = '';
             for (let c = 0; c < copies; c++) {
-                orderedDocs.forEach(item => {
-                    const docOrient = rawOrient === 'auto' ? (item.data.orientation || 'portrait') : rawOrient;
-                    const landCls = docOrient === 'landscape' ? ' is-landscape' : '';
-                    const csCls = item.key === 'comparative_statement' ? ' is-white-paper' : '';
-                    html += `<div class="invoice-sheet${landCls}${csCls}" data-print-doc-key="${item.key}">${dupHtml}${item.data.html}</div>`;
+                previewSheets.forEach(sheet => {
+                    const clone = sheet.cloneNode(true);
+                    clone.style.removeProperty('border-color');
+                    out.appendChild(clone);
                 });
-
-                if (includeQuote && studioState.quotationHtml) {
-                    const qOrient = rawOrient === 'auto' ? 'portrait' : rawOrient;
-                    const qLandCls = qOrient === 'landscape' ? ' is-landscape' : '';
-                    html += `<div class="invoice-sheet${qLandCls}" data-print-doc-key="quotation">${dupHtml}${studioState.quotationHtml}</div>`;
-                }
             }
-
-            out.innerHTML = html;
-            applyMarginSliders(false);
-            applyFontSettings();
-            const activeSizeBtn = document.querySelector('.studio-size-pill.active');
-            const activeSizeText = activeSizeBtn ? activeSizeBtn.textContent.trim().toLowerCase() : 'default';
-            const targets = document.querySelectorAll('#print-output-area .invoice-sheet');
-            targets.forEach(s => {
-                if (activeSizeText !== 'default') s.style.setProperty('--studio-font-size', activeSizeText);
-                else s.style.removeProperty('--studio-font-size');
-            });
         }
 
         async function ensurePreviewSyncedBeforePrint() {

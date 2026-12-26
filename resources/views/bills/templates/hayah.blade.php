@@ -344,7 +344,7 @@
             </div>
         </div>
 
-        <table class="hy-sti-tbl">
+        <table class="orig-items-table hy-sti-tbl">
             <thead>
                 <tr>
                     <th style="width: 8%;">Quantity</th>
@@ -364,9 +364,9 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         @if($idx === 0)
                             <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ $stiUnitMerged }}</td>
                             <td rowspan="{{ $itemCount }}" style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
@@ -422,7 +422,7 @@
             This is to certify that the following repair / service work has been completed and the item have been repaired satisfactorily.
         </p>
 
-        <table class="hy-grid-tbl" style="margin-bottom: 24px;">
+        <table class="orig-items-table hy-grid-tbl" style="margin-bottom: 24px;">
             <thead>
                 <tr>
                     <th class="hy-sr-col" style="width: 9.5%;">S. #.</th>
@@ -438,9 +438,9 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td class="hy-demi" style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
@@ -471,7 +471,7 @@
             <span class="hy-sub-title" style="font-size: 13.5pt;">{{ $subj }}</span>
         </div>
 
-        <table class="hy-grid-tbl">
+        <table class="orig-items-table hy-grid-tbl">
             <thead>
                 <tr>
                     <th class="hy-sr-col" style="width: 9.5%;">S. #.</th>
@@ -492,9 +492,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}</td>
                         <td style="text-align: center;">{{ $monthsCell }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
@@ -555,7 +555,7 @@
             <div style="margin-top: 2px;"><span class="hy-sub-title">{{ strtoupper($subj) }}</span></div>
         </div>
 
-        <table class="hy-grid-tbl">
+        <table class="orig-items-table hy-grid-tbl">
             <thead>
                 <tr>
                     <th class="hy-sr-col" style="width: 9.5%;">S. #.</th>
@@ -575,9 +575,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>

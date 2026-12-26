@@ -150,8 +150,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/bids/{bid}/evaluate', [EvaluationController::class, 'store'])->name('evaluations.store');
 
     // Billing & Invoice Generation System
-    Route::middleware(['permission:bills.create'])->group(function () {
+    Route::middleware(['permission:bills.create|bills.edit'])->group(function () {
         Route::get('/bills/create', [BillController::class, 'create'])->name('bills.create');
+    });
+    Route::middleware(['permission:bills.create'])->group(function () {
         Route::post('/bills', [BillController::class, 'store'])->name('bills.store');
     });
     Route::middleware(['permission:bills.create|bills.fuel_rates'])->group(function () {

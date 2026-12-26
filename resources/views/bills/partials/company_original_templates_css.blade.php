@@ -129,6 +129,12 @@ body.body-only-mode tfoot.lh-official-footer,
     break-inside: avoid;
 }
 
+/* Preserve column widths while wrapping long multi-paragraph & bulleted item descriptions cleanly */
+.orig-doc-wrap table.orig-items-table td {
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
 .orig-mono {
     font-family: 'Courier New', ui-monospace, monospace;
 }

@@ -383,7 +383,7 @@
             <div style="width: 50%; font-weight: 700; text-decoration: underline;">{{ $subj }}</div>
         </div>
 
-        <table class="an-sti-table">
+        <table class="orig-items-table an-sti-table">
             <thead>
                 <tr>
                     <th style="width: 7%;">QTY</th>
@@ -403,9 +403,9 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr class="an-sti-item-row">
+                    <tr class="orig-item-row an-sti-item-row">
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         @if($idx === 0)
                             <td rowspan="{{ $itemCount }}" style="text-align: right; vertical-align: middle;">
                                 {{ $unitPriceMergedVal }}
@@ -481,7 +481,7 @@
             <span>Subject:</span><span class="an-subject-val">{{ $subj }}</span>
         </div>
 
-        <table class="an-table">
+        <table class="orig-items-table an-table">
             <thead>
                 <tr>
                     <th style="width: 8%;">S.#</th>
@@ -497,9 +497,9 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
@@ -555,7 +555,7 @@
             <span>Subject:</span><span class="an-subject-val">{{ $subj }}</span>
         </div>
 
-        <table class="an-table">
+        <table class="orig-items-table an-table">
             <thead>
                 <tr>
                     <th style="width: 7%;">S.#</th>
@@ -575,9 +575,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
@@ -610,7 +610,7 @@
             </table>
         </div>
 
-        <div class="an-sig-wrap">
+        <div class="orig-sig-block an-sig-wrap">
             <div class="an-sig-box">
                 @include('bills.partials.stamp_overlay', ['bottom' => 14, 'width' => 126, 'align' => 'center'])
                 For {{ $vName }}

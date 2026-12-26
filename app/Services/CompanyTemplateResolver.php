@@ -469,7 +469,7 @@ class CompanyTemplateResolver
     }
 
     /**
-     * Determine actual bill tax mode & rate without forcing 18% when bill is 0% (Without Tax).
+     * Determine actual bill tax mode & rate while keeping Without Tax visibility separate from manual rate.
      */
     public function resolveTaxConfiguration(Bill $bill, ?string $overrideTaxMode = null): array
     {
@@ -492,10 +492,16 @@ class CompanyTemplateResolver
 
             return [
                 'mode' => $overrideTaxMode,
+                'tax_scheme' => match ($overrideTaxMode) {
+                    'sst_15' => 'sst',
+                    'gst_18' => 'gst',
+                    default => 'none',
+                },
                 'rate' => $rate,
                 'label' => $label,
                 'short_label' => $short,
                 'is_tax_exempt' => $rate <= 0,
+                'hide_tax_on_bill' => ($overrideTaxMode === 'without_tax'),
             ];
         }
 
@@ -506,43 +512,95 @@ class CompanyTemplateResolver
         $net = (float) ($bill->net_amount ?? 0);
         $deduction = (float) ($bill->tax_deduction ?? 0);
 
-        if ($storedType === 'without_tax' || $storedRate <= 0.0 || ($storedType === null && $storedAmt <= 0.0 && $gross > 0 && abs(($gross - $deduction) - $net) < 0.01)) {
+        if ($storedType === 'without_tax') {
+            if ($storedRate > 0.0 || $storedAmt > 0.0) {
+                $effectiveRate = $storedRate > 0.0
+                    ? $storedRate
+                    : ($gross > 0 ? round(($storedAmt / $gross) * 100, 2) : 0.0);
+                $isSst = abs($effectiveRate - 15.0) < 0.01;
+                $taxScheme = $isSst ? 'sst' : 'gst';
+                $taxName = $isSst ? 'SST' : 'GST';
+                $fmtRate = rtrim(rtrim(number_format($effectiveRate, 2), '0'), '.');
+
+                return [
+                    'mode' => 'without_tax',
+                    'tax_scheme' => $taxScheme,
+                    'rate' => $effectiveRate,
+                    'label' => "Without Tax (Bill Hidden) + {$fmtRate}% {$taxName}",
+                    'short_label' => "{$fmtRate}% {$taxName}",
+                    'is_tax_exempt' => false,
+                    'hide_tax_on_bill' => true,
+                ];
+            }
+
             return [
                 'mode' => 'without_tax',
+                'tax_scheme' => 'none',
                 'rate' => 0.0,
                 'label' => 'Without Tax (0%)',
                 'short_label' => 'No Tax',
                 'is_tax_exempt' => true,
+                'hide_tax_on_bill' => true,
+            ];
+        }
+
+        if ($storedRate <= 0.0 && $storedAmt <= 0.0) {
+            return [
+                'mode' => 'without_tax',
+                'tax_scheme' => 'none',
+                'rate' => 0.0,
+                'label' => 'Without Tax (0%)',
+                'short_label' => 'No Tax',
+                'is_tax_exempt' => true,
+                'hide_tax_on_bill' => true,
+            ];
+        }
+
+        if ($storedType === null && $storedAmt <= 0.0 && $gross > 0 && abs(($gross - $deduction) - $net) < 0.01) {
+            return [
+                'mode' => 'without_tax',
+                'tax_scheme' => 'none',
+                'rate' => 0.0,
+                'label' => 'Without Tax (0%)',
+                'short_label' => 'No Tax',
+                'is_tax_exempt' => true,
+                'hide_tax_on_bill' => true,
             ];
         }
 
         if ($storedType === 'sst_15' || ($storedType !== 'gst_18' && $storedType !== 'custom' && abs($storedRate - 15.0) < 0.01)) {
             return [
                 'mode' => 'sst_15',
+                'tax_scheme' => 'sst',
                 'rate' => 15.0,
                 'label' => '15% SST',
                 'short_label' => '15% SST',
                 'is_tax_exempt' => false,
+                'hide_tax_on_bill' => false,
             ];
         }
 
         if ($storedType === 'gst_18' || ($storedType !== 'custom' && abs($storedRate - 18.0) < 0.01)) {
             return [
                 'mode' => 'gst_18',
+                'tax_scheme' => 'gst',
                 'rate' => 18.0,
                 'label' => '18% GST',
                 'short_label' => '18% GST',
                 'is_tax_exempt' => false,
+                'hide_tax_on_bill' => false,
             ];
         }
 
         $taxName = str_contains(strtolower((string) $storedType), 'sst') ? 'SST' : 'GST';
         return [
             'mode' => abs($storedRate - 15.0) < 0.01 ? 'sst_15' : (abs($storedRate - 18.0) < 0.01 ? 'gst_18' : 'custom'),
+            'tax_scheme' => $taxName === 'SST' ? 'sst' : 'gst',
             'rate' => $storedRate,
             'label' => rtrim(rtrim(number_format($storedRate, 2), '0'), '.') . "% {$taxName}",
             'short_label' => rtrim(rtrim(number_format($storedRate, 2), '0'), '.') . "% {$taxName}",
             'is_tax_exempt' => $storedRate <= 0.0,
+            'hide_tax_on_bill' => false,
         ];
     }
 
@@ -730,19 +788,19 @@ class CompanyTemplateResolver
         $tax = $this->resolveTaxConfiguration($bill, $overrideTaxMode);
 
         // Phase 4B: SST 15% Matrix (Bill, Sindh Sales Tax Invoice, Work Completion Certificate, Comparative Statement)
-        if ($tax['mode'] === 'sst_15') {
+        if ($tax['mode'] === 'sst_15' || (($tax['tax_scheme'] ?? '') === 'sst' && ($tax['rate'] ?? 0) > 0)) {
             return [
                 [
                     'key' => 'bill',
                     'label' => 'Invoice Bill',
-                    'sub' => 'Bill / Cash Memo (15% SST)',
+                    'sub' => !empty($tax['hide_tax_on_bill']) ? 'Bill / Cash Memo (Tax Hidden)' : 'Bill / Cash Memo (15% SST)',
                     'icon' => 'bill',
                     'orientation' => 'portrait',
                 ],
                 [
                     'key' => 'sindh_sales_tax_invoice',
                     'label' => 'Sindh Sales Tax Invoice',
-                    'sub' => 'SRB 15% SST Invoice',
+                    'sub' => 'SRB ' . rtrim(rtrim(number_format((float) $tax['rate'], 2), '0'), '.') . '% SST Invoice',
                     'icon' => 'tax',
                     'orientation' => 'portrait',
                 ],
@@ -764,12 +822,12 @@ class CompanyTemplateResolver
         }
 
         // Phase 4A: GST 18% & standard Sales Tax Bills (Bill, Sales Tax Invoice, Delivery Challan, Comparative Statement)
-        if ($tax['mode'] === 'gst_18' || ($tax['rate'] > 0 && $tax['mode'] !== 'sst_15')) {
+        if ($tax['mode'] === 'gst_18' || (($tax['rate'] ?? 0) > 0 && ($tax['tax_scheme'] ?? '') !== 'sst')) {
             return [
                 [
                     'key' => 'bill',
                     'label' => 'Invoice Bill',
-                    'sub' => 'Bill / Cash Memo',
+                    'sub' => !empty($tax['hide_tax_on_bill']) ? 'Bill / Cash Memo (Tax Hidden)' : 'Bill / Cash Memo',
                     'icon' => 'bill',
                     'orientation' => 'portrait',
                 ],
@@ -858,6 +916,38 @@ class CompanyTemplateResolver
         }
 
         return 'Bill for the Month of ' . $firstStr . ' to ' . $lastStr;
+    }
+
+    /**
+     * Normalize multiline item descriptions (Excel newlines, <br> tags, paragraphs, bullet points) for clean storage.
+     */
+    public static function normalizeItemDescription(?string $raw): string
+    {
+        $text = (string) ($raw ?? '');
+        if ($text === '') {
+            return '';
+        }
+
+        // Convert HTML paragraph boundaries & <br> variants into plain newlines before storing
+        $text = str_replace(["\r\n", "\r"], "\n", $text);
+        $text = preg_replace('/<\/p>\s*<p[^>]*>/i', "\n\n", $text) ?? $text;
+        $text = preg_replace('/<br\s*\/?>/i', "\n", $text) ?? $text;
+        $text = preg_replace('/<\/?(?:p|div)[^>]*>/i', "\n", $text) ?? $text;
+
+        return trim($text);
+    }
+
+    /**
+     * Safely render multiline item descriptions for invoice/bill HTML tables without XSS risk.
+     */
+    public static function formatItemDescription(?string $raw): string
+    {
+        $normalized = self::normalizeItemDescription($raw);
+        if ($normalized === '') {
+            return '';
+        }
+
+        return nl2br(e($normalized), false);
     }
 
     /**

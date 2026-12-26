@@ -1,21 +1,42 @@
 <x-app-layout>
     @php
-        $selectedCompanyId = old('company_id', $defaultCompany?->id ?? '');
-        $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $defaultCompany;
-        $initialVendorType = old('vendor_type', ($selectedCompany?->vendor_type === 'AG Sindh' || (empty($selectedCompany?->vendor_no) && !empty($selectedCompany?->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR');
-        $initialVendorNo = old('vendor_number', $initialVendorType === 'AG Sindh'
-            ? ($selectedCompany?->vendor_ag_sindh ?: ($selectedCompany?->vendor_no ?? ''))
-            : ($selectedCompany?->vendor_no ?: ($selectedCompany?->vendor_ag_sindh ?? '')));
-        $initialNtn = old('ntn_number', $selectedCompany?->ntn ?? '');
-        $initialStrn = old('strn_number', $selectedCompany?->gst ?? '');
-        $initialSst = old('sst_number', $selectedCompany?->sst ?? '');
-        $initialBillStatus = old('status', 'approved');
-        $initialTaxType = old('tax_type', 'gst_18');
-        $initialGstRate = old('gst_rate', '18');
-        $initialGstAmount = old('gst_amount', '0.00');
-        $initialTaxDeduction = old('tax_deduction', '0');
+        $editingBill = (isset($bill) && $bill->exists) ? $bill : null;
+        $isEdit = (bool) $editingBill;
 
-        $initialInvoiceDate = old('invoice_date', date('Y-m-d'));
+        $selectedCompanyId = old('company_id', $editingBill?->company_id ?? ($defaultCompany?->id ?? ''));
+        $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $defaultCompany;
+        $defaultCoVendorType = ($selectedCompany?->vendor_type === 'AG Sindh' || (empty($selectedCompany?->vendor_no) && !empty($selectedCompany?->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR';
+        $initialVendorType = old('vendor_type', $editingBill?->vendor_type ?: $defaultCoVendorType);
+        $defaultCoVendorNo = $initialVendorType === 'AG Sindh'
+            ? ($selectedCompany?->vendor_ag_sindh ?: ($selectedCompany?->vendor_no ?? ''))
+            : ($selectedCompany?->vendor_no ?: ($selectedCompany?->vendor_ag_sindh ?? ''));
+        $initialVendorNo = old('vendor_number', $editingBill ? ($editingBill->vendor_number ?: $editingBill->agpr_vendor_no ?: $defaultCoVendorNo) : $defaultCoVendorNo);
+        $initialNtn = old('ntn_number', $editingBill ? ($editingBill->ntn_number ?? '') : ($selectedCompany?->ntn ?? ''));
+        $initialStrn = old('strn_number', $editingBill ? ($editingBill->strn_number ?? '') : ($selectedCompany?->gst ?? ''));
+        $initialSst = old('sst_number', $editingBill ? ($editingBill->sst_number ?? '') : ($selectedCompany?->sst ?? ''));
+
+        $rawInitStatus = old('status', $editingBill?->status ?? 'approved');
+        $initialBillStatus = in_array($rawInitStatus, ['pending', 'draft'], true)
+            ? 'pending'
+            : (in_array($rawInitStatus, ['paid', 'printed'], true) ? $rawInitStatus : 'approved');
+
+        $initialTaxType = old('tax_type', $editingBill?->tax_type ?? 'gst_18');
+        $initialGstRate = old('gst_rate', $editingBill ? rtrim(rtrim(number_format((float) $editingBill->gst_rate, 2, '.', ''), '0'), '.') : '18');
+        if ($initialGstRate === '') {
+            $initialGstRate = '0';
+        }
+        $initialGstAmount = old('gst_amount', $editingBill ? number_format((float) $editingBill->gst_amount, 2, '.', '') : '0.00');
+        $initialTaxDeduction = old('tax_deduction', $editingBill ? number_format((float) $editingBill->tax_deduction, 2, '.', '') : '0');
+        $initialDeductionRate = ($editingBill && (float) $editingBill->gross_amount > 0 && (float) $editingBill->tax_deduction > 0)
+            ? round(((float) $editingBill->tax_deduction / (float) $editingBill->gross_amount) * 100, 2)
+            : 0;
+
+        $initialInvoiceDate = old(
+            'invoice_date',
+            $editingBill?->invoice_date
+                ? ($editingBill->invoice_date instanceof \Carbon\Carbon ? $editingBill->invoice_date->format('Y-m-d') : date('Y-m-d', strtotime((string) $editingBill->invoice_date)))
+                : date('Y-m-d')
+        );
         $initMonth = (int) date('n', strtotime($initialInvoiceDate));
         $autoQuarter = match (true) {
             $initMonth >= 7 && $initMonth <= 9 => '1st Qtr',
@@ -23,7 +44,28 @@
             $initMonth >= 1 && $initMonth <= 3 => '3rd Qtr',
             default => '4th Qtr',
         };
-        $initialQuarter = old('quarter', $autoQuarter);
+        $initialQuarter = old('quarter', $editingBill?->quarter ?: $autoQuarter);
+        $editingQuarterNum = $editingBill
+            ? (\App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($editingBill->quarter) ?? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($initialQuarter))
+            : null;
+
+        $initialCostCenter = old('cost_center', $editingBill?->cost_center ?? '');
+        $initialBudgetHeadId = old('budget_head_id', $editingBill?->budget_head_id ?? '');
+        $initialHeadCode = old('head_code', $editingBill?->head_code ?? '');
+        $initialHeadDesc = old('head_description', $editingBill?->head_description ?? '');
+        $initialHeadOfAccount = old('head_of_account', $editingBill?->head_of_account ?? '');
+        $initialBillNumber = old('bill_number', $editingBill?->bill_number ?? ($suggestedBillNumber ?? ''));
+        $initialMilestoneDesc = old('milestone_description', $editingBill?->milestone_description ?? '');
+        $initialDispatchDate = old(
+            'dispatch_date',
+            $editingBill?->dispatch_date
+                ? ($editingBill->dispatch_date instanceof \Carbon\Carbon ? $editingBill->dispatch_date->format('Y-m-d') : date('Y-m-d', strtotime((string) $editingBill->dispatch_date)))
+                : ''
+        );
+        $initialRemarks = old('remarks', $editingBill?->remarks ?? '');
+        $showExtraDrawer = $isEdit && (trim((string) $initialMilestoneDesc) !== '' || trim((string) $initialDispatchDate) !== '' || trim((string) $initialRemarks) !== '' || !empty($editingBill?->attachment_path));
+        $selectedDeptId = old('department_id', $editingBill?->department_id ?? $selectedDeptId ?? '');
+        $selectedTenderId = old('tender_id', $editingBill?->tender_id ?? $selectedTenderId ?? '');
 
         $defaultDescriptions = collect([
             'Cost of Other Stores',
@@ -39,11 +81,28 @@
             'Utilities & Communications',
         ]);
         $dbHeadDescs = $departments->flatMap(fn($d) => $d->budgetHeads->pluck('head_name'))->filter()->unique();
-        $headDescriptions = $dbHeadDescs->merge($defaultDescriptions)->unique()->values();
+        $headDescriptions = $dbHeadDescs->merge($defaultDescriptions)->filter()->unique()->values();
+        if (!empty($initialHeadDesc) && !$headDescriptions->contains($initialHeadDesc)) {
+            $headDescriptions = $headDescriptions->prepend($initialHeadDesc)->unique()->values();
+        }
 
-        $oldItems = old('items', [
-            ['item_name' => '', 'quantity' => 1, 'unit' => 'Nos', 'unit_price' => 0],
-        ]);
+        $oldItems = old('items');
+        if (!is_array($oldItems) || count($oldItems) === 0) {
+            if ($editingBill && $editingBill->items->count() > 0) {
+                $oldItems = $editingBill->items->map(function ($it) {
+                    return [
+                        'item_name' => (string) ($it->item_name ?? ''),
+                        'quantity' => (float) ($it->quantity ?? 1),
+                        'unit' => $it->unit ?: 'Nos',
+                        'unit_price' => (float) ($it->unit_price ?? 0),
+                    ];
+                })->values()->all();
+            } else {
+                $oldItems = [
+                    ['item_name' => '', 'quantity' => 1, 'unit' => 'Nos', 'unit_price' => 0],
+                ];
+            }
+        }
     @endphp
 
     <style>
@@ -332,6 +391,23 @@
 
         .bill-card {
             height: 100%;
+        }
+
+        .bill-row-split-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .bill-row-split-grid {
+                grid-template-columns: minmax(105px, 0.9fr) minmax(0, 1.9fr);
+                column-gap: 12px;
+            }
+        }
+
+        .bill-row-split-grid > div {
+            min-width: 0;
         }
 
         /* Lock Row C spacing inside Department & Invoice Details */
@@ -760,6 +836,31 @@
             box-shadow: 0 0 0 2.5px rgba(21, 101, 192, 0.12);
         }
 
+        .bill-cell-textarea {
+            width: 100%;
+            min-height: 36px;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.45;
+            color: #0F172A;
+            background: #ffffff;
+            text-align: left;
+            resize: vertical;
+            overflow-y: hidden;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            transition: border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .bill-cell-textarea:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 2.5px rgba(21, 101, 192, 0.12);
+        }
+
         /* Lock PDF Circular Pastel Action Button */
         .tr-act-btn {
             width: 30px;
@@ -957,24 +1058,36 @@
                     </div>
                     <div class="bill-banner-divider"></div>
                     <div>
-                        <h1 class="bill-title">Create Purchase Bill &amp; Invoice</h1>
-                        <p class="bill-subtitle">Departmental Procurement Billing, AGPR / AG Sindh Tax Mapping &amp; Released Budget Verification</p>
+                        <h1 class="bill-title">
+                            {{ $isEdit ? "Edit Purchase Bill & Invoice #{$editingBill->bill_number}" : 'Create Purchase Bill & Invoice' }}
+                        </h1>
+                        <p class="bill-subtitle">
+                            {{ $isEdit ? 'Unified Edit Mode — Update bill fields, long multiline items, taxes & released budget verification' : 'Departmental Procurement Billing, AGPR / AG Sindh Tax Mapping & Released Budget Verification' }}
+                        </p>
                     </div>
                 </div>
             </div>
 
             <!-- Main Form -->
-            <form action="{{ route('bills.store') }}" method="POST" enctype="multipart/form-data" id="bill-form" onsubmit="return handleFormSubmitLock(event)">
+            <form action="{{ $isEdit ? route('bills.update', $editingBill) : route('bills.store') }}" method="POST" enctype="multipart/form-data" id="bill-form" onsubmit="return handleFormSubmitLock(event)">
                 @csrf
+                @if($isEdit)
+                    @method('PUT')
+                @endif
 
                 <!-- Hidden compatibility fields required by BillController & POL Engine -->
                 <span id="organization_resolved_text" class="hidden"></span>
                 <input type="hidden" name="status" id="bill_status_input" value="{{ $initialBillStatus }}">
-                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account') }}">
+                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ $initialHeadOfAccount }}">
+                <input type="hidden" name="head_code" id="head_code_input" value="{{ $initialHeadCode }}">
+                <input type="hidden" name="head_description" id="head_desc_select" value="{{ $initialHeadDesc }}">
+                <input type="hidden" name="milestone_description" value="{{ $initialMilestoneDesc }}">
+                <input type="hidden" name="dispatch_date" value="{{ $initialDispatchDate }}">
+                <input type="hidden" name="remarks" value="{{ $initialRemarks }}">
                 <input type="hidden" name="agpr_vendor_no" id="company_agpr_no" value="{{ old('agpr_vendor_no', $initialVendorNo) }}">
-                <input type="hidden" id="deduction_rate" value="0">
+                <input type="hidden" id="deduction_rate" value="{{ $initialDeductionRate }}">
                 <input type="hidden" name="tax_deduction" id="tax_deduction" value="{{ $initialTaxDeduction }}">
-                <input type="hidden" id="tender_select" name="tender_id" value="{{ $selectedTenderId ?? '' }}">
+                <input type="hidden" id="tender_select" name="tender_id" value="{{ $selectedTenderId }}">
 
                 <!-- 3-Column Upper Workspace -->
                 <div class="bill-top-grid mb-3.5">
@@ -993,13 +1106,13 @@
                         </div>
 
                         <div class="bill-card-body space-y-2.5" style="display:flex;flex-direction:column;gap:12px;">
-                            <!-- Row A: Cost Center & Department Name -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" style="row-gap:12px;column-gap:14px;">
+                            <!-- Row A: Cost Center (narrow) & Department Name (wide) -->
+                            <div class="bill-row-split-grid">
                                 <div>
                                     <label class="bill-field-label" for="cost_center_input">Cost Center <span class="bill-req">*</span></label>
-                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center') }}"
+                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ $initialCostCenter }}"
                                            placeholder="e.g. KA-6914" class="bill-input">
-                                    <div class="bill-help">Org. Head / department or other Deal Center</div>
+                                    <div class="bill-help">Org. Head</div>
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="department_select">Department Name <span class="bill-req">*</span></label>
@@ -1007,31 +1120,63 @@
                                         <option value="">-- Select Department --</option>
                                         @foreach($departments as $dept)
                                             @php
-                                                $deptHeadsJson = $dept->budgetHeads->map(function ($h) {
+                                                $isEditingThisDept = $isEdit && (int) $editingBill->department_id === (int) $dept->id;
+                                                $billBackAmount = $isEditingThisDept ? (float) ($editingBill->net_amount ?? 0) : 0.0;
+                                                $editingHeadId = $isEditingThisDept ? (int) ($editingBill->budget_head_id ?? 0) : 0;
+
+                                                $deptHeadsJson = $dept->budgetHeads->map(function ($h) use ($isEditingThisDept, $editingHeadId, $billBackAmount, $editingQuarterNum) {
                                                     $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
                                                         ?? ($h->quarters
                                                             ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
                                                             ->first()?->quarter_number ?? 1);
                                                     $primaryQtrLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(max(1, min(4, (int) $primaryQtrNum)));
+
+                                                    $headRel = (float) ($h->released_budget ?? 0);
+                                                    $headSpent = (float) ($h->expenditure ?? 0);
+                                                    $isSameHead = $isEditingThisDept && $editingHeadId > 0 && (int) $h->id === $editingHeadId;
+                                                    if ($isSameHead) {
+                                                        $headSpent = max(0, $headSpent - $billBackAmount);
+                                                    }
+                                                    $headBal = $isSameHead ? max(0, $headRel - $headSpent) : (float) $h->released_balance;
+
                                                     return [
                                                         'id' => $h->id,
                                                         'code' => (string) ($h->head_code ?? ''),
                                                         'name' => (string) ($h->head_name ?? ''),
                                                         'primary_quarter' => $primaryQtrLabel,
                                                         'original_budget' => (float) ($h->original_budget ?? 0),
-                                                        'released_budget' => (float) ($h->released_budget ?? 0),
-                                                        'spent' => (float) ($h->expenditure ?? 0),
-                                                        'released_balance' => (float) $h->released_balance,
+                                                        'released_budget' => $headRel,
+                                                        'spent' => $headSpent,
+                                                        'released_balance' => $headBal,
                                                         'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
-                                                        'quarters' => $h->quarters->mapWithKeys(fn ($q) => [
-                                                            (int) $q->quarter_number => [
-                                                                'released_budget' => (float) ($q->released_budget ?? 0),
-                                                                'spent' => (float) ($q->expenditure ?? 0),
-                                                                'released_balance' => (float) ($q->released_budget_balance ?? max(0, (float) $q->released_budget - (float) $q->expenditure)),
-                                                            ],
-                                                        ])->all(),
+                                                        'quarters' => $h->quarters->mapWithKeys(function ($q) use ($isSameHead, $billBackAmount, $editingQuarterNum) {
+                                                            $qRel = (float) ($q->released_budget ?? 0);
+                                                            $qSpent = (float) ($q->expenditure ?? 0);
+                                                            $isSameQtr = $isSameHead && $editingQuarterNum !== null && (int) $q->quarter_number === (int) $editingQuarterNum;
+                                                            if ($isSameQtr) {
+                                                                $qSpent = max(0, $qSpent - $billBackAmount);
+                                                            }
+                                                            $qBal = $isSameQtr
+                                                                ? max(0, $qRel - $qSpent)
+                                                                : (float) ($q->released_budget_balance ?? max(0, $qRel - $qSpent));
+                                                            return [
+                                                                (int) $q->quarter_number => [
+                                                                    'released_budget' => $qRel,
+                                                                    'spent' => $qSpent,
+                                                                    'released_balance' => $qBal,
+                                                                ],
+                                                            ];
+                                                        })->all(),
                                                     ];
                                                 })->values();
+
+                                                $deptRawAvail = (float) $dept->availableReleasedBudget();
+                                                $deptWasDeducted = $isEditingThisDept && (
+                                                    !empty($editingBill->budget_head_id)
+                                                    || $editingBill->status === 'paid'
+                                                    || (!$dept->budgetHeads()->exists() && $editingBill->status === 'approved')
+                                                );
+                                                $deptAdjAvail = $deptWasDeducted ? ($deptRawAvail + $billBackAmount) : $deptRawAvail;
                                             @endphp
                                             <option value="{{ $dept->id }}"
                                                     data-name="{{ $dept->name }}"
@@ -1039,7 +1184,7 @@
                                                     data-cost-center="{{ $dept->cost_center ?? '' }}"
                                                     data-released="{{ $dept->releasedBudgetTotal() }}"
                                                     data-total-spent="{{ $dept->expenditureTotal() }}"
-                                                    data-available="{{ $dept->availableReleasedBudget() }}"
+                                                    data-available="{{ $deptAdjAvail }}"
                                                     data-comm-applicable="{{ $dept->commission_applicable ? '1' : '0' }}"
                                                     data-comm-type="{{ $dept->commission_type ?? 'percentage' }}"
                                                     data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
@@ -1061,19 +1206,8 @@
                                 </div>
                             </div>
 
-                            <!-- Row B: Head / Product & Quarter -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" style="row-gap:12px;column-gap:14px;">
-                                <div>
-                                    <label class="bill-field-label" for="budget_head_select">Head / Product <span class="bill-req">*</span></label>
-                                    <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="bill-select">
-                                        <option value="">-- Select Product / Head --</option>
-                                    </select>
-                                    <div class="bill-inline-meta whitespace-nowrap">
-                                        <button type="button" onclick="openNewHeadModal()" class="bill-text-link">+ Add New Head</button>
-                                        <span class="text-slate-300">|</span>
-                                        <button type="button" onclick="openCatalogModal()" class="bill-text-link">+ New Item/Head</button>
-                                    </div>
-                                </div>
+                            <!-- Row B: Quarter (left) & Head of Account / Description (wide right) -->
+                            <div class="bill-row-split-grid">
                                 <div>
                                     <label class="bill-field-label" for="quarter_select">Quarter</label>
                                     <select name="quarter" id="quarter_select" onchange="window.quarterManuallyChanged = true; if(typeof refreshQuarterHeadOptions==='function') refreshQuarterHeadOptions();" class="bill-select">
@@ -1084,6 +1218,17 @@
                                     </select>
                                     <div class="bill-help">Financial Quarter</div>
                                 </div>
+                                <div>
+                                    <label class="bill-field-label" for="budget_head_select">Head of Account / Description <span class="bill-req">*</span></label>
+                                    <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="bill-select">
+                                        <option value="">-- Select Head of Account / Description --</option>
+                                    </select>
+                                    <div class="bill-inline-meta whitespace-nowrap">
+                                        <button type="button" onclick="openNewHeadModal()" class="bill-text-link">+ Add New Head</button>
+                                        <span class="text-slate-300">|</span>
+                                        <button type="button" onclick="openCatalogModal()" class="bill-text-link">+ New Item/Head</button>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Row C: Bill #, Bill Date & Bill Status -->
@@ -1091,7 +1236,7 @@
                                 <div>
                                     <label class="bill-field-label" for="bill_number_input">Bill # <span class="bill-req">*</span></label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
-                                           value="{{ old('bill_number', $suggestedBillNumber ?? '') }}"
+                                           value="{{ $initialBillNumber }}"
                                            placeholder="1176" class="bill-input text-center">
                                     <div class="bill-help whitespace-nowrap">Invoice No.</div>
                                 </div>
@@ -1108,7 +1253,7 @@
                                     <div class="bill-status-wrap" role="group" aria-label="Bill Status">
                                         <button type="button" id="status_btn_approved"
                                                 onclick="setBillStatus('approved')"
-                                                class="bill-status-btn {{ $initialBillStatus === 'approved' ? 'active-generated' : '' }}">
+                                                class="bill-status-btn {{ $initialBillStatus !== 'pending' ? 'active-generated' : '' }}">
                                             <i class="fa-solid fa-check"></i>
                                             <span>Generated</span>
                                         </button>
@@ -1122,36 +1267,19 @@
                                 </div>
                             </div>
 
-                            <!-- Row D: Head of Account & Account Head Description -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5" style="row-gap:12px;column-gap:14px;">
-                                <div>
-                                    <label class="bill-field-label" for="head_code_input">Head of Account</label>
-                                    <input type="text" name="head_code" id="head_code_input" value="{{ old('head_code') }}"
-                                           placeholder="e.g. A217870" oninput="syncHeadOfAccountHidden()" class="bill-input">
+                            <!-- Active Head of Account / Description Balance Banner (shown when head selected) -->
+                            <div id="head-active-banner" class="hidden rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-2.5 flex flex-col gap-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-extrabold text-[#0B2863]">Active Head of Account / Description</span>
+                                    <button type="button" onclick="quickFillHeadBill()"
+                                            class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[10.5px] font-bold hover:bg-blue-700 cursor-pointer shrink-0">
+                                        Auto-Fill Head
+                                    </button>
                                 </div>
-                                <div>
-                                    <label class="bill-field-label" for="head_desc_select">Account Head Description</label>
-                                    <select name="head_description" id="head_desc_select" onchange="handleHeadDescChange()" data-default-descs='@json($headDescriptions->values())' class="bill-select">
-                                        @foreach($headDescriptions as $descOpt)
-                                            <option value="{{ $descOpt }}" {{ old('head_description', '') === $descOpt ? 'selected' : '' }}>
-                                                {{ $descOpt }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                <div id="banner-head-name" class="text-[11.5px] font-bold text-slate-900 truncate">—</div>
+                                <div class="text-[11px] font-semibold text-slate-700">
+                                    Balance: <strong id="banner-head-rem" class="text-emerald-700">PKR 0.00</strong>
                                 </div>
-                            </div>
-
-                            <!-- Subtle Dynamic Head Released Balance Bar (shown only when head selected) -->
-                            <div id="head-active-banner" class="hidden rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-2 flex items-center justify-between gap-2">
-                                <div class="text-[11px] font-semibold text-blue-900">
-                                    <span class="font-extrabold">Active Head:</span> <span id="banner-head-name">—</span>
-                                    <span class="mx-1 text-blue-300">|</span>
-                                    <span>Balance: <strong id="banner-head-rem" class="text-emerald-700">PKR 0.00</strong></span>
-                                </div>
-                                <button type="button" onclick="quickFillHeadBill()"
-                                        class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[10.5px] font-bold hover:bg-blue-700 cursor-pointer shrink-0">
-                                    Auto-Fill Head
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -1285,10 +1413,10 @@
                                     </button>
                                 </div>
 
-                                <div id="wht-optional-drawer" class="hidden mt-2 pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+                                <div id="wht-optional-drawer" class="{{ (float) $initialTaxDeduction > 0 ? '' : 'hidden' }} mt-2 pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
                                     <div>
                                         <label class="bill-field-label">WHT Rate (%)</label>
-                                        <input type="number" step="0.01" min="0" max="100" id="deduction_rate_vis" value="0"
+                                        <input type="number" step="0.01" min="0" max="100" id="deduction_rate_vis" value="{{ $initialDeductionRate }}"
                                                oninput="syncWhtFromRate(this.value)" class="bill-input bill-no-spin h-8 text-xs">
                                     </div>
                                     <div>
@@ -1380,9 +1508,9 @@
                                         <span class="font-semibold text-slate-600">Sales Tax (GST)</span>
                                         <span id="summary_gst_display" class="font-extrabold text-red-600 tabular-nums">+ PKR 0.00</span>
                                     </div>
-                                    <div id="summary_ded_row" class="hidden flex items-center justify-between">
+                                    <div id="summary_ded_row" class="{{ (float) $initialTaxDeduction > 0 ? '' : 'hidden' }} flex items-center justify-between">
                                         <span class="font-semibold text-slate-600">Withholding Tax (WHT)</span>
-                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR 0.00</span>
+                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR {{ number_format((float) $initialTaxDeduction, 2) }}</span>
                                     </div>
                                 </div>
 
@@ -1445,14 +1573,6 @@
                                     <input type="radio" name="paste_mode" value="replace" checked class="accent-blue-600 w-3.5 h-3.5" style="margin:0;">
                                     <span>Replace Existing Rows</span>
                                 </label>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
-                                    <input type="checkbox" id="paste_save_catalog" checked class="accent-blue-600 rounded w-3.5 h-3.5" style="margin:0;">
-                                    <span>Save to Products Catalog too</span>
-                                </label>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
-                                    <input type="checkbox" id="paste_insert_invoice" checked class="accent-blue-600 rounded w-3.5 h-3.5" style="margin:0;">
-                                    <span>Insert into Invoice</span>
-                                </label>
                             </div>
 
                             <!-- Expandable Excel Paste Box -->
@@ -1506,10 +1626,12 @@
                                             <tr class="item-row">
                                                 <td class="row-sr text-center text-slate-700 font-semibold">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td>
-                                                    <input type="text" name="items[{{ $idx }}][item_name]"
-                                                           value="{{ $item['item_name'] ?? '' }}" required
-                                                           placeholder="Type description or pick from catalog..."
-                                                           class="bill-cell-input item-name-input text-center">
+                                                    <textarea name="items[{{ $idx }}][item_name]"
+                                                              rows="1" required
+                                                              placeholder="Type description or pick from catalog..."
+                                                              oninput="autoResizeItemTextarea(this); formDirty = true;"
+                                                              onpaste="normalizeTextareaBrPaste(this)"
+                                                              class="bill-cell-textarea item-name-input">{{ $item['item_name'] ?? '' }}</textarea>
                                                 </td>
                                                 <td>
                                                     <input type="number" step="0.01" min="0.01" name="items[{{ $idx }}][quantity]"
@@ -1543,7 +1665,7 @@
                                 </table>
                             </div>
 
-                            <!-- Table Footer Links & Optional Attachment Trigger -->
+                            <!-- Table Footer Links -->
                             <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1" style="margin-top:14px;">
                                 <div class="flex flex-wrap items-center gap-3 text-[12px] font-bold">
                                     <button type="button" onclick="addProductRow()" class="text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 cursor-pointer">
@@ -1554,34 +1676,6 @@
                                         <i class="fa-solid fa-gear"></i> Manage / Import Catalog
                                     </a>
                                 </div>
-
-                                <button type="button" onclick="toggleExtraOptions()" class="text-[11.5px] font-bold text-slate-500 hover:text-blue-700 inline-flex items-center gap-1.5 cursor-pointer">
-                                    <i class="fa-solid fa-paperclip"></i>
-                                    <span>Dispatch Date &amp; Attachment (Optional)</span>
-                                </button>
-                            </div>
-
-                            <!-- Collapsible Optional Dispatch & Attachment Drawer -->
-                            <div id="extra-dispatch-drawer" class="hidden mt-3 rounded-xl border border-blue-200 bg-slate-50 p-3 grid grid-cols-1 md:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="bill-field-label" for="milestone_description">Milestone / Summary</label>
-                                    <input type="text" name="milestone_description" id="milestone_description" value="{{ old('milestone_description') }}"
-                                           placeholder="Optional delivery note" class="bill-input">
-                                </div>
-                                <div>
-                                    <label class="bill-field-label" for="dispatch_date">Dispatch Date</label>
-                                    <input type="date" name="dispatch_date" id="dispatch_date" value="{{ old('dispatch_date') }}" class="bill-input">
-                                </div>
-                                <div>
-                                    <label class="bill-field-label" for="remarks">Remarks</label>
-                                    <input type="text" name="remarks" id="remarks" value="{{ old('remarks') }}"
-                                           placeholder="Optional internal note" class="bill-input">
-                                </div>
-                                <div>
-                                    <label class="bill-field-label" for="attachment">Supporting Document</label>
-                                    <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png"
-                                           class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -1589,14 +1683,14 @@
 
                 <!-- 3. Bottom Action Footer -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <button type="button" onclick="confirmCancelReturn('{{ route('bills.ready-to-print') }}')" class="bill-btn-cancel">
+                    <button type="button" onclick="confirmCancelReturn('{{ $isEdit ? route('bills.daily-report') : route('bills.ready-to-print') }}')" class="bill-btn-cancel">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Cancel &amp; Return</span>
                     </button>
 
                     <button type="submit" id="submit_bill_btn" class="bill-btn-submit">
                         <i class="fa-solid fa-check"></i>
-                        <span>Confirm &amp; Submit Bill</span>
+                        <span>{{ $isEdit ? 'Update & Save Bill' : 'Confirm & Submit Bill' }}</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
@@ -1762,7 +1856,56 @@
         window.currentBillNetPayable = 0;
         window.currentBillReleasedPool = 0;
         let formDirty = false;
-        window.quarterManuallyChanged = false;
+        const isEditMode = @json($isEdit);
+        @php
+            $initialHydrateStateArr = [
+                'is_edit' => $isEdit,
+                'has_old' => !empty(old()),
+                'cost_center' => (string) $initialCostCenter,
+                'budget_head_id' => (string) $initialBudgetHeadId,
+                'head_code' => (string) $initialHeadCode,
+                'head_description' => (string) $initialHeadDesc,
+                'head_of_account' => (string) $initialHeadOfAccount,
+                'quarter' => (string) $initialQuarter,
+                'tax_type' => (string) $initialTaxType,
+                'gst_rate' => (string) $initialGstRate,
+                'gst_amount' => (string) $initialGstAmount,
+                'tax_deduction' => (string) $initialTaxDeduction,
+            ];
+        @endphp
+        const initialHydrateState = {!! json_encode($initialHydrateStateArr, JSON_UNESCAPED_UNICODE) !!};
+        window.quarterManuallyChanged = Boolean(isEditMode && initialHydrateState.quarter);
+
+        function autoResizeItemTextarea(el) {
+            if (!el) return;
+            el.style.height = 'auto';
+            el.style.height = Math.max(36, Math.min(420, el.scrollHeight + 2)) + 'px';
+            if (el.scrollHeight > 418) {
+                el.style.overflowY = 'auto';
+            } else {
+                el.style.overflowY = 'hidden';
+            }
+        }
+
+        function normalizeBrToNewline(text) {
+            return String(text ?? '')
+                .replace(/\r\n/g, '\n')
+                .replace(/\r/g, '\n')
+                .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<\/?(?:p|div)[^>]*>/gi, '\n');
+        }
+
+        function normalizeTextareaBrPaste(el) {
+            if (!el) return;
+            setTimeout(() => {
+                if (/<br|<\/?p|<\/?div/i.test(el.value)) {
+                    el.value = normalizeBrToNewline(el.value).trim();
+                }
+                autoResizeItemTextarea(el);
+                formDirty = true;
+            }, 0);
+        }
 
         function getSelectedQuarterNumber() {
             const qVal = (document.getElementById('quarter_select')?.value || '').toLowerCase();
@@ -1846,12 +1989,14 @@
             const prevDescVal = preserveSelection ? (descSelect?.value || '') : '';
 
             if (headSel) {
-                headSel.innerHTML = '<option value="">-- Select Product / Head --</option>';
+                headSel.innerHTML = '<option value="">-- Select Head of Account / Description --</option>';
             }
             activeHeadBalance = null;
             document.getElementById('head-active-banner')?.classList.add('hidden');
 
+            const isDescSelect = descSelect && descSelect.tagName === 'SELECT';
             const masterDescs = (() => {
+                if (!isDescSelect) return [];
                 try {
                     return JSON.parse(descSelect?.getAttribute('data-default-descs') || '[]');
                 } catch (e) {
@@ -1900,7 +2045,7 @@
                 });
             }
 
-            if (descSelect) {
+            if (isDescSelect && descSelect) {
                 descSelect.innerHTML = '';
                 const activeNamesSet = new Set();
 
@@ -1960,7 +2105,7 @@
             handleBudgetHeadChange(autoSyncQuarter);
         }
 
-        function updateDepartmentDetails() {
+        function updateDepartmentDetails(isInitialHydrate = false) {
             const deptSel = document.getElementById('department_select');
             const headSel = document.getElementById('budget_head_select');
             const ccInput = document.getElementById('cost_center_input');
@@ -1971,7 +2116,7 @@
 
             if (opt && opt.value) {
                 const cc = opt.getAttribute('data-cost-center') || opt.getAttribute('data-code') || '';
-                if (ccInput && cc) {
+                if (ccInput && cc && !(isInitialHydrate && ccInput.value.trim() !== '')) {
                     ccInput.value = cc;
                 }
                 try {
@@ -1979,11 +2124,46 @@
                 } catch (e) { currentDeptHeads = []; }
             }
 
-            populateHeadAndDescriptionSelectors(false);
+            if (isInitialHydrate && (initialHydrateState.is_edit || initialHydrateState.has_old)) {
+                if (headSel && initialHydrateState.budget_head_id) {
+                    headSel.value = initialHydrateState.budget_head_id;
+                }
+                const descEl = document.getElementById('head_desc_select');
+                if (descEl && initialHydrateState.head_description) {
+                    descEl.value = initialHydrateState.head_description;
+                }
+                populateHeadAndDescriptionSelectors(true, false);
+                if (headSel && initialHydrateState.budget_head_id) {
+                    const hasOpt = Array.from(headSel.options).some(o => String(o.value) === String(initialHydrateState.budget_head_id));
+                    if (hasOpt) headSel.value = initialHydrateState.budget_head_id;
+                } else if (headSel && !initialHydrateState.budget_head_id && initialHydrateState.is_edit) {
+                    headSel.value = '';
+                }
+                handleBudgetHeadChange(false);
+
+                const codeInput = document.getElementById('head_code_input');
+                if (codeInput && initialHydrateState.head_code && !codeInput.value.trim()) {
+                    codeInput.value = initialHydrateState.head_code;
+                }
+                if (descEl && initialHydrateState.head_description) {
+                    if (descEl.tagName === 'SELECT') {
+                        const matchOpt = Array.from(descEl.options).find(o => o.value.toLowerCase() === initialHydrateState.head_description.toLowerCase());
+                        if (matchOpt) {
+                            matchOpt.disabled = false;
+                            descEl.value = matchOpt.value;
+                        }
+                    } else if (!descEl.value.trim()) {
+                        descEl.value = initialHydrateState.head_description;
+                    }
+                }
+                syncHeadOfAccountHidden();
+            } else {
+                populateHeadAndDescriptionSelectors(false);
+            }
 
             if (typeof syncOrganizationBadgeFromDept === 'function') syncOrganizationBadgeFromDept();
             calcTotals();
-            formDirty = true;
+            if (!isInitialHydrate) formDirty = true;
         }
 
         function refreshQuarterHeadOptions() {
@@ -2018,9 +2198,13 @@
 
                 if (codeInput) codeInput.value = hCode;
                 if (descSelect && hName) {
-                    const matchOpt = Array.from(descSelect.options).find(o => !o.disabled && (o.getAttribute('data-head-id') === String(opt.value) || o.value.toLowerCase() === hName.toLowerCase()));
-                    if (matchOpt) {
-                        descSelect.value = matchOpt.value;
+                    if (descSelect.tagName === 'SELECT') {
+                        const matchOpt = Array.from(descSelect.options).find(o => !o.disabled && (o.getAttribute('data-head-id') === String(opt.value) || o.value.toLowerCase() === hName.toLowerCase()));
+                        if (matchOpt) {
+                            descSelect.value = matchOpt.value;
+                        }
+                    } else {
+                        descSelect.value = hName;
                     }
                 }
                 if (banner) {
@@ -2032,6 +2216,8 @@
             } else {
                 activeHeadBalance = null;
                 banner?.classList.add('hidden');
+                if (codeInput) codeInput.value = '';
+                if (descSelect) descSelect.value = '';
             }
             syncHeadOfAccountHidden();
             calcTotals();
@@ -2155,7 +2341,7 @@
         function handleGstRateChange() {
             const rateVal = parseFloat(document.getElementById('gst_rate')?.value) || 0;
             const modeEl = document.getElementById('tax_type_select');
-            if (modeEl) {
+            if (modeEl && modeEl.value !== 'without_tax') {
                 if (rateVal === 0) modeEl.value = 'without_tax';
                 else if (rateVal === 18) modeEl.value = 'gst_18';
                 else if (rateVal === 15) modeEl.value = 'sst_15';
@@ -2170,8 +2356,15 @@
             lastGstSource = 'amount';
             const modeEl = document.getElementById('tax_type_select');
             const amt = parseFloat(document.getElementById('gst_amount')?.value) || 0;
-            if (modeEl && amt === 0) modeEl.value = 'without_tax';
-            else if (modeEl && currentGross > 0) modeEl.value = 'custom';
+            if (modeEl && modeEl.value !== 'without_tax') {
+                if (amt === 0) modeEl.value = 'without_tax';
+                else if (currentGross > 0) {
+                    const computedRate = Math.round(((amt / currentGross) * 100) * 100) / 100;
+                    if (Math.abs(computedRate - 18) < 0.01) modeEl.value = 'gst_18';
+                    else if (Math.abs(computedRate - 15) < 0.01) modeEl.value = 'sst_15';
+                    else modeEl.value = 'custom';
+                }
+            }
             calcTotals();
             formDirty = true;
         }
@@ -2288,9 +2481,11 @@
             tr.innerHTML = `
                 <td class="row-sr text-center text-slate-700 font-semibold"></td>
                 <td>
-                    <input type="text" name="items[${i}][item_name]" required
-                           placeholder="Type description or pick from catalog..."
-                           class="bill-cell-input item-name-input text-center">
+                    <textarea name="items[${i}][item_name]" rows="1" required
+                              placeholder="Type description or pick from catalog..."
+                              oninput="autoResizeItemTextarea(this); formDirty = true;"
+                              onpaste="normalizeTextareaBrPaste(this)"
+                              class="bill-cell-textarea item-name-input"></textarea>
                 </td>
                 <td>
                     <input type="number" step="0.01" min="0.01" name="items[${i}][quantity]" required
@@ -2313,11 +2508,13 @@
                     </button>
                 </td>
             `;
-            tr.querySelector('.item-name-input').value = name;
+            const nameEl = tr.querySelector('.item-name-input');
+            nameEl.value = normalizeBrToNewline(name);
             tr.querySelector('.item-qty').value = qty;
             tr.querySelector('.item-unit').value = unit;
             tr.querySelector('.item-price').value = price;
             tbody.appendChild(tr);
+            autoResizeItemTextarea(nameEl);
             updateItemsRowMeta();
             calcTotals();
             formDirty = true;
@@ -2329,7 +2526,9 @@
             const rows = tbody.querySelectorAll('tr.item-row');
             if (rows.length <= 1) {
                 const tr = btn.closest('tr.item-row');
-                tr.querySelector('.item-name-input').value = '';
+                const taEl = tr.querySelector('.item-name-input');
+                taEl.value = '';
+                autoResizeItemTextarea(taEl);
                 tr.querySelector('.item-qty').value = '1';
                 tr.querySelector('.item-unit').value = 'Nos';
                 tr.querySelector('.item-price').value = '0';
@@ -2367,22 +2566,95 @@
             applyExcelPasteToInvoice();
         }
 
+        function parseDelimitedClipboardRows(rawText) {
+            const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            if (!text.trim()) return [];
+            const delim = text.includes('\t') ? '\t' : (text.includes('|') ? '|' : null);
+            if (!delim && !text.trim().startsWith('"')) {
+                const nonEmpty = text.split('\n').map(l => l.trim()).filter(Boolean);
+                const hasBullets = nonEmpty.some(l => /^[●•\-\*]\s+/.test(l)) && !nonEmpty.some(l => /,\s*[\d,.]+\s*$/.test(l));
+                if (hasBullets) {
+                    return [[normalizeBrToNewline(text).trim()]];
+                }
+            }
+            const useDelim = delim || ',';
+            const rows = [];
+            let currentRow = [];
+            let cell = '';
+            let inQuotes = false;
+            for (let idx = 0; idx < text.length; idx++) {
+                const ch = text[idx];
+                if (ch === '"') {
+                    if (inQuotes && text[idx + 1] === '"') {
+                        cell += '"';
+                        idx++;
+                    } else if (!inQuotes && cell.trim() === '') {
+                        inQuotes = true;
+                        cell = '';
+                    } else if (inQuotes) {
+                        inQuotes = false;
+                    } else {
+                        cell += ch;
+                    }
+                } else if (!inQuotes && ch === useDelim) {
+                    currentRow.push(normalizeBrToNewline(cell).trim());
+                    cell = '';
+                } else if (!inQuotes && ch === '\n') {
+                    currentRow.push(normalizeBrToNewline(cell).trim());
+                    if (currentRow.some(c => c !== '')) {
+                        rows.push(currentRow);
+                    }
+                    currentRow = [];
+                    cell = '';
+                } else {
+                    cell += ch;
+                }
+            }
+            currentRow.push(normalizeBrToNewline(cell).trim());
+            if (currentRow.some(c => c !== '')) {
+                rows.push(currentRow);
+            }
+
+            // Also merge unquoted continuation/bullet lines preceding a delimited item row
+            // (e.g. unquoted paragraph + ● bullets copied from Word/WhatsApp followed by `\t1\tJob\t378000`)
+            if (delim && rows.some(r => r.length >= 2)) {
+                const merged = [];
+                let pendingDescLines = [];
+                rows.forEach(r => {
+                    if (r.length === 1 && r[0]) {
+                        pendingDescLines.push(r[0]);
+                    } else {
+                        if (pendingDescLines.length > 0) {
+                            r[0] = pendingDescLines.join('\n') + (r[0] ? '\n' + r[0] : '');
+                            pendingDescLines = [];
+                        }
+                        merged.push(r);
+                    }
+                });
+                if (pendingDescLines.length > 0) {
+                    if (merged.length > 0 && pendingDescLines.every(l => !/\t/.test(l)) && pendingDescLines.some(l => /^[●•\-\*]/.test(l))) {
+                        merged[merged.length - 1][0] += '\n' + pendingDescLines.join('\n');
+                    } else {
+                        pendingDescLines.forEach(l => merged.push([l]));
+                    }
+                }
+                return merged;
+            }
+            return rows;
+        }
+
         async function applyExcelPasteToInvoice() {
             const ta = document.getElementById('excel_paste_input');
             const raw = ta?.value || '';
-            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            if (!lines.length) return;
+            const rawRows = parseDelimitedClipboardRows(raw);
+            if (!rawRows.length) return;
 
             const mode = document.querySelector('input[name="paste_mode"]:checked')?.value || 'replace';
-            const insertInvoice = document.getElementById('paste_insert_invoice')?.checked ?? true;
-            const saveCatalog = document.getElementById('paste_save_catalog')?.checked ?? false;
+            const insertInvoice = true;
+            const saveCatalog = false;
 
             const parsed = [];
-            lines.forEach(line => {
-                const parts = line.includes('\t')
-                    ? line.split('\t')
-                    : (line.includes('|') ? line.split('|') : line.split(','));
-                const clean = parts.map(p => p.trim());
+            rawRows.forEach(clean => {
                 if (!clean[0]) return;
                 let desc = clean[0];
                 let qty = 1, unit = 'Nos', price = 0;
@@ -2574,7 +2846,9 @@
             const rows = document.querySelectorAll('#items-body tr.item-row');
             const emptyRow = Array.from(rows).find(r => !r.querySelector('.item-name-input')?.value.trim());
             if (emptyRow) {
-                emptyRow.querySelector('.item-name-input').value = name;
+                const nameEl = emptyRow.querySelector('.item-name-input');
+                nameEl.value = name;
+                autoResizeItemTextarea(nameEl);
                 emptyRow.querySelector('.item-unit').value = unit || 'Nos';
                 emptyRow.querySelector('.item-price').value = price || 0;
                 onItemCellInput(emptyRow.querySelector('.item-price'));
@@ -2623,7 +2897,9 @@
 
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting Bill...</span>';
+                btn.innerHTML = isEditMode
+                    ? '<i class="fa-solid fa-spinner fa-spin"></i> <span>Updating Bill...</span>'
+                    : '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting Bill...</span>';
             }
             return true;
         }
@@ -2632,10 +2908,29 @@
             const invDateEl = document.getElementById('invoice_date_input');
             if (invDateEl) handleBillDateChange(invDateEl.value);
 
-            updateDepartmentDetails();
+            if (isEditMode && initialHydrateState.quarter) {
+                const qSel = document.getElementById('quarter_select');
+                if (qSel) qSel.value = initialHydrateState.quarter;
+            }
+
+            if ((isEditMode || initialHydrateState.has_old) && parseFloat(initialHydrateState.gst_amount || 0) > 0) {
+                const grossInit = Array.from(document.querySelectorAll('#items-body tr.item-row')).reduce((acc, tr) => {
+                    return acc + ((parseFloat(tr.querySelector('.item-qty')?.value) || 0) * (parseFloat(tr.querySelector('.item-price')?.value) || 0));
+                }, 0);
+                const r = parseFloat(initialHydrateState.gst_rate || 0) || 0;
+                const a = parseFloat(initialHydrateState.gst_amount || 0) || 0;
+                if (Math.abs(a - Math.round((grossInit * r) * 100) / 10000) > 0.05) {
+                    lastGstSource = 'amount';
+                }
+            }
+
+            updateDepartmentDetails(true);
             updateCompanyDetails(false);
+            document.querySelectorAll('.bill-cell-textarea.item-name-input').forEach(autoResizeItemTextarea);
             updateItemsRowMeta();
             syncHeadOfAccountHidden();
+            if (typeof window.calcTotals === 'function') window.calcTotals();
+            formDirty = false;
 
             const excelTa = document.getElementById('excel_paste_input');
             if (excelTa) {

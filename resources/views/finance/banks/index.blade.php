@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="bnk-wave-kpi kpi-amber">
-                    <div class="bnk-wave-ico"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-circle-arrow-down"></i></div>
                     <div class="bnk-wave-body">
                         <div class="bnk-wave-lbl">Today Inflow</div>
                         <div class="bnk-wave-val" style="color:#C2410C;">
@@ -55,7 +55,7 @@
                 </div>
 
                 <div class="bnk-wave-kpi kpi-red">
-                    <div class="bnk-wave-ico"><i class="fa-solid fa-right-left"></i></div>
+                    <div class="bnk-wave-ico"><i class="fa-solid fa-circle-arrow-up"></i></div>
                     <div class="bnk-wave-body">
                         <div class="bnk-wave-lbl">Today Outflow</div>
                         <div class="bnk-wave-val" style="color:#B91C1C;">

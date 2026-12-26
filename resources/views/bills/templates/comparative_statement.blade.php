@@ -174,7 +174,7 @@
         </div>
     </div>
 
-    <table class="cs-matrix">
+    <table class="orig-items-table cs-matrix">
         <thead>
             <tr>
                 <th rowspan="2" style="width: 4%;">Sr.</th>
@@ -213,9 +213,9 @@
         </thead>
         <tbody>
             @foreach($csRows as $idx => $row)
-                <tr>
+                <tr class="orig-item-row">
                     <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                    <td style="text-align: left;">{{ $row['desc'] }}</td>
+                    <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($row['desc']) !!}</td>
                     <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($row['qty'], false) }}{{ $row['unit'] ? ' ' . $row['unit'] : '' }}</td>
                     <td class="cs-l1-td" style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate1'], true) }}</td>
                     <td class="cs-l1-td" style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot1'], true) }}</td>

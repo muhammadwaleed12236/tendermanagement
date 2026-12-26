@@ -249,7 +249,7 @@
         </div>
 
         <!-- 3-Vendor Matrix Table -->
-        <table class="cs-table">
+        <table class="orig-items-table cs-table">
             <thead>
                 <tr>
                     <th rowspan="2" style="width: 4%;">#</th>
@@ -288,9 +288,9 @@
             </thead>
             <tbody>
                 @foreach($items as $idx => $it)
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; color: #64748b;">{{ $idx + 1 }}</td>
-                        <td>{{ $it['name'] }}</td>
+                        <td>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($it['name']) !!}</td>
                         <td style="text-align: center;">{{ number_format($it['qty']) }}</td>
 
                         <!-- Vendor 1 (L1) -->

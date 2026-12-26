@@ -539,7 +539,7 @@
                 </div>
             </div>
 
-            <table class="am-table am-sti-table">
+            <table class="orig-items-table am-table am-sti-table">
                 <thead>
                     <tr>
                         <th style="width: 6.5%; white-space: nowrap;">Sr. #</th>
@@ -564,9 +564,9 @@
                             $rTax = round($taxable * (((float) ($effectiveTaxRate ?? 0)) / 100), 2);
                             $rTotal = round($taxable + $rTax, 2);
                         @endphp
-                        <tr>
+                        <tr class="orig-item-row">
                             <td style="text-align: center;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
+                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                             <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
                             <td style="text-align: center;">{{ $taxRateLabel }}</td>
@@ -597,7 +597,7 @@
                 <strong>Amount in Words:</strong> Pak {{ $wordsTotal }}.
             </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <div class="orig-sig-block" style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
                 <div style="width: 215px; text-align: center; position: relative;">
                     <div style="border-top: 1px solid #000; padding-top: 4px; font-weight: 700; font-size: 10.5pt; color: #000;">
                         For {{ $vName }}
@@ -640,7 +640,7 @@
             <span class="am-subject-label">Subject:</span>&nbsp; <span class="am-subject-val">{{ $subj }}</span>
         </div>
 
-        <table class="am-table">
+        <table class="orig-items-table am-table">
             <thead>
                 <tr>
                     <th style="width: 10%;">Sr. #</th>
@@ -656,16 +656,16 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
 
-        <table class="am-dc-sign">
+        <table class="orig-sig-block am-dc-sign">
             <thead>
                 <tr>
                     <th>Delivered By:</th>
@@ -723,7 +723,7 @@
             <span class="am-subject-label">Subject:</span>&nbsp; <span class="am-subject-val" style="font-weight: {{ $isQuote ? '400' : '500' }};">{{ $subj }}</span>
         </div>
 
-        <table class="am-table">
+        <table class="orig-items-table am-table">
             <thead>
                 <tr>
                     <th style="width: 8%;">Sr. #</th>
@@ -743,9 +743,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
@@ -783,7 +783,7 @@
             </div>
         @endif
 
-        <div class="am-sign-footer" style="margin-top: {{ $isQuote ? '46px' : '28px' }};">
+        <div class="orig-sig-block am-sign-footer" style="margin-top: {{ $isQuote ? '46px' : '28px' }};">
             @include('bills.partials.stamp_overlay', ['bottom' => 16, 'width' => 136, 'align' => 'center'])
             <div class="am-sign-line"><span></span></div>
             <div class="am-sign-text">For {{ $vName }}</div>

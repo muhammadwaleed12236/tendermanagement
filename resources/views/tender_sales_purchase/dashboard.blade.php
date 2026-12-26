@@ -496,7 +496,7 @@
                                     <tr><td class="left">Total Purchase Cost</td><td class="right">Rs. {{ number_format($totalPurchase, 0) }}</td></tr>
                                     <tr><td class="left">Total Sales (Supply)</td><td class="right">Rs. {{ number_format($totalSales, 0) }}</td></tr>
                                     <tr><td class="left">Vendor Payments</td><td class="right">Rs. {{ number_format($totalVendorPaid, 0) }}</td></tr>
-                                    <tr><td class="left">Remaining Purchase Payable</td><td class="right">Rs. {{ number_format($remainingPayable, 0) }}</td></tr>
+                                    <tr><td class="left">Remaining Purchase Payable</td><td class="right" style="color:{{ ($remainingPayable ?? 0) > 0 ? '#DC2626' : '#0F172A' }}; font-weight:{{ ($remainingPayable ?? 0) > 0 ? '700' : '600' }};">Rs. {{ number_format($remainingPayable, 0) }}</td></tr>
                                     <tr><td class="left">Remaining Department Payable</td><td class="right" style="color:{{ ($remainingDeptPayable ?? 0) > 0 ? '#DC2626' : '#0F172A' }}; font-weight:{{ ($remainingDeptPayable ?? 0) > 0 ? '700' : '600' }};">Rs. {{ number_format($remainingDeptPayable ?? 0, 0) }}</td></tr>
                                     <tr>
                                         <td class="left" style="background:#DCFCE7; font-weight:600; color:#14532D;">Gross Profit</td>

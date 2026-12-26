@@ -347,7 +347,7 @@
             </div>
         </div>
 
-        <table class="nb-grid is-white-head" style="margin-bottom: 14px;">
+        <table class="orig-items-table nb-grid is-white-head" style="margin-bottom: 14px;">
             <thead>
                 <tr>
                     <th style="width: 7%; text-align: center;">QTY</th>
@@ -369,9 +369,9 @@
                         $rTax = round($excl * (((float) ($effectiveTaxRate ?? 0)) / 100), 2);
                         $incl = round($excl + $rTax, 2);
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($excl, true) }}</td>
                         <td style="text-align: center; font-weight: 700;">{{ $taxRateLabel }}</td>
@@ -400,7 +400,7 @@
         <div class="nb-double-rule" style="margin-bottom: 30px;"></div>
 
         <div style="margin-top: 26px;">
-            <div class="nb-stamp-card">
+            <div class="orig-sig-block nb-stamp-card">
                 <div class="nb-stamp-label-plain">FOR STAMP</div>
                 <div class="nb-stamp-footer-wrap">
                     @include('bills.partials.stamp_overlay', ['bottom' => 35, 'width' => 88, 'align' => 'center'])
@@ -444,7 +444,7 @@
             <span style="font-size: 10.5pt; font-weight: 700; color: #000000;">{{ $subjDisplay }}</span>
         </div>
 
-        <table class="nb-grid {{ $isWc ? '' : 'is-white-head' }}" style="margin-bottom: 24px;">
+        <table class="orig-items-table nb-grid {{ $isWc ? '' : 'is-white-head' }}" style="margin-bottom: 24px;">
             <thead>
                 <tr>
                     <th style="width: 10%; text-align: center;">S. #.</th>
@@ -460,9 +460,9 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
@@ -470,7 +470,7 @@
         </table>
 
         <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 20px; margin-top: 48px;">
-            <div class="nb-stamp-card" style="width: 47%;">
+            <div class="orig-sig-block nb-stamp-card" style="width: 47%;">
                 @if($isWc)
                     <div><span class="nb-pill">FOR STAMP</span></div>
                 @else
@@ -485,7 +485,7 @@
                 </div>
             </div>
 
-            <div class="nb-stamp-card" style="width: 47%;">
+            <div class="orig-sig-block nb-stamp-card" style="width: 47%;">
                 @if($isWc)
                     <div><span class="nb-pill">CHECKED BY</span></div>
                 @else
@@ -532,7 +532,7 @@
             </div>
         </div>
 
-        <table class="nb-grid">
+        <table class="orig-items-table nb-grid">
             <thead>
                 <tr>
                     <th style="width: 9%; text-align: center;">S. #.</th>
@@ -552,9 +552,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
                         <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
@@ -586,7 +586,7 @@
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 18px; margin-top: 24px;">
-            <div class="nb-stamp-card" style="width: 44%;">
+            <div class="orig-sig-block nb-stamp-card" style="width: 44%;">
                 <div><span class="nb-pill">FOR STAMP</span></div>
                 <div class="nb-stamp-footer-wrap">
                     @include('bills.partials.stamp_overlay', ['bottom' => 35, 'width' => 88, 'align' => 'center'])
@@ -641,7 +641,7 @@
             </div>
         </div>
 
-        <table class="nb-grid">
+        <table class="orig-items-table nb-grid">
             <thead>
                 <tr>
                     <th style="width: 9%; text-align: center;">S. #.</th>
@@ -661,9 +661,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
                         <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
@@ -695,7 +695,7 @@
         </div>
 
         <div style="margin-top: 24px;">
-            <div class="nb-stamp-card">
+            <div class="orig-sig-block nb-stamp-card">
                 <div><span class="nb-pill">FOR STAMP</span></div>
                 <div class="nb-stamp-footer-wrap">
                     @include('bills.partials.stamp_overlay', ['bottom' => 35, 'width' => 88, 'align' => 'center'])

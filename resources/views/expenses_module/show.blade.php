@@ -3,7 +3,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="{{ asset('css/expenses-module.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/expenses-module.css') }}?v={{ @filemtime(public_path('css/expenses-module.css')) }}">
 
     @php
         $m = $expense->meta ?? [];
@@ -188,7 +188,11 @@
             border: 1.5px solid #93C5FD;
             border-radius: 10px;
             background: #F8FBFF;
-            padding: 12px 14px;
+            padding: 13px 16px;
+            min-height: 118px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
             box-shadow: inset 0 1px 2px rgba(21, 101, 192, 0.04);
         }
         .exp-desc-box.is-remarks {
@@ -372,14 +376,14 @@
                         </div>
                     </div>
                     <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:12px;flex:1 1 auto;">
-                        <div class="exp-desc-box" style="flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;">
+                        <div class="exp-desc-box" style="flex:1 0 auto;min-height:118px;display:flex;flex-direction:column;justify-content:flex-start;">
                             <div class="exp-desc-title">
                                 <i class="fa-solid fa-align-left"></i>
                                 <span>{{ rtrim($detailsHeading, ':') }}:</span>
                             </div>
                             <div class="exp-desc-text" style="white-space:pre-line;">{{ $detailBodyText }}</div>
                         </div>
-                        <div class="exp-desc-box is-remarks" style="flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;">
+                        <div class="exp-desc-box is-remarks" style="flex:1 0 auto;min-height:118px;display:flex;flex-direction:column;justify-content:flex-start;">
                             <div class="exp-desc-title">
                                 <i class="fa-solid fa-comment-dots"></i>
                                 <span>Remarks:</span>

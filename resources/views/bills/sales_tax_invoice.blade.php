@@ -247,7 +247,7 @@
         @php
             $hasUnit = collect($items)->contains(fn($r) => !empty($r['unit']));
         @endphp
-        <table class="items-table">
+        <table class="orig-items-table items-table">
             <thead>
                 <tr>
                     <th class="col-desc">Particular Of Items</th>
@@ -264,8 +264,8 @@
             </thead>
             <tbody>
                 @foreach($items as $row)
-                    <tr>
-                        <td class="col-desc">{{ $row['name'] }}</td>
+                    <tr class="orig-item-row">
+                        <td class="col-desc">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($row['name']) !!}</td>
                         @if($hasUnit)
                             <td style="text-align: center;">{{ $row['unit'] ?: '-' }}</td>
                         @endif

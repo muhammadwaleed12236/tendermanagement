@@ -15,6 +15,7 @@ class BillItem extends Model
         'item_name',
         'unit',
         'quantity',
+        'qty_label',
         'unit_price',
         'total_price',
         'item_date',
@@ -23,9 +24,12 @@ class BillItem extends Model
         'fuel_type',
         'premier_rate',
         'diesel_rate',
+        'cng_rate',
         'oil_amount',
         'brake_oil_amount',
         'accessories_amount',
+        'lubricant_text',
+        'lubricant_type',
     ];
 
     protected function casts(): array
@@ -37,6 +41,7 @@ class BillItem extends Model
             'item_date' => 'date',
             'premier_rate' => 'decimal:2',
             'diesel_rate' => 'decimal:2',
+            'cng_rate' => 'decimal:2',
             'oil_amount' => 'decimal:2',
             'brake_oil_amount' => 'decimal:2',
             'accessories_amount' => 'decimal:2',

@@ -114,15 +114,47 @@
         box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.12);
     }
 
+    .pol-table-select-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid #BFDBFE;
+        background: #F5F9FF;
+    }
+    .pol-tmode-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #0B2863;
+        cursor: pointer;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .pol-tmode-pill:has(input:checked) {
+        border-color: #1565C0;
+        background: #EFF6FF;
+        color: #0052B4;
+    }
+    .pol-tmode-pill input { accent-color: #1565C0; width: 14px; height: 14px; margin: 0; }
+    body.pol-t1-mode .pol-t2-only { display: none !important; }
+
     .pol-inline-header-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 10px;
         align-items: center;
     }
-    @media (min-width: 768px) {
+    @media (min-width: 900px) {
         .pol-inline-header-grid {
-            grid-template-columns: 185px 215px minmax(280px, 1fr);
+            grid-template-columns: 132px minmax(245px, 1fr) 162px minmax(215px, 1fr);
         }
     }
 
@@ -226,6 +258,7 @@
     let activeCalYear = new Date().getFullYear();
     let activeCalMonth = new Date().getMonth();
     let activeAccTr = null;
+    let currentPolTableType = document.getElementById('pol-sheet-wrap')?.dataset?.initialPolTable || 'table_01';
 
     function escapeHtml(str) {
         return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
@@ -255,6 +288,30 @@
             polWrap.querySelectorAll('input, select, textarea').forEach(el => {
                 el.disabled = !polActive;
             });
+            if (polActive) {
+                const isT3 = currentPolTableType === 'table_03';
+                const fuelBox = document.getElementById('pol-fuel-table-box');
+                const t3Box = document.getElementById('pol-lubricant-table-box');
+                if (fuelBox) {
+                    fuelBox.querySelectorAll('input, select, textarea').forEach(el => {
+                        el.disabled = isT3;
+                    });
+                    if (!isT3 && currentPolTableType === 'table_01') {
+                        fuelBox.querySelectorAll('.pol-t2-only input, .pol-t2-only select').forEach(el => {
+                            el.disabled = true;
+                        });
+                    }
+                }
+                if (t3Box) {
+                    t3Box.querySelectorAll('input, select, textarea').forEach(el => {
+                        el.disabled = !isT3;
+                    });
+                }
+                const hdrVnoInput = document.getElementById('pol_header_vno_input');
+                if (hdrVnoInput) {
+                    hdrVnoInput.disabled = currentPolTableType === 'table_02';
+                }
+            }
         }
     }
 
@@ -320,35 +377,73 @@
         if (typeof calcTotals === 'function') calcTotals();
     }
 
+    function switchPolTableMode(mode) {
+        currentPolTableType = ['table_01', 'table_02', 'table_03'].includes(mode) ? mode : 'table_01';
+        const fuelBox = document.getElementById('pol-fuel-table-box');
+        const t3Box = document.getElementById('pol-lubricant-table-box');
+        const hdrVnoWrap = document.getElementById('pol_header_vno_wrap');
+
+        document.body.classList.toggle('pol-t1-mode', currentPolTableType === 'table_01');
+        if (fuelBox) fuelBox.classList.toggle('hidden', currentPolTableType === 'table_03');
+        if (t3Box) t3Box.classList.toggle('hidden', currentPolTableType !== 'table_03');
+        if (hdrVnoWrap) hdrVnoWrap.classList.toggle('hidden', currentPolTableType === 'table_02');
+
+        const radio = document.querySelector(`input[name="pol_table_type"][value="${currentPolTableType}"]`);
+        if (radio) radio.checked = true;
+
+        ensureInitialPolRows();
+        toggleInactivePanelInputs(isAlMehranCompanySelected());
+        recalcPolTableTotals();
+        updatePolPeriodBanner();
+    }
+
+    function onPolHeaderVehicleTypeChange() {
+        document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => syncPolRowDescription(tr));
+        document.querySelectorAll('#pol-t3-items-body tr.pol-t3-row').forEach(tr => syncPolT3Row(tr));
+    }
+
     function syncPolMode() {
         const polActive = isAlMehranCompanySelected();
         document.body.classList.toggle('pol-mode-active', polActive);
-        toggleInactivePanelInputs(polActive);
 
         if (polActive) {
-            ensureInitialPolRows();
+            switchPolTableMode(currentPolTableType);
             syncPolHeaderMirrors();
             updatePolPeriodBanner();
+        } else {
+            toggleInactivePanelInputs(false);
         }
         applyTaxLockForPol(polActive);
     }
 
     function ensureInitialPolRows() {
-        const tbody = document.getElementById('pol-items-body');
-        if (!tbody || tbody.querySelectorAll('tr.pol-item-row').length > 0) return;
-
         const wrap = document.getElementById('pol-sheet-wrap');
         let seed = [];
         try {
             seed = JSON.parse(wrap?.dataset?.initialPolItems || '[]');
         } catch (e) { seed = []; }
 
-        if (Array.isArray(seed) && seed.length > 0) {
-            seed.forEach(item => addPolRow(item));
-            const firstVt = seed[0].vehicle_type;
-            if (firstVt) selectGlobalPolVehicleType(firstVt, true);
-        } else {
-            addPolRow({ item_date: '', amount: '', auto_fetched: false });
+        const fuelTbody = document.getElementById('pol-items-body');
+        const t3Tbody = document.getElementById('pol-t3-items-body');
+
+        if (currentPolTableType === 'table_03') {
+            if (t3Tbody && t3Tbody.querySelectorAll('tr.pol-t3-row').length === 0) {
+                if (Array.isArray(seed) && seed.length > 0 && !wrap.dataset.polSeedLoaded) {
+                    seed.forEach(item => addPolT3Row(item));
+                    wrap.dataset.polSeedLoaded = '1';
+                } else {
+                    addPolT3Row({});
+                }
+            }
+        } else if (fuelTbody && fuelTbody.querySelectorAll('tr.pol-item-row').length === 0) {
+            if (Array.isArray(seed) && seed.length > 0 && !wrap.dataset.polSeedLoaded) {
+                seed.forEach(item => addPolFuelRow(item));
+                wrap.dataset.polSeedLoaded = '1';
+                const firstVt = seed[0].vehicle_type;
+                if (firstVt) selectGlobalPolVehicleType(firstVt, true);
+            } else {
+                addPolFuelRow({ item_date: '', amount: '', auto_fetched: false });
+            }
         }
         recalcPolTableTotals();
     }
@@ -396,39 +491,38 @@
         const fuel = tr.querySelector('.pol-fuel-hidden')?.value || 'Premier';
         const pInput = tr.querySelector('.pol-premier-input');
         const dInput = tr.querySelector('.pol-diesel-input');
+        const cInput = tr.querySelector('.pol-cng-input');
         const dbP = tr.dataset.dbPremier || '';
         const dbD = tr.dataset.dbDiesel || '';
+        const dbC = tr.dataset.dbCng || '';
 
-        if (fuel === 'Diesel') {
-            if (pInput) {
-                pInput.value = '';
-                pInput.placeholder = '-';
-                pInput.readOnly = true;
-                pInput.style.color = '#64748b';
+        const setActiveCol = (inp, dbVal, active) => {
+            if (!inp) return;
+            if (active) {
+                if (!inp.value && dbVal) inp.value = dbVal;
+                inp.readOnly = false;
+                inp.style.color = '#0F172A';
+            } else {
+                inp.value = '';
+                inp.readOnly = true;
+                inp.style.color = '#64748b';
             }
-            if (dInput) {
-                if (!dInput.value && dbD) dInput.value = dbD;
-                dInput.placeholder = '-';
-                dInput.readOnly = false;
-                dInput.style.color = '#0F172A';
-            }
-        } else {
-            if (dInput) {
-                dInput.value = '';
-                dInput.placeholder = '-';
-                dInput.readOnly = true;
-                dInput.style.color = '#64748b';
-            }
-            if (pInput) {
-                if (!pInput.value && dbP) pInput.value = dbP;
-                pInput.placeholder = '-';
-                pInput.readOnly = false;
-                pInput.style.color = '#0F172A';
-            }
-        }
+        };
+
+        setActiveCol(pInput, dbP, fuel === 'Premier');
+        setActiveCol(dInput, dbD, fuel === 'Diesel');
+        setActiveCol(cInput, dbC, fuel === 'CNG');
     }
 
     function addPolRow(data = {}) {
+        if (currentPolTableType === 'table_03') {
+            addPolT3Row(data);
+        } else {
+            addPolFuelRow(data);
+        }
+    }
+
+    function addPolFuelRow(data = {}) {
         const tbody = document.getElementById('pol-items-body');
         if (!tbody) return;
         const idx = polRowSeq++;
@@ -437,11 +531,13 @@
         const vt = data.vehicle_type || globalVt;
         const vNo = data.vehicle_no || '';
         const fuelType = data.fuel_type || 'Premier';
+        const fuelBadge = fuelType === 'Diesel' ? 'D' : (fuelType === 'CNG' ? 'C' : 'P');
         const amount = data.amount !== undefined && data.amount !== '' ? data.amount : '';
         const qty = data.quantity !== undefined && data.quantity !== '' ? data.quantity : '';
         const rate = data.unit_price !== undefined && data.unit_price !== '' ? data.unit_price : '';
         const pRate = data.premier_rate !== undefined && data.premier_rate !== '' ? data.premier_rate : '';
         const dRate = data.diesel_rate !== undefined && data.diesel_rate !== '' ? data.diesel_rate : '';
+        const cRate = data.cng_rate !== undefined && data.cng_rate !== '' ? data.cng_rate : '';
         const oil = data.oil_amount || '';
         const brake = data.brake_oil_amount || '';
         const acc = data.accessories_amount || '';
@@ -452,6 +548,7 @@
         tr.className = 'pol-item-row';
         tr.dataset.dbPremier = pRate;
         tr.dataset.dbDiesel = dRate;
+        tr.dataset.dbCng = cRate;
         tr.innerHTML = `
             <td>
                 <input type="hidden" name="items[${idx}][item_date]" value="${escapeHtml(isoDate)}" class="pol-date-iso">
@@ -465,7 +562,7 @@
                 </button>
                 <div class="pol-date-warn text-[10px] text-rose-600 font-bold mt-0.5 hidden"></div>
             </td>
-            <td>
+            <td class="pol-t2-only">
                 <input type="text" name="items[${idx}][vehicle_no]" value="${escapeHtml(vNo)}"
                        oninput="syncPolRowDescription(this.closest('tr')); checkPolDuplicates();"
                        class="pol-cell-input pol-vno-input" placeholder="e.g. GS-1234">
@@ -488,10 +585,10 @@
                     <input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" value="${rate}"
                            oninput="onPolAmountOrRateChange(this.closest('tr'))"
                            class="pol-cell-input pol-rate-input ${activeRateCls}" style="width:76px;" placeholder="-">
-                    <button type="button" onclick="toggleRowFuelMode(this.closest('tr'))" title="Toggle Premier / Diesel rate"
+                    <button type="button" onclick="toggleRowFuelMode(this.closest('tr'))" title="Cycle Premier (P) / Diesel (D) / CNG (C)"
                             style="padding:3px 6px;border-radius:5px;border:1px solid #9DC0EC;background:#EFF6FF;font-size:10px;font-weight:800;color:#1565C0;cursor:pointer;">
                         <input type="hidden" name="items[${idx}][fuel_type]" value="${fuelType}" class="pol-fuel-hidden">
-                        <span class="pol-fuel-badge-txt">${fuelType === 'Diesel' ? 'D' : 'P'}</span>
+                        <span class="pol-fuel-badge-txt">${fuelBadge}</span>
                     </button>
                 </div>
             </td>
@@ -504,6 +601,11 @@
                 <input type="number" step="0.01" min="0" name="items[${idx}][diesel_rate]" value="${fuelType === 'Diesel' ? dRate : ''}"
                        oninput="syncDailyRatesFromInput(this.closest('tr'), 'Diesel')"
                        class="pol-cell-input pol-diesel-input" style="border-color:transparent;" placeholder="-">
+            </td>
+            <td>
+                <input type="number" step="0.01" min="0" name="items[${idx}][cng_rate]" value="${fuelType === 'CNG' ? cRate : ''}"
+                       oninput="syncDailyRatesFromInput(this.closest('tr'), 'CNG')"
+                       class="pol-cell-input pol-cng-input" style="border-color:transparent;" placeholder="-">
             </td>
             <td>
                 <input type="number" step="0.01" min="0" name="items[${idx}][oil_amount]" value="${oil}"
@@ -536,6 +638,196 @@
         recalcPolTableTotals();
     }
 
+    function addPolT3Row(data = {}) {
+        const tbody = document.getElementById('pol-t3-items-body');
+        if (!tbody) return;
+        const idx = polRowSeq++;
+        const isoDate = data.item_date || '';
+        const amt = data.unit_price !== undefined && data.unit_price !== '' ? data.unit_price : (data.amount || '');
+        const qtyLabel = data.qty_label || '';
+        const pRate = data.premier_rate !== undefined && data.premier_rate !== '' ? data.premier_rate : '';
+        const dRate = data.diesel_rate !== undefined && data.diesel_rate !== '' ? data.diesel_rate : '';
+        const cRate = data.cng_rate !== undefined && data.cng_rate !== '' ? data.cng_rate : '';
+        const lubText = data.lubricant_text || '';
+        const lubType = data.lubricant_type || '';
+
+        const tr = document.createElement('tr');
+        tr.className = 'pol-item-row pol-t3-row';
+        tr.innerHTML = `
+            <td>
+                <input type="hidden" name="items[${idx}][item_date]" value="${escapeHtml(isoDate)}" class="pol-date-iso">
+                <input type="hidden" name="items[${idx}][item_name]" value="${escapeHtml(data.item_name || lubText || 'Lubricant & Service')}" class="pol-t3-desc-hidden">
+                <input type="hidden" name="items[${idx}][quantity]" value="1">
+                <input type="hidden" name="items[${idx}][unit]" value="Job">
+                <button type="button" onclick="openPolCalendar(this)" class="pol-date-btn"
+                        style="padding:5px 9px;border-radius:7px;border:1.5px solid ${isoDate ? '#1565C0' : '#9DC0EC'};background:#FFFFFF;color:#0F172A;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                    <span class="pol-date-txt">${formatIsoToDmyShort(isoDate)}</span>
+                    <i class="fa-solid fa-calendar text-blue-600 text-[11px]"></i>
+                </button>
+                <div class="pol-date-warn text-[10px] text-rose-600 font-bold mt-0.5 hidden"></div>
+            </td>
+            <td>
+                <input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" value="${amt}"
+                       oninput="syncPolT3Row(this.closest('tr')); recalcPolTableTotals();"
+                       class="pol-cell-input pol-t3-amt-input" placeholder="e.g. 4500">
+            </td>
+            <td>
+                <input type="text" name="items[${idx}][qty_label]" value="${escapeHtml(qtyLabel)}"
+                       oninput="syncPolT3Row(this.closest('tr'))"
+                       class="pol-cell-input pol-t3-qty-input" placeholder="e.g. 1 Job">
+            </td>
+            <td>
+                <input type="number" step="0.01" min="0" name="items[${idx}][premier_rate]" value="${pRate}"
+                       class="pol-cell-input pol-t3-premier" style="border-color:transparent;" placeholder="-">
+            </td>
+            <td>
+                <input type="number" step="0.01" min="0" name="items[${idx}][diesel_rate]" value="${dRate}"
+                       class="pol-cell-input pol-t3-diesel" style="border-color:transparent;" placeholder="-">
+            </td>
+            <td>
+                <input type="number" step="0.01" min="0" name="items[${idx}][cng_rate]" value="${cRate}"
+                       class="pol-cell-input pol-t3-cng" style="border-color:transparent;" placeholder="-">
+            </td>
+            <td>
+                <textarea rows="2" name="items[${idx}][lubricant_text]"
+                          oninput="autoResizeT3Textarea(this); syncPolT3Row(this.closest('tr'));"
+                          class="pol-cell-input pol-t3-lub-input"
+                          style="height:auto;min-height:42px;padding:5px 8px;line-height:1.35;resize:none;text-align:center;"
+                          placeholder="Engine Oil, Oil Filter, Air Filter & AC Filter">${escapeHtml(lubText)}</textarea>
+            </td>
+            <td style="position:relative;">
+                <div style="display:inline-flex;align-items:center;gap:4px;max-width:100%;">
+                    <input type="text" name="items[${idx}][lubricant_type]" value="${escapeHtml(lubType)}"
+                           oninput="autoSizeT3TypeColumn(this); syncPolT3Row(this.closest('tr'));"
+                           class="pol-cell-input pol-t3-type-input"
+                           style="min-width:118px;width:${Math.max(14, (lubType || '').length + 4)}ch;"
+                           placeholder="Select / Type">
+                    <button type="button" onclick="toggleRowT3TypeMenu(this)" title="Choose Accessories or Location"
+                            style="width:24px;height:28px;border-radius:6px;border:1px solid #9DC0EC;background:#EFF6FF;color:#0052B4;font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
+                <div class="pol-row-t3-menu hidden" style="position:absolute;top:100%;right:6px;z-index:70;width:138px;background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:8px;box-shadow:0 10px 24px rgba(11,40,99,0.18);text-align:left;padding:4px 0;">
+                    <button type="button" onclick="pickRowT3TypeOption(this, 'Accessories')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">Accessories</button>
+                    <button type="button" onclick="pickRowT3TypeOption(this, 'Location')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">Location</button>
+                </div>
+            </td>
+            <td>
+                <button type="button" onclick="removePolT3Row(this)" class="tr-act-btn tr-act-delete" title="Remove Row">
+                    <i class="fa-solid fa-trash-can text-[13px]"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        const lubTa = tr.querySelector('.pol-t3-lub-input');
+        if (lubTa) autoResizeT3Textarea(lubTa);
+        const typeInp = tr.querySelector('.pol-t3-type-input');
+        if (typeInp) autoSizeT3TypeColumn(typeInp);
+        syncPolT3Row(tr);
+        toggleInactivePanelInputs(isAlMehranCompanySelected());
+        recalcPolTableTotals();
+    }
+
+    function autoResizeT3Textarea(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(42, el.scrollHeight + 2) + 'px';
+    }
+
+    function autoSizeT3TypeColumn(inp) {
+        if (!inp) return;
+        const len = (inp.value || '').length;
+        inp.style.width = Math.max(14, len + 4) + 'ch';
+        let maxLen = 14;
+        document.querySelectorAll('#pol-t3-items-body .pol-t3-type-input').forEach(el => {
+            maxLen = Math.max(maxLen, (el.value || '').length + 5);
+        });
+        const th = document.getElementById('pol_t3_type_th');
+        if (th) {
+            th.style.minWidth = Math.max(135, maxLen * 8 + 42) + 'px';
+        }
+    }
+
+    function togglePolT3TypeHeaderMenu(e) {
+        e.stopPropagation();
+        document.getElementById('pol_t3_type_header_menu')?.classList.toggle('hidden');
+    }
+
+    function applyT3ColumnTypeHeader(opt) {
+        document.getElementById('pol_t3_type_header_menu')?.classList.add('hidden');
+        const lbl = document.getElementById('pol_t3_type_header_label');
+        if (lbl) lbl.textContent = opt || 'Type';
+        if (opt) {
+            document.querySelectorAll('#pol-t3-items-body .pol-t3-row').forEach(tr => {
+                const inp = tr.querySelector('.pol-t3-type-input');
+                if (inp) {
+                    inp.value = opt;
+                    autoSizeT3TypeColumn(inp);
+                    syncPolT3Row(tr);
+                }
+            });
+        }
+    }
+
+    function toggleRowT3TypeMenu(btn) {
+        const td = btn.closest('td');
+        const menu = td?.querySelector('.pol-row-t3-menu');
+        document.querySelectorAll('.pol-row-t3-menu').forEach(m => {
+            if (m !== menu) m.classList.add('hidden');
+        });
+        menu?.classList.toggle('hidden');
+    }
+
+    function pickRowT3TypeOption(btn, val) {
+        const tr = btn.closest('tr.pol-t3-row');
+        const menu = btn.closest('.pol-row-t3-menu');
+        const inp = tr?.querySelector('.pol-t3-type-input');
+        if (inp) {
+            inp.value = val;
+            autoSizeT3TypeColumn(inp);
+            inp.focus();
+            syncPolT3Row(tr);
+        }
+        menu?.classList.add('hidden');
+    }
+
+    function syncPolT3Row(tr) {
+        if (!tr) return;
+        const lub = (tr.querySelector('.pol-t3-lub-input')?.value || '').trim();
+        const qty = (tr.querySelector('.pol-t3-qty-input')?.value || '').trim();
+        const lType = (tr.querySelector('.pol-t3-type-input')?.value || '').trim();
+        const dt = tr.querySelector('.pol-date-iso')?.value || '';
+        const hiddenDesc = tr.querySelector('.pol-t3-desc-hidden');
+        if (hiddenDesc) {
+            const parts = [
+                lub || 'Lubricant',
+                qty ? `(${qty})` : '',
+                lType ? `[${lType}]` : '',
+                dt ? formatIsoToDmyFull(dt) : '',
+            ].filter(Boolean);
+            hiddenDesc.value = parts.join(' ');
+        }
+    }
+
+    function removePolT3Row(btn) {
+        const tbody = document.getElementById('pol-t3-items-body');
+        if (!tbody) return;
+        const rows = tbody.querySelectorAll('tr.pol-t3-row');
+        const tr = btn.closest('tr.pol-t3-row');
+        if (rows.length <= 1 && tr) {
+            ['.pol-t3-amt-input', '.pol-t3-qty-input', '.pol-t3-premier', '.pol-t3-diesel', '.pol-t3-cng', '.pol-t3-lub-input', '.pol-t3-type-input'].forEach(sel => {
+                const el = tr.querySelector(sel);
+                if (el) el.value = '';
+            });
+            syncPolT3Row(tr);
+            recalcPolTableTotals();
+            return;
+        }
+        tr?.remove();
+        updatePolPeriodBanner();
+        recalcPolTableTotals();
+    }
+
     function removePolRow(btn) {
         const tbody = document.getElementById('pol-items-body');
         if (!tbody) return;
@@ -564,14 +856,21 @@
         const h = tr.querySelector('.pol-fuel-hidden');
         const txt = tr.querySelector('.pol-fuel-badge-txt');
         if (!h) return;
-        h.value = h.value === 'Diesel' ? 'Premier' : 'Diesel';
-        if (txt) txt.textContent = h.value === 'Diesel' ? 'D' : 'P';
+        const nextMap = { 'Premier': 'Diesel', 'Diesel': 'CNG', 'CNG': 'Premier' };
+        h.value = nextMap[h.value] || 'Premier';
+        if (txt) txt.textContent = h.value === 'Diesel' ? 'D' : (h.value === 'CNG' ? 'C' : 'P');
         onPolFuelSwitch(tr);
     }
 
     function syncPolRowDescription(tr) {
-        const vt = tr.querySelector('.pol-vtype-hidden')?.value || 'Vehicle #.';
-        const vNo = (tr.querySelector('.pol-vno-input')?.value || '').trim();
+        const hdrVt = document.getElementById('pol_header_vtype_select')?.value || '';
+        const hdrVno = (document.getElementById('pol_header_vno_input')?.value || '').trim();
+        const vt = currentPolTableType === 'table_01'
+            ? (hdrVt || tr.querySelector('.pol-vtype-hidden')?.value || 'Vehicle #.')
+            : (tr.querySelector('.pol-vtype-hidden')?.value || 'Vehicle #.');
+        const vNo = currentPolTableType === 'table_01'
+            ? hdrVno
+            : (tr.querySelector('.pol-vno-input')?.value || '').trim();
         const fuel = tr.querySelector('.pol-fuel-hidden')?.value || 'Premier';
         const dt = tr.querySelector('.pol-date-iso')?.value || '';
         const accDetail = tr.dataset.accDetail ? ` | ${tr.dataset.accDetail}` : '';
@@ -605,9 +904,11 @@
         applyRowFuelColumnVisibility(tr);
         const pRate = parseFloat(tr.dataset.dbPremier || tr.querySelector('.pol-premier-input')?.value);
         const dRate = parseFloat(tr.dataset.dbDiesel || tr.querySelector('.pol-diesel-input')?.value);
+        const cRate = parseFloat(tr.dataset.dbCng || tr.querySelector('.pol-cng-input')?.value);
         const rateEl = tr.querySelector('.pol-rate-input');
         if (rateEl) {
             if (fuel === 'Diesel' && !isNaN(dRate) && dRate > 0) rateEl.value = dRate.toFixed(2);
+            else if (fuel === 'CNG' && !isNaN(cRate) && cRate > 0) rateEl.value = cRate.toFixed(2);
             else if (fuel === 'Premier' && !isNaN(pRate) && pRate > 0) rateEl.value = pRate.toFixed(2);
         }
         syncPolRowDescription(tr);
@@ -617,6 +918,7 @@
     function syncDailyRatesFromInput(tr, colFuel) {
         if (colFuel === 'Premier') tr.dataset.dbPremier = tr.querySelector('.pol-premier-input')?.value || '';
         if (colFuel === 'Diesel') tr.dataset.dbDiesel = tr.querySelector('.pol-diesel-input')?.value || '';
+        if (colFuel === 'CNG') tr.dataset.dbCng = tr.querySelector('.pol-cng-input')?.value || '';
         onPolFuelSwitch(tr);
     }
 
@@ -637,6 +939,23 @@
     }
 
     function recalcPolTableTotals() {
+        const fmtDash = (v, suffix = '/-') => v > 0 ? Number(v).toLocaleString('en-PK', { maximumFractionDigits: 2 }) + suffix : '-';
+        const grandPill = document.getElementById('pol_grand_total_pill');
+
+        if (currentPolTableType === 'table_03') {
+            let sumT3Amt = 0;
+            document.querySelectorAll('#pol-t3-items-body tr.pol-t3-row').forEach(tr => {
+                sumT3Amt += parseFloat(tr.querySelector('.pol-t3-amt-input')?.value) || 0;
+            });
+            const t3Tot = document.getElementById('pol_t3_total_amount_cell');
+            const t3Grand = document.getElementById('pol_t3_grand_total_cell');
+            if (t3Tot) t3Tot.textContent = fmtDash(sumT3Amt, '/-');
+            if (t3Grand) t3Grand.textContent = sumT3Amt > 0 ? Number(sumT3Amt).toLocaleString('en-PK', { maximumFractionDigits: 2 }) : '0';
+            if (grandPill) grandPill.textContent = 'PKR ' + Number(sumT3Amt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (isAlMehranCompanySelected() && typeof calcTotals === 'function') calcTotals();
+            return;
+        }
+
         let sumAmt = 0, sumQty = 0, sumOil = 0, sumBrake = 0, sumAcc = 0;
         document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
             const amt = parseFloat(tr.querySelector('.pol-fuel-amt-input')?.value) || 0;
@@ -652,13 +971,11 @@
             sumAcc += acc;
         });
 
-        const fmtDash = (v, suffix = '/-') => v > 0 ? Number(v).toLocaleString('en-PK', { maximumFractionDigits: 2 }) + suffix : '-';
         const cAmt = document.getElementById('pol_total_amount_cell');
         const cQty = document.getElementById('pol_total_qty_cell');
         const cOil = document.getElementById('pol_total_oil_cell');
         const cBrake = document.getElementById('pol_total_brake_cell');
         const cAcc = document.getElementById('pol_total_acc_cell');
-        const grandPill = document.getElementById('pol_grand_total_pill');
 
         if (cAmt) cAmt.textContent = fmtDash(sumAmt, '/-');
         if (cQty) cQty.textContent = formatTwoDigitQty(sumQty) + ' Ltrs.';
@@ -679,15 +996,21 @@
     window.calcTotals = function() {
         let gross = 0;
         if (isAlMehranCompanySelected()) {
-            document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
-                const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value) || 0;
-                const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value) || 0;
-                const amt = parseFloat(tr.querySelector('.pol-fuel-amt-input')?.value) || 0;
-                const oil = parseFloat(tr.querySelector('.pol-oil-input')?.value) || 0;
-                const brake = parseFloat(tr.querySelector('.pol-brake-input')?.value) || 0;
-                const acc = parseFloat(tr.querySelector('.pol-acc-input')?.value) || 0;
-                gross += (amt > 0 ? amt : (qty * rate)) + oil + brake + acc;
-            });
+            if (currentPolTableType === 'table_03') {
+                document.querySelectorAll('#pol-t3-items-body tr.pol-t3-row').forEach(tr => {
+                    gross += parseFloat(tr.querySelector('.pol-t3-amt-input')?.value) || 0;
+                });
+            } else {
+                document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
+                    const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value) || 0;
+                    const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value) || 0;
+                    const amt = parseFloat(tr.querySelector('.pol-fuel-amt-input')?.value) || 0;
+                    const oil = parseFloat(tr.querySelector('.pol-oil-input')?.value) || 0;
+                    const brake = parseFloat(tr.querySelector('.pol-brake-input')?.value) || 0;
+                    const acc = parseFloat(tr.querySelector('.pol-acc-input')?.value) || 0;
+                    gross += (amt > 0 ? amt : (qty * rate)) + oil + brake + acc;
+                });
+            }
         } else {
             document.querySelectorAll('#items-body .item-row').forEach(tr => {
                 const qty = parseFloat(tr.querySelector('.item-qty')?.value) || 0;
@@ -758,7 +1081,8 @@
         const labelEl = document.getElementById('pol_period_label');
         if (!labelEl) return;
         const dates = [];
-        document.querySelectorAll('#pol-items-body .pol-date-iso').forEach(inp => {
+        const dateSelector = currentPolTableType === 'table_03' ? '#pol-t3-items-body .pol-date-iso' : '#pol-items-body .pol-date-iso';
+        document.querySelectorAll(dateSelector).forEach(inp => {
             if (inp.value) dates.push(inp.value);
         });
         if (dates.length === 0) {
@@ -887,7 +1211,11 @@
             btn.style.borderColor = '#1565C0';
             btn.style.background = '#EFF6FF';
         }
-        syncPolRowDescription(tr);
+        if (tr.classList.contains('pol-t3-row')) {
+            syncPolT3Row(tr);
+        } else {
+            syncPolRowDescription(tr);
+        }
         updatePolPeriodBanner();
         checkPolDuplicates();
         await fetchPolDateRate(tr, iso);
@@ -905,7 +1233,7 @@
         try {
             const res = await fetch(`${fuelLookupUrl}?date=${encodeURIComponent(iso)}`, { headers: { 'Accept': 'application/json' } });
             const data = await res.json();
-            if (!data.valid || data.frozen || (data.premier_rate === null && data.diesel_rate === null)) {
+            if (!data.valid || data.frozen || (data.premier_rate === null && data.diesel_rate === null && data.cng_rate === null)) {
                 if (warnEl) {
                     warnEl.textContent = data.reason || 'Is date ka rate maujood nahi';
                     warnEl.classList.remove('hidden');
@@ -922,10 +1250,24 @@
                 }
                 return;
             }
-            tr.dataset.dbPremier = data.premier_rate !== null ? Number(data.premier_rate).toFixed(2) : '';
-            tr.dataset.dbDiesel = data.diesel_rate !== null ? Number(data.diesel_rate).toFixed(2) : '';
-            onPolFuelSwitch(tr);
-            if (rateEl) rateEl.classList.add('pol-rate-input-cyan');
+            const pFixed = data.premier_rate !== null ? Number(data.premier_rate).toFixed(2) : '';
+            const dFixed = data.diesel_rate !== null ? Number(data.diesel_rate).toFixed(2) : '';
+            const cFixed = data.cng_rate !== null ? Number(data.cng_rate).toFixed(2) : '';
+            tr.dataset.dbPremier = pFixed;
+            tr.dataset.dbDiesel = dFixed;
+            tr.dataset.dbCng = cFixed;
+
+            if (tr.classList.contains('pol-t3-row')) {
+                const pEl = tr.querySelector('.pol-t3-premier');
+                const dEl = tr.querySelector('.pol-t3-diesel');
+                const cEl = tr.querySelector('.pol-t3-cng');
+                if (pEl && pFixed) pEl.value = pFixed;
+                if (dEl && dFixed) dEl.value = dFixed;
+                if (cEl && cFixed) cEl.value = cFixed;
+            } else {
+                onPolFuelSwitch(tr);
+                if (rateEl) rateEl.classList.add('pol-rate-input-cyan');
+            }
 
             if (callout && calloutBadge && calloutTitle && calloutSub) {
                 callout.classList.remove('hidden');
@@ -934,7 +1276,9 @@
                 calloutBadge.style.borderColor = '#BBF7D0';
                 calloutBadge.textContent = 'Auto';
                 calloutTitle.innerHTML = '<i class="fa-solid fa-database text-blue-600"></i> <span>Rate Auto-Fetched from Database</span>';
-                const used = tr.querySelector('.pol-rate-input')?.value || data.premier_rate || '0';
+                const used = tr.classList.contains('pol-t3-row')
+                    ? `Premier: ${pFixed || '-'} | Diesel: ${dFixed || '-'} | CNG: ${cFixed || '-'}`
+                    : (tr.querySelector('.pol-rate-input')?.value || pFixed || dFixed || cFixed || '0');
                 calloutSub.textContent = `Rate database se liya gaya: ${used} (${formatIsoToDmyFull(iso)})`;
             }
         } catch (e) { console.error('Fuel rate lookup failed', e); }
@@ -1082,9 +1426,19 @@
                 accPop.classList.add('hidden');
             }
         }
+        const t3HdrMenu = document.getElementById('pol_t3_type_header_menu');
+        if (t3HdrMenu && !t3HdrMenu.classList.contains('hidden')) {
+            if (!t3HdrMenu.contains(e.target) && !e.target.closest('#pol_t3_type_header_btn')) {
+                t3HdrMenu.classList.add('hidden');
+            }
+        }
+        if (!e.target.closest('.pol-row-t3-menu') && !e.target.closest('[onclick*="toggleRowT3TypeMenu"]')) {
+            document.querySelectorAll('.pol-row-t3-menu').forEach(m => m.classList.add('hidden'));
+        }
     });
 
     document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('pol_header_vno_input')?.addEventListener('input', onPolHeaderVehicleTypeChange);
         document.getElementById('company_select')?.addEventListener('change', () => setTimeout(syncPolMode, 30));
         document.getElementById('company_vendor_no')?.addEventListener('input', syncPolHeaderMirrors);
         document.getElementById('company_vendor_type')?.addEventListener('change', syncPolHeaderMirrors);

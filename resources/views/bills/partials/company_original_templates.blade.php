@@ -2,11 +2,21 @@
     $companyKey = $resolution['company_key'] ?? null;
     $variantKey = $resolution['variant_key'] ?? 'gst_18';
     $docType = $resolution['document_type'] ?? ($documentType ?? 'invoice');
-    $taxInfo = $resolution['tax'] ?? ['mode' => 'gst_18', 'rate' => $gstRate, 'label' => '18% GST', 'short_label' => '18% GST', 'is_tax_exempt' => ($gstRate <= 0)];
+    $taxInfo = $resolution['tax'] ?? ['mode' => 'gst_18', 'rate' => $gstRate, 'label' => '18% GST', 'short_label' => '18% GST', 'is_tax_exempt' => ($gstRate <= 0), 'hide_tax_on_bill' => false];
     $effectiveTaxRate = (float) ($taxInfo['rate'] ?? $gstRate ?? 0);
-    $effectiveTaxAmount = $effectiveTaxRate > 0 ? round($grossTotal * ($effectiveTaxRate / 100), 2) : 0.0;
+    $usePassedTaxAmount = ($effectiveTaxRate > 0)
+        && (($markupPercent ?? 0) <= 0.0001)
+        && empty($taxInfo['is_tax_exempt'])
+        && isset($gstAmount)
+        && (float) $gstAmount > 0
+        && abs($effectiveTaxRate - (float) ($gstRate ?? 0)) < 0.01;
+    $effectiveTaxAmount = $effectiveTaxRate > 0
+        ? ($usePassedTaxAmount ? round((float) $gstAmount, 2) : round($grossTotal * ($effectiveTaxRate / 100), 2))
+        : 0.0;
     $effectiveGrandTotal = round($grossTotal + $effectiveTaxAmount, 2);
-    $showTaxRow = !$taxInfo['is_tax_exempt'] && $effectiveTaxRate > 0;
+    $showsTaxBreakdown = in_array($docType, ['sales_tax_invoice', 'sindh_sales_tax_invoice', 'comparative_statement'], true);
+    $hideTaxOnBill = !empty($taxInfo['hide_tax_on_bill']) || (($taxInfo['mode'] ?? '') === 'without_tax');
+    $showTaxRow = ($effectiveTaxRate > 0 && empty($taxInfo['is_tax_exempt'])) && ($showsTaxBreakdown || !$hideTaxOnBill);
     $taxLabelShort = $taxInfo['short_label'] ?? ($effectiveTaxRate . '% Tax');
     $isQuotation = ($docType === 'quotation');
     $docTitle = $isQuotation ? 'QUOTATION' : 'INVOICE';

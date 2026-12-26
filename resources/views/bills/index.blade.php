@@ -295,7 +295,7 @@
                                                  class="absolute right-0 z-30 mt-1.5 w-60 rounded-xl bg-white p-1.5 shadow-xl border border-slate-200 divide-y divide-slate-100 text-left font-sans text-xs" 
                                                  style="display: none;">
                                                 <div class="py-1">
-                                                    <a href="{{ route('bills.edit', $bill) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold transition mb-0.5">
+                                                    <a href="{{ route('bills.create', ['edit' => $bill->id]) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold transition mb-0.5">
                                                         <i class="fa-solid fa-pen text-emerald-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Edit Bill</span>
                                                     </a>

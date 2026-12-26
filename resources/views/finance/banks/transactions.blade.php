@@ -188,7 +188,7 @@
                             </div>
 
                             <div class="bnk-wave-kpi kpi-red">
-                                <div class="bnk-wave-ico"><i class="fa-solid fa-right-left"></i></div>
+                                <div class="bnk-wave-ico"><i class="fa-solid fa-circle-arrow-up"></i></div>
                                 <div class="bnk-wave-body">
                                     <div class="bnk-wave-lbl">Today Withdrawals</div>
                                     <div class="bnk-wave-val" style="color:#B91C1C;">

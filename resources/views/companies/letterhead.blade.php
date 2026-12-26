@@ -183,19 +183,19 @@
         /* 3-Panel Designer Workspace (Left Panel | Wide Center A4 Preview | Right Panel) */
         .lhd-workspace {
             display: grid;
-            grid-template-columns: 270px minmax(460px, 1fr) 280px;
+            grid-template-columns: 300px minmax(480px, 1fr) 310px;
             gap: 14px;
             align-items: start;
         }
         @media (max-width: 1560px) {
             .lhd-workspace {
-                grid-template-columns: 244px minmax(360px, 1fr) 252px;
+                grid-template-columns: 286px minmax(400px, 1fr) 292px;
                 gap: 12px;
             }
         }
-        @media (max-width: 1220px) {
+        @media (max-width: 1280px) {
             .lhd-workspace {
-                grid-template-columns: 224px minmax(320px, 1fr) 232px;
+                grid-template-columns: 264px minmax(320px, 1fr) 270px;
                 gap: 10px;
             }
         }
@@ -213,11 +213,12 @@
         @media (min-width: 1021px) {
             .lhd-side-col {
                 position: sticky;
-                top: 12px;
-                max-height: calc(100vh - 96px);
+                top: 78px;
+                max-height: calc(100vh - 94px);
                 overflow-y: auto;
                 overscroll-behavior: contain;
                 padding-right: 4px;
+                padding-bottom: 6px;
                 scrollbar-width: thin;
                 scrollbar-color: #93C5FD #EAF2FD;
             }
@@ -234,8 +235,9 @@
             }
             .lhd-center-card {
                 position: sticky;
-                top: 12px;
-                max-height: calc(100vh - 96px);
+                top: 78px;
+                height: calc(100vh - 94px);
+                max-height: calc(100vh - 94px);
             }
         }
         .lhd-panel-card {
@@ -245,6 +247,7 @@
             overflow: hidden;
             box-shadow: 0 4px 12px rgba(21, 101, 192, 0.10);
             min-width: 0;
+            flex-shrink: 0;
         }
         .lhd-lock-strip {
             display: flex;
@@ -261,12 +264,12 @@
         .lhd-lock-tab {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
-            padding: 6px 12px;
+            padding: 5px 11px;
             white-space: nowrap;
         }
         .lhd-lock-ico {
@@ -283,7 +286,7 @@
             box-shadow: 0 1px 4px rgba(0, 38, 100, 0.18);
         }
         .lhd-curved-cap { width: 28px; min-height: 44px; flex-shrink: 0; display: block; margin-left: -1px; }
-        .lhd-strip-right { display: flex; align-items: center; gap: 6px; padding: 6px 0; flex-wrap: wrap; }
+        .lhd-strip-right { display: flex; align-items: center; gap: 5px; padding: 5px 10px; flex-wrap: wrap; }
         .lhd-card-body { padding: 14px 15px; }
         .lhd-panel-head {
             display: none;
@@ -343,12 +346,13 @@
             flex-wrap: wrap;
             align-items: stretch;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             min-height: 46px;
-            padding-right: 14px;
+            flex-shrink: 0;
         }
         .lhd-tab-group {
             display: inline-flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 4px;
             padding: 3px;
@@ -357,13 +361,14 @@
             border-radius: 8px;
         }
         .lhd-tab-btn {
-            padding: 5px 10px;
+            padding: 4px 8px;
             border-radius: 6px;
             border: none;
-            font-size: 0.74rem;
+            font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s ease;
+            white-space: nowrap;
         }
         .lhd-tab-btn.is-active {
             background: #1f62d6;
@@ -383,13 +388,18 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            flex: 1 1 auto;
-            min-height: 360px;
-            max-height: calc(100vh - 165px);
+            flex: 1 1 0;
+            min-height: 0;
             overflow-y: auto;
             overflow-x: auto;
             scrollbar-width: thin;
             scrollbar-color: #0866D9 #D5E5F8;
+        }
+        @media (max-width: 1020px) {
+            .lhd-preview-stage-wrap {
+                flex: 0 0 auto;
+                min-height: 420px;
+            }
         }
         .lhd-preview-stage-wrap::-webkit-scrollbar {
             width: 8px;
@@ -735,43 +745,43 @@
                             </div>
                             <div class="lhd-card-body">
 
-                            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                            <div style="display: flex; flex-direction: column; gap: 11px;">
                                 <div x-show="form.letterhead_type === 'header_footer'">
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between;">
+                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
                                         <span>Header Height</span>
-                                        <span style="color: #1f62d6; font-family: monospace;" x-text="form.header_height + 'px'"></span>
+                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.header_height + 'px'"></span>
                                     </label>
                                     <input type="range" min="40" max="300" step="5" x-model.number="form.header_height" @input="activePreviewSource = 'custom'" name="header_height" style="width: 100%; accent-color: #1f62d6;">
                                 </div>
 
                                 <div x-show="form.letterhead_type === 'header_footer'">
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between;">
+                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
                                         <span>Footer Height</span>
-                                        <span style="color: #1f62d6; font-family: monospace;" x-text="form.footer_height + 'px'"></span>
+                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.footer_height + 'px'"></span>
                                     </label>
                                     <input type="range" min="20" max="250" step="5" x-model.number="form.footer_height" @input="activePreviewSource = 'custom'" name="footer_height" style="width: 100%; accent-color: #1f62d6;">
                                 </div>
 
                                 <div>
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between;">
+                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
                                         <span>Top Margin</span>
-                                        <span style="color: #1f62d6; font-family: monospace;" x-text="form.body_top_margin + 'px'"></span>
+                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.body_top_margin + 'px'"></span>
                                     </label>
                                     <input type="range" min="30" max="400" step="5" x-model.number="form.body_top_margin" @input="activePreviewSource = 'custom'" name="body_top_margin" style="width: 100%; accent-color: #1f62d6;">
                                 </div>
 
                                 <div>
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between;">
+                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
                                         <span>Bottom Margin</span>
-                                        <span style="color: #1f62d6; font-family: monospace;" x-text="form.body_bottom_margin + 'px'"></span>
+                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.body_bottom_margin + 'px'"></span>
                                     </label>
                                     <input type="range" min="20" max="300" step="5" x-model.number="form.body_bottom_margin" @input="activePreviewSource = 'custom'" name="body_bottom_margin" style="width: 100%; accent-color: #1f62d6;">
                                 </div>
 
-                                <div style="grid-column: span 2;">
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between;">
+                                <div>
+                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
                                         <span>Left &amp; Right Side Margin</span>
-                                        <span style="color: #1f62d6; font-family: monospace;" x-text="form.body_side_margin + 'px'"></span>
+                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.body_side_margin + 'px'"></span>
                                     </label>
                                     <input type="range" min="15" max="100" step="5" x-model.number="form.body_side_margin" @input="activePreviewSource = 'custom'" name="body_side_margin" style="width: 100%; accent-color: #1f62d6;">
                                 </div>
@@ -1210,18 +1220,18 @@
 
                             <!-- Preview Typography Controls -->
                             <div style="margin-top: 12px; padding: 11px 12px; border-radius: 9px; background: #f8fafd; border: 1px solid #d5e0ec;">
-                                <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;">
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
                                     <div>
-                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px;">
                                             <label class="lhd-label" style="margin: 0;">Preview Font</label>
                                             @if($lhdCanUploadFont)
                                                 <button type="button" @click="uploadFontModalOpen = true"
-                                                        style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #93C5FD; background: #EFF6FF; color: #0052B4; font-size: 11px; font-weight: 800; cursor: pointer;">
+                                                        style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #93C5FD; background: #EFF6FF; color: #0052B4; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;">
                                                     <i class="fa-solid fa-plus"></i><span>Add Custom Font</span>
                                                 </button>
                                             @endif
                                         </div>
-                                        <select x-model="previewFontFamily" @change="activePreviewSource = 'custom'" class="lhd-select" style="padding: 5px 8px;">
+                                        <select x-model="previewFontFamily" @change="activePreviewSource = 'custom'" class="lhd-select" style="padding: 6px 8px;">
                                             <optgroup label="Theme Fonts">
                                                 <option value="'Calibri Light', 'Carlito', 'Segoe UI', Arial, sans-serif">Calibri Light (Headings)</option>
                                                 <option value="Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif">Calibri (Body)</option>
@@ -1240,13 +1250,13 @@
                                             </optgroup>
                                         </select>
                                     </div>
-                                    <div>
-                                        <label class="lhd-label">Size</label>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                        <label class="lhd-label" style="margin: 0;">Font Size</label>
                                         <div style="display: inline-flex; gap: 4px;">
                                             <template x-for="sz in [11, 12, 13]">
                                                 <button type="button" @click="previewFontSize = sz; activePreviewSource = 'custom'"
                                                         :style="previewFontSize === sz ? 'background: #1f62d6; color: #ffffff; border-color: #1f62d6;' : 'background: #ffffff; color: #0e2443; border-color: #cbd5e1;'"
-                                                        style="padding: 5px 8px; border-radius: 6px; border: 1px solid; font-size: 0.72rem; font-weight: 700; cursor: pointer;"
+                                                        style="padding: 5px 10px; border-radius: 6px; border: 1px solid; font-size: 0.72rem; font-weight: 700; cursor: pointer;"
                                                         x-text="sz + 'px'"></button>
                                             </template>
                                         </div>
@@ -1256,11 +1266,11 @@
                         </div>
                         </div>
 
-                        <!-- Save Settings Card (Pinned cleanly at bottom of Right Panel) -->
-                        <div class="lhd-panel-card" style="position: sticky; bottom: 16px;">
-                            <div style="padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F8FBFF;">
+                        <!-- Save Settings Card (Clean non-overlapping footer of Right Panel) -->
+                        <div class="lhd-panel-card">
+                            <div style="padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #F8FBFF;">
                                 <span style="font-size: 0.74rem; font-weight: 700; color: #0B2863;">Changes save per company.</span>
-                                <button type="submit" class="lhd-btn" style="background: #16A34A; border: 1.5px solid #15803D; color: #FFFFFF;">
+                                <button type="submit" class="lhd-btn" style="background: #16A34A; border: 1.5px solid #15803D; color: #FFFFFF; width: 100%;">
                                     <i class="fa-solid fa-floppy-disk"></i>
                                     <span>Save Letterhead Settings</span>
                                 </button>

@@ -328,7 +328,7 @@
         <div class="ra-sale-bar">SALE TYPE: {{ strtoupper($subj) }}</div>
 
         <div class="ra-tbl-shell" style="margin-bottom: 24px;">
-            <table class="ra-grid-tbl">
+            <table class="orig-items-table ra-grid-tbl">
                 <thead>
                     <tr>
                         <th style="width: 7%;">QTY</th>
@@ -348,9 +348,9 @@
                             $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                             $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                         @endphp
-                        <tr>
+                        <tr class="orig-item-row">
                             <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
+                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                             @if($idx === 0)
                                 <td rowspan="{{ $itemCount }}" style="text-align: center; font-weight: 700; font-size: 10.5pt; border-bottom: none;">{{ $stiUnitMerged }}</td>
                                 <td rowspan="{{ $itemCount }}" style="text-align: center; font-weight: 700; font-size: 10.5pt; border-bottom: none;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
@@ -430,7 +430,7 @@
         <div style="border-top: 1.5px solid #000000; margin: 0 0 24px;"></div>
 
         <div class="ra-tbl-shell" style="margin-bottom: 30px;">
-            <table class="ra-grid-tbl is-zebra">
+            <table class="orig-items-table ra-grid-tbl is-zebra">
                 <thead>
                     <tr>
                         <th style="width: 10%;">S. #.</th>
@@ -446,9 +446,9 @@
                             $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                             $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                         @endphp
-                        <tr>
+                        <tr class="orig-item-row">
                             <td style="text-align: center;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
+                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         </tr>
                     @endforeach
@@ -508,7 +508,7 @@
         </div>
 
         <div class="ra-tbl-shell">
-            <table class="ra-grid-tbl is-zebra">
+            <table class="orig-items-table ra-grid-tbl is-zebra">
                 <thead>
                     <tr>
                         <th class="ra-sr-col" style="width: 9%;">S. #.</th>
@@ -528,9 +528,9 @@
                             $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                             $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                         @endphp
-                        <tr>
+                        <tr class="orig-item-row">
                             <td style="text-align: center;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
+                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
@@ -658,7 +658,7 @@
         <div class="ra-sale-bar">SALE TYPE: {{ strtoupper($subj) }}</div>
 
         <div class="ra-tbl-shell">
-            <table class="ra-grid-tbl is-zebra">
+            <table class="orig-items-table ra-grid-tbl is-zebra">
                 <thead>
                     <tr>
                         <th class="ra-sr-col" style="width: 9%;">S. #.</th>
@@ -678,9 +678,9 @@
                             $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                             $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                         @endphp
-                        <tr>
+                        <tr class="orig-item-row">
                             <td style="text-align: center;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{{ $desc }}</td>
+                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                             <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                             <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>

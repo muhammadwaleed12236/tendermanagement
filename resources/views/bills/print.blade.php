@@ -327,7 +327,7 @@
     @php
         $hasUnit = $bill->items->contains(fn($i) => !empty($i->unit));
     @endphp
-    <table class="items-table">
+    <table class="orig-items-table items-table">
         <thead>
             <tr>
                 <th style="width: 40px;" class="text-center">S. #.</th>
@@ -342,9 +342,9 @@
         </thead>
         <tbody>
             @forelse($bill->items as $idx => $item)
-                <tr>
+                <tr class="orig-item-row">
                     <td class="text-center">{{ $idx + 1 }}</td>
-                    <td>{{ $item->item_name }}</td>
+                    <td>{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item->item_name) !!}</td>
                     @if($hasUnit)
                         <td class="text-center">{{ $item->unit ?: '-' }}</td>
                     @endif
@@ -361,16 +361,22 @@
     </table>
 
     <!-- 5. Totals Box (Image 2 Style) -->
+    @php
+        $printTaxCfg = app(\App\Services\CompanyTemplateResolver::class)->resolveTaxConfiguration($bill);
+        $hidePrintTaxRows = !empty($printTaxCfg['hide_tax_on_bill']);
+    @endphp
     <div class="totals-container">
         <table class="totals-table">
-            <tr>
-                <td style="font-weight: bold; width: 50%;">Amount</td>
-                <td class="text-right" style="font-weight: bold;">{{ number_format($bill->gross_amount) }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: bold;">{{ $bill->gst_rate > 0 ? (int)$bill->gst_rate . '%' : '18%' }} GST</td>
-                <td class="text-right" style="font-weight: bold;">{{ number_format($bill->gst_amount) }}</td>
-            </tr>
+            @if(!$hidePrintTaxRows && (empty($printTaxCfg['is_tax_exempt']) || (float) $bill->gst_amount > 0))
+                <tr>
+                    <td style="font-weight: bold; width: 50%;">Amount</td>
+                    <td class="text-right" style="font-weight: bold;">{{ number_format($bill->gross_amount) }}</td>
+                </tr>
+                <tr>
+                    <td style="font-weight: bold;">{{ $printTaxCfg['short_label'] ?? (($bill->gst_rate > 0 ? rtrim(rtrim(number_format((float)$bill->gst_rate, 2), '0'), '.') . '%' : '18%') . ' GST') }}</td>
+                    <td class="text-right" style="font-weight: bold;">{{ number_format($bill->gst_amount) }}</td>
+                </tr>
+            @endif
             @if($bill->tax_deduction > 0)
                 <tr>
                     <td style="color: #b91c1c;">Deduction</td>

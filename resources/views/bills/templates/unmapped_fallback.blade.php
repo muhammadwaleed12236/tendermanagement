@@ -46,7 +46,7 @@
         Subject: <span style="text-decoration: underline;">{{ $subjectText }}</span>
     </div>
 
-    <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+    <table class="orig-items-table" style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
         <thead>
             <tr style="background: #0e2443; color: #ffffff;">
                 <th style="border: 1px solid #0e2443; padding: 7px 6px; width: 7%; text-align: center;">S.#</th>
@@ -69,9 +69,9 @@
                     $rowTax = round($rowExcl * ($effectiveTaxRate / 100), 2);
                     $rowIncl = $rowExcl + $rowTax;
                 @endphp
-                <tr>
+                <tr class="orig-item-row">
                     <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center;">{{ $idx + 1 }}</td>
-                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px;">{{ $item['name'] }}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</td>
                     <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center;">{{ rtrim(rtrim(number_format($item['qty'], 2), '0'), '.') }} {{ $item['unit'] }}</td>
                     @if(!$isNonFinancial)
                         <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right;">{{ number_format($item['unit_price'], 2) }}</td>
@@ -88,24 +88,24 @@
 
     @if(!$isNonFinancial)
         <div class="orig-avoid-break" style="width: 300px; margin-left: auto; margin-top: 14px; border: 1px solid #cbd5e1; font-size: 10pt;">
-            <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">
-                <span>Subtotal:</span>
-                <strong>PKR {{ number_format($grossTotal, 2) }}</strong>
-            </div>
             @if($showTaxRow)
+                <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">
+                    <span>Subtotal:</span>
+                    <strong>PKR {{ number_format($grossTotal, 2) }}</strong>
+                </div>
                 <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">
                     <span>Tax ({{ $taxLabelShort }}):</span>
                     <strong>PKR {{ number_format($effectiveTaxAmount, 2) }}</strong>
                 </div>
             @endif
             <div style="display: flex; justify-content: space-between; padding: 8px 10px; background: #0e2443; color: #ffffff; font-weight: 800;">
-                <span>Grand Total:</span>
+                <span>{{ $showTaxRow ? 'Grand Total:' : 'Total Amount:' }}</span>
                 <span>PKR {{ number_format($effectiveGrandTotal, 2) }}</span>
             </div>
         </div>
     @endif
 
-    <div class="orig-avoid-break" style="display: flex; justify-content: space-between; margin-top: 64px; font-size: 10pt; font-weight: 700;">
+    <div class="orig-avoid-break orig-sig-block" style="display: flex; justify-content: space-between; margin-top: 64px; font-size: 10pt; font-weight: 700;">
         <div style="width: 220px; border-top: 1px solid #0f172a; text-align: center; padding-top: 6px;">For {{ $vendorName }}</div>
         @if($isNonFinancial)
             <div style="width: 220px; border-top: 1px solid #0f172a; text-align: center; padding-top: 6px;">Received By</div>

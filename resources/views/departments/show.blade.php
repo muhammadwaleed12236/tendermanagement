@@ -18,10 +18,13 @@
             overflow-x: clip;
         }
         .ds-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
-        .ds-shell *::before,
-        .ds-shell *::after {
+        .ds-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands)::before,
+        .ds-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands)::after {
             box-sizing: border-box;
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-style: normal !important;
+        }
+        i.fa-solid::before, i.fa-regular::before, i.fa-brands::before {
             font-style: normal !important;
         }
         .ds-exp-red {
@@ -181,7 +184,7 @@
             display: flex;
             flex-wrap: nowrap;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             position: relative;
             z-index: 3;
             flex-shrink: 0;
@@ -194,15 +197,15 @@
         }
         .ds-banner-pill {
             position: relative;
-            width: 158px;
-            min-width: 158px;
-            max-width: 158px;
-            flex: 0 0 158px;
-            height: 50px;
+            width: 164px;
+            min-width: 164px;
+            max-width: 164px;
+            flex: 0 0 164px;
+            height: 52px;
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #D3E1F1;
             color: #000000;
             box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
             overflow: visible;
@@ -212,18 +215,18 @@
             width: 100%;
             height: 100%;
             min-width: 0;
-            text-align: center;
+            text-align: left;
         }
         .ds-banner-pill-lbl {
             position: absolute;
-            top: 6px;
-            left: 8px;
-            right: 26px;
+            top: 7px;
+            left: 14px;
+            right: 28px;
             display: block;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 500;
             color: #475569;
-            text-align: center;
+            text-align: left;
             letter-spacing: 0;
             line-height: 1.1;
             margin: 0;
@@ -240,26 +243,26 @@
         .ds-year-inline-sel {
             width: 100% !important;
             height: 50px !important;
-            padding: 19px 26px 5px 8px !important;
+            padding: 22px 30px 6px 14px !important;
             margin: 0 !important;
             border: none !important;
-            border-radius: 10px !important;
+            border-radius: 9px !important;
             background-color: transparent !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.6' stroke='%230B1E5B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.4' stroke='%230052B4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
             background-repeat: no-repeat !important;
-            background-position: right 10px center !important;
-            background-size: 12px 12px !important;
+            background-position: right 12px center !important;
+            background-size: 13px 13px !important;
             appearance: none !important;
             -webkit-appearance: none !important;
             -moz-appearance: none !important;
             color: #000000 !important;
-            font-size: 13.5px !important;
-            font-weight: 800 !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
             line-height: 1.2 !important;
             display: flex !important;
             align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
             box-shadow: none !important;
             cursor: pointer;
             outline: none !important;
@@ -270,7 +273,7 @@
         }
         .ds-banner-menu {
             position: absolute;
-            top: calc(100% + 5px);
+            top: calc(100% + 6px);
             left: 0;
             width: 100%;
             background: #FFFFFF;
@@ -290,17 +293,17 @@
             background: transparent;
             color: #0F172A;
             font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-            padding: 8px 24px 8px 24px;
+            font-weight: 600;
+            text-align: left;
+            padding: 8px 26px 8px 12px;
             border-radius: 7px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
             transition: background 0.12s ease, color 0.12s ease;
         }
-        .ds-banner-opt i { position: absolute; right: 8px; font-size: 11px; }
+        .ds-banner-opt i { position: absolute; right: 10px; font-size: 11px; }
         .ds-banner-opt:hover { background: #EFF6FF; color: #0052B4; }
         .ds-banner-opt.is-selected { background: #0066CC; color: #FFFFFF; }
 
@@ -1634,92 +1637,135 @@
         </div>
     </div>
 
-    <!-- Lock PDF Budget Detail & Object Heads Allocation Modal (Redesigned — Zero Old Dark Slate) -->
-    <div id="budget-detail-modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="if (event.target === this) closeBudgetDetailModal()">
-        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 980px; background: #FFFFFF; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.28); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
-            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 74px; padding: 12px 20px;">
+    <!-- Lock PDF Budget Detail & Object Heads Allocation Modal (Matched Full ERP Theme) -->
+    <div id="budget-detail-modal-overlay" style="z-index: 9990; padding: 20px 16px;" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto" onclick="if (event.target === this) closeBudgetDetailModal()">
+        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 1020px; background: #EDF4FC; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.30); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
+            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 76px; padding: 14px 22px;">
                 <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
+                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#1E88E5" fill-opacity="0.28"/>
                 </svg>
                 <div class="ds-banner-left">
-                    <div class="ds-banner-icon" style="width: 42px; height: 42px; font-size: 13px; font-weight: 800; background: #0866D9;">
+                    <div class="ds-banner-icon" style="width: 46px; height: 46px; font-size: 13px; font-weight: 800; background: #FF9800; color: #FFFFFF;">
                         <span id="modal-head-dept-code">{{ $department->code }}</span>
                     </div>
-                    <div class="ds-banner-divider" style="height: 36px;"></div>
+                    <div class="ds-banner-divider" style="height: 38px;"></div>
                     <div>
-                        <h3 class="ds-banner-title" style="font-size: 17px;" id="modal-head-dept-name">{{ $department->name }}</h3>
-                        <p style="margin: 2px 0 0; font-size: 11.5px; color: #E3F2FD;">Detail Object Desc &amp; Head-wise Budget Allocation (Original &amp; Released Breakdown)</p>
+                        <h3 class="ds-banner-title" style="font-size: 18px;" id="modal-head-dept-name">{{ $department->name }}</h3>
+                        <p style="margin: 2px 0 0; font-size: 12px; color: #E3F2FD; font-weight: 500;">Detail Object Desc &amp; Head-Wise Budget Allocation (Original &amp; Released Breakdown)</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeBudgetDetailModal()" style="position: relative; z-index: 3; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer;">&times;</button>
+                <button type="button" onclick="closeBudgetDetailModal()" aria-label="Close modal" style="position: relative; z-index: 3; border: 1.5px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.16); color: #FFFFFF; width: 34px; height: 34px; border-radius: 9px; font-size: 16px; font-weight: 700; cursor: pointer; display:inline-flex; align-items:center; justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="px-5 py-3 bg-[#F4F8FF] border-b border-[#B6D4F6] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
-                <div class="p-2.5 bg-white rounded-xl border border-[#9DC0EC]">
-                    <span class="text-[11px] font-bold text-[#0B2863] block">Sanctioned Ceiling</span>
-                    <span class="text-sm font-extrabold text-slate-900" id="modal-dept-allocated-badge">PKR {{ number_format($totalAllocated) }}</span>
+            <div style="padding: 14px 20px; background: #F4F8FF; border-bottom: 1.5px solid #B6D4F6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex-shrink: 0;">
+                <div class="ds-kpi-card ds-pal-blue" style="min-height: 76px; padding: 10px 14px;">
+                    <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
+                    <div class="ds-kpi-left-wrap" style="gap: 10px;">
+                        <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-landmark"></i></div>
+                        <div class="ds-kpi-text" style="text-align: left;">
+                            <div class="ds-kpi-title" style="font-size: 11.5px; color: #1E3A8A;">Sanctioned Ceiling</div>
+                            <div class="ds-kpi-amount" style="font-size: 14.5px; color: #0B2863;" id="modal-dept-allocated-badge">PKR {{ number_format($totalAllocated) }}</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="p-2.5 bg-white rounded-xl border border-[#93C5FD]">
-                    <span class="text-[11px] font-bold text-[#0052B4] block">Allocated in Heads</span>
-                    <span class="text-sm font-extrabold text-[#0052B4]" id="modal-dept-heads-sum">PKR 0.00</span>
+                <div class="ds-kpi-card ds-pal-royal" style="min-height: 76px; padding: 10px 14px;">
+                    <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
+                    <div class="ds-kpi-left-wrap" style="gap: 10px;">
+                        <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-diagram-project"></i></div>
+                        <div class="ds-kpi-text" style="text-align: left;">
+                            <div class="ds-kpi-title" style="font-size: 11.5px; color: #0052B4;">Allocated in Heads</div>
+                            <div class="ds-kpi-amount" style="font-size: 14.5px; color: #0052B4;" id="modal-dept-heads-sum">PKR 0.00</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="p-2.5 bg-white rounded-xl border border-[#FDBA74]">
-                    <span class="text-[11px] font-bold text-[#C2410C] block">Unallocated Ceiling</span>
-                    <span class="text-sm font-extrabold text-[#C2410C]" id="modal-dept-unallocated">PKR 0.00</span>
+                <div class="ds-kpi-card ds-pal-rose" style="min-height: 76px; padding: 10px 14px;">
+                    <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
+                    <div class="ds-kpi-left-wrap" style="gap: 10px;">
+                        <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="ds-kpi-text" style="text-align: left;">
+                            <div class="ds-kpi-title" style="font-size: 11.5px; color: #BE123C;">Unallocated Ceiling</div>
+                            <div class="ds-kpi-amount" style="font-size: 14.5px; color: #DC2626;" id="modal-dept-unallocated">PKR 0.00</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="p-2.5 bg-white rounded-xl border border-[#6EE7B7]">
-                    <span class="text-[11px] font-bold text-[#15803D] block">Total Released in Heads</span>
-                    <span class="text-sm font-extrabold text-[#15803D]" id="modal-dept-heads-released">PKR 0.00</span>
+                <div class="ds-kpi-card ds-pal-green" style="min-height: 76px; padding: 10px 14px;">
+                    <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
+                    <div class="ds-kpi-left-wrap" style="gap: 10px;">
+                        <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                        <div class="ds-kpi-text" style="text-align: left;">
+                            <div class="ds-kpi-title" style="font-size: 11.5px; color: #15803D;">Total Released in Heads</div>
+                            <div class="ds-kpi-amount" style="font-size: 14.5px; color: #15803D;" id="modal-dept-heads-released">PKR 0.00</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="p-5 overflow-y-auto space-y-4 flex-1">
-                <div class="ds-table-outer">
-                    <table class="ds-lock-table" style="min-width: 100%; font-size: 12px;">
-                        <thead>
-                            <tr>
-                                <th style="width: 76px;">Year</th>
-                                <th>Detail Object Desc</th>
-                                <th>Original Budget</th>
-                                <th>Expenditure</th>
-                                <th>Released Budget</th>
-                                <th>Released Balance</th>
-                                <th style="width: 82px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="modal-heads-tbody">
-                            <!-- Populated dynamically via JS -->
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2" style="text-align: right; padding-right: 12px;">Total:</td>
-                                <td id="modal-foot-original">0</td>
-                                <td id="modal-foot-expenditure" style="color: #DC2626;">0</td>
-                                <td id="modal-foot-released" style="color: #0052B4;">0</td>
-                                <td id="modal-foot-balance" style="color: #15803D;">0</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
+            <div style="padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1;">
+                <div class="ds-lock-section">
+                    <div class="ds-section-strip">
+                        <div class="ds-tab-group">
+                            <div class="ds-section-tab" style="min-width: 240px;">
+                                <span class="ds-tab-ico" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+                                <span>Object Head Breakdown</span>
+                            </div>
+                            <svg class="ds-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                    </div>
+                    <div style="padding: 14px;">
+                        <div class="ds-table-outer">
+                            <table class="ds-lock-table" style="min-width: 100%; font-size: 12.5px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 96px;">Year</th>
+                                        <th style="text-align: left !important;">Detail Object Desc</th>
+                                        <th>Original Budget</th>
+                                        <th>Expenditure</th>
+                                        <th>Released Budget</th>
+                                        <th>Released Balance</th>
+                                        <th style="width: 92px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modal-heads-tbody">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="2" style="text-align: right; padding-right: 12px;">Total:</td>
+                                        <td id="modal-foot-original">0</td>
+                                        <td id="modal-foot-expenditure" style="color: #DC2626; font-weight: 800;">0</td>
+                                        <td id="modal-foot-released" style="color: #0052B4;">0</td>
+                                        <td id="modal-foot-balance" style="color: #15803D;">0</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Add New Head Form Card (Lock PDF) -->
-                <div class="p-4 bg-[#F8FBFF] rounded-xl border border-[#9DC0EC] space-y-3">
-                    <div class="flex items-center justify-between border-b border-[#DCE8F8] pb-2">
-                        <h4 class="font-bold text-xs text-[#0B2863] flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-blue-100 text-[#0052B4] flex items-center justify-center font-bold text-[11px]">+</span>
-                            Add / Allocate Budget to Object Head
-                        </h4>
-                        <span class="text-[11px] text-slate-500 font-semibold">Assign ceiling &amp; released funds</span>
+                <!-- Add New Head Form Card (Locked Royal Blue Curved-Tab Theme) -->
+                <div class="ds-lock-section">
+                    <div class="ds-section-strip">
+                        <div class="ds-tab-group">
+                            <div class="ds-section-tab" style="min-width: 280px;">
+                                <span class="ds-tab-ico" aria-hidden="true"><i class="fa-solid fa-circle-plus"></i></span>
+                                <span>Add / Allocate Budget to Object Head</span>
+                            </div>
+                            <svg class="ds-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                        <div class="ds-strip-right">
+                            <span style="font-size: 12px; font-weight: 700; color: #0052B4; background: #EFF6FF; border: 1px solid #93C5FD; padding: 4px 10px; border-radius: 999px;">Assign ceiling &amp; released funds</span>
+                        </div>
                     </div>
 
-                    <form id="add-head-form" onsubmit="submitAddHeadForm(event)" class="space-y-3">
+                    <form id="add-head-form" onsubmit="submitAddHeadForm(event)" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF;">
                         <input type="hidden" id="form-dept-id" value="{{ $department->id }}">
 
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Quarter</label>
-                                <select id="form-head-quarter" class="ds-cselect-filter w-full h-9">
+                        <div style="display: grid; grid-template-columns: 120px minmax(220px, 1.8fr) repeat(3, minmax(120px, 1fr)) auto; gap: 10px; align-items: end;">
+                            <div>
+                                <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Quarter</label>
+                                <select id="form-head-quarter" class="ds-cselect-filter" style="width: 100%; height: 38px;">
                                     <option value="1st Qtr">1st Qtr</option>
                                     <option value="2nd Qtr">2nd Qtr</option>
                                     <option value="3rd Qtr">3rd Qtr</option>
@@ -1727,9 +1773,9 @@
                                 </select>
                             </div>
 
-                            <div class="sm:col-span-4">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Select Detail Object Desc / Head</label>
-                                <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="ds-cselect-filter w-full">
+                            <div>
+                                <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Detail Object Desc / Head</label>
+                                <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="ds-cselect-filter" style="width: 100%; height: 38px;">
                                     <option value="">-- Choose Standard Object Head --</option>
                                     <option value="A03302-WATER">A03302-WATER</option>
                                     <option value="A03806-TRANSPORTATION OF GOODS">A03806-TRANSPORTATION OF GOODS</option>
@@ -1748,37 +1794,36 @@
                                     <option value="A12703-I.T. EQUIPMENT">A12703-I.T. EQUIPMENT</option>
                                     <option value="CUSTOM">-- Custom Object Head --</option>
                                 </select>
-                                <input type="text" id="form-head-custom" placeholder="e.g. A03999-SPECIAL PROCUREMENT" class="hidden w-full text-xs rounded-lg border-slate-300 mt-1 py-1.5 font-bold">
+                                <input type="text" id="form-head-custom" placeholder="e.g. A03999-SPECIAL PROCUREMENT" class="hidden" style="width:100%; height:36px; margin-top:6px; padding:0 10px; border:1.5px solid #9DC0EC; border-radius:8px; font-size:12.5px; font-weight:700; color:#0B2863;">
                             </div>
 
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Original Budget <span class="text-rose-500">*</span></label>
-                                <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right h-9">
+                            <div>
+                                <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Original Budget <span style="color:#DC2626;">*</span></label>
+                                <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #0F172A; background: #FFFFFF;">
                             </div>
 
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1">Released Budget</label>
-                                <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#0052B4] h-9">
+                            <div>
+                                <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Released Budget</label>
+                                <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #0052B4; background: #FFFFFF;">
                             </div>
 
-                            <div class="sm:col-span-2">
-                                <button type="submit" id="btn-save-head" class="ds-btn ds-btn-primary w-full" style="background: #087A20; justify-content: center;">
-                                    + Add Head
+                            <div>
+                                <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;" title="Leave blank for no bill limit">Max 1-Bill Limit</label>
+                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #B45309; background: #FFFFFF;">
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:4px;">
+                                <button type="submit" id="btn-save-head" class="ds-btn ds-btn-primary" style="height: 38px; padding: 0 18px;">
+                                    <i class="fa-solid fa-plus"></i><span>Add Head</span>
                                 </button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1">
-                            <div class="sm:col-span-4">
-                                <label class="block text-[11px] font-bold text-[#0B2863] mb-1" title="Leave blank for no bill limit">Max 1-Bill Limit (Optional)</label>
-                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" class="w-full text-xs rounded-lg border-slate-300 py-1.5 font-bold text-right text-[#B45309] h-8">
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
 
-            <div class="px-5 py-3 bg-[#F4F8FF] border-t border-[#B6D4F6] flex items-center justify-between shrink-0">
-                <span class="text-[11.5px] text-slate-500 font-semibold">Changes are saved directly to this department's ledger.</span>
+            <div style="padding: 12px 20px; background: #F5F8FE; border-top: 1.5px solid #B6D4F6; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
+                <span style="font-size: 12px; color: #475569; font-weight: 600;"><i class="fa-solid fa-circle-info" style="color:#0052B4; margin-right:5px;"></i>Changes are saved directly to this department's ledger.</span>
                 <button type="button" onclick="closeBudgetDetailModal()" class="ds-btn ds-btn-primary">Done / Close</button>
             </div>
         </div>
@@ -1786,7 +1831,8 @@
 
     <!-- LOCK PDF EXPENDITURE & CLEARED BILLS MODAL (Opened by 'Total Expenditure' KPI Box) -->
     <div id="expenditure-bills-modal"
-         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+         style="z-index: 9990; padding: 20px 16px;"
+         class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center"
          onclick="if (event.target === this) closeExpenditureBillsModal()">
         <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 960px; background: #FFFFFF; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.28); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;">
             <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 74px; padding: 12px 20px;">
@@ -2457,8 +2503,10 @@
             document.getElementById('form-head-bill-limit').value = h.max_one_bill_limit || '';
 
             const btn = document.getElementById('btn-save-head');
-            btn.textContent = 'Update Head';
-            btn.className = 'w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm transition';
+            btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Update Head</span>';
+            btn.className = 'ds-btn ds-btn-primary w-full';
+            btn.style.height = '38px';
+            btn.style.padding = '0 16px';
 
             let cancelBtn = document.getElementById('btn-cancel-edit-head');
             if (!cancelBtn) {
@@ -2466,11 +2514,13 @@
                 cancelBtn.type = 'button';
                 cancelBtn.id = 'btn-cancel-edit-head';
                 cancelBtn.textContent = 'Cancel Edit';
-                cancelBtn.className = 'w-full py-1 px-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-semibold rounded-lg transition mt-1';
+                cancelBtn.className = 'ds-btn ds-btn-white w-full';
+                cancelBtn.style.height = '30px';
+                cancelBtn.style.fontSize = '11.5px';
                 cancelBtn.onclick = resetHeadForm;
                 btn.parentNode.appendChild(cancelBtn);
             }
-            cancelBtn.style.display = 'block';
+            cancelBtn.style.display = 'inline-flex';
         }
 
         function resetHeadForm() {
@@ -2484,8 +2534,10 @@
             document.getElementById('form-head-bill-limit').value = '';
 
             const btn = document.getElementById('btn-save-head');
-            btn.textContent = '+ Add Head';
-            btn.className = 'w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition';
+            btn.innerHTML = '<i class="fa-solid fa-plus"></i><span>Add Head</span>';
+            btn.className = 'ds-btn ds-btn-primary w-full';
+            btn.style.height = '38px';
+            btn.style.padding = '0 18px';
 
             const cancelBtn = document.getElementById('btn-cancel-edit-head');
             if (cancelBtn) cancelBtn.style.display = 'none';

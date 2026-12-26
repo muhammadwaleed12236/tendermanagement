@@ -130,11 +130,11 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            height: 44px;
+            height: 50px;
             padding: 0 15px;
             border-radius: 10px;
             background: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #D3E1F1;
             color: #0052B4;
             font-size: 13px;
             font-weight: 700;
@@ -155,21 +155,21 @@
             padding: 0;
             border-radius: 10px;
             background: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #D3E1F1;
             color: #000000;
             box-shadow: 0 2px 8px rgba(0, 35, 85, 0.16);
             overflow: visible;
         }
         .bi-banner-pill-lbl {
             position: absolute;
-            top: 6px;
-            left: 8px;
-            right: 26px;
+            top: 7px;
+            left: 14px;
+            right: 28px;
             display: block;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 500;
             color: #475569;
-            text-align: center;
+            text-align: left;
             line-height: 1.1;
             margin: 0;
             pointer-events: none;
@@ -178,31 +178,31 @@
         }
         .bi-banner-pill-sel {
             width: 100% !important;
-            height: 50px !important;
-            padding: 19px 26px 5px 8px !important;
+            height: 48px !important;
+            padding: 22px 30px 6px 14px !important;
             margin: 0 !important;
             border: none !important;
-            border-radius: 10px !important;
+            border-radius: 9px !important;
             background-color: transparent !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.6' stroke='%230B1E5B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.4' stroke='%230052B4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E") !important;
             background-repeat: no-repeat !important;
-            background-position: right 10px center !important;
-            background-size: 12px 12px !important;
+            background-position: right 12px center !important;
+            background-size: 13px 13px !important;
             color: #000000 !important;
-            font-size: 13.5px !important;
-            font-weight: 800 !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
             line-height: 1.2 !important;
             display: flex !important;
             align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
             box-shadow: none !important;
             cursor: pointer;
             outline: none !important;
         }
         .bi-banner-menu {
             position: absolute;
-            top: calc(100% + 5px);
+            top: calc(100% + 6px);
             left: 0;
             width: 100%;
             background: #FFFFFF;
@@ -222,19 +222,19 @@
             background: transparent;
             color: #0F172A;
             font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-            padding: 8px 24px 8px 24px;
+            font-weight: 600;
+            text-align: left;
+            padding: 8px 26px 8px 12px;
             border-radius: 7px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
             transition: background 0.12s ease, color 0.12s ease;
         }
         .bi-banner-opt i {
             position: absolute;
-            right: 8px;
+            right: 10px;
         }
         .bi-banner-opt:hover { background: #EFF6FF; color: #0052B4; }
         .bi-banner-opt.is-selected { background: #0066CC; color: #FFFFFF; }
@@ -687,7 +687,7 @@
                     </div>
                 </div>
 
-                <div class="bi-banner-left" style="flex: 1 1 380px;">
+                <div class="bi-banner-left" style="flex: 1 1 300px;">
                     <div class="bi-banner-icon" aria-hidden="true">
                         <x-master-icon type="budget_import" />
                     </div>

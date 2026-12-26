@@ -242,17 +242,17 @@
                     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
                         <div class="adv-kpi-card adv-kpi-blue">
                             <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
-                            <div class="adv-kpi-icon"><i class="fa-solid fa-coins"></i></div>
+                            <div class="adv-kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
                             <div class="adv-kpi-body"><div class="adv-kpi-lbl">Debit (Advance)</div><div class="adv-kpi-val" style="color:#0052B4;" x-text="'PKR ' + fmt(item?.debit)"></div></div>
                         </div>
                         <div class="adv-kpi-card adv-kpi-green">
                             <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
-                            <div class="adv-kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="adv-kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
                             <div class="adv-kpi-body"><div class="adv-kpi-lbl">Credit (Received)</div><div class="adv-kpi-val" style="color:#15803D;" x-text="'PKR ' + fmt(item?.credit)"></div></div>
                         </div>
                         <div class="adv-kpi-card adv-kpi-amber">
                             <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
-                            <div class="adv-kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                            <div class="adv-kpi-icon"><i class="fa-solid fa-wallet"></i></div>
                             <div class="adv-kpi-body"><div class="adv-kpi-lbl">Running Balance</div><div class="adv-kpi-val" style="color:#C2410C;" x-text="'PKR ' + fmt(item?.running_balance)"></div></div>
                         </div>
                     </div>
@@ -306,17 +306,17 @@
                     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
                         <div class="adv-kpi-card adv-kpi-blue">
                             <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
-                            <div class="adv-kpi-icon"><i class="fa-solid fa-coins"></i></div>
+                            <div class="adv-kpi-icon"><i class="fa-solid fa-hourglass-half"></i></div>
                             <div class="adv-kpi-body"><div class="adv-kpi-lbl">Previous Outstanding</div><div class="adv-kpi-val" style="color:#0052B4;" x-text="'PKR ' + fmt(item?.prev_outstanding)"></div></div>
                         </div>
                         <div class="adv-kpi-card adv-kpi-green">
                             <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
-                            <div class="adv-kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="adv-kpi-icon"><i class="fa-solid fa-money-check-dollar"></i></div>
                             <div class="adv-kpi-body"><div class="adv-kpi-lbl" x-text="item?.is_payment ? 'Payment Received' : 'Advance Debit'"></div><div class="adv-kpi-val" style="color:#15803D;" x-text="'PKR ' + fmt(item?.is_payment ? item?.credit : item?.debit)"></div></div>
                         </div>
                         <div class="adv-kpi-card adv-kpi-amber">
                             <svg class="adv-kpi-wave" viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,18 C45,4 95,28 150,12 C185,2 205,10 220,4 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.12"/><path d="M0,22 C60,12 115,28 175,14 C200,8 212,14 220,10 L220,26 L0,26 Z" fill="currentColor" fill-opacity="0.20"/></svg>
-                            <div class="adv-kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                            <div class="adv-kpi-icon"><i class="fa-solid fa-piggy-bank"></i></div>
                             <div class="adv-kpi-body"><div class="adv-kpi-lbl">Remaining Balance</div><div class="adv-kpi-val" style="color:#C2410C;" x-text="'PKR ' + fmt(item?.remaining_balance)"></div></div>
                         </div>
                     </div>

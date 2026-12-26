@@ -283,7 +283,7 @@
 
         <div class="cz-desc-box"><strong>Work Description:</strong> {{ $subj }}</div>
 
-        <table class="cz-sti-grid">
+        <table class="orig-items-table cz-sti-grid">
             <thead>
                 <tr>
                     <th style="width: 30%;">DESCRIPTION</th>
@@ -303,8 +303,8 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                    <tr class="orig-item-row">
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         @if($idx === 0)
                             <td rowspan="{{ $itemCount }}" style="text-align: center; vertical-align: middle;">
@@ -364,7 +364,7 @@
             </div>
         </div>
 
-        <table class="cz-line-tbl" style="margin-bottom: 28px;">
+        <table class="orig-items-table cz-line-tbl" style="margin-bottom: 28px;">
             <thead>
                 <tr>
                     <th style="width: 80%; text-align: left;">DESCRIPTION</th>
@@ -379,8 +379,8 @@
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                     @endphp
-                    <tr>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                    <tr class="orig-item-row">
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
@@ -450,7 +450,7 @@
 
         <div class="cz-desc-box"><strong>Work Description:</strong> {{ $subj }}</div>
 
-        <table class="cz-line-tbl">
+        <table class="orig-items-table cz-line-tbl">
             <thead>
                 <tr>
                     <th style="width: 52%; text-align: center;">DESCRIPTION</th>
@@ -469,8 +469,8 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                    <tr class="orig-item-row">
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>

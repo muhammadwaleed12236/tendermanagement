@@ -329,7 +329,7 @@
             <span style="flex: 1; border-bottom: 1.25px solid #000; height: 14px;">&nbsp;</span>
         </div>
 
-        <table class="ame-sti-main">
+        <table class="orig-items-table ame-sti-main">
             <thead>
                 <tr class="ame-sti-h1">
                     <th style="width: 8%;">QTY</th>
@@ -357,9 +357,9 @@
                         $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; font-size: 10pt;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: left; font-size: 10pt; line-height: 1.32;">{{ $desc }}</td>
+                        <td style="text-align: left; font-size: 10pt; line-height: 1.32;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         @if($idx === 0)
                             <td rowspan="{{ $itemCount }}" style="text-align: center; font-weight: 700; font-size: 11pt; vertical-align: middle;">
                                 {{ $unitPriceCellVal }}
@@ -390,7 +390,7 @@
                     </tr>
                 @endforelse
                 <tr>
-                    <td colspan="7" style="padding: 14px 10px 44px; text-align: left; vertical-align: top; position: relative; font-size: 11pt;">
+                    <td class="orig-sig-pad-cell" colspan="7" style="padding: 14px 10px 44px; text-align: left; vertical-align: top; position: relative; font-size: 11pt;">
                         <span>Signature:</span>
                         @include('bills.partials.stamp_overlay', ['align' => 'right', 'bottom' => 6, 'width' => 176])
                     </td>
@@ -410,7 +410,7 @@
 
         <div class="ame-title-doc" style="margin-bottom: 18px;">{{ $dcHeading }}</div>
 
-        <table class="ame-dbl-table ame-dbl-table--dc">
+        <table class="orig-items-table ame-dbl-table ame-dbl-table--dc">
             <thead>
                 <tr>
                     <th style="width: 9%;">S. #.</th>
@@ -425,16 +425,16 @@
                         $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
                         $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; font-weight: 400; font-size: 11.5pt;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left; font-weight: 400; font-size: 11.5pt;">{{ $desc }}</td>
+                        <td style="text-align: left; font-weight: 400; font-size: 11.5pt;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center; font-weight: 700; font-size: 12pt;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
 
-        <div style="margin-top: 42px; position: relative;">
+        <div class="orig-sig-block" style="margin-top: 42px; position: relative;">
             @include('bills.partials.stamp_overlay', ['align' => 'left', 'bottom' => 42, 'width' => 176])
             <div style="font-weight: 700; font-size: 12.5pt; text-decoration: underline; margin-bottom: 48px; color: #000;">
                 M/S. {{ $vUpper }}
@@ -481,7 +481,7 @@
 
         <div class="ame-subtitle-center">{{ $subj }}</div>
 
-        <table class="ame-dbl-table">
+        <table class="orig-items-table ame-dbl-table">
             <thead>
                 <tr>
                     <th style="width: 8%;">S. #.</th>
@@ -500,9 +500,9 @@
                         $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                     @endphp
-                    <tr>
+                    <tr class="orig-item-row">
                         <td style="text-align: center; font-weight: 400; font-size: 11.5pt;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left; font-weight: 400; font-size: 11.5pt;">{{ $desc }}</td>
+                        <td style="text-align: left; font-weight: 400; font-size: 11.5pt;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center; font-weight: 400; font-size: 11.5pt;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $unit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: center; font-weight: 400; font-size: 11.5pt;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: center; font-weight: 400; font-size: 11.5pt;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
@@ -530,7 +530,7 @@
             </table>
         </div>
 
-        <div style="margin-top: 26px; position: relative;">
+        <div class="orig-sig-block" style="margin-top: 26px; position: relative;">
             @include('bills.partials.stamp_overlay', ['align' => 'left', 'bottom' => 14, 'width' => 176])
             <div style="font-weight: 700; font-size: 12pt; text-decoration: underline; color: #000;">
                 {{ $isQuote ? 'FOR ' . $vUpper : $vUpper }}

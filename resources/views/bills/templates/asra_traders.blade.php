@@ -399,7 +399,7 @@
             <div class="as-sale-line"></div>
         </div>
 
-        <table class="as-table">
+        <table class="orig-items-table as-table">
             <thead>
                 <tr>
                     <th style="width: 6.5%;">QTY</th>
@@ -420,9 +420,9 @@
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                         $isLast = ($idx === $itemCount - 1);
                     @endphp
-                    <tr class="as-item-row {{ $isLast ? 'is-last-item' : '' }}">
+                    <tr class="orig-item-row as-item-row {{ $isLast ? 'is-last-item' : '' }}">
                         <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ $idx === $midIdx ? CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) : '' }}</td>
                         <td style="text-align: center;">{{ $idx === $midIdx ? CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) : '' }}</td>
                         <td style="text-align: center;">{{ $idx === $midIdx ? $taxRateLabel : '' }}</td>
@@ -492,7 +492,7 @@
             {{ $dcHeading }}
         </div>
 
-        <table class="as-table" style="margin-bottom: 24px;">
+        <table class="orig-items-table as-table" style="margin-bottom: 24px;">
             <thead>
                 <tr>
                     <th style="width: 10%;">S. #</th>
@@ -509,9 +509,9 @@
                         $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
                         $isLast = ($idx === $itemCount - 1);
                     @endphp
-                    <tr class="as-item-row {{ $isLast ? 'is-last-item no-summary-row' : '' }}">
+                    <tr class="orig-item-row as-item-row {{ $isLast ? 'is-last-item no-summary-row' : '' }}">
                         <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                     </tr>
                 @empty
@@ -569,7 +569,7 @@
             SUBJECT: {{ strtoupper($subj) }}
         </div>
 
-        <table class="as-table">
+        <table class="orig-items-table as-table">
             <thead>
                 <tr>
                     <th style="width: 8%;">S. #</th>
@@ -590,9 +590,9 @@
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                         $isLast = ($idx === $itemCount - 1);
                     @endphp
-                    <tr class="as-item-row {{ $isLast ? 'is-last-item' : '' }}">
+                    <tr class="orig-item-row as-item-row {{ $isLast ? 'is-last-item' : '' }}">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
@@ -725,7 +725,7 @@
             <div class="as-sale-line"></div>
         </div>
 
-        <table class="as-table">
+        <table class="orig-items-table as-table">
             <thead>
                 <tr>
                     <th style="width: 8%;">S. #</th>
@@ -746,9 +746,9 @@
                         $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
                         $isLast = ($idx === $itemCount - 1);
                     @endphp
-                    <tr class="as-item-row {{ $isLast ? 'is-last-item' : '' }}">
+                    <tr class="orig-item-row as-item-row {{ $isLast ? 'is-last-item' : '' }}">
                         <td style="text-align: center;">{{ $idx + 1 }}</td>
-                        <td style="text-align: left;">{{ $desc }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                         <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
