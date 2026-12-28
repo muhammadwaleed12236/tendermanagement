@@ -83,12 +83,13 @@ class FuelRate extends Model
         $record = self::whereDate('rate_date', $iso)->first();
 
         $hasRate = $record && ($record->premier_rate !== null || $record->diesel_rate !== null || $record->cng_rate !== null);
-        $isHoliday = ($record && $record->is_holiday) || ($isWeekend && !$hasRate);
+        $isExplicitWorking = $record && !$record->is_holiday;
+        $isHoliday = ($record && $record->is_holiday) || ($isWeekend && !$isExplicitWorking && !$hasRate);
 
         $frozen = false;
         $reason = null;
 
-        if ($excludeHolidays && (($record && $record->is_holiday && !$hasRate) || ($isWeekend && !$hasRate))) {
+        if ($excludeHolidays && (($record && $record->is_holiday) || ($isWeekend && !$isExplicitWorking && !$hasRate))) {
             $frozen = true;
             $reason = ($record && $record->is_holiday)
                 ? ($record->remarks ?: 'Holiday / Non-Working Day (Frozen)')

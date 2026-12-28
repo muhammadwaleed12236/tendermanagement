@@ -86,10 +86,10 @@
     .tpl-al-noor table.an-meta-tbl {
         width: 100%;
         border-collapse: collapse;
-        border: 1px solid #808080;
+        border: 1.25px solid #111827;
     }
     .tpl-al-noor table.an-meta-tbl td {
-        border: 1px solid #808080;
+        border: 1px solid #111827;
         padding: 3px 8px;
         font-size: 11pt;
         vertical-align: middle;
@@ -128,7 +128,7 @@
     }
     .tpl-al-noor table.an-table th,
     .tpl-al-noor table.an-table td {
-        border: 1px solid #808080;
+        border: 1px solid #111827;
         padding: 6px 8px;
         vertical-align: middle;
         color: #000000;
@@ -184,6 +184,10 @@
         justify-content: flex-end;
         position: relative;
     }
+    body.show-stamp-mode .tpl-al-noor .an-sig-wrap,
+    .show-stamp-mode .tpl-al-noor .an-sig-wrap {
+        margin-top: 118px !important;
+    }
     .tpl-al-noor .an-sig-box {
         width: 235px;
         text-align: center;
@@ -200,10 +204,10 @@
     .tpl-al-noor table.an-sti-meta-tbl {
         width: 100%;
         border-collapse: collapse;
-        border: 1px solid #808080;
+        border: 1.25px solid #111827;
     }
     .tpl-al-noor table.an-sti-meta-tbl td {
-        border: 1px solid #808080;
+        border: 1px solid #111827;
         padding: 4px 6px;
         font-size: 9.5pt;
         color: #000000;
@@ -227,17 +231,17 @@
         font-weight: 700;
         text-transform: uppercase;
         padding: 4px 8px;
-        border: 1px solid #808080;
+        border: 1.25px solid #111827;
         border-bottom: none;
     }
     .tpl-al-noor table.an-sti-party-tbl {
         width: 100%;
         border-collapse: collapse;
-        border: 1px solid #808080;
+        border: 1.25px solid #111827;
         flex: 1;
     }
     .tpl-al-noor table.an-sti-party-tbl td {
-        border: 1px solid #808080;
+        border: 1px solid #111827;
         padding: 4px 7px;
         font-size: 9.5pt;
         color: #000000;
@@ -268,22 +272,22 @@
         background: #d9d9d9;
         font-weight: 700;
         text-align: center;
-        border-top: 1px solid #808080;
-        border-bottom: 1px solid #808080;
-        border-right: 1px solid #808080;
+        border-top: 1.25px solid #111827;
+        border-bottom: 1.25px solid #111827;
+        border-right: 1px solid #111827;
         line-height: 1.2;
     }
     .tpl-al-noor table.an-sti-table thead th:first-child {
-        border-left: 1px solid #808080;
+        border-left: 1.25px solid #111827;
     }
     .tpl-al-noor table.an-sti-table tbody tr.an-sti-item-row td {
         background: #ffffff;
-        border-bottom: 1px solid #808080;
-        border-right: 1px solid #808080;
+        border-bottom: 1px solid #111827;
+        border-right: 1px solid #111827;
         line-height: 1.3;
     }
     .tpl-al-noor table.an-sti-table tbody tr.an-sti-item-row td:first-child {
-        border-left: 1px solid #808080;
+        border-left: 1.25px solid #111827;
     }
     .tpl-al-noor table.an-sti-table tfoot tr.an-sti-total-row td {
         padding: 5px 6px;
@@ -439,10 +443,10 @@
             <tfoot>
                 <tr class="an-sti-total-row">
                     <td colspan="3" style="text-align: right; border: none; background: transparent;">TOTAL:</td>
-                    <td style="text-align: right; border: 1px solid #808080; background: #ffffff;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                    <td style="text-align: right; border: 1.25px solid #111827; background: #ffffff;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                     <td style="border: none; background: transparent;">&nbsp;</td>
-                    <td style="text-align: right; border: 1px solid #808080; border-right: none; background: #ffffff;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
-                    <td style="text-align: right; border: 1px solid #808080; background: #e5e7eb;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                    <td style="text-align: right; border: 1.25px solid #111827; border-right: none; background: #ffffff;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                    <td style="text-align: right; border: 1.25px solid #111827; background: #e5e7eb;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                 </tr>
             </tfoot>
         </table>
@@ -558,11 +562,11 @@
         <table class="orig-items-table an-table">
             <thead>
                 <tr>
-                    <th style="width: 7%;">S.#</th>
-                    <th style="width: 47%;">Description</th>
-                    <th style="width: 11%;">Qty</th>
-                    <th style="width: 17%;">Rate (Rs.)</th>
-                    <th style="width: 18%;">Amount (Rs.)</th>
+                    <th style="width: 6.5%;">S.#</th>
+                    <th style="width: 57.5%;">Description</th>
+                    <th style="width: 9%;">Qty</th>
+                    <th style="width: 13%;">Rate (Rs.)</th>
+                    <th style="width: 14%;">Amount (Rs.)</th>
                 </tr>
             </thead>
             <tbody>
@@ -610,9 +614,9 @@
             </table>
         </div>
 
-        <div class="orig-sig-block an-sig-wrap">
+        <div class="orig-sig-block an-sig-wrap lh-sig-spaced">
             <div class="an-sig-box">
-                @include('bills.partials.stamp_overlay', ['bottom' => 14, 'width' => 126, 'align' => 'center'])
+                @include('bills.partials.stamp_overlay', ['bottom' => 14, 'width' => 120, 'align' => 'center'])
                 For {{ $vName }}
             </div>
         </div>

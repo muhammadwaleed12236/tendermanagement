@@ -281,18 +281,18 @@ class DepartmentBillingLedgerController extends Controller
         if ($sourceType === 'ledger_entry') {
             $entry = DepartmentBillingLedgerEntry::findOrFail($sourceId);
             $entry->update([
-                'financial_year' => $validated['financial_year'] ?: $entry->financial_year,
-                'cost_center' => $validated['cost_center'] ?: $entry->cost_center,
-                'short_name' => $validated['short_name'] ?: $entry->short_name,
-                'head_of_account' => $validated['head_of_account'] ?: $entry->head_of_account,
-                'head_description' => $validated['head_description'] ?: $entry->head_description,
-                'organization' => $validated['organization'] ?: $entry->organization,
-                'quarter' => $validated['quarter'] ?: $entry->quarter,
+                'financial_year' => array_key_exists('financial_year', $validated) ? ($validated['financial_year'] ?: null) : $entry->financial_year,
+                'cost_center' => array_key_exists('cost_center', $validated) ? ($validated['cost_center'] ?: null) : $entry->cost_center,
+                'short_name' => array_key_exists('short_name', $validated) ? ($validated['short_name'] ?: null) : $entry->short_name,
+                'head_of_account' => array_key_exists('head_of_account', $validated) ? ($validated['head_of_account'] ?: null) : $entry->head_of_account,
+                'head_description' => array_key_exists('head_description', $validated) ? ($validated['head_description'] ?: null) : $entry->head_description,
+                'organization' => array_key_exists('organization', $validated) ? ($validated['organization'] ?: null) : $entry->organization,
+                'quarter' => array_key_exists('quarter', $validated) ? ($validated['quarter'] ?: null) : $entry->quarter,
                 'description' => trim($validated['description']),
                 'quantity' => round((float) $validated['quantity'], 2),
                 'rate' => round((float) $validated['rate'], 2),
-                'vendor_name' => $validated['vendor_name'] ?: $entry->vendor_name,
-                'tax_info' => $validated['tax_info'] ?: $entry->tax_info,
+                'vendor_name' => array_key_exists('vendor_name', $validated) ? ($validated['vendor_name'] ?: null) : $entry->vendor_name,
+                'tax_info' => array_key_exists('tax_info', $validated) ? ($validated['tax_info'] ?: null) : $entry->tax_info,
             ]);
 
             ActivityLog::record(
@@ -376,6 +376,70 @@ class DepartmentBillingLedgerController extends Controller
         }
 
         abort(404);
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'selected_rows' => 'required|array|min:1',
+            'selected_rows.*' => 'required|string|max:80',
+        ]);
+
+        $deletedCount = 0;
+
+        DB::transaction(function () use ($validated, &$deletedCount) {
+            $touchedBills = [];
+
+            foreach ($validated['selected_rows'] as $token) {
+                $parts = explode(':', trim((string) $token), 2);
+                if (count($parts) !== 2) {
+                    continue;
+                }
+                [$type, $rawId] = $parts;
+                $id = (int) $rawId;
+                if ($id <= 0) {
+                    continue;
+                }
+
+                if ($type === 'ledger_entry') {
+                    if ($entry = DepartmentBillingLedgerEntry::find($id)) {
+                        $entry->delete();
+                        $deletedCount++;
+                    }
+                } elseif ($type === 'bill_item') {
+                    if ($item = BillItem::with('bill')->find($id)) {
+                        if ($item->bill) {
+                            $touchedBills[$item->bill->id] = $item->bill;
+                        }
+                        $item->delete();
+                        $deletedCount++;
+                    }
+                }
+            }
+
+            foreach ($touchedBills as $bill) {
+                $gross = (float) $bill->items()->sum('total_price');
+                $gstRate = (float) ($bill->gst_rate ?? 0);
+                $gstAmt = round($gross * ($gstRate / 100), 2);
+                $net = max(0, $gross + $gstAmt - (float) ($bill->tax_deduction ?? 0));
+                $bill->update([
+                    'gross_amount' => $gross,
+                    'gst_amount' => $gstAmt,
+                    'net_amount' => $net,
+                ]);
+            }
+        });
+
+        if ($deletedCount > 0) {
+            ActivityLog::record(
+                action: 'bulk_deleted',
+                module: 'Billing Ledger',
+                description: "Bulk deleted {$deletedCount} Department Billing Ledger row(s).",
+                properties: ['deleted_count' => $deletedCount]
+            );
+        }
+
+        return back()->with('success', "Deleted {$deletedCount} selected billing ledger record(s).");
     }
 
     private function buildUnifiedLedgerRows(): Collection

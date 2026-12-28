@@ -18,7 +18,14 @@
             : 'Bill for the Month of ' . $firstPeriod . ' to ' . $lastPeriod;
     }
 
-    $hasPolColumns = $billItems->contains(fn ($it) => !empty($it->item_date) || !empty($it->vehicle_type) || !empty($it->vehicle_no) || !empty($it->fuel_type));
+    $polTableType = $bill->pol_table_type ?: (
+        $billItems->contains(fn ($it) => !empty($it->lubricant_text) || !empty($it->qty_label))
+            ? 'table_03'
+            : ($billItems->contains(fn ($it) => !empty($it->vehicle_no)) ? 'table_02' : 'table_01')
+    );
+    $polColHeader = $bill->pol_col_header ?: ($polTableType === 'table_03' ? 'Type' : 'Accessories');
+    $hasCngColumn = $billItems->contains(fn ($it) => ($it->cng_rate !== null && (float) $it->cng_rate > 0) || $it->fuel_type === 'CNG');
+    $displayNetPayable = (float) round((float) $grossTotal, 0);
 
     $distinctVTypes = $billItems->pluck('vehicle_type')->filter()->unique()->values();
     $vehColHeader = ($distinctVTypes->count() === 1 && $distinctVTypes[0] !== '')
@@ -50,7 +57,7 @@
     .tpl-gasoline .gs-period-pill {
         display: inline-block;
         padding: 5px 18px;
-        border: 1px solid #cbd5e1;
+        border: 1.25px solid #111827;
         border-radius: 6px;
         background: #ffffff;
         font-size: 11pt;
@@ -66,7 +73,7 @@
     .tpl-gasoline .gs-ntn-pill {
         display: inline-flex;
         align-items: stretch;
-        border: 1px solid #cbd5e1;
+        border: 1.25px solid #111827;
         border-radius: 6px;
         overflow: hidden;
         font-size: 10.5pt;
@@ -78,7 +85,7 @@
         color: #111827;
         font-weight: 700;
         padding: 4px 14px;
-        border-right: 1px solid #cbd5e1;
+        border-right: 1.25px solid #111827;
         white-space: nowrap;
     }
     .tpl-gasoline .gs-ntn-val {
@@ -112,7 +119,7 @@
     }
     .tpl-gasoline .gs-field-box {
         display: inline-block;
-        border: 1px solid #9ca3af;
+        border: 1.25px solid #111827;
         border-radius: 6px;
         background: #ffffff;
         padding: 3px 9px;
@@ -136,13 +143,13 @@
         width: 100%;
         table-layout: fixed;
         border-collapse: collapse;
-        border: 1.5px solid #1f2937;
+        border: 1.5px solid #000000;
         background: #ffffff;
         font-size: 8.5pt;
     }
     .tpl-gasoline table.gs-table th,
     .tpl-gasoline table.gs-table td {
-        border: 1px solid #6b7280;
+        border: 1px solid #111827;
         padding: 6px 4px;
         vertical-align: middle;
         text-align: center;
@@ -195,6 +202,12 @@
             <span>Bill No.</span>
             <span class="gs-field-box">{{ $bill->bill_number ?: '-' }}</span>
         </div>
+        @if($polTableType === 'table_01' && (!empty($bill->pol_vehicle_type) || !empty($bill->pol_vehicle_no)))
+            <div class="gs-meta-item">
+                <span>{{ $bill->pol_vehicle_type ?: 'Vehicle #' }}:</span>
+                <span class="gs-field-box">{{ $bill->pol_vehicle_no ?: '-' }}</span>
+            </div>
+        @endif
         <div class="gs-meta-item">
             <span>Cost Centre:</span>
             <span class="gs-field-box">{{ $bill->cost_center ?: ($bill->department?->code ?: '-') }}</span>
@@ -205,39 +218,110 @@
         </div>
     </div>
 
-    @if($hasPolColumns)
+    @if($polTableType === 'table_03')
         @php
-            $totalAmount = 0;
-            $totalQty = 0;
-            $totalOil = 0;
-            $totalBrakeOil = 0;
-            $totalAccessories = 0;
+            $t3TotalAmount = 0;
         @endphp
         <table class="orig-items-table gs-table">
             <thead>
                 <tr>
-                    <th style="width: 8.5%;">Date</th>
-                    <th style="width: 11.5%;">{{ $vehColHeader }}</th>
+                    <th style="width: 10%;">Date</th>
                     <th style="width: 9%;">Amount</th>
-                    <th style="width: 10.5%;">Qty In Ltr.</th>
-                    <th style="width: 8.5%;">Rate</th>
-                    <th style="width: 10%;">Premier<br>Rate Per Ltr.</th>
-                    <th style="width: 10%;">Diesel<br>Rate Per Ltr.</th>
-                    <th style="width: 7%;">Oil</th>
-                    <th style="width: 8%;">Brake Oil</th>
-                    <th style="width: 17%;">Accessories<br><span style="font-size: 7.5pt; font-weight: 400;">(Oil Filter, Air Filter, Diesel Filter)</span></th>
+                    <th style="width: 10%;">Qty</th>
+                    <th style="width: 9%;">Supreme<br><span style="font-size: 7.5pt; font-weight: 400;">Rate Per Ltr.</span></th>
+                    <th style="width: 9%;">Diesel<br><span style="font-size: 7.5pt; font-weight: 400;">Rate Per Ltr.</span></th>
+                    <th style="width: 8%;">CNG<br><span style="font-size: 7.5pt; font-weight: 400;">Rate Per Ltr.</span></th>
+                    <th style="width: 28%;">Lubricant</th>
+                    <th style="width: 17%;">{{ $polColHeader }}</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($billItems as $bi)
                     @php
                         $rowAmt = (float) $bi->total_price;
-                        $rowQty = (float) $bi->quantity;
+                        $t3TotalAmount += $rowAmt;
+                        $qtyTxt = trim((string) ($bi->qty_label ?? '')) !== ''
+                            ? trim((string) $bi->qty_label)
+                            : ((float) $bi->quantity > 0 ? number_format((float) $bi->quantity, 0) : '-');
+                        $lubDesc = trim((string) ($bi->lubricant_text ?: ($bi->item_name ?: ''))) ?: '-';
+                        $lubType = trim((string) ($bi->lubricant_type ?: '')) ?: '-';
+                    @endphp
+                    <tr class="orig-item-row">
+                        <td>{{ $bi->item_date ? $bi->item_date->format('d-m-y') : '-' }}</td>
+                        <td>{{ $rowAmt > 0 ? number_format(round($rowAmt), 0) . '/-' : '-' }}</td>
+                        <td>{{ $qtyTxt }}</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td style="text-align: center;">{{ $lubDesc }}</td>
+                        <td>{{ $lubType }}</td>
+                    </tr>
+                @endforeach
+                <tr class="gs-total-row">
+                    <td>TOTAL</td>
+                    <td>{{ $t3TotalAmount > 0 ? number_format(round($t3TotalAmount), 0) . '/-' : '-' }}</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>
+                <tr class="gs-total-row">
+                    <td colspan="6" style="background: #ffffff; border: none;"></td>
+                    <td style="text-align: right; padding-right: 10px;">GRAND TOTAL</td>
+                    <td>{{ number_format(round($t3TotalAmount), 0) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    @else
+        @php
+            $totalAmount = 0;
+            $totalQty = 0;
+            $totalOil = 0;
+            $totalBrakeOil = 0;
+            $totalAccessories = 0;
+            $showPerRowVehicle = ($polTableType === 'table_02');
+            $isLocMode = (strtolower(trim((string) $polColHeader)) === 'location');
+        @endphp
+        <table class="orig-items-table gs-table">
+            <thead>
+                <tr>
+                    <th style="width: 9.5%;">Date</th>
+                    @if($showPerRowVehicle)
+                        <th style="width: 11.5%;">{{ $vehColHeader }}</th>
+                    @endif
+                    <th style="width: {{ $showPerRowVehicle ? '9.5%' : '11%' }};">Amount</th>
+                    <th style="width: {{ $showPerRowVehicle ? '11.5%' : '13%' }};">Qty In Ltr.</th>
+                    <th style="width: 10.5%;">Premier<br><span style="font-size: 7.5pt; font-weight: 400;">Rate Per Ltr.</span></th>
+                    <th style="width: 10.5%;">Diesel<br><span style="font-size: 7.5pt; font-weight: 400;">Rate Per Ltr.</span></th>
+                    @if($hasCngColumn)
+                        <th style="width: 9.5%;">CNG<br><span style="font-size: 7.5pt; font-weight: 400;">Rate Per Ltr.</span></th>
+                    @endif
+                    <th style="width: 7.5%;">Oil</th>
+                    <th style="width: 8.5%;">Brake Oil</th>
+                    <th style="width: {{ $hasCngColumn ? '12%' : ($showPerRowVehicle ? '19%' : '26%') }};">
+                        @if($isLocMode)
+                            Location
+                        @else
+                            {{ $polColHeader }}<br><span style="font-size: 7.5pt; font-weight: 400;">(Oil Filter, Air Filter, Diesel Filter)</span>
+                        @endif
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($billItems as $bi)
+                    @php
                         $rowOil = (float) ($bi->oil_amount ?? 0);
                         $rowBrake = (float) ($bi->brake_oil_amount ?? 0);
                         $rowAcc = (float) ($bi->accessories_amount ?? 0);
+                        $rowFuelAmt = round((float) $bi->quantity * (float) $bi->unit_price, 2);
+                        if ($rowFuelAmt <= 0 && (float) $bi->total_price > 0) {
+                            $rowFuelAmt = max(0, (float) $bi->total_price - $rowOil - $rowBrake - $rowAcc);
+                        }
+                        $rowQty = (float) $bi->quantity;
 
-                        $totalAmount += $rowAmt;
+                        $totalAmount += $rowFuelAmt;
                         $totalQty += $rowQty;
                         $totalOil += $rowOil;
                         $totalBrakeOil += $rowBrake;
@@ -248,86 +332,50 @@
                             $qtyFormatted = str_pad($qtyFormatted, 6, '0', STR_PAD_LEFT);
                         }
                         $vehLabel = trim(implode(' ', array_filter([
-                            ($bi->vehicle_type && $bi->vehicle_type !== 'Vehicle #' && $bi->vehicle_type !== $vehColHeader) ? $bi->vehicle_type : '',
+                            ($bi->vehicle_type && $bi->vehicle_type !== 'Vehicle #.' && $bi->vehicle_type !== 'Vehicle #' && $bi->vehicle_type !== $vehColHeader) ? $bi->vehicle_type : '',
                             $bi->vehicle_no ?: '',
-                        ]))) ?: ($bi->vehicle_no ?: ($bi->item_name ?: '-'));
+                        ]))) ?: ($bi->vehicle_no ?: '-');
                     @endphp
-                    <tr>
-                        <td>
-                            @if($bi->item_date)
-                                <span class="gs-cell-pill">{{ $bi->item_date->format('d-m-y') }}</span>
-                            @else
-                                -
-                            @endif
-                        </td>
-                        <td><span class="gs-cell-pill" style="font-weight: 600;">{{ $vehLabel }}</span></td>
-                        <td><span class="gs-cell-pill">{{ number_format($rowAmt, 0) }}/-</span></td>
-                        <td><span class="gs-cell-pill">{{ $qtyFormatted }} Ltrs.</span></td>
-                        <td><span class="gs-cell-pill">{{ number_format((float) $bi->unit_price, 2) }}/-</span></td>
-                        <td>{{ $bi->premier_rate !== null ? number_format((float) $bi->premier_rate, 2) . '/-' : '-' }}</td>
-                        <td>{{ $bi->diesel_rate !== null ? number_format((float) $bi->diesel_rate, 2) . '/-' : '-' }}</td>
-                        <td>{{ $rowOil > 0 ? number_format($rowOil, 0) . '/-' : '-' }}</td>
-                        <td>{{ $rowBrake > 0 ? number_format($rowBrake, 0) . '/-' : '-' }}</td>
-                        <td>{{ $rowAcc > 0 ? number_format($rowAcc, 0) . '/-' : '-' }}</td>
+                    <tr class="orig-item-row">
+                        <td>{{ $bi->item_date ? $bi->item_date->format('d-m-y') : '-' }}</td>
+                        @if($showPerRowVehicle)
+                            <td style="font-weight: 600;">{{ $vehLabel }}</td>
+                        @endif
+                        <td>{{ $rowFuelAmt > 0 ? number_format(round($rowFuelAmt), 0) . '/-' : '-' }}</td>
+                        <td>{{ $rowQty > 0 ? $qtyFormatted . ' Ltrs.' : '-' }}</td>
+                        <td>{{ $bi->premier_rate !== null && (float) $bi->premier_rate > 0 ? number_format((float) $bi->premier_rate, 2) . '/-' : '-' }}</td>
+                        <td>{{ $bi->diesel_rate !== null && (float) $bi->diesel_rate > 0 ? number_format((float) $bi->diesel_rate, 2) . '/-' : '-' }}</td>
+                        @if($hasCngColumn)
+                            <td>{{ $bi->cng_rate !== null && (float) $bi->cng_rate > 0 ? number_format((float) $bi->cng_rate, 2) . '/-' : '-' }}</td>
+                        @endif
+                        <td>{{ $rowOil > 0 ? number_format(round($rowOil), 0) . '/-' : '-' }}</td>
+                        <td>{{ $rowBrake > 0 ? number_format(round($rowBrake), 0) . '/-' : '-' }}</td>
+                        <td>{{ $isLocMode ? ($bi->lubricant_type ?: '-') : ($rowAcc > 0 ? number_format(round($rowAcc), 0) . '/-' : '-') }}</td>
                     </tr>
                 @endforeach
                 <tr class="gs-total-row">
                     <td>TOTAL</td>
-                    <td>-</td>
-                    <td>{{ number_format($totalAmount, 0) }}/-</td>
+                    @if($showPerRowVehicle)
+                        <td>-</td>
+                    @endif
+                    <td>{{ $totalAmount > 0 ? number_format(round($totalAmount), 0) . '/-' : '-' }}</td>
                     <td>{{ number_format($totalQty, 3) }} Ltrs.</td>
                     <td>-</td>
                     <td>-</td>
-                    <td>-</td>
-                    <td>{{ $totalOil > 0 ? number_format($totalOil, 0) . '/-' : '-' }}</td>
-                    <td>{{ $totalBrakeOil > 0 ? number_format($totalBrakeOil, 0) . '/-' : '-' }}</td>
-                    <td>{{ $totalAccessories > 0 ? number_format($totalAccessories, 0) . '/-' : '-' }}</td>
-                </tr>
-            </tbody>
-        </table>
-    @else
-        <table class="orig-items-table gs-table">
-            <thead>
-                <tr>
-                    <th style="width: 7%;">S.#</th>
-                    <th style="width: 12%;">Date</th>
-                    <th style="text-align: left; padding-left: 8px;">Fuel / Item Description (Petrol / Diesel / CNG / Oil)</th>
-                    <th style="width: 15%;">Qty In Ltr.</th>
-                    <th style="width: 14%;">Rate</th>
-                    <th style="width: 16%;">Amount (Rs.)</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($items as $idx => $item)
-                    @php
-                        $rowQty = (float) ($item['qty'] ?? 0);
-                        $qtyFormatted = number_format($rowQty, 3, '.', '');
-                        if ($rowQty < 10) {
-                            $qtyFormatted = str_pad($qtyFormatted, 6, '0', STR_PAD_LEFT);
-                        }
-                    @endphp
-                    <tr class="orig-item-row">
-                        <td>{{ $idx + 1 }}</td>
-                        <td>{{ !empty($item['item_date']) ? \Carbon\Carbon::parse($item['item_date'])->format('d-m-y') : '-' }}</td>
-                        <td style="text-align: left; padding-left: 8px; font-weight: 600;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</td>
-                        <td><span class="gs-cell-pill">{{ $qtyFormatted }} {{ $item['unit'] }}</span></td>
-                        <td><span class="gs-cell-pill">{{ number_format((float) $item['unit_price'], 2) }}/-</span></td>
-                        <td><span class="gs-cell-pill" style="font-weight: 700;">{{ number_format((float) $item['total_price'], 0) }}/-</span></td>
-                    </tr>
-                @endforeach
-                <tr class="gs-total-row">
-                    <td colspan="3" style="text-align: right; padding-right: 10px;">TOTAL</td>
-                    <td>{{ number_format((float) collect($items)->sum('qty'), 3) }} Ltrs.</td>
-                    <td>-</td>
-                    <td>{{ number_format((float) $grossTotal, 0) }}/-</td>
+                    @if($hasCngColumn)
+                        <td>-</td>
+                    @endif
+                    <td>{{ $totalOil > 0 ? number_format(round($totalOil), 0) . '/-' : '-' }}</td>
+                    <td>{{ $totalBrakeOil > 0 ? number_format(round($totalBrakeOil), 0) . '/-' : '-' }}</td>
+                    <td>{{ $isLocMode ? '-' : ($totalAccessories > 0 ? number_format(round($totalAccessories), 0) . '/-' : '-') }}</td>
                 </tr>
             </tbody>
         </table>
     @endif
 
     <div class="orig-avoid-break" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid #1f2937; border-bottom: 1.5px solid #1f2937; padding: 8px 4px; font-size: 10.5pt;">
-        <div><strong>Amount in Words:</strong> {{ CompanyTemplateResolver::amountToWords((float) $grossTotal) }}</div>
-        <div style="font-size: 12.5pt; font-weight: 800;">NET PAYABLE: PKR {{ CompanyTemplateResolver::fmtAmount((float) $grossTotal, false) }}/-</div>
+        <div><strong>Amount in Words:</strong> {{ CompanyTemplateResolver::amountToWords($displayNetPayable) }}</div>
+        <div style="font-size: 12.5pt; font-weight: 800;">NET PAYABLE: PKR {{ CompanyTemplateResolver::fmtAmount($displayNetPayable, false) }}/-</div>
     </div>
 
     <div class="orig-avoid-break lh-sig-spaced-tall" style="display: flex; justify-content: flex-end; margin-top: 96px; font-size: 10.5pt; font-weight: 700;">

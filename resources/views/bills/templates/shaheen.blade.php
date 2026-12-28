@@ -93,14 +93,14 @@
         line-height: 1.2;
     }
     .tpl-shaheen-ent table.sh-hr-tbl.has-head-div thead th {
-        border-right: 1px solid #9ca3af;
+        border-right: 1px solid #111827;
     }
     .tpl-shaheen-ent table.sh-hr-tbl.has-head-div thead th:last-child {
         border-right: none;
     }
     .tpl-shaheen-ent table.sh-hr-tbl tbody td {
         border: none;
-        border-bottom: 1px solid #d1d5db;
+        border-bottom: 1px solid #374151;
         padding: 6.5px 6px;
         font-size: 9.5pt;
         color: #000000;
@@ -438,7 +438,7 @@
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 22px; margin-top: 10px;">
-            <div style="width: 56%; border: 1px solid #9ca3af; border-radius: 6px; overflow: hidden; background: #ffffff;">
+            <div style="width: 56%; border: 1.25px solid #111827; border-radius: 6px; overflow: hidden; background: #ffffff;">
                 <div style="background: #e5e7eb; padding: 4px 12px; font-weight: 700; font-size: 10.5pt; color: #000000;">Terms &amp; Conditions</div>
                 <div style="padding: 6px 12px; font-size: 8.5pt; color: #000000; line-height: 1.48;">
                     <div>1. &nbsp;Prices are inclusive of all applicable taxes.</div>

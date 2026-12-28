@@ -13,8 +13,8 @@ class QuickAccessController extends Controller
     public function save(Request $request)
     {
         $user = Auth::user();
-        if (!$user || (!$user->isAdmin() && !$user->hasPermission('users.manage'))) {
-            abort(403, 'Only administrators can customize Quick Access buttons.');
+        if (!$user) {
+            abort(403, 'Unauthorized.');
         }
 
         $validated = $request->validate([
@@ -27,10 +27,10 @@ class QuickAccessController extends Controller
             'buttons.*.is_visible' => 'required|boolean',
         ]);
 
-        QuickAccessButton::query()->delete();
+        QuickAccessButton::where('user_id', $user->id)->delete();
         foreach (array_values($validated['buttons']) as $idx => $item) {
             QuickAccessButton::create([
-                'user_id' => null,
+                'user_id' => $user->id,
                 'module_key' => $item['module_key'],
                 'title' => trim($item['title']),
                 'route_name' => $item['route_name'],
@@ -44,36 +44,36 @@ class QuickAccessController extends Controller
         ActivityLog::record(
             action: 'updated',
             module: 'Dashboard',
-            description: 'Customized Dashboard Quick Access buttons (' . count($validated['buttons']) . ' items).'
+            description: "User [{$user->name}] customized personal Quick Access buttons (" . count($validated['buttons']) . ' items).'
         );
 
         return response()->json([
             'success' => true,
-            'buttons' => ErpThemeService::getQuickAccessButtons(),
-            'message' => 'Quick Access buttons updated successfully.',
+            'buttons' => ErpThemeService::getQuickAccessButtons($user->id),
+            'message' => 'Your personal Quick Access buttons updated successfully.',
         ]);
     }
 
     public function reset()
     {
         $user = Auth::user();
-        if (!$user || (!$user->isAdmin() && !$user->hasPermission('users.manage'))) {
+        if (!$user) {
             abort(403, 'Unauthorized.');
         }
 
-        QuickAccessButton::query()->delete();
-        $buttons = ErpThemeService::getQuickAccessButtons();
+        QuickAccessButton::where('user_id', $user->id)->delete();
+        $buttons = ErpThemeService::getQuickAccessButtons($user->id);
 
         ActivityLog::record(
             action: 'reset',
             module: 'Dashboard',
-            description: 'Reset Dashboard Quick Access buttons to default configuration.'
+            description: "User [{$user->name}] reset personal Quick Access buttons to default configuration."
         );
 
         return response()->json([
             'success' => true,
             'buttons' => $buttons,
-            'message' => 'Quick Access reset to defaults.',
+            'message' => 'Your Quick Access reset to defaults.',
         ]);
     }
 }

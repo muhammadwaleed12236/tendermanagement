@@ -257,10 +257,11 @@
                                 <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
                             </div>
                             <div id="hl_cal_grid" class="cal-grid"></div>
-                            <div class="flex items-center justify-center gap-5 pt-2 border-t border-slate-100 text-xs font-bold">
+                            <div class="flex items-center justify-center gap-4 pt-2 border-t border-slate-100 text-xs font-bold flex-wrap">
                                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span> Saturday</span>
                                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Sunday</span>
                                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600"></span> Holiday</span>
+                                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span> Working Override</span>
                             </div>
                         </div>
                     </div>
@@ -287,6 +288,7 @@
 
     <script>
         const holidayMap = @json($allHolidayDates);
+        const workingOverrideSet = new Set(@json($workingOverrideDates ?? []));
         const hlWeeklyOffs = @json($offDays);
         let hlCalYear = new Date().getFullYear();
         let hlCalMonth = new Date().getMonth();
@@ -315,11 +317,21 @@
                 const iso = `${hlCalYear}-${String(hlCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const dayName = new Date(hlCalYear, hlCalMonth, d).toLocaleString('en-US', { weekday: 'long' });
                 const hol = holidayMap[iso];
+                const isWkOverride = workingOverrideSet.has(iso);
                 let cls = 'cal-cell text-slate-800 bg-slate-50';
-                if (hol) cls = 'cal-cell cal-hol';
-                else if (dayName === 'Saturday' || (hlWeeklyOffs.includes(dayName) && dayName !== 'Sunday')) cls = 'cal-cell cal-sat';
-                else if (dayName === 'Sunday' || hlWeeklyOffs.includes(dayName)) cls = 'cal-cell cal-sun';
-                html += `<div class="${cls}" title="${hol ? hol.remarks : ''}">${d}</div>`;
+                let title = '';
+                if (hol) {
+                    cls = 'cal-cell cal-hol';
+                    title = hol.remarks || 'Holiday';
+                } else if (isWkOverride) {
+                    cls = 'cal-cell bg-emerald-100 text-emerald-800 border border-emerald-400';
+                    title = 'Working Day (Override)';
+                } else if (dayName === 'Saturday' || (hlWeeklyOffs.includes(dayName) && dayName !== 'Sunday')) {
+                    cls = 'cal-cell cal-sat';
+                } else if (dayName === 'Sunday' || hlWeeklyOffs.includes(dayName)) {
+                    cls = 'cal-cell cal-sun';
+                }
+                html += `<div class="${cls}" title="${title}">${d}</div>`;
             }
             document.getElementById('hl_cal_grid').innerHTML = html;
         }

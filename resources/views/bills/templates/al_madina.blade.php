@@ -192,7 +192,7 @@
     .tpl-al-madina table.am-sti-table tbody td {
         font-size: 9.5pt;
         padding: 5px 6px;
-        border-color: #4b5563;
+        border-color: #111827;
     }
 
     /* Full-Width 3-Cell Summary Bar */
@@ -542,14 +542,14 @@
             <table class="orig-items-table am-table am-sti-table">
                 <thead>
                     <tr>
-                        <th style="width: 6.5%; white-space: nowrap;">Sr. #</th>
-                        <th style="width: 34%; white-space: nowrap;">Particulars / Description of Items</th>
-                        <th style="width: 5.5%;">Qty</th>
-                        <th style="width: 10.5%; white-space: nowrap;">Unit Rate</th>
-                        <th style="width: 10%;">Sales Tax<br>Rate</th>
-                        <th style="width: 11.5%;">Taxable Value</th>
-                        <th style="width: 9.5%;">Sales Tax</th>
-                        <th style="width: 12.5%; white-space: nowrap;">Total (PKR)</th>
+                        <th style="width: 6%; white-space: nowrap;">Sr. #</th>
+                        <th style="width: 38%; white-space: nowrap;">Particulars / Description of Items</th>
+                        <th style="width: 6%;">Qty</th>
+                        <th style="width: 10%; white-space: nowrap;">Unit Rate</th>
+                        <th style="width: 8.5%;">Sales Tax<br>Rate</th>
+                        <th style="width: 11%;">Taxable Value</th>
+                        <th style="width: 9%;">Sales Tax</th>
+                        <th style="width: 11.5%; white-space: nowrap;">Total (PKR)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -568,11 +568,11 @@
                             <td style="text-align: center;">{{ $idx + 1 }}</td>
                             <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                             <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
+                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
                             <td style="text-align: center;">{{ $taxRateLabel }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($taxable, true) }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTax, true) }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTotal, true) }}</td>
+                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($taxable, false) }}</td>
+                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTax, false) }}</td>
+                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTotal, false) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -581,15 +581,15 @@
             <div class="am-summary-bar" style="margin-top: 8px; margin-bottom: 10px;">
                 <div class="am-summary-cell" style="width: 33%;">
                     <span class="am-summary-label" style="font-size: 10pt; text-transform: none;">Sub Total</span>
-                    <span class="am-summary-val" style="font-size: 13.5pt;">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</span>
+                    <span class="am-summary-val" style="font-size: 13.5pt;">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</span>
                 </div>
                 <div class="am-summary-cell" style="width: 33%;">
                     <span class="am-summary-label" style="font-size: 10pt; text-transform: none;">Sales Tax ({{ $taxRateLabel }})</span>
-                    <span class="am-summary-val" style="font-size: 13.5pt;">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</span>
+                    <span class="am-summary-val" style="font-size: 13.5pt;">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</span>
                 </div>
                 <div class="am-summary-cell am-summary-cell--black" style="width: 34%;">
                     <span class="am-summary-label" style="font-size: 10pt; text-transform: none;">Grand Total</span>
-                    <span class="am-summary-val" style="font-size: 14pt;">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</span>
+                    <span class="am-summary-val" style="font-size: 14pt;">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</span>
                 </div>
             </div>
 
@@ -726,11 +726,11 @@
         <table class="orig-items-table am-table">
             <thead>
                 <tr>
-                    <th style="width: 8%;">Sr. #</th>
-                    <th style="width: 48%;">Particulars / Description of Items</th>
-                    <th style="width: 9%;">Qty</th>
-                    <th style="width: 17%;">{!! $isQuote ? 'Unit Rate<br>(PKR)' : 'Unit Rate' !!}</th>
-                    <th style="width: 18%;">Total<br>(PKR)</th>
+                    <th style="width: 6.5%;">Sr. #</th>
+                    <th style="width: 60.5%;">Particulars / Description of Items</th>
+                    <th style="width: 8%;">Qty</th>
+                    <th style="width: 12%;">{!! $isQuote ? 'Unit Rate<br>(PKR)' : 'Unit Rate' !!}</th>
+                    <th style="width: 13%;">Total<br>(PKR)</th>
                 </tr>
             </thead>
             <tbody>
@@ -747,8 +747,8 @@
                         <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
                         <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -758,15 +758,15 @@
             <div class="am-summary-bar">
                 <div class="am-summary-cell" style="width: 35%;">
                     <span class="am-summary-label">SUB TOTAL</span>
-                    <span class="am-summary-val">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</span>
+                    <span class="am-summary-val">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</span>
                 </div>
                 <div class="am-summary-cell" style="width: 32%;">
                     <span class="am-summary-label">SALES TAX {{ $taxShort }} ({{ $taxRateLabel }})</span>
-                    <span class="am-summary-val">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</span>
+                    <span class="am-summary-val">PKR {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</span>
                 </div>
                 <div class="am-summary-cell am-summary-cell--grand" style="width: 33%;">
                     <span class="am-summary-label">GRAND TOTAL</span>
-                    <span class="am-summary-val am-summary-val--grand">{{ $isQuote ? 'PKR ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) : 'RS. ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</span>
+                    <span class="am-summary-val am-summary-val--grand">{{ $isQuote ? 'PKR ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) : 'RS. ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</span>
                 </div>
             </div>
         @else
@@ -778,7 +778,7 @@
                     GRAND<br>TOTAL
                 </div>
                 <div class="am-summary-cell am-summary-cell--grand" style="width: 30%;">
-                    <span class="am-summary-val am-summary-val--grand">{{ $isQuote ? 'PKR ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) : 'Rs. ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) . '/-' }}</span>
+                    <span class="am-summary-val am-summary-val--grand">{{ $isQuote ? 'PKR ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) : 'Rs. ' . CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) . '/-' }}</span>
                 </div>
             </div>
         @endif

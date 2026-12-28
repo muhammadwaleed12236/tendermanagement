@@ -162,14 +162,14 @@
             position: relative;
             overflow: hidden;
             border-radius: 20px;
-            padding: 14px 13px 22px;
+            padding: 15px 14px 24px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 13px;
             border: 2px solid #93C5FD;
             text-decoration: none;
-            min-height: 100px;
+            min-height: 108px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -207,15 +207,15 @@
         .tdl-stat-icon {
             position: relative;
             z-index: 2;
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
             border-top: 1.5px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 22px;
+            font-size: 26px;
             box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -235,7 +235,7 @@
             min-width: 0;
             text-align: center;
         }
-        .tdl-stat-label { font-size: 13.5px; font-weight: 700; color: #0B2863; line-height: 1.25; }
+        .tdl-stat-label { font-size: 15.5px; font-weight: 800; color: #0B2863; line-height: 1.25; }
         .tdl-card-green  .tdl-stat-label { color: #14532D; }
         .tdl-card-amber  .tdl-stat-label { color: #78350F; }
         .tdl-card-purple .tdl-stat-label { color: #4C1D95; }

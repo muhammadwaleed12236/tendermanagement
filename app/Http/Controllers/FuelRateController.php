@@ -494,9 +494,13 @@ class FuelRateController extends Controller
                 'remarks' => $h->remarks ?: 'Holiday',
             ],
         ]);
+        $workingOverrideDates = FuelRate::where('is_holiday', false)
+            ->pluck('rate_date')
+            ->map(fn ($d) => $d->toDateString())
+            ->values();
         $fuelSettings = $this->getFuelSettings();
 
-        return view('fuel_rates.holidays', compact('holidays', 'allHolidayDates', 'search', 'fuelSettings'));
+        return view('fuel_rates.holidays', compact('holidays', 'allHolidayDates', 'workingOverrideDates', 'search', 'fuelSettings'));
     }
 
     public function storeHoliday(Request $request)
@@ -555,8 +559,12 @@ class FuelRateController extends Controller
                 'remarks' => $h->remarks ?: 'Holiday',
             ],
         ]);
+        $workingOverrideDates = FuelRate::where('is_holiday', false)
+            ->pluck('rate_date')
+            ->map(fn ($d) => $d->toDateString())
+            ->values();
 
-        return view('fuel_rates.settings', compact('fuelSettings', 'holidays', 'allHolidayDates'));
+        return view('fuel_rates.settings', compact('fuelSettings', 'holidays', 'allHolidayDates', 'workingOverrideDates'));
     }
 
     public function saveSettings(Request $request)

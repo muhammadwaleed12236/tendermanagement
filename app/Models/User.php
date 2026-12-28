@@ -71,6 +71,20 @@ class User extends Authenticatable
         return static::where('role', 'admin')->orderBy('id')->first();
     }
 
+    public function adminTier(): int
+    {
+        if (!$this->isAdmin()) {
+            return 0;
+        }
+        $adminIds = static::where('role', 'admin')
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values();
+        $index = $adminIds->search((int) $this->id);
+        return $index === false ? 0 : ($index + 1);
+    }
+
     public function isPrimaryAdmin(): bool
     {
         if (!$this->isAdmin()) {
@@ -78,6 +92,16 @@ class User extends Authenticatable
         }
         $primary = static::primaryAdmin();
         return $primary ? ((int) $this->id === (int) $primary->id) : true;
+    }
+
+    public function isSecondAdmin(): bool
+    {
+        return $this->adminTier() === 2;
+    }
+
+    public function isThirdOrHigherAdmin(): bool
+    {
+        return $this->adminTier() >= 3;
     }
 
     public function isSecondaryAdmin(): bool

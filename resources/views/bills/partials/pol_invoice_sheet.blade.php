@@ -137,15 +137,15 @@
                 <input type="text" id="pol_inline_bill_no" class="pol-head-input" placeholder="e.g. 13233">
             </div>
             <div id="pol_header_type_wrap" style="display:flex;align-items:center;gap:7px;">
-                <select name="pol_vehicle_type" id="pol_header_vtype_select" onchange="onPolHeaderVehicleTypeChange()" class="pol-head-input" style="height:34px;padding:2px 8px;flex:1 1 128px;" title="Vehicle / Type">
-                    <option value="" {{ $initialPolVehicleType === '' ? 'selected' : '' }}>-- Select Type --</option>
+                <select name="pol_vehicle_type" id="pol_header_vtype_select" onchange="onPolHeaderVehicleTypeChange()" class="pol-head-input" style="height:34px;padding:2px 6px;flex:0 0 102px;min-width:92px;" title="Vehicle / Type">
+                    <option value="" {{ $initialPolVehicleType === '' ? 'selected' : '' }}>-- Type --</option>
                     <option value="Vehicle #." {{ $initialPolVehicleType === 'Vehicle #.' ? 'selected' : '' }}>Vehicle #.</option>
                     <option value="Generator" {{ $initialPolVehicleType === 'Generator' ? 'selected' : '' }}>Generator</option>
                     <option value="Motor Cycle" {{ $initialPolVehicleType === 'Motor Cycle' ? 'selected' : '' }}>Motor Cycle</option>
                     <option value="CNG" {{ $initialPolVehicleType === 'CNG' ? 'selected' : '' }}>CNG</option>
                 </select>
-                <div id="pol_header_vno_wrap" style="display:flex;align-items:center;flex:1 1 138px;">
-                    <input type="text" name="pol_vehicle_no" id="pol_header_vno_input" value="{{ $initialPolVehicleNo }}" class="pol-head-input" style="height:34px;border-style:dashed;" placeholder="Vehicle # (optional)">
+                <div id="pol_header_vno_wrap" style="display:flex;align-items:center;flex:1 1 92px;min-width:86px;">
+                    <input type="text" name="pol_vehicle_no" id="pol_header_vno_input" value="{{ $initialPolVehicleNo }}" class="pol-head-input" style="height:34px;border-style:dashed;padding:4px 6px;" placeholder="Vehicle #">
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -210,9 +210,20 @@
                             </th>
                             <th style="width:74px;"><i class="fa-solid fa-droplet mr-1"></i>Oil</th>
                             <th style="width:84px;"><i class="fa-solid fa-droplet mr-1"></i>Brake Oil</th>
-                            <th style="min-width:160px;">
-                                <div><i class="fa-solid fa-gear mr-1"></i>Accessories</div>
-                                <div style="font-size:9.5px;font-weight:500;opacity:0.92;">(Oil Filter, Air Filter, Diesel Filter)</div>
+                            <th id="pol_t12_acc_th" style="min-width:162px;position:relative;">
+                                <input type="hidden" name="pol_t12_acc_header" id="pol_t12_acc_header_input" value="{{ old('pol_t12_acc_header', $isEditBill && !empty($bill->pol_col_header) && $initialPolTableType !== 'table_03' ? $bill->pol_col_header : 'Accessories') }}">
+                                <button type="button" id="pol_t12_acc_header_btn" onclick="togglePolT12AccHeaderMenu(event)"
+                                        style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:none;font-weight:700;color:inherit;cursor:pointer;font-size:11.5px;">
+                                    <i class="fa-solid fa-gear"></i>
+                                    <span id="pol_t12_acc_header_label">Accessories</span>
+                                    <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:#FFFFFF;border:1px solid #9DC0EC;font-size:8px;color:#0052B4;">&#9660;</span>
+                                </button>
+                                <div id="pol_t12_acc_sublabel" style="font-size:9.5px;font-weight:500;opacity:0.92;">(Oil Filter, Air Filter, Diesel Filter)</div>
+                                <div id="pol_t12_acc_header_menu" class="hidden" style="position:absolute;top:100%;right:6px;z-index:60;width:155px;background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:8px;box-shadow:0 10px 24px rgba(11,40,99,0.18);text-align:left;padding:4px 0;">
+                                    <button type="button" onclick="applyT12AccColumnHeader('Accessories')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">Accessories</button>
+                                    <button type="button" onclick="applyT12AccColumnHeader('Location')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">Location</button>
+                                    <button type="button" onclick="applyT12AccColumnHeader('')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:600;color:#475569;background:transparent;border:none;cursor:pointer;">Reset (Accessories)</button>
+                                </div>
                             </th>
                             <th style="width:54px;">Action</th>
                         </tr>
@@ -261,6 +272,7 @@
                             </th>
                             <th style="min-width:195px;"><i class="fa-solid fa-oil-can mr-1"></i>Lubricant</th>
                             <th id="pol_t3_type_th" style="min-width:128px;position:relative;">
+                                <input type="hidden" name="pol_t3_type_header" id="pol_t3_type_header_input" value="{{ old('pol_t3_type_header', $isEditBill && !empty($bill->pol_col_header) && $initialPolTableType === 'table_03' ? $bill->pol_col_header : 'Type') }}">
                                 <button type="button" id="pol_t3_type_header_btn" onclick="togglePolT3TypeHeaderMenu(event)"
                                         style="display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:none;font-weight:700;color:inherit;cursor:pointer;font-size:12px;">
                                     <span id="pol_t3_type_header_label">Type</span>

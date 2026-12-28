@@ -25,6 +25,7 @@ class Bill extends Model
         'pol_table_type',
         'pol_vehicle_type',
         'pol_vehicle_no',
+        'pol_col_header',
         'gross_amount',
         'gst_rate',
         'tax_type',

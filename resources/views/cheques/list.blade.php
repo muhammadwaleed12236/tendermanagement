@@ -5,12 +5,6 @@
     'backLabel' => 'Back to Dashboard',
 ])
     @slot('headerRight')
-        <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:7px 14px;font-size:12px;">
-            <i class="fa-solid fa-file-import"></i> Bulk Import AGPR
-        </button>
-        <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-btn chq-btn-light" style="padding:7px 13px;font-size:12px;">
-            <i class="fa-solid fa-clock text-rose-600"></i> Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})
-        </a>
         <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green" style="padding:7px 14px;font-size:12px;">
             <i class="fa-solid fa-plus"></i> New Cheque Entry
         </a>
@@ -220,6 +214,14 @@
                 <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                 </svg>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:5px 12px;font-size:11.5px;">
+                    <i class="fa-solid fa-file-import"></i> Bulk Import AGPR
+                </button>
+                <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-btn chq-btn-light" style="padding:5px 12px;font-size:11.5px;">
+                    <i class="fa-solid fa-clock text-rose-600"></i> Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})
+                </a>
             </div>
         </div>
         <div class="chq-card-body">

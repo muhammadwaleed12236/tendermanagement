@@ -789,21 +789,21 @@
                 <div class="studio-card-body space-y-2.5">
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:2px;">
-                            <span>Top Margin (Body)</span><span id="bp_val_top_m" style="color:#0866D9;">170px</span>
+                            <span>Top Margin (Body)</span><span id="bp_val_top_m" style="color:#0866D9;">250px</span>
                         </div>
-                        <input type="range" id="bp_sl_top_m" min="0" max="300" value="170" oninput="onActiveCompanyMarginChange()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="bp_sl_top_m" min="0" max="360" value="250" oninput="onActiveCompanyMarginChange()" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:2px;">
-                            <span>Bottom Margin</span><span id="bp_val_bot_m" style="color:#0866D9;">98px</span>
+                            <span>Bottom Margin</span><span id="bp_val_bot_m" style="color:#0866D9;">90px</span>
                         </div>
-                        <input type="range" id="bp_sl_bot_m" min="0" max="250" value="98" oninput="onActiveCompanyMarginChange()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="bp_sl_bot_m" min="0" max="250" value="90" oninput="onActiveCompanyMarginChange()" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:2px;">
-                            <span>Left &amp; Right Margin</span><span id="bp_val_side_m" style="color:#0866D9;">45px</span>
+                            <span>Left &amp; Right Margin</span><span id="bp_val_side_m" style="color:#0866D9;">10px</span>
                         </div>
-                        <input type="range" id="bp_sl_side_m" min="0" max="120" value="45" oninput="onActiveCompanyMarginChange()" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="bp_sl_side_m" min="0" max="120" value="10" oninput="onActiveCompanyMarginChange()" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div style="display:flex;gap:8px;padding-top:4px;">
                         <button type="button" onclick="resetActiveCompanyControls()" style="flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;color:#0F172A;">
@@ -890,8 +890,8 @@
                 'stamp' => $g['default_stamp'],
                 'margins' => $g['margins'],
                 'default_margins' => $g['margins'],
-                'spacing' => $g['spacing'] ?? ['sig_top' => 0, 'sig_bot' => 0, 'row_scale' => 100],
-                'default_spacing' => $g['spacing'] ?? ['sig_top' => 0, 'sig_bot' => 0, 'row_scale' => 100],
+                'spacing' => $g['spacing'] ?? ['sig_top' => 32, 'sig_bot' => 0, 'row_scale' => 100],
+                'default_spacing' => $g['spacing'] ?? ['sig_top' => 32, 'sig_bot' => 0, 'row_scale' => 100],
                 'bills' => collect($g['bills'])->map(function ($b) {
                     return [
                         'bill_id' => $b['bill_id'],
@@ -1056,27 +1056,26 @@
                 if (stampAvailBadge) stampAvailBadge.textContent = g.has_stamp ? (g.stamp ? 'ON' : 'OFF') : 'Not Set';
             }
 
-            // Signature Line Spacing & Table Row Spacing controls for active company
-            const sp = g.spacing || { sig_top: 0, sig_bot: 0, row_scale: 100 };
-            const stampActive = Boolean(g.has_stamp && g.stamp);
+            // Signature Line Spacing & Table Row Spacing controls for active company (Always enabled)
+            const sp = g.spacing || { sig_top: 32, sig_bot: 0, row_scale: 100 };
             const sigBox = document.getElementById('bp_sig_spacing_box');
             const sigNote = document.getElementById('bp_sig_lock_note');
             const slSigTop = document.getElementById('bp_sl_sig_top_m');
             const slSigBot = document.getElementById('bp_sl_sig_bot_m');
             const slRow = document.getElementById('bp_sl_row_scale');
 
-            if (sigBox) sigBox.classList.toggle('is-stamp-locked', stampActive);
+            if (sigBox) sigBox.classList.remove('is-stamp-locked');
             if (sigNote) {
-                sigNote.textContent = stampActive ? 'Stamp Mode' : 'Optional';
-                sigNote.style.color = stampActive ? '#D97706' : '#64748B';
+                sigNote.textContent = 'Optional';
+                sigNote.style.color = '#64748B';
             }
             if (slSigTop) {
                 slSigTop.value = sp.sig_top;
-                slSigTop.disabled = stampActive;
+                slSigTop.disabled = false;
             }
             if (slSigBot) {
                 slSigBot.value = sp.sig_bot;
-                slSigBot.disabled = stampActive;
+                slSigBot.disabled = false;
             }
             if (slRow) slRow.value = sp.row_scale;
 
@@ -1085,7 +1084,7 @@
             document.getElementById('bp_val_row_scale').textContent = Number(sp.row_scale) === 100 ? 'Default (1.00x)' : `${(Number(sp.row_scale) / 100).toFixed(2)}x`;
 
             // Margins for active company
-            const mg = g.margins || { top: 170, bottom: 98, side: 45 };
+            const mg = g.margins || { top: 250, bottom: 90, side: 10 };
             document.getElementById('bp_sl_top_m').value = mg.top;
             document.getElementById('bp_sl_bot_m').value = mg.bottom;
             document.getElementById('bp_sl_side_m').value = mg.side;
@@ -1195,10 +1194,13 @@
         function onActiveCompanyMarginChange() {
             const g = findCompanyState(activeCompanyId);
             if (!g) return;
+            const tmP = parseInt(document.getElementById('bp_sl_top_m')?.value ?? '250', 10);
+            const bmP = parseInt(document.getElementById('bp_sl_bot_m')?.value ?? '90', 10);
+            const smP = parseInt(document.getElementById('bp_sl_side_m')?.value ?? '10', 10);
             g.margins = {
-                top: parseInt(document.getElementById('bp_sl_top_m')?.value || '170', 10) || 170,
-                bottom: parseInt(document.getElementById('bp_sl_bot_m')?.value || '98', 10) || 98,
-                side: parseInt(document.getElementById('bp_sl_side_m')?.value || '45', 10) || 45,
+                top: Number.isNaN(tmP) ? 250 : tmP,
+                bottom: Number.isNaN(bmP) ? 90 : bmP,
+                side: Number.isNaN(smP) ? 10 : smP,
             };
             document.getElementById('bp_val_top_m').textContent = `${g.margins.top}px`;
             document.getElementById('bp_val_bot_m').textContent = `${g.margins.bottom}px`;
@@ -1215,8 +1217,8 @@
         function resetActiveCompanyControls() {
             const g = findCompanyState(activeCompanyId);
             if (!g) return;
-            g.margins = { ...(g.default_margins || { top: 170, bottom: 98, side: 45 }) };
-            g.spacing = { sig_top: 0, sig_bot: 0, row_scale: 100 };
+            g.margins = { ...(g.default_margins || { top: 250, bottom: 90, side: 10 }) };
+            g.spacing = { ...(g.default_spacing || { sig_top: 32, sig_bot: 0, row_scale: 100 }) };
             renderSideControls();
             refreshBulkSheets();
         }
@@ -1342,40 +1344,26 @@
             const isStamp = Boolean(stampOn);
 
             sheetEl.querySelectorAll('.lh-sig-spaced, .lh-sig-spaced-tall, .lh-sig-spaced-rz, .orig-sig-block').forEach(el => {
-                if (el.dataset.origSigMt === undefined) {
+                el.style.removeProperty('margin-top');
+                el.style.removeProperty('margin-bottom');
+                if (sigTop !== 0 || sigBot !== 0) {
                     const cs = window.getComputedStyle(el);
-                    el.dataset.origSigMt = String(parseFloat(cs.marginTop) || 0);
-                    el.dataset.origSigMb = String(parseFloat(cs.marginBottom) || 0);
-                }
-                if (isStamp || (sigTop === 0 && sigBot === 0)) {
-                    el.style.removeProperty('margin-top');
-                    el.style.removeProperty('margin-bottom');
-                } else {
-                    const baseMt = parseFloat(el.dataset.origSigMt) || 0;
-                    const baseMb = parseFloat(el.dataset.origSigMb) || 0;
+                    const baseMt = parseFloat(cs.marginTop) || 0;
+                    const baseMb = parseFloat(cs.marginBottom) || 0;
                     if (sigTop !== 0) el.style.setProperty('margin-top', (baseMt + sigTop) + 'px', 'important');
-                    else el.style.removeProperty('margin-top');
                     if (sigBot !== 0) el.style.setProperty('margin-bottom', (baseMb + sigBot) + 'px', 'important');
-                    else el.style.removeProperty('margin-bottom');
                 }
             });
 
             sheetEl.querySelectorAll('.orig-sig-pad-cell').forEach(el => {
-                if (el.dataset.origSigPt === undefined) {
+                el.style.removeProperty('padding-top');
+                el.style.removeProperty('padding-bottom');
+                if (sigTop !== 0 || sigBot !== 0) {
                     const cs = window.getComputedStyle(el);
-                    el.dataset.origSigPt = String(parseFloat(cs.paddingTop) || 14);
-                    el.dataset.origSigPb = String(parseFloat(cs.paddingBottom) || 44);
-                }
-                if (isStamp || (sigTop === 0 && sigBot === 0)) {
-                    el.style.removeProperty('padding-top');
-                    el.style.removeProperty('padding-bottom');
-                } else {
-                    const basePt = parseFloat(el.dataset.origSigPt) || 14;
-                    const basePb = parseFloat(el.dataset.origSigPb) || 44;
+                    const basePt = parseFloat(cs.paddingTop) || 14;
+                    const basePb = parseFloat(cs.paddingBottom) || 44;
                     if (sigTop !== 0) el.style.setProperty('padding-top', (basePt + sigTop) + 'px', 'important');
-                    else el.style.removeProperty('padding-top');
                     if (sigBot !== 0) el.style.setProperty('padding-bottom', (basePb + sigBot) + 'px', 'important');
-                    else el.style.removeProperty('padding-bottom');
                 }
             });
 

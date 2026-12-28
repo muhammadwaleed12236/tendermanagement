@@ -278,9 +278,19 @@
             }
         }
 
-        @media (min-width: 1380px) {
+        @media (min-width: 1160px) {
             .tr-kpi-grid {
                 grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1160px) and (max-width: 1480px) {
+            .tr-kpi-grid {
+                gap: 10px;
+            }
+            .tr-kpi-card {
+                padding: 11px 11px 18px !important;
+                gap: 9px !important;
+                border-radius: 16px !important;
             }
         }
 
@@ -1680,10 +1690,21 @@
                                     $hasPerfDoc = $tender->hasPerformanceSecurityDocument() || $perfSecVal > 0 || !empty($tender->performance_certificate_no);
                                     $hasAwardDoc = $tender->hasAwardLetterDocument() || (bool) $tender->has_award_letter || !empty($tender->award_letter_ref);
                                     $latestBill = $tender->bills->sortByDesc('id')->first();
-                                    $invNumber = $latestBill ? $latestBill->bill_number : ($isWon ? ('INV-' . str_pad((string) $tender->id, 6, '0', STR_PAD_LEFT)) : null);
-                                    $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : (float) ($awardVal ?? 0);
-                                    $invDate = $latestBill && $latestBill->bill_date ? $latestBill->bill_date->format('d-M-Y') : ($tender->award_letter_date ? $tender->award_letter_date->format('d-M-Y') : optional($tender->updated_at)->format('d-M-Y'));
-                                    $invStatus = $tender->invoice_billing_status ?: ($latestBill && $latestBill->status === 'paid' ? 'completed' : 'generated');
+                                    $invNumber = $latestBill ? $latestBill->bill_number : null;
+                                    $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : 0.0;
+                                    $invDate = $latestBill && $latestBill->invoice_date
+                                        ? $latestBill->invoice_date->format('d-M-Y')
+                                        : ($latestBill && $latestBill->created_at ? $latestBill->created_at->format('d-M-Y') : '—');
+                                    $invStatus = $latestBill
+                                        ? ($tender->invoice_billing_status ?: ($latestBill->status === 'approved' ? 'generated' : 'pending'))
+                                        : '';
+                                    $createBillUrl = route('bills.create', array_filter([
+                                        'tender_id' => $tender->id,
+                                        'department_id' => $tender->department_id,
+                                        'company_id' => $tender->company_id,
+                                    ]));
+                                    $billViewUrl = $latestBill ? route('bills.invoice-design', $latestBill) : null;
+                                    $billEditUrl = $latestBill ? route('bills.edit', $latestBill) : null;
                                     $cStart = $tender->contract_commencement_date ?: $tender->award_start_date;
                                     $cEnd = $tender->contract_completion_date ?: ($cStart && $tender->award_completion_days ? $cStart->copy()->addDays((int) $tender->award_completion_days) : null);
                                     $cDuration = $cStart && $cEnd ? ($cStart->diffInDays($cEnd) . ' Days') : ($tender->award_completion_days ? ($tender->award_completion_days . ' Days') : '—');
@@ -1706,16 +1727,35 @@
                                         'start_date' => $cStart ? $cStart->format('d-M-Y') : '—',
                                         'end_date' => $cEnd ? $cEnd->format('d-M-Y') : '—',
                                         'duration' => $cDuration,
+                                        'has_bill' => (bool) $latestBill,
                                         'inv_no' => $invNumber ?: '—',
                                         'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
                                         'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
-                                        'inv_status' => $invNumber ? ucfirst($invStatus) : '—',
-                                        'show_url' => $isWon ? route('tenders.award-documents', $tender) : route('tenders.bidding-prep', $tender),
+                                        'inv_status' => $invNumber ? ucfirst($invStatus) : 'Not Created',
+                                        'inv_status_key' => $invStatus,
+                                        'create_bill_url' => $createBillUrl,
+                                        'bill_view_url' => $billViewUrl,
+                                        'bill_edit_url' => $billEditUrl,
+                                        'show_url' => $isWon
+                                            ? route('tenders.award-documents', ['tender' => $tender->id, 'tab' => (!empty($tender->contract_no) || $tender->hasContractDocument()) ? 'contract-details' : 'loi'])
+                                            : route('tenders.bidding-prep', $tender),
                                         'print_url' => $isWon
-                                            ? route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter'])
+                                            ? route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => (!empty($tender->contract_no) || $tender->hasContractDocument()) ? 'contract-details' : 'award-letter'])
                                             : route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document', 'inline' => 1]),
                                         'docs' => array_values(array_filter([
-                                            $tender->hasBidSecurityDocument() ? [
+                                            !empty($tender->document_path) ? [
+                                                'name' => 'Tender Document',
+                                                'form_url' => route('tenders.bidding-prep', $tender),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document']),
+                                            ] : null,
+                                            !empty($tender->tender_fee_receipt_file) ? [
+                                                'name' => 'Tender Fee Receipt',
+                                                'form_url' => route('tenders.bidding-prep', $tender),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'fee_receipt', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'fee_receipt']),
+                                            ] : null,
+                                            ($tender->hasBidSecurityDocument() || !empty($tender->bid_security_instrument_no)) ? [
                                                 'name' => 'Bid Security',
                                                 'form_url' => route('tenders.bidding-prep', $tender),
                                                 'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security', 'inline' => 1]),
@@ -1738,6 +1778,12 @@
                                                 'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
                                                 'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award', 'inline' => 1]),
                                                 'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']),
+                                            ] : null,
+                                            ($tender->hasContractDocument() || !empty($tender->contract_no)) ? [
+                                                'name' => 'Contract Details',
+                                                'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'contract-details']),
+                                                'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'contract', 'inline' => 1]),
+                                                'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'contract']),
                                             ] : null,
                                         ])),
                                     ];
@@ -2337,6 +2383,7 @@
                                         <th>Invoice Date</th>
                                         <th>Invoice Amount (PKR)</th>
                                         <th>Status</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="trVInvBody"></tbody>
@@ -2435,10 +2482,12 @@
 
             var docStyles = {
                 'Tender Document': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-file-lines' },
+                'Tender Fee Receipt': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-receipt' },
                 'Bid Security': { bg: '#DBEAFE', border: '#60A5FA', color: '#1D4ED8', icon: 'fa-solid fa-shield-halved' },
                 'Performance Security': { bg: '#DCFCE7', border: '#4ADE80', color: '#15803D', icon: 'fa-solid fa-circle-check' },
                 'Letter of Intent': { bg: '#FEF3C7', border: '#FBBF24', color: '#B45309', icon: 'fa-solid fa-file-signature' },
-                'Award Letter': { bg: '#FCE7F3', border: '#F472B6', color: '#BE185D', icon: 'fa-solid fa-award' }
+                'Award Letter': { bg: '#FCE7F3', border: '#F472B6', color: '#BE185D', icon: 'fa-solid fa-award' },
+                'Contract Details': { bg: '#EDE9FE', border: '#A78BFA', color: '#5B21B6', icon: 'fa-solid fa-file-contract' }
             };
             var docsBody = document.getElementById('trVDocsBody');
             docsBody.innerHTML = '';
@@ -2451,21 +2500,33 @@
                     var tr = document.createElement('tr');
                     tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
                         '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
-                        '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
-                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
-                        '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
+                        '<td><div style="display:inline-flex; gap:5px; justify-content:center;">' +
+                        '<a href="' + doc.view_url + '" target="_blank" title="View Document" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
+                        '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i></a>' +
+                        '<a href="' + doc.form_url + '" title="Edit / Upload Document" style="padding:3px 8px; border-radius:6px; background:#FEF3C7; border:1px solid #FBBF24; color:#B45309; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-pen"></i></a>' +
                         '</div></td>';
                     docsBody.appendChild(tr);
                 });
             }
 
             var invBody = document.getElementById('trVInvBody');
-            invBody.innerHTML = '<tr>' +
-                '<td style="font-weight:700; color:#0B2863;">' + (d.inv_no || '—') + '</td>' +
-                '<td>' + (d.inv_date || '—') + '</td>' +
-                '<td style="font-weight:700;">' + (d.inv_amount || '—') + '</td>' +
-                '<td><span style="padding:3px 9px; border-radius:999px; background:#DCFCE7; color:#15803D; font-size:11px; font-weight:700;">' + (d.inv_status || '—') + '</span></td>' +
-                '</tr>';
+            if (d.has_bill) {
+                invBody.innerHTML = '<tr>' +
+                    '<td style="font-weight:700; color:#0B2863;">#' + (d.inv_no || '—') + '</td>' +
+                    '<td>' + (d.inv_date || '—') + '</td>' +
+                    '<td style="font-weight:700;">' + (d.inv_amount || '—') + '</td>' +
+                    '<td><span style="padding:3px 9px; border-radius:999px; background:#DCFCE7; color:#15803D; font-size:11px; font-weight:700;">' + (d.inv_status || 'Generated') + '</span></td>' +
+                    '<td><div style="display:inline-flex; gap:5px; justify-content:center;">' +
+                    '<a href="' + d.bill_view_url + '" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
+                    '<a href="' + d.bill_edit_url + '" style="padding:3px 9px; border-radius:6px; background:#FEF3C7; border:1px solid #FBBF24; color:#B45309; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-pen"></i> Edit Bill</a>' +
+                    '</div></td>' +
+                    '</tr>';
+            } else {
+                invBody.innerHTML = '<tr>' +
+                    '<td colspan="4" style="padding:12px; color:#64748B; font-weight:600;">No standard bill created for this tender yet.</td>' +
+                    '<td style="padding:12px;"><a href="' + (d.create_bill_url || '#') + '" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-plus"></i> Create Bill</a></td>' +
+                    '</tr>';
+            }
 
             document.getElementById('trViewModal').classList.add('is-hidden');
             document.getElementById('trViewModal').classList.remove('is-hidden');

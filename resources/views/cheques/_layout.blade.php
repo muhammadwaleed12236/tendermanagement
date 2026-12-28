@@ -174,10 +174,11 @@
             font-size: 13.5px;
             font-weight: 800;
             display: flex;
+            flex-wrap: nowrap;
             align-items: stretch;
             justify-content: space-between;
             gap: 10px;
-            min-height: 44px;
+            min-height: 46px;
         }
         .chq-section-bar-purple {
             background: #FAF5FF;
@@ -186,6 +187,15 @@
         .chq-tab-wrap {
             display: flex;
             align-items: stretch;
+            flex: 0 0 auto;
+        }
+        .chq-tab-wrap > svg {
+            display: block;
+            width: 26px;
+            height: auto;
+            min-height: 46px;
+            align-self: stretch;
+            flex-shrink: 0;
         }
         .chq-tab-ico {
             width: 26px;
@@ -206,9 +216,10 @@
             gap: 9px;
             padding: 7px 15px;
             color: #ffffff;
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 15px;
+            font-weight: 700;
             white-space: nowrap;
+            flex: 0 0 auto;
         }
         .chq-tab-pill.is-blue { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); }
         .chq-tab-pill.is-purple { background: linear-gradient(90deg, #5900B8 0%, #7C3AED 100%); }
@@ -251,7 +262,16 @@
             align-items: center;
             align-self: center;
             color: #0b2863;
-            margin: 6px 0;
+            margin: 0;
+            flex-shrink: 0;
+        }
+        @media (max-width: 960px) {
+            .chq-section-bar,
+            .chq-section-bar-purple,
+            .chq-section-bar-navy {
+                flex-wrap: wrap;
+                padding-bottom: 6px;
+            }
         }
         /* Two-Sheet View Switcher Tabs & Badges (fixes flat Alpine :style override) */
         .chq-sheet-switch-bar {

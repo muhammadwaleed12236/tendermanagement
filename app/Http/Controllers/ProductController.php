@@ -405,6 +405,7 @@ class ProductController extends Controller
             'file' => 'nullable|file|mimes:csv,txt,xlsx,xls|max:5120',
             'paste_text' => 'nullable|string',
             'default_unit' => 'nullable|string|max:50',
+            'items' => 'nullable|array',
         ], [
             'file.max' => 'Uploaded file must not exceed 5 MB.',
         ]);
@@ -412,6 +413,26 @@ class ProductController extends Controller
         $defaultUnit = $request->input('default_unit', 'Nos');
         $items = [];
         $errors = [];
+
+        if (is_array($request->input('items')) && count($request->input('items')) > 0) {
+            foreach ($request->input('items') as $rawItem) {
+                if (!is_array($rawItem)) {
+                    continue;
+                }
+                $desc = trim((string) ($rawItem['name'] ?? ($rawItem['description'] ?? '')));
+                if ($desc === '') {
+                    continue;
+                }
+                $items[] = [
+                    'description' => $desc,
+                    'head_of_account' => !empty($rawItem['head_of_account']) ? trim((string) $rawItem['head_of_account']) : null,
+                    'head_description' => !empty($rawItem['head_description']) ? trim((string) $rawItem['head_description']) : null,
+                    'quantity' => max(0.01, (float) ($rawItem['quantity'] ?? ($rawItem['qty'] ?? 1))),
+                    'unit' => !empty($rawItem['unit']) ? trim((string) $rawItem['unit']) : $defaultUnit,
+                    'default_price' => max(0, (float) ($rawItem['unit_price'] ?? ($rawItem['default_price'] ?? 0))),
+                ];
+            }
+        }
 
         if ($request->filled('paste_text')) {
             $lines = preg_split('/\r\n|\r|\n/', $request->input('paste_text'));

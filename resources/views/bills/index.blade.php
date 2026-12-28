@@ -295,7 +295,11 @@
                                                  class="absolute right-0 z-30 mt-1.5 w-60 rounded-xl bg-white p-1.5 shadow-xl border border-slate-200 divide-y divide-slate-100 text-left font-sans text-xs" 
                                                  style="display: none;">
                                                 <div class="py-1">
-                                                    <a href="{{ route('bills.create', ['edit' => $bill->id]) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold transition mb-0.5">
+                                                    @php
+                                                        $isPolIdx = !empty($bill->pol_table_type) || app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($bill->company);
+                                                        $editIdxUrl = $isPolIdx ? route('bills.create-pol', ['edit' => $bill->id]) : route('bills.create', ['edit' => $bill->id]);
+                                                    @endphp
+                                                    <a href="{{ $editIdxUrl }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold transition mb-0.5">
                                                         <i class="fa-solid fa-pen text-emerald-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Edit Bill</span>
                                                     </a>
@@ -307,15 +311,15 @@
                                                         <i class="fa-solid fa-print text-indigo-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Print Preview Studio</span>
                                                     </a>
-                                                    <a href="{{ route('bills.print', $bill) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-semibold transition">
+                                                    <a href="{{ route('bills.print', $bill) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-semibold transition">
                                                         <i class="fa-solid fa-print text-slate-400" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Print Cash Memo Bill</span>
                                                     </a>
-                                                    <a href="{{ route('bills.sales-tax-invoice', $bill) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100 font-bold transition">
+                                                    <a href="{{ route('bills.sales-tax-invoice', $bill) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100 font-bold transition">
                                                         <i class="fa-solid fa-file-lines text-indigo-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Sales Tax Invoice</span>
                                                     </a>
-                                                    <a href="{{ route('bills.invoice-design', $bill) }}" target="_blank" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-rose-700 bg-rose-50/60 hover:bg-rose-100 font-bold transition mt-0.5">
+                                                    <a href="{{ route('bills.invoice-design', $bill) }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-rose-700 bg-rose-50/60 hover:bg-rose-100 font-bold transition mt-0.5">
                                                         <span class="flex items-center gap-2">
                                                             <i class="fa-solid fa-palette text-rose-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                             <span>Invoice Designs</span>
@@ -334,19 +338,19 @@
                                                 <div class="py-1">
                                                     <div class="px-3 py-1 text-[10px] font-bold text-slate-400 tracking-wider">Company Quotations</div>
                                                     @if($s1)
-                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s1->id }}&markup=0" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-semibold">
+                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s1->id }}&markup=0" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-semibold">
                                                             <span class="truncate">{{ $s1->company_name }}</span>
                                                             <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">Default</span>
                                                         </a>
                                                     @endif
                                                     @if($s2 && $s2->id !== $s1?->id)
-                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s2->id }}&markup=0" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
+                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s2->id }}&markup=0" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
                                                             <span class="truncate">{{ $s2->company_name }}</span>
                                                             <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">Quote</span>
                                                         </a>
                                                     @endif
                                                     @if($s3 && $s3->id !== $s1?->id && $s3->id !== $s2?->id)
-                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s3->id }}&markup=0" target="_blank" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
+                                                        <a href="{{ route('bills.invoice-design', $bill) }}?doc_type=quotation&quotation_company_id={{ $s3->id }}&markup=0" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition font-medium">
                                                             <span class="truncate">{{ $s3->company_name }}</span>
                                                             <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">Quote</span>
                                                         </a>
@@ -387,7 +391,7 @@
                                                 </div>
 
                                                 <div class="pt-1">
-                                                    <a href="{{ route('bills.comparative-statement', $bill) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-bold transition">
+                                                    <a href="{{ route('bills.comparative-statement', $bill) }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-bold transition">
                                                         <i class="fa-solid fa-chart-column text-emerald-600" style="font-size:13.5px;" aria-hidden="true"></i>
                                                         <span>Comparative Statement</span>
                                                     </a>

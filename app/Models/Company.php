@@ -29,6 +29,15 @@ class Company extends Model
 
     protected $appends = ['is_official_fixed'];
 
+    protected $attributes = [
+        'body_top_margin' => 250,
+        'body_bottom_margin' => 90,
+        'body_side_margin' => 10,
+        'sig_top_margin' => 32,
+        'sig_bottom_margin' => 0,
+        'table_row_scale' => 100,
+    ];
+
     protected $fillable = [
         'company_name',
         'vendor_no',

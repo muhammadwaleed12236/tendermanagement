@@ -217,39 +217,39 @@
                     <td style="text-align: center; font-weight: 700;">{{ $idx + 1 }}</td>
                     <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($row['desc']) !!}</td>
                     <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($row['qty'], false) }}{{ $row['unit'] ? ' ' . $row['unit'] : '' }}</td>
-                    <td class="cs-l1-td" style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate1'], true) }}</td>
-                    <td class="cs-l1-td" style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot1'], true) }}</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate2'], true) }}</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot2'], true) }}</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate3'], true) }}</td>
-                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot3'], true) }}</td>
+                    <td class="cs-l1-td" style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate1'], false) }}</td>
+                    <td class="cs-l1-td" style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot1'], false) }}</td>
+                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate2'], false) }}</td>
+                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot2'], false) }}</td>
+                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['rate3'], false) }}</td>
+                    <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($row['tot3'], false) }}</td>
                 </tr>
             @endforeach
 
             <tr style="background: #f9fafb; font-weight: 700;">
                 <td colspan="3" style="text-align: right;">{{ $hasTax ? 'Subtotal (Excl. Tax):' : 'Total Amount:' }}</td>
-                <td colspan="2" class="cs-l1-td" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($totalQ1, true) }}</td>
-                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($totalQ2, true) }}</td>
-                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($totalQ3, true) }}</td>
+                <td colspan="2" class="cs-l1-td" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($totalQ1, false) }}</td>
+                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($totalQ2, false) }}</td>
+                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($totalQ3, false) }}</td>
             </tr>
 
             @if($hasTax)
                 <tr style="background: #fafafa;">
                     <td colspan="3" style="text-align: right;">Sales Tax ({{ $fmtRate }}% {{ $taxShort }}):</td>
-                    <td colspan="2" class="cs-l1-td" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($tax1, true) }}</td>
-                    <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($tax2, true) }}</td>
-                    <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($tax3, true) }}</td>
+                    <td colspan="2" class="cs-l1-td" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($tax1, false) }}</td>
+                    <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($tax2, false) }}</td>
+                    <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($tax3, false) }}</td>
                 </tr>
             @endif
 
             <tr style="font-weight: 800; font-size: 10pt; border-top: 2px solid #000;">
                 <td colspan="3" style="text-align: right;">{{ $hasTax ? 'GRAND TOTAL (Incl. Tax):' : 'GRAND TOTAL:' }}</td>
                 <td colspan="2" class="cs-l1-td" style="text-align: right; color: #15803d;">
-                    PKR {{ CompanyTemplateResolver::fmtAmount($net1, true) }}<br>
+                    PKR {{ CompanyTemplateResolver::fmtAmount($net1, false) }}<br>
                     <span style="font-size: 7.5pt; color: #166534;">(LOWEST - L1)</span>
                 </td>
-                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($net2, true) }}</td>
-                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($net3, true) }}</td>
+                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($net2, false) }}</td>
+                <td colspan="2" style="text-align: right;">PKR {{ CompanyTemplateResolver::fmtAmount($net3, false) }}</td>
             </tr>
         </tbody>
     </table>
@@ -258,7 +258,7 @@
         <strong style="color: #14532d;">EVALUATION &amp; RECOMMENDATION:</strong><br>
         After comparative scrutiny of the three competitive quotations submitted to <strong>{{ $deptName }}</strong>,
         <strong>{{ $v1Name }}</strong> has offered the lowest evaluated rate totaling
-        <strong>PKR {{ CompanyTemplateResolver::fmtAmount($net1, true) }}</strong>
+        <strong>PKR {{ CompanyTemplateResolver::fmtAmount($net1, false) }}</strong>
         @if($hasTax) (inclusive of {{ $fmtRate }}% {{ $taxShort }}) @else (Without Tax) @endif.
         Accordingly, the purchase / supply order is recommended for award to <strong>{{ $v1Name }} (L1)</strong>.
     </div>

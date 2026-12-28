@@ -105,7 +105,7 @@
     }
     .tpl-noble-traders .nb-meta-card td {
         border: none;
-        border-bottom: 1px solid #9ca3af;
+        border-bottom: 1px solid #111827;
         padding: 4px 10px;
         font-size: 9.5pt;
         color: #000000;
@@ -150,7 +150,7 @@
     }
     .tpl-noble-traders table.nb-grid tbody td {
         border: none;
-        border-bottom: 1px solid #d1d5db;
+        border-bottom: 1px solid #374151;
         padding: 7px 6px;
         font-size: 9.5pt;
         font-weight: 400;
@@ -372,11 +372,11 @@
                     <tr class="orig-item-row">
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}</td>
                         <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($excl, true) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($excl, false) }}</td>
                         <td style="text-align: center; font-weight: 700;">{{ $taxRateLabel }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTax, true) }}</td>
-                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($incl, true) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rTax, false) }}</td>
+                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($incl, false) }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -384,15 +384,15 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; margin: 14px 0 12px;">
             <div>
-                <div style="font-size: 12pt; font-weight: 700;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</div>
+                <div style="font-size: 12pt; font-weight: 700;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</div>
                 <div style="font-size: 9.5pt; font-weight: 400;">Subtotal Excl. {{ $taxShort }}</div>
             </div>
             <div>
-                <div style="font-size: 12pt; font-weight: 700;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</div>
+                <div style="font-size: 12pt; font-weight: 700;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</div>
                 <div style="font-size: 9.5pt; font-weight: 400;">{{ $taxFull }} ({{ $taxRateLabel }})</div>
             </div>
             <div>
-                <div style="font-size: 12pt; font-weight: 700;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</div>
+                <div style="font-size: 12pt; font-weight: 700;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</div>
                 <div style="font-size: 9.5pt; font-weight: 400;">Amount Due</div>
             </div>
         </div>
@@ -535,11 +535,11 @@
         <table class="orig-items-table nb-grid">
             <thead>
                 <tr>
-                    <th style="width: 9%; text-align: center;">S. #.</th>
-                    <th style="width: 44%; text-align: left;">ITEM DESCRIPTION</th>
-                    <th style="width: 11%; text-align: center;">QTY</th>
-                    <th style="width: 17%; text-align: right;">PRICE (Rs)</th>
-                    <th style="width: 19%; text-align: right;">TOTAL (Rs)</th>
+                    <th style="width: 7%; text-align: center;">S. #.</th>
+                    <th style="width: 55%; text-align: left;">ITEM DESCRIPTION</th>
+                    <th style="width: 9%; text-align: center;">QTY</th>
+                    <th style="width: 14%; text-align: right;">PRICE (Rs)</th>
+                    <th style="width: 15%; text-align: right;">TOTAL (Rs)</th>
                 </tr>
             </thead>
             <tbody>
@@ -556,8 +556,8 @@
                         <td style="text-align: center;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                         <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -569,17 +569,17 @@
                     <table class="nb-sum-rows">
                         <tr>
                             <td style="font-weight: 600;">Subtotal</td>
-                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
+                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                         </tr>
                         <tr>
                             <td>Tax ({{ $taxRateLabel }} {{ $taxShort }})</td>
-                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
+                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
                         </tr>
                     </table>
                 @endif
                 <div class="nb-total-bar">
                     <span>TOTAL</span>
-                    <span>Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</span>
+                    <span>Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</span>
                 </div>
                 <div class="nb-double-rule"></div>
             </div>
@@ -644,11 +644,11 @@
         <table class="orig-items-table nb-grid">
             <thead>
                 <tr>
-                    <th style="width: 9%; text-align: center;">S. #.</th>
-                    <th style="width: 44%; text-align: left;">ITEM DESCRIPTION</th>
-                    <th style="width: 11%; text-align: center;">QTY</th>
-                    <th style="width: 17%; text-align: right;">PRICE (Rs)</th>
-                    <th style="width: 19%; text-align: right;">TOTAL (Rs)</th>
+                    <th style="width: 7%; text-align: center;">S. #.</th>
+                    <th style="width: 55%; text-align: left;">ITEM DESCRIPTION</th>
+                    <th style="width: 9%; text-align: center;">QTY</th>
+                    <th style="width: 14%; text-align: right;">PRICE (Rs)</th>
+                    <th style="width: 15%; text-align: right;">TOTAL (Rs)</th>
                 </tr>
             </thead>
             <tbody>
@@ -665,8 +665,8 @@
                         <td style="text-align: center;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                         <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
                         <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, true) }}</td>
-                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, true) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right; font-weight: 700;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -678,17 +678,17 @@
                     <table class="nb-sum-rows">
                         <tr>
                             <td style="font-weight: 600;">Subtotal</td>
-                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), true) }}</td>
+                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                         </tr>
                         <tr>
                             <td>Tax ({{ $taxRateLabel }} {{ $taxShort }})</td>
-                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), true) }}</td>
+                            <td style="text-align: right;">Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
                         </tr>
                     </table>
                 @endif
                 <div class="nb-total-bar">
                     <span>TOTAL</span>
-                    <span>Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), true) }}</span>
+                    <span>Rs {{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</span>
                 </div>
                 <div class="nb-double-rule"></div>
             </div>

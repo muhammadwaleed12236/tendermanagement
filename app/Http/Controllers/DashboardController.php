@@ -138,7 +138,7 @@ class DashboardController extends Controller
         $quickAccessButtons = ErpThemeService::getQuickAccessButtons($user->id);
         $quickAccessCatalog = ErpThemeService::availableQuickAccessCatalog();
 
-        $canCustomizeQuickAccess = $user->isAdmin() || $user->hasPermission('users.manage');
+        $canCustomizeQuickAccess = true;
 
         return view('dashboard', compact(
             'user',

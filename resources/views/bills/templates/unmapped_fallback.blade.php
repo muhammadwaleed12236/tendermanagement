@@ -29,7 +29,7 @@
         <div style="text-align: center; font-size: 16pt; font-weight: 800; text-decoration: underline; margin-bottom: 14px;">{{ $fallbackHeading }}</div>
     @endif
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; padding: 10px 14px; font-size: 9.8pt; margin-bottom: 14px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border: 1.25px solid #111827; background: #f8fafc; border-radius: 6px; padding: 10px 14px; font-size: 9.8pt; margin-bottom: 14px;">
         <div>
             <div style="font-size: 8.5pt; font-weight: 800; color: #475569; text-transform: uppercase;">Billed / Issued To</div>
             <div style="font-weight: 700; margin-top: 2px;">{{ $customerName }}</div>
@@ -70,16 +70,16 @@
                     $rowIncl = $rowExcl + $rowTax;
                 @endphp
                 <tr class="orig-item-row">
-                    <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center;">{{ $idx + 1 }}</td>
-                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</td>
-                    <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center;">{{ rtrim(rtrim(number_format($item['qty'], 2), '0'), '.') }} {{ $item['unit'] }}</td>
+                    <td style="border: 1px solid #111827; padding: 7px 6px; text-align: center;">{{ $idx + 1 }}</td>
+                    <td style="border: 1px solid #111827; padding: 7px 8px;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($item['name']) !!}</td>
+                    <td style="border: 1px solid #111827; padding: 7px 6px; text-align: center;">{{ rtrim(rtrim(number_format($item['qty'], 2), '0'), '.') }} {{ $item['unit'] }}</td>
                     @if(!$isNonFinancial)
-                        <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right;">{{ number_format($item['unit_price'], 2) }}</td>
+                        <td style="border: 1px solid #111827; padding: 7px 6px; text-align: right;">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $item['unit_price'], false) }}</td>
                         @if($isTaxSheet)
-                            <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right;">{{ number_format($rowExcl, 2) }}</td>
-                            <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right;">{{ number_format($rowTax, 2) }}</td>
+                            <td style="border: 1px solid #111827; padding: 7px 6px; text-align: right;">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $rowExcl, false) }}</td>
+                            <td style="border: 1px solid #111827; padding: 7px 6px; text-align: right;">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $rowTax, false) }}</td>
                         @endif
-                        <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right; font-weight: 700;">{{ number_format($isTaxSheet ? $rowIncl : $rowExcl, 2) }}</td>
+                        <td style="border: 1px solid #111827; padding: 7px 6px; text-align: right; font-weight: 700;">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) ($isTaxSheet ? $rowIncl : $rowExcl), false) }}</td>
                     @endif
                 </tr>
             @endforeach
@@ -87,20 +87,20 @@
     </table>
 
     @if(!$isNonFinancial)
-        <div class="orig-avoid-break" style="width: 300px; margin-left: auto; margin-top: 14px; border: 1px solid #cbd5e1; font-size: 10pt;">
+        <div class="orig-avoid-break" style="width: 300px; margin-left: auto; margin-top: 14px; border: 1.25px solid #111827; font-size: 10pt;">
             @if($showTaxRow)
-                <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">
+                <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #111827;">
                     <span>Subtotal:</span>
-                    <strong>PKR {{ number_format($grossTotal, 2) }}</strong>
+                    <strong>PKR {{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $grossTotal, false) }}</strong>
                 </div>
-                <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">
+                <div style="display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #111827;">
                     <span>Tax ({{ $taxLabelShort }}):</span>
-                    <strong>PKR {{ number_format($effectiveTaxAmount, 2) }}</strong>
+                    <strong>PKR {{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $effectiveTaxAmount, false) }}</strong>
                 </div>
             @endif
             <div style="display: flex; justify-content: space-between; padding: 8px 10px; background: #0e2443; color: #ffffff; font-weight: 800;">
                 <span>{{ $showTaxRow ? 'Grand Total:' : 'Total Amount:' }}</span>
-                <span>PKR {{ number_format($effectiveGrandTotal, 2) }}</span>
+                <span>PKR {{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $effectiveGrandTotal, false) }}</span>
             </div>
         </div>
     @endif

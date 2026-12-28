@@ -1639,15 +1639,15 @@
 
     <!-- Lock PDF Budget Detail & Object Heads Allocation Modal (Matched Full ERP Theme) -->
     <div id="budget-detail-modal-overlay" style="z-index: 9990; padding: 20px 16px;" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto" onclick="if (event.target === this) closeBudgetDetailModal()">
-        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 1020px; background: #EDF4FC; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.30); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
+        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 1140px; background: #EDF4FC; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.30); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
             <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 76px; padding: 14px 22px;">
                 <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
                     <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#1E88E5" fill-opacity="0.28"/>
                 </svg>
                 <div class="ds-banner-left">
-                    <div class="ds-banner-icon" style="width: 46px; height: 46px; font-size: 13px; font-weight: 800; background: #FF9800; color: #FFFFFF;">
-                        <span id="modal-head-dept-code">{{ $department->code }}</span>
+                    <div class="ds-banner-icon" style="width: auto; min-width: 64px; height: 44px; padding: 0 12px; white-space: nowrap; flex-shrink: 0; font-size: 13.5px; font-weight: 800; background: #FF9800; color: #FFFFFF;">
+                        <span id="modal-head-dept-code" style="white-space: nowrap;">{{ $department->code }}</span>
                     </div>
                     <div class="ds-banner-divider" style="height: 38px;"></div>
                     <div>
@@ -1712,9 +1712,9 @@
                             <svg class="ds-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
-                    <div style="padding: 14px;">
-                        <div class="ds-table-outer">
-                            <table class="ds-lock-table" style="min-width: 100%; font-size: 12.5px;">
+                    <div style="padding: 14px; overflow-x: auto;">
+                        <div class="ds-table-outer" style="width: 100%; overflow-x: auto;">
+                            <table class="ds-lock-table" style="width: 100%; table-layout: auto; font-size: 12.5px;">
                                 <thead>
                                     <tr>
                                         <th style="width: 96px;">Year</th>
@@ -1762,8 +1762,8 @@
                     <form id="add-head-form" onsubmit="submitAddHeadForm(event)" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF;">
                         <input type="hidden" id="form-dept-id" value="{{ $department->id }}">
 
-                        <div style="display: grid; grid-template-columns: 120px minmax(220px, 1.8fr) repeat(3, minmax(120px, 1fr)) auto; gap: 10px; align-items: end;">
-                            <div>
+                        <div style="display: grid; grid-template-columns: 105px minmax(0, 1.85fr) repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; width: 100%;">
+                            <div style="min-width: 0;">
                                 <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Quarter</label>
                                 <select id="form-head-quarter" class="ds-cselect-filter" style="width: 100%; height: 38px;">
                                     <option value="1st Qtr">1st Qtr</option>
@@ -1773,7 +1773,7 @@
                                 </select>
                             </div>
 
-                            <div>
+                            <div style="min-width: 0;">
                                 <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Detail Object Desc / Head</label>
                                 <select id="form-head-preset" onchange="onHeadPresetChange(this.value)" class="ds-cselect-filter" style="width: 100%; height: 38px;">
                                     <option value="">-- Choose Standard Object Head --</option>
@@ -1797,23 +1797,23 @@
                                 <input type="text" id="form-head-custom" placeholder="e.g. A03999-SPECIAL PROCUREMENT" class="hidden" style="width:100%; height:36px; margin-top:6px; padding:0 10px; border:1.5px solid #9DC0EC; border-radius:8px; font-size:12.5px; font-weight:700; color:#0B2863;">
                             </div>
 
-                            <div>
+                            <div style="min-width: 0;">
                                 <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Original Budget <span style="color:#DC2626;">*</span></label>
-                                <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #0F172A; background: #FFFFFF;">
+                                <input type="number" step="0.01" min="0" id="form-head-original" placeholder="0" required style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #0F172A; background: #FFFFFF; box-sizing: border-box;">
                             </div>
 
-                            <div>
+                            <div style="min-width: 0;">
                                 <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Released Budget</label>
-                                <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #0052B4; background: #FFFFFF;">
+                                <input type="number" step="0.01" min="0" id="form-head-released" placeholder="0" style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #0052B4; background: #FFFFFF; box-sizing: border-box;">
                             </div>
 
-                            <div>
+                            <div style="min-width: 0;">
                                 <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;" title="Leave blank for no bill limit">Max 1-Bill Limit</label>
-                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #B45309; background: #FFFFFF;">
+                                <input type="number" step="0.01" min="0" id="form-head-bill-limit" placeholder="Optional" style="width: 100%; height: 38px; padding: 0 11px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: right; color: #B45309; background: #FFFFFF; box-sizing: border-box;">
                             </div>
 
-                            <div style="display:flex; flex-direction:column; gap:4px;">
-                                <button type="submit" id="btn-save-head" class="ds-btn ds-btn-primary" style="height: 38px; padding: 0 18px;">
+                            <div style="display:flex; flex-direction:column; gap:4px; flex-shrink: 0;">
+                                <button type="submit" id="btn-save-head" class="ds-btn ds-btn-primary" style="height: 38px; padding: 0 16px; white-space: nowrap;">
                                     <i class="fa-solid fa-plus"></i><span>Add Head</span>
                                 </button>
                             </div>

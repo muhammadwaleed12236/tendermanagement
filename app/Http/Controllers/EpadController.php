@@ -551,20 +551,38 @@ class EpadController extends Controller
     /**
      * Download attached Letter of Intent (legacy compatibility)
      */
-    public function downloadLoi(Epad $epad)
+    public function downloadLoi(Request $request, Epad $epad)
     {
         $this->syncLegacyAttachment($epad);
         $primary = $epad->primaryDocument();
+        $inline = $request->boolean('inline');
 
         if ($primary && $primary->fileExists()) {
-            return Storage::disk('public')->download($primary->path, $primary->file_name);
+            $fullPath = Storage::disk('public')->exists($primary->path)
+                ? Storage::disk('public')->path($primary->path)
+                : public_path('storage/' . $primary->path);
+            if ($inline) {
+                return response()->file($fullPath, [
+                    'Content-Disposition' => 'inline; filename="' . $primary->file_name . '"',
+                ]);
+            }
+            return response()->download($fullPath, $primary->file_name);
         }
 
-        if ($epad->letter_of_intent_file && Storage::disk('public')->exists($epad->letter_of_intent_file)) {
-            return Storage::disk('public')->download(
-                $epad->letter_of_intent_file,
-                'Letter_of_Intent_' . ($epad->displayRefNo()) . '.' . pathinfo($epad->letter_of_intent_file, PATHINFO_EXTENSION)
-            );
+        if ($epad->letter_of_intent_file) {
+            $loiPath = $epad->letter_of_intent_file;
+            $fullPath = Storage::disk('public')->exists($loiPath)
+                ? Storage::disk('public')->path($loiPath)
+                : (file_exists(public_path('storage/' . $loiPath)) ? public_path('storage/' . $loiPath) : null);
+            if ($fullPath) {
+                $dlName = 'Letter_of_Intent_' . ($epad->displayRefNo()) . '.' . (pathinfo($loiPath, PATHINFO_EXTENSION) ?: 'pdf');
+                if ($inline) {
+                    return response()->file($fullPath, [
+                        'Content-Disposition' => 'inline; filename="' . $dlName . '"',
+                    ]);
+                }
+                return response()->download($fullPath, $dlName);
+            }
         }
 
         return back()->with('error', 'No document attachment is available for this record.');

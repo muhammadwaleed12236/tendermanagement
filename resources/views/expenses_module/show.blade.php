@@ -188,8 +188,8 @@
             border: 1.5px solid #93C5FD;
             border-radius: 10px;
             background: #F8FBFF;
-            padding: 13px 16px;
-            min-height: 118px;
+            padding: 12px 15px;
+            min-height: 76px;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
@@ -201,15 +201,19 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
         .exp-desc-title {
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 800;
             color: #0866D9;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        .exp-desc-box.is-remarks .exp-desc-title { color: #D97706; }
+        .exp-desc-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .exp-desc-group.is-remarks .exp-desc-title { color: #D97706; }
         .exp-desc-text { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.55; word-break: break-word; }
         .exp-attachment-thumb { overflow: hidden !important; }
     </style>
@@ -375,20 +379,24 @@
                             <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
-                    <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:12px;flex:1 1 auto;">
-                        <div class="exp-desc-box" style="flex:1 0 auto;min-height:118px;display:flex;flex-direction:column;justify-content:flex-start;">
+                    <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:14px;flex:1 1 auto;">
+                        <div class="exp-desc-group">
                             <div class="exp-desc-title">
                                 <i class="fa-solid fa-align-left"></i>
                                 <span>{{ rtrim($detailsHeading, ':') }}:</span>
                             </div>
-                            <div class="exp-desc-text" style="white-space:pre-line;">{{ $detailBodyText }}</div>
+                            <div class="exp-desc-box">
+                                <div class="exp-desc-text" style="white-space:pre-line;">{{ $detailBodyText }}</div>
+                            </div>
                         </div>
-                        <div class="exp-desc-box is-remarks" style="flex:1 0 auto;min-height:118px;display:flex;flex-direction:column;justify-content:flex-start;">
+                        <div class="exp-desc-group is-remarks">
                             <div class="exp-desc-title">
                                 <i class="fa-solid fa-comment-dots"></i>
                                 <span>Remarks:</span>
                             </div>
-                            <div class="exp-desc-text" style="color:#334155;white-space:pre-line;">{{ $remarksText }}</div>
+                            <div class="exp-desc-box is-remarks">
+                                <div class="exp-desc-text" style="color:#334155;white-space:pre-line;">{{ $remarksText }}</div>
+                            </div>
                         </div>
                     </div>
                 </div>

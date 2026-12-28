@@ -610,10 +610,41 @@ class ErpThemeService
     public static function getQuickAccessButtons(?int $userId = null): \Illuminate\Support\Collection
     {
         if (!Schema::hasTable('quick_access_buttons')) {
-            return collect(array_slice(self::availableQuickAccessCatalog(), 0, 8))->map(fn ($i, $idx) => (object) array_merge($i, ['id' => $idx + 1, 'is_visible' => true, 'sort_order' => $idx]));
+            return collect(array_slice(self::availableQuickAccessCatalog(), 0, 8))->map(fn ($i, $idx) => (object) array_merge($i, ['id' => $idx + 1, 'user_id' => $userId, 'is_visible' => true, 'sort_order' => $idx]));
         }
 
-        $items = QuickAccessButton::orderBy('sort_order')->orderBy('id')->get();
+        if ($userId !== null) {
+            $userItems = QuickAccessButton::where('user_id', $userId)->orderBy('sort_order')->orderBy('id')->get();
+            if ($userItems->isNotEmpty()) {
+                return $userItems;
+            }
+
+            // First visit for this user: clone global defaults into their own private Quick Access rows
+            $templateItems = QuickAccessButton::whereNull('user_id')->orderBy('sort_order')->orderBy('id')->get();
+            if ($templateItems->isEmpty()) {
+                $templateItems = collect(array_slice(self::availableQuickAccessCatalog(), 0, 8))->map(fn ($item, $idx) => (object) array_merge($item, [
+                    'sort_order' => $idx,
+                    'is_visible' => true,
+                ]));
+            }
+
+            foreach ($templateItems as $idx => $item) {
+                QuickAccessButton::create([
+                    'user_id' => $userId,
+                    'module_key' => $item->module_key,
+                    'title' => $item->title,
+                    'route_name' => $item->route_name,
+                    'icon_class' => $item->icon_class,
+                    'accent_color' => $item->accent_color ?? '#0866D9',
+                    'sort_order' => (int) ($item->sort_order ?? $idx),
+                    'is_visible' => (bool) ($item->is_visible ?? true),
+                ]);
+            }
+
+            return QuickAccessButton::where('user_id', $userId)->orderBy('sort_order')->orderBy('id')->get();
+        }
+
+        $items = QuickAccessButton::whereNull('user_id')->orderBy('sort_order')->orderBy('id')->get();
         if ($items->isEmpty()) {
             $defaults = array_slice(self::availableQuickAccessCatalog(), 0, 8);
             foreach ($defaults as $idx => $item) {
@@ -628,7 +659,7 @@ class ErpThemeService
                     'is_visible' => true,
                 ]);
             }
-            $items = QuickAccessButton::orderBy('sort_order')->orderBy('id')->get();
+            $items = QuickAccessButton::whereNull('user_id')->orderBy('sort_order')->orderBy('id')->get();
         }
 
         return $items;

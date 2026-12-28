@@ -146,6 +146,16 @@
                                         <td class="right" style="background:{{ $r['gross_profit'] >= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:700; color:{{ $r['gross_profit'] >= 0 ? '#14532D' : '#991B1B' }};">{{ number_format($r['gross_profit'], 0) }}</td>
                                         <td style="font-weight:700;">{{ $r['profit_margin'] !== null ? number_format($r['profit_margin'], 2) . '%' : '-' }}</td>
                                         <td style="white-space:nowrap;">
+                                            @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
+                                                <button type="button"
+                                                        onclick="tspToggleBreakdown({{ $r['tender_id'] }}, this)"
+                                                        class="inline-flex items-center justify-center rounded-full border cursor-pointer mr-1"
+                                                        style="width:30px;height:30px;background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;"
+                                                        title="Show / Hide Item Breakdown ({{ $r['item_breakdown']->count() }} items)"
+                                                        aria-expanded="false">
+                                                    <i class="fa-solid fa-chevron-down" style="font-size:12px;transition:transform 0.15s;"></i>
+                                                </button>
+                                            @endif
                                             <form id="{{ $delProfFormId }}" action="{{ route('tsp.profitability.destroy-tender', $r['tender_id']) }}" method="POST" style="display:inline;margin:0;">
                                                 @csrf
                                                 @method('DELETE')
@@ -161,7 +171,7 @@
                                     </tr>
                                     @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
                                         @foreach($r['item_breakdown'] as $itIdx => $it)
-                                            <tr style="background:#F8FBFF;">
+                                            <tr class="tsp-breakdown-row" data-parent-tender="{{ $r['tender_id'] }}" style="display:none; background:#F8FBFF;">
                                                 <td style="background:#F8FBFF; color:#64748B; font-size:11px;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}.{{ $itIdx + 1 }}</td>
                                                 <td style="background:#F8FBFF; font-size:11px; color:#475569; font-weight:600;">↳ Item {{ $itIdx + 1 }}</td>
                                                 <td class="left" style="background:#F8FBFF; font-size:11.5px; font-weight:600; color:#0B2863;">{{ $it['description'] }}</td>
@@ -318,4 +328,23 @@
 
         </div>
     </div>
+
+    <script>
+        function tspToggleBreakdown(tenderId, btn) {
+            const rows = document.querySelectorAll('tr.tsp-breakdown-row[data-parent-tender="' + tenderId + '"]');
+            if (!rows.length) return;
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            rows.forEach(function (tr) {
+                tr.style.display = isExpanded ? 'none' : 'table-row';
+            });
+            btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+            btn.style.background = isExpanded ? '#EFF6FF' : '#DCFCE7';
+            btn.style.borderColor = isExpanded ? '#93C5FD' : '#86EFAC';
+            btn.style.color = isExpanded ? '#1D4ED8' : '#15803D';
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+            }
+        }
+    </script>
 </x-app-layout>

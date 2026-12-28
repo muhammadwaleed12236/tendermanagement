@@ -888,101 +888,7 @@
                     </div>
                 </div>
 
-                {{-- SECTION 2: BID SECURITY / EARNEST MONEY DEPOSIT --}}
-                <div class="td-card">
-                    <div class="td-card-strip">
-                        <div class="td-tab-group">
-                            <div class="td-tab">
-                                <span class="td-tab-icon" aria-hidden="true">
-                                    <i class="fa-solid fa-shield-halved"></i>
-                                </span>
-                                <span>B. Bid Security / Earnest Money Deposit (CDR / Pay Order)</span>
-                            </div>
-                            <svg class="td-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none"
-                                aria-hidden="true">
-                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="td-card-body">
-                        <div class="td-bs-grid">
-                            <div>
-                                <div class="td-rate-inline">
-                                    <label for="tdSecRateInput" class="td-field-label" style="margin-bottom:0; white-space:nowrap;">Security Rate (%) <span class="td-req">*</span></label>
-                                    <div class="td-rate-box">
-                                        <input type="number" step="0.01" min="0" max="100"
-                                            name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}"
-                                            oninput="tdRecalcBidSecurity()">
-                                        <span class="td-rate-unit">%</span>
-                                    </div>
-                                </div>
-                                <div class="td-info-note">
-                                    <i class="fa-solid fa-circle-info" style="color:#1D4ED8; font-size:17px; flex-shrink:0;" aria-hidden="true"></i>
-                                    <span>Bid Security Amount will be calculated automatically based on entered rate.</span>
-                                </div>
-                            </div>
-
-                            <div class="td-calc-green-box">
-                                <div class="td-calc-title">Calculated Bid Security Amount</div>
-                                <div class="td-calc-amount" id="tdCalcAmountLabel">PKR
-                                    {{ number_format($bidSecAmount, 0) }}</div>
-                                <div class="td-calc-sub" id="tdCalcSubLabel">
-                                    ({{ rtrim(rtrim(number_format($rateVal, 2), '0'), '.') }}% of
-                                    {{ number_format($budgetVal, 0) }})</div>
-                                <input type="hidden" name="bid_security_amount" id="tdBidSecAmountInput"
-                                    value="{{ $bidSecAmount }}">
-                            </div>
-
-                            <div id="tdBidFieldsBlock" style="display:flex; flex-direction:column; gap:7px;">
-                                <div class="td-bs-row">
-                                    <label for="tdCdrNo" class="td-inline-label"><i class="fa-solid fa-file-invoice" style="color:#0866D9;" aria-hidden="true"></i><span>CDR / Pay Order No.</span><span class="td-req">*</span></label>
-                                    <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
-                                        value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
-                                        placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input" style="padding-left:10px;"
-                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
-                                </div>
-                                <div class="td-bs-row">
-                                    <label for="tdDepositDate" class="td-inline-label"><i class="fa-solid fa-calendar-days" style="color:#0866D9;" aria-hidden="true"></i><span>Deposit Date</span><span class="td-req">*</span></label>
-                                    <input type="date" name="bid_security_date" id="tdDepositDate"
-                                        value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}"
-                                        class="td-input td-bs-mid-input" style="padding-left:10px;"
-                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
-                                </div>
-                                <div class="td-bs-row">
-                                    <label for="tdCdrFileInput" class="td-inline-label"><i class="fa-solid fa-paperclip" style="color:#0866D9;" aria-hidden="true"></i><span>Upload CDR / Pay Order</span><span class="td-req">*</span></label>
-                                    <div class="td-file-row {{ !empty($tender->bid_security_file) ? 'has-file' : '' }}" id="tdCdrFileRow"
-                                        onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdCdrFileInput').click();">
-                                        <input type="file" id="tdCdrFileInput" name="bid_security_scan" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="td-file-input-hidden"
-                                            onclick="this.value=null;"
-                                            onchange="tdOnFilePick(this, 'tdCdrFileRow', 'tdCdrFileName', 'No file selected')">
-                                        <label for="tdCdrFileInput" class="td-file-btn">
-                                            <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
-                                            <span>Upload File</span>
-                                        </label>
-                                        <span id="tdCdrFileName"
-                                            class="td-file-name">{{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'No file selected' }}</span>
-                                        <i class="fa-solid fa-circle-check td-file-check" aria-hidden="true"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="td-saved-panel {{ $hasBidSecSaved ? '' : 'pending' }}">
-                                <div class="td-saved-badge">
-                                    <i class="fa-solid fa-circle-check" style="font-size:16px; color:#15803D; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
-                                    <span id="tdBidPanelMsg">{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
-                                </div>
-                                <button type="button" id="tdBidEditBtn" onclick="tdToggleEditSection('bid')"
-                                    class="td-edit-btn">
-                                    <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
-                                    <span>Edit Details</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- SECTION 3: TENDER FEE DETAILS --}}
+                {{-- SECTION B: TENDER FEE DETAILS --}}
                 <div class="td-card">
                     <div class="td-card-strip">
                         <div class="td-tab-group">
@@ -990,7 +896,7 @@
                                 <span class="td-tab-icon" aria-hidden="true">
                                     <i class="fa-solid fa-receipt"></i>
                                 </span>
-                                <span>C. Tender Fee Details</span>
+                                <span>B. Tender Fee Details</span>
                             </div>
                             <svg class="td-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none"
                                 aria-hidden="true">
@@ -1071,6 +977,100 @@
                                     <span id="tdFeePanelMsg">{{ $hasFeeSaved ? 'Tender Fee Details Saved Successfully!' : 'Complete Fee Details' }}</span>
                                 </div>
                                 <button type="button" id="tdFeeEditBtn" onclick="tdToggleEditSection('fee')"
+                                    class="td-edit-btn">
+                                    <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
+                                    <span>Edit Details</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- SECTION C: BID SECURITY / EARNEST MONEY DEPOSIT --}}
+                <div class="td-card">
+                    <div class="td-card-strip">
+                        <div class="td-tab-group">
+                            <div class="td-tab">
+                                <span class="td-tab-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </span>
+                                <span>C. Bid Security / Earnest Money Deposit (CDR / Pay Order)</span>
+                            </div>
+                            <svg class="td-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none"
+                                aria-hidden="true">
+                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="td-card-body">
+                        <div class="td-bs-grid">
+                            <div>
+                                <div class="td-rate-inline">
+                                    <label for="tdSecRateInput" class="td-field-label" style="margin-bottom:0; white-space:nowrap;">Security Rate (%) <span class="td-req">*</span></label>
+                                    <div class="td-rate-box">
+                                        <input type="number" step="0.01" min="0" max="100"
+                                            name="bid_security_percentage" id="tdSecRateInput" value="{{ $rateVal }}"
+                                            oninput="tdRecalcBidSecurity()">
+                                        <span class="td-rate-unit">%</span>
+                                    </div>
+                                </div>
+                                <div class="td-info-note">
+                                    <i class="fa-solid fa-circle-info" style="color:#1D4ED8; font-size:17px; flex-shrink:0;" aria-hidden="true"></i>
+                                    <span>Bid Security Amount will be calculated automatically based on entered rate.</span>
+                                </div>
+                            </div>
+
+                            <div class="td-calc-green-box">
+                                <div class="td-calc-title">Calculated Bid Security Amount</div>
+                                <div class="td-calc-amount" id="tdCalcAmountLabel">PKR
+                                    {{ number_format($bidSecAmount, 0) }}</div>
+                                <div class="td-calc-sub" id="tdCalcSubLabel">
+                                    ({{ rtrim(rtrim(number_format($rateVal, 2), '0'), '.') }}% of
+                                    {{ number_format($budgetVal, 0) }})</div>
+                                <input type="hidden" name="bid_security_amount" id="tdBidSecAmountInput"
+                                    value="{{ $bidSecAmount }}">
+                            </div>
+
+                            <div id="tdBidFieldsBlock" style="display:flex; flex-direction:column; gap:7px;">
+                                <div class="td-bs-row">
+                                    <label for="tdCdrNo" class="td-inline-label"><i class="fa-solid fa-file-invoice" style="color:#0866D9;" aria-hidden="true"></i><span>CDR / Pay Order No.</span><span class="td-req">*</span></label>
+                                    <input type="text" name="bid_security_instrument_no" id="tdCdrNo"
+                                        value="{{ old('bid_security_instrument_no', $tender->bid_security_instrument_no) }}"
+                                        placeholder="e.g. CDR-998810" class="td-input td-bs-mid-input" style="padding-left:10px;"
+                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
+                                </div>
+                                <div class="td-bs-row">
+                                    <label for="tdDepositDate" class="td-inline-label"><i class="fa-solid fa-calendar-days" style="color:#0866D9;" aria-hidden="true"></i><span>Deposit Date</span><span class="td-req">*</span></label>
+                                    <input type="date" name="bid_security_date" id="tdDepositDate"
+                                        value="{{ old('bid_security_date', optional($tender->bid_security_date)->format('Y-m-d')) }}"
+                                        class="td-input td-bs-mid-input" style="padding-left:10px;"
+                                        {{ $hasBidSecSaved ? 'readonly' : '' }}>
+                                </div>
+                                <div class="td-bs-row">
+                                    <label for="tdCdrFileInput" class="td-inline-label"><i class="fa-solid fa-paperclip" style="color:#0866D9;" aria-hidden="true"></i><span>Upload CDR / Pay Order</span><span class="td-req">*</span></label>
+                                    <div class="td-file-row {{ !empty($tender->bid_security_file) ? 'has-file' : '' }}" id="tdCdrFileRow"
+                                        onclick="if(!event.target.closest('label') && !event.target.closest('a')) document.getElementById('tdCdrFileInput').click();">
+                                        <input type="file" id="tdCdrFileInput" name="bid_security_scan" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip" class="td-file-input-hidden"
+                                            onclick="this.value=null;"
+                                            onchange="tdOnFilePick(this, 'tdCdrFileRow', 'tdCdrFileName', 'No file selected')">
+                                        <label for="tdCdrFileInput" class="td-file-btn">
+                                            <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                                            <span>Upload File</span>
+                                        </label>
+                                        <span id="tdCdrFileName"
+                                            class="td-file-name">{{ $tender->bid_security_file ? basename($tender->bid_security_file) : 'No file selected' }}</span>
+                                        <i class="fa-solid fa-circle-check td-file-check" aria-hidden="true"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="td-saved-panel {{ $hasBidSecSaved ? '' : 'pending' }}">
+                                <div class="td-saved-badge">
+                                    <i class="fa-solid fa-circle-check" style="font-size:16px; color:#15803D; margin-top:1px; flex-shrink:0;" aria-hidden="true"></i>
+                                    <span id="tdBidPanelMsg">{{ $hasBidSecSaved ? 'Bid Security Details Saved Successfully!' : 'Complete Bid Security Details' }}</span>
+                                </div>
+                                <button type="button" id="tdBidEditBtn" onclick="tdToggleEditSection('bid')"
                                     class="td-edit-btn">
                                     <i class="fa-solid fa-pen-to-square" style="font-size:12px;" aria-hidden="true"></i>
                                     <span>Edit Details</span>

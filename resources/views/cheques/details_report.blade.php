@@ -5,12 +5,6 @@
     'backUrl' => route('cheques.list'),
     'backLabel' => 'Back to Cheque List',
 ])
-    @slot('headerRight')
-        <a href="{{ route('cheques.reports.pending-bills', ['department_id' => request('department_id'), 'cost_center' => request('cost_center')]) }}" class="chq-btn chq-btn-light" style="padding:7px 14px;font-size:12px;">
-            <i class="fa-solid fa-clock text-rose-600"></i> Pending Bills Report
-        </a>
-    @endslot
-
     <style>
         .chq-det-main-split {
             display: grid;
@@ -225,6 +219,10 @@
                             <span class="chq-sheet-switch-badge">{{ $summaryS2['count'] }}</span>
                         </button>
                     </div>
+                    <a href="{{ route('cheques.reports.pending-bills', ['department_id' => request('department_id'), 'cost_center' => request('cost_center')]) }}" class="chq-sheet-switch-btn" style="padding:5px 11px;font-size:11.5px;">
+                        <i class="fa-solid fa-clock text-rose-600"></i>
+                        <span>Pending Bills Report</span>
+                    </a>
                 </div>
 
                 <div class="chq-card-body" style="display:flex;flex-direction:column;gap:16px;">

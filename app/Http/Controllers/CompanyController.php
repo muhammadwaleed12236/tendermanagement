@@ -307,7 +307,15 @@ class CompanyController extends Controller
     public function update(Request $request, Company $company)
     {
         $user = Auth::user();
-        if ($company->isOfficialFixedCompany() || ($user && $user->isSecondaryAdmin())) {
+        if ($user && $user->isThirdOrHigherAdmin()) {
+            return back()->with('error', "Access Denied: Editing bidding companies is locked for 3rd/subsequent Administrators.");
+        }
+        if ($user && $user->isSecondAdmin()) {
+            $adminPassword = (string) $request->input('admin_password', '');
+            if ($adminPassword === '' || !Hash::check($adminPassword, (string) $user->password)) {
+                return back()->with('error', "Invalid or missing password. Please enter your own 2nd Admin password to update '{$company->company_name}'.");
+            }
+        } elseif ($company->isOfficialFixedCompany()) {
             if (!$user || !$user->isAdmin()) {
                 return back()->with('error', "Access Denied: Only Administrators can modify company '{$company->company_name}'.");
             }
@@ -449,8 +457,34 @@ class CompanyController extends Controller
             ], 403);
         }
 
-        $primaryAdmin = \App\Models\User::primaryAdmin() ?: $user;
+        if ($user->isThirdOrHigherAdmin()) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Access Denied: Editing and deleting companies are locked for 3rd/subsequent Administrators.',
+            ], 403);
+        }
+
+        $mode = (string) $request->input('mode', 'edit');
         $password = (string) $request->input('password', '');
+
+        if ($user->isSecondAdmin()) {
+            if ($mode === 'delete') {
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'Access Denied: Only the Primary System Administrator can delete bidding companies.',
+                ], 403);
+            }
+            if ($password === '' || !Hash::check($password, (string) $user->password)) {
+                return response()->json([
+                    'valid' => false,
+                    'message' => 'Incorrect password. Please enter your own 2nd Admin login password.',
+                ], 422);
+            }
+
+            return response()->json(['valid' => true]);
+        }
+
+        $primaryAdmin = \App\Models\User::primaryAdmin() ?: $user;
         if ($password === '' || !$primaryAdmin || !Hash::check($password, (string) $primaryAdmin->password)) {
             return response()->json([
                 'valid' => false,
@@ -768,9 +802,9 @@ class CompanyController extends Controller
             'show_sr_column' => $request->boolean('show_sr_column', false),
             'header_height' => $validated['header_height'] ?? 140,
             'footer_height' => $validated['footer_height'] ?? 80,
-            'body_top_margin' => $validated['body_top_margin'] ?? 150,
+            'body_top_margin' => $validated['body_top_margin'] ?? 250,
             'body_bottom_margin' => $validated['body_bottom_margin'] ?? 90,
-            'body_side_margin' => $validated['body_side_margin'] ?? 45,
+            'body_side_margin' => $validated['body_side_margin'] ?? 10,
             'show_on_print' => $request->boolean('show_on_print', false),
             'default_subject' => $validated['default_subject'] ?? null,
             'default_terms' => $validated['default_terms'] ?? null,

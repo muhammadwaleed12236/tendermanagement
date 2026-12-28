@@ -97,7 +97,9 @@
         }
         .dcf-input, .dcf-select {
             width: 100%;
-            height: 40px;
+            height: 42px;
+            min-height: 42px;
+            box-sizing: border-box;
             padding: 0 12px 0 36px;
             background: #ffffff;
             border: 1.5px solid #9DC0EC;
@@ -105,6 +107,31 @@
             font-size: 13px;
             font-weight: 600;
             color: #0F172A;
+        }
+        .dcf-radio-box {
+            width: 100%;
+            height: 42px;
+            min-height: 42px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 12px;
+            background: #ffffff;
+            border: 1.5px solid #9DC0EC;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0B2863;
+            white-space: nowrap;
+        }
+        .dcf-radio-box label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            margin: 0;
+            white-space: nowrap;
         }
         .dcf-input:focus, .dcf-select:focus {
             outline: none;
@@ -314,15 +341,15 @@
                                 </div>
                             </div>
 
-                            <div x-show="commissionApplicable" style="display:none;" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                            <div x-show="commissionApplicable" style="display:none;" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1 items-end">
                                 <div>
                                     <label class="dcf-label">Commission Type</label>
-                                    <div class="flex items-center gap-4 h-[40px] px-3 rounded-lg bg-white border border-[#9DC0EC] text-xs font-bold text-[#0B2863]">
-                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <div class="dcf-radio-box">
+                                        <label>
                                             <input type="radio" name="commission_type" value="percentage" x-model="commissionType" class="accent-[#0866D9]">
                                             <span>Percentage (%)</span>
                                         </label>
-                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <label>
                                             <input type="radio" name="commission_type" value="fixed" x-model="commissionType" class="accent-[#0866D9]">
                                             <span>Fixed Amount</span>
                                         </label>
@@ -331,12 +358,12 @@
 
                                 <div x-show="commissionType === 'percentage'">
                                     <label class="dcf-label">Calculate Commission On</label>
-                                    <div class="flex items-center gap-4 h-[40px] px-3 rounded-lg bg-white border border-[#9DC0EC] text-xs font-bold text-[#0B2863]">
-                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <div class="dcf-radio-box">
+                                        <label>
                                             <input type="radio" name="commission_basis" value="bill_amount" x-model="commissionBasis" class="accent-[#0866D9]">
                                             <span>Bill Amount</span>
                                         </label>
-                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <label>
                                             <input type="radio" name="commission_basis" value="cheque_amount" x-model="commissionBasis" class="accent-[#0866D9]">
                                             <span>Cheque Amount</span>
                                         </label>

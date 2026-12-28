@@ -465,6 +465,95 @@
             border-color: #0052B4;
             color: #FFFFFF;
         }
+        .dbl-table td.dbl-desc-cell {
+            text-align: justify !important;
+            text-align-last: left !important;
+            white-space: pre-line;
+            line-height: 1.5;
+            padding: 10px 12px !important;
+            min-width: 245px;
+            max-width: 340px;
+            font-weight: 600;
+            color: #0B2863;
+        }
+        .dbl-bulk-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .dbl-bulk-btn-select {
+            height: 34px;
+            padding: 0 13px;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #1D75F0 0%, #0C52C9 100%);
+            border: 1px solid #0052B4;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .dbl-bulk-btn-delete {
+            height: 34px;
+            padding: 0 13px;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
+            border: 1px solid #B91C1C;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .dbl-bulk-btn-delete:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .dbl-act-btn {
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .dbl-act-edit { background: #1D75F0; border-color: #0C52C9; color: #FFFFFF; }
+        .dbl-act-edit:hover { background: #0C52C9; }
+        .dbl-act-del { background: #DC2626; border-color: #B91C1C; color: #FFFFFF; }
+        .dbl-act-del:hover { background: #B91C1C; }
+        .dbl-act-save { background: #16A34A; border-color: #15803D; color: #FFFFFF; }
+        .dbl-act-save:hover { background: #15803D; }
+        .dbl-act-cancel { background: #F1F5F9; border-color: #CBD5E1; color: #334155; }
+        .dbl-inline-input,
+        .dbl-inline-textarea {
+            width: 100%;
+            min-width: 68px;
+            padding: 5px 7px;
+            border: 1.5px solid #0866D9;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0F172A;
+            background: #FFFFFF;
+            box-sizing: border-box;
+        }
+        .dbl-inline-textarea {
+            min-width: 230px;
+            line-height: 1.45;
+            resize: vertical;
+        }
 
         /* Lock PDF Pagination Footer */
         .dbl-table-footer {
@@ -606,7 +695,15 @@
                     </div>
                 </div>
 
-                <div class="dbl-header-right">
+                <div class="dbl-header-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;z-index:3;">
+                    <button type="button"
+                            id="btn_open_ledger_import"
+                            @click="importModalOpen = true"
+                            class="dbl-btn-export"
+                            style="background:#ECFDF5;border-color:#86EFAC;color:#065F46;cursor:pointer;">
+                        <i class="fa-solid fa-file-import text-emerald-700 text-sm"></i>
+                        <span>+ Import</span>
+                    </button>
                     <a href="{{ $exportUrl }}" id="btn_export_ledger_excel" class="dbl-btn-export">
                         <i class="fa-solid fa-file-excel text-emerald-700 text-sm"></i>
                         <span>Export to Excel</span>
@@ -693,7 +790,7 @@
                     </div>
 
                     <div class="dbl-section-meta">
-                        <span class="text-xs font-semibold text-slate-600">Read-only report synced from departmental bills and ledger entries</span>
+                        <span class="text-xs font-semibold text-slate-600">Billing ledger synced from departmental bills &amp; Excel imports (inline edit enabled)</span>
                         <span class="dbl-showing-pill">
                             Showing {{ $ledgerRows->firstItem() ?? 0 }}&ndash;{{ $ledgerRows->lastItem() ?? 0 }} of {{ number_format($ledgerRows->total()) }} records
                         </span>
@@ -784,12 +881,42 @@
                     </a>
                 </form>
 
-                <!-- Separated Rounded Report Table (Read-Only, Centered Content, Sr. No.) -->
+                <!-- Bulk Selection Bar + Separated Rounded Report Table -->
                 <div class="dbl-table-outer">
+                    <div class="dbl-bulk-bar">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" @click="toggleSelectAllButton()" class="dbl-bulk-btn-select">
+                                <i class="fa-solid fa-square-check"></i>
+                                <span x-text="allVisibleSelected ? 'Unselect All' : 'Select All'">Select All</span>
+                            </button>
+                            <button type="button"
+                                    @click="submitBulkDelete()"
+                                    :disabled="selectedTokens.length === 0"
+                                    class="dbl-bulk-btn-delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Delete Selected</span>
+                                <span x-show="selectedTokens.length > 0" x-text="'(' + selectedTokens.length + ')'"></span>
+                            </button>
+                        </div>
+                        <form id="ledger-bulk-delete-form" method="POST" action="{{ route('department-billing-ledger.bulk-destroy') }}" class="hidden">
+                            @csrf
+                            <template x-for="tok in selectedTokens" :key="tok">
+                                <input type="hidden" name="selected_rows[]" :value="tok">
+                            </template>
+                        </form>
+                    </div>
+
                     <div class="tr-table-wrap">
                         <table class="dbl-table">
                             <thead>
                                 <tr>
+                                    <th style="width: 38px;">
+                                        <input type="checkbox"
+                                               :checked="allVisibleSelected"
+                                               @change="toggleSelectAllVisible($event.target.checked)"
+                                               class="w-4 h-4 accent-[#0866D9] cursor-pointer"
+                                               title="Select / Deselect All Rows">
+                                    </th>
                                     <th style="width: 66px; white-space: nowrap;">Sr. No.</th>
                                     @php
                                         $headerCols = [
@@ -827,6 +954,7 @@
                                             </span>
                                         </th>
                                     @endforeach
+                                    <th style="width: 145px; white-space: nowrap;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -835,55 +963,162 @@
                                         $sno = ($ledgerRows->currentPage() - 1) * $ledgerRows->perPage() + $idx + 1;
                                         $taxLabel = $row['tax_info'] && $row['tax_info'] !== '-' ? $row['tax_info'] : 'No Tax';
                                         $hasTaxBadge = $taxLabel !== 'No Tax' && $taxLabel !== '-';
+                                        $rowToken = $row['source_type'] . ':' . $row['source_id'];
+                                        $rowUid = $row['uid'];
+                                        $isLedgerEntry = $row['source_type'] === 'ledger_entry';
                                     @endphp
                                     <tr>
+                                        <td>
+                                            <input type="checkbox"
+                                                   value="{{ $rowToken }}"
+                                                   x-model="selectedTokens"
+                                                   data-visible-token="{{ $rowToken }}"
+                                                   class="w-4 h-4 accent-[#0866D9] cursor-pointer">
+                                        </td>
+
                                         <td class="font-bold text-slate-600 whitespace-nowrap">{{ str_pad((string) $sno, 2, '0', STR_PAD_LEFT) }}</td>
 
-                                        <td class="font-semibold text-slate-700 whitespace-nowrap">{{ $row['financial_year'] }}</td>
-
-                                        <td class="whitespace-nowrap">
-                                            @if($row['quarter'] !== '-')
-                                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E3F2FD] border border-[#BFD9F8] text-[#0866D9] font-extrabold text-[11px]">
-                                                    {{ $row['quarter'] }}
-                                                </span>
+                                        <td class="font-semibold text-slate-700 whitespace-nowrap">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ $row['financial_year'] }}</span>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="financial_year" value="{{ $row['financial_year'] === '-' ? '' : $row['financial_year'] }}" class="dbl-inline-input" style="min-width:76px;">
                                             @else
-                                                <span class="text-slate-400 font-bold">-</span>
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['financial_year'] }}</span>
                                             @endif
                                         </td>
 
                                         <td class="whitespace-nowrap">
-                                            @if($row['cost_center'] !== '-')
-                                                <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0052B4] font-extrabold text-[11.5px]">
-                                                    {{ $row['cost_center'] }}
-                                                </span>
+                                            <div x-show="editingUid !== '{{ $rowUid }}'">
+                                                @if($row['quarter'] !== '-')
+                                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E3F2FD] border border-[#BFD9F8] text-[#0866D9] font-extrabold text-[11px]">
+                                                        {{ $row['quarter'] }}
+                                                    </span>
+                                                @else
+                                                    <span class="text-slate-400 font-bold">-</span>
+                                                @endif
+                                            </div>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="quarter" value="{{ $row['quarter'] === '-' ? '' : $row['quarter'] }}" class="dbl-inline-input" style="min-width:68px;">
                                             @else
-                                                <span class="text-slate-400 font-bold">-</span>
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['quarter'] }}</span>
                                             @endif
                                         </td>
 
-                                        <td class="font-bold text-[#0B2863] max-w-[190px]">{{ $row['short_name'] }}</td>
+                                        <td class="whitespace-nowrap">
+                                            <div x-show="editingUid !== '{{ $rowUid }}'">
+                                                @if($row['cost_center'] !== '-')
+                                                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0052B4] font-extrabold text-[11.5px]">
+                                                        {{ $row['cost_center'] }}
+                                                    </span>
+                                                @else
+                                                    <span class="text-slate-400 font-bold">-</span>
+                                                @endif
+                                            </div>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="cost_center" value="{{ $row['cost_center'] === '-' ? '' : $row['cost_center'] }}" class="dbl-inline-input" style="min-width:74px;">
+                                            @else
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['cost_center'] }}</span>
+                                            @endif
+                                        </td>
 
-                                        <td class="font-bold text-[#0B2863] whitespace-nowrap">{{ $row['head_of_account'] }}</td>
+                                        <td class="font-bold text-[#0B2863] max-w-[190px]">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ $row['short_name'] }}</span>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="short_name" value="{{ $row['short_name'] === '-' ? '' : $row['short_name'] }}" class="dbl-inline-input" style="min-width:130px;">
+                                            @else
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['short_name'] }}</span>
+                                            @endif
+                                        </td>
 
-                                        <td class="text-slate-700 max-w-[175px]">{{ $row['head_description'] }}</td>
+                                        <td class="font-bold text-[#0B2863] whitespace-nowrap">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ $row['head_of_account'] }}</span>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="head_of_account" value="{{ $row['head_of_account'] === '-' ? '' : $row['head_of_account'] }}" class="dbl-inline-input" style="min-width:78px;">
+                                            @else
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['head_of_account'] }}</span>
+                                            @endif
+                                        </td>
 
-                                        <td class="font-bold text-[#0B2863] min-w-[180px]">{{ $row['description'] }}</td>
+                                        <td class="text-slate-700 max-w-[175px]">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ $row['head_description'] }}</span>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="head_description" value="{{ $row['head_description'] === '-' ? '' : $row['head_description'] }}" class="dbl-inline-input" style="min-width:125px;">
+                                            @else
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['head_description'] }}</span>
+                                            @endif
+                                        </td>
 
-                                        <td class="font-bold text-[#0B2863] whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $row['quantity'], 2), '0'), '.') }}</td>
+                                        <td class="dbl-desc-cell">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ $row['description'] }}</span>
+                                            <textarea x-show="editingUid === '{{ $rowUid }}'" x-cloak form="ledger-edit-form-{{ $rowUid }}" name="description" rows="3" required class="dbl-inline-textarea">{{ $row['description'] }}</textarea>
+                                        </td>
 
-                                        <td class="font-extrabold text-[#0B2863] whitespace-nowrap">{{ number_format((float) $row['rate'], 2) }}</td>
+                                        <td class="font-bold text-[#0B2863] whitespace-nowrap">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ rtrim(rtrim(number_format((float) $row['quantity'], 2), '0'), '.') }}</span>
+                                            <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="number" step="0.01" min="0.01" form="ledger-edit-form-{{ $rowUid }}" name="quantity" value="{{ rtrim(rtrim(number_format((float) $row['quantity'], 2, '.', ''), '0'), '.') }}" required class="dbl-inline-input" style="min-width:62px;text-align:center;">
+                                        </td>
 
-                                        <td class="font-semibold text-[#0B2863] max-w-[160px]">{{ $row['vendor_name'] }}</td>
+                                        <td class="font-extrabold text-[#0B2863] whitespace-nowrap">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ number_format((float) $row['rate'], 2) }}</span>
+                                            <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="number" step="0.01" min="0" form="ledger-edit-form-{{ $rowUid }}" name="rate" value="{{ number_format((float) $row['rate'], 2, '.', '') }}" required class="dbl-inline-input" style="min-width:78px;text-align:center;">
+                                        </td>
+
+                                        <td class="font-semibold text-[#0B2863] max-w-[160px]">
+                                            <span x-show="editingUid !== '{{ $rowUid }}'">{{ $row['vendor_name'] }}</span>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="vendor_name" value="{{ $row['vendor_name'] === '-' ? '' : $row['vendor_name'] }}" class="dbl-inline-input" style="min-width:115px;">
+                                            @else
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $row['vendor_name'] }}</span>
+                                            @endif
+                                        </td>
 
                                         <td class="whitespace-nowrap">
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $hasTaxBadge ? 'bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8]' : 'bg-slate-100 border border-slate-300 text-slate-600' }}">
-                                                {{ $taxLabel }}
-                                            </span>
+                                            <div x-show="editingUid !== '{{ $rowUid }}'">
+                                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $hasTaxBadge ? 'bg-[#DBEAFE] border border-[#93C5FD] text-[#1D4ED8]' : 'bg-slate-100 border border-slate-300 text-slate-600' }}">
+                                                    {{ $taxLabel }}
+                                                </span>
+                                            </div>
+                                            @if($isLedgerEntry)
+                                                <input x-show="editingUid === '{{ $rowUid }}'" x-cloak type="text" form="ledger-edit-form-{{ $rowUid }}" name="tax_info" value="{{ $row['tax_info'] === '-' ? '' : $row['tax_info'] }}" class="dbl-inline-input" style="min-width:76px;">
+                                            @else
+                                                <span x-show="editingUid === '{{ $rowUid }}'" x-cloak class="text-slate-400 text-[11px]">{{ $taxLabel }}</span>
+                                            @endif
+                                        </td>
+
+                                        <td class="whitespace-nowrap">
+                                            <form id="ledger-edit-form-{{ $rowUid }}" method="POST" action="{{ route('department-billing-ledger.update', [$row['source_type'], $row['source_id']]) }}" class="hidden">
+                                                @csrf
+                                                @method('PUT')
+                                            </form>
+                                            <form id="ledger-del-form-{{ $rowUid }}" method="POST" action="{{ route('department-billing-ledger.destroy', [$row['source_type'], $row['source_id']]) }}" class="hidden">
+                                                @csrf
+                                                @method('DELETE')
+                                            </form>
+
+                                            <div x-show="editingUid !== '{{ $rowUid }}'" class="inline-flex items-center gap-1.5">
+                                                <button type="button" @click="editingUid = '{{ $rowUid }}'" class="dbl-act-btn dbl-act-edit" title="Edit Row Inline">
+                                                    <i class="fa-solid fa-pen"></i><span>Edit</span>
+                                                </button>
+                                                <button type="button"
+                                                        onclick="const f=document.getElementById('ledger-del-form-{{ $rowUid }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete this ledger record?',()=>f.submit());}else if(confirm('Delete this ledger record?')){f.submit();}"
+                                                        class="dbl-act-btn dbl-act-del" title="Delete Row">
+                                                    <i class="fa-solid fa-trash-can"></i><span>Delete</span>
+                                                </button>
+                                            </div>
+
+                                            <div x-show="editingUid === '{{ $rowUid }}'" x-cloak class="inline-flex items-center gap-1.5">
+                                                <button type="submit" form="ledger-edit-form-{{ $rowUid }}" class="dbl-act-btn dbl-act-save" title="Save Changes">
+                                                    <i class="fa-solid fa-check"></i><span>Save</span>
+                                                </button>
+                                                <button type="button" @click="editingUid = null" class="dbl-act-btn dbl-act-cancel" title="Cancel">
+                                                    <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="12" style="padding: 36px 16px; color: #64748b;">
+                                        <td colspan="14" style="padding: 36px 16px; color: #64748b;">
                                             <i class="fa-solid fa-file-circle-xmark text-2xl text-slate-300 mb-2 block"></i>
                                             <div class="font-bold text-slate-600">No billing ledger records match the current search or filters.</div>
                                         </td>
@@ -959,6 +1194,51 @@
                 </div>
             </div>
         </div>
+        <!-- Bulk Import Excel / Paste Modal -->
+        <div x-show="importModalOpen"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+             style="display:none;">
+            <div @click.outside="importModalOpen = false" class="w-full max-w-2xl rounded-2xl bg-white border-2 border-[#1565C0] shadow-2xl overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-[#0052B4] to-[#0866D9] text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 font-extrabold text-sm">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Import Department Billing Ledger Data</span>
+                    </div>
+                    <button type="button" @click="importModalOpen = false" class="text-white/90 hover:text-white text-lg font-bold bg-transparent border-none cursor-pointer">&times;</button>
+                </div>
+
+                <form method="POST" action="{{ route('department-billing-ledger.bulk-import.store') }}" enctype="multipart/form-data" class="p-5 space-y-4">
+                    @csrf
+                    <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-950 flex flex-wrap items-center justify-between gap-2">
+                        <span>Upload an Excel/CSV file (<strong>.xlsx, .csv, .txt</strong>) or paste rows copied from Excel below.</span>
+                        <a href="{{ route('department-billing-ledger.sample-excel') }}" class="font-extrabold text-[#0866D9] underline">
+                            <i class="fa-solid fa-download"></i> Download Sample Excel
+                        </a>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Option 1: Upload Excel / CSV File</label>
+                        <input type="file" name="excel_file" accept=".xlsx,.csv,.txt,.tsv" class="w-full text-xs font-semibold border border-[#9DC0EC] rounded-lg p-2 bg-slate-50">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Option 2: Paste Directly from Excel (Tab-Separated Columns)</label>
+                        <textarea name="paste_text" rows="5"
+                                  placeholder="Years &#9; Cost Center &#9; Department &#9; Head of Account &#9; Head Description &#9; Organization &#9; Quarter &#9; Description &#9; Qty &#9; Rate &#9; Vendor Name &#9; Tax %"
+                                  class="w-full rounded-lg border border-[#9DC0EC] p-2.5 text-xs font-semibold text-slate-800 focus:border-[#0866D9] outline-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
+                        <button type="button" @click="importModalOpen = false" class="dbl-btn-reset" style="cursor:pointer;">Cancel</button>
+                        <button type="submit" class="dbl-btn-search">
+                            <i class="fa-solid fa-upload text-xs"></i>
+                            <span>Import Ledger Rows</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -968,6 +1248,44 @@
                 activeColFilters: config.activeColFilters || {},
                 sortBy: config.sortBy || '',
                 sortDir: config.sortDir || 'asc',
+                editingUid: null,
+                selectedTokens: [],
+                importModalOpen: false,
+
+                get allVisibleTokens() {
+                    return Array.from(document.querySelectorAll('input[data-visible-token]'))
+                        .map(el => el.getAttribute('data-visible-token'))
+                        .filter(Boolean);
+                },
+
+                get allVisibleSelected() {
+                    const visible = this.allVisibleTokens;
+                    return visible.length > 0 && visible.every(t => this.selectedTokens.includes(t));
+                },
+
+                toggleSelectAllVisible(checked) {
+                    const visible = this.allVisibleTokens;
+                    if (checked) {
+                        this.selectedTokens = Array.from(new Set([...this.selectedTokens, ...visible]));
+                    } else {
+                        this.selectedTokens = this.selectedTokens.filter(t => !visible.includes(t));
+                    }
+                },
+
+                toggleSelectAllButton() {
+                    this.toggleSelectAllVisible(!this.allVisibleSelected);
+                },
+
+                submitBulkDelete() {
+                    if (this.selectedTokens.length === 0) return;
+                    const count = this.selectedTokens.length;
+                    const submitForm = () => document.getElementById('ledger-bulk-delete-form').submit();
+                    if (typeof window.openConfirmDeleteModal === 'function') {
+                        window.openConfirmDeleteModal('Are you sure you want to delete ' + count + ' selected billing ledger record(s)?', submitForm);
+                    } else if (confirm('Are you sure you want to delete ' + count + ' selected billing ledger record(s)?')) {
+                        submitForm();
+                    }
+                },
 
                 filterPopover: {
                     open: false,

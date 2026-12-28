@@ -10,6 +10,8 @@
     position: relative;
     font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
     line-height: 1.45;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
 }
 
 .lh-print-frame {

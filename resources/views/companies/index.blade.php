@@ -726,6 +726,8 @@
         $isCurrentUserAdmin = Auth::user()?->isAdmin() ?? false;
         $isPrimaryAdminUser = Auth::user()?->isPrimaryAdmin() ?? false;
         $isSecondaryAdminUser = Auth::user()?->isSecondaryAdmin() ?? false;
+        $isSecondAdminUser = Auth::user()?->isSecondAdmin() ?? false;
+        $isThirdOrHigherAdminUser = Auth::user()?->isThirdOrHigherAdmin() ?? false;
         $ringRadius = 23;
         $ringCircumference = round(2 * pi() * $ringRadius, 2);
         $ringDashOffset = round($ringCircumference * (1 - ($activeTrackingPct / 100)), 2);
@@ -745,6 +747,8 @@
             isAdminUser: {{ $isCurrentUserAdmin ? 'true' : 'false' }},
             isPrimaryAdminUser: {{ $isPrimaryAdminUser ? 'true' : 'false' }},
             isSecondaryAdminUser: {{ $isSecondaryAdminUser ? 'true' : 'false' }},
+            isSecondAdminUser: {{ $isSecondAdminUser ? 'true' : 'false' }},
+            isThirdOrHigherAdminUser: {{ $isThirdOrHigherAdminUser ? 'true' : 'false' }},
             editAdminPassword: '',
             pwdModalOpen: false,
             pwdModalMode: '',
@@ -806,6 +810,9 @@
                 this.editModalOpen = true;
             },
             requestProtectedEdit(comp) {
+                if (this.isThirdOrHigherAdminUser) {
+                    return;
+                }
                 if (!comp.is_official_fixed && !this.isSecondaryAdminUser) {
                     this.editAdminPassword = '';
                     this.openEdit(comp);
@@ -817,8 +824,10 @@
                 this.pwdModalMode = 'edit';
                 this.pwdTargetCompany = comp;
                 this.pwdFormId = '';
-                this.pwdModalTitle = 'System Admin Password Required';
-                this.pwdModalSub = 'Enter Primary System Administrator password to edit company &quot;' + comp.company_name + '&quot;.';
+                this.pwdModalTitle = this.isSecondAdminUser ? '2nd Admin Password Required' : 'System Admin Password Required';
+                this.pwdModalSub = this.isSecondAdminUser
+                    ? 'Enter your 2nd Admin login password to edit company &quot;' + comp.company_name + '&quot;.'
+                    : 'Enter Primary System Administrator password to edit company &quot;' + comp.company_name + '&quot;.';
                 this.pwdInput = '';
                 this.pwdError = '';
                 this.pwdModalOpen = true;
@@ -859,7 +868,7 @@
                             'Accept': 'application/json',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify({ password: this.pwdInput })
+                        body: JSON.stringify({ password: this.pwdInput, mode: this.pwdModalMode })
                     });
                     const data = await res.json();
                     if (!res.ok || !data.valid) {
@@ -1298,7 +1307,8 @@
                                         @php
                                             $isOfficialComp = $comp->isOfficialFixedCompany();
                                             $lockedForUser = $isOfficialComp && !$isCurrentUserAdmin;
-                                            $delLockedForUser = $isSecondaryAdminUser || ($isOfficialComp && !$isCurrentUserAdmin);
+                                            $editLockedForUser = $isThirdOrHigherAdminUser || $lockedForUser;
+                                            $delLockedForUser = $isSecondaryAdminUser || $lockedForUser;
                                         @endphp
                                         <div style="display: flex; align-items: center; gap: 6px;">
                                             <a href="{{ route('companies.pdf-preview', $comp) }}"
@@ -1309,10 +1319,10 @@
                                             </a>
 
                                             <button type="button"
-                                                    @if($lockedForUser) disabled aria-disabled="true" @else @click="requestProtectedEdit({{ json_encode($comp) }})" @endif
-                                                    class="cmp-circle-act cmp-circle-edit {{ $lockedForUser ? 'cmp-circle-frozen' : '' }}"
-                                                    title="{{ $lockedForUser ? 'Frozen: Admin Password Required to Edit Official Company' : ($isOfficialComp || $isSecondaryAdminUser ? 'Edit Company Details (Main System Admin Password Required)' : 'Edit Company Details') }}">
-                                                <i class="fa-solid {{ $lockedForUser ? 'fa-lock' : 'fa-pen-to-square' }}"></i>
+                                                    @if($editLockedForUser) disabled aria-disabled="true" @else @click="requestProtectedEdit({{ json_encode($comp) }})" @endif
+                                                    class="cmp-circle-act cmp-circle-edit {{ $editLockedForUser ? 'cmp-circle-frozen' : '' }}"
+                                                    title="{{ $isThirdOrHigherAdminUser ? 'Locked: Company Editing Is Disabled for 3rd+ Admin' : ($editLockedForUser ? 'Frozen: Admin Password Required to Edit Official Company' : ($isSecondAdminUser ? 'Edit Company Details (Your 2nd Admin Password Required)' : ($isOfficialComp ? 'Edit Company Details (Main System Admin Password Required)' : 'Edit Company Details'))) }}">
+                                                <i class="fa-solid {{ $editLockedForUser ? 'fa-lock' : 'fa-pen-to-square' }}"></i>
                                             </button>
 
                                             <form id="del-comp-{{ $comp->id }}"
@@ -1324,7 +1334,7 @@
                                                 <button type="button"
                                                         @if($delLockedForUser) disabled aria-disabled="true" @else @click="requestProtectedDelete('del-comp-{{ $comp->id }}', '{{ addslashes($comp->company_name) }}', {{ $isOfficialComp ? 'true' : 'false' }})" @endif
                                                         class="cmp-circle-act cmp-circle-del {{ $delLockedForUser ? 'cmp-circle-frozen' : '' }}"
-                                                        title="{{ $isSecondaryAdminUser ? 'Frozen: Delete Not Allowed for 2nd Admin (Primary Admin Only)' : ($lockedForUser ? 'Frozen: Only Admin Can Delete Official Company' : ($isOfficialComp ? 'Delete Official Company (Admin Password Required)' : 'Delete Company')) }}">
+                                                        title="{{ $isSecondaryAdminUser ? 'Frozen: Delete Not Allowed (Primary Admin Only)' : ($delLockedForUser ? 'Frozen: Only Admin Can Delete Official Company' : ($isOfficialComp ? 'Delete Official Company (Admin Password Required)' : 'Delete Company')) }}">
                                                     <i class="fa-solid {{ $delLockedForUser ? 'fa-lock' : 'fa-trash-can' }}"></i>
                                                 </button>
                                             </form>

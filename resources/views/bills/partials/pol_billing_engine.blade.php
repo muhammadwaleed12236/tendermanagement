@@ -84,7 +84,7 @@
         height: 34px;
         border: 1.5px solid #CBD5E1;
         border-radius: 8px;
-        padding: 4px 10px;
+        padding: 4px 8px;
         font-size: 12.5px;
         font-weight: 700;
         color: #0F172A;
@@ -94,6 +94,12 @@
     .pol-head-input:focus {
         border-color: #1565C0;
         box-shadow: 0 0 0 2.5px rgba(21, 101, 192, 0.14);
+    }
+
+    .pol-cell-input::placeholder {
+        color: #475569 !important;
+        opacity: 0.9 !important;
+        font-weight: 700;
     }
 
     .pol-cell-input {
@@ -154,7 +160,7 @@
     }
     @media (min-width: 900px) {
         .pol-inline-header-grid {
-            grid-template-columns: 132px minmax(245px, 1fr) 162px minmax(215px, 1fr);
+            grid-template-columns: 166px minmax(198px, 0.78fr) 202px minmax(226px, 1.22fr);
         }
     }
 
@@ -300,6 +306,9 @@
                         fuelBox.querySelectorAll('.pol-t2-only input, .pol-t2-only select').forEach(el => {
                             el.disabled = true;
                         });
+                    }
+                    if (!isT3) {
+                        fuelBox.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(applyRowT12AccColumnMode);
                     }
                 }
                 if (t3Box) {
@@ -565,7 +574,7 @@
             <td class="pol-t2-only">
                 <input type="text" name="items[${idx}][vehicle_no]" value="${escapeHtml(vNo)}"
                        oninput="syncPolRowDescription(this.closest('tr')); checkPolDuplicates();"
-                       class="pol-cell-input pol-vno-input" placeholder="e.g. GS-1234">
+                       class="pol-cell-input pol-vno-input" placeholder="-">
             </td>
             <td>
                 <input type="number" step="0.01" min="0" value="${amount}"
@@ -576,7 +585,7 @@
                 <div style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
                     <input type="number" step="0.001" min="0" name="items[${idx}][quantity]" value="${qty}"
                            oninput="onPolQtyDirectChange(this.closest('tr'))"
-                           class="pol-cell-input pol-qty-input" style="width:74px;" placeholder="00.000">
+                           class="pol-cell-input pol-qty-input" style="width:74px;" placeholder="-">
                     <span style="font-size:11px;font-weight:700;color:#1e293b;">Ltrs.</span>
                 </div>
             </td>
@@ -618,8 +627,13 @@
             <td>
                 <div style="display:inline-flex;align-items:center;gap:4px;width:100%;">
                     <input type="number" step="0.01" min="0" name="items[${idx}][accessories_amount]" value="${acc}"
+                           data-idx="${idx}"
                            oninput="recalcPolTableTotals()" class="pol-cell-input pol-acc-input" style="border-color:transparent;" placeholder="-">
+                    <input type="text" name="items[${idx}][lubricant_type]" value="${escapeHtml(data.lubricant_type || '')}"
+                           data-idx="${idx}"
+                           oninput="syncPolRowDescription(this.closest('tr'))" class="pol-cell-input pol-acc-loc-input hidden" style="border-color:transparent;" placeholder="-">
                     <button type="button" onclick="openPolAccPopover(this)" title="Accessories Breakdown (Oil/Air/Diesel Filter)"
+                            class="pol-acc-slider-btn"
                             style="width:24px;height:24px;border-radius:6px;border:1px solid #CBD5E1;background:#F8FAFC;color:#1565C0;font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
                         <i class="fa-solid fa-sliders"></i>
                     </button>
@@ -633,6 +647,7 @@
         `;
         tbody.appendChild(tr);
         applyRowFuelColumnVisibility(tr);
+        applyRowT12AccColumnMode(tr);
         syncPolRowDescription(tr);
         toggleInactivePanelInputs(isAlMehranCompanySelected());
         recalcPolTableTotals();
@@ -669,24 +684,24 @@
             <td>
                 <input type="number" step="0.01" min="0" name="items[${idx}][unit_price]" value="${amt}"
                        oninput="syncPolT3Row(this.closest('tr')); recalcPolTableTotals();"
-                       class="pol-cell-input pol-t3-amt-input" placeholder="e.g. 4500">
+                       class="pol-cell-input pol-t3-amt-input" placeholder="-">
             </td>
             <td>
                 <input type="text" name="items[${idx}][qty_label]" value="${escapeHtml(qtyLabel)}"
                        oninput="syncPolT3Row(this.closest('tr'))"
-                       class="pol-cell-input pol-t3-qty-input" placeholder="e.g. 1 Job">
+                       class="pol-cell-input pol-t3-qty-input" placeholder="-">
             </td>
             <td>
-                <input type="number" step="0.01" min="0" name="items[${idx}][premier_rate]" value="${pRate}"
-                       class="pol-cell-input pol-t3-premier" style="border-color:transparent;" placeholder="-">
+                <input type="text" readonly value="-" tabindex="-1"
+                       class="pol-cell-input pol-t3-premier" style="border-color:transparent;background:transparent;color:#475569;font-weight:700;cursor:default;">
             </td>
             <td>
-                <input type="number" step="0.01" min="0" name="items[${idx}][diesel_rate]" value="${dRate}"
-                       class="pol-cell-input pol-t3-diesel" style="border-color:transparent;" placeholder="-">
+                <input type="text" readonly value="-" tabindex="-1"
+                       class="pol-cell-input pol-t3-diesel" style="border-color:transparent;background:transparent;color:#475569;font-weight:700;cursor:default;">
             </td>
             <td>
-                <input type="number" step="0.01" min="0" name="items[${idx}][cng_rate]" value="${cRate}"
-                       class="pol-cell-input pol-t3-cng" style="border-color:transparent;" placeholder="-">
+                <input type="text" readonly value="-" tabindex="-1"
+                       class="pol-cell-input pol-t3-cng" style="border-color:transparent;background:transparent;color:#475569;font-weight:700;cursor:default;">
             </td>
             <td>
                 <textarea rows="2" name="items[${idx}][lubricant_text]"
@@ -695,22 +710,12 @@
                           style="height:auto;min-height:42px;padding:5px 8px;line-height:1.35;resize:none;text-align:center;"
                           placeholder="Engine Oil, Oil Filter, Air Filter & AC Filter">${escapeHtml(lubText)}</textarea>
             </td>
-            <td style="position:relative;">
-                <div style="display:inline-flex;align-items:center;gap:4px;max-width:100%;">
-                    <input type="text" name="items[${idx}][lubricant_type]" value="${escapeHtml(lubType)}"
-                           oninput="autoSizeT3TypeColumn(this); syncPolT3Row(this.closest('tr'));"
-                           class="pol-cell-input pol-t3-type-input"
-                           style="min-width:118px;width:${Math.max(14, (lubType || '').length + 4)}ch;"
-                           placeholder="Select / Type">
-                    <button type="button" onclick="toggleRowT3TypeMenu(this)" title="Choose Accessories or Location"
-                            style="width:24px;height:28px;border-radius:6px;border:1px solid #9DC0EC;background:#EFF6FF;color:#0052B4;font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                </div>
-                <div class="pol-row-t3-menu hidden" style="position:absolute;top:100%;right:6px;z-index:70;width:138px;background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:8px;box-shadow:0 10px 24px rgba(11,40,99,0.18);text-align:left;padding:4px 0;">
-                    <button type="button" onclick="pickRowT3TypeOption(this, 'Accessories')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">Accessories</button>
-                    <button type="button" onclick="pickRowT3TypeOption(this, 'Location')" class="pol-vtype-opt" style="display:block;width:100%;text-align:left;padding:7px 12px;font-size:12px;font-weight:700;color:#0B2863;background:transparent;border:none;cursor:pointer;">Location</button>
-                </div>
+            <td>
+                <input type="text" name="items[${idx}][lubricant_type]" value="${escapeHtml(lubType)}"
+                       oninput="autoSizeT3TypeColumn(this); syncPolT3Row(this.closest('tr'));"
+                       class="pol-cell-input pol-t3-type-input"
+                       style="min-width:124px;width:${Math.max(14, (lubType || '').length + 4)}ch;"
+                       placeholder="-">
             </td>
             <td>
                 <button type="button" onclick="removePolT3Row(this)" class="tr-act-btn tr-act-delete" title="Remove Row">
@@ -748,6 +753,48 @@
         }
     }
 
+    let currentT12AccMode = 'Accessories';
+
+    function togglePolT12AccHeaderMenu(e) {
+        e.stopPropagation();
+        document.getElementById('pol_t12_acc_header_menu')?.classList.toggle('hidden');
+    }
+
+    function applyRowT12AccColumnMode(tr) {
+        if (!tr) return;
+        const amtInp = tr.querySelector('.pol-acc-input');
+        const locInp = tr.querySelector('.pol-acc-loc-input');
+        const sliderBtn = tr.querySelector('.pol-acc-slider-btn');
+        const isLoc = currentT12AccMode === 'Location';
+        if (amtInp) {
+            amtInp.classList.toggle('hidden', isLoc);
+            amtInp.disabled = !isAlMehranCompanySelected() || currentPolTableType === 'table_03' || isLoc;
+            if (isLoc) amtInp.value = '';
+        }
+        if (locInp) {
+            locInp.classList.toggle('hidden', !isLoc);
+            locInp.disabled = !isAlMehranCompanySelected() || currentPolTableType === 'table_03' || !isLoc;
+        }
+        if (sliderBtn) sliderBtn.style.display = isLoc ? 'none' : 'inline-flex';
+    }
+
+    function applyT12AccColumnHeader(opt) {
+        document.getElementById('pol_t12_acc_header_menu')?.classList.add('hidden');
+        const nextMode = opt || 'Accessories';
+        currentT12AccMode = nextMode;
+        const lbl = document.getElementById('pol_t12_acc_header_label');
+        const sub = document.getElementById('pol_t12_acc_sublabel');
+        const hid = document.getElementById('pol_t12_acc_header_input');
+        if (lbl) lbl.textContent = nextMode;
+        if (sub) sub.style.display = nextMode === 'Accessories' ? '' : 'none';
+        if (hid) hid.value = nextMode;
+        document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
+            applyRowT12AccColumnMode(tr);
+            syncPolRowDescription(tr);
+        });
+        recalcPolTableTotals();
+    }
+
     function togglePolT3TypeHeaderMenu(e) {
         e.stopPropagation();
         document.getElementById('pol_t3_type_header_menu')?.classList.toggle('hidden');
@@ -757,38 +804,11 @@
         document.getElementById('pol_t3_type_header_menu')?.classList.add('hidden');
         const lbl = document.getElementById('pol_t3_type_header_label');
         if (lbl) lbl.textContent = opt || 'Type';
-        if (opt) {
-            document.querySelectorAll('#pol-t3-items-body .pol-t3-row').forEach(tr => {
-                const inp = tr.querySelector('.pol-t3-type-input');
-                if (inp) {
-                    inp.value = opt;
-                    autoSizeT3TypeColumn(inp);
-                    syncPolT3Row(tr);
-                }
-            });
-        }
-    }
-
-    function toggleRowT3TypeMenu(btn) {
-        const td = btn.closest('td');
-        const menu = td?.querySelector('.pol-row-t3-menu');
-        document.querySelectorAll('.pol-row-t3-menu').forEach(m => {
-            if (m !== menu) m.classList.add('hidden');
-        });
-        menu?.classList.toggle('hidden');
-    }
-
-    function pickRowT3TypeOption(btn, val) {
-        const tr = btn.closest('tr.pol-t3-row');
-        const menu = btn.closest('.pol-row-t3-menu');
-        const inp = tr?.querySelector('.pol-t3-type-input');
-        if (inp) {
-            inp.value = val;
-            autoSizeT3TypeColumn(inp);
-            inp.focus();
+        const hid = document.getElementById('pol_t3_type_header_input');
+        if (hid) hid.value = opt || 'Type';
+        document.querySelectorAll('#pol-t3-items-body .pol-t3-row').forEach(tr => {
             syncPolT3Row(tr);
-        }
-        menu?.classList.add('hidden');
+        });
     }
 
     function syncPolT3Row(tr) {
@@ -815,7 +835,7 @@
         const rows = tbody.querySelectorAll('tr.pol-t3-row');
         const tr = btn.closest('tr.pol-t3-row');
         if (rows.length <= 1 && tr) {
-            ['.pol-t3-amt-input', '.pol-t3-qty-input', '.pol-t3-premier', '.pol-t3-diesel', '.pol-t3-cng', '.pol-t3-lub-input', '.pol-t3-type-input'].forEach(sel => {
+            ['.pol-t3-amt-input', '.pol-t3-qty-input', '.pol-t3-lub-input', '.pol-t3-type-input'].forEach(sel => {
                 const el = tr.querySelector(sel);
                 if (el) el.value = '';
             });
@@ -1179,9 +1199,10 @@
             const iso = `${ym}-${String(d).padStart(2, '0')}`;
             const dayObj = new Date(activeCalYear, activeCalMonth, d);
             const dayName = dayObj.toLocaleString('en-US', { weekday: 'long' });
-            const isWeeklyOff = polAutoMarkOffDays && Array.isArray(polWeeklyOffDays) && polWeeklyOffDays.includes(dayName);
             const rec = monthMap[iso] || null;
-            const isHoliday = rec && !!rec.is_holiday;
+            const isExplicitWorking = !!(rec && rec.is_holiday === false);
+            const isWeeklyOff = polAutoMarkOffDays && Array.isArray(polWeeklyOffDays) && polWeeklyOffDays.includes(dayName) && !isExplicitWorking;
+            const isHoliday = !!(rec && rec.is_holiday);
             const isFuture = iso > todayIso;
             const frozen = polExcludeHolidays && (isWeeklyOff || isHoliday);
             const isSel = selectedIso === iso;
@@ -1233,6 +1254,25 @@
         try {
             const res = await fetch(`${fuelLookupUrl}?date=${encodeURIComponent(iso)}`, { headers: { 'Accept': 'application/json' } });
             const data = await res.json();
+            if (tr.classList.contains('pol-t3-row')) {
+                if (data.valid && data.is_holiday && polExcludeHolidays) {
+                    if (warnEl) {
+                        warnEl.textContent = data.reason || 'Holiday / Non-Working Day';
+                        warnEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+                if (callout && calloutBadge && calloutTitle && calloutSub) {
+                    callout.classList.remove('hidden');
+                    calloutBadge.style.background = '#DBEAFE';
+                    calloutBadge.style.color = '#1E40AF';
+                    calloutBadge.style.borderColor = '#BFDBFE';
+                    calloutBadge.textContent = 'Lubricant';
+                    calloutTitle.innerHTML = '<i class="fa-solid fa-oil-can text-blue-600"></i> <span>Lubricant Row Ready</span>';
+                    calloutSub.textContent = `Date ${formatIsoToDmyFull(iso)} selected (Fuel rate columns remain -)`;
+                }
+                return;
+            }
             if (!data.valid || data.frozen || (data.premier_rate === null && data.diesel_rate === null && data.cng_rate === null)) {
                 if (warnEl) {
                     warnEl.textContent = data.reason || 'Is date ka rate maujood nahi';
@@ -1257,17 +1297,8 @@
             tr.dataset.dbDiesel = dFixed;
             tr.dataset.dbCng = cFixed;
 
-            if (tr.classList.contains('pol-t3-row')) {
-                const pEl = tr.querySelector('.pol-t3-premier');
-                const dEl = tr.querySelector('.pol-t3-diesel');
-                const cEl = tr.querySelector('.pol-t3-cng');
-                if (pEl && pFixed) pEl.value = pFixed;
-                if (dEl && dFixed) dEl.value = dFixed;
-                if (cEl && cFixed) cEl.value = cFixed;
-            } else {
-                onPolFuelSwitch(tr);
-                if (rateEl) rateEl.classList.add('pol-rate-input-cyan');
-            }
+            onPolFuelSwitch(tr);
+            if (rateEl) rateEl.classList.add('pol-rate-input-cyan');
 
             if (callout && calloutBadge && calloutTitle && calloutSub) {
                 callout.classList.remove('hidden');
@@ -1329,7 +1360,7 @@
     function handlePolPrintButton() {
         const editPrintUrl = @json(isset($bill) && $bill->exists && $bill->status === 'approved' ? route('bills.invoice-design', $bill) : null);
         if (editPrintUrl) {
-            window.open(editPrintUrl, '_blank');
+            window.location.href = editPrintUrl;
             return;
         }
         const form = document.getElementById('bill-form');
@@ -1426,14 +1457,17 @@
                 accPop.classList.add('hidden');
             }
         }
+        const t12HdrMenu = document.getElementById('pol_t12_acc_header_menu');
+        if (t12HdrMenu && !t12HdrMenu.classList.contains('hidden')) {
+            if (!t12HdrMenu.contains(e.target) && !e.target.closest('#pol_t12_acc_header_btn')) {
+                t12HdrMenu.classList.add('hidden');
+            }
+        }
         const t3HdrMenu = document.getElementById('pol_t3_type_header_menu');
         if (t3HdrMenu && !t3HdrMenu.classList.contains('hidden')) {
             if (!t3HdrMenu.contains(e.target) && !e.target.closest('#pol_t3_type_header_btn')) {
                 t3HdrMenu.classList.add('hidden');
             }
-        }
-        if (!e.target.closest('.pol-row-t3-menu') && !e.target.closest('[onclick*="toggleRowT3TypeMenu"]')) {
-            document.querySelectorAll('.pol-row-t3-menu').forEach(m => m.classList.add('hidden'));
         }
     });
 
@@ -1473,5 +1507,13 @@
 
         syncPolMode();
         syncOrganizationBadgeFromDept();
+        const savedT12Hdr = document.getElementById('pol_t12_acc_header_input')?.value;
+        if (savedT12Hdr && savedT12Hdr !== 'Accessories') {
+            applyT12AccColumnHeader(savedT12Hdr);
+        }
+        const savedT3Hdr = document.getElementById('pol_t3_type_header_input')?.value;
+        if (savedT3Hdr && savedT3Hdr !== 'Type') {
+            applyT3ColumnTypeHeader(savedT3Hdr);
+        }
     });
 </script>

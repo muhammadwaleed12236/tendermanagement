@@ -142,7 +142,7 @@
     .tpl-asra-traders .as-sale-pill {
         display: inline-flex;
         align-items: stretch;
-        max-width: 85%;
+        max-width: 96%;
     }
     .tpl-asra-traders .as-sale-label {
         background: #e5e7eb;
@@ -157,6 +157,9 @@
         line-height: 1.25;
         display: inline-flex;
         align-items: center;
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: break-word;
     }
     .tpl-asra-traders .as-sale-cap {
         display: block;

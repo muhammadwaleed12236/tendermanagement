@@ -37,18 +37,21 @@
         color: #000000;
         font-size: 10.5pt;
         line-height: 1.35;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     .tpl-rizwan-autoes * { box-sizing: border-box; }
 
     /* Top Meta Card */
     .tpl-rizwan-autoes .ra-float-card {
-        border: 1.25px solid #111827;
+        border: 1.5px solid #000000;
         border-radius: 10px;
         padding: 5px 10px 7px;
         background: #ffffff;
     }
     .tpl-rizwan-autoes .ra-float-hdr {
         background: #e5e7eb;
+        border: 1px solid #000000;
         border-radius: 4px;
         padding: 2.5px 8px;
         font-weight: 700;
@@ -83,7 +86,8 @@
     .tpl-rizwan-autoes .ra-duo-rule {
         height: 4px;
         width: 100%;
-        background: linear-gradient(135deg, #6b7280 51.2%, #d1d5db 51.6%);
+        background: linear-gradient(135deg, #000000 51.2%, #6b7280 51.6%);
+        border-bottom: 1px solid #000000;
         margin: 10px 0 12px;
     }
 
@@ -96,13 +100,15 @@
     }
     .tpl-rizwan-autoes .ra-party-card {
         background: #f3f4f6;
+        border: 1.25px solid #000000;
         border-radius: 8px;
         overflow: hidden;
         padding-bottom: 6px;
     }
     .tpl-rizwan-autoes .ra-party-hdr {
         background: #e5e7eb;
-        border-left: 6px solid #6b7280;
+        border-left: 6px solid #111827;
+        border-bottom: 1.25px solid #000000;
         padding: 4px 10px;
         font-weight: 700;
         font-size: 10.5pt;
@@ -131,6 +137,7 @@
     /* Full-Width Gray SALE TYPE Bar */
     .tpl-rizwan-autoes .ra-sale-bar {
         background: #e5e7eb;
+        border: 1.25px solid #000000;
         border-radius: 6px;
         padding: 3.5px 12px;
         font-size: 10.5pt;
@@ -143,10 +150,13 @@
 
     /* Main Rounded Tables */
     .tpl-rizwan-autoes .ra-tbl-shell {
-        border: 1.25px solid #6b7280;
+        border: 1.5px solid #000000;
         border-radius: 8px;
         overflow: hidden;
         background: #ffffff;
+    }
+    .tpl-rizwan-autoes .ra-tbl-shell--hang {
+        border-bottom-right-radius: 0;
     }
     .tpl-rizwan-autoes table.ra-grid-tbl {
         width: 100%;
@@ -160,8 +170,8 @@
         padding: 7px 7px;
         text-align: center;
         vertical-align: middle;
-        border-bottom: 1px solid #6b7280;
-        border-right: 1px solid #6b7280;
+        border-bottom: 1.25px solid #000000;
+        border-right: 1.25px solid #000000;
         line-height: 1.2;
     }
     .tpl-rizwan-autoes table.ra-grid-tbl thead th:last-child {
@@ -171,19 +181,20 @@
         background: #f3f4f6;
     }
     .tpl-rizwan-autoes table.ra-grid-tbl tbody td {
-        padding: 6.5px 8px;
+        padding: 7px 8px;
         font-size: 9.5pt;
         color: #000000;
         vertical-align: middle;
-        border-bottom: 1px solid #9ca3af;
-        border-right: 1px solid #6b7280;
-        line-height: 1.3;
+        border-bottom: 1px solid #000000;
+        border-right: 1.25px solid #000000;
+        line-height: 1.32;
     }
     .tpl-rizwan-autoes table.ra-grid-tbl tbody td:last-child {
         border-right: none;
     }
     .tpl-rizwan-autoes table.ra-grid-tbl tbody tr:last-child td {
         border-bottom: none;
+        padding-bottom: 10px;
     }
 
     /* Flush Hanging Summary Table (Under Right Columns) */
@@ -193,33 +204,33 @@
         margin-bottom: 24px;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl {
-        width: 38.5%;
+        width: 36%;
         border-collapse: separate;
         border-spacing: 0;
-        margin-top: -1px;
+        margin-top: 0;
         background: #ffffff;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl td {
-        border-right: 1.25px solid #6b7280;
-        border-bottom: 1px solid #6b7280;
-        padding: 4.5px 8px;
+        border-right: 1.5px solid #000000;
+        border-bottom: 1.25px solid #000000;
+        padding: 5px 8px;
         font-size: 10pt;
         color: #000000;
         vertical-align: middle;
         background: #ffffff;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl tr:first-child td {
-        border-top: 1.25px solid #6b7280;
+        border-top: 1.5px solid #000000;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl td:first-child {
-        border-left: 1.25px solid #6b7280;
-        width: 58%;
+        border-left: 1.5px solid #000000;
+        width: 61%;
         text-align: right;
         padding-right: 10px;
         white-space: nowrap;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl td:last-child {
-        width: 42%;
+        width: 39%;
         text-align: right;
         font-weight: 700;
     }
@@ -227,7 +238,7 @@
         background: #e5e7eb;
         font-weight: 700;
         font-size: 11pt;
-        border-bottom: 1.25px solid #6b7280;
+        border-bottom: 1.5px solid #000000;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl tr:last-child td:first-child {
         border-bottom-left-radius: 8px;
@@ -507,15 +518,15 @@
             SUBJECT: {{ strtoupper($subj) }}
         </div>
 
-        <div class="ra-tbl-shell">
+        <div class="ra-tbl-shell ra-tbl-shell--hang">
             <table class="orig-items-table ra-grid-tbl is-zebra">
                 <thead>
                     <tr>
-                        <th class="ra-sr-col" style="width: 9%;">S. #.</th>
-                        <th style="width: 52.5%;">PARTICULARS</th>
-                        <th style="width: 11%;">QUANTITY</th>
-                        <th style="width: 13%;">RATE<br>(Rs.)</th>
-                        <th style="width: 14.5%;">AMOUNT<br>(Rs.)</th>
+                        <th class="ra-sr-col" style="width: 8%;">S. #.</th>
+                        <th style="width: 56%;">PARTICULARS</th>
+                        <th style="width: 10%;">QUANTITY</th>
+                        <th style="width: 12%;">RATE<br>(Rs.)</th>
+                        <th style="width: 14%;">AMOUNT<br>(Rs.)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -657,15 +668,15 @@
 
         <div class="ra-sale-bar">SALE TYPE: {{ strtoupper($subj) }}</div>
 
-        <div class="ra-tbl-shell">
+        <div class="ra-tbl-shell ra-tbl-shell--hang">
             <table class="orig-items-table ra-grid-tbl is-zebra">
                 <thead>
                     <tr>
-                        <th class="ra-sr-col" style="width: 9%;">S. #.</th>
-                        <th style="width: 52.5%;">PARTICULARS OF ITEMS</th>
-                        <th style="width: 11%;">QUANTITY</th>
-                        <th style="width: 12.5%;">RATE</th>
-                        <th style="width: 15%;">AMOUNT</th>
+                        <th class="ra-sr-col" style="width: 8%;">S. #.</th>
+                        <th style="width: 56%;">PARTICULARS OF ITEMS</th>
+                        <th style="width: 10%;">QUANTITY</th>
+                        <th style="width: 12%;">RATE</th>
+                        <th style="width: 14%;">AMOUNT</th>
                     </tr>
                 </thead>
                 <tbody>

@@ -1074,11 +1074,11 @@
                 @if($isEdit)
                     @method('PUT')
                 @endif
+                <input type="hidden" name="return_to" value="{{ old('return_to', request()->query('return_to', '')) }}">
 
                 <!-- Hidden compatibility fields required by BillController & POL Engine -->
                 <span id="organization_resolved_text" class="hidden"></span>
                 <input type="hidden" name="status" id="bill_status_input" value="{{ $initialBillStatus }}">
-                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ $initialHeadOfAccount }}">
                 <input type="hidden" name="head_code" id="head_code_input" value="{{ $initialHeadCode }}">
                 <input type="hidden" name="head_description" id="head_desc_select" value="{{ $initialHeadDesc }}">
                 <input type="hidden" name="milestone_description" value="{{ $initialMilestoneDesc }}">
@@ -1237,8 +1237,8 @@
                                     <label class="bill-field-label" for="bill_number_input">Bill # <span class="bill-req">*</span></label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ $initialBillNumber }}"
-                                           placeholder="1176" class="bill-input text-center">
-                                    <div class="bill-help whitespace-nowrap">Invoice No.</div>
+                                           placeholder="Auto / Stocked Bill #" class="bill-input text-center">
+                                    <div id="company_serial_status" class="bill-help" style="white-space:normal;line-height:1.25;">Invoice No.</div>
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="invoice_date_input">Bill Date <span class="bill-req">*</span></label>
@@ -1267,8 +1267,8 @@
                                 </div>
                             </div>
 
-                            <!-- Active Head of Account / Description Balance Banner (shown when head selected) -->
-                            <div id="head-active-banner" class="hidden rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-2.5 flex flex-col gap-1">
+                            <!-- Active Head of Account / Description Balance Banner & Editable Bill Subject (P22) -->
+                            <div id="head-active-banner" class="{{ ($initialHeadCode || $initialHeadOfAccount) ? '' : 'hidden' }} rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-2.5 flex flex-col gap-1.5">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] font-extrabold text-[#0B2863]">Active Head of Account / Description</span>
                                     <button type="button" onclick="quickFillHeadBill()"
@@ -1276,9 +1276,15 @@
                                         Auto-Fill Head
                                     </button>
                                 </div>
-                                <div id="banner-head-name" class="text-[11.5px] font-bold text-slate-900 truncate">—</div>
+                                <div id="banner-head-name" class="text-[11.5px] font-bold text-slate-900 break-words">{{ trim(implode(' - ', array_filter([$initialHeadCode, $initialHeadDesc]))) ?: '—' }}</div>
                                 <div class="text-[11px] font-semibold text-slate-700">
                                     Balance: <strong id="banner-head-rem" class="text-emerald-700">PKR 0.00</strong>
+                                </div>
+                                <div class="pt-0.5">
+                                    <textarea name="head_of_account" id="head_of_account_input" rows="2" maxlength="2000"
+                                              oninput="this.dataset.manual='1'; formDirty = true;"
+                                              placeholder="Enter Head of Account / Description (Custom Subject printed on Bill / Cash Memo)..."
+                                              class="w-full rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-600 resize-y leading-snug">{{ $initialHeadOfAccount }}</textarea>
                                 </div>
                             </div>
                         </div>
@@ -1562,6 +1568,7 @@
                                         class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center gap-1 hover:bg-emerald-100 cursor-pointer">
                                     <i class="fa-solid fa-rotate"></i> Auto-populate
                                 </button>
+                                <span id="paste-catalog-status" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5"></span>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] font-semibold text-slate-700" style="display:flex;flex-wrap:wrap;align-items:center;row-gap:10px;column-gap:22px;line-height:1.5;margin-top:4px;">
@@ -1573,6 +1580,12 @@
                                     <input type="radio" name="paste_mode" value="replace" checked class="accent-blue-600 w-3.5 h-3.5" style="margin:0;">
                                     <span>Replace Existing Rows</span>
                                 </label>
+                            </div>
+
+                            <!-- Duplicate Row Detection Alert -->
+                            <div id="duplicate-items-warning" class="hidden mt-2.5 px-3 py-2 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                                <span id="duplicate-items-msg">Duplicate item rows detected.</span>
                             </div>
 
                             <!-- Expandable Excel Paste Box -->
@@ -1857,6 +1870,7 @@
         window.currentBillReleasedPool = 0;
         let formDirty = false;
         const isEditMode = @json($isEdit);
+        const companySerialMap = @json($companySerialMap ?? []);
         @php
             $initialHydrateStateArr = [
                 'is_edit' => $isEdit,
@@ -1976,8 +1990,15 @@
         function syncHeadOfAccountHidden() {
             const hc = document.getElementById('head_code_input')?.value || '';
             const hd = document.getElementById('head_desc_select')?.value || '';
-            const hidden = document.getElementById('head_of_account_hidden');
-            if (hidden) hidden.value = hc ? `${hc}${hd ? ' - ' + hd : ''}` : hd;
+            const input = document.getElementById('head_of_account_input');
+            if (!input) return;
+            const autoVal = hc ? `${hc}${hd ? ' - ' + hd : ''}` : hd;
+            const curVal = input.value.trim();
+            if (!curVal || (input.dataset.manual !== '1' && curVal === (input.dataset.autoVal || ''))) {
+                input.value = autoVal;
+                input.dataset.autoVal = autoVal;
+                input.dataset.manual = '0';
+            }
         }
 
         function populateHeadAndDescriptionSelectors(preserveSelection = false, autoSyncQuarter = true) {
@@ -2156,6 +2177,12 @@
                         descEl.value = initialHydrateState.head_description;
                     }
                 }
+                const subjEl = document.getElementById('head_of_account_input');
+                if (subjEl && initialHydrateState.head_of_account) {
+                    subjEl.value = initialHydrateState.head_of_account;
+                    subjEl.dataset.manual = '1';
+                    document.getElementById('head-active-banner')?.classList.remove('hidden');
+                }
                 syncHeadOfAccountHidden();
             } else {
                 populateHeadAndDescriptionSelectors(false);
@@ -2252,10 +2279,20 @@
             const headSel = document.getElementById('budget_head_select');
             const opt = headSel?.options[headSel.selectedIndex];
             if (!opt || !opt.value) return;
+            const hCode = opt.getAttribute('data-code') || '';
+            const hName = opt.getAttribute('data-name') || 'Departmental Procurement';
+            const subjEl = document.getElementById('head_of_account_input');
+            if (subjEl) {
+                subjEl.value = [hCode, hName].filter(Boolean).join(' - ');
+                subjEl.dataset.manual = '0';
+                subjEl.dataset.autoVal = subjEl.value;
+            }
             const firstName = document.querySelector('#items-body .item-row .item-name-input');
             if (firstName && !firstName.value.trim()) {
-                firstName.value = opt.getAttribute('data-name') || 'Departmental Procurement';
+                firstName.value = hName;
+                autoResizeItemTextarea(firstName);
             }
+            checkDuplicateBillItems();
             calcTotals();
         }
 
@@ -2277,6 +2314,43 @@
                 if (vAgprHidden) vAgprHidden.value = mappedNo;
             }
             formDirty = true;
+        }
+
+        function syncCompanyBillSerial(companyId, isUserChange = true) {
+            const billEl = document.getElementById('bill_number_input');
+            const statusEl = document.getElementById('company_serial_status');
+            if (!billEl || !statusEl) return;
+
+            if (isEditMode) {
+                billEl.style.borderColor = '';
+                statusEl.innerHTML = '<span style="color:#475569;">Existing Bill # (Edit Mode)</span>';
+                return;
+            }
+
+            const info = companyId ? (companySerialMap[String(companyId)] || null) : null;
+            if (!info) {
+                billEl.style.borderColor = '';
+                if (isUserChange) billEl.value = '';
+                statusEl.innerHTML = '<span style="color:#64748B;">Select vendor to load Bill No.</span>';
+                return;
+            }
+
+            const freeNos = Array.isArray(info.free_bill_nos) ? info.free_bill_nos : [];
+            if ((info.free_count || 0) <= 0) {
+                if (isUserChange || !initialHydrateState.has_old || !freeNos.includes(billEl.value.trim())) {
+                    billEl.value = '';
+                }
+                billEl.style.borderColor = '#DC2626';
+                statusEl.innerHTML = '<span style="color:#B91C1C;font-weight:800;"><i class="fa-solid fa-triangle-exclamation"></i> 0 free Bill No. — <a href="{{ route('bill-serials.index') }}" class="underline font-extrabold text-red-700">Add Serials</a></span>';
+                return;
+            }
+
+            billEl.style.borderColor = '';
+            const curVal = billEl.value.trim();
+            if (isUserChange || !curVal || !freeNos.includes(curVal)) {
+                billEl.value = info.next_bill_no || freeNos[0] || '';
+            }
+            statusEl.innerHTML = '<span style="color:#15803D;font-weight:700;">Free: ' + info.free_count + ' | Serial: ' + (info.next_serial_no || '-') + '</span>';
         }
 
         function updateCompanyDetails(isUserChange = true) {
@@ -2311,6 +2385,7 @@
                     document.getElementById('company_sst').value = opt.getAttribute('data-sst') || '';
                 }
             }
+            syncCompanyBillSerial(opt?.value || '', isUserChange);
             if (isUserChange) formDirty = true;
         }
 
@@ -2459,6 +2534,52 @@
             }
         }
 
+        function checkDuplicateBillItems() {
+            const tbody = document.getElementById('items-body');
+            const warnBox = document.getElementById('duplicate-items-warning');
+            const warnMsg = document.getElementById('duplicate-items-msg');
+            if (!tbody) return [];
+
+            const rows = Array.from(tbody.querySelectorAll('tr.item-row'));
+            const map = new Map();
+            rows.forEach((tr, idx) => {
+                tr.classList.remove('bg-rose-50/70');
+                const ta = tr.querySelector('.item-name-input');
+                if (ta) {
+                    ta.style.borderColor = '';
+                }
+                const norm = (ta?.value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+                if (!norm) return;
+                if (!map.has(norm)) map.set(norm, []);
+                map.get(norm).push({ rowNum: idx + 1, tr, ta, label: (ta?.value || '').trim().slice(0, 60) });
+            });
+
+            const dups = [];
+            map.forEach((entries) => {
+                if (entries.length > 1) {
+                    dups.push(entries);
+                    entries.forEach(e => {
+                        e.tr.classList.add('bg-rose-50/70');
+                        if (e.ta) e.ta.style.borderColor = '#DC2626';
+                    });
+                }
+            });
+
+            if (warnBox && warnMsg) {
+                if (dups.length > 0) {
+                    const summary = dups.map(group => {
+                        const nums = group.map(g => 'Row ' + String(g.rowNum).padStart(2, '0')).join(' & ');
+                        return `${nums}: "${group[0].label}"`;
+                    }).join(' | ');
+                    warnMsg.textContent = `Duplicate Item Row Detected (${summary}) — please combine or rename duplicate lines before submitting.`;
+                    warnBox.classList.remove('hidden');
+                } else {
+                    warnBox.classList.add('hidden');
+                }
+            }
+            return dups;
+        }
+
         function onItemCellInput(el) {
             const tr = el.closest('tr.item-row');
             if (tr) {
@@ -2467,6 +2588,7 @@
                 const totCell = tr.querySelector('.row-total');
                 if (totCell) totCell.textContent = fmtMoney(q * p);
             }
+            checkDuplicateBillItems();
             calcTotals();
             formDirty = true;
         }
@@ -2483,7 +2605,7 @@
                 <td>
                     <textarea name="items[${i}][item_name]" rows="1" required
                               placeholder="Type description or pick from catalog..."
-                              oninput="autoResizeItemTextarea(this); formDirty = true;"
+                              oninput="autoResizeItemTextarea(this); checkDuplicateBillItems(); formDirty = true;"
                               onpaste="normalizeTextareaBrPaste(this)"
                               class="bill-cell-textarea item-name-input"></textarea>
                 </td>
@@ -2516,6 +2638,7 @@
             tbody.appendChild(tr);
             autoResizeItemTextarea(nameEl);
             updateItemsRowMeta();
+            checkDuplicateBillItems();
             calcTotals();
             formDirty = true;
         }
@@ -2651,11 +2774,28 @@
 
             const mode = document.querySelector('input[name="paste_mode"]:checked')?.value || 'replace';
             const insertInvoice = true;
-            const saveCatalog = false;
+            const saveCatalog = true;
+            const curHeadCode = document.getElementById('head_code_input')?.value?.trim() || '';
+            const curHeadDesc = document.getElementById('head_desc_select')?.value?.trim() || '';
 
             const parsed = [];
             rawRows.forEach(clean => {
                 if (!clean[0]) return;
+                // Detect 6-column Product Catalog paste: HeadCode | HeadDesc | ProductDesc | Qty | Rate | Unit
+                if (clean.length >= 6 && /^[A-Z]\d{3,}/i.test(clean[0])) {
+                    const rowHead = clean[0].trim();
+                    const rowHeadDesc = (clean[1] || '').trim();
+                    const rowDesc = (clean[2] || '').trim();
+                    const rowQty = parseFloat(String(clean[3] || '1').replace(/,/g, '')) || 1;
+                    const rowPrice = parseFloat(String(clean[4] || '0').replace(/,/g, '')) || 0;
+                    const rowUnit = (clean[5] || 'Nos').trim() || 'Nos';
+                    if (/^product description$/i.test(rowDesc) || /^head of account$/i.test(rowHead)) return;
+                    if (rowDesc) {
+                        parsed.push({ head_of_account: rowHead, head_description: rowHeadDesc, name: rowDesc, qty: rowQty, unit: rowUnit, price: rowPrice });
+                    }
+                    return;
+                }
+
                 let desc = clean[0];
                 let qty = 1, unit = 'Nos', price = 0;
 
@@ -2673,7 +2813,7 @@
                         price = parseFloat(clean[3].replace(/,/g, '')) || 0;
                     }
                 }
-                parsed.push({ name: desc, qty, unit, price });
+                parsed.push({ head_of_account: curHeadCode || null, head_description: curHeadDesc || null, name: desc, qty, unit, price });
             });
 
             if (insertInvoice && parsed.length) {
@@ -2686,7 +2826,7 @@
 
             if (saveCatalog && parsed.length) {
                 try {
-                    await fetch(@json(route('products.import')), {
+                    const catRes = await fetch(@json(route('products.import')), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -2694,9 +2834,24 @@
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         },
                         body: JSON.stringify({
-                            items: parsed.map(p => ({ name: p.name, unit: p.unit, unit_price: p.price }))
+                            items: parsed.map(p => ({
+                                head_of_account: p.head_of_account || curHeadCode || null,
+                                head_description: p.head_description || curHeadDesc || null,
+                                name: p.name,
+                                quantity: p.qty,
+                                unit: p.unit,
+                                unit_price: p.price
+                            }))
                         })
                     });
+                    const catJson = await catRes.json().catch(() => null);
+                    const badge = document.getElementById('paste-catalog-status');
+                    if (badge && catJson && catJson.success) {
+                        badge.textContent = catJson.count > 0
+                            ? `${catJson.count} item(s) saved to Product Catalog`
+                            : 'Already in Product Catalog';
+                        badge.classList.remove('hidden');
+                    }
                 } catch (e) { console.warn('Catalog sync skipped', e); }
             }
         }
@@ -2887,12 +3042,50 @@
                 return false;
             }
 
+            const nonPolVisible = !document.getElementById('non-pol-items-wrap')?.classList.contains('hidden');
+            if (nonPolVisible) {
+                const dups = checkDuplicateBillItems();
+                if (dups.length > 0) {
+                    e.preventDefault();
+                    const firstGroup = dups[0];
+                    const rowNums = firstGroup.map(g => 'Row ' + String(g.rowNum).padStart(2, '0')).join(' & ');
+                    alert(`Duplicate Item Detected (${rowNums}: "${firstGroup[0].label}"). Please remove or merge duplicate item rows before submitting.`);
+                    firstGroup[1]?.ta?.focus();
+                    return false;
+                }
+            }
+
             const netBill = parseFloat(window.currentBillNetPayable || 0) || 0;
             const pool = parseFloat(window.currentBillReleasedPool || 0) || 0;
             if (pool <= 0.009 || netBill > (pool + 0.009)) {
                 e.preventDefault();
                 alert(`Account Head Budget Exceeded: Bill payable (PKR ${fmtMoney(netBill)}) exceeds available Released Budget Balance (PKR ${fmtMoney(pool)}).`);
                 return false;
+            }
+
+            if (!isEditMode) {
+                const compSel = document.getElementById('company_select');
+                const compId = compSel?.value || '';
+                const serialInfo = compId ? (companySerialMap[String(compId)] || null) : null;
+                const billEl = document.getElementById('bill_number_input');
+                const billNoVal = (billEl?.value || '').trim();
+                if (!compId || !serialInfo) {
+                    e.preventDefault();
+                    alert('Please select a Billing Company / Vendor before creating this bill.');
+                    compSel?.focus();
+                    return false;
+                }
+                if ((serialInfo.free_count || 0) <= 0) {
+                    e.preventDefault();
+                    alert(`Cannot create bill: No available Bill & Serial Numbers exist for "${serialInfo.company_name}". Please add Bill & Serial Numbers first in Master Data > Bill & Serial Number Management.`);
+                    return false;
+                }
+                if (!billNoVal || !(serialInfo.free_bill_nos || []).includes(billNoVal)) {
+                    e.preventDefault();
+                    alert(`Bill No. "${billNoVal || '(empty)'}" is not an available stocked Bill Number for "${serialInfo.company_name}". Next available Bill No: ${serialInfo.next_bill_no || 'None'}.`);
+                    billEl?.focus();
+                    return false;
+                }
             }
 
             if (btn) {

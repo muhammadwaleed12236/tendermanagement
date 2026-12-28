@@ -87,6 +87,7 @@
     }
     .tpl-hayah-ent .hy-sub-title {
         display: inline-block;
+        max-width: 100%;
         font-family: 'Eras Demi ITC', 'Trebuchet MS', Arial, sans-serif;
         font-weight: 600;
         font-size: 13pt;
@@ -94,7 +95,11 @@
         border-bottom: 1.6px solid #000000;
         padding: 0 10px 2px;
         margin-top: 4px;
-        line-height: 1.2;
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        text-align: center;
     }
 
     /* Solid-bordered Grid Tables (Bill, Quotation, DC, WC) */

@@ -340,17 +340,23 @@
                             </div>
                         </div>
 
-                        <form method="POST" action="{{ route('system.backup.create') }}" class="p-4 space-y-3.5">
+                        <form method="POST" action="{{ route('system.backup.create') }}" class="p-4 space-y-3.5" x-data="{ selMods: {{ Js::from(array_keys($moduleStats)) }}, toggleAllMods(chk) { this.selMods = chk ? {{ Js::from(array_keys($moduleStats)) }} : []; } }">
                             @csrf
                             <input type="hidden" name="redirect_page" value="dashboard">
                             <input type="hidden" name="backup_type" value="module">
-                            <div class="text-xs font-extrabold text-[#0B2863]">1. Select Sections / Modules For Backup</div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-xs font-extrabold text-[#0B2863]">1. Select Sections / Modules For Backup (<span x-text="selMods.length"></span> selected)</div>
+                                <div class="flex items-center gap-2 text-[11px] font-bold">
+                                    <button type="button" @click="toggleAllMods(true)" class="px-2 py-0.5 rounded bg-blue-50 text-[#0866D9] border border-blue-200 cursor-pointer">Select All</button>
+                                    <button type="button" @click="toggleAllMods(false)" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">Clear All</button>
+                                </div>
+                            </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 @foreach($moduleStats as $mKey => $mInfo)
-                                    <label class="p-2.5 rounded-xl border border-[#C9E1FF] bg-[#F8FBFF] flex items-center justify-between gap-2 cursor-pointer hover:border-[#0866D9]">
+                                    <label class="p-2.5 rounded-xl border border-[#C9E1FF] bg-[#F8FBFF] flex items-center justify-between gap-2 cursor-pointer hover:border-[#0866D9]" :class="selMods.includes('{{ $mKey }}') ? 'ring-1 ring-[#0866D9] bg-[#EFF6FF]' : 'opacity-70 bg-slate-50'">
                                         <div class="flex items-center gap-2 min-w-0">
-                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" checked class="w-4 h-4 accent-[#0866D9]">
+                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="selMods" class="w-4 h-4 accent-[#0866D9] shrink-0 cursor-pointer">
                                             <div class="min-w-0">
                                                 <div class="text-xs font-bold text-[#0B2863] truncate">{{ $mInfo['label'] }}</div>
                                                 <div class="text-[10.5px] text-slate-500">{{ $mInfo['table_count'] }} tables &bull; {{ number_format($mInfo['record_count']) }} rows</div>
@@ -588,10 +594,13 @@
                         <div class="p-4 text-xs font-mono text-slate-700 space-y-1.5 bg-[#F8FBFF]">
                             <div class="font-bold text-[#0B2863]"><i class="fa-solid fa-file-zipper text-amber-500 mr-1.5"></i> AlMadinaERP_Backup_{{ now('Asia/Karachi')->format('Y-m-d') }}.zip</div>
                             <div class="pl-5"><i class="fa-solid fa-file-code text-[#0866D9] mr-1"></i> manifest.json (Metadata &amp; Table Counts)</div>
+                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> Documents/ (Readable Reports, Bills, Invoices, Quotations &amp; Cheques)</div>
+                            <div class="pl-10 text-[11px] text-slate-600">Bills &amp; Invoices/ (Daily_Billing_Report.xls + Bill HTML Docs + Attachments)</div>
+                            <div class="pl-10 text-[11px] text-slate-600">Quotations/ &bull; Cheques/ (.xlsx + .csv) &bull; Tenders &amp; EPADS/ &bull; Budget &amp; Finance/</div>
                             <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> database/</div>
                             <div class="pl-10 text-[11px] text-slate-600">erp_snapshot.json &bull; erp_dump.sql</div>
                             <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> files/</div>
-                            <div class="pl-10 text-[11px] text-slate-600">avatars/, letterheads/, tender_documents/, epad_documents/</div>
+                            <div class="pl-10 text-[11px] text-slate-600">avatars/, letterheads/, tender_documents/, epad_documents/, bills_invoices/</div>
                         </div>
                     </div>
                 </div>
@@ -609,7 +618,7 @@
                         </div>
                     </div>
 
-                    <form method="POST" action="{{ route('system.backup.create') }}" class="p-5 space-y-5" x-data="{ bType: 'full' }">
+                    <form method="POST" action="{{ route('system.backup.create') }}" class="p-5 space-y-5" x-data="{ bType: 'full', createMods: {{ Js::from(array_keys($moduleStats)) }}, toggleAllCreateMods(chk) { this.createMods = chk ? {{ Js::from(array_keys($moduleStats)) }} : []; } }">
                         @csrf
                         <input type="hidden" name="redirect_page" value="history">
 
@@ -621,13 +630,13 @@
                                 ['custom', '#F59E0B', 'fa-solid fa-list-check', 'Custom Backup', 'Choose sections manually'],
                                 ['scheduled', '#7C3AED', 'fa-solid fa-clock', 'Scheduled Snapshot', 'Archive tagged snapshot'],
                             ] as [$tVal, $tCol, $tIco, $tLbl, $tSub])
-                                <label class="bk-launch-card cursor-pointer" :class="{ 'is-active': bType === '{{ $tVal }}' }">
+                                <label class="bk-launch-card cursor-pointer" @click="if('{{ $tVal }}' === 'full' || '{{ $tVal }}' === 'scheduled'){ createMods = {{ Js::from(array_keys($moduleStats)) }}; }" :class="{ 'is-active ring-2 ring-[#0866D9]': bType === '{{ $tVal }}' }">
                                     <span class="bk-launch-ico" style="background:{{ $tCol }};"><i class="{{ $tIco }}"></i></span>
                                     <div class="flex-1 min-w-0">
                                         <div class="text-xs font-extrabold text-[#0B2863]">{{ $tLbl }}</div>
                                         <div class="text-[11px] text-slate-500">{{ $tSub }}</div>
                                     </div>
-                                    <input type="radio" name="backup_type" value="{{ $tVal }}" x-model="bType" class="accent-[#0866D9]">
+                                    <input type="radio" name="backup_type" value="{{ $tVal }}" x-model="bType" class="accent-[#0866D9] w-4 h-4 shrink-0 cursor-pointer">
                                 </label>
                             @endforeach
                         </div>
@@ -645,7 +654,7 @@
                                     <div class="flex flex-wrap gap-4 py-1 font-bold">
                                         <label class="inline-flex items-center gap-1.5 cursor-pointer">
                                             <input type="radio" name="format" value="zip" checked class="accent-[#0866D9]">
-                                            <span>ZIP Bundle (Database + Uploads)</span>
+                                            <span>ZIP Bundle (Database + Documents + Uploads)</span>
                                         </label>
                                         <label class="inline-flex items-center gap-1.5 cursor-pointer">
                                             <input type="radio" name="format" value="sql" class="accent-[#0866D9]">
@@ -653,9 +662,10 @@
                                         </label>
                                     </div>
                                 </div>
+                                <input type="hidden" name="include_files" value="0">
                                 <label class="flex items-center gap-2 font-bold cursor-pointer">
-                                    <input type="checkbox" name="include_files" value="1" checked class="accent-[#0866D9]">
-                                    <span>Include Uploaded Files &amp; Attachments (Signatures, Stamps, PDFs)</span>
+                                    <input type="checkbox" name="include_files" value="1" checked class="w-4 h-4 accent-[#0866D9] cursor-pointer">
+                                    <span>Include Uploaded Files, Bills, Quotations, Cheques &amp; Attachments</span>
                                 </label>
                                 <div>
                                     <label class="block font-bold mb-1">Remarks</label>
@@ -665,7 +675,13 @@
 
                             <!-- Right: Module Table -->
                             <div class="rounded-xl border border-[#C9E1FF] p-4 space-y-3 bg-white">
-                                <div class="font-extrabold text-sm text-[#0052B4] pb-2 border-b border-[#DCEBFA]"><i class="fa-solid fa-table-list mr-1.5"></i> Select Sections / Modules For Backup</div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#DCEBFA]">
+                                    <div class="font-extrabold text-sm text-[#0052B4]"><i class="fa-solid fa-table-list mr-1.5"></i> Select Sections / Modules For Backup (<span x-text="createMods.length"></span>)</div>
+                                    <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                        <button type="button" @click="toggleAllCreateMods(true)" class="px-2 py-0.5 rounded bg-blue-50 text-[#0866D9] border border-blue-200 cursor-pointer">All</button>
+                                        <button type="button" @click="toggleAllCreateMods(false)" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">None</button>
+                                    </div>
+                                </div>
                                 <div class="bk-table-wrap">
                                     <table class="bk-table">
                                         <thead>
@@ -680,7 +696,7 @@
                                         <tbody>
                                             @foreach($moduleStats as $mKey => $mInfo)
                                                 <tr>
-                                                    <td><input type="checkbox" name="modules[]" value="{{ $mKey }}" checked class="accent-[#0866D9]"></td>
+                                                    <td><input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="createMods" class="w-4 h-4 accent-[#0866D9] cursor-pointer"></td>
                                                     <td class="text-left font-bold">{{ $mInfo['label'] }}</td>
                                                     <td>{{ str_pad((string) $mInfo['table_count'], 2, '0', STR_PAD_LEFT) }}</td>
                                                     <td>{{ number_format($mInfo['record_count']) }}</td>
@@ -807,14 +823,20 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block font-bold mb-1">Or Browse Local Archive (.zip / .json)</label>
-                                    <input type="file" name="backup_file" accept=".zip,.json" class="w-full text-xs p-1.5 bg-white border border-[#9DC0EC] rounded-lg">
+                                    <label class="block font-bold mb-1">Or Browse Local Archive (.zip / .sql / .json)</label>
+                                    <input type="file" name="backup_file" accept=".zip,.sql,.json" class="w-full text-xs p-1.5 bg-white border border-[#9DC0EC] rounded-lg">
                                 </div>
-                                <div x-show="rMode === 'module'" style="display:none;" class="space-y-1.5 pt-2 border-t border-slate-200">
-                                    <div class="font-bold text-[#0B2863]">Select Modules To Restore:</div>
+                                <div x-show="rMode === 'module'" style="display:none;" class="space-y-1.5 pt-2 border-t border-slate-200" x-data="{ restMods: {{ Js::from(array_keys($moduleStats)) }} }">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-bold text-[#0B2863]">Select Modules To Restore:</div>
+                                        <div class="flex gap-1.5 text-[10.5px]">
+                                            <button type="button" @click="restMods = {{ Js::from(array_keys($moduleStats)) }}" class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0866D9] border border-blue-200 cursor-pointer font-bold">All</button>
+                                            <button type="button" @click="restMods = []" class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer font-bold">None</button>
+                                        </div>
+                                    </div>
                                     @foreach($moduleStats as $mKey => $mInfo)
                                         <label class="flex items-center gap-2 font-semibold cursor-pointer">
-                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" checked class="accent-[#0866D9]">
+                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="restMods" :disabled="rMode !== 'module'" class="w-4 h-4 accent-[#0866D9] cursor-pointer">
                                             <span>{{ $mInfo['label'] }}</span>
                                         </label>
                                     @endforeach

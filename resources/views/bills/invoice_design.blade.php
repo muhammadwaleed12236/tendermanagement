@@ -34,11 +34,11 @@
         $useCustomFooterH = $dbFooterH > 0 && !in_array($dbFooterH, [80, 88], true);
         $initHeaderH = $useCustomHeaderH ? $dbHeaderH : $natHeaderH;
         $initFooterH = $useCustomFooterH ? $dbFooterH : $natFooterH;
-        $initTopM = (int) ($company?->body_top_margin ?? 170);
-        $initBotM = (int) ($company?->body_bottom_margin ?? 98);
-        $initSideM = (int) ($company?->body_side_margin ?? 45);
+        $initTopM = (int) ($company?->body_top_margin ?? 250);
+        $initBotM = (int) ($company?->body_bottom_margin ?? 90);
+        $initSideM = (int) ($company?->body_side_margin ?? 10);
         $settingsCompany = $selectedBillingCompany ?? $company;
-        $initSigTopM = max(0, min(220, (int) ($settingsCompany?->sig_top_margin ?? 0)));
+        $initSigTopM = max(0, min(220, (int) ($settingsCompany?->sig_top_margin ?? 32)));
         $initSigBotM = max(0, min(180, (int) ($settingsCompany?->sig_bottom_margin ?? 0)));
         $initRowScale = max(60, min(300, (int) ($settingsCompany?->table_row_scale ?? 100)));
         $docType = $resolution['document_type'] ?? 'invoice';
@@ -473,10 +473,10 @@
 
         body.body-only-mode .invoice-sheet {
             min-height: auto;
-            padding-top: var(--studio-top-m, 170px) !important;
-            padding-bottom: var(--studio-bot-m, 98px) !important;
-            padding-left: var(--studio-side-m, 45px) !important;
-            padding-right: var(--studio-side-m, 45px) !important;
+            padding-top: var(--studio-top-m, 250px) !important;
+            padding-bottom: var(--studio-bot-m, 90px) !important;
+            padding-left: var(--studio-side-m, 10px) !important;
+            padding-right: var(--studio-side-m, 10px) !important;
         }
 
         .invoice-sheet.is-white-paper,
@@ -733,13 +733,19 @@
         </div>
 
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            @php
+                $isPolStudioBill = !empty($bill->pol_table_type) || app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($bill->company);
+                $studioEditUrl = $isPolStudioBill
+                    ? route('bills.create-pol', ['edit' => $bill->id, 'return_to' => 'print_studio'])
+                    : route('bills.create', ['edit' => $bill->id, 'return_to' => 'print_studio']);
+            @endphp
             <a href="{{ route('bills.ready-to-print') }}"
                style="padding:8px 13px;border-radius:9px;background:rgba(15,47,107,0.55);border:1.5px solid rgba(255,255,255,0.85);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
                 &larr; Queue
             </a>
-            <a href="{{ route('bills.show', $bill) }}"
-               style="padding:8px 13px;border-radius:9px;background:rgba(15,47,107,0.55);border:1.5px solid rgba(255,255,255,0.85);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;">
-                Bill Details
+            <a href="{{ $studioEditUrl }}"
+               style="padding:8px 13px;border-radius:9px;background:rgba(15,47,107,0.55);border:1.5px solid rgba(255,255,255,0.85);color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                <i class="fa-solid fa-pen"></i> Edit Bill
             </a>
             <button type="button" id="btn_studio_print_now" onclick="studioPrintNow()" {{ $printBlocked ? 'disabled' : '' }}
                     style="padding:8px 16px;border-radius:9px;background:#0F2F6B;border:1.5px solid #FFFFFF;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:{{ $printBlocked ? 'not-allowed' : 'pointer' }};opacity:{{ $printBlocked ? '0.55' : '1' }};display:inline-flex;align-items:center;gap:7px;">
@@ -871,13 +877,11 @@
                         <span>Add Stamp &amp; Signature</span>
                     </label>
 
-                    <!-- Signature Line Spacing (Top & Bottom Margin — Applies when Stamp is OFF) -->
-                    <div id="sig_spacing_box" class="studio-spacing-box {{ !empty($showStamp) ? 'is-stamp-locked' : '' }}">
+                    <!-- Signature Line Spacing (Top & Bottom Margin — Active in both Normal & Stamp Mode) -->
+                    <div id="sig_spacing_box" class="studio-spacing-box">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                             <span style="font-size:11px;font-weight:800;color:#0B2863;"><i class="fa-solid fa-pen-nib mr-1 text-blue-600"></i>Signature Line Spacing</span>
-                            <span id="sig_lock_note" style="font-size:9.5px;font-weight:700;color:{{ !empty($showStamp) ? '#D97706' : '#64748B' }};">
-                                {{ !empty($showStamp) ? 'Stamp Mode' : 'Optional' }}
-                            </span>
+                            <span id="sig_lock_note" style="font-size:9.5px;font-weight:700;color:#64748B;">Optional</span>
                         </div>
                         <div>
                             <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:2px;">
@@ -885,7 +889,6 @@
                                 <span id="val_sig_top_m" style="color:#0866D9;">{{ $initSigTopM === 0 ? 'Default (0px)' : '+' . $initSigTopM . 'px' }}</span>
                             </div>
                             <input type="range" id="sl_sig_top_m" min="0" max="180" step="2" value="{{ $initSigTopM }}"
-                                   {{ !empty($showStamp) ? 'disabled' : '' }}
                                    oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
                         </div>
                         <div>
@@ -894,7 +897,6 @@
                                 <span id="val_sig_bot_m" style="color:#0866D9;">{{ $initSigBotM === 0 ? 'Default (0px)' : '+' . $initSigBotM . 'px' }}</span>
                             </div>
                             <input type="range" id="sl_sig_bot_m" min="0" max="150" step="2" value="{{ $initSigBotM }}"
-                                   {{ !empty($showStamp) ? 'disabled' : '' }}
                                    oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
                         </div>
                     </div>
@@ -933,7 +935,7 @@
                         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
                             <span>Top Margin (Body)</span><span id="val_top_m" style="color:#0866D9;">{{ $initTopM }}px</span>
                         </div>
-                        <input type="range" id="sl_top_m" min="0" max="300" value="{{ $initTopM }}" oninput="applyMarginSliders(false)" style="width:100%;accent-color:#0866D9;">
+                        <input type="range" id="sl_top_m" min="0" max="360" value="{{ $initTopM }}" oninput="applyMarginSliders(false)" style="width:100%;accent-color:#0866D9;">
                     </div>
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
@@ -1037,7 +1039,7 @@
                     <i class="fa-solid fa-gear" style="opacity:0.85;"></i>
                 </div>
                 <div class="studio-card-body">
-                    <div class="space-y-1.5" id="studio_quotation_list" style="max-height:310px;overflow-y:auto;padding-right:2px;">
+                    <div class="space-y-1.5" id="studio_quotation_list">
                         @php $qTargetId = ($chosenCompany ?? $company)?->id; @endphp
                         @foreach($allCompanies as $c)
                             @php $isQ = (int) $qTargetId === (int) $c->id; @endphp
@@ -1419,17 +1421,6 @@
             const on = Boolean(checked);
             studioState.stamp = on;
             document.body.classList.toggle('show-stamp-mode', on);
-            const sigBox = document.getElementById('sig_spacing_box');
-            const sigNote = document.getElementById('sig_lock_note');
-            const sigTopEl = document.getElementById('sl_sig_top_m');
-            const sigBotEl = document.getElementById('sl_sig_bot_m');
-            if (sigBox) sigBox.classList.toggle('is-stamp-locked', on);
-            if (sigNote) {
-                sigNote.textContent = on ? 'Stamp Mode' : 'Optional';
-                sigNote.style.color = on ? '#D97706' : '#64748B';
-            }
-            if (sigTopEl) sigTopEl.disabled = on;
-            if (sigBotEl) sigBotEl.disabled = on;
 
             const url = new URL(window.location.href);
             if (on) url.searchParams.set('stamp', '1');
@@ -1466,42 +1457,28 @@
             if (vRow) vRow.textContent = rowScale === 100 ? 'Default (1.00x)' : `${(rowScale / 100).toFixed(2)}x`;
 
             document.querySelectorAll('#studio_preview_pages .invoice-sheet').forEach(sheet => {
-                // 1. Signature Line Spacing (Only when Stamp is disabled & non-zero offset)
+                // 1. Signature Line Spacing (Applies cleanly on top of normal or stamp-mode base margins)
                 sheet.querySelectorAll('.lh-sig-spaced, .lh-sig-spaced-tall, .lh-sig-spaced-rz, .orig-sig-block').forEach(el => {
-                    if (el.dataset.origSigMt === undefined) {
+                    el.style.removeProperty('margin-top');
+                    el.style.removeProperty('margin-bottom');
+                    if (sigTop !== 0 || sigBot !== 0) {
                         const cs = window.getComputedStyle(el);
-                        el.dataset.origSigMt = String(parseFloat(cs.marginTop) || 0);
-                        el.dataset.origSigMb = String(parseFloat(cs.marginBottom) || 0);
-                    }
-                    if (stampOn || (sigTop === 0 && sigBot === 0)) {
-                        el.style.removeProperty('margin-top');
-                        el.style.removeProperty('margin-bottom');
-                    } else {
-                        const baseMt = parseFloat(el.dataset.origSigMt) || 0;
-                        const baseMb = parseFloat(el.dataset.origSigMb) || 0;
+                        const baseMt = parseFloat(cs.marginTop) || 0;
+                        const baseMb = parseFloat(cs.marginBottom) || 0;
                         if (sigTop !== 0) el.style.setProperty('margin-top', (baseMt + sigTop) + 'px', 'important');
-                        else el.style.removeProperty('margin-top');
                         if (sigBot !== 0) el.style.setProperty('margin-bottom', (baseMb + sigBot) + 'px', 'important');
-                        else el.style.removeProperty('margin-bottom');
                     }
                 });
 
                 sheet.querySelectorAll('.orig-sig-pad-cell').forEach(el => {
-                    if (el.dataset.origSigPt === undefined) {
+                    el.style.removeProperty('padding-top');
+                    el.style.removeProperty('padding-bottom');
+                    if (sigTop !== 0 || sigBot !== 0) {
                         const cs = window.getComputedStyle(el);
-                        el.dataset.origSigPt = String(parseFloat(cs.paddingTop) || 14);
-                        el.dataset.origSigPb = String(parseFloat(cs.paddingBottom) || 44);
-                    }
-                    if (stampOn || (sigTop === 0 && sigBot === 0)) {
-                        el.style.removeProperty('padding-top');
-                        el.style.removeProperty('padding-bottom');
-                    } else {
-                        const basePt = parseFloat(el.dataset.origSigPt) || 14;
-                        const basePb = parseFloat(el.dataset.origSigPb) || 44;
+                        const basePt = parseFloat(cs.paddingTop) || 14;
+                        const basePb = parseFloat(cs.paddingBottom) || 44;
                         if (sigTop !== 0) el.style.setProperty('padding-top', (basePt + sigTop) + 'px', 'important');
-                        else el.style.removeProperty('padding-top');
                         if (sigBot !== 0) el.style.setProperty('padding-bottom', (basePb + sigBot) + 'px', 'important');
-                        else el.style.removeProperty('padding-bottom');
                     }
                 });
 
@@ -1538,11 +1515,14 @@
                 headerHeightOverridden = true;
                 footerHeightOverridden = true;
             }
-            const hh = document.getElementById('sl_header_h')?.value || naturalHeaderH;
-            const fh = document.getElementById('sl_footer_h')?.value || naturalFooterH;
-            const tm = document.getElementById('sl_top_m')?.value || 170;
-            const bm = document.getElementById('sl_bot_m')?.value || 98;
-            const sm = document.getElementById('sl_side_m')?.value || 45;
+            const hh = document.getElementById('sl_header_h')?.value ?? naturalHeaderH;
+            const fh = document.getElementById('sl_footer_h')?.value ?? naturalFooterH;
+            const tmRaw = parseInt(document.getElementById('sl_top_m')?.value ?? '250', 10);
+            const bmRaw = parseInt(document.getElementById('sl_bot_m')?.value ?? '90', 10);
+            const smRaw = parseInt(document.getElementById('sl_side_m')?.value ?? '10', 10);
+            const tm = Number.isNaN(tmRaw) ? 250 : tmRaw;
+            const bm = Number.isNaN(bmRaw) ? 90 : bmRaw;
+            const sm = Number.isNaN(smRaw) ? 10 : smRaw;
 
             document.getElementById('val_header_h').textContent = headerHeightOverridden ? `${hh}px` : `Auto (${hh}px)`;
             document.getElementById('val_footer_h').textContent = footerHeightOverridden ? `${fh}px` : `Auto (${fh}px)`;
@@ -1569,13 +1549,13 @@
             footerHeightOverridden = false;
             document.getElementById('sl_header_h').value = naturalHeaderH;
             document.getElementById('sl_footer_h').value = naturalFooterH;
-            document.getElementById('sl_top_m').value = 170;
-            document.getElementById('sl_bot_m').value = 98;
-            document.getElementById('sl_side_m').value = 45;
+            document.getElementById('sl_top_m').value = 250;
+            document.getElementById('sl_bot_m').value = 90;
+            document.getElementById('sl_side_m').value = 10;
             const sigTopEl = document.getElementById('sl_sig_top_m');
             const sigBotEl = document.getElementById('sl_sig_bot_m');
             const rowScaleEl = document.getElementById('sl_row_scale');
-            if (sigTopEl) sigTopEl.value = 0;
+            if (sigTopEl) sigTopEl.value = 32;
             if (sigBotEl) sigBotEl.value = 0;
             if (rowScaleEl) rowScaleEl.value = 100;
             applyMarginSliders(false);

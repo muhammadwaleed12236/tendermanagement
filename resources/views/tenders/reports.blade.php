@@ -250,9 +250,30 @@
             gap: 14px;
         }
 
-        @media (min-width: 1560px) {
+        @media (min-width: 1160px) {
             .tcm-kpi-grid {
                 grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1160px) and (max-width: 1480px) {
+            .tcm-kpi-grid {
+                gap: 10px;
+            }
+            .tcm-kpi-card,
+            .tcm-fin-card {
+                padding: 11px 10px 17px !important;
+                gap: 8px !important;
+                min-height: 82px !important;
+                border-radius: 16px !important;
+            }
+            .tcm-card-ico {
+                width: 36px !important;
+                height: 36px !important;
+                border-radius: 10px !important;
+                font-size: 15px !important;
+            }
+            .tcm-card-val {
+                font-size: 16px !important;
             }
         }
 
@@ -1804,10 +1825,21 @@
                                         $hasAnyDoc = $hasBidDoc || $hasLoiDoc || $hasPerfDoc || $hasAwardDoc || $isWon;
 
                                         $latestBill = $tender->bills->sortByDesc('id')->first();
-                                        $invNumber = $latestBill ? $latestBill->bill_number : ($isWon ? ('INV-' . str_pad((string) $tender->id, 6, '0', STR_PAD_LEFT)) : null);
-                                        $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : (float) ($awardVal ?? 0);
-                                        $invDate = $latestBill && $latestBill->bill_date ? $latestBill->bill_date->format('d-M-Y') : ($tender->award_letter_date ? $tender->award_letter_date->format('d-M-Y') : optional($tender->updated_at)->format('d-M-Y'));
-                                        $invStatus = $tender->invoice_billing_status ?: ($latestBill && $latestBill->status === 'paid' ? 'completed' : 'generated');
+                                        $invNumber = $latestBill ? $latestBill->bill_number : null;
+                                        $invAmount = $latestBill ? (float) ($latestBill->net_amount ?: $latestBill->gross_amount) : 0.0;
+                                        $invDate = $latestBill && $latestBill->invoice_date
+                                            ? $latestBill->invoice_date->format('d-M-Y')
+                                            : ($latestBill && $latestBill->created_at ? $latestBill->created_at->format('d-M-Y') : '—');
+                                        $invStatus = $latestBill
+                                            ? ($tender->invoice_billing_status ?: ($latestBill->status === 'approved' ? 'generated' : 'pending'))
+                                            : '';
+                                        $createBillUrl = route('bills.create', array_filter([
+                                            'tender_id' => $tender->id,
+                                            'department_id' => $tender->department_id,
+                                            'company_id' => $tender->company_id,
+                                        ]));
+                                        $billViewUrl = $latestBill ? route('bills.invoice-design', $latestBill) : null;
+                                        $billEditUrl = $latestBill ? route('bills.edit', $latestBill) : null;
 
                                         $cStart = $tender->contract_commencement_date ?: $tender->award_start_date;
                                         $cEnd = $tender->contract_completion_date ?: ($cStart && $tender->award_completion_days ? $cStart->copy()->addDays((int) $tender->award_completion_days) : null);
@@ -1833,17 +1865,36 @@
                                             'start_date' => $cStart ? $cStart->format('d-M-Y') : '—',
                                             'end_date' => $cEnd ? $cEnd->format('d-M-Y') : '—',
                                             'duration' => $cDuration,
+                                            'has_bill' => (bool) $latestBill,
                                             'inv_no' => $invNumber ?: '—',
                                             'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
                                             'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
-                                            'inv_status' => $invNumber ? ucfirst($invStatus) : '—',
-                                            'show_url' => $isWon ? route('tenders.award-documents', $tender) : route('tenders.bidding-prep', $tender),
+                                            'inv_status' => $invNumber ? ucfirst($invStatus) : 'Not Created',
+                                            'inv_status_key' => $invStatus,
+                                            'create_bill_url' => $createBillUrl,
+                                            'bill_view_url' => $billViewUrl,
+                                            'bill_edit_url' => $billEditUrl,
+                                            'show_url' => $isWon
+                                                ? route('tenders.award-documents', ['tender' => $tender->id, 'tab' => (!empty($tender->contract_no) || $tender->hasContractDocument()) ? 'contract-details' : 'loi'])
+                                                : route('tenders.bidding-prep', $tender),
                                             'award_docs_url' => route('tenders.award-documents', $tender),
                                             'print_url' => $isWon
-                                                ? route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => 'award-letter'])
+                                                ? route('tenders.award-documents.print', ['tender' => $tender->id, 'tab' => (!empty($tender->contract_no) || $tender->hasContractDocument()) ? 'contract-details' : 'award-letter'])
                                                 : route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document', 'inline' => 1]),
                                             'docs' => array_values(array_filter([
-                                                $tender->hasBidSecurityDocument() ? [
+                                                !empty($tender->document_path) ? [
+                                                    'name' => 'Tender Document',
+                                                    'form_url' => route('tenders.bidding-prep', $tender),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'document']),
+                                                ] : null,
+                                                !empty($tender->tender_fee_receipt_file) ? [
+                                                    'name' => 'Tender Fee Receipt',
+                                                    'form_url' => route('tenders.bidding-prep', $tender),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'fee_receipt', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'fee_receipt']),
+                                                ] : null,
+                                                ($tender->hasBidSecurityDocument() || !empty($tender->bid_security_instrument_no)) ? [
                                                     'name' => 'Bid Security',
                                                     'form_url' => route('tenders.bidding-prep', $tender),
                                                     'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'bid_security', 'inline' => 1]),
@@ -1866,6 +1917,12 @@
                                                     'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'award-letter']),
                                                     'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award', 'inline' => 1]),
                                                     'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'award']),
+                                                ] : null,
+                                                ($tender->hasContractDocument() || !empty($tender->contract_no)) ? [
+                                                    'name' => 'Contract Details',
+                                                    'form_url' => route('tenders.award-documents', ['tender' => $tender->id, 'tab' => 'contract-details']),
+                                                    'view_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'contract', 'inline' => 1]),
+                                                    'download_url' => route('tenders.download-document', ['tender' => $tender->id, 'type' => 'contract']),
                                                 ] : null,
                                             ])),
                                         ];
@@ -1943,22 +2000,27 @@
                                         </td>
 
                                         <td>
-                                            @if($invNumber)
+                                            @if($latestBill && $invNumber)
                                                 <div class="tcm-inv-cell">
-                                                    <span class="tcm-inv-icon-circle" aria-hidden="true">
+                                                    <a href="{{ $billViewUrl }}" class="tcm-inv-icon-circle" title="View / Print Bill #{{ $invNumber }}">
                                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                                                             <path
                                                                 d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12h8v1.6H8V12zm0 3.5h8v1.6H8v-1.6z" />
                                                         </svg>
-                                                    </span>
+                                                    </a>
                                                     <div>
-                                                        <div style="font-weight:500; color:#0B2863;">{{ $invNumber }}</div>
-                                                        <div style="font-size:11px; font-weight:500; color:#334155;">PKR
-                                                            {{ number_format($invAmount, 2) }}</div>
-                                                        <div class="tcm-inv-wrap tcm-no-print">
+                                                        <div style="font-weight:700; color:#0B2863;">
+                                                            <a href="{{ $billViewUrl }}" style="color:#0B2863; text-decoration:none;" title="View Created Bill &amp; Print">#{{ $invNumber }}</a>
+                                                        </div>
+                                                        <div style="font-size:11px; font-weight:500; color:#334155;">PKR {{ number_format($invAmount, 2) }}</div>
+                                                        <div style="display:flex; align-items:center; gap:5px; margin-top:3px;" class="tcm-no-print">
+                                                            <a href="{{ $billViewUrl }}" style="font-size:10.5px; font-weight:700; color:#1D4ED8; background:#EFF6FF; border:1px solid #93C5FD; border-radius:5px; padding:1px 6px; text-decoration:none;">View</a>
+                                                            <a href="{{ $billEditUrl }}" style="font-size:10.5px; font-weight:700; color:#B45309; background:#FEF3C7; border:1px solid #FBBF24; border-radius:5px; padding:1px 6px; text-decoration:none;">Edit</a>
+                                                        </div>
+                                                        <div class="tcm-inv-wrap tcm-no-print" style="margin-top:3px;">
                                                             <button type="button" onclick="tcmToggleInvMenu(this)"
                                                                 class="tcm-inv-btn {{ $invStatus === 'completed' ? 'tcm-inv-completed' : 'tcm-inv-generated' }}">
-                                                                <span class="tcm-inv-label">{{ ucfirst($invStatus) }}</span>
+                                                                <span class="tcm-inv-label">{{ ucfirst($invStatus ?: 'generated') }}</span>
                                                                 <i class="fa-solid fa-chevron-down" style="font-size:11.5px;" aria-hidden="true"></i>
                                                             </button>
                                                             <div class="tcm-inv-menu">
@@ -1987,6 +2049,13 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                            @elseif(!$isLost && !$isCancelled)
+                                                <a href="{{ $createBillUrl }}"
+                                                   class="tcm-no-print"
+                                                   style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:7px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap;">
+                                                    <i class="fa-solid fa-plus" style="font-size:10.5px;"></i>
+                                                    <span>Create Bill</span>
+                                                </a>
                                             @else
                                                 <span style="color:#64748B;">—</span>
                                             @endif
@@ -2237,6 +2306,7 @@
                                         <th>Invoice Date</th>
                                         <th>Invoice Amount (PKR)</th>
                                         <th>Status</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tcmVInvBody"></tbody>
@@ -2374,10 +2444,12 @@
 
             var docStyles = {
                 'Tender Document': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-file-lines' },
+                'Tender Fee Receipt': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-receipt' },
                 'Bid Security': { bg: '#DBEAFE', border: '#60A5FA', color: '#1D4ED8', icon: 'fa-solid fa-shield-halved' },
                 'Performance Security': { bg: '#DCFCE7', border: '#4ADE80', color: '#15803D', icon: 'fa-solid fa-circle-check' },
                 'Letter of Intent': { bg: '#FEF3C7', border: '#FBBF24', color: '#B45309', icon: 'fa-solid fa-file-signature' },
-                'Award Letter': { bg: '#FCE7F3', border: '#F472B6', color: '#BE185D', icon: 'fa-solid fa-award' }
+                'Award Letter': { bg: '#FCE7F3', border: '#F472B6', color: '#BE185D', icon: 'fa-solid fa-award' },
+                'Contract Details': { bg: '#EDE9FE', border: '#A78BFA', color: '#5B21B6', icon: 'fa-solid fa-file-contract' }
             };
             var docsBody = document.getElementById('tcmVDocsBody');
             docsBody.innerHTML = '';
@@ -2390,21 +2462,33 @@
                     var tr = document.createElement('tr');
                     tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
                         '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
-                        '<td><div style="display:inline-flex; gap:6px; justify-content:center;">' +
-                        '<a href="' + doc.form_url + '" title="Open Form" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
-                        '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i> Download</a>' +
+                        '<td><div style="display:inline-flex; gap:5px; justify-content:center;">' +
+                        '<a href="' + doc.view_url + '" target="_blank" title="View Document" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
+                        '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i></a>' +
+                        '<a href="' + doc.form_url + '" title="Edit / Upload Document" style="padding:3px 8px; border-radius:6px; background:#FEF3C7; border:1px solid #FBBF24; color:#B45309; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-pen"></i></a>' +
                         '</div></td>';
                     docsBody.appendChild(tr);
                 });
             }
 
             var invBody = document.getElementById('tcmVInvBody');
-            invBody.innerHTML = '<tr>' +
-                '<td style="font-weight:700; color:#0B2863;">' + (d.inv_no || '—') + '</td>' +
-                '<td>' + (d.inv_date || '—') + '</td>' +
-                '<td style="font-weight:700;">' + (d.inv_amount || '—') + '</td>' +
-                '<td><span class="tcm-pill tcm-pill-green">' + (d.inv_status || '—') + '</span></td>' +
-                '</tr>';
+            if (d.has_bill) {
+                invBody.innerHTML = '<tr>' +
+                    '<td style="font-weight:700; color:#0B2863;">#' + (d.inv_no || '—') + '</td>' +
+                    '<td>' + (d.inv_date || '—') + '</td>' +
+                    '<td style="font-weight:700;">' + (d.inv_amount || '—') + '</td>' +
+                    '<td><span class="tcm-pill ' + (d.inv_status_key === 'completed' ? 'tcm-pill-blue' : 'tcm-pill-green') + '">' + (d.inv_status || 'Generated') + '</span></td>' +
+                    '<td><div style="display:inline-flex; gap:5px; justify-content:center;">' +
+                    '<a href="' + d.bill_view_url + '" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
+                    '<a href="' + d.bill_edit_url + '" style="padding:3px 9px; border-radius:6px; background:#FEF3C7; border:1px solid #FBBF24; color:#B45309; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-pen"></i> Edit Bill</a>' +
+                    '</div></td>' +
+                    '</tr>';
+            } else {
+                invBody.innerHTML = '<tr>' +
+                    '<td colspan="4" style="padding:12px; color:#64748B; font-weight:600;">No standard bill created for this tender yet.</td>' +
+                    '<td style="padding:12px;"><a href="' + (d.create_bill_url || '#') + '" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-plus"></i> Create Bill</a></td>' +
+                    '</tr>';
+            }
 
             document.getElementById('tcmViewModal').classList.add('open');
         }

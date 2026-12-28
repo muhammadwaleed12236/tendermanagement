@@ -889,6 +889,136 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
+            @media (min-width: 1024px) and (max-width: 1460px), (min-width: 1024px) and (max-height: 820px) {
+                .erp-topbar {
+                    height: 54px;
+                    padding: 0 14px;
+                }
+                .erp-topbar-inner {
+                    gap: 10px;
+                }
+                .erp-sidebar-toggle {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 9px;
+                }
+                .erp-brand-text {
+                    font-size: 13.5px;
+                }
+                .erp-sidebar {
+                    width: 214px;
+                    margin: 8px 0 8px 10px;
+                    top: 62px;
+                    height: calc(100vh - 70px);
+                }
+                .erp-sidebar.is-collapsed {
+                    width: 66px;
+                }
+                .erp-sidebar-scroll {
+                    padding: 8px 8px 10px;
+                    gap: 5px;
+                }
+                .erp-nav-item {
+                    min-height: 34px;
+                    padding: 4px 10px;
+                    gap: 8px;
+                    border-radius: 10px;
+                    font-size: 11.8px;
+                }
+                .erp-nav-ico {
+                    width: 22px;
+                    height: 22px;
+                }
+                .erp-nav-ico svg {
+                    width: 22px;
+                    height: 22px;
+                }
+                .erp-sidebar-skyline {
+                    bottom: 44px;
+                    height: 148px;
+                }
+                .erp-sidebar-skyline img {
+                    max-height: 140px;
+                }
+                .erp-sidebar-footer {
+                    padding: 7px 9px;
+                }
+                .erp-sidebar-firm-card {
+                    padding: 6px 8px;
+                    gap: 7px;
+                }
+                .erp-main-content {
+                    min-height: calc(100vh - 54px);
+                }
+                .erp-main-content [class*="-shell"]:not(.erp-dash-shell):not(.erp-pagi-shell),
+                .erp-main-content [class*="-page"],
+                .erp-main-content [class*="-page-wrap"],
+                .erp-main-content .tender-enterprise-page {
+                    padding: 10px 14px 16px !important;
+                }
+                .erp-main-content [class*="-container"],
+                .erp-main-content [class*="-wrap"]:not(.tr-table-wrap):not(.chq-tab-wrap):not(.tcm-inv-wrap):not(.ep-actions-wrap) {
+                    gap: 11px;
+                }
+                .erp-main-content [class*="master-banner"],
+                .erp-main-content .tcm-header-card,
+                .erp-main-content .ts-banner,
+                .erp-main-content .ep-banner,
+                .erp-main-content .bsn-banner,
+                .erp-main-content .cmp-banner,
+                .erp-main-content .dbl-master-banner,
+                .erp-main-content .dbr-banner,
+                .erp-main-content .chq-topbar {
+                    padding: 11px 16px !important;
+                    min-height: 64px !important;
+                }
+                .erp-main-content .erp-master-3d-ico {
+                    width: 44px !important;
+                    height: 44px !important;
+                }
+                .erp-main-content h1,
+                .erp-main-content .tcm-header-title,
+                .erp-main-content .ep-banner-title,
+                .erp-main-content .dbl-title {
+                    font-size: 19px !important;
+                    line-height: 1.2 !important;
+                }
+                .erp-main-content [class*="-section-bar"],
+                .erp-main-content [class*="-section-strip"],
+                .erp-main-content .adv-panel-head {
+                    min-height: 40px !important;
+                }
+                .erp-main-content [class*="-curved-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content .chq-tab-pill {
+                    font-size: 14px !important;
+                    padding-top: 5px !important;
+                    padding-bottom: 5px !important;
+                }
+                .erp-main-content [class*="-curved-tab-cap"],
+                .erp-main-content svg[class*="-curved-cap"],
+                .erp-main-content .chq-tab-wrap > svg {
+                    min-height: 40px !important;
+                }
+                .erp-main-content [class*="-tab-circle"],
+                .erp-main-content [class*="-tab-ico"],
+                .erp-main-content [class*="-tab-icon"],
+                .erp-main-content .chq-tab-pill .chq-tab-ico {
+                    width: 26px !important;
+                    height: 26px !important;
+                    min-width: 26px !important;
+                    min-height: 26px !important;
+                    font-size: 13px !important;
+                }
+                .erp-dash-shell {
+                    padding: 10px 14px 14px !important;
+                }
+                .erp-dash-wrap,
+                .erp-dash-row {
+                    gap: 11px !important;
+                }
+            }
+
             @media (max-width: 1023px) {
                 .erp-flyout-card,
                 .erp-flyout-card.is-wide {
@@ -924,6 +1054,136 @@
                 min-width: 0;
                 background: transparent;
                 min-height: calc(100vh - 66px);
+            }
+
+            @media (min-width: 1024px) and (max-width: 1460px), (min-width: 1024px) and (max-height: 820px) {
+                .erp-topbar {
+                    height: 54px;
+                    padding: 0 14px;
+                }
+                .erp-topbar-inner {
+                    gap: 10px;
+                }
+                .erp-sidebar-toggle {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 9px;
+                }
+                .erp-brand-text {
+                    font-size: 13.5px;
+                }
+                .erp-sidebar {
+                    width: 214px;
+                    margin: 8px 0 8px 10px;
+                    top: 62px;
+                    height: calc(100vh - 70px);
+                }
+                .erp-sidebar.is-collapsed {
+                    width: 66px;
+                }
+                .erp-sidebar-scroll {
+                    padding: 8px 8px 10px;
+                    gap: 5px;
+                }
+                .erp-nav-item {
+                    min-height: 34px;
+                    padding: 4px 10px;
+                    gap: 8px;
+                    border-radius: 10px;
+                    font-size: 11.8px;
+                }
+                .erp-nav-ico {
+                    width: 22px;
+                    height: 22px;
+                }
+                .erp-nav-ico svg {
+                    width: 22px;
+                    height: 22px;
+                }
+                .erp-sidebar-skyline {
+                    bottom: 44px;
+                    height: 148px;
+                }
+                .erp-sidebar-skyline img {
+                    max-height: 140px;
+                }
+                .erp-sidebar-footer {
+                    padding: 7px 9px;
+                }
+                .erp-sidebar-firm-card {
+                    padding: 6px 8px;
+                    gap: 7px;
+                }
+                .erp-main-content {
+                    min-height: calc(100vh - 54px);
+                }
+                .erp-main-content [class*="-shell"]:not(.erp-dash-shell):not(.erp-pagi-shell),
+                .erp-main-content [class*="-page"],
+                .erp-main-content [class*="-page-wrap"],
+                .erp-main-content .tender-enterprise-page {
+                    padding: 10px 14px 16px !important;
+                }
+                .erp-main-content [class*="-container"],
+                .erp-main-content [class*="-wrap"]:not(.tr-table-wrap):not(.chq-tab-wrap):not(.tcm-inv-wrap):not(.ep-actions-wrap) {
+                    gap: 11px;
+                }
+                .erp-main-content [class*="master-banner"],
+                .erp-main-content .tcm-header-card,
+                .erp-main-content .ts-banner,
+                .erp-main-content .ep-banner,
+                .erp-main-content .bsn-banner,
+                .erp-main-content .cmp-banner,
+                .erp-main-content .dbl-master-banner,
+                .erp-main-content .dbr-banner,
+                .erp-main-content .chq-topbar {
+                    padding: 11px 16px !important;
+                    min-height: 64px !important;
+                }
+                .erp-main-content .erp-master-3d-ico {
+                    width: 44px !important;
+                    height: 44px !important;
+                }
+                .erp-main-content h1,
+                .erp-main-content .tcm-header-title,
+                .erp-main-content .ep-banner-title,
+                .erp-main-content .dbl-title {
+                    font-size: 19px !important;
+                    line-height: 1.2 !important;
+                }
+                .erp-main-content [class*="-section-bar"],
+                .erp-main-content [class*="-section-strip"],
+                .erp-main-content .adv-panel-head {
+                    min-height: 40px !important;
+                }
+                .erp-main-content [class*="-curved-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content .chq-tab-pill {
+                    font-size: 14px !important;
+                    padding-top: 5px !important;
+                    padding-bottom: 5px !important;
+                }
+                .erp-main-content [class*="-curved-tab-cap"],
+                .erp-main-content svg[class*="-curved-cap"],
+                .erp-main-content .chq-tab-wrap > svg {
+                    min-height: 40px !important;
+                }
+                .erp-main-content [class*="-tab-circle"],
+                .erp-main-content [class*="-tab-ico"],
+                .erp-main-content [class*="-tab-icon"],
+                .erp-main-content .chq-tab-pill .chq-tab-ico {
+                    width: 26px !important;
+                    height: 26px !important;
+                    min-width: 26px !important;
+                    min-height: 26px !important;
+                    font-size: 13px !important;
+                }
+                .erp-dash-shell {
+                    padding: 10px 14px 14px !important;
+                }
+                .erp-dash-wrap,
+                .erp-dash-row {
+                    gap: 11px !important;
+                }
             }
 
             @media (max-width: 1023px) {
@@ -971,11 +1231,66 @@
                         border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 52%, rgba(255,255,255,0.45)) !important;
                         background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 72%, #071426) 0%, color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 64%, #040b18) 100%) !important;
                     }
+                    .erp-nav-item:hover:not(.is-active):not(.is-flyout-open) {
+                        background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 88%, #FFFFFF) 0%, {{ $erpColors['top_main_heading'] }} 100%) !important;
+                        border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 42%, #FFFFFF) !important;
+                        box-shadow: 0 0 18px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 56%, transparent), 0 6px 14px rgba(2, 24, 68, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.52) !important;
+                    }
                     .erp-nav-item.is-active,
                     .erp-nav-item.is-flyout-open {
                         background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 78%, #FFFFFF) 0%, {{ $erpColors['section_heading_bg'] }} 50%, {{ $erpColors['top_main_heading'] }} 100%) !important;
                         border-color: rgba(255, 255, 255, 0.85) !important;
                         box-shadow: 0 0 20px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 68%, transparent), inset 0 1.5px 0 rgba(255,255,255,0.65) !important;
+                    }
+                    .erp-nav-chev {
+                        color: color-mix(in srgb, {{ $erpColors['section_bg'] }} 70%, #FFFFFF) !important;
+                    }
+                    .erp-sidebar-footer {
+                        border-top-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 40%, rgba(255,255,255,0.18)) !important;
+                    }
+                    .erp-sidebar-firm-card {
+                        border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 45%, rgba(255,255,255,0.22)) !important;
+                    }
+                    .erp-sidebar-skyline {
+                        background: radial-gradient(ellipse 90% 62% at 50% 92%, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 36%, transparent) 0%, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 14%, transparent) 48%, transparent 78%) !important;
+                    }
+                    .erp-sidebar-skyline img {
+                        filter: drop-shadow(0 0 10px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 55%, #FFFFFF)) !important;
+                    }
+                    /* Floating Right-Side Popover Submenu Card */
+                    .erp-flyout-card {
+                        border-color: {{ $erpColors['border_line'] }} !important;
+                        box-shadow: 0 22px 52px rgba(2, 24, 72, 0.32), 0 0 24px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 34%, transparent) !important;
+                    }
+                    .erp-flyout-head {
+                        background: linear-gradient(125deg, color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 76%, #020b1c) 0%, {{ $erpColors['top_main_heading'] }} 56%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
+                        color: {{ $erpColors['main_heading_color'] }} !important;
+                    }
+                    .erp-flyout-waves path:first-child {
+                        fill: rgba(255, 255, 255, 0.20) !important;
+                    }
+                    .erp-flyout-waves path:last-child {
+                        fill: rgba(255, 255, 255, 0.14) !important;
+                    }
+                    .erp-flyout-item {
+                        background: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, {{ $erpColors['section_bg'] }} 55%, #FFFFFF) 62%, {{ $erpColors['section_bg'] }} 100%) !important;
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                    }
+                    .erp-flyout-item:hover,
+                    .erp-flyout-item.is-sub-active {
+                        background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_bg'] }} 45%, #FFFFFF) 0%, {{ $erpColors['section_bg'] }} 100%) !important;
+                        border-color: {{ $erpColors['border_line'] }} !important;
+                        box-shadow: 0 4px 12px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 24%, transparent), inset 0 1px 0 #FFFFFF !important;
+                    }
+                    .erp-flyout-ico {
+                        background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_bg'] }} 45%, #FFFFFF) 0%, {{ $erpColors['section_bg'] }} 100%) !important;
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-flyout-sep {
+                        background: {{ $erpColors['border_line'] }} !important;
+                    }
+                    .erp-flyout-label {
+                        color: {{ $erpColors['heading_text'] }} !important;
                     }
                     body.is-erp-dashboard:not(.dash-night-shell) .erp-app-root,
                     body.is-erp-dashboard:not(.dash-night-shell) .erp-workspace-body {
@@ -1008,13 +1323,44 @@
                     body.is-erp-dashboard .erp-dash-shell.lights-on .dash-welcome-banner {
                         background: linear-gradient(135deg, color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 78%, #041026) 0%, {{ $erpColors['top_main_heading'] }} 52%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
                         border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 75%, #FFFFFF) !important;
+                        box-shadow: 0 0 32px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 58%, transparent), 0 16px 34px rgba(2, 18, 56, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+                    }
+                    body.is-erp-dashboard .erp-dash-shell.lights-on .dash-lamp-backdrop-orb {
+                        background: radial-gradient(circle, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 46%, transparent) 0%, color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 38%, transparent) 55%, rgba(5, 36, 108, 0.08) 100%) !important;
+                        border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 55%, #FFFFFF) !important;
+                        box-shadow: 0 0 38px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 52%, transparent), inset 0 0 24px rgba(255, 255, 255, 0.24) !important;
+                    }
+                    body.is-erp-dashboard .erp-dash-shell.lights-on .dash-float-badge {
+                        background: linear-gradient(145deg, {{ $erpColors['section_heading_bg'] }} 0%, color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 82%, #030d1e) 100%) !important;
+                        border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 55%, #FFFFFF) !important;
+                        box-shadow: 0 0 16px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 62%, transparent), 0 6px 12px rgba(0, 10, 32, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.55) !important;
+                    }
+                    body.is-erp-dashboard .erp-dash-shell.lights-on .dash-qa-btn {
+                        background: linear-gradient(180deg, #FFFFFF 0%, {{ $erpColors['section_bg'] }} 100%) !important;
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                        border-bottom: 3.5px solid {{ $erpColors['border_line'] }} !important;
+                        color: {{ $erpColors['heading_text'] }} !important;
+                        box-shadow: 0 5px 14px color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 16%, transparent), inset 0 1.5px 0 #FFFFFF !important;
+                    }
+                    body.is-erp-dashboard .erp-dash-shell.lights-on .dash-qa-btn:hover {
+                        border-color: {{ $erpColors['border_line'] }} !important;
+                        background: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, {{ $erpColors['section_bg'] }} 85%, {{ $erpColors['border_line'] }}) 100%) !important;
+                        box-shadow: 0 0 18px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 42%, transparent), 0 8px 18px color-mix(in srgb, {{ $erpColors['top_main_heading'] }} 22%, transparent) !important;
+                    }
+                    body.is-erp-dashboard .erp-dash-shell.lights-on .dash-company-btn {
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                        color: {{ $erpColors['heading_text'] }} !important;
                     }
                     body.is-erp-dashboard .erp-dash-shell.lights-on .dash-company-btn-ico {
                         background: linear-gradient(180deg, {{ $erpColors['section_heading_bg'] }} 0%, {{ $erpColors['top_main_heading'] }} 100%) !important;
                     }
                     body.is-erp-dashboard .erp-dash-shell.lights-on .dash-view-btn {
+                        background: linear-gradient(180deg, #FFFFFF 0%, {{ $erpColors['section_bg'] }} 100%) !important;
                         color: {{ $erpColors['heading_text'] }} !important;
                         border-color: {{ $erpColors['border_line'] }} !important;
+                    }
+                    body.is-erp-dashboard .erp-dash-shell.lights-on .dash-view-btn i {
+                        color: {{ $erpColors['icon_color'] }} !important;
                     }
                     body.is-erp-dashboard .erp-dash-shell.lights-on .dash-table thead th {
                         background: {{ $erpColors['table_header_bg'] }} !important;
@@ -1061,9 +1407,38 @@
                 }
                 .erp-main-content [class*="master-banner"],
                 .erp-main-content .tcm-header-card,
-                .erp-main-content .ts-banner {
+                .erp-main-content .ts-banner,
+                .erp-main-content .act-banner,
+                .erp-main-content .adv-masthead,
+                .erp-main-content .chq-topbar,
+                .erp-main-content .studio-topbar,
+                .erp-main-content .bsn-banner,
+                .erp-main-content .cmp-banner,
+                .erp-main-content .lhd-banner,
+                .erp-main-content .lh-banner,
+                .erp-main-content .cp-banner,
+                .erp-main-content .epf-banner,
+                .erp-main-content .epe-banner,
+                .erp-main-content .ep-banner,
+                .erp-main-content .epr-banner,
+                .erp-main-content .eps-banner,
+                .erp-main-content .bi-banner,
+                .erp-main-content .dba-banner,
+                .erp-main-content .ii-banner,
+                .erp-main-content .rs-banner,
+                .erp-main-content .fs-banner,
+                .erp-main-content .bk-banner,
+                .erp-main-content .ad-banner,
+                .erp-main-content .td-banner,
+                .erp-main-content .tsp-banner,
+                .erp-main-content .tdl-banner,
+                .erp-main-content .prof-card-banner,
+                .erp-main-content .usr-banner,
+                .erp-main-content .usrf-banner,
+                .erp-main-content .rol-banner {
                     background: linear-gradient(95deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['btn_hover'] }} 100%) !important;
                     color: {{ $erpColors['main_heading_color'] }} !important;
+                    box-shadow: 0 8px 22px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 32%, transparent) !important;
                 }
                 .erp-main-content [class*="banner-waves"] path {
                     fill: rgba(255, 255, 255, 0.16) !important;
@@ -1073,7 +1448,8 @@
                     fill: {{ $erpColors['top_main_heading'] }} !important;
                 }
                 .erp-main-content [class*="-curved-tab"]:not(svg):not([class*="-cap"]):not(.dash-curved-tab),
-                .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]),
+                .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]):not(.epf-section-tab-green):not(.epe-section-tab-green),
+                .erp-main-content .adv-panel-title,
                 .erp-main-content .ts-curved-tab {
                     background: linear-gradient(90deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
                     color: {{ $erpColors['section_heading_text'] }} !important;
@@ -1084,17 +1460,23 @@
                 }
                 /* Dynamic SVG Curved Cap Fills (Kills hardcoded Blue caps on non-blue themes) */
                 .erp-main-content [class*="-curved-tab"]:not(.dash-curved-tab) + svg path,
-                .erp-main-content [class*="-section-tab"] + svg path,
+                .erp-main-content [class*="-section-tab"]:not(.epf-section-tab-green):not(.epe-section-tab-green) + svg path,
+                .erp-main-content .adv-panel-title + svg path,
                 .erp-main-content .ts-curved-tab + svg path,
                 .erp-main-content [class*="-tab-left"]:not(.dash-tab-left) > svg path,
+                .erp-main-content [class*="-tab-group"] > svg path,
                 .erp-main-content [class*="-tab-wrap"] > svg path,
                 .erp-main-content svg[class*="curved"] path,
                 .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#0866D9"],
                 .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#0052B4"],
-                .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#1565C0"] {
+                .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#1565C0"],
+                .erp-main-content [class*="-sec-bar"] svg path[fill="#0866D9"],
+                .erp-main-content .adv-panel-head svg path[fill="#0866D9"] {
                     fill: {{ $erpColors['section_heading_bg'] }} !important;
                 }
                 .erp-main-content [class*="-section-bar"]:not(.dash-section-bar),
+                .erp-main-content [class*="-sec-bar"],
+                .erp-main-content .adv-panel-head,
                 .erp-main-content .ts-sec-bar {
                     background: color-mix(in srgb, {{ $erpColors['section_bg'] }} 42%, #FFFFFF) !important;
                     border-bottom-color: {{ $erpColors['border_line'] }} !important;
@@ -1152,9 +1534,36 @@
                 .erp-main-content .lh-summary-card,
                 .erp-main-content .lh-company-card,
                 .erp-main-content .pic-directory-card,
+                .erp-main-content .adv-panel,
+                .erp-main-content .adv-sidebar,
+                .erp-main-content .chq-card,
+                .erp-main-content .tr-section-card,
                 .erp-main-content .erp-pagi-shell {
                     border-color: {{ $erpColors['border_line'] }} !important;
+                    box-shadow: 0 5px 16px color-mix(in srgb, {{ $erpColors['border_line'] }} 18%, transparent), 0 0 0 1px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 14%, transparent) !important;
                 }
+                @if($isCustomErpTheme)
+                    .erp-main-content .text-\[\#0866D9\],
+                    .erp-main-content .text-\[\#0052B4\],
+                    .erp-main-content .text-\[\#1D4ED8\] {
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-main-content .border-\[\#1565C0\],
+                    .erp-main-content .border-\[\#0866D9\],
+                    .erp-main-content .border-\[\#0052B4\] {
+                        border-color: {{ $erpColors['border_line'] }} !important;
+                    }
+                    .erp-main-content .bg-\[\#0866D9\] {
+                        background-color: {{ $erpColors['btn_primary'] }} !important;
+                    }
+                    .erp-main-content .accent-\[\#0866D9\] {
+                        accent-color: {{ $erpColors['btn_primary'] }} !important;
+                    }
+                    .erp-main-content .adv-side-pill.is-active.tone-blue {
+                        background: linear-gradient(90deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
+                        border-color: {{ $erpColors['border_line'] }} !important;
+                    }
+                @endif
                 .erp-main-content [class*="-table-box"],
                 .erp-main-content [class*="-table-frame"],
                 .erp-main-content [class*="-table-scroll"],
@@ -1310,7 +1719,7 @@
                 .erp-main-content [class*="-section-tab"]:not(.epf-section-tab-green):not(.epe-section-tab-green) [class*="-tab-ico"],
                 .erp-main-content [class*="-section-tab"]:not(.epf-section-tab-green):not(.epe-section-tab-green) [class*="-tab-icon"],
                 .erp-main-content .adv-panel-title .adv-tab-ico {
-                    color: #0866D9 !important;
+                    color: var(--erp-icon-color, #0866D9) !important;
                 }
                 .erp-main-content .dash-curved-tab .dash-tab-ico {
                     width: 30px !important;
@@ -1319,7 +1728,7 @@
                     min-height: 30px !important;
                     border-radius: 50% !important;
                     background: #FFFFFF !important;
-                    color: #0866D9 !important;
+                    color: var(--erp-icon-color, #0866D9) !important;
                     border: none !important;
                     font-size: 15px !important;
                     box-shadow: 0 2px 6px rgba(0, 18, 52, 0.22) !important;
@@ -1339,7 +1748,7 @@
                     min-height: 30px !important;
                     border-radius: 50% !important;
                     background: #FFFFFF !important;
-                    color: #0866D9 !important;
+                    color: var(--erp-icon-color, #0866D9) !important;
                     display: inline-flex !important;
                     align-items: center !important;
                     justify-content: center !important;

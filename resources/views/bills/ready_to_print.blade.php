@@ -845,7 +845,7 @@
             const mode = document.getElementById(`card_print_mode_${companyId}`)?.value || 'letterhead';
             const url = new URL(baseUrl, window.location.origin);
             if (mode === 'body_only') url.searchParams.set('print_mode', 'body_only');
-            window.open(url.toString(), '_blank');
+            window.location.href = url.toString();
         }
 
         function confirmSinglePrintNow(billId, billNo, studioUrl, companyId) {
@@ -853,7 +853,7 @@
             const url = new URL(studioUrl, window.location.origin);
             if (mode === 'body_only') url.searchParams.set('print_mode', 'body_only');
             url.searchParams.set('auto_print', '1');
-            window.open(url.toString(), '_blank');
+            window.location.href = url.toString();
         }
 
         function openBulkConfirmModal() {
@@ -876,7 +876,7 @@
         function launchBulkPrint() {
             const ids = getSelectedChecks().map(c => c.value).join(',');
             closeBulkConfirmModal();
-            window.open(`{{ route('bills.bulk-print') }}?ids=${encodeURIComponent(ids)}`, '_blank');
+            window.location.href = `{{ route('bills.bulk-print') }}?ids=${encodeURIComponent(ids)}`;
         }
 
         function openReprintModal(billId, billNo, studioUrl, companyId) {
@@ -923,7 +923,7 @@
                 if (mode === 'body_only') url.searchParams.set('print_mode', 'body_only');
                 url.searchParams.set('duplicate', '1');
                 closeReprintModal();
-                window.open(url.toString(), '_blank');
+                window.location.href = url.toString();
             } catch (e) {
                 errEl.textContent = e.message;
                 errEl.classList.remove('hidden');

@@ -271,6 +271,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/department-billing-ledger/sample-excel', [DepartmentBillingLedgerController::class, 'sampleExcel'])->name('department-billing-ledger.sample-excel');
         Route::post('/department-billing-ledger/parse-excel', [DepartmentBillingLedgerController::class, 'parseExcel'])->name('department-billing-ledger.parse-excel');
         Route::post('/department-billing-ledger/bulk-import', [DepartmentBillingLedgerController::class, 'storeBulkImport'])->name('department-billing-ledger.bulk-import.store');
+        Route::post('/department-billing-ledger/bulk-destroy', [DepartmentBillingLedgerController::class, 'bulkDestroy'])->name('department-billing-ledger.bulk-destroy');
         Route::put('/department-billing-ledger/{sourceType}/{sourceId}', [DepartmentBillingLedgerController::class, 'updateEntry'])->name('department-billing-ledger.update');
         Route::delete('/department-billing-ledger/{sourceType}/{sourceId}', [DepartmentBillingLedgerController::class, 'destroyEntry'])->name('department-billing-ledger.destroy');
     });

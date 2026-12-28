@@ -329,10 +329,16 @@
                             <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'office_record')">
                         </label>
                     </div>
-                    <button type="button" @click="loadDepartmentReconciliation(true)" :disabled="reconciling" class="chq-btn chq-btn-purple" style="padding:7px 10px;font-size:11.5px;width:100%;">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span x-text="reconciling ? 'Matching Cheques & Bills...' : 'Auto-Load AGPR Cheques & Match Bills'"></span>
-                    </button>
+                    <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:8px;">
+                        <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:7px 8px;font-size:11px;justify-content:center;">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>Bulk AGPR Paste</span>
+                        </button>
+                        <button type="button" @click="loadDepartmentReconciliation(true)" :disabled="reconciling" class="chq-btn chq-btn-navy" style="padding:7px 8px;font-size:11px;justify-content:center;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span x-text="reconciling ? 'Matching...' : 'Auto-Match AGPR & Bills'"></span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -430,14 +436,14 @@
                 </div>
 
                 <!-- Header Bar Action Buttons -->
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0;">
-                    <button type="button" @click="addRow(activeSheetView === 'office_record' ? 'office_record' : 'department_copy')" class="chq-btn chq-btn-blue" style="padding:6px 12px;font-size:12px;">
+                <div style="display:inline-flex;flex-wrap:nowrap;align-items:center;gap:7px;flex-shrink:0;">
+                    <button type="button" @click="addRow(activeSheetView === 'office_record' ? 'office_record' : 'department_copy')" class="chq-btn chq-btn-blue" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;">
                         <i class="fa-solid fa-plus"></i> Add Row
                     </button>
-                    <button type="button" @click="syncSheet2FromSheet1()" class="chq-btn chq-btn-purple" style="padding:6px 12px;font-size:12px;">
+                    <button type="button" @click="syncSheet2FromSheet1()" class="chq-btn chq-btn-purple" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;">
                         <i class="fa-solid fa-arrows-rotate"></i> Sync S1 &rarr; S2
                     </button>
-                    <button type="button" @click="clearActiveSheet()" class="chq-btn chq-btn-gray" style="padding:6px 12px;font-size:12px;">
+                    <button type="button" @click="clearActiveSheet()" class="chq-btn chq-btn-gray" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;">
                         <i class="fa-solid fa-eraser"></i> Clear All
                     </button>
                 </div>

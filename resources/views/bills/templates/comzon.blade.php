@@ -98,7 +98,7 @@
     }
     .tpl-comzon-wrap table.cz-line-tbl tbody td {
         border: none;
-        border-bottom: 1px solid #4b5563;
+        border-bottom: 1px solid #111827;
         padding: 8px 8px;
         vertical-align: middle;
         font-size: 9.5pt;
@@ -453,10 +453,10 @@
         <table class="orig-items-table cz-line-tbl">
             <thead>
                 <tr>
-                    <th style="width: 52%; text-align: center;">DESCRIPTION</th>
-                    <th style="width: 12%; text-align: center;">QTY</th>
-                    <th style="width: 18%; text-align: center;">UNIT PRICE</th>
-                    <th style="width: 18%; text-align: center;">AMOUNT</th>
+                    <th style="width: 61%; text-align: center;">DESCRIPTION</th>
+                    <th style="width: 10%; text-align: center;">QTY</th>
+                    <th style="width: 14%; text-align: center;">UNIT PRICE</th>
+                    <th style="width: 15%; text-align: center;">AMOUNT</th>
                 </tr>
             </thead>
             <tbody>

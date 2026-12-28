@@ -1163,17 +1163,23 @@ class TenderController extends Controller
         $inline = $request->boolean('inline');
 
         $serveFile = function (?string $path, string $suffix) use ($tender, $inline) {
-            if (empty($path) || !Storage::disk('public')->exists($path)) {
+            if (empty($path)) {
+                return null;
+            }
+            $fullPath = Storage::disk('public')->exists($path)
+                ? Storage::disk('public')->path($path)
+                : (file_exists(public_path('storage/' . $path)) ? public_path('storage/' . $path) : null);
+            if (!$fullPath) {
                 return null;
             }
             $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
             $fileName = Str::slug($tender->effective_tender_no ?: $tender->title) . '-' . $suffix . '.' . $extension;
             if ($inline) {
-                return Storage::disk('public')->response($path, $fileName, [
+                return response()->file($fullPath, [
                     'Content-Disposition' => 'inline; filename="' . $fileName . '"',
                 ]);
             }
-            return Storage::disk('public')->download($path, $fileName);
+            return response()->download($fullPath, $fileName);
         };
 
         $fileResponse = match ($type) {

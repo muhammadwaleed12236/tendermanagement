@@ -1,14 +1,16 @@
 <x-app-layout>
     @php
-        $selectedCompanyId = old('company_id', $polCompany?->id ?? '');
-        $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? $polCompany;
-        $initialVendorType = old('vendor_type', ($selectedCompany?->vendor_type === 'AG Sindh' || (empty($selectedCompany?->vendor_no) && !empty($selectedCompany?->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR');
-        $initialVendorNo = old('vendor_number', $selectedCompany?->vendor_no ?? ($selectedCompany?->vendor_ag_sindh ?? ''));
-        $initialNtn = old('ntn_number', $selectedCompany?->ntn ?? '');
-        $initialStrn = old('strn_number', $selectedCompany?->gst ?? '');
-        $initialSst = old('sst_number', $selectedCompany?->sst ?? '');
+        $isEdit = isset($bill) && $bill->exists;
+        $returnTo = old('return_to', request()->query('return_to', ''));
+        $selectedCompanyId = old('company_id', $isEdit ? ($bill->company_id ?? $polCompany?->id ?? '') : ($polCompany?->id ?? ''));
+        $selectedCompany = $companies->firstWhere('id', $selectedCompanyId) ?? ($isEdit ? $bill->company : $polCompany) ?? $polCompany;
+        $initialVendorType = old('vendor_type', $isEdit ? ($bill->vendor_type ?: 'AGPR') : (($selectedCompany?->vendor_type === 'AG Sindh' || (empty($selectedCompany?->vendor_no) && !empty($selectedCompany?->vendor_ag_sindh))) ? 'AG Sindh' : 'AGPR'));
+        $initialVendorNo = old('vendor_number', $isEdit ? ($bill->vendor_number ?: $bill->agpr_vendor_no) : ($selectedCompany?->vendor_no ?? ($selectedCompany?->vendor_ag_sindh ?? '')));
+        $initialNtn = old('ntn_number', $isEdit ? ($bill->ntn_number ?? '') : ($selectedCompany?->ntn ?? ''));
+        $initialStrn = old('strn_number', $isEdit ? ($bill->strn_number ?? '') : ($selectedCompany?->gst ?? ''));
+        $initialSst = old('sst_number', $isEdit ? ($bill->sst_number ?? '') : ($selectedCompany?->sst ?? ''));
 
-        $initialInvoiceDate = old('invoice_date', date('Y-m-d'));
+        $initialInvoiceDate = old('invoice_date', $isEdit && $bill->invoice_date ? \Carbon\Carbon::parse($bill->invoice_date)->format('Y-m-d') : date('Y-m-d'));
         $initMonth = (int) date('n', strtotime($initialInvoiceDate));
         $autoQuarter = match (true) {
             $initMonth >= 7 && $initMonth <= 9 => '1st Qtr',
@@ -16,7 +18,8 @@
             $initMonth >= 1 && $initMonth <= 3 => '3rd Qtr',
             default => '4th Qtr',
         };
-        $initialQuarter = old('quarter', $autoQuarter);
+        $initialQuarter = old('quarter', $isEdit ? ($bill->quarter ?: $autoQuarter) : $autoQuarter);
+        $initialBudgetHeadId = old('budget_head_id', $isEdit ? ($bill->budget_head_id ?? '') : '');
     @endphp
 
     <style>
@@ -277,9 +280,13 @@
             border: 1.5px solid #CBD5E1;
             border-radius: 8px;
             padding: 0 10px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             color: #0F172A;
+        }
+        .pol-select {
+            padding-right: 28px;
+            text-overflow: ellipsis;
         }
 
         .pol-input:focus,
@@ -459,7 +466,7 @@
                     </div>
                     <div class="pol-banner-divider"></div>
                     <div>
-                        <h1 class="pol-title">Create New POL Bill</h1>
+                        <h1 class="pol-title">{{ $isEdit ? 'Edit POL Bill #' . $bill->bill_number : 'Create New POL Bill' }}</h1>
                         <p class="pol-subtitle">POL Billing System &bull; Fuel Consumption Billing For Departments / Organizations</p>
                     </div>
                 </div>
@@ -476,11 +483,15 @@
                 </div>
             </div>
 
-            <form action="{{ route('bills.store') }}" method="POST" enctype="multipart/form-data" id="bill-form" onsubmit="return validateAndSubmitPol(event)">
+            <form action="{{ $isEdit ? route('bills.update', $bill) : route('bills.store') }}" method="POST" enctype="multipart/form-data" id="bill-form" onsubmit="return validateAndSubmitPol(event)">
                 @csrf
+                @if($isEdit)
+                    @method('PUT')
+                @endif
+                <input type="hidden" name="return_to" value="{{ $returnTo }}">
 
                 <span id="organization_resolved_text" class="hidden"></span>
-                <input type="hidden" name="status" id="bill_status_input" value="{{ old('status', 'approved') }}">
+                <input type="hidden" name="status" id="bill_status_input" value="{{ old('status', $isEdit ? ($bill->status ?: 'approved') : 'approved') }}">
                 <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account', 'POL (Petrol, Oil & Lubricants)') }}">
                 <input type="hidden" name="head_code" id="head_code_input" value="{{ old('head_code') }}">
                 <input type="hidden" name="head_description" value="POL (Petrol, Oil & Lubricants)">
@@ -513,9 +524,9 @@
                         </div>
 
                         <div class="pol-card-body">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div>
-                                    <label class="pol-field-label" for="department_select">Organization / Dept <span class="text-red-600">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-12">
+                                    <label class="pol-field-label" for="department_select">Organization / Department <span class="text-red-600">*</span></label>
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
                                         <option value="">-- Select Organization --</option>
                                         @foreach($departments as $dept)
@@ -554,15 +565,15 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div>
+                                <div class="sm:col-span-6">
                                     <label class="pol-field-label" for="budget_head_select">POL Account Head</label>
                                     <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="pol-select">
                                         <option value="">-- Optional Head --</option>
                                     </select>
                                 </div>
-                                <div>
+                                <div class="sm:col-span-6">
                                     <label class="pol-field-label" for="company_select">POL Supplier / Company</label>
-                                    <select name="company_id" id="company_select" onchange="updatePolCompanyContext()" class="pol-select">
+                                    <select name="company_id" id="company_select" onchange="updatePolCompanyContext(true)" class="pol-select">
                                         @foreach($companies as $company)
                                             <option value="{{ $company->id }}"
                                                     data-name="{{ $company->name }}"
@@ -578,32 +589,31 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div>
+                                <div class="sm:col-span-3">
                                     <label class="pol-field-label" for="cost_center_input">Cost Centre</label>
-                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center') }}"
+                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center', $isEdit ? ($bill->cost_center ?? '') : '') }}"
                                            placeholder="e.g. KA-6914" class="pol-input">
                                 </div>
-                                <div>
+                                <div class="sm:col-span-3">
                                     <label class="pol-field-label" for="bill_number_input">Bill # <span class="text-red-600">*</span></label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
-                                           value="{{ old('bill_number', $suggestedBillNumber ?? '') }}" class="pol-input">
+                                           value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input">
+                                    <div id="pol_company_serial_status" style="font-size:10.5px;margin-top:4px;line-height:1.25;"></div>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="pol-field-label" for="invoice_date_input">Bill Date <span class="text-red-600">*</span></label>
-                                        <input type="date" name="invoice_date" id="invoice_date_input" required
-                                               value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
-                                               style="font-size:12px;padding:0 6px;" class="pol-input">
-                                    </div>
-                                    <div>
-                                        <label class="pol-field-label" for="quarter_select">Quarter</label>
-                                        <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;">
-                                            <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
-                                            <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
-                                            <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
-                                            <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
-                                        </select>
-                                    </div>
+                                <div class="sm:col-span-4">
+                                    <label class="pol-field-label" for="invoice_date_input">Bill Date <span class="text-red-600">*</span></label>
+                                    <input type="date" name="invoice_date" id="invoice_date_input" required
+                                           value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
+                                           style="font-size:12px;padding:0 8px;" class="pol-input">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="pol-field-label" for="quarter_select">Quarter</label>
+                                    <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;padding:0 22px 0 8px;">
+                                        <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
+                                        <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
+                                        <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
+                                        <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -677,15 +687,23 @@
                     </a>
 
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <button type="button" onclick="submitPolWithStatus('pending')"
-                                style="background:#FFFFFF;border:1.5px solid #F59E0B;color:#B45309;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-                            <i class="fa-solid fa-clock"></i>
-                            <span>Save Draft</span>
-                        </button>
-                        <button type="button" onclick="submitPolWithStatus('approved')" id="pol_approve_btn"
+                        @if($returnTo === 'print_studio' && $isEdit)
+                            <a href="{{ route('bills.invoice-design', $bill) }}"
+                               style="background:#FFFFFF;border:1.5px solid #9DC0EC;color:#0B2863;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;text-decoration:none;">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Back to Print Studio</span>
+                            </a>
+                        @else
+                            <button type="button" onclick="submitPolWithStatus('pending')"
+                                    style="background:#FFFFFF;border:1.5px solid #F59E0B;color:#B45309;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
+                                <i class="fa-solid fa-clock"></i>
+                                <span>Save Draft</span>
+                            </button>
+                        @endif
+                        <button type="button" onclick="submitPolWithStatus('{{ $isEdit ? ($bill->status ?: 'approved') : 'approved' }}')" id="pol_approve_btn"
                                 style="background:linear-gradient(180deg,#16A34A 0%,#15803D 100%);border:1.5px solid #166534;color:#FFFFFF;border-radius:10px;padding:10px 22px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 12px rgba(21,128,61,0.28);">
                             <i class="fa-solid fa-check"></i>
-                            <span>Approve &amp; Submit POL Bill</span>
+                            <span>{{ $returnTo === 'print_studio' && $isEdit ? 'Save & Return to Print Studio' : ($isEdit ? 'Update POL Bill' : 'Approve & Submit POL Bill') }}</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
@@ -695,6 +713,8 @@
     </div>
 
     <script>
+        const polIsEditMode = @json($isEdit);
+        const polCompanySerialMap = @json($companySerialMap ?? []);
         let currentGross = 0;
         let lastGstSource = 'rate';
         let lastDeductionSource = 'amount';
@@ -773,7 +793,47 @@
             if (typeof calcTotals === 'function') calcTotals();
         }
 
-        function updatePolCompanyContext() {
+        function syncPolCompanySerialStatus(companyId, isUserChange = true) {
+            const billEl = document.getElementById('bill_number_input');
+            const inlineEl = document.getElementById('pol_inline_bill_no');
+            const statusEl = document.getElementById('pol_company_serial_status');
+            if (!billEl || !statusEl) return;
+
+            if (polIsEditMode) {
+                billEl.style.borderColor = '';
+                statusEl.innerHTML = '<span style="color:#475569;font-weight:600;">Edit Mode</span>';
+                return;
+            }
+
+            const info = companyId ? (polCompanySerialMap[String(companyId)] || null) : null;
+            if (!info) {
+                billEl.style.borderColor = '';
+                if (isUserChange) billEl.value = '';
+                statusEl.innerHTML = '<span style="color:#64748B;">Select POL company</span>';
+                return;
+            }
+
+            const freeNos = Array.isArray(info.free_bill_nos) ? info.free_bill_nos : [];
+            if ((info.free_count || 0) <= 0) {
+                if (isUserChange || !freeNos.includes(billEl.value.trim())) {
+                    billEl.value = '';
+                }
+                if (inlineEl) inlineEl.value = billEl.value;
+                billEl.style.borderColor = '#DC2626';
+                statusEl.innerHTML = '<span style="color:#B91C1C;font-weight:800;"><i class="fa-solid fa-triangle-exclamation"></i> 0 free Bill No. — <a href="{{ route('bill-serials.index') }}" class="underline font-extrabold text-red-700">Add Serials</a></span>';
+                return;
+            }
+
+            billEl.style.borderColor = '';
+            const curVal = billEl.value.trim();
+            if (isUserChange || !curVal || !freeNos.includes(curVal)) {
+                billEl.value = info.next_bill_no || freeNos[0] || '';
+            }
+            if (inlineEl) inlineEl.value = billEl.value;
+            statusEl.innerHTML = '<span style="color:#15803D;font-weight:700;">Free: ' + info.free_count + ' | Serial: ' + (info.next_serial_no || '-') + '</span>';
+        }
+
+        function updatePolCompanyContext(isUserChange = true) {
             const sel = document.getElementById('company_select');
             const opt = sel?.options[sel.selectedIndex];
             if (!opt) return;
@@ -785,6 +845,7 @@
             document.getElementById('company_ntn').value = opt.getAttribute('data-ntn') || '';
             document.getElementById('company_strn').value = opt.getAttribute('data-strn') || '';
             document.getElementById('company_sst').value = opt.getAttribute('data-sst') || '';
+            syncPolCompanySerialStatus(opt.value || '', isUserChange);
             if (typeof syncPolHeaderMirrors === 'function') syncPolHeaderMirrors();
         }
 
@@ -847,6 +908,30 @@
         }
 
         function validateAndSubmitPol(e) {
+            if (!polIsEditMode) {
+                const compSel = document.getElementById('company_select');
+                const compId = compSel?.value || '';
+                const serialInfo = compId ? (polCompanySerialMap[String(compId)] || null) : null;
+                const billEl = document.getElementById('bill_number_input');
+                const billNoVal = (billEl?.value || '').trim();
+                if (!compId || !serialInfo) {
+                    e.preventDefault();
+                    alert('Please select a POL Supplier / Company first.');
+                    compSel?.focus();
+                    return false;
+                }
+                if ((serialInfo.free_count || 0) <= 0) {
+                    e.preventDefault();
+                    alert(`Cannot create POL bill: No available Bill & Serial Numbers exist for "${serialInfo.company_name}". Please add Bill & Serial Numbers first in Master Data > Bill & Serial Number Management.`);
+                    return false;
+                }
+                if (!billNoVal || !(serialInfo.free_bill_nos || []).includes(billNoVal)) {
+                    e.preventDefault();
+                    alert(`Bill No. "${billNoVal || '(empty)'}" is not an available stocked Bill Number for "${serialInfo.company_name}". Next available Bill No: ${serialInfo.next_bill_no || 'None'}.`);
+                    billEl?.focus();
+                    return false;
+                }
+            }
             if (typeof currentPolTableType !== 'undefined' && currentPolTableType === 'table_03') {
                 const hasValidT3 = Array.from(document.querySelectorAll('#pol-t3-items-body tr.pol-t3-row')).some(tr => {
                     return (parseFloat(tr.querySelector('.pol-t3-amt-input')?.value) || 0) > 0;
@@ -875,8 +960,17 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            updatePolCompanyContext();
+            updatePolCompanyContext(false);
             updateDepartmentDetails();
+            const initHeadId = @json((string) ($initialBudgetHeadId ?? ''));
+            const headSel = document.getElementById('budget_head_select');
+            if (headSel && initHeadId) {
+                headSel.value = initHeadId;
+                handleBudgetHeadChange();
+            }
+            const initCcVal = @json(old('cost_center', $isEdit ? ($bill->cost_center ?? '') : ''));
+            const ccInput = document.getElementById('cost_center_input');
+            if (ccInput && initCcVal) ccInput.value = initCcVal;
         });
     </script>
 

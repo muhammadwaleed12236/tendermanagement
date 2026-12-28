@@ -189,7 +189,7 @@ class BillController extends Controller
             'company_id' => 'required|exists:companies,id',
             'header_height' => 'required|integer|min:0|max:360',
             'footer_height' => 'required|integer|min:0|max:260',
-            'body_top_margin' => 'required|integer|min:0|max:320',
+            'body_top_margin' => 'required|integer|min:0|max:360',
             'body_bottom_margin' => 'required|integer|min:0|max:280',
             'body_side_margin' => 'required|integer|min:0|max:120',
             'sig_top_margin' => 'nullable|integer|min:0|max:220',
@@ -357,13 +357,13 @@ class BillController extends Controller
             $isAlMehran = $resolver->isAlMehranGasoline($company);
 
             $margins = [
-                'top' => isset($compCfg['margins']['top']) ? max(0, min(320, (int) $compCfg['margins']['top'])) : (int) ($company->body_top_margin ?? 170),
-                'bottom' => isset($compCfg['margins']['bottom']) ? max(0, min(280, (int) $compCfg['margins']['bottom'])) : (int) ($company->body_bottom_margin ?? 98),
-                'side' => isset($compCfg['margins']['side']) ? max(0, min(120, (int) $compCfg['margins']['side'])) : (int) ($company->body_side_margin ?? 45),
+                'top' => isset($compCfg['margins']['top']) ? max(0, min(360, (int) $compCfg['margins']['top'])) : (int) ($company->body_top_margin ?? 250),
+                'bottom' => isset($compCfg['margins']['bottom']) ? max(0, min(280, (int) $compCfg['margins']['bottom'])) : (int) ($company->body_bottom_margin ?? 90),
+                'side' => isset($compCfg['margins']['side']) ? max(0, min(120, (int) $compCfg['margins']['side'])) : (int) ($company->body_side_margin ?? 10),
             ];
 
             $spacing = [
-                'sig_top' => isset($compCfg['spacing']['sig_top']) ? max(0, min(220, (int) $compCfg['spacing']['sig_top'])) : max(0, min(220, (int) ($company->sig_top_margin ?? 0))),
+                'sig_top' => isset($compCfg['spacing']['sig_top']) ? max(0, min(220, (int) $compCfg['spacing']['sig_top'])) : max(0, min(220, (int) ($company->sig_top_margin ?? 32))),
                 'sig_bot' => isset($compCfg['spacing']['sig_bot']) ? max(0, min(180, (int) $compCfg['spacing']['sig_bot'])) : max(0, min(180, (int) ($company->sig_bottom_margin ?? 0))),
                 'row_scale' => isset($compCfg['spacing']['row_scale']) ? max(60, min(300, (int) $compCfg['spacing']['row_scale'])) : max(60, min(300, (int) ($company->table_row_scale ?? 100))),
             ];
@@ -537,6 +537,13 @@ class BillController extends Controller
             if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
                 abort(403, 'Unauthorized.');
             }
+            $isPolEdit = !empty($bill->pol_table_type) || app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($bill->company);
+            if ($isPolEdit) {
+                return redirect()->route('bills.create-pol', array_filter([
+                    'edit' => $bill->id,
+                    'return_to' => $request->query('return_to'),
+                ]));
+            }
         } else {
             if ($user && method_exists($user, 'hasAnyPermission') && !$user->hasAnyPermission(['bills.create'])) {
                 abort(403, 'Unauthorized.');
@@ -554,51 +561,73 @@ class BillController extends Controller
         $tenders = Tender::with('department')->get();
         $selectedTenderId = $request->get('tender_id', $bill?->tender_id);
         $selectedDeptId = $request->get('department_id', $bill?->department_id);
+        $linkedTender = ($selectedTenderId && !$bill) ? Tender::with('company')->find($selectedTenderId) : null;
+        if ($linkedTender && !$selectedDeptId) {
+            $selectedDeptId = $linkedTender->department_id;
+        }
 
-        // Auto-suggest next free Bill & Serial Number if stocked, otherwise next sequential numeric bill number
-        $nextFreeSerialNo = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
-        $latestNumeric = Bill::all()->filter(function ($b) {
-            return is_numeric($b->bill_number);
-        })->max(function ($b) {
-            return (int) $b->bill_number;
-        });
+        // Load configured companies / suppliers (Name, Vendor No, NTN, GST, SST) and strictly scoped serial pools
+        $companies = \App\Models\Company::selectable()->get();
+        $defaultCompany = ($bill?->company)
+            ?: ($linkedTender?->company ?: ($companies->firstWhere('is_default', true) ?: $companies->first()));
+        $companySerialMap = $this->buildCompanySerialMap($companies);
 
-        $suggestedBillNumber = $bill?->bill_number ?: ($nextFreeSerialNo ?: ($latestNumeric ? ((string) ($latestNumeric + 1)) : '11710'));
+        $defaultCompanyIdKey = (string) ($defaultCompany?->id ?? '');
+        $nextFreeSerialNo = $defaultCompanyIdKey !== ''
+            ? ($companySerialMap[$defaultCompanyIdKey]['next_bill_no'] ?? '')
+            : '';
+
+        $suggestedBillNumber = $bill?->bill_number ?: $nextFreeSerialNo;
 
         // Load all catalog products for instant datalist autocomplete & line item selection
         $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
 
-        // Load configured companies / suppliers (Name, Vendor No, NTN, GST, SST)
-        $companies = \App\Models\Company::selectable()->get();
-        $defaultCompany = ($bill?->company) ?: ($companies->firstWhere('is_default', true) ?: $companies->first());
-
-        return view('bills.create', compact('bill', 'departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany'));
+        return view('bills.create', compact('bill', 'departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany', 'companySerialMap'));
     }
 
     public function createPol(Request $request)
     {
         $user = Auth::user();
+        $editId = (int) $request->query('edit', 0);
+        $bill = null;
+
+        if ($editId > 0) {
+            if ($user && method_exists($user, 'hasAnyPermission') && !$user->hasAnyPermission(['bills.edit', 'bills.create'])) {
+                abort(403, 'Unauthorized.');
+            }
+            $bill = Bill::with(['items', 'department', 'company', 'budgetHead', 'vendor'])->findOrFail($editId);
+            if ($user && $user->isVendor() && $bill->vendor_id !== $user->id) {
+                abort(403, 'Unauthorized.');
+            }
+        }
+
         $vendors = $user->isVendor() ? collect([$user]) : User::where('role', 'vendor')->get();
         $departments = Department::where('status', 'active')->with(['releases', 'bills', 'budgetHeads.quarters'])->get();
-        $selectedDeptId = $request->get('department_id');
-
-        $nextFreeSerialNo = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
-        $latestNumeric = Bill::all()->filter(fn ($b) => is_numeric($b->bill_number))->max(fn ($b) => (int) $b->bill_number);
-        $suggestedBillNumber = $nextFreeSerialNo ?: ($latestNumeric ? ((string) ($latestNumeric + 1)) : '11710');
+        $selectedDeptId = $request->get('department_id', $bill?->department_id);
 
         $companies = \App\Models\Company::selectable()->get();
         $resolver = app(\App\Services\CompanyTemplateResolver::class);
-        $polCompany = $companies->first(fn ($c) => $resolver->isAlMehranGasoline($c))
+        $polCompany = $bill?->company
+            ?: $companies->first(fn ($c) => $resolver->isAlMehranGasoline($c))
             ?: $companies->first(fn ($c) => str_contains(strtolower($c->company_name ?? ''), 'mehran'))
             ?: $companies->first();
 
+        $companySerialMap = $this->buildCompanySerialMap($companies);
+        $polCompanyIdKey = (string) ($polCompany?->id ?? '');
+        $nextFreeSerialNo = $polCompanyIdKey !== ''
+            ? ($companySerialMap[$polCompanyIdKey]['next_bill_no'] ?? '')
+            : '';
+        $suggestedBillNumber = $bill?->bill_number ?: $nextFreeSerialNo;
+
         return view('bills.create_pol', compact(
+            'bill',
             'departments',
             'vendors',
             'selectedDeptId',
             'suggestedBillNumber',
             'companies',
-            'polCompany'
+            'polCompany',
+            'companySerialMap'
         ));
     }
 
@@ -614,13 +643,15 @@ class BillController extends Controller
             'tender_id' => 'nullable|exists:tenders,id',
             'bill_number' => 'nullable|string|max:50',
             'quarter' => 'nullable|string|max:50',
-            'head_of_account' => 'nullable|string|max:255',
+            'head_of_account' => 'nullable|string|max:2000',
             'head_code' => 'nullable|string|max:50',
-            'head_description' => 'nullable|string|max:255',
+            'head_description' => 'nullable|string|max:500',
             'cost_center' => 'nullable|string|max:50',
             'pol_table_type' => 'nullable|string|in:table_01,table_02,table_03',
             'pol_vehicle_type' => 'nullable|string|max:40',
             'pol_vehicle_no' => 'nullable|string|max:80',
+            'pol_t12_acc_header' => 'nullable|string|max:40',
+            'pol_t3_type_header' => 'nullable|string|max:40',
             'gst_rate' => 'nullable|numeric|min:0',
             'tax_type' => 'nullable|string|max:30',
             'gst_amount' => 'nullable|numeric|min:0',
@@ -717,6 +748,19 @@ class BillController extends Controller
             return back()->withInput()->with('error', 'Invoice must have at least one product with a valid price and quantity.');
         }
 
+        if (empty($validated['pol_table_type'])) {
+            $seenItemNames = [];
+            foreach ($itemsData as $rowIdx => $iData) {
+                $normName = mb_strtolower(preg_replace('/\s+/', ' ', trim((string) ($iData['item_name'] ?? ''))));
+                if ($normName === '') continue;
+                if (isset($seenItemNames[$normName])) {
+                    $dupMsg = 'Duplicate item description found on Row ' . $seenItemNames[$normName] . ' and Row ' . ($rowIdx + 1) . '. Please merge or differentiate duplicate rows before saving.';
+                    return back()->withInput()->with('error', $dupMsg);
+                }
+                $seenItemNames[$normName] = $rowIdx + 1;
+            }
+        }
+
         $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : null;
         $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
 
@@ -808,27 +852,8 @@ class BillController extends Controller
             $docPath = $request->file('attachment')->store('bills_invoices', 'public');
         }
 
-        // Block reuse of permanently frozen Bill Numbers
-        $requestedBillNo = trim($validated['bill_number'] ?? '');
-        if ($requestedBillNo !== '' && \App\Models\BillSerialNumber::frozen()->where('bill_no', $requestedBillNo)->exists()) {
-            return back()->withInput()
-                ->withErrors(['bill_number' => "Bill No. '{$requestedBillNo}' is permanently frozen/locked and cannot be reused."])
-                ->with('error', "Bill No. '{$requestedBillNo}' is permanently frozen and cannot be reused.");
-        }
-
-        // Auto-assign unique bill number if provided is blank or taken
-        if (empty($requestedBillNo) || Bill::where('bill_number', $requestedBillNo)->exists()) {
-            $nextFreeSerial = \App\Models\BillSerialNumber::free()->orderBy('id')->value('bill_no');
-            $latestNumeric = Bill::all()->filter(fn($b) => is_numeric($b->bill_number))->max(fn($b) => (int)$b->bill_number);
-            $billNumber = ($requestedBillNo && !Bill::where('bill_number', $requestedBillNo)->exists())
-                ? $requestedBillNo
-                : ($nextFreeSerial ?: (string)(($latestNumeric ?: 11710) + 1));
-        } else {
-            $billNumber = $requestedBillNo;
-        }
-
-        $milestoneDesc = !empty($validated['milestone_description']) 
-            ? trim($validated['milestone_description']) 
+        $milestoneDesc = !empty($validated['milestone_description'])
+            ? trim($validated['milestone_description'])
             : 'Procurement of goods / store items as per bill';
 
         $companyId = $validated['company_id'] ?? null;
@@ -838,6 +863,62 @@ class BillController extends Controller
             if ($company) {
                 $companyId = $company->id;
             }
+        }
+
+        if (!$company) {
+            return back()->withInput()
+                ->withErrors(['company_id' => 'Please select a valid Company / Vendor before creating a bill.'])
+                ->with('error', 'Please select a valid Company / Vendor before creating a bill.');
+        }
+
+        $companyFreeQuery = \App\Models\BillSerialNumber::where('company_id', $company->id)->free();
+        if ((clone $companyFreeQuery)->count() <= 0) {
+            $errMsg = "Cannot create bill: No available Bill & Serial Number exists for '{$company->company_name}'. Please add Bill & Serial Numbers for this company first in Master Data > Bill & Serial Number Management.";
+            return back()->withInput()
+                ->withErrors(['bill_number' => $errMsg])
+                ->with('error', $errMsg);
+        }
+
+        // Strict company-wise Bill & Serial Number validation (no cross-company borrowing, no frozen reuse, no synthetic numbers)
+        $requestedBillNo = trim($validated['bill_number'] ?? '');
+        if ($requestedBillNo !== '') {
+            if (\App\Models\BillSerialNumber::frozen()->where('bill_no', $requestedBillNo)->exists()) {
+                return back()->withInput()
+                    ->withErrors(['bill_number' => "Bill No. '{$requestedBillNo}' is permanently frozen/locked and cannot be reused."])
+                    ->with('error', "Bill No. '{$requestedBillNo}' is permanently frozen and cannot be reused.");
+            }
+
+            if (\App\Models\BillSerialNumber::where('bill_no', $requestedBillNo)->where('company_id', '!=', $company->id)->exists()) {
+                $errMsg = "Bill No. '{$requestedBillNo}' belongs to another company and cannot be used for '{$company->company_name}'.";
+                return back()->withInput()
+                    ->withErrors(['bill_number' => $errMsg])
+                    ->with('error', $errMsg);
+            }
+
+            if (!(clone $companyFreeQuery)->where('bill_no', $requestedBillNo)->exists()) {
+                $errMsg = "Bill No. '{$requestedBillNo}' is not stocked as an available number for '{$company->company_name}'. Please use an available Bill No. from this company's Bill & Serial Number pool.";
+                return back()->withInput()
+                    ->withErrors(['bill_number' => $errMsg])
+                    ->with('error', $errMsg);
+            }
+
+            if (Bill::where('bill_number', $requestedBillNo)->exists()) {
+                $errMsg = "Bill No. '{$requestedBillNo}' is already assigned to another bill.";
+                return back()->withInput()
+                    ->withErrors(['bill_number' => $errMsg])
+                    ->with('error', $errMsg);
+            }
+
+            $billNumber = $requestedBillNo;
+        } else {
+            $nextFreeSerial = (clone $companyFreeQuery)->orderBy('id')->value('bill_no');
+            if (!$nextFreeSerial || Bill::where('bill_number', $nextFreeSerial)->exists()) {
+                $errMsg = "Cannot create bill: No unused Bill & Serial Number is available for '{$company->company_name}'. Please add Bill & Serial Numbers first.";
+                return back()->withInput()
+                    ->withErrors(['bill_number' => $errMsg])
+                    ->with('error', $errMsg);
+            }
+            $billNumber = $nextFreeSerial;
         }
 
         $vendorType = !empty($validated['vendor_type']) ? trim($validated['vendor_type']) : 'AGPR';
@@ -854,9 +935,10 @@ class BillController extends Controller
 
         $headCode = !empty($validated['head_code']) ? trim($validated['head_code']) : ($budgetHead?->head_code ?: null);
         $headDesc = !empty($validated['head_description']) ? trim($validated['head_description']) : ($budgetHead?->head_name ?: null);
-        $headOfAccount = $headCode 
-            ? ($headCode . ($headDesc ? ' - ' . $headDesc : '')) 
-            : (!empty($validated['head_of_account']) ? $validated['head_of_account'] : ($headDesc ?: 'Cost of Other Stores'));
+        $customSubj = trim((string) ($validated['head_of_account'] ?? ''));
+        $headOfAccount = $customSubj !== ''
+            ? $customSubj
+            : ($headCode ? ($headCode . ($headDesc ? ' - ' . $headDesc : '')) : ($headDesc ?: 'Cost of Other Stores'));
 
         $resolvedBudgetHeadId = $budgetHead?->id ?? ($validated['budget_head_id'] ?? null);
 
@@ -879,6 +961,9 @@ class BillController extends Controller
             'pol_table_type' => $validated['pol_table_type'] ?? null,
             'pol_vehicle_type' => isset($validated['pol_vehicle_type']) ? trim((string) $validated['pol_vehicle_type']) : null,
             'pol_vehicle_no' => isset($validated['pol_vehicle_no']) && trim((string) $validated['pol_vehicle_no']) !== '' ? trim((string) $validated['pol_vehicle_no']) : null,
+            'pol_col_header' => ($validated['pol_table_type'] ?? null) === 'table_03'
+                ? (trim((string) ($validated['pol_t3_type_header'] ?? '')) ?: 'Type')
+                : (($validated['pol_table_type'] ?? null) ? (trim((string) ($validated['pol_t12_acc_header'] ?? '')) ?: 'Accessories') : null),
             'gross_amount' => $gross,
             'gst_rate' => $gstRate,
             'tax_type' => $taxType,
@@ -916,8 +1001,9 @@ class BillController extends Controller
             $bill->items()->create($item);
         }
 
-        // Permanently freeze matching Bill & Serial Number record once bill is saved
+        // Permanently freeze matching company-scoped Bill & Serial Number record once bill is saved
         \App\Models\BillSerialNumber::free()
+            ->where('company_id', $bill->company_id)
             ->where('bill_no', $bill->bill_number)
             ->update([
                 'status' => 'frozen',
@@ -932,6 +1018,14 @@ class BillController extends Controller
             if ($budgetHeadToAdjust) {
                 $this->adjustBudgetHeadExpenditure($budgetHeadToAdjust, $totalPayable, $billQuarter);
             }
+        }
+
+        if (!empty($bill->tender_id) && $bill->status === 'approved') {
+            Tender::where('id', $bill->tender_id)
+                ->where(function ($q) {
+                    $q->whereNull('invoice_billing_status')->orWhere('invoice_billing_status', '!=', 'completed');
+                })
+                ->update(['invoice_billing_status' => 'generated']);
         }
 
         \App\Models\ActivityLog::record(
@@ -993,6 +1087,11 @@ class BillController extends Controller
             abort(403, 'Unauthorized.');
         }
 
+        $isPol = !empty($bill->pol_table_type) || app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($bill->company);
+        if ($isPol) {
+            return redirect()->route('bills.create-pol', ['edit' => $bill->id]);
+        }
+
         return redirect()->route('bills.create', ['edit' => $bill->id]);
     }
 
@@ -1011,13 +1110,15 @@ class BillController extends Controller
             'tender_id' => 'nullable|exists:tenders,id',
             'bill_number' => 'required|string|max:50',
             'quarter' => 'nullable|string|max:50',
-            'head_of_account' => 'nullable|string|max:255',
+            'head_of_account' => 'nullable|string|max:2000',
             'head_code' => 'nullable|string|max:50',
-            'head_description' => 'nullable|string|max:255',
+            'head_description' => 'nullable|string|max:500',
             'cost_center' => 'nullable|string|max:50',
             'pol_table_type' => 'nullable|string|in:table_01,table_02,table_03',
             'pol_vehicle_type' => 'nullable|string|max:40',
             'pol_vehicle_no' => 'nullable|string|max:80',
+            'pol_t12_acc_header' => 'nullable|string|max:40',
+            'pol_t3_type_header' => 'nullable|string|max:40',
             'gst_rate' => 'nullable|numeric|min:0',
             'tax_type' => 'nullable|string|max:30',
             'gst_amount' => 'nullable|numeric|min:0',
@@ -1098,6 +1199,19 @@ class BillController extends Controller
 
         if ($gross <= 0) {
             return back()->withInput()->with('error', 'Invoice must have at least one product with a valid price and quantity.');
+        }
+
+        if (empty($validated['pol_table_type'])) {
+            $seenItemNames = [];
+            foreach ($itemsData as $rowIdx => $iData) {
+                $normName = mb_strtolower(preg_replace('/\s+/', ' ', trim((string) ($iData['item_name'] ?? ''))));
+                if ($normName === '') continue;
+                if (isset($seenItemNames[$normName])) {
+                    $dupMsg = 'Duplicate item description found on Row ' . $seenItemNames[$normName] . ' and Row ' . ($rowIdx + 1) . '. Please merge or differentiate duplicate rows before updating.';
+                    return back()->withInput()->with('error', $dupMsg);
+                }
+                $seenItemNames[$normName] = $rowIdx + 1;
+            }
         }
 
         $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : $bill->company;
@@ -1231,9 +1345,10 @@ class BillController extends Controller
 
         $headCode = !empty($validated['head_code']) ? trim($validated['head_code']) : null;
         $headDesc = !empty($validated['head_description']) ? trim($validated['head_description']) : null;
-        $headOfAccount = $headCode 
-            ? ($headCode . ($headDesc ? ' - ' . $headDesc : '')) 
-            : (!empty($validated['head_of_account']) ? $validated['head_of_account'] : $bill->head_of_account);
+        $customSubj = trim((string) ($validated['head_of_account'] ?? ''));
+        $headOfAccount = $customSubj !== ''
+            ? $customSubj
+            : ($headCode ? ($headCode . ($headDesc ? ' - ' . $headDesc : '')) : $bill->head_of_account);
 
         $billQuarter = !empty($validated['quarter']) 
             ? $validated['quarter'] 
@@ -1260,6 +1375,9 @@ class BillController extends Controller
             'pol_table_type' => $validated['pol_table_type'] ?? $bill->pol_table_type,
             'pol_vehicle_type' => isset($validated['pol_vehicle_type']) ? trim((string) $validated['pol_vehicle_type']) : $bill->pol_vehicle_type,
             'pol_vehicle_no' => array_key_exists('pol_vehicle_no', $validated) ? (trim((string) ($validated['pol_vehicle_no'] ?? '')) !== '' ? trim((string) $validated['pol_vehicle_no']) : null) : $bill->pol_vehicle_no,
+            'pol_col_header' => ($validated['pol_table_type'] ?? $bill->pol_table_type) === 'table_03'
+                ? (trim((string) ($validated['pol_t3_type_header'] ?? '')) ?: ($bill->pol_col_header ?: 'Type'))
+                : (($validated['pol_table_type'] ?? $bill->pol_table_type) ? (trim((string) ($validated['pol_t12_acc_header'] ?? '')) ?: ($bill->pol_col_header ?: 'Accessories')) : $bill->pol_col_header),
             'gross_amount' => $gross,
             'gst_rate' => $gstRate,
             'tax_type' => $taxType,
@@ -1309,7 +1427,11 @@ class BillController extends Controller
             ]
         );
 
-        $redirectResp = redirect()->route('bills.ready-to-print')->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
+        if ($request->input('return_to') === 'print_studio') {
+            $redirectResp = redirect()->route('bills.invoice-design', $bill)->with('success', "Bill #{$bill->bill_number} updated successfully — ready to print!");
+        } else {
+            $redirectResp = redirect()->route('bills.ready-to-print')->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
+        }
         if ($complianceSnapshot['bill_limit_exceeded']) {
             \App\Models\ActivityLog::record(
                 action: 'warning',
@@ -1385,6 +1507,26 @@ class BillController extends Controller
         }
 
         return redirect()->route('bills.ready-to-print')->with('success', "Bill #{$billNo} deleted successfully.");
+    }
+
+    /**
+     * Build strict per-company available Bill & Serial Number map.
+     */
+    protected function buildCompanySerialMap($companies): array
+    {
+        $map = [];
+        foreach ($companies as $comp) {
+            $freeQuery = \App\Models\BillSerialNumber::where('company_id', $comp->id)->free();
+            $firstFree = (clone $freeQuery)->orderBy('id')->first();
+            $map[(string) $comp->id] = [
+                'company_name' => $comp->company_name,
+                'free_count' => (int) (clone $freeQuery)->count(),
+                'next_bill_no' => $firstFree?->bill_no ?? '',
+                'next_serial_no' => $firstFree?->serial_no ?? '',
+                'free_bill_nos' => (clone $freeQuery)->orderBy('id')->pluck('bill_no')->values()->all(),
+            ];
+        }
+        return $map;
     }
 
     /**
@@ -1485,6 +1627,17 @@ class BillController extends Controller
         $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
         $billingPeriodLabel = $resolver->billingPeriodLabel($bill);
 
+        $targetSerialCompanyId = $company?->id ?: $bill->company_id;
+        $matchedSerialRecord = ($targetSerialCompanyId && !empty($bill->bill_number))
+            ? \App\Models\BillSerialNumber::where('company_id', $targetSerialCompanyId)
+                ->where('bill_no', $bill->bill_number)
+                ->first()
+            : null;
+        $serialNo = $matchedSerialRecord?->serial_no;
+        $billNo = in_array($documentType, ['sales_tax_invoice', 'sindh_sales_tax_invoice'], true)
+            ? ($serialNo ?: $bill->bill_number)
+            : $bill->bill_number;
+
         return compact(
             'resolution',
             'vendorName',
@@ -1505,7 +1658,9 @@ class BillController extends Controller
             'gstAmount',
             'taxDeduction',
             'grandTotal',
-            'billingPeriodLabel'
+            'billingPeriodLabel',
+            'billNo',
+            'serialNo'
         );
     }
 
