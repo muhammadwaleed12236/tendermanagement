@@ -1085,43 +1085,11 @@ class ChequeController extends Controller
     }
 
     /**
-     * Screen 5: Cheque Details Report (/cheques/reports/details)
+     * Helper: build Sheet-1 or Sheet-2 summary totals from a collection of Cheque items.
      */
-    public function detailsReport(Request $request)
+    private function computeSheetSummaryTotals($items): array
     {
-        $reportType = $request->query('report_type', 'department_copy');
-        if (!in_array($reportType, ['department_copy', 'office_record'], true)) {
-            $reportType = 'department_copy';
-        }
-
-        $allBatches = ChequeBatch::with('department')->orderByDesc('entry_date')->orderByDesc('id')->get();
-        $departments = Department::orderBy('name')->get();
-        $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
-
-        $selectedBatch = null;
-        if ($request->filled('batch_id')) {
-            $selectedBatch = ChequeBatch::with(['department', 'creator'])->find($request->query('batch_id'));
-        }
-
-        $itemsQuery = Cheque::with(['batch', 'department'])->where('sheet_type', $reportType);
-        if ($selectedBatch) {
-            $itemsQuery->where('batch_id', $selectedBatch->id);
-        } else {
-            if ($request->filled('cost_center')) {
-                $cc = $request->query('cost_center');
-                $itemsQuery->where(function ($q) use ($cc) {
-                    $q->where('cost_center', $cc)->orWhereHas('batch', fn ($bq) => $bq->where('cost_center', $cc));
-                });
-            }
-            if ($request->filled('department_id')) {
-                $deptId = (int) $request->query('department_id');
-                $itemsQuery->where('department_id', $deptId);
-            }
-        }
-
-        $items = $itemsQuery->orderBy('row_order')->orderBy('id')->get();
-
-        $summary = [
+        return [
             'count' => $items->count(),
             'cheque_amount' => round((float) $items->sum('cheque_amount'), 2),
             'bill_amount' => round((float) $items->sum('bill_amount'), 2),
@@ -1140,14 +1108,61 @@ class ChequeController extends Controller
             'ao_commission' => round((float) $items->sum('ao_commission'), 2),
             'vendor_profit' => round((float) $items->sum('vendor_profit'), 2),
         ];
+    }
+
+    /**
+     * Screen 5: Cheque Details Report (/cheques/reports/details)
+     */
+    public function detailsReport(Request $request)
+    {
+        $reportType = $request->query('report_type', 'combined');
+        if (!in_array($reportType, ['combined', 'department_copy', 'office_record'], true)) {
+            $reportType = 'combined';
+        }
+
+        $allBatches = ChequeBatch::with('department')->orderByDesc('entry_date')->orderByDesc('id')->get();
+        $departments = Department::orderBy('name')->get();
+        $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
+
+        $selectedBatch = null;
+        if ($request->filled('batch_id')) {
+            $selectedBatch = ChequeBatch::with(['department', 'creator'])->find($request->query('batch_id'));
+        }
+
+        $applyScope = function (string $sheetType) use ($request, $selectedBatch) {
+            $q = Cheque::with(['batch', 'department'])->where('sheet_type', $sheetType);
+            if ($selectedBatch) {
+                $q->where('batch_id', $selectedBatch->id);
+            } else {
+                if ($request->filled('cost_center')) {
+                    $cc = $request->query('cost_center');
+                    $q->where(function ($sub) use ($cc) {
+                        $sub->where('cost_center', $cc)->orWhereHas('batch', fn ($bq) => $bq->where('cost_center', $cc));
+                    });
+                }
+                if ($request->filled('department_id')) {
+                    $q->where('department_id', (int) $request->query('department_id'));
+                }
+            }
+            return $q->orderBy('row_order')->orderBy('id')->get();
+        };
+
+        $sheet1Items = $applyScope('department_copy');
+        $sheet2Items = $applyScope('office_record');
+        $items = $reportType === 'office_record' ? $sheet2Items : $sheet1Items;
+
+        $summaryS1 = $this->computeSheetSummaryTotals($sheet1Items);
+        $summaryS2 = $this->computeSheetSummaryTotals($sheet2Items);
+        $summary = $reportType === 'office_record' ? $summaryS2 : $summaryS1;
 
         $filterDeptId = $selectedBatch?->department_id ?? ($request->filled('department_id') ? (int) $request->query('department_id') : null);
         $filterCc = $selectedBatch?->cost_center ?? $request->query('cost_center');
         $advanceData = $this->getAdvanceSummary($filterDeptId, $filterCc);
         $balanceAmount = round($summary['amount_to_paid_department'] - $advanceData['net_advance'], 2);
 
-        $minD = $items->min('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
-        $maxD = $items->max('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
+        $allDated = $sheet1Items->merge($sheet2Items);
+        $minD = $allDated->min('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
+        $maxD = $allDated->max('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
         $reportPeriod = Carbon::parse($minD)->format('d M Y') . ' — ' . Carbon::parse($maxD)->format('d M Y');
 
         return view('cheques.details_report', compact(
@@ -1157,7 +1172,11 @@ class ChequeController extends Controller
             'departments',
             'costCenters',
             'items',
+            'sheet1Items',
+            'sheet2Items',
             'summary',
+            'summaryS1',
+            'summaryS2',
             'advanceData',
             'balanceAmount',
             'reportPeriod'
@@ -1169,15 +1188,40 @@ class ChequeController extends Controller
      */
     public function exportDetailsReport(Request $request)
     {
-        $reportType = $request->query('report_type', 'department_copy');
-        $itemsQuery = Cheque::with(['batch'])->where('sheet_type', $reportType);
-        if ($request->filled('batch_id')) $itemsQuery->where('batch_id', (int) $request->query('batch_id'));
-        if ($request->filled('cost_center')) $itemsQuery->where('cost_center', $request->query('cost_center'));
-        if ($request->filled('department_id')) $itemsQuery->where('department_id', (int) $request->query('department_id'));
+        $reportType = $request->query('report_type', 'combined');
+        $fetchItems = function (string $sheetType) use ($request) {
+            $q = Cheque::with(['batch'])->where('sheet_type', $sheetType);
+            if ($request->filled('batch_id')) $q->where('batch_id', (int) $request->query('batch_id'));
+            if ($request->filled('cost_center')) $q->where('cost_center', $request->query('cost_center'));
+            if ($request->filled('department_id')) $q->where('department_id', (int) $request->query('department_id'));
+            return $q->orderBy('row_order')->orderBy('id')->get();
+        };
 
-        $items = $itemsQuery->orderBy('row_order')->orderBy('id')->get();
-        $rows = [];
-        if ($reportType === 'office_record') {
+        $mapS1 = function ($items) {
+            $rows = [];
+            foreach ($items as $idx => $c) {
+                $rows[] = [
+                    $idx + 1,
+                    $c->company_name,
+                    $c->token_number,
+                    $c->document_number,
+                    $c->cheque_date?->format('Y-m-d') ?? '',
+                    (float) $c->cheque_amount,
+                    (float) $c->bill_amount,
+                    (float) $c->gst_amount,
+                    (float) $c->itax_5_5_amount,
+                    (float) $c->itax_15_amount,
+                    (float) $c->sst_amount,
+                    (float) $c->xyz_commission,
+                    (float) $c->total_deduction,
+                    (float) $c->amount_to_paid_department,
+                ];
+            }
+            return $rows;
+        };
+
+        $mapS2 = function ($items) {
+            $rows = [];
             foreach ($items as $idx => $c) {
                 $rows[] = [
                     $idx + 1,
@@ -1197,29 +1241,19 @@ class ChequeController extends Controller
                     (float) $c->vendor_profit,
                 ];
             }
-            $title = 'Office Record Sheet-2';
-            $path = ChequeSpreadsheetService::generateSingleSheetXlsx($title, ChequeSpreadsheetService::OFFICE_RECORD_HEADERS, $rows);
+            return $rows;
+        };
+
+        if ($reportType === 'office_record') {
+            $rows = $mapS2($fetchItems('office_record'));
+            $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Office Record Sheet-2', ChequeSpreadsheetService::OFFICE_RECORD_HEADERS, $rows);
+        } elseif ($reportType === 'department_copy') {
+            $rows = $mapS1($fetchItems('department_copy'));
+            $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Department Copy Sheet-1', ChequeSpreadsheetService::HEADERS, $rows);
         } else {
-            foreach ($items as $idx => $c) {
-                $rows[] = [
-                    $idx + 1,
-                    $c->company_name,
-                    $c->token_number,
-                    $c->document_number,
-                    $c->cheque_date?->format('Y-m-d') ?? '',
-                    (float) $c->cheque_amount,
-                    (float) $c->bill_amount,
-                    (float) $c->gst_amount,
-                    (float) $c->itax_5_5_amount,
-                    (float) $c->itax_15_amount,
-                    (float) $c->sst_amount,
-                    (float) $c->xyz_commission,
-                    (float) $c->total_deduction,
-                    (float) $c->amount_to_paid_department,
-                ];
-            }
-            $title = 'Department Copy Sheet-1';
-            $path = ChequeSpreadsheetService::generateSingleSheetXlsx($title, ChequeSpreadsheetService::HEADERS, $rows);
+            $s1Rows = $mapS1($fetchItems('department_copy'));
+            $s2Rows = $mapS2($fetchItems('office_record'));
+            $path = ChequeSpreadsheetService::generateCombinedReportXlsx($s1Rows, $s2Rows);
         }
 
         return response()->download($path, "cheque-details-{$reportType}-" . Carbon::now()->format('Y-m-d') . '.xlsx', [

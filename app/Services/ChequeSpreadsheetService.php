@@ -549,6 +549,29 @@ class ChequeSpreadsheetService
         return htmlspecialchars($v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
     }
 
+    /**
+     * Build a combined 2-sheet XLSX report containing both Sheet-1 (Department Copy) and Sheet-2 (Office Record).
+     */
+    public static function generateCombinedReportXlsx(array $sheet1Rows, array $sheet2Rows): string
+    {
+        $tmpFile = tempnam(sys_get_temp_dir(), 'chq_comb_');
+        $zip = new ZipArchive();
+        if ($zip->open($tmpFile, ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('Failed to build combined 2-sheet report.');
+        }
+
+        $zip->addFromString('[Content_Types].xml', self::contentTypesXml());
+        $zip->addFromString('_rels/.rels', self::relsXml());
+        $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRelsXml());
+        $zip->addFromString('xl/workbook.xml', self::workbookXml());
+        $zip->addFromString('xl/styles.xml', self::stylesXml());
+        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildSheetXml(self::HEADERS, $sheet1Rows));
+        $zip->addFromString('xl/worksheets/sheet2.xml', self::buildSheetXml(self::OFFICE_RECORD_HEADERS, $sheet2Rows));
+        $zip->close();
+
+        return $tmpFile;
+    }
+
     private static function colLetter(int $index): string
     {
         $n = $index;
