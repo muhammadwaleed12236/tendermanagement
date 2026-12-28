@@ -170,72 +170,153 @@
 
     <!-- Main Split: Detailed Table (Left) + Report Information Card (Right) -->
     <div class="chq-det-main-split">
-        <div class="chq-section-card">
-            <div class="chq-card-body">
-                <div class="tr-table-wrap" style="overflow-x:auto;">
-                    <table class="chq-table-navy chq-det-table-compact">
-                        <thead>
-                            <tr>
-                                <th style="white-space:nowrap !important;width:46px;">Sr. No.</th>
-                                <th>Company<br>Name</th>
-                                <th>Token<br>#</th>
-                                <th>Cheque<br>#</th>
-                                <th>Cheque<br>Date</th>
-                                <th>Cheque<br>Amount</th>
-                                <th>Bill<br>Amount</th>
-                                <th>18%<br>GST</th>
-                                <th>5.5%<br>I.Tax</th>
-                                <th>15%<br>I.Tax</th>
-                                <th>15%<br>SST</th>
-                                <th>Contractor<br>Comm.</th>
-                                <th>Total<br>Deduction</th>
-                                <th>Amount to<br>be Paid</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($items as $idx => $c)
+        @if($reportType === 'office_record')
+            <div class="chq-section-card">
+                <div class="chq-section-bar">
+                    <div class="chq-tab-wrap">
+                        <div class="chq-tab-pill is-purple">
+                            <span class="chq-tab-ico"><i class="fa-solid fa-folder-open"></i></span>
+                            <span>Office Record &mdash; Cheque Details &amp; Vendor Profit (Sheet-2)</span>
+                        </div>
+                        <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="chq-card-body">
+                    <div class="tr-table-wrap" style="overflow-x:auto;">
+                        <table class="chq-table-navy chq-det-table-compact">
+                            <thead>
                                 <tr>
-                                    <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                    <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
-                                    <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
-                                    <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
-                                    <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
-                                    <td>{{ number_format((float)$c->cheque_amount, 2) }}</td>
-                                    <td style="font-weight:700;">{{ number_format((float)$c->bill_amount, 2) }}</td>
-                                    <td>{{ number_format((float)$c->gst_amount, 2) }}</td>
-                                    <td>{{ number_format((float)$c->itax_5_5_amount, 2) }}</td>
-                                    <td>{{ number_format((float)$c->itax_15_amount, 2) }}</td>
-                                    <td>{{ number_format((float)$c->sst_amount, 2) }}</td>
-                                    <td>{{ number_format((float)$c->xyz_commission, 2) }}</td>
-                                    <td style="font-weight:700;color:#be123c;">{{ number_format((float)$c->total_deduction, 2) }}</td>
-                                    <td class="chq-net-cell">{{ number_format((float)$c->amount_to_paid_department, 2) }}</td>
+                                    <th style="white-space:nowrap !important;width:44px;">Sr. No.</th>
+                                    <th>Cost<br>Center</th>
+                                    <th>Department<br>Name</th>
+                                    <th>Company<br>Name</th>
+                                    <th>Token<br>Number</th>
+                                    <th>Document<br>#.</th>
+                                    <th>Cheque<br>Date</th>
+                                    <th>Cheque<br>Amount</th>
+                                    <th>Bill<br>Amount</th>
+                                    <th>SST Diff.<br>Amount</th>
+                                    <th>Vendor GST<br>Difference</th>
+                                    <th>Other<br>Commission</th>
+                                    <th>Vendor<br>Commission</th>
+                                    <th>AO %</th>
+                                    <th>Vendor Total<br>Profit</th>
                                 </tr>
-                            @empty
+                            </thead>
+                            <tbody>
+                                @forelse($items as $idx => $c)
+                                    <tr>
+                                        <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td style="font-weight:800;color:#0866D9;">{{ $c->cost_center ?: ($c->batch?->cost_center ?: '-') }}</td>
+                                        <td style="font-weight:700;">{{ $c->department_name ?: ($c->batch?->department_name ?: '-') }}</td>
+                                        <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
+                                        <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
+                                        <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
+                                        <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
+                                        <td style="font-weight:800;">{{ number_format((float)$c->cheque_amount, 2) }}</td>
+                                        <td style="font-weight:800;">{{ number_format((float)$c->bill_amount, 2) }}</td>
+                                        <td>{{ number_format((float)$c->sst_difference, 2) }}</td>
+                                        <td>{{ number_format((float)$c->vendor_gst_difference, 2) }}</td>
+                                        <td>{{ number_format((float)$c->other_commission, 2) }}</td>
+                                        <td>{{ number_format((float)$c->our_commission, 2) }}</td>
+                                        <td>{{ number_format((float)$c->ao_commission, 2) }}</td>
+                                        <td class="chq-net-cell">{{ number_format((float)$c->vendor_profit, 2) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="15" style="padding:28px;color:#94a3b8;font-weight:600;">
+                                            No cheque records found in Office Record (Sheet-2) for this filter.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
                                 <tr>
-                                    <td colspan="14" style="padding:28px;color:#94a3b8;font-weight:600;">
-                                        No cheque records found in {{ $reportType === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)' }} for this filter.
-                                    </td>
+                                    <td colspan="7">Grand Total ({{ str_pad((string) $summary['count'], 2, '0', STR_PAD_LEFT) }} Cheques)</td>
+                                    <td>{{ number_format($summary['cheque_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['bill_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['sst_difference'], 2) }}</td>
+                                    <td>{{ number_format($summary['vendor_gst_difference'], 2) }}</td>
+                                    <td>{{ number_format($summary['other_commission'], 2) }}</td>
+                                    <td>{{ number_format($summary['our_commission'], 2) }}</td>
+                                    <td>{{ number_format($summary['ao_commission'], 2) }}</td>
+                                    <td class="chq-net-cell">{{ number_format($summary['vendor_profit'], 2) }}</td>
                                 </tr>
-                            @endforelse
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="5">Total ({{ str_pad((string) $summary['count'], 2, '0', STR_PAD_LEFT) }} Cheques)</td>
-                                <td>{{ number_format($summary['cheque_amount'], 2) }}</td>
-                                <td>{{ number_format($summary['bill_amount'], 2) }}</td>
-                                <td>{{ number_format($summary['gst_amount'], 2) }}</td>
-                                <td>{{ number_format($summary['itax_5_5_amount'], 2) }}</td>
-                                <td>{{ number_format($summary['itax_15_amount'], 2) }}</td>
-                                <td>{{ number_format($summary['sst_amount'], 2) }}</td>
-                                <td>{{ number_format($summary['xyz_commission'], 2) }}</td>
-                                <td style="color:#be123c;">{{ number_format($summary['total_deduction'], 2) }}</td>
-                                <td class="chq-net-cell">{{ number_format($summary['amount_to_paid_department'], 2) }}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
+        @else
+            <div class="chq-section-card">
+                <div class="chq-card-body">
+                    <div class="tr-table-wrap" style="overflow-x:auto;">
+                        <table class="chq-table-navy chq-det-table-compact">
+                            <thead>
+                                <tr>
+                                    <th style="white-space:nowrap !important;width:46px;">Sr. No.</th>
+                                    <th>Company<br>Name</th>
+                                    <th>Token<br>#.</th>
+                                    <th>Cheque # /<br>Document #.</th>
+                                    <th>Cheque<br>Date</th>
+                                    <th>Cheque<br>Amount</th>
+                                    <th>Bill<br>Amount</th>
+                                    <th>18% GST<br>Amount</th>
+                                    <th>5.5% I.Tax<br>Amount</th>
+                                    <th>15% SST<br>Amount</th>
+                                    <th>15% I.Tax<br>Amount</th>
+                                    <th>Vendor<br>Comm.</th>
+                                    <th>Total<br>Deduction</th>
+                                    <th>Amount to<br>be Paid</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($items as $idx => $c)
+                                    <tr>
+                                        <td style="font-weight:700;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td style="font-weight:700;color:#0f172a;">{{ $c->company_name }}</td>
+                                        <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
+                                        <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
+                                        <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
+                                        <td>{{ number_format((float)$c->cheque_amount, 2) }}</td>
+                                        <td style="font-weight:700;">{{ number_format((float)$c->bill_amount, 2) }}</td>
+                                        <td>{{ number_format((float)$c->gst_amount, 2) }}</td>
+                                        <td>{{ number_format((float)$c->itax_5_5_amount, 2) }}</td>
+                                        <td>{{ number_format((float)$c->sst_amount, 2) }}</td>
+                                        <td>{{ number_format((float)$c->itax_15_amount, 2) }}</td>
+                                        <td>{{ number_format((float)$c->xyz_commission, 2) }}</td>
+                                        <td style="font-weight:700;color:#be123c;">{{ number_format((float)$c->total_deduction, 2) }}</td>
+                                        <td class="chq-net-cell">{{ number_format((float)$c->amount_to_paid_department, 2) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="14" style="padding:28px;color:#94a3b8;font-weight:600;">
+                                            No cheque records found in Department Copy (Sheet-1) for this filter.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5">Total ({{ str_pad((string) $summary['count'], 2, '0', STR_PAD_LEFT) }} Cheques)</td>
+                                    <td>{{ number_format($summary['cheque_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['bill_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['gst_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['itax_5_5_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['sst_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['itax_15_amount'], 2) }}</td>
+                                    <td>{{ number_format($summary['xyz_commission'], 2) }}</td>
+                                    <td style="color:#be123c;">{{ number_format($summary['total_deduction'], 2) }}</td>
+                                    <td class="chq-net-cell">{{ number_format($summary['amount_to_paid_department'], 2) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         <!-- Right Report Information Card -->
         <div class="chq-section-card" style="align-self:start;">
@@ -311,55 +392,138 @@
                 </div>
             </div>
             <div class="chq-card-body" style="display:flex;flex-direction:column;gap:8px;">
-                <div class="chq-ps-row" style="background:#EFF6FF;border-color:#BFDBFE;">
-                    <span class="chq-ps-left">
-                        <span class="chq-ps-ico" style="background:#DBEAFE;color:#1D4ED8;"><i class="fa-solid fa-calculator"></i></span>
-                        <span>Total Bill Amount</span>
-                    </span>
-                    <span style="font-weight:900;color:#0B2863;">Rs. {{ number_format($summary['bill_amount'], 0) }}</span>
-                </div>
+                @if($reportType === 'office_record')
+                    <div class="chq-ps-row" style="background:#EFF6FF;border-color:#BFDBFE;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#DBEAFE;color:#1D4ED8;"><i class="fa-solid fa-money-check"></i></span>
+                            <span>Total Cheque Amount</span>
+                        </span>
+                        <span style="font-weight:900;color:#0B2863;">Rs. {{ number_format($summary['cheque_amount'], 0) }}</span>
+                    </div>
+                    <div class="chq-ps-row" style="background:#ECFDF5;border-color:#A7F3D0;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#D1FAE5;color:#047857;"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                            <span>Total Bill Amount</span>
+                        </span>
+                        <span style="font-weight:900;color:#065F46;">Rs. {{ number_format($summary['bill_amount'], 0) }}</span>
+                    </div>
+                    <div class="chq-ps-row" style="background:#F0FDFA;border-color:#99F6E4;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#CCFBF1;color:#0F766E;"><i class="fa-solid fa-percent"></i></span>
+                            <span>SST + GST Difference</span>
+                        </span>
+                        <span style="font-weight:900;color:#0F766E;">Rs. {{ number_format($summary['sst_difference'] + $summary['vendor_gst_difference'], 0) }}</span>
+                    </div>
+                    <div class="chq-ps-row" style="background:#F5F3FF;border-color:#DDD6FE;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="fa-solid fa-coins"></i></span>
+                            <span>Other Comm + AO %</span>
+                        </span>
+                        <span style="font-weight:900;color:#5B21B6;">Rs. {{ number_format($summary['other_commission'] + $summary['ao_commission'], 0) }}</span>
+                    </div>
+                    <div class="chq-ps-row" style="background:#FFF7ED;border-color:#FED7AA;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#FFEDD5;color:#C2410C;"><i class="fa-solid fa-briefcase"></i></span>
+                            <span>Vendor Commission</span>
+                        </span>
+                        <span style="font-weight:900;color:#9A3412;">Rs. {{ number_format($summary['our_commission'], 0) }}</span>
+                    </div>
+                    <div class="chq-ps-row" style="background:#FEF9C3;border-color:#FDE047;">
+                        <span class="chq-ps-left" style="color:#854D0E;">
+                            <span class="chq-ps-ico" style="background:#FEF08A;color:#B45309;"><i class="fa-solid fa-sack-dollar"></i></span>
+                            <span>Vendor Total Profit</span>
+                        </span>
+                        <span style="font-weight:900;font-size:14.5px;color:#15803D;">
+                            Rs. {{ number_format($summary['vendor_profit'], 0) }}
+                        </span>
+                    </div>
+                @else
+                    @php
+                        $prevOs = (float) ($selectedBatch?->previous_os_amount ?? 0);
+                        $cashAdv = (float) ($selectedBatch?->cash_advance_amount ?? 0);
+                        $paidAmt = (float) ($selectedBatch?->paid_amount ?? 0);
+                        $finalBal = round($summary['amount_to_paid_department'] - $summary['online_fee'] - $prevOs - $advanceData['net_advance'] - $cashAdv - $paidAmt, 2);
+                    @endphp
+                    <div class="chq-ps-row" style="background:#EFF6FF;border-color:#BFDBFE;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#DBEAFE;color:#1D4ED8;"><i class="fa-solid fa-calculator"></i></span>
+                            <span>Total Bill Amount</span>
+                        </span>
+                        <span style="font-weight:900;color:#0B2863;">Rs. {{ number_format($summary['bill_amount'], 0) }}</span>
+                    </div>
 
-                <div class="chq-ps-row" style="background:#FFF1F2;border-color:#FECDD3;">
-                    <span class="chq-ps-left">
-                        <span class="chq-ps-ico" style="background:#FFE4E6;color:#BE123C;"><i class="fa-solid fa-coins"></i></span>
-                        <span>Total Deduction</span>
-                    </span>
-                    <span style="font-weight:900;color:#BE123C;">Rs. {{ number_format($summary['total_deduction'], 0) }}</span>
-                </div>
+                    <div class="chq-ps-row" style="background:#FFF1F2;border-color:#FECDD3;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#FFE4E6;color:#BE123C;"><i class="fa-solid fa-coins"></i></span>
+                            <span>Total Deduction</span>
+                        </span>
+                        <span style="font-weight:900;color:#BE123C;">Rs. {{ number_format($summary['total_deduction'], 0) }}</span>
+                    </div>
 
-                <div class="chq-ps-row" style="background:#ECFDF5;border-color:#A7F3D0;">
-                    <span class="chq-ps-left">
-                        <span class="chq-ps-ico" style="background:#D1FAE5;color:#047857;"><i class="fa-solid fa-money-bill-wave"></i></span>
-                        <span>Net Payable (Department)</span>
-                    </span>
-                    <span style="font-weight:900;color:#065F46;">Rs. {{ number_format($summary['amount_to_paid_department'], 0) }}</span>
-                </div>
+                    <div class="chq-ps-row" style="background:#ECFDF5;border-color:#A7F3D0;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#D1FAE5;color:#047857;"><i class="fa-solid fa-money-bill-wave"></i></span>
+                            <span>Net Payable (Department)</span>
+                        </span>
+                        <span style="font-weight:900;color:#065F46;">Rs. {{ number_format($summary['amount_to_paid_department'], 0) }}</span>
+                    </div>
 
-                <div class="chq-ps-row" style="background:#F5F3FF;border-color:#DDD6FE;">
-                    <span class="chq-ps-left">
-                        <span class="chq-ps-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="fa-solid fa-laptop-file"></i></span>
-                        <span>Online Payment</span>
-                    </span>
-                    <span style="font-weight:900;color:#5B21B6;">Rs. {{ number_format($summary['online_fee'], 0) }}</span>
-                </div>
+                    <div class="chq-ps-row" style="background:#F5F3FF;border-color:#DDD6FE;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="fa-solid fa-laptop-file"></i></span>
+                            <span>Online Payment</span>
+                        </span>
+                        <span style="font-weight:900;color:#5B21B6;">Rs. {{ number_format($summary['online_fee'], 0) }}</span>
+                    </div>
 
-                <div class="chq-ps-row" style="background:#F0FDFA;border-color:#99F6E4;">
-                    <span class="chq-ps-left">
-                        <span class="chq-ps-ico" style="background:#CCFBF1;color:#0F766E;"><i class="fa-solid fa-wallet"></i></span>
-                        <span>Advance Payment</span>
-                    </span>
-                    <span style="font-weight:900;color:#0F766E;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
-                </div>
+                    @if($prevOs > 0)
+                        <div class="chq-ps-row" style="background:#FFF7ED;border-color:#FED7AA;">
+                            <span class="chq-ps-left">
+                                <span class="chq-ps-ico" style="background:#FFEDD5;color:#C2410C;"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                                <span>Previous O/S {{ $selectedBatch?->previous_os_date ? '(' . $selectedBatch->previous_os_date->format('d-m-Y') . ')' : '' }}</span>
+                            </span>
+                            <span style="font-weight:900;color:#9A3412;">Rs. {{ number_format($prevOs, 0) }}</span>
+                        </div>
+                    @endif
 
-                <div class="chq-ps-row" style="background:#FEF9C3;border-color:#FDE047;">
-                    <span class="chq-ps-left" style="color:#854D0E;">
-                        <span class="chq-ps-ico" style="background:#FEF08A;color:#B45309;"><i class="fa-solid fa-scale-balanced"></i></span>
-                        <span>Balance Amount</span>
-                    </span>
-                    <span style="font-weight:900;font-size:14.5px;color:{{ $balanceAmount < 0 ? '#DC2626' : '#15803D' }};">
-                        Rs. {{ number_format($balanceAmount, 0) }}
-                    </span>
-                </div>
+                    <div class="chq-ps-row" style="background:#F0FDFA;border-color:#99F6E4;">
+                        <span class="chq-ps-left">
+                            <span class="chq-ps-ico" style="background:#CCFBF1;color:#0F766E;"><i class="fa-solid fa-wallet"></i></span>
+                            <span>Advance Payment</span>
+                        </span>
+                        <span style="font-weight:900;color:#0F766E;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
+                    </div>
+
+                    @if($cashAdv > 0)
+                        <div class="chq-ps-row" style="background:#EFF6FF;border-color:#BFDBFE;">
+                            <span class="chq-ps-left">
+                                <span class="chq-ps-ico" style="background:#DBEAFE;color:#1D4ED8;"><i class="fa-solid fa-money-bill"></i></span>
+                                <span>Cash Advance {{ $selectedBatch?->cash_advance_date ? '(' . $selectedBatch->cash_advance_date->format('d-m-Y') . ')' : '' }}</span>
+                            </span>
+                            <span style="font-weight:900;color:#0B2863;">Rs. {{ number_format($cashAdv, 0) }}</span>
+                        </div>
+                    @endif
+
+                    @if($paidAmt > 0)
+                        <div class="chq-ps-row" style="background:#F0FDF4;border-color:#BBF7D0;">
+                            <span class="chq-ps-left">
+                                <span class="chq-ps-ico" style="background:#DCFCE7;color:#15803D;"><i class="fa-solid fa-check-double"></i></span>
+                                <span>Paid Amount {{ $selectedBatch?->paid_amount_date ? '(' . $selectedBatch->paid_amount_date->format('d-m-Y') . ')' : '' }}</span>
+                            </span>
+                            <span style="font-weight:900;color:#15803D;">Rs. {{ number_format($paidAmt, 0) }}</span>
+                        </div>
+                    @endif
+
+                    <div class="chq-ps-row" style="background:#FEF9C3;border-color:#FDE047;">
+                        <span class="chq-ps-left" style="color:#854D0E;">
+                            <span class="chq-ps-ico" style="background:#FEF08A;color:#B45309;"><i class="fa-solid fa-scale-balanced"></i></span>
+                            <span>Balance Amount</span>
+                        </span>
+                        <span style="font-weight:900;font-size:14.5px;color:{{ $finalBal < 0 ? '#DC2626' : '#15803D' }};">
+                            Rs. {{ number_format($finalBal, 0) }}
+                        </span>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -444,13 +608,13 @@
         </div>
     </div>
 
-    <!-- Bottom 5 Even Buttons -->
+    <!-- Bottom 5 Even Buttons + Pending Bills Report Link -->
     <div class="no-print chq-bottom-5">
         <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'department_copy', 'print' => 1])) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-print"></i> Print Department Copy</a>
         <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'office_record', 'print' => 1])) }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-print"></i> Print Office Record</a>
         <button type="button" onclick="window.print()" class="chq-btn chq-btn-red"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
         <a href="{{ route('cheques.reports.details.export', request()->query()) }}" class="chq-btn chq-btn-navy"><i class="fa-solid fa-file-excel"></i> Export Excel</a>
-        <a href="{{ route('cheques.template') }}" class="chq-btn chq-btn-emerald"><i class="fa-solid fa-download"></i> Download Excel Template</a>
+        <a href="{{ route('cheques.reports.pending-bills', ['department_id' => request('department_id'), 'cost_center' => request('cost_center')]) }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-clock"></i> Pending Bills Report</a>
     </div>
 
     @if(request()->boolean('print'))

@@ -249,8 +249,72 @@
         .chq-section-bar-navy > *:not(:first-child) {
             display: inline-flex;
             align-items: center;
+            align-self: center;
             color: #0b2863;
             margin: 6px 0;
+        }
+        /* Two-Sheet View Switcher Tabs & Badges (fixes flat Alpine :style override) */
+        .chq-sheet-switch-bar {
+            background: #F4F8FE;
+            border-bottom: 1.5px solid #CBD5E1;
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .chq-sheet-switch-btn {
+            padding: 7px 14px;
+            border-radius: 9px;
+            border: 1.5px solid #9DC0EC;
+            background: #FFFFFF;
+            color: #0B2863;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            transition: all 0.14s ease;
+            box-shadow: 0 2px 6px rgba(11, 40, 99, 0.06);
+        }
+        .chq-sheet-switch-btn:hover {
+            transform: translateY(-1px);
+            background: #EFF6FF;
+        }
+        .chq-sheet-switch-btn.is-active-blue {
+            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
+            color: #FFFFFF;
+            border-color: #0052B4;
+            box-shadow: 0 4px 12px rgba(8, 102, 217, 0.28);
+        }
+        .chq-sheet-switch-btn.is-active-green {
+            background: linear-gradient(90deg, #15803D 0%, #16A34A 100%);
+            color: #FFFFFF;
+            border-color: #15803D;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+        }
+        .chq-sheet-switch-btn.is-active-purple {
+            background: linear-gradient(90deg, #6D28D9 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            border-color: #6D28D9;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28);
+        }
+        .chq-sheet-switch-badge {
+            padding: 1px 7px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(15, 23, 42, 0.09);
+            color: inherit;
+        }
+        .chq-sheet-switch-btn.is-active-blue .chq-sheet-switch-badge,
+        .chq-sheet-switch-btn.is-active-green .chq-sheet-switch-badge,
+        .chq-sheet-switch-btn.is-active-purple .chq-sheet-switch-badge {
+            background: rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
         }
         .chq-step-num {
             display: inline-flex;

@@ -218,14 +218,20 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/cheques/backup', [\App\Http\Controllers\ChequeController::class, 'backupData'])->name('cheques.backup');
         Route::get('/cheques/backup/download/{filename}', [\App\Http\Controllers\ChequeController::class, 'downloadBackup'])->name('cheques.backup.download');
         Route::get('/cheques/advance-summary', [\App\Http\Controllers\ChequeController::class, 'advanceByDeptJson'])->name('cheques.advance-summary');
+        Route::get('/cheques/agpr-template', [\App\Http\Controllers\ChequeController::class, 'downloadAgprTemplate'])->name('cheques.agpr.template');
+        Route::get('/cheques/reconcile-data', [\App\Http\Controllers\ChequeController::class, 'reconcileDepartmentJson'])->name('cheques.reconcile-data');
         Route::get('/cheques/reports/details', [\App\Http\Controllers\ChequeController::class, 'detailsReport'])->name('cheques.reports.details');
         Route::get('/cheques/reports/details/export', [\App\Http\Controllers\ChequeController::class, 'exportDetailsReport'])->name('cheques.reports.details.export');
         Route::get('/cheques/reports/summary', [\App\Http\Controllers\ChequeController::class, 'summaryReport'])->name('cheques.reports.summary');
         Route::get('/cheques/reports/summary/export', [\App\Http\Controllers\ChequeController::class, 'exportSummaryReport'])->name('cheques.reports.summary.export');
+        Route::get('/cheques/reports/pending-bills', [\App\Http\Controllers\ChequeController::class, 'pendingBillsReport'])->name('cheques.reports.pending-bills');
+        Route::get('/cheques/reports/pending-bills/export', [\App\Http\Controllers\ChequeController::class, 'exportPendingBillsReport'])->name('cheques.reports.pending-bills.export');
     });
     Route::middleware(['permission:cheques.create'])->group(function () {
         Route::get('/cheques/create', [\App\Http\Controllers\ChequeController::class, 'create'])->name('cheques.create');
         Route::post('/cheques', [\App\Http\Controllers\ChequeController::class, 'store'])->name('cheques.store');
+        Route::post('/cheques/agpr-parse', [\App\Http\Controllers\ChequeController::class, 'parseAgprIntake'])->name('cheques.agpr.parse');
+        Route::post('/cheques/agpr-store', [\App\Http\Controllers\ChequeController::class, 'storeAgprIntake'])->name('cheques.agpr.store');
         Route::get('/cheques/edit', [\App\Http\Controllers\ChequeController::class, 'edit'])->name('cheques.edit');
         Route::post('/cheques/backup/create', [\App\Http\Controllers\ChequeController::class, 'createBackup'])->name('cheques.backup.create');
         Route::post('/cheques/backup/restore', [\App\Http\Controllers\ChequeController::class, 'restoreBackup'])->name('cheques.backup.restore');
@@ -237,6 +243,8 @@ Route::middleware(['auth'])->group(function () {
     });
     Route::middleware(['permission:cheques.delete'])->group(function () {
         Route::delete('/cheques/backup/{filename}', [\App\Http\Controllers\ChequeController::class, 'deleteBackup'])->name('cheques.backup.destroy');
+        Route::delete('/cheques/agpr-group', [\App\Http\Controllers\ChequeController::class, 'destroyAgprGroup'])->name('cheques.agpr.destroy-group');
+        Route::delete('/cheques/agpr/{entry}', [\App\Http\Controllers\ChequeController::class, 'destroyAgprEntry'])->name('cheques.agpr.destroy');
         Route::delete('/cheques/batches/{batch}', [\App\Http\Controllers\ChequeController::class, 'destroyBatch'])->name('cheques.batch.destroy');
         Route::delete('/cheques/{cheque}', [\App\Http\Controllers\ChequeController::class, 'destroy'])->name('cheques.destroy');
     });

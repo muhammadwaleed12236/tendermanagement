@@ -20,6 +20,13 @@ class ChequeBatch extends Model
         'entry_date',
         'remarks',
         'status',
+        'online_fee_per_cheque',
+        'previous_os_amount',
+        'previous_os_date',
+        'cash_advance_amount',
+        'cash_advance_date',
+        'paid_amount',
+        'paid_amount_date',
         'created_by',
         'updated_by',
     ];
@@ -28,6 +35,13 @@ class ChequeBatch extends Model
     {
         return [
             'entry_date' => 'date',
+            'previous_os_date' => 'date',
+            'cash_advance_date' => 'date',
+            'paid_amount_date' => 'date',
+            'online_fee_per_cheque' => 'decimal:2',
+            'previous_os_amount' => 'decimal:2',
+            'cash_advance_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
         ];
     }
 
@@ -60,6 +74,11 @@ class ChequeBatch extends Model
             ->where('sheet_type', 'office_record')
             ->orderBy('row_order')
             ->orderBy('id');
+    }
+
+    public function agprEntries(): HasMany
+    {
+        return $this->hasMany(ChequeAgprEntry::class, 'cheque_batch_id')->orderBy('id');
     }
 
     public static function nextBatchNo(): string

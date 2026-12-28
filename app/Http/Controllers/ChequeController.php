@@ -6,9 +6,11 @@ use App\Models\ActivityLog;
 use App\Models\AdvanceTransaction;
 use App\Models\Bill;
 use App\Models\Cheque;
+use App\Models\ChequeAgprEntry;
 use App\Models\ChequeBatch;
 use App\Models\Company;
 use App\Models\Department;
+use App\Services\ChequeReconciliationService;
 use App\Services\ChequeSpreadsheetService;
 use App\Services\NotificationService;
 use Carbon\Carbon;
@@ -111,6 +113,8 @@ class ChequeController extends Controller
             'advance_payment' => $advancePayment,
             'balance_amount' => $balanceAmount,
             'total_net_payable' => $totalNetPayable,
+            'agpr_pending_cheques' => ChequeAgprEntry::where('reconciliation_status', '!=', 'reconciled')->count(),
+            'pending_bills_count' => ChequeReconciliationService::getPendingBills()->count(),
         ];
 
         // Monthly Payment Trend chart (last 6 months or actual months)
@@ -187,7 +191,72 @@ class ChequeController extends Controller
     }
 
     /**
-     * Screen 2: Cheque Entry - Data From Excel (New Entry) (/cheques/create)
+     * Group unreconciled AGPR intake cheques department-wise.
+     */
+    private function buildAgprDepartmentGroups(): array
+    {
+        $entries = ChequeAgprEntry::with('department')
+            ->where('reconciliation_status', '!=', 'reconciled')
+            ->orderBy('cost_center')
+            ->orderBy('cheque_date')
+            ->orderBy('id')
+            ->get();
+
+        $departments = Department::all();
+        $grouped = $entries->groupBy(function (ChequeAgprEntry $e) {
+            if ($e->department_id) {
+                return 'dept:' . $e->department_id;
+            }
+            $normCc = ChequeReconciliationService::normalizeCostCenter($e->cost_center);
+            if ($normCc !== '') {
+                return 'cc:' . $normCc;
+            }
+            return 'name:' . mb_strtolower(trim((string) $e->department_name));
+        });
+
+        $result = [];
+        foreach ($grouped as $key => $items) {
+            $first = $items->first();
+            $dept = $first->department ?? ChequeReconciliationService::resolveDepartment($first->cost_center, $first->department_name, $departments);
+            $deptId = $dept?->id;
+            $cc = $first->cost_center ?: ($dept?->cost_center_description ?: $dept?->code ?: '-');
+            $deptName = $dept?->name ?: ($first->department_name ?: 'Unassigned Department');
+
+            $recon = ChequeReconciliationService::reconcileDepartment($deptId, $cc, $deptName);
+            $matchedCount = collect($recon['cheque_rows'])->where('match_status', 'matched')->count();
+
+            $result[] = [
+                'group_key' => $key,
+                'department_id' => $deptId,
+                'cost_center' => $cc,
+                'department_name' => $deptName,
+                'cheques_count' => $items->count(),
+                'matched_count' => $matchedCount,
+                'pending_bills_count' => count($recon['pending_bills']),
+                'total_cheque_amount' => round((float) $items->sum('cheque_amount'), 2),
+                'companies' => $items->pluck('company_name')->filter()->unique()->values()->all(),
+                'latest_date' => $items->max('cheque_date')?->format('d-m-Y') ?? '-',
+                'entries' => $items->map(fn ($e) => [
+                    'id' => $e->id,
+                    'import_batch_code' => $e->import_batch_code,
+                    'company_name' => $e->company_name,
+                    'token_number' => $e->token_number,
+                    'document_number' => $e->document_number,
+                    'cheque_date' => $e->cheque_date?->format('d-m-Y') ?? '-',
+                    'cheque_amount' => (float) $e->cheque_amount,
+                    'bill_amount' => $e->bill_amount !== null ? (float) $e->bill_amount : null,
+                    'cost_center' => $e->cost_center,
+                    'department_name' => $e->department_name,
+                    'agpr_status' => $e->agpr_status,
+                ])->values()->all(),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Screen 2: Cheque Entry - Data From Excel / AGPR Reconciliation (/cheques/create)
      */
     public function create(Request $request)
     {
@@ -197,9 +266,47 @@ class ChequeController extends Controller
         })->orderBy('company_name')->get();
 
         $nextBatchNo = ChequeBatch::nextBatchNo();
-        $advanceData = $this->getAdvanceSummary();
+        $agprDeptGroups = $this->buildAgprDepartmentGroups();
 
-        return view('cheques.create', compact('departments', 'companies', 'nextBatchNo', 'advanceData'));
+        $initialDeptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
+        $initialCostCenter = trim((string) $request->query('cost_center', ''));
+        $initialDeptName = trim((string) $request->query('department_name', ''));
+
+        if ($initialDeptId && ($selDept = $departments->firstWhere('id', $initialDeptId))) {
+            $initialCostCenter = $initialCostCenter ?: strtoupper(trim((string) ($selDept->code ?: $selDept->cost_center_description ?: '')));
+            $initialDeptName = $initialDeptName ?: $selDept->name;
+        } elseif ($initialCostCenter !== '' && !$initialDeptId) {
+            if ($matchedDept = ChequeReconciliationService::resolveDepartment($initialCostCenter, $initialDeptName, $departments)) {
+                $initialDeptId = $matchedDept->id;
+                $initialDeptName = $initialDeptName ?: $matchedDept->name;
+            }
+        }
+
+        $advanceData = $this->getAdvanceSummary($initialDeptId, $initialCostCenter);
+        $initialReconcile = ($initialDeptId || $initialCostCenter !== '')
+            ? ChequeReconciliationService::reconcileDepartment($initialDeptId, $initialCostCenter, $initialDeptName)
+            : ['cheque_rows' => [], 'bills_status' => [], 'pending_bills' => [], 'cleared_bills' => []];
+
+        $sheet1Items = [];
+        $sheet2Items = [];
+        if (!empty($initialReconcile['cheque_rows'])) {
+            $sheet1Items = $initialReconcile['cheque_rows'];
+            $sheet2Items = $initialReconcile['cheque_rows'];
+        }
+
+        return view('cheques.create', compact(
+            'departments',
+            'companies',
+            'nextBatchNo',
+            'advanceData',
+            'agprDeptGroups',
+            'initialDeptId',
+            'initialCostCenter',
+            'initialDeptName',
+            'initialReconcile',
+            'sheet1Items',
+            'sheet2Items'
+        ));
     }
 
     /**
@@ -219,6 +326,13 @@ class ChequeController extends Controller
             'cost_center' => 'nullable|string|max:120',
             'department_name' => 'nullable|string|max:255',
             'remarks' => 'nullable|string|max:1000',
+            'online_fee_per_cheque' => 'nullable|numeric|min:0',
+            'previous_os_amount' => 'nullable|numeric|min:0',
+            'previous_os_date' => 'nullable|date',
+            'cash_advance_amount' => 'nullable|numeric|min:0',
+            'cash_advance_date' => 'nullable|date',
+            'paid_amount' => 'nullable|numeric|min:0',
+            'paid_amount_date' => 'nullable|date',
             'sheet1_items_json' => 'nullable|string',
             'sheet2_items_json' => 'nullable|string',
             'action_mode' => 'nullable|string|in:save,save_new',
@@ -244,6 +358,13 @@ class ChequeController extends Controller
                 'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'General'),
                 'entry_date' => $validated['entry_date'],
                 'remarks' => $validated['remarks'] ?? null,
+                'online_fee_per_cheque' => round((float) ($validated['online_fee_per_cheque'] ?? 100), 2),
+                'previous_os_amount' => round((float) ($validated['previous_os_amount'] ?? 0), 2),
+                'previous_os_date' => $validated['previous_os_date'] ?? null,
+                'cash_advance_amount' => round((float) ($validated['cash_advance_amount'] ?? 0), 2),
+                'cash_advance_date' => $validated['cash_advance_date'] ?? null,
+                'paid_amount' => round((float) ($validated['paid_amount'] ?? 0), 2),
+                'paid_amount_date' => $validated['paid_amount_date'] ?? null,
                 'status' => 'saved',
                 'created_by' => Auth::id(),
                 'updated_by' => Auth::id(),
@@ -291,6 +412,10 @@ class ChequeController extends Controller
         $sheet1Items = [];
         $sheet2Items = [];
         $advanceData = $this->getAdvanceSummary($batch?->department_id, $batch?->cost_center);
+        $agprDeptGroups = $this->buildAgprDepartmentGroups();
+        $initialReconcile = $batch
+            ? ChequeReconciliationService::reconcileDepartment($batch->department_id, $batch->cost_center, $batch->department_name)
+            : ['cheque_rows' => [], 'bills_status' => [], 'pending_bills' => [], 'cleared_bills' => []];
 
         if ($batch) {
             $batch->load(['departmentCopyItems', 'officeRecordItems', 'department']);
@@ -305,7 +430,9 @@ class ChequeController extends Controller
             'companies',
             'sheet1Items',
             'sheet2Items',
-            'advanceData'
+            'advanceData',
+            'agprDeptGroups',
+            'initialReconcile'
         ));
     }
 
@@ -320,6 +447,13 @@ class ChequeController extends Controller
             'cost_center' => 'nullable|string|max:120',
             'department_name' => 'nullable|string|max:255',
             'remarks' => 'nullable|string|max:1000',
+            'online_fee_per_cheque' => 'nullable|numeric|min:0',
+            'previous_os_amount' => 'nullable|numeric|min:0',
+            'previous_os_date' => 'nullable|date',
+            'cash_advance_amount' => 'nullable|numeric|min:0',
+            'cash_advance_date' => 'nullable|date',
+            'paid_amount' => 'nullable|numeric|min:0',
+            'paid_amount_date' => 'nullable|date',
             'sheet1_items_json' => 'nullable|string',
             'sheet2_items_json' => 'nullable|string',
             'action_mode' => 'nullable|string|in:update,update_new',
@@ -343,9 +477,20 @@ class ChequeController extends Controller
                 'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'General'),
                 'entry_date' => $validated['entry_date'],
                 'remarks' => $validated['remarks'] ?? null,
+                'online_fee_per_cheque' => round((float) ($validated['online_fee_per_cheque'] ?? $batch->online_fee_per_cheque ?? 100), 2),
+                'previous_os_amount' => round((float) ($validated['previous_os_amount'] ?? 0), 2),
+                'previous_os_date' => $validated['previous_os_date'] ?? null,
+                'cash_advance_amount' => round((float) ($validated['cash_advance_amount'] ?? 0), 2),
+                'cash_advance_date' => $validated['cash_advance_date'] ?? null,
+                'paid_amount' => round((float) ($validated['paid_amount'] ?? 0), 2),
+                'paid_amount_date' => $validated['paid_amount_date'] ?? null,
                 'updated_by' => Auth::id(),
             ]);
 
+            ChequeAgprEntry::where('cheque_batch_id', $batch->id)->update([
+                'cheque_batch_id' => null,
+                'reconciliation_status' => 'pending',
+            ]);
             Cheque::where('batch_id', $batch->id)->delete();
             $this->persistSheetItems($batch, 'department_copy', $sheet1Items);
             $this->persistSheetItems($batch, 'office_record', $sheet2Items);
@@ -393,6 +538,285 @@ class ChequeController extends Controller
     {
         $path = ChequeSpreadsheetService::generateCombinedTemplate();
         return response()->download($path, 'cheque-two-sheet-template.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Download sample 9-column Data from AGPR Excel template (.xlsx).
+     */
+    public function downloadAgprTemplate()
+    {
+        $path = ChequeSpreadsheetService::generateAgprTemplate();
+        return response()->download($path, 'data-from-agpr-template.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * AJAX JSON: Parse pasted Excel text OR uploaded file keeping strictly the 9 Data from AGPR columns.
+     */
+    public function parseAgprIntake(Request $request)
+    {
+        if ($request->hasFile('excel_file')) {
+            $request->validate(['excel_file' => 'required|file|mimes:xlsx,xls,csv|max:10240']);
+            $parsed = ChequeSpreadsheetService::parseAgprUploadedFile($request->file('excel_file'));
+        } else {
+            $rawText = (string) $request->input('raw_text', '');
+            if (trim($rawText) === '') {
+                return response()->json(['ok' => false, 'message' => 'Paste Excel rows from Data from AGPR or upload a spreadsheet file.'], 422);
+            }
+            $parsed = ChequeSpreadsheetService::parseAgprRawText($rawText);
+        }
+
+        $departments = Department::all();
+        $rows = [];
+        $deptGroups = [];
+
+        foreach ($parsed['rows'] as $row) {
+            $dept = ChequeReconciliationService::resolveDepartment($row['cost_center'], $row['department_name'], $departments);
+            $ccKey = ChequeReconciliationService::normalizeCostCenter($row['cost_center']) ?: mb_strtolower($row['department_name']);
+            $resolvedName = $dept?->name ?: ($row['department_name'] ?: 'Unassigned Department');
+            $row['department_id'] = $dept?->id;
+            $row['resolved_department_name'] = $resolvedName;
+            $row['department_matched'] = $dept !== null;
+
+            $dupExists = ChequeAgprEntry::where('document_number', $row['document_number'])
+                ->where('token_number', $row['token_number'])
+                ->whereDate('cheque_date', $row['cheque_date'])
+                ->exists();
+            $row['is_duplicate'] = $dupExists;
+
+            $rows[] = $row;
+
+            if (!isset($deptGroups[$ccKey])) {
+                $deptGroups[$ccKey] = [
+                    'cost_center' => $row['cost_center'] ?: ($dept?->code ?: '-'),
+                    'department_name' => $resolvedName,
+                    'department_id' => $dept?->id,
+                    'count' => 0,
+                    'total_cheque_amount' => 0.0,
+                ];
+            }
+            $deptGroups[$ccKey]['count']++;
+            $deptGroups[$ccKey]['total_cheque_amount'] = round($deptGroups[$ccKey]['total_cheque_amount'] + (float) $row['cheque_amount'], 2);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'rows' => $rows,
+            'ignored_totals' => $parsed['ignored_totals'] ?? 0,
+            'department_groups' => array_values($deptGroups),
+        ]);
+    }
+
+    /**
+     * Save validated AGPR bulk intake rows and group them cleanly by Department.
+     */
+    public function storeAgprIntake(Request $request)
+    {
+        $request->validate([
+            'rows_json' => 'required|string',
+            'auto_create_departments' => 'nullable|boolean',
+            'skip_duplicates' => 'nullable|boolean',
+        ]);
+
+        $rawRows = json_decode((string) $request->input('rows_json'), true);
+        if (!is_array($rawRows) || empty($rawRows)) {
+            return response()->json(['ok' => false, 'message' => 'No valid AGPR cheque rows supplied.'], 422);
+        }
+
+        $autoCreate = $request->boolean('auto_create_departments', false);
+        $skipDup = $request->boolean('skip_duplicates', true);
+        $importBatchCode = 'AGPR-' . Carbon::now()->format('Ymd-His');
+        $departments = Department::all();
+        $savedCount = 0;
+        $skippedCount = 0;
+        $createdDepts = 0;
+
+        DB::transaction(function () use ($rawRows, $autoCreate, $skipDup, $importBatchCode, &$departments, &$savedCount, &$skippedCount, &$createdDepts) {
+            foreach ($rawRows as $r) {
+                $company = trim((string) ($r['company_name'] ?? ''));
+                $token = trim((string) ($r['token_number'] ?? ''));
+                $doc = trim((string) ($r['document_number'] ?? ''));
+                $chqDate = !empty($r['cheque_date']) ? $r['cheque_date'] : Carbon::today()->toDateString();
+                $chqAmt = round((float) ($r['cheque_amount'] ?? 0), 2);
+                $billAmt = isset($r['bill_amount']) && $r['bill_amount'] !== '' && $r['bill_amount'] !== null
+                    ? round((float) $r['bill_amount'], 2)
+                    : null;
+                $cc = ChequeReconciliationService::cleanCostCenter((string) ($r['cost_center'] ?? ''));
+                $deptName = trim((string) ($r['department_name'] ?? ''));
+                $agprStatus = trim((string) ($r['agpr_status'] ?? ''));
+
+                if ($company === '' || $doc === '' || $chqAmt <= 0) {
+                    continue;
+                }
+
+                if ($skipDup && ChequeAgprEntry::where('document_number', $doc)->where('token_number', $token)->whereDate('cheque_date', $chqDate)->exists()) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                $dept = !empty($r['department_id'])
+                    ? $departments->firstWhere('id', (int) $r['department_id'])
+                    : ChequeReconciliationService::resolveDepartment($cc, $deptName, $departments);
+
+                if (!$dept && $autoCreate && ($deptName !== '' || $cc !== '')) {
+                    $codeVal = $cc !== '' ? $cc : ('AGPR-' . strtoupper(substr(md5($deptName), 0, 5)));
+                    $dept = Department::create([
+                        'name' => $deptName !== '' ? $deptName : $codeVal,
+                        'code' => $codeVal,
+                        'cost_center_description' => $deptName !== '' ? $deptName : $codeVal,
+                        'status' => 'active',
+                    ]);
+                    $departments->push($dept);
+                    $createdDepts++;
+                }
+
+                ChequeAgprEntry::create([
+                    'import_batch_code' => $importBatchCode,
+                    'company_name' => $company,
+                    'token_number' => $token,
+                    'document_number' => $doc,
+                    'cheque_date' => $chqDate,
+                    'cheque_amount' => $chqAmt,
+                    'bill_amount' => $billAmt,
+                    'cost_center' => $cc !== '' ? $cc : ($dept?->code ?: '-'),
+                    'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'Unassigned'),
+                    'department_id' => $dept?->id,
+                    'agpr_status' => $agprStatus !== '' ? $agprStatus : null,
+                    'reconciliation_status' => 'pending',
+                    'created_by' => Auth::id(),
+                ]);
+                $savedCount++;
+            }
+        });
+
+        ActivityLog::record(
+            action: 'imported',
+            module: 'Cheques',
+            description: "Bulk imported {$savedCount} AGPR cheques ({$importBatchCode}), separated department-wise.",
+            properties: ['import_batch_code' => $importBatchCode, 'saved' => $savedCount, 'skipped' => $skippedCount, 'created_departments' => $createdDepts]
+        );
+
+        return response()->json([
+            'ok' => true,
+            'saved_count' => $savedCount,
+            'skipped_count' => $skippedCount,
+            'created_departments' => $createdDepts,
+            'message' => "Imported {$savedCount} AGPR cheques cleanly & separated by Department" . ($skippedCount > 0 ? " ({$skippedCount} duplicate(s) skipped)" : '') . '.',
+        ]);
+    }
+
+    /**
+     * AJAX JSON: Reconcile a Department's AGPR Cheques against its Bills via exact Excel formulas.
+     */
+    public function reconcileDepartmentJson(Request $request)
+    {
+        $deptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
+        $costCenter = $request->query('cost_center');
+        $deptName = $request->query('department_name');
+
+        if ($deptId && !$costCenter) {
+            $dept = Department::find($deptId);
+            if ($dept) {
+                $costCenter = $dept->code ?: $dept->cost_center_description;
+                $deptName = $deptName ?: $dept->name;
+            }
+        }
+
+        $recon = ChequeReconciliationService::reconcileDepartment($deptId, $costCenter, $deptName);
+        $advance = $this->getAdvanceSummary($deptId, $costCenter);
+
+        return response()->json([
+            'ok' => true,
+            'cheque_rows' => $recon['cheque_rows'],
+            'bills_status' => $recon['bills_status'],
+            'pending_bills' => $recon['pending_bills'],
+            'cleared_bills' => $recon['cleared_bills'],
+            'advance_data' => $advance,
+        ]);
+    }
+
+    public function destroyAgprEntry(ChequeAgprEntry $entry)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('cheques.delete')) {
+            abort(403, 'Unauthorized.');
+        }
+        $entry->delete();
+        return back()->with('success', 'AGPR cheque entry removed from queue.');
+    }
+
+    public function destroyAgprGroup(Request $request)
+    {
+        if (!Auth::user()->isAdmin() && !Auth::user()->hasPermission('cheques.delete')) {
+            abort(403, 'Unauthorized.');
+        }
+        $q = ChequeAgprEntry::where('reconciliation_status', '!=', 'reconciled');
+        if ($request->filled('department_id')) {
+            $q->where('department_id', (int) $request->input('department_id'));
+        } elseif ($request->filled('cost_center')) {
+            $cc = trim((string) $request->input('cost_center'));
+            $q->where('cost_center', $cc);
+        } else {
+            return back()->with('error', 'No department specified.');
+        }
+        $deleted = $q->delete();
+        return back()->with('success', "Removed {$deleted} pending AGPR cheque(s) from department queue.");
+    }
+
+    /**
+     * Standalone Pending Bills Report (kept strictly separate from Sheet-1 & Sheet-2 reports).
+     */
+    public function pendingBillsReport(Request $request)
+    {
+        $deptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
+        $costCenter = $request->query('cost_center');
+        $companyName = $request->query('company_name');
+
+        $pendingBills = ChequeReconciliationService::getPendingBills($deptId, $costCenter, $companyName);
+        $departments = Department::orderBy('name')->get();
+        $companies = Company::orderBy('company_name')->get();
+        $costCenters = Department::pluck('code')->merge(Bill::whereNotNull('cost_center')->distinct()->pluck('cost_center'))->filter()->unique()->sort()->values();
+
+        $summary = [
+            'count' => $pendingBills->count(),
+            'total_amount' => round((float) $pendingBills->sum('bill_amount'), 2),
+        ];
+
+        return view('cheques.pending_bills', compact(
+            'pendingBills',
+            'departments',
+            'companies',
+            'costCenters',
+            'summary'
+        ));
+    }
+
+    public function exportPendingBillsReport(Request $request)
+    {
+        $deptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
+        $costCenter = $request->query('cost_center');
+        $companyName = $request->query('company_name');
+
+        $pendingBills = ChequeReconciliationService::getPendingBills($deptId, $costCenter, $companyName);
+        $rows = [];
+        foreach ($pendingBills as $idx => $b) {
+            $rows[] = [
+                $idx + 1,
+                $b['bill_number'],
+                $b['cost_center'],
+                $b['department_name'],
+                $b['company_name'],
+                strtoupper(str_replace('_', ' ', $b['tax_type'])) . ($b['gst_rate'] > 0 ? " ({$b['gst_rate']}%)" : ''),
+                $b['invoice_date'],
+                (float) $b['bill_amount'],
+                'Pending Cheque',
+            ];
+        }
+
+        $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Pending Bills Report', ChequeSpreadsheetService::PENDING_BILLS_HEADERS, $rows);
+        return response()->download($path, 'pending-bills-report-' . Carbon::now()->format('Y-m-d') . '.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
@@ -455,9 +879,21 @@ class ChequeController extends Controller
             'total_bill' => round($grandBill, 2),
             'total_deduction' => round($grandDeduction, 2),
             'total_net_payable' => round($grandNetPayable, 2),
+            'pending_bills_count' => ChequeReconciliationService::getPendingBills()->count(),
         ];
 
-        return view('cheques.list', compact('batches', 'kpis', 'costCenters', 'departments', 'batchOptions'));
+        $agprDeptGroups = $this->buildAgprDepartmentGroups();
+        $agprTotalPending = array_sum(array_column($agprDeptGroups, 'cheques_count'));
+
+        return view('cheques.list', compact(
+            'batches',
+            'kpis',
+            'costCenters',
+            'departments',
+            'batchOptions',
+            'agprDeptGroups',
+            'agprTotalPending'
+        ));
     }
 
     /**
@@ -696,7 +1132,13 @@ class ChequeController extends Controller
             'xyz_commission' => round((float) $items->sum('xyz_commission'), 2),
             'total_deduction' => round((float) $items->sum('total_deduction'), 2),
             'amount_to_paid_department' => round((float) $items->sum('amount_to_paid_department'), 2),
-            'online_fee' => round($items->count() * 100.0, 2),
+            'online_fee' => round((float) ($items->sum('online_fee') ?: ($items->count() * 100.0)), 2),
+            'sst_difference' => round((float) $items->sum('sst_difference'), 2),
+            'vendor_gst_difference' => round((float) $items->sum('vendor_gst_difference'), 2),
+            'other_commission' => round((float) $items->sum('other_commission'), 2),
+            'our_commission' => round((float) $items->sum('our_commission'), 2),
+            'ao_commission' => round((float) $items->sum('ao_commission'), 2),
+            'vendor_profit' => round((float) $items->sum('vendor_profit'), 2),
         ];
 
         $filterDeptId = $selectedBatch?->department_id ?? ($request->filled('department_id') ? (int) $request->query('department_id') : null);
@@ -735,27 +1177,50 @@ class ChequeController extends Controller
 
         $items = $itemsQuery->orderBy('row_order')->orderBy('id')->get();
         $rows = [];
-        foreach ($items as $idx => $c) {
-            $rows[] = [
-                $idx + 1,
-                $c->company_name,
-                $c->token_number,
-                $c->document_number,
-                $c->cheque_date?->format('Y-m-d') ?? '',
-                (float) $c->cheque_amount,
-                (float) $c->bill_amount,
-                (float) $c->gst_amount,
-                (float) $c->itax_5_5_amount,
-                (float) $c->itax_15_amount,
-                (float) $c->sst_amount,
-                (float) $c->xyz_commission,
-                (float) $c->total_deduction,
-                (float) $c->amount_to_paid_department,
-            ];
+        if ($reportType === 'office_record') {
+            foreach ($items as $idx => $c) {
+                $rows[] = [
+                    $idx + 1,
+                    $c->cost_center ?: ($c->batch?->cost_center ?: '-'),
+                    $c->department_name ?: ($c->batch?->department_name ?: '-'),
+                    $c->company_name,
+                    $c->token_number,
+                    $c->document_number,
+                    $c->cheque_date?->format('Y-m-d') ?? '',
+                    (float) $c->cheque_amount,
+                    (float) $c->bill_amount,
+                    (float) $c->sst_difference,
+                    (float) $c->vendor_gst_difference,
+                    (float) $c->other_commission,
+                    (float) $c->our_commission,
+                    (float) $c->ao_commission,
+                    (float) $c->vendor_profit,
+                ];
+            }
+            $title = 'Office Record Sheet-2';
+            $path = ChequeSpreadsheetService::generateSingleSheetXlsx($title, ChequeSpreadsheetService::OFFICE_RECORD_HEADERS, $rows);
+        } else {
+            foreach ($items as $idx => $c) {
+                $rows[] = [
+                    $idx + 1,
+                    $c->company_name,
+                    $c->token_number,
+                    $c->document_number,
+                    $c->cheque_date?->format('Y-m-d') ?? '',
+                    (float) $c->cheque_amount,
+                    (float) $c->bill_amount,
+                    (float) $c->gst_amount,
+                    (float) $c->itax_5_5_amount,
+                    (float) $c->itax_15_amount,
+                    (float) $c->sst_amount,
+                    (float) $c->xyz_commission,
+                    (float) $c->total_deduction,
+                    (float) $c->amount_to_paid_department,
+                ];
+            }
+            $title = 'Department Copy Sheet-1';
+            $path = ChequeSpreadsheetService::generateSingleSheetXlsx($title, ChequeSpreadsheetService::HEADERS, $rows);
         }
-
-        $title = $reportType === 'office_record' ? 'Office Record Sheet-2' : 'Department Copy Sheet-1';
-        $path = ChequeSpreadsheetService::generateSingleSheetXlsx($title, ChequeSpreadsheetService::HEADERS, $rows);
 
         return response()->download($path, "cheque-details-{$reportType}-" . Carbon::now()->format('Y-m-d') . '.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -898,7 +1363,19 @@ class ChequeController extends Controller
 
         $batchNo = $batch->batch_no;
         DB::transaction(function () use ($batch) {
+            $linkedBillIds = Cheque::where('batch_id', $batch->id)->whereNotNull('bill_id')->pluck('bill_id')->unique()->all();
+            ChequeAgprEntry::where('cheque_batch_id', $batch->id)->update([
+                'cheque_batch_id' => null,
+                'reconciliation_status' => 'pending',
+            ]);
             Cheque::where('batch_id', $batch->id)->delete();
+            if (!empty($linkedBillIds)) {
+                $stillReferenced = Cheque::whereIn('bill_id', $linkedBillIds)->pluck('bill_id')->all();
+                $toRevert = array_diff($linkedBillIds, $stillReferenced);
+                if (!empty($toRevert)) {
+                    Bill::whereIn('id', $toRevert)->where('status', 'paid')->update(['status' => 'printed', 'paid_at' => null]);
+                }
+            }
             $batch->delete();
         });
 
@@ -940,9 +1417,12 @@ class ChequeController extends Controller
 
     private function persistSheetItems(ChequeBatch $batch, string $sheetType, array $items): void
     {
+        $onlineFeePerCheque = round((float) ($batch->online_fee_per_cheque ?? 100.0), 2);
         foreach (array_values($items) as $idx => $item) {
             $chequeAmt = round((float) ($item['cheque_amount'] ?? 0), 2);
             $billAmt = round((float) ($item['bill_amount'] ?? 0), 2);
+            $taxMode = (string) ($item['tax_mode'] ?? ChequeReconciliationService::inferModeFromKnownPair($billAmt, $chequeAmt, $item['agpr_status'] ?? null));
+
             $gst = round((float) ($item['gst_amount'] ?? 0), 2);
             $itax55 = round((float) ($item['itax_5_5_amount'] ?? 0), 2);
             $itax15 = round((float) ($item['itax_15_amount'] ?? 0), 2);
@@ -964,18 +1444,45 @@ class ChequeController extends Controller
                 continue;
             }
 
+            $calc = ChequeReconciliationService::calculateRowFormulas($chequeAmt, $billAmt, $taxMode, [
+                'agpr_comm_rate' => $item['agpr_comm_rate'] ?? 5.0,
+                'dept_comm_rate' => $item['dept_comm_rate'] ?? 2.0,
+                'contractor_comm_rate' => $item['contractor_comm_rate'] ?? 3.0,
+                'vendor_dept_comm_rate' => $item['vendor_dept_comm_rate'] ?? 10.0,
+                'other_comm_rate' => $item['other_comm_rate'] ?? 5.0,
+                'vendor_comm_rate' => $item['vendor_comm_rate'] ?? 4.0,
+                'ao_comm_rate' => $item['ao_comm_rate'] ?? 1.0,
+            ]);
+
+            $sstDiff = isset($item['sst_difference']) ? round((float) $item['sst_difference'], 2) : $calc['sst_difference'];
+            $gstDiff = isset($item['vendor_gst_difference']) ? round((float) $item['vendor_gst_difference'], 2) : $calc['vendor_gst_difference'];
+            $otherComm = isset($item['other_commission']) ? round((float) $item['other_commission'], 2) : $calc['other_commission'];
+            $vendorCommS2 = isset($item['our_commission']) ? round((float) $item['our_commission'], 2) : $calc['our_commission'];
+            $aoComm = isset($item['ao_commission']) ? round((float) $item['ao_commission'], 2) : $calc['ao_commission'];
+            $vendorProfit = isset($item['vendor_profit']) ? round((float) $item['vendor_profit'], 2) : round($sstDiff + $gstDiff + $vendorCommS2, 2);
+
+            $billId = !empty($item['bill_id']) ? (int) $item['bill_id'] : null;
+            $agprEntryId = !empty($item['agpr_entry_id']) ? (int) $item['agpr_entry_id'] : null;
+            $token = trim((string) ($item['token_number'] ?? '-'));
+            $chequeDate = !empty($item['cheque_date']) ? $item['cheque_date'] : $batch->entry_date?->toDateString();
+
             Cheque::create([
                 'batch_id' => $batch->id,
                 'sheet_type' => $sheetType,
-                'online_fee' => 100.00,
+                'online_fee' => $onlineFeePerCheque,
                 'row_order' => $idx + 1,
-                'token_number' => trim((string) ($item['token_number'] ?? '-')),
+                'bill_id' => $billId,
+                'agpr_entry_id' => $agprEntryId,
+                'token_number' => $token,
                 'document_number' => $docNo !== '' ? $docNo : ('DOC-' . ($idx + 1)),
-                'cheque_date' => !empty($item['cheque_date']) ? $item['cheque_date'] : $batch->entry_date?->toDateString(),
+                'cheque_date' => $chequeDate,
+                'agpr_status' => !empty($item['agpr_status']) ? trim((string) $item['agpr_status']) : null,
+                'tax_mode' => $taxMode,
+                'sst_deduction_mode' => (string) ($item['sst_deduction_mode'] ?? $calc['sst_deduction_mode']),
                 'company_name' => $company !== '' ? $company : 'Al-Madina Enterprises',
                 'department_id' => $batch->department_id,
-                'department_name' => $batch->department_name,
-                'cost_center' => $batch->cost_center,
+                'department_name' => trim((string) ($item['department_name'] ?? '')) ?: $batch->department_name,
+                'cost_center' => trim((string) ($item['cost_center'] ?? '')) ?: $batch->cost_center,
                 'cheque_amount' => $chequeAmt,
                 'bill_amount' => $billAmt,
                 'gst_amount' => $gst,
@@ -983,14 +1490,49 @@ class ChequeController extends Controller
                 'itax_15_amount' => $itax15,
                 'itax_amount' => round($itax55 + $itax15, 2),
                 'sst_amount' => $sst,
+                'sst_difference' => $sstDiff,
+                'vendor_gst_difference' => $gstDiff,
+                'agpr_purchased_gst' => round((float) ($item['agpr_purchased_gst'] ?? $calc['agpr_purchased_gst']), 2),
+                'agpr_purchased_itax' => round((float) ($item['agpr_purchased_itax'] ?? $calc['agpr_purchased_itax']), 2),
+                'agpr_repaired_sst' => round((float) ($item['agpr_repaired_sst'] ?? $calc['agpr_repaired_sst']), 2),
+                'agpr_repaired_itax' => round((float) ($item['agpr_repaired_itax'] ?? $calc['agpr_repaired_itax']), 2),
                 'xyz_commission' => $comm,
-                'our_commission' => $comm,
-                'other_commission' => 0,
+                'our_commission' => $vendorCommS2,
+                'other_commission' => $otherComm,
+                'agpr_commission' => round((float) ($item['agpr_commission'] ?? $calc['agpr_commission']), 2),
+                'dept_commission' => round((float) ($item['dept_commission'] ?? $calc['dept_commission']), 2),
+                'contractor_commission' => round((float) ($item['contractor_commission'] ?? $calc['contractor_commission']), 2),
+                'ao_commission' => $aoComm,
+                'vendor_dept_comm_rate' => round((float) ($item['vendor_dept_comm_rate'] ?? $calc['vendor_dept_comm_rate']), 2),
+                'agpr_comm_rate' => round((float) ($item['agpr_comm_rate'] ?? $calc['agpr_comm_rate']), 2),
+                'dept_comm_rate' => round((float) ($item['dept_comm_rate'] ?? $calc['dept_comm_rate']), 2),
+                'contractor_comm_rate' => round((float) ($item['contractor_comm_rate'] ?? $calc['contractor_comm_rate']), 2),
+                'other_comm_rate' => round((float) ($item['other_comm_rate'] ?? $calc['other_comm_rate']), 2),
+                'vendor_comm_rate' => round((float) ($item['vendor_comm_rate'] ?? $calc['vendor_comm_rate']), 2),
+                'ao_comm_rate' => round((float) ($item['ao_comm_rate'] ?? $calc['ao_comm_rate']), 2),
                 'total_deduction' => $totalDed,
                 'amount_to_paid_department' => $netPay,
-                'vendor_profit' => $comm,
+                'vendor_profit' => $vendorProfit,
                 'created_by' => Auth::id(),
             ]);
+
+            if ($agprEntryId && ($agprEntry = ChequeAgprEntry::find($agprEntryId))) {
+                $agprEntry->update([
+                    'cheque_batch_id' => $batch->id,
+                    'matched_bill_id' => $billId ?? $agprEntry->matched_bill_id,
+                    'bill_amount' => $billAmt > 0 ? $billAmt : $agprEntry->bill_amount,
+                    'reconciliation_status' => 'reconciled',
+                ]);
+            }
+
+            if ($billId && ($bill = Bill::find($billId))) {
+                $bill->update([
+                    'status' => 'paid',
+                    'cheque_amount' => $chequeAmt,
+                    'payment_reference' => 'Cheque #' . ($docNo !== '' ? $docNo : ('DOC-' . ($idx + 1))) . ' (Token: ' . $token . ')',
+                    'paid_at' => $chequeDate,
+                ]);
+            }
         }
     }
 
@@ -998,19 +1540,48 @@ class ChequeController extends Controller
     {
         return [
             'id' => $c->id,
+            'bill_id' => $c->bill_id,
+            'agpr_entry_id' => $c->agpr_entry_id,
+            'matched_bill_number' => $c->bill?->bill_number,
+            'cost_center' => $c->cost_center ?: ($c->batch?->cost_center ?? ''),
+            'department_name' => $c->department_name ?: ($c->batch?->department_name ?? ''),
             'company_name' => $c->company_name,
             'token_number' => $c->token_number,
             'document_number' => $c->document_number,
             'cheque_date' => $c->cheque_date?->format('Y-m-d') ?? '',
+            'agpr_status' => $c->agpr_status ?? '',
+            'tax_mode' => $c->tax_mode ?: 'without_tax',
+            'sst_deduction_mode' => $c->sst_deduction_mode ?: '20',
             'cheque_amount' => (float) $c->cheque_amount,
             'bill_amount' => (float) $c->bill_amount,
             'gst_amount' => (float) $c->gst_amount,
             'itax_5_5_amount' => (float) $c->itax_5_5_amount,
             'itax_15_amount' => (float) $c->itax_15_amount,
             'sst_amount' => (float) $c->sst_amount,
+            'sst_difference' => (float) $c->sst_difference,
+            'vendor_gst_difference' => (float) $c->vendor_gst_difference,
+            'agpr_purchased_gst' => (float) $c->agpr_purchased_gst,
+            'agpr_purchased_itax' => (float) $c->agpr_purchased_itax,
+            'agpr_repaired_sst' => (float) $c->agpr_repaired_sst,
+            'agpr_repaired_itax' => (float) $c->agpr_repaired_itax,
             'xyz_commission' => (float) $c->xyz_commission,
+            'agpr_commission' => (float) $c->agpr_commission,
+            'dept_commission' => (float) $c->dept_commission,
+            'contractor_commission' => (float) $c->contractor_commission,
+            'other_commission' => (float) $c->other_commission,
+            'our_commission' => (float) $c->our_commission,
+            'ao_commission' => (float) $c->ao_commission,
+            'vendor_dept_comm_rate' => (float) ($c->vendor_dept_comm_rate ?: 10.0),
+            'agpr_comm_rate' => (float) ($c->agpr_comm_rate ?: 5.0),
+            'dept_comm_rate' => (float) ($c->dept_comm_rate ?: 2.0),
+            'contractor_comm_rate' => (float) ($c->contractor_comm_rate ?: 3.0),
+            'other_comm_rate' => (float) ($c->other_comm_rate ?: 5.0),
+            'vendor_comm_rate' => (float) ($c->vendor_comm_rate ?: 4.0),
+            'ao_comm_rate' => (float) ($c->ao_comm_rate ?: 1.0),
             'total_deduction' => (float) $c->total_deduction,
             'amount_to_paid_department' => (float) $c->amount_to_paid_department,
+            'vendor_profit' => (float) $c->vendor_profit,
+            'match_status' => $c->bill_id ? 'matched' : 'manual',
         ];
     }
 

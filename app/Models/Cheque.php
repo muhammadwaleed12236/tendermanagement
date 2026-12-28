@@ -15,12 +15,16 @@ class Cheque extends Model
         'sheet_type',
         'department_id',
         'bill_id',
+        'agpr_entry_id',
         'cost_center',
         'department_name',
         'company_name',
         'token_number',
         'document_number',
         'cheque_date',
+        'agpr_status',
+        'tax_mode',
+        'sst_deduction_mode',
         'cheque_amount',
         'bill_amount',
         'gst_amount',
@@ -37,6 +41,17 @@ class Cheque extends Model
         'xyz_commission',
         'our_commission',
         'other_commission',
+        'agpr_commission',
+        'dept_commission',
+        'contractor_commission',
+        'ao_commission',
+        'vendor_dept_comm_rate',
+        'agpr_comm_rate',
+        'dept_comm_rate',
+        'contractor_comm_rate',
+        'other_comm_rate',
+        'vendor_comm_rate',
+        'ao_comm_rate',
         'commission_breakdown',
         'total_deduction',
         'amount_to_paid_department',
@@ -67,6 +82,17 @@ class Cheque extends Model
             'xyz_commission' => 'decimal:2',
             'our_commission' => 'decimal:2',
             'other_commission' => 'decimal:2',
+            'agpr_commission' => 'decimal:2',
+            'dept_commission' => 'decimal:2',
+            'contractor_commission' => 'decimal:2',
+            'ao_commission' => 'decimal:2',
+            'vendor_dept_comm_rate' => 'decimal:2',
+            'agpr_comm_rate' => 'decimal:2',
+            'dept_comm_rate' => 'decimal:2',
+            'contractor_comm_rate' => 'decimal:2',
+            'other_comm_rate' => 'decimal:2',
+            'vendor_comm_rate' => 'decimal:2',
+            'ao_comm_rate' => 'decimal:2',
             'commission_breakdown' => 'array',
             'total_deduction' => 'decimal:2',
             'amount_to_paid_department' => 'decimal:2',
@@ -88,6 +114,11 @@ class Cheque extends Model
     public function bill(): BelongsTo
     {
         return $this->belongsTo(Bill::class);
+    }
+
+    public function agprEntry(): BelongsTo
+    {
+        return $this->belongsTo(ChequeAgprEntry::class, 'agpr_entry_id');
     }
 
     public function creator(): BelongsTo

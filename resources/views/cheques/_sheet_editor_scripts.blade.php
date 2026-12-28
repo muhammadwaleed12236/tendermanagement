@@ -4,14 +4,30 @@
             isEdit: !!config.isEdit,
             activeSheetView: 'combined',
             activeSheet: 'department_copy',
+            showAgprSplit: false,
+            showBillsPanel: true,
+            reconciling: false,
             departmentId: config.departmentId ? String(config.departmentId) : '',
             costCenter: config.costCenter || '',
             departmentName: config.departmentName || '',
             entryDate: config.entryDate || new Date().toISOString().slice(0, 10),
             remarks: config.remarks || '',
+            onlineFeePerCheque: Number(config.onlineFeePerCheque ?? 100),
+            previousOsAmount: Number(config.previousOsAmount ?? 0),
+            previousOsDate: config.previousOsDate || '',
+            cashAdvanceAmount: Number(config.cashAdvanceAmount ?? 0),
+            cashAdvanceDate: config.cashAdvanceDate || '',
+            paidAmount: Number(config.paidAmount ?? 0),
+            paidAmountDate: config.paidAmountDate || '',
+            defaultOtherRate: 5,
+            defaultVendorRate: 4,
+            defaultAoRate: 1,
             sheet1: Array.isArray(config.sheet1) ? config.sheet1 : [],
             sheet2: Array.isArray(config.sheet2) ? config.sheet2 : [],
             advanceSummary: config.advanceData || { total_debit: 0, total_credit: 0, net_advance: 0, by_department: [], rows: [] },
+            billsStatus: (config.initialReconcile && Array.isArray(config.initialReconcile.bills_status)) ? config.initialReconcile.bills_status : [],
+            pendingBills: (config.initialReconcile && Array.isArray(config.initialReconcile.pending_bills)) ? config.initialReconcile.pending_bills : [],
+            clearedBills: (config.initialReconcile && Array.isArray(config.initialReconcile.cleared_bills)) ? config.initialReconcile.cleared_bills : [],
             importingSheet1: false,
             importingSheet2: false,
             importNotice: '',
@@ -29,29 +45,87 @@
                 }
             },
 
-            onDepartmentChange() {
+            normalizeCc(cc) {
+                return String(cc || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            },
+
+            get matchedBillCount() {
+                return (this.clearedBills || []).length;
+            },
+
+            get pendingBillsReportUrl() {
+                const params = new URLSearchParams();
+                if (this.departmentId) params.set('department_id', this.departmentId);
+                if (this.costCenter) params.set('cost_center', this.costCenter);
+                return `{{ route('cheques.reports.pending-bills') }}` + (params.toString() ? `?${params.toString()}` : '');
+            },
+
+            async selectAgprQueueDepartment(deptId, cc, deptName) {
+                this.departmentId = deptId ? String(deptId) : '';
+                this.costCenter = cc || '';
+                this.departmentName = deptName || '';
+                await this.loadDepartmentReconciliation(true);
+            },
+
+            async onDepartmentChange() {
                 const info = this.departmentsMap[this.departmentId];
                 if (info) {
                     this.costCenter = (info.cost_center || this.costCenter || '').toUpperCase();
                     this.departmentName = info.name || this.departmentName;
                 }
-                this.refreshAdvanceSummary();
+                await this.loadDepartmentReconciliation(!this.isEdit);
             },
 
-            onCostCenterChange() {
+            async onCostCenterChange() {
                 const rawKey = String(this.costCenter || '').trim().toUpperCase();
-                const mappedId = this.costCenterToDeptId[rawKey];
+                const normKey = this.normalizeCc(rawKey);
+                const mappedId = this.costCenterToDeptId[rawKey] || this.costCenterToDeptId[normKey];
                 if (mappedId && String(mappedId) !== String(this.departmentId)) {
                     this.departmentId = String(mappedId);
                     const info = this.departmentsMap[this.departmentId];
                     if (info) {
                         this.departmentName = info.name || this.departmentName;
-                        if (info.cost_center) {
-                            this.costCenter = info.cost_center;
-                        }
+                        if (info.cost_center) this.costCenter = info.cost_center;
                     }
                 }
-                this.refreshAdvanceSummary();
+                await this.loadDepartmentReconciliation(!this.isEdit);
+            },
+
+            async loadDepartmentReconciliation(replaceChequeRows = true) {
+                if (!this.departmentId && !String(this.costCenter || '').trim()) {
+                    await this.refreshAdvanceSummary();
+                    return;
+                }
+                this.reconciling = true;
+                this.importError = '';
+                try {
+                    const params = new URLSearchParams();
+                    if (this.departmentId) params.set('department_id', this.departmentId);
+                    if (this.costCenter) params.set('cost_center', this.costCenter);
+                    if (this.departmentName) params.set('department_name', this.departmentName);
+
+                    const res = await fetch(`{{ route('cheques.reconcile-data') }}?${params.toString()}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (!res.ok) throw new Error('Unable to load department reconciliation data.');
+                    const data = await res.json();
+                    this.billsStatus = data.bills_status || [];
+                    this.pendingBills = data.pending_bills || [];
+                    this.clearedBills = data.cleared_bills || [];
+                    if (data.advance_data) this.advanceSummary = data.advance_data;
+
+                    const rows = data.cheque_rows || [];
+                    if (replaceChequeRows && rows.length > 0) {
+                        this.sheet1 = rows.map(r => Object.assign({}, r));
+                        this.sheet2 = rows.map(r => Object.assign({}, r));
+                        const matched = rows.filter(r => r.match_status === 'matched').length;
+                        this.importNotice = `Loaded ${rows.length} AGPR cheque(s) for ${this.departmentName || this.costCenter}: ${matched} matched to Bills, ${this.pendingBills.length} bill(s) remain Pending.`;
+                    }
+                } catch (e) {
+                    this.importError = e.message || 'Failed loading reconciliation.';
+                } finally {
+                    this.reconciling = false;
+                }
             },
 
             async refreshAdvanceSummary() {
@@ -62,33 +136,50 @@
                     const res = await fetch(`{{ route('cheques.advance-summary') }}?${params.toString()}`, {
                         headers: { 'Accept': 'application/json' }
                     });
-                    if (res.ok) {
-                        this.advanceSummary = await res.json();
-                    }
+                    if (res.ok) this.advanceSummary = await res.json();
                 } catch (e) {
                     console.warn('Advance summary fetch failed', e);
                 }
             },
 
-            get currentRows() {
-                return this.activeSheet === 'office_record' ? this.sheet2 : this.sheet1;
-            },
-
             newEmptyRow() {
                 return {
+                    bill_id: '',
+                    agpr_entry_id: null,
+                    cost_center: this.costCenter || '',
+                    department_name: this.departmentName || '',
                     company_name: this.defaultCompany,
                     token_number: '',
                     document_number: '',
                     cheque_date: this.entryDate || new Date().toISOString().slice(0, 10),
+                    tax_mode: 'without_tax',
+                    sst_deduction_mode: '20',
                     cheque_amount: 0,
                     bill_amount: 0,
+                    expected_cheque: 0,
                     gst_amount: 0,
                     itax_5_5_amount: 0,
-                    itax_15_amount: 0,
                     sst_amount: 0,
+                    itax_15_amount: 0,
+                    agpr_purchased_gst: 0,
+                    agpr_purchased_itax: 0,
+                    vendor_gst_difference: 0,
+                    agpr_repaired_sst: 0,
+                    agpr_repaired_itax: 0,
+                    sst_difference: 0,
                     xyz_commission: 0,
+                    agpr_commission: 0,
+                    dept_commission: 0,
+                    contractor_commission: 0,
                     total_deduction: 0,
                     amount_to_paid_department: 0,
+                    other_comm_rate: this.defaultOtherRate,
+                    vendor_comm_rate: this.defaultVendorRate,
+                    ao_comm_rate: this.defaultAoRate,
+                    other_commission: 0,
+                    our_commission: 0,
+                    ao_commission: 0,
+                    vendor_profit: 0,
                 };
             },
 
@@ -101,13 +192,172 @@
                 }
             },
 
+            syncSheet2FromSheet1() {
+                this.sheet2 = this.sheet1.map(r => Object.assign({}, r, {
+                    cost_center: r.cost_center || this.costCenter || '',
+                    department_name: r.department_name || this.departmentName || '',
+                    other_comm_rate: r.other_comm_rate ?? this.defaultOtherRate,
+                    vendor_comm_rate: r.vendor_comm_rate ?? this.defaultVendorRate,
+                    ao_comm_rate: r.ao_comm_rate ?? this.defaultAoRate,
+                }));
+                this.applyOfficeRatesAll();
+                this.importNotice = 'Synchronized all rows from Department Copy (Sheet-1) into Office Record (Sheet-2).';
+            },
+
+            onRowBillLinkChange(row) {
+                const bill = (this.billsStatus || []).find(b => String(b.id) === String(row.bill_id));
+                if (!bill) {
+                    this.recalcFromFormula(row);
+                    return;
+                }
+                row.bill_amount = Number(bill.bill_amount) || 0;
+                if (bill.company_name) row.company_name = bill.company_name;
+                const chq = parseFloat(row.cheque_amount) || 0;
+                // Choose matching tax mode automatically against Cheque Amount
+                const modes = ['without_tax', 'gst_18', 'sst_15_20', 'sst_15_100'];
+                let bestMode = row.tax_mode || 'without_tax';
+                let bestDiff = Infinity;
+                modes.forEach(m => {
+                    const exp = this.calcExpectedCheque(row.bill_amount, m);
+                    const d = Math.abs(exp - chq);
+                    if (d < bestDiff) { bestDiff = d; bestMode = m; }
+                });
+                row.tax_mode = bestMode;
+                this.recalcFromFormula(row);
+                this.updateBillStatusBadges();
+            },
+
+            updateBillStatusBadges() {
+                const usedBillMap = {};
+                this.sheet1.forEach(r => {
+                    if (r.bill_id) usedBillMap[String(r.bill_id)] = r;
+                });
+                this.billsStatus.forEach(b => {
+                    if (usedBillMap[String(b.id)]) {
+                        b.reconcile_status = 'matched';
+                        b.matched_document_number = usedBillMap[String(b.id)].document_number;
+                        b.matched_cheque_amount = usedBillMap[String(b.id)].cheque_amount;
+                    } else if (b.bill_status === 'paid') {
+                        b.reconcile_status = 'cleared';
+                    } else {
+                        b.reconcile_status = 'pending';
+                        b.matched_document_number = null;
+                    }
+                });
+                this.pendingBills = this.billsStatus.filter(b => b.reconcile_status === 'pending');
+                this.clearedBills = this.billsStatus.filter(b => b.reconcile_status !== 'pending');
+            },
+
+            calcExpectedCheque(bill, mode) {
+                const b = parseFloat(bill) || 0;
+                if (mode === 'gst_18') return Math.round((b - (b / 1.18) * 0.18 * 0.20 - b * 0.055) * 100) / 100;
+                if (mode === 'sst_15_20') return Math.round((b - (b / 1.15) * 0.15 * 0.20 - b * 0.15) * 100) / 100;
+                if (mode === 'sst_15_100') return Math.round((b - (b / 1.15) * 0.15 - b * 0.15) * 100) / 100;
+                return Math.round(b * 100) / 100;
+            },
+
+            recalcFromFormula(row) {
+                const chq = parseFloat(row.cheque_amount) || 0;
+                const bill = parseFloat(row.bill_amount) || 0;
+                const mode = row.tax_mode || 'without_tax';
+                const r2 = v => Math.round(v * 100) / 100;
+
+                let gst18 = 0, i55 = 0, sst15 = 0, i15 = 0;
+                let agprGst20 = 0, gstDiff = 0, agprSst = 0, sstDiff = 0;
+
+                if (mode === 'gst_18' && bill > 0) {
+                    gst18 = r2((bill / 1.18) * 0.18);
+                    i55 = r2(bill * 0.055);
+                    agprGst20 = r2(gst18 * 0.20);
+                    gstDiff = r2(gst18 - agprGst20);
+                } else if (mode === 'sst_15_20' && bill > 0) {
+                    sst15 = r2((bill / 1.15) * 0.15);
+                    i15 = r2(bill * 0.15);
+                    agprSst = r2(sst15 * 0.20);
+                    sstDiff = r2(sst15 - agprSst);
+                } else if (mode === 'sst_15_100' && bill > 0) {
+                    sst15 = r2((bill / 1.15) * 0.15);
+                    i15 = r2(bill * 0.15);
+                    agprSst = sst15;
+                    sstDiff = 0;
+                }
+
+                const agprComm = r2(chq * 0.05);
+                const deptComm = r2(chq * 0.02);
+                const contComm = r2(chq * 0.03);
+                const totalVendorComm = r2(chq * 0.10);
+
+                row.gst_amount = gst18;
+                row.itax_5_5_amount = i55;
+                row.sst_amount = sst15;
+                row.itax_15_amount = i15;
+                row.agpr_purchased_gst = agprGst20;
+                row.agpr_purchased_itax = i55;
+                row.vendor_gst_difference = gstDiff;
+                row.agpr_repaired_sst = agprSst;
+                row.agpr_repaired_itax = i15;
+                row.sst_difference = sstDiff;
+                row.agpr_commission = agprComm;
+                row.dept_commission = deptComm;
+                row.contractor_commission = contComm;
+                row.xyz_commission = totalVendorComm;
+                row.expected_cheque = bill > 0 ? this.calcExpectedCheque(bill, mode) : chq;
+
+                const ded = r2(gst18 + i55 + sst15 + i15 + totalVendorComm);
+                row.total_deduction = ded;
+                row.amount_to_paid_department = r2(bill - ded);
+
+                // Keep Sheet-2 values on the row updated cleanly too
+                this.recalcOfficeRow(row);
+            },
+
+            recalcManualTotals(row) {
+                const bill = parseFloat(row.bill_amount) || 0;
+                const ded = Math.round(((parseFloat(row.gst_amount) || 0)
+                    + (parseFloat(row.itax_5_5_amount) || 0)
+                    + (parseFloat(row.itax_15_amount) || 0)
+                    + (parseFloat(row.sst_amount) || 0)
+                    + (parseFloat(row.xyz_commission) || 0)) * 100) / 100;
+                row.total_deduction = ded;
+                row.amount_to_paid_department = Math.round((bill - ded) * 100) / 100;
+            },
+
+            recalcOfficeRow(row) {
+                const r2 = v => Math.round(v * 100) / 100;
+                const chq = parseFloat(row.cheque_amount) || 0;
+                const bill = parseFloat(row.bill_amount) || 0;
+                const oRate = parseFloat(row.other_comm_rate ?? this.defaultOtherRate) || 0;
+                const vRate = parseFloat(row.vendor_comm_rate ?? this.defaultVendorRate) || 0;
+                const aRate = parseFloat(row.ao_comm_rate ?? this.defaultAoRate) || 0;
+
+                row.other_commission = r2(chq * (oRate / 100));
+                row.our_commission = r2(bill * (vRate / 100));
+                row.ao_commission = r2(chq * (aRate / 100));
+                this.recalcOfficeProfitOnly(row);
+            },
+
+            recalcOfficeProfitOnly(row) {
+                const r2 = v => Math.round(v * 100) / 100;
+                const sstDiff = parseFloat(row.sst_difference) || 0;
+                const gstDiff = parseFloat(row.vendor_gst_difference) || 0;
+                const vendComm = parseFloat(row.our_commission) || 0;
+                row.vendor_profit = r2(sstDiff + gstDiff + vendComm);
+            },
+
+            applyOfficeRatesAll() {
+                this.sheet2.forEach(r => {
+                    r.other_comm_rate = this.defaultOtherRate;
+                    r.vendor_comm_rate = this.defaultVendorRate;
+                    r.ao_comm_rate = this.defaultAoRate;
+                    this.recalcOfficeRow(r);
+                });
+                this.importNotice = `Applied ${this.defaultOtherRate}% Other, ${this.defaultVendorRate}% Vendor, ${this.defaultAoRate}% AO across Office Record (Sheet-2).`;
+            },
+
             focusRowInput(index, sheetName = null) {
                 const s = sheetName || this.activeSheet;
                 const el = document.getElementById(`chq-row-company-${s}-${index}`);
-                if (el) {
-                    el.focus();
-                    el.select();
-                }
+                if (el) { el.focus(); el.select(); }
             },
 
             removeRow(index, sheetName = null) {
@@ -116,27 +366,26 @@
                     this.sheet2.splice(index, 1);
                 } else {
                     this.sheet1.splice(index, 1);
+                    this.updateBillStatusBadges();
                 }
             },
 
             clearActiveSheet(sheetName = null) {
                 const s = sheetName || (this.activeSheetView === 'office_record' ? 'office_record' : 'department_copy');
                 if (this.activeSheetView === 'combined' && !sheetName) {
-                    if (!confirm('Clear all rows in BOTH Department Copy (Sheet-1) and Office Record (Sheet-2)?')) {
-                        return;
-                    }
+                    if (!confirm('Clear all rows in BOTH Department Copy (Sheet-1) and Office Record (Sheet-2)?')) return;
                     this.sheet1 = [];
                     this.sheet2 = [];
+                    this.updateBillStatusBadges();
                     return;
                 }
-                if (!confirm('Clear all rows in ' + (s === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)') + '?')) {
-                    return;
-                }
-                if (s === 'office_record') {
-                    this.sheet2 = [];
-                } else {
-                    this.sheet1 = [];
-                }
+                if (!confirm('Clear all rows in ' + (s === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)') + '?')) return;
+                if (s === 'office_record') this.sheet2 = [];
+                else { this.sheet1 = []; this.updateBillStatusBadges(); }
+            },
+
+            sumRows(rows, field) {
+                return rows.reduce((acc, r) => acc + (parseFloat(r[field]) || 0), 0);
             },
 
             sheetTotals(sheetName) {
@@ -155,35 +404,18 @@
                 };
             },
 
-            recalcRow(row) {
-                const bill = parseFloat(row.bill_amount) || 0;
-                const gst = parseFloat(row.gst_amount) || 0;
-                const i55 = parseFloat(row.itax_5_5_amount) || 0;
-                const i15 = parseFloat(row.itax_15_amount) || 0;
-                const sst = parseFloat(row.sst_amount) || 0;
-                const comm = parseFloat(row.xyz_commission) || 0;
-                const ded = Math.round((gst + i55 + i15 + sst + comm) * 100) / 100;
-                row.total_deduction = ded;
-                row.amount_to_paid_department = Math.max(0, Math.round((bill - ded) * 100) / 100);
-            },
-
-            sumRows(rows, field) {
-                return rows.reduce((acc, r) => acc + (parseFloat(r[field]) || 0), 0);
-            },
-
-            get activeTotals() {
-                const rows = this.currentRows;
+            get sheet2Totals() {
+                const rows = this.sheet2;
                 return {
                     count: rows.length,
                     cheque_amount: this.sumRows(rows, 'cheque_amount'),
                     bill_amount: this.sumRows(rows, 'bill_amount'),
-                    gst_amount: this.sumRows(rows, 'gst_amount'),
-                    itax_5_5_amount: this.sumRows(rows, 'itax_5_5_amount'),
-                    itax_15_amount: this.sumRows(rows, 'itax_15_amount'),
-                    sst_amount: this.sumRows(rows, 'sst_amount'),
-                    xyz_commission: this.sumRows(rows, 'xyz_commission'),
-                    total_deduction: this.sumRows(rows, 'total_deduction'),
-                    amount_to_paid_department: this.sumRows(rows, 'amount_to_paid_department'),
+                    sst_difference: this.sumRows(rows, 'sst_difference'),
+                    vendor_gst_difference: this.sumRows(rows, 'vendor_gst_difference'),
+                    other_commission: this.sumRows(rows, 'other_commission'),
+                    our_commission: this.sumRows(rows, 'our_commission'),
+                    ao_commission: this.sumRows(rows, 'ao_commission'),
+                    vendor_profit: this.sumRows(rows, 'vendor_profit'),
                 };
             },
 
@@ -192,11 +424,16 @@
                 const count = rows.length;
                 const bill = this.sumRows(rows, 'bill_amount');
                 const ded = this.sumRows(rows, 'total_deduction');
-                const online = count * 100;
                 const netPayable = this.sumRows(rows, 'amount_to_paid_department');
+                const online = count * (parseFloat(this.onlineFeePerCheque) || 0);
+                const afterOnline = netPayable - online;
+                const prevOs = parseFloat(this.previousOsAmount) || 0;
                 const adv = parseFloat(this.advanceSummary?.net_advance) || 0;
-                const balance = netPayable - adv;
-                return { count, bill, ded, online, netPayable, adv, balance };
+                const cashAdv = parseFloat(this.cashAdvanceAmount) || 0;
+                const afterAdv = afterOnline - prevOs - adv - cashAdv;
+                const paid = parseFloat(this.paidAmount) || 0;
+                const finalBalance = afterAdv - paid;
+                return { count, bill, ded, netPayable, online, afterOnline, prevOs, adv, cashAdv, paid, finalBalance };
             },
 
             async uploadSheetExcel(event, targetSheet) {
@@ -239,9 +476,7 @@
                     }
 
                     this.activeSheet = targetSheet;
-                    if (this.activeSheetView !== 'combined') {
-                        this.activeSheetView = targetSheet;
-                    }
+                    if (this.activeSheetView !== 'combined') this.activeSheetView = targetSheet;
                     this.importNotice = `Imported ${importedRows.length} rows into ${targetSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)'}. Review values below and click ${this.isEdit ? 'Update Entry' : 'Save Entry'}.`;
                 } catch (err) {
                     this.importError = err.message || 'Could not parse uploaded spreadsheet.';

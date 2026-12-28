@@ -23,6 +23,11 @@
             'batch' => $batch,
             'sheet1Items' => $sheet1Items,
             'sheet2Items' => $sheet2Items,
+            'agprDeptGroups' => $agprDeptGroups ?? [],
+            'initialDeptId' => $batch->department_id,
+            'initialCostCenter' => $batch->cost_center ?? '',
+            'initialDeptName' => $batch->department_name ?? '',
+            'initialReconcile' => $initialReconcile ?? [],
         ])
         @include('cheques._sheet_editor_scripts')
     @endif

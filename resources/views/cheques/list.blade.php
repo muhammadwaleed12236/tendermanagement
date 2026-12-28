@@ -5,6 +5,12 @@
     'backLabel' => 'Back to Dashboard',
 ])
     @slot('headerRight')
+        <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:7px 14px;font-size:12px;">
+            <i class="fa-solid fa-file-import"></i> Bulk Import AGPR
+        </button>
+        <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-btn chq-btn-light" style="padding:7px 13px;font-size:12px;">
+            <i class="fa-solid fa-clock text-rose-600"></i> Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})
+        </a>
         <a href="{{ route('cheques.create') }}" class="chq-btn chq-btn-green" style="padding:7px 14px;font-size:12px;">
             <i class="fa-solid fa-plus"></i> New Cheque Entry
         </a>
@@ -82,6 +88,126 @@
             </svg>
         </div>
     </div>
+
+    <!-- Department-Wise AGPR Cheque Queue (Separated by Department) -->
+    @if(!empty($agprDeptGroups))
+        <div class="chq-section-card is-purple no-print" x-data="{ openGroup: null }">
+            <div class="chq-section-bar-purple">
+                <div class="chq-tab-wrap">
+                    <div class="chq-tab-pill is-purple">
+                        <span class="chq-tab-ico"><i class="fa-solid fa-sitemap"></i></span>
+                        <span>AGPR Cheque Queue &mdash; Separated by Department</span>
+                    </div>
+                    <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                    </svg>
+                </div>
+                <span style="font-size:11.5px;font-weight:800;background:#EDE9FE;border:1px solid #C4B5FD;color:#5B21B6;padding:4px 12px;border-radius:9999px;">
+                    {{ count($agprDeptGroups) }} Departments &bull; {{ $agprTotalPending ?? 0 }} Unreconciled Cheques
+                </span>
+            </div>
+            <div class="chq-card-body">
+                <div class="tr-table-wrap">
+                    <table class="chq-table-navy">
+                        <thead>
+                            <tr>
+                                <th style="width:62px;white-space:nowrap;">Sr. No.</th>
+                                <th>Cost Centre</th>
+                                <th>Department Name</th>
+                                <th>AGPR<br>Cheques</th>
+                                <th>Formula<br>Matched Bills</th>
+                                <th>Pending<br>Bills</th>
+                                <th>Total Cheque<br>Amount</th>
+                                <th style="width:260px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($agprDeptGroups as $gIdx => $grp)
+                                <tr>
+                                    <td style="font-weight:800;color:#475569;">{{ str_pad((string) ($gIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                    <td style="font-weight:800;color:#0866D9;">{{ $grp['cost_center'] }}</td>
+                                    <td style="font-weight:700;color:#0F172A;">{{ $grp['department_name'] }}</td>
+                                    <td><span style="padding:3px 9px;border-radius:9999px;background:#EDE9FE;color:#5B21B6;font-weight:800;font-size:11px;">{{ $grp['cheques_count'] }} Cheques</span></td>
+                                    <td><span style="padding:3px 9px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:11px;">{{ $grp['matched_count'] }} Matched</span></td>
+                                    <td><span style="padding:3px 9px;border-radius:9999px;background:#FEE2E2;color:#B91C1C;font-weight:800;font-size:11px;">{{ $grp['pending_bills_count'] }} Pending</span></td>
+                                    <td style="font-weight:800;color:#0B2863;">Rs. {{ number_format($grp['total_cheque_amount'], 0) }}</td>
+                                    <td style="white-space:nowrap;">
+                                        <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+                                            <a href="{{ route('cheques.create', ['department_id' => $grp['department_id'], 'cost_center' => $grp['cost_center'], 'department_name' => $grp['department_name']]) }}"
+                                               class="chq-btn chq-btn-blue" style="padding:5px 11px;font-size:11.5px;">
+                                                <i class="fa-solid fa-wand-magic-sparkles"></i> Reconcile &amp; Create
+                                            </a>
+                                            <button type="button" @click="openGroup = (openGroup === {{ $gIdx }} ? null : {{ $gIdx }})" class="tr-act-btn tr-act-view" title="Inspect Department AGPR Cheques">
+                                                <i class="fa-solid fa-eye text-[12px]"></i>
+                                            </button>
+                                            <form method="POST" action="{{ route('cheques.agpr.destroy-group') }}"
+                                                  onsubmit="return window.confirmDelete(this, 'Remove all pending AGPR cheques for {{ $grp['department_name'] }}?')" style="display:inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                @if($grp['department_id'])
+                                                    <input type="hidden" name="department_id" value="{{ $grp['department_id'] }}">
+                                                @else
+                                                    <input type="hidden" name="cost_center" value="{{ $grp['cost_center'] }}">
+                                                @endif
+                                                <button type="submit" class="tr-act-btn tr-act-delete" title="Clear Department Queue">
+                                                    <i class="fa-solid fa-trash-can text-[12px]"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr x-show="openGroup === {{ $gIdx }}" style="display:none;">
+                                    <td colspan="8" style="background:#F8FAFC;padding:10px 14px;">
+                                        <div style="font-size:11.5px;font-weight:800;color:#0B2863;margin-bottom:6px;text-align:left;">
+                                            Imported AGPR Cheques &mdash; {{ $grp['cost_center'] }} ({{ $grp['department_name'] }})
+                                        </div>
+                                        <table class="chq-table-navy" style="font-size:11.5px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:52px;">Sr. No.</th>
+                                                    <th>Company Name</th>
+                                                    <th>Token Number</th>
+                                                    <th>Document #.</th>
+                                                    <th>Cheque Date</th>
+                                                    <th>Cheque Amount</th>
+                                                    <th>Bill Amount</th>
+                                                    <th>Cost Ctr</th>
+                                                    <th>STATUS</th>
+                                                    <th style="width:60px;">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($grp['entries'] as $eIdx => $ent)
+                                                    <tr>
+                                                        <td>{{ str_pad((string) ($eIdx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                        <td style="font-weight:700;">{{ $ent['company_name'] }}</td>
+                                                        <td style="font-family:monospace;">{{ $ent['token_number'] }}</td>
+                                                        <td style="font-family:monospace;font-weight:800;">{{ $ent['document_number'] }}</td>
+                                                        <td>{{ $ent['cheque_date'] }}</td>
+                                                        <td style="font-weight:800;">Rs. {{ number_format($ent['cheque_amount'], 0) }}</td>
+                                                        <td>{{ $ent['bill_amount'] !== null ? 'Rs. ' . number_format($ent['bill_amount'], 0) : '-' }}</td>
+                                                        <td>{{ $ent['cost_center'] }}</td>
+                                                        <td>{{ $ent['agpr_status'] ?: '-' }}</td>
+                                                        <td>
+                                                            <form method="POST" action="{{ route('cheques.agpr.destroy', $ent['id']) }}" onsubmit="return window.confirmDelete(this, 'Remove AGPR cheque {{ $ent['document_number'] }}?')" style="display:inline;">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit" class="tr-act-btn tr-act-delete"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- Search & Filter Lock PDF Curved-Tab Card -->
     <div class="chq-section-card no-print">
@@ -249,4 +375,6 @@
         <a href="{{ route('cheques.reports.summary') }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-chart-pie"></i> Batch Summary</a>
         <a href="{{ route('cheques.backup') }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-database"></i> Data Backup</a>
     </div>
+
+    @include('cheques._agpr_import_modal')
 @endcomponent

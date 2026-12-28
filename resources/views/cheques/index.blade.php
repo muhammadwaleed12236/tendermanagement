@@ -23,7 +23,7 @@
         }
         @media (min-width: 640px) {
             .chq-qa-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
         .chq-qa-tile {
@@ -222,24 +222,34 @@
             </div>
             <div class="chq-card-body" style="display:flex;align-items:center;">
                 <div class="chq-qa-grid" style="width:100%;">
-                    <a href="{{ route('cheques.create') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-plus"></i></span>
-                        <span>New Cheque Entry</span>
+                    <a href="{{ route('cheques.list', ['open_agpr' => 1]) }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#0866D9 0%,#0052B4 100%);">
+                        <span class="chq-qa-icon"><i class="fa-solid fa-file-import"></i></span>
+                        <span>Bulk Import AGPR ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
                     </a>
 
-                    <a href="{{ route('cheques.edit') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#0d62d9 0%,#1e40af 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-pen-to-square"></i></span>
-                        <span>Edit Cheque Entry</span>
+                    <a href="{{ route('cheques.create') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);">
+                        <span class="chq-qa-icon"><i class="fa-solid fa-plus"></i></span>
+                        <span>Create &amp; Reconcile</span>
                     </a>
 
                     <a href="{{ route('cheques.list') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 100%);">
                         <span class="chq-qa-icon"><i class="fa-solid fa-list-ul"></i></span>
-                        <span>Cheque List</span>
+                        <span>Cheque Checklist</span>
+                    </a>
+
+                    <a href="{{ route('cheques.edit') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);">
+                        <span class="chq-qa-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+                        <span>Edit Cheque Batch</span>
                     </a>
 
                     <a href="{{ route('cheques.reports.details') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#ea580c 0%,#c2410c 100%);">
                         <span class="chq-qa-icon"><i class="fa-solid fa-file-lines"></i></span>
-                        <span>Cheque Details Report</span>
+                        <span>Sheet-1 &amp; Sheet-2 Report</span>
+                    </a>
+
+                    <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%);">
+                        <span class="chq-qa-icon"><i class="fa-solid fa-clock"></i></span>
+                        <span>Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})</span>
                     </a>
                 </div>
             </div>
