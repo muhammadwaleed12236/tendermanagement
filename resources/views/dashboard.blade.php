@@ -599,11 +599,11 @@
             background: #FFFFFF;
             border: 1.5px solid #C9E1FF;
             border-radius: 13px;
-            padding: 8px 6px;
+            padding: 8px 10px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 7px;
+            justify-content: flex-start;
+            gap: 8px;
             min-width: 0;
             box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08), inset 0 1px 0 #FFFFFF;
             transition: transform 0.22s ease, box-shadow 0.25s ease;
@@ -637,7 +637,7 @@
         }
         .dash-mini-meta {
             min-width: 0;
-            flex: 0 1 auto;
+            flex: 1 1 auto;
             text-align: center;
         }
         .dash-mini-lbl {
@@ -823,8 +823,12 @@
             padding: 18px 18px;
             display: flex;
             align-items: center;
+            justify-content: flex-start;
             gap: 14px;
             box-shadow: 0 6px 16px rgba(8, 102, 217, 0.11), inset 0 1px 0 #FFFFFF;
+        }
+        .dash-budget-stat > .min-w-0 {
+            text-align: center;
         }
         .dash-progress-row {
             background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FE 100%);
@@ -1275,368 +1279,18 @@
             @endif
 
             <!-- =================================================================
-                 ROW 2: SECTION 03 (TO-DO LIST) + SECTION 04 (BUDGET UTILIZATION)
+                 CONFIGURABLE 4 BOTTOM WIDGETS (2x2 GRID — STRICTLY MAX 4 BOXES)
                  ================================================================= -->
-            @if($canDashTodos || $canDashBudget)
-            <div class="erp-dash-row" style="{{ ($canDashTodos && $canDashBudget) ? '' : 'grid-template-columns:1fr;' }}">
-
-                <!-- SECTION 03: To-Do List -->
-                @if($canDashTodos)
-                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.12s;">
-                    <div class="dash-section-bar">
-                        <div class="dash-tab-left">
-                            <div class="dash-curved-tab">
-                                <span class="dash-tab-ico"><i class="fa-solid fa-list-check"></i></span>
-                                <span>To-Do List</span>
-                            </div>
-                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
-                            </svg>
-                        </div>
-
-                        <div class="dash-section-right">
-                            <a href="{{ route('todos.index') }}" class="dash-view-btn">
-                                <span>View All</span>
-                                <i class="fa-solid fa-caret-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- 4 Animated Counter Mini Cards -->
-                    <div class="dash-todo-kpis">
-                        <div class="dash-mini-kpi is-blue">
-                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#1E88E5 0%,#0866D9 100%);"><i class="fa-solid fa-clipboard-list"></i></span>
-                            <div class="dash-mini-meta">
-                                <div class="dash-mini-lbl" title="Total Tasks">Total Tasks</div>
-                                <div class="dash-mini-val text-[#0B2863]" data-dash-count="{{ $todosStats['total'] }}">
-                                    {{ str_pad((string) $todosStats['total'], 2, '0', STR_PAD_LEFT) }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="dash-mini-kpi is-green">
-                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#22C55E 0%,#15803D 100%);"><i class="fa-solid fa-check"></i></span>
-                            <div class="dash-mini-meta">
-                                <div class="dash-mini-lbl" title="Completed">Completed</div>
-                                <div class="dash-mini-val text-[#15803D]" data-dash-count="{{ $todosStats['completed'] }}">
-                                    {{ str_pad((string) $todosStats['completed'], 2, '0', STR_PAD_LEFT) }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="dash-mini-kpi is-amber">
-                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#FBBF24 0%,#D97706 100%);"><i class="fa-solid fa-hourglass-half"></i></span>
-                            <div class="dash-mini-meta">
-                                <div class="dash-mini-lbl" title="In Progress">In Progress</div>
-                                <div class="dash-mini-val text-[#B45309]" data-dash-count="{{ $todosStats['in_progress'] }}">
-                                    {{ str_pad((string) $todosStats['in_progress'], 2, '0', STR_PAD_LEFT) }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="dash-mini-kpi is-red">
-                            <span class="dash-mini-ico" style="background:linear-gradient(180deg,#EF4444 0%,#DC2626 100%);"><i class="fa-solid fa-calendar-xmark"></i></span>
-                            <div class="dash-mini-meta">
-                                <div class="dash-mini-lbl" title="Overdue">Overdue</div>
-                                <div class="dash-mini-val text-[#DC2626]" data-dash-count="{{ $todosStats['overdue'] }}">
-                                    {{ str_pad((string) $todosStats['overdue'], 2, '0', STR_PAD_LEFT) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 5-Row Strictly Single-Line To-Do Table -->
-                    <div class="dash-table-pad">
-                        <div class="dash-table-box">
-                            <table class="dash-table dash-table-advance">
-                                <thead>
-                                    <tr>
-                                        <th>Sr. No.</th>
-                                        <th style="text-align:left;padding-left:10px;">Task / Activity</th>
-                                        <th>Priority</th>
-                                        <th>Due Date</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($upcomingTodos as $idx => $todo)
-                                        @php
-                                            $prio = strtolower((string) ($todo->priority ?? 'medium'));
-                                            $prioColor = match ($prio) {
-                                                'urgent', 'high' => '#DC2626',
-                                                'medium' => '#0866D9',
-                                                default => '#0D9488',
-                                            };
-                                            $isOverdue = $todo->status !== 'completed' && $todo->due_date && $todo->due_date->isPast();
-                                            $statusText = $todo->status === 'completed'
-                                                ? 'Completed'
-                                                : ($isOverdue ? 'Overdue' : ($todo->status === 'in_progress' ? 'In Progress' : 'Pending'));
-                                            $statusStyle = match ($statusText) {
-                                                'Completed' => 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;',
-                                                'Overdue' => 'background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;',
-                                                'In Progress' => 'background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;',
-                                                default => 'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;',
-                                            };
-                                        @endphp
-                                        <tr>
-                                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td class="dash-td-trunc" style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;max-width:190px;" title="{{ $todo->title }}">
-                                                {{ $todo->title }}
-                                            </td>
-                                            <td style="font-weight:700;color:{{ $prioColor }};">
-                                                <i class="fa-solid fa-angles-right text-[10px] mr-0.5"></i>{{ ucfirst($prio) }}
-                                            </td>
-                                            <td style="font-size:12px;">{{ $todo->due_date ? $todo->due_date->format('d-M-Y') : '-' }}</td>
-                                            <td>
-                                                <span class="dash-badge" style="{{ $statusStyle }}">{{ $statusText }}</span>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" style="padding:24px;color:#64748B;">No Tasks Found In To-Do List</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+            @foreach(collect($bottomWidgets ?? [])->take(4)->chunk(2) as $rowIndex => $widgetRow)
+                <div class="erp-dash-row" style="{{ $widgetRow->count() === 2 ? '' : 'grid-template-columns:1fr;' }}">
+                    @foreach($widgetRow as $slotOffset => $widget)
+                        @include('dashboard._widget_card', [
+                            'widget' => $widget,
+                            'slotIndex' => ($rowIndex * 2) + $slotOffset,
+                        ])
+                    @endforeach
                 </div>
-                @endif
-
-                <!-- SECTION 04: Budget Utilization Overview -->
-                @if($canDashBudget)
-                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.18s;">
-                    <div class="dash-section-bar">
-                        <div class="dash-tab-left">
-                            <div class="dash-curved-tab">
-                                <span class="dash-tab-ico"><i class="fa-solid fa-chart-pie"></i></span>
-                                <span>Budget Utilization Overview</span>
-                            </div>
-                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
-                            </svg>
-                        </div>
-
-                        <div class="dash-section-right">
-                            <a href="{{ route('department-budgets.index') }}" class="dash-view-btn">
-                                <span>View All</span>
-                                <i class="fa-solid fa-caret-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="dash-budget-body">
-                        <div class="dash-budget-top">
-                            <!-- 3D Ring Donut Chart -->
-                            <div class="dash-donut-box">
-                                <svg width="196" height="196" viewBox="0 0 156 156" style="transform: rotate(-90deg);filter:drop-shadow(0 6px 16px rgba(14,165,233,0.32));">
-                                    <defs>
-                                        <linearGradient id="budgetRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#16A34A"/>
-                                            <stop offset="55%" stop-color="#22C55E"/>
-                                            <stop offset="100%" stop-color="#FACC15"/>
-                                        </linearGradient>
-                                        <linearGradient id="budgetTrackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#CFE2F7"/>
-                                            <stop offset="50%" stop-color="#E7F1FD"/>
-                                            <stop offset="100%" stop-color="#BDD7F5"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <circle cx="78" cy="78" r="56" fill="none" stroke="url(#budgetTrackGrad)" stroke-width="25"/>
-                                    <circle cx="78" cy="78" r="56" fill="none"
-                                            stroke="url(#budgetRingGrad)"
-                                            stroke-width="25"
-                                            stroke-linecap="round"
-                                            stroke-dasharray="{{ number_format($circ, 2, '.', '') }}"
-                                            stroke-dashoffset="{{ number_format($circ - $dashLen, 2, '.', '') }}"/>
-                                </svg>
-                                <div class="dash-donut-center">
-                                    <div class="dash-donut-pct" style="font-size:25px;font-weight:900;color:#0B2863;line-height:1.1;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</div>
-                                    <div class="dash-donut-sub" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:3px;">Utilization</div>
-                                </div>
-                            </div>
-
-                            <!-- Utilized & Remaining Budget Cards -->
-                            <div class="dash-budget-cards">
-                                <div class="dash-budget-stat">
-                                    <span class="dash-mini-ico" style="background:linear-gradient(180deg,#22C55E 0%,#15803D 100%);width:48px;height:48px;font-size:20px;border-radius:12px;"><i class="fa-solid fa-money-bill-trend-up"></i></span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="dash-budget-lbl" style="font-size:13.5px;font-weight:800;color:#334155;">Utilized Amount</div>
-                                        <div class="dash-budget-val" style="font-size:23px;font-weight:900;color:#0B2863;margin-top:3px;">PKR {{ number_format($budgetSummary['utilized'], 0) }}</div>
-                                    </div>
-                                </div>
-
-                                <div class="dash-budget-stat">
-                                    <span class="dash-mini-ico" style="background:linear-gradient(180deg,#FBBF24 0%,#EA580C 100%);width:48px;height:48px;font-size:20px;border-radius:12px;"><i class="fa-solid fa-piggy-bank"></i></span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="dash-budget-lbl" style="font-size:13.5px;font-weight:800;color:#334155;">Remaining Budget</div>
-                                        <div class="dash-budget-val" style="font-size:23px;font-weight:900;color:#DC2626;margin-top:3px;">PKR {{ number_format($budgetSummary['remaining'], 0) }}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Bottom Budget vs Utilization Progress Bar -->
-                        <div class="dash-progress-row">
-                            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                                <span style="width:32px;height:32px;border-radius:9px;background:linear-gradient(180deg,#38BDF8 0%,#0866D9 100%);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 8px rgba(8,102,217,0.3);">
-                                    <i class="fa-solid fa-bullseye"></i>
-                                </span>
-                                <span class="dash-progress-lbl" style="font-size:13.5px;font-weight:800;color:#0B2863;line-height:1.2;">
-                                    Budget Vs Utilization (Overall)
-                                </span>
-                            </div>
-
-                            <div class="dash-progress-track">
-                                <div class="dash-progress-fill" style="width: {{ min(100, $budgetSummary['utilization_pct']) }}%;"></div>
-                            </div>
-
-                            <strong class="dash-progress-lbl" style="font-size:18px;font-weight:900;color:#0B2863;flex-shrink:0;">{{ number_format($budgetSummary['utilization_pct'], 2) }}%</strong>
-                        </div>
-                    </div>
-                </div>
-                @endif
-            </div>
-            @endif
-
-            <!-- =================================================================
-                 ROW 3: SECTION 05 (RECENT INVOICES) + SECTION 06 (ADVANCE TRANSACTIONS)
-                 ================================================================= -->
-            @if($canDashInvoices || $canDashAdvances)
-            <div class="erp-dash-row" style="{{ ($canDashInvoices && $canDashAdvances) ? '' : 'grid-template-columns:1fr;' }}">
-
-                <!-- SECTION 05: Recent Invoices -->
-                @if($canDashInvoices)
-                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.24s;">
-                    <div class="dash-section-bar">
-                        <div class="dash-tab-left">
-                            <div class="dash-curved-tab">
-                                <span class="dash-tab-ico"><i class="fa-solid fa-file-invoice-dollar"></i></span>
-                                <span>Recent Invoices</span>
-                            </div>
-                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
-                            </svg>
-                        </div>
-
-                        <div class="dash-section-right">
-                            <a href="{{ route('bills.ready-to-print') }}" class="dash-view-btn">
-                                <span>View All</span>
-                                <i class="fa-solid fa-caret-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="dash-table-pad" style="padding-top:14px;">
-                        <div class="dash-table-box">
-                            <table class="dash-table dash-table-advance">
-                                <thead>
-                                    <tr>
-                                        <th>Sr. No.</th>
-                                        <th>Invoice No.</th>
-                                        <th>Invoice Date</th>
-                                        <th style="text-align:left;padding-left:10px;">Department / Customer</th>
-                                        <th>Bill Amount</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($recentInvoices as $idx => $bill)
-                                        <tr>
-                                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td>
-                                                <a href="{{ route('bills.show', $bill->id) }}" style="color:#0866D9;font-weight:800;text-decoration:none;">
-                                                    {{ $bill->bill_number ? ('INV-' . $bill->bill_number) : ('INV-' . str_pad((string) $bill->id, 4, '0', STR_PAD_LEFT)) }}
-                                                </a>
-                                            </td>
-                                            <td style="font-size:12px;">{{ $bill->invoice_date ? $bill->invoice_date->format('d-M-Y') : ($bill->created_at?->format('d-M-Y') ?? '-') }}</td>
-                                            <td class="dash-td-trunc" style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;" title="{{ $bill->department?->name ?? 'General' }}">
-                                                {{ $bill->department?->name ?? ($bill->company?->name ?? 'General Department') }}
-                                            </td>
-                                            <td style="font-weight:800;color:#0F172A;">Rs. {{ number_format((float) $bill->net_amount, 0) }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" style="padding:24px;color:#64748B;">No Recent Invoices Found</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                @endif
-
-                <!-- SECTION 06: Recent Advance Transactions -->
-                @if($canDashAdvances)
-                <div class="dash-lock-card dash-animate-enter" style="animation-delay:0.30s;">
-                    <div class="dash-section-bar">
-                        <div class="dash-tab-left">
-                            <div class="dash-curved-tab">
-                                <span class="dash-tab-ico"><i class="fa-solid fa-coins"></i></span>
-                                <span>Recent Advance Transactions</span>
-                            </div>
-                            <svg width="26" height="46" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/>
-                            </svg>
-                        </div>
-
-                        <div class="dash-section-right">
-                            <a href="{{ route('advance-payments.register') }}" class="dash-view-btn">
-                                <span>View All</span>
-                                <i class="fa-solid fa-caret-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="dash-table-pad" style="padding-top:14px;">
-                        <div class="dash-table-box">
-                            <table class="dash-table dash-table-advance">
-                                <thead>
-                                    <tr>
-                                        <th>Sr. No.</th>
-                                        <th>Advance Date</th>
-                                        <th style="text-align:left;padding-left:8px;">Department / Project</th>
-                                        <th>Advance Amt</th>
-                                        <th>Adjusted Amt</th>
-                                        <th>Outstanding</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($recentAdvances as $idx => $adv)
-                                        @php
-                                            $advBadgeStyle = match ($adv->status) {
-                                                'Adjusted' => 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;',
-                                                'Partial' => 'background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;',
-                                                default => 'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;',
-                                            };
-                                        @endphp
-                                        <tr>
-                                            <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td style="font-size:11.5px;">{{ $adv->advance_date }}</td>
-                                            <td class="dash-td-trunc" style="text-align:left;padding-left:8px;font-weight:700;color:#0B2863;max-width:130px;" title="{{ $adv->department_name }}">
-                                                {{ $adv->department_name }}
-                                            </td>
-                                            <td style="font-weight:700;">Rs. {{ number_format($adv->advance_amount, 0) }}</td>
-                                            <td style="font-weight:700;color:#15803D;">Rs. {{ number_format($adv->adjusted_amount, 0) }}</td>
-                                            <td style="font-weight:700;color:{{ $adv->outstanding > 0 ? '#DC2626' : '#64748B' }};">Rs. {{ number_format($adv->outstanding, 0) }}</td>
-                                            <td>
-                                                <span class="dash-badge" style="{{ $advBadgeStyle }}">{{ $adv->status }}</span>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="7" style="padding:24px;color:#64748B;">No Recent Advance Transactions Found</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                @endif
-            </div>
-            @endif
+            @endforeach
         </div>
 
         <!-- =================================================================

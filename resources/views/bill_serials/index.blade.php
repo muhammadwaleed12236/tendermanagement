@@ -1020,11 +1020,12 @@
 
     <script>
         function confirmDeleteBsn(formId, billNo) {
+            const msg = 'Remove serial entry for Bill No. "' + billNo + '" from registry? (Note: Existing Bills are never deleted.)';
             if (typeof window.openConfirmDeleteModal === 'function') {
-                window.openConfirmDeleteModal('Are you sure you want to remove Bill No. "' + billNo + '"?', function () {
+                window.openConfirmDeleteModal(msg, function () {
                     document.getElementById(formId)?.submit();
                 });
-            } else if (confirm('Remove Bill No. ' + billNo + '?')) {
+            } else if (confirm(msg)) {
                 document.getElementById(formId)?.submit();
             }
         }

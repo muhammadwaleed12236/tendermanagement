@@ -316,9 +316,9 @@
                             <td style="font-weight:700;color:#334155;">{{ $b->cost_center ?: '-' }}</td>
                             <td style="font-weight:700;color:#0f172a;">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
                             <td style="font-weight:800;">{{ str_pad((string) $s['count'], 2, '0', STR_PAD_LEFT) }}</td>
-                            <td style="font-weight:700;">Rs. {{ number_format($s['billAmt'], 2) }}</td>
-                            <td style="font-weight:700;color:#be123c;">Rs. {{ number_format($s['deduction'], 2) }}</td>
-                            <td class="chq-net-cell">Rs. {{ number_format($s['netPayable'], 2) }}</td>
+                            <td style="font-weight:700;">Rs. {{ number_format(round($s['billAmt'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                            <td style="font-weight:700;color:#be123c;">Rs. {{ number_format(round($s['deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                            <td class="chq-net-cell">Rs. {{ number_format(round($s['netPayable'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                             <td>
                                 <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">&#10003; Saved</span>
                             </td>
@@ -354,9 +354,9 @@
                     <tr>
                         <td colspan="5">Grand Total</td>
                         <td>{{ number_format($kpis['total_cheques']) }}</td>
-                        <td>Rs. {{ number_format($kpis['total_bill'], 2) }}</td>
-                        <td style="color:#be123c;">Rs. {{ number_format($kpis['total_deduction'], 2) }}</td>
-                        <td class="chq-net-cell">Rs. {{ number_format($kpis['total_net_payable'], 2) }}</td>
+                        <td>Rs. {{ number_format(round($kpis['total_bill'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                        <td style="color:#be123c;">Rs. {{ number_format(round($kpis['total_deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                        <td class="chq-net-cell">Rs. {{ number_format(round($kpis['total_net_payable'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                         <td colspan="2"></td>
                     </tr>
                 </tfoot>

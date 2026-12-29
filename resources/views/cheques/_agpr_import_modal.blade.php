@@ -151,9 +151,9 @@
                                             <td><input type="text" x-model="r.token_number" class="chq-grid-input" style="min-width:70px;font-family:monospace;"></td>
                                             <td><input type="text" x-model="r.document_number" class="chq-grid-input" style="min-width:95px;font-family:monospace;font-weight:800;"></td>
                                             <td><input type="date" x-model="r.cheque_date" class="chq-grid-input" style="min-width:112px;"></td>
-                                            <td><input type="number" step="0.01" x-model.number="r.cheque_amount" class="chq-grid-input" style="min-width:88px;text-align:right;font-weight:800;"></td>
+                                            <td><input type="number" step="1" x-model.number="r.cheque_amount" class="chq-grid-input" style="min-width:88px;text-align:right;font-weight:800;"></td>
                                             <td>
-                                                <input type="number" step="0.01" x-model.number="r.bill_amount" placeholder="Pending Match" class="chq-grid-input" style="min-width:88px;text-align:right;">
+                                                <input type="number" step="1" x-model.number="r.bill_amount" placeholder="Pending Match" class="chq-grid-input" style="min-width:88px;text-align:right;">
                                             </td>
                                             <td><input type="text" x-model="r.agpr_status" placeholder="-" class="chq-grid-input" style="min-width:74px;"></td>
                                             <td>
@@ -242,7 +242,9 @@
                 return this.validRows.reduce((s, r) => s + (Number(r.cheque_amount) || 0), 0);
             },
             fmt(n) {
-                return Number(n || 0).toLocaleString('en-PK', { maximumFractionDigits: 2 });
+                const v = Number(n || 0);
+                const r = v < 0 ? -Math.round(Math.abs(v)) : Math.round(v);
+                return r.toLocaleString('en-PK', { maximumFractionDigits: 0 });
             },
             removeRow(idx) {
                 this.rows.splice(idx, 1);

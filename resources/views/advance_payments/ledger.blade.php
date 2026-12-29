@@ -92,8 +92,22 @@
                                             'filter_contact_person' => $filterContactPerson,
                                             'filter_contact_no' => $filterContactNo,
                                             'filter_cost_centre' => $filterCostCentre,
+                                            'show_settled' => !empty($showSettled) ? 1 : null,
+                                        ], fn ($v) => $v !== null && $v !== '');
+                                        $toggleSettledParams = array_filter([
+                                            'customer_id' => $selectedCustomer->id,
+                                            'filter_contact_person' => $filterContactPerson,
+                                            'filter_contact_no' => $filterContactNo,
+                                            'filter_cost_centre' => $filterCostCentre,
+                                            'show_settled' => empty($showSettled) ? 1 : null,
                                         ], fn ($v) => $v !== null && $v !== '');
                                     @endphp
+                                    @if(($ledger['settled_count'] ?? 0) > 0)
+                                        <a href="{{ route('advance-payments.ledger', $toggleSettledParams) }}" class="adv-btn {{ !empty($showSettled) ? 'adv-btn-orange' : 'adv-btn-white' }} adv-btn-sm">
+                                            <i class="fa-solid {{ !empty($showSettled) ? 'fa-filter-circle-xmark' : 'fa-clock-rotate-left' }}"></i>
+                                            <span>{{ !empty($showSettled) ? 'Active Cycle Only' : 'Show Full History (' . $ledger['settled_count'] . ' Settled)' }}</span>
+                                        </a>
+                                    @endif
                                     <a href="https://wa.me/?text={{ urlencode($whatsappText) }}" target="_blank" class="adv-btn adv-btn-green adv-btn-sm">
                                         <i class="fa-brands fa-whatsapp"></i><span>Share on WhatsApp</span>
                                     </a>
@@ -128,6 +142,19 @@
                                     <div><div style="font-size:11.5px;color:#475569;">Department Name:</div><div style="font-size:13.5px;font-weight:800;color:#0B2863;">{{ $selectedCustomer->name }}</div></div>
                                 </div>
 
+                                {{-- Settled Cycle Exclusion Info Notice (P17) --}}
+                                @if(($ledger['settled_count'] ?? 0) > 0 && empty($showSettled))
+                                    <div class="no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:9px 14px;border-radius:10px;background:#ECFDF5;border:1.5px solid #86EFAC;color:#065F46;font-size:12px;font-weight:700;margin-bottom:14px;">
+                                        <span>
+                                            <i class="fa-solid fa-circle-check" style="margin-right:6px;color:#16A34A;"></i>
+                                            Showing current active advance cycle only. {{ $ledger['settled_count'] }} earlier settled {{ \Illuminate\Support\Str::plural('entry', $ledger['settled_count']) }} (PKR {{ number_format($ledger['settled_credit'] ?? 0, 2) }} cleared to Rs. 0.00) are excluded from Total Summary.
+                                        </span>
+                                        <a href="{{ route('advance-payments.ledger', $toggleSettledParams) }}" style="color:#0866D9;text-decoration:underline;font-weight:800;">
+                                            View Full History
+                                        </a>
+                                    </div>
+                                @endif
+
                                 {{-- Chronological Ledger Table --}}
                                 <div class="adv-table-wrap">
                                     <table class="adv-table">
@@ -154,13 +181,29 @@
                                                 <tr>
                                                     <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                                     <td style="white-space:nowrap;">{{ $row['date_formatted'] }}</td>
-                                                    <td style="font-weight:700;text-align:left;">{{ $row['description'] }}</td>
+                                                    <td style="font-weight:700;text-align:left;">
+                                                        <div>{{ $row['description'] }}</div>
+                                                        @if(!empty($row['remarks']) || !empty($row['cheque_batch_id']) || (!empty($row['reference_no']) && $row['reference_no'] !== '-'))
+                                                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:10.5px;font-weight:600;color:#475569;">
+                                                                @if(!empty($row['cheque_batch_id']))
+                                                                    <a href="{{ route('cheques.batch.edit', $row['cheque_batch_id']) }}" style="display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;background:#EFF6FF;border:1px solid #93C5FD;color:#0866D9;font-weight:800;text-decoration:none;">
+                                                                        <i class="fa-solid fa-money-check-dollar"></i> Batch {{ $row['cheque_batch_no'] ?: $row['reference_no'] }}
+                                                                    </a>
+                                                                @elseif(!empty($row['reference_no']) && $row['reference_no'] !== '-')
+                                                                    <span style="padding:1px 7px;border-radius:999px;background:#F1F5F9;border:1px solid #CBD5E1;color:#334155;font-weight:700;">Ref: {{ $row['reference_no'] }}</span>
+                                                                @endif
+                                                                @if(!empty($row['remarks']))
+                                                                    <span>{{ $row['remarks'] }}</span>
+                                                                @endif
+                                                            </div>
+                                                        @endif
+                                                    </td>
                                                     <td class="adv-num adv-debit">{{ $row['debit'] > 0 ? number_format($row['debit'], 2) : '-' }}</td>
                                                     <td class="adv-num adv-credit">{{ $row['credit'] > 0 ? number_format($row['credit'], 2) : '-' }}</td>
                                                     <td class="adv-num" style="color:#DC2626;">Rs. {{ number_format($row['running_balance'], 2) }}</td>
                                                 </tr>
                                             @empty
-                                                <tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">No ledger entries recorded for this customer yet.</td></tr>
+                                                <tr><td colspan="6" style="text-align:center;padding:24px;color:#065F46;font-weight:700;background:#F0FDF4;">{{ ($ledger['settled_count'] ?? 0) > 0 && empty($showSettled) ? 'All prior advance cycles for this customer are completely settled (Net Balance: Rs. 0.00).' : 'No ledger entries recorded for this customer yet.' }}</td></tr>
                                             @endforelse
                                         </tbody>
                                     </table>

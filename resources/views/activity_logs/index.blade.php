@@ -243,7 +243,7 @@
                         <p style="font-size:11px;color:#475569;margin:4px 0 0;">Tender Management System &mdash; Printed By: {{ auth()->user()->name }}</p>
                     </div>
                     <div style="text-align:right;font-size:10.5px;color:#475569;">
-                        <div>Generated: {{ now()->format('d M, Y h:i A') }}</div>
+                        <div>Generated: {{ now('Asia/Karachi')->format('d M, Y h:i A') }}</div>
                         <div>Filtered Records: {{ $logs->total() }} (Showing {{ $logs->count() }} on sheet)</div>
                     </div>
                 </div>
@@ -265,7 +265,7 @@
                     <div class="act-wave-body">
                         <div class="act-stat-label" style="color:#15803D;">Today's Activities</div>
                         <div class="act-stat-val" style="color:#15803D;">{{ str_pad((string) $todayCount, 2, '0', STR_PAD_LEFT) }}</div>
-                        <div class="act-stat-sub">{{ now()->format('d M, Y') }}</div>
+                        <div class="act-stat-sub">{{ now('Asia/Karachi')->format('d M, Y') }}</div>
                     </div>
                     <div class="act-wave-ico"><i class="fa-solid fa-clock"></i></div>
                     <svg class="act-wave-svg" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0,18 C70,4 140,28 220,12 C255,5 280,10 300,15 L300,30 L0,30 Z" fill="var(--kw-w1)"/><path d="M0,24 C85,12 165,30 245,16 C272,11 288,16 300,20 L300,30 L0,30 Z" fill="var(--kw-w2)" fill-opacity="0.7"/></svg>
@@ -456,10 +456,11 @@
                                             $shortDevice = $browser . ' - ' . $os;
                                         }
 
+                                        $pktTime = $log->created_at ? $log->created_at->copy()->timezone('Asia/Karachi') : null;
                                         $detailPayload = [
                                             'id' => $log->id,
-                                            'timestamp' => $log->created_at ? $log->created_at->format('d M, Y h:i:s A') : '—',
-                                            'relative' => $log->created_at ? $log->created_at->diffForHumans() : '',
+                                            'timestamp' => $pktTime ? $pktTime->format('d M, Y h:i:s A') : '—',
+                                            'relative' => $pktTime ? $pktTime->diffForHumans() : '',
                                             'user_name' => $actorName,
                                             'user_role' => $log->user_role ?: 'Staff',
                                             'action' => ucfirst(str_replace('_', ' ', (string) $log->action)),
@@ -475,8 +476,8 @@
                                     <tr>
                                         <td style="font-weight:700;color:#475569;">{{ $rowNum }}</td>
                                         <td>
-                                            <div style="font-weight:700;color:#0B2863;">{{ $log->created_at ? $log->created_at->format('d M, Y') : '—' }}</div>
-                                            <div style="font-size:11px;color:#64748B;margin-top:2px;">{{ $log->created_at ? $log->created_at->format('h:i:s A') : '' }}</div>
+                                            <div style="font-weight:700;color:#0B2863;">{{ $pktTime ? $pktTime->format('d M, Y') : '—' }}</div>
+                                            <div style="font-size:11px;color:#64748B;margin-top:2px;">{{ $pktTime ? $pktTime->format('h:i:s A') : '' }}</div>
                                         </td>
                                         <td style="text-align:left;">
                                             <div style="display:flex;align-items:center;gap:9px;">

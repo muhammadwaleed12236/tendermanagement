@@ -399,29 +399,29 @@
 
                         <div class="p-4 grid grid-cols-2 gap-3 text-xs">
                             <div class="p-3 rounded-xl bg-[#F8FBFF] border border-[#C9E1FF] flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-lg bg-[#0866D9] text-white flex items-center justify-center"><i class="fa-solid fa-box-archive"></i></span>
-                                <div>
+                                <span class="w-9 h-9 rounded-lg bg-[#0866D9] text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-box-archive"></i></span>
+                                <div class="min-w-0 flex-1 text-center">
                                     <div class="text-[11px] font-bold text-slate-500">Total Backups</div>
                                     <div class="text-base font-extrabold text-[#0B2863]">{{ str_pad((string) $summary['total_backups'], 2, '0', STR_PAD_LEFT) }}</div>
                                 </div>
                             </div>
                             <div class="p-3 rounded-xl bg-[#F8FBFF] border border-[#C9E1FF] flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-lg bg-[#16A34A] text-white flex items-center justify-center"><i class="fa-solid fa-calendar-day"></i></span>
-                                <div class="min-w-0">
+                                <span class="w-9 h-9 rounded-lg bg-[#16A34A] text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-calendar-day"></i></span>
+                                <div class="min-w-0 flex-1 text-center">
                                     <div class="text-[11px] font-bold text-slate-500">Last Backup</div>
                                     <div class="text-xs font-extrabold text-[#0B2863] truncate">{{ $summary['last_backup'] }}</div>
                                 </div>
                             </div>
                             <div class="p-3 rounded-xl bg-[#F8FBFF] border border-[#C9E1FF] flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-lg bg-[#0284C7] text-white flex items-center justify-center"><i class="fa-solid fa-weight-hanging"></i></span>
-                                <div>
+                                <span class="w-9 h-9 rounded-lg bg-[#0284C7] text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-weight-hanging"></i></span>
+                                <div class="min-w-0 flex-1 text-center">
                                     <div class="text-[11px] font-bold text-slate-500">Latest File Size</div>
                                     <div class="text-sm font-extrabold text-[#0B2863]">{{ $summary['latest_size'] }}</div>
                                 </div>
                             </div>
                             <div class="p-3 rounded-xl bg-[#F8FBFF] border border-[#C9E1FF] flex items-center gap-2.5">
-                                <span class="w-9 h-9 rounded-lg bg-[#7C3AED] text-white flex items-center justify-center"><i class="fa-solid fa-hard-drive"></i></span>
-                                <div>
+                                <span class="w-9 h-9 rounded-lg bg-[#7C3AED] text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-hard-drive"></i></span>
+                                <div class="min-w-0 flex-1 text-center">
                                     <div class="text-[11px] font-bold text-slate-500">Total Storage Used</div>
                                     <div class="text-sm font-extrabold text-[#0B2863]">{{ $summary['total_storage'] }}</div>
                                 </div>

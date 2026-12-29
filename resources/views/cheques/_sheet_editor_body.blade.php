@@ -135,6 +135,8 @@
 
 <div x-data="chequeBatchEditor({
         isEdit: {{ $isEdit ? 'true' : 'false' }},
+        batchId: {{ $isEdit && isset($batch) ? $batch->id : 'null' }},
+        settleAdvance: {{ old('settle_advance', $isEdit ? ($batch->settle_advance ? 'true' : 'false') : 'true') }},
         departmentId: '{{ $initDeptIdVal }}',
         costCenter: @js($initCcVal),
         departmentName: @js($initDeptNameVal),
@@ -212,6 +214,7 @@
         <input type="hidden" name="sheet1_items_json" x-ref="sheet1Input">
         <input type="hidden" name="sheet2_items_json" x-ref="sheet2Input">
         <input type="hidden" name="department_name" x-model="departmentName">
+        <input type="hidden" name="settle_advance" :value="settleAdvance ? '1' : '0'">
 
         <!-- COMPACT TOP ROW: 1 Basic Details | 2 Excel Import & AGPR Reconciliation -->
         <div class="chq-top2-compact">
@@ -385,10 +388,11 @@
                                     <th>Bill #</th>
                                     <th>Company Name</th>
                                     <th>Tax Type</th>
+                                    <th>Cheque Amount</th>
                                     <th>Bill Amount</th>
                                     <th>Expected Cheque (18% GST)</th>
                                     <th>Expected Cheque (15% SST)</th>
-                                    <th>Matched Document #</th>
+                                    <th>Matched Token #</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -396,13 +400,14 @@
                                 <template x-for="(b, bIdx) in billsStatus" :key="b.id">
                                     <tr :style="b.reconcile_status === 'pending' ? 'background:#FFF1F2;' : 'background:#F0FDF4;'">
                                         <td x-text="String(bIdx + 1).padStart(2, '0')"></td>
-                                        <td style="font-weight:800;color:#0866D9;" x-text="'#' + b.bill_number"></td>
+                                        <td style="font-weight:800;color:#0866D9;" x-text="b.bill_number"></td>
                                         <td style="font-weight:700;" x-text="b.company_name"></td>
                                         <td x-text="String(b.tax_type || '').toUpperCase() + (b.gst_rate > 0 ? ' (' + b.gst_rate + '%)' : '')"></td>
+                                        <td style="font-weight:800;color:#0B2863;" x-text="(b.matched_cheque_amount !== null && b.matched_cheque_amount !== undefined) ? ('Rs. ' + fmt(b.matched_cheque_amount)) : '-'"></td>
                                         <td style="font-weight:800;" x-text="'Rs. ' + fmt(b.bill_amount)"></td>
                                         <td x-text="'Rs. ' + fmt(b.expected_cheque_gst18)"></td>
                                         <td x-text="'Rs. ' + fmt(b.expected_cheque_sst20)"></td>
-                                        <td style="font-family:monospace;font-weight:800;" x-text="b.matched_document_number ? ('Doc #' + b.matched_document_number + ' (Chq ' + fmt(b.matched_cheque_amount) + ')') : '-'"></td>
+                                        <td style="font-family:monospace;font-weight:800;" x-text="b.matched_token_number ? b.matched_token_number : '-'"></td>
                                         <td>
                                             <span x-show="b.reconcile_status === 'matched'" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:10.5px;">Matched ✓</span>
                                             <span x-show="b.reconcile_status === 'cleared'" style="padding:2px 8px;border-radius:9999px;background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:10.5px;">Cleared ✓</span>
@@ -412,7 +417,7 @@
                                 </template>
                                 <template x-if="!billsStatus || billsStatus.length === 0">
                                     <tr>
-                                        <td colspan="9" style="padding:18px;color:#64748b;font-weight:600;">No bills found in Bills Registry for this Department / Cost Centre.</td>
+                                        <td colspan="10" style="padding:18px;color:#64748b;font-weight:600;">No bills found in Bills Registry for this Department / Cost Centre.</td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -525,13 +530,13 @@
                                         <th style="min-width:92px;">Total<br>Deduction</th>
                                         <th style="min-width:114px;">Amount to Paid<br>Department</th>
                                         <template x-if="showAgprSplit">
-                                            <th style="min-width:82px;background:#0F766E;">AGPR GST<br>(20%)</th>
+                                            <th style="min-width:86px;background:#0F766E;">AGPR GST<br>(20%/80%/100%)</th>
                                         </template>
                                         <template x-if="showAgprSplit">
-                                            <th style="min-width:82px;background:#0F766E;">GST Diff<br>(80%)</th>
+                                            <th style="min-width:82px;background:#0F766E;">GST Diff</th>
                                         </template>
                                         <template x-if="showAgprSplit">
-                                            <th style="min-width:82px;background:#0F766E;">AGPR SST<br>(20%/100%)</th>
+                                            <th style="min-width:86px;background:#0F766E;">AGPR SST<br>(20%/80%/100%)</th>
                                         </template>
                                         <template x-if="showAgprSplit">
                                             <th style="min-width:82px;background:#0F766E;">SST Diff</th>
@@ -554,28 +559,31 @@
                                                 <div style="display:flex;flex-direction:column;gap:3px;">
                                                     <select x-model="row.tax_mode" @change="recalcFromFormula(row)" class="chq-grid-input" style="font-size:11px;padding:3px;">
                                                         <option value="without_tax">No Tax / POL</option>
-                                                        <option value="gst_18">18% GST (Purchase)</option>
+                                                        <option value="gst_18_20">18% GST (20% AGPR)</option>
+                                                        <option value="gst_18_80">18% GST (80% AGPR)</option>
+                                                        <option value="gst_18_100">18% GST (100% AGPR)</option>
                                                         <option value="sst_15_20">15% SST (20% AGPR)</option>
+                                                        <option value="sst_15_80">15% SST (80% AGPR)</option>
                                                         <option value="sst_15_100">15% SST (100% AGPR)</option>
                                                     </select>
                                                     <select x-model="row.bill_id" @change="onRowBillLinkChange(row)" class="chq-grid-input" style="font-size:10.5px;padding:2px 4px;background:#EFF6FF;color:#0866D9;font-weight:800;">
                                                         <option value="">-- Link Bill (Manual) --</option>
                                                         <template x-for="b in billsStatus" :key="b.id">
-                                                            <option :value="b.id" :selected="String(row.bill_id) === String(b.id)" x-text="'#' + b.bill_number + ' - ' + b.company_name + ' (' + fmt(b.bill_amount) + ')'"></option>
+                                                            <option :value="b.id" :selected="String(row.bill_id) === String(b.id)" x-text="b.bill_number + ' - ' + b.company_name + ' (' + fmt(b.bill_amount) + ')'"></option>
                                                         </template>
                                                     </select>
                                                 </div>
                                             </td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.cheque_amount" @input="recalcFromFormula(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.bill_amount" @input="recalcFromFormula(row)" class="chq-grid-input" style="text-align:right;font-weight:800;background:#F0FDF4;border-color:#86EFAC;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.gst_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.itax_5_5_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.sst_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.itax_15_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.xyz_commission" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.total_deduction" class="chq-grid-input" style="text-align:right;font-weight:700;color:#be123c;background:#fff1f2;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.cheque_amount" @input="recalcFromFormula(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.bill_amount" @input="recalcFromFormula(row)" class="chq-grid-input" style="text-align:right;font-weight:800;background:#F0FDF4;border-color:#86EFAC;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.gst_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.itax_5_5_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.sst_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.itax_15_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.xyz_commission" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.total_deduction" class="chq-grid-input" style="text-align:right;font-weight:700;color:#be123c;background:#fff1f2;"></td>
                                             <td class="chq-net-cell">
-                                                <input type="number" step="0.01" x-model.number="row.amount_to_paid_department" class="chq-grid-input" style="text-align:right;font-weight:900;color:#713f12;background:transparent;border-color:#f59e0b;">
+                                                <input type="number" step="1" x-model.number="row.amount_to_paid_department" class="chq-grid-input" style="text-align:right;font-weight:900;color:#713f12;background:transparent;border-color:#f59e0b;">
                                             </td>
                                             <template x-if="showAgprSplit">
                                                 <td style="background:#F0FDFA;font-weight:700;" x-text="fmt(row.agpr_purchased_gst)"></td>
@@ -690,15 +698,15 @@
                                             <td><input type="text" x-model="row.token_number" class="chq-grid-input" style="font-family:monospace;"></td>
                                             <td><input type="text" x-model="row.document_number" class="chq-grid-input" style="font-weight:700;font-family:monospace;"></td>
                                             <td><input type="date" x-model="row.cheque_date" class="chq-grid-input"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.cheque_amount" @input="recalcOfficeRow(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.bill_amount" @input="recalcOfficeRow(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.sst_difference" @input="recalcOfficeProfitOnly(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.vendor_gst_difference" @input="recalcOfficeProfitOnly(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.other_commission" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.our_commission" @input="recalcOfficeProfitOnly(row)" class="chq-grid-input" style="text-align:right;"></td>
-                                            <td><input type="number" step="0.01" min="0" x-model.number="row.ao_commission" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.cheque_amount" @input="recalcOfficeRow(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.bill_amount" @input="recalcOfficeRow(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.sst_difference" @input="recalcOfficeProfitOnly(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.vendor_gst_difference" @input="recalcOfficeProfitOnly(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.other_commission" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.our_commission" @input="recalcOfficeProfitOnly(row)" class="chq-grid-input" style="text-align:right;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.ao_commission" class="chq-grid-input" style="text-align:right;"></td>
                                             <td class="chq-net-cell">
-                                                <input type="number" step="0.01" x-model.number="row.vendor_profit" class="chq-grid-input" style="text-align:right;font-weight:900;color:#713f12;background:transparent;border-color:#f59e0b;">
+                                                <input type="number" step="1" x-model.number="row.vendor_profit" class="chq-grid-input" style="text-align:right;font-weight:900;color:#713f12;background:transparent;border-color:#f59e0b;">
                                             </td>
                                             <td style="white-space:nowrap;">
                                                 <div class="inline-flex items-center justify-center gap-1.5">
@@ -860,6 +868,37 @@
                                 </tr>
                             </tfoot>
                         </table>
+                    </div>
+
+                    <!-- Auto-Close Advance in Ledger Control (P16) -->
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1.5px solid #DDD6FE;background:#FAF5FF;display:flex;flex-direction:column;gap:6px;">
+                        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px;font-weight:800;color:#4C1D95;">
+                            <input type="checkbox" x-model="settleAdvance" style="margin-top:2px;width:15px;height:15px;accent-color:#7C3AED;cursor:pointer;">
+                            <span>
+                                Auto-close Open Advance in Ledger via this Batch ({{ $batch->batch_no ?? $nextBatchNo }})
+                            </span>
+                        </label>
+                        <div style="font-size:11px;font-weight:600;color:#5B21B6;line-height:1.4;padding-left:23px;">
+                            <template x-if="settleAdvance && advanceSummary.net_advance > 0">
+                                <span>
+                                    Saving this Billing Summary automatically posts Credit settlement of
+                                    <strong>Rs. <span x-text="fmt(advanceSummary.net_advance)"></span></strong>
+                                    with Reference No. <strong>{{ $batch->batch_no ?? $nextBatchNo }}</strong> in Advance Ledger (no double entry required).
+                                </span>
+                            </template>
+                            <template x-if="!settleAdvance && advanceSummary.net_advance > 0">
+                                <span style="color:#64748B;">Unchecked — open advance will remain open in Advance Payment Ledger until settled manually or via batch.</span>
+                            </template>
+                            <template x-if="advanceSummary.net_advance <= 0">
+                                <span style="color:#64748B;">No open advance pending settlement for selected department.</span>
+                            </template>
+                            <template x-if="advanceSummary.settled_by_batch">
+                                <div style="margin-top:4px;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:#DCFCE7;border:1px solid #86EFAC;color:#15803D;font-weight:800;">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>Settled Voucher: <span x-text="advanceSummary.settled_voucher_no"></span> (Ref: {{ $batch->batch_no ?? '' }})</span>
+                                </div>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>

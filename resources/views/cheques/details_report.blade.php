@@ -266,15 +266,15 @@
                                                 <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
                                                 <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
                                                 <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
-                                                <td>{{ number_format((float)$c->cheque_amount, 2) }}</td>
-                                                <td style="font-weight:700;">{{ number_format((float)$c->bill_amount, 2) }}</td>
-                                                <td>{{ number_format((float)$c->gst_amount, 2) }}</td>
-                                                <td>{{ number_format((float)$c->itax_5_5_amount, 2) }}</td>
-                                                <td>{{ number_format((float)$c->sst_amount, 2) }}</td>
-                                                <td>{{ number_format((float)$c->itax_15_amount, 2) }}</td>
-                                                <td>{{ number_format((float)$c->xyz_commission, 2) }}</td>
-                                                <td style="font-weight:700;color:#be123c;">{{ number_format((float)$c->total_deduction, 2) }}</td>
-                                                <td class="chq-net-cell">{{ number_format((float)$c->amount_to_paid_department, 2) }}</td>
+                                                <td>{{ number_format((float) round($c->cheque_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td style="font-weight:700;">{{ number_format((float) round($c->bill_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->gst_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->itax_5_5_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->sst_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->itax_15_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->xyz_commission, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td style="font-weight:700;color:#be123c;">{{ number_format((float) round($c->total_deduction, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td class="chq-net-cell">{{ number_format((float) round($c->amount_to_paid_department, 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -287,15 +287,15 @@
                                     <tfoot>
                                         <tr>
                                             <td colspan="5">Total ({{ str_pad((string) $summaryS1['count'], 2, '0', STR_PAD_LEFT) }} Cheques)</td>
-                                            <td>{{ number_format($summaryS1['cheque_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS1['bill_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS1['gst_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS1['itax_5_5_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS1['sst_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS1['itax_15_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS1['xyz_commission'], 2) }}</td>
-                                            <td style="color:#be123c;">{{ number_format($summaryS1['total_deduction'], 2) }}</td>
-                                            <td class="chq-net-cell">{{ number_format($summaryS1['amount_to_paid_department'], 2) }}</td>
+                                            <td>{{ number_format(round($summaryS1['cheque_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS1['bill_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS1['gst_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS1['itax_5_5_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS1['sst_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS1['itax_15_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS1['xyz_commission'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td style="color:#be123c;">{{ number_format(round($summaryS1['total_deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td class="chq-net-cell">{{ number_format(round($summaryS1['amount_to_paid_department'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -346,14 +346,14 @@
                                                 <td style="font-family:monospace;font-weight:700;">{{ $c->token_number }}</td>
                                                 <td style="font-family:monospace;font-weight:800;color:#0a3678;">{{ $c->document_number }}</td>
                                                 <td>{{ $c->cheque_date?->format('d-m-Y') }}</td>
-                                                <td style="font-weight:800;">{{ number_format((float)$c->cheque_amount, 2) }}</td>
-                                                <td style="font-weight:800;">{{ number_format((float)$c->bill_amount, 2) }}</td>
-                                                <td>{{ number_format((float)$c->sst_difference, 2) }}</td>
-                                                <td>{{ number_format((float)$c->vendor_gst_difference, 2) }}</td>
-                                                <td>{{ number_format((float)$c->other_commission, 2) }}</td>
-                                                <td>{{ number_format((float)$c->our_commission, 2) }}</td>
-                                                <td>{{ number_format((float)$c->ao_commission, 2) }}</td>
-                                                <td class="chq-net-cell">{{ number_format((float)$c->vendor_profit, 2) }}</td>
+                                                <td style="font-weight:800;">{{ number_format((float) round($c->cheque_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td style="font-weight:800;">{{ number_format((float) round($c->bill_amount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->sst_difference, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->vendor_gst_difference, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->other_commission, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->our_commission, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td>{{ number_format((float) round($c->ao_commission, 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                                <td class="chq-net-cell">{{ number_format((float) round($c->vendor_profit, 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -366,14 +366,14 @@
                                     <tfoot>
                                         <tr>
                                             <td colspan="7">Grand Total ({{ str_pad((string) $summaryS2['count'], 2, '0', STR_PAD_LEFT) }} Cheques)</td>
-                                            <td>{{ number_format($summaryS2['cheque_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS2['bill_amount'], 2) }}</td>
-                                            <td>{{ number_format($summaryS2['sst_difference'], 2) }}</td>
-                                            <td>{{ number_format($summaryS2['vendor_gst_difference'], 2) }}</td>
-                                            <td>{{ number_format($summaryS2['other_commission'], 2) }}</td>
-                                            <td>{{ number_format($summaryS2['our_commission'], 2) }}</td>
-                                            <td>{{ number_format($summaryS2['ao_commission'], 2) }}</td>
-                                            <td class="chq-net-cell">{{ number_format($summaryS2['vendor_profit'], 2) }}</td>
+                                            <td>{{ number_format(round($summaryS2['cheque_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS2['bill_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS2['sst_difference'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS2['vendor_gst_difference'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS2['other_commission'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS2['our_commission'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td>{{ number_format(round($summaryS2['ao_commission'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                            <td class="chq-net-cell">{{ number_format(round($summaryS2['vendor_profit'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                         </tr>
                                     </tfoot>
                                 </table>

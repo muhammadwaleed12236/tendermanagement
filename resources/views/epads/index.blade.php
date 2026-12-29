@@ -1074,20 +1074,9 @@
                                                                 <a href="{{ route('epads.attachments.view', [$epad, $attItem]) }}"
                                                                    target="_blank"
                                                                    title="Open {{ $docLabel }} ({{ $attItem->file_name }})"
-                                                                   style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; background:{{ $st['bg'] }}; border:1px solid {{ $st['border'] }}; color:{{ $st['color'] }}; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap; max-width:145px; overflow:hidden; text-overflow:ellipsis;">
+                                                                   style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; background:{{ $st['bg'] }}; border:1px solid {{ $st['border'] }}; color:{{ $st['color'] }}; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap; max-width:205px; overflow:hidden; text-overflow:ellipsis;">
                                                                     <i class="{{ $st['icon'] }}" style="font-size:11px; flex-shrink:0;"></i>
                                                                     <span style="overflow:hidden; text-overflow:ellipsis;">{{ $docLabel }}</span>
-                                                                </a>
-                                                                <a href="{{ route('epads.attachments.view', [$epad, $attItem]) }}"
-                                                                   target="_blank"
-                                                                   title="View Document"
-                                                                   style="display:inline-flex; align-items:center; gap:3px; padding:4px 7px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:10.5px; font-weight:700; text-decoration:none; white-space:nowrap;">
-                                                                    <i class="fa-solid fa-eye" style="font-size:10.5px;"></i><span>View</span>
-                                                                </a>
-                                                                <a href="{{ route('epads.attachments.download', [$epad, $attItem]) }}"
-                                                                   class="ep-doc-dl"
-                                                                   title="Download {{ $attItem->file_name }}">
-                                                                    <i class="fa-solid fa-download" style="font-size:11px;" aria-hidden="true"></i>
                                                                 </a>
                                                             </div>
                                                         @endforeach
@@ -1101,18 +1090,9 @@
                                                         <a href="{{ route('epads.download-loi', [$epad, 'inline' => 1]) }}"
                                                            target="_blank"
                                                            title="Open Letter of Intent"
-                                                           style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:6px; background:{{ $st['bg'] }}; border:1px solid {{ $st['border'] }}; color:{{ $st['color'] }}; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap;">
+                                                           style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; background:{{ $st['bg'] }}; border:1px solid {{ $st['border'] }}; color:{{ $st['color'] }}; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap;">
                                                             <i class="{{ $st['icon'] }}" style="font-size:11px;"></i>
                                                             <span>Letter of Intent</span>
-                                                        </a>
-                                                        <a href="{{ route('epads.download-loi', [$epad, 'inline' => 1]) }}"
-                                                           target="_blank"
-                                                           title="View Document"
-                                                           style="display:inline-flex; align-items:center; gap:3px; padding:4px 7px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:10.5px; font-weight:700; text-decoration:none; white-space:nowrap;">
-                                                            <i class="fa-solid fa-eye" style="font-size:10.5px;"></i><span>View</span>
-                                                        </a>
-                                                        <a href="{{ route('epads.download-loi', $epad) }}" class="ep-doc-dl" title="Download Document">
-                                                            <i class="fa-solid fa-download" style="font-size:11px;" aria-hidden="true"></i>
                                                         </a>
                                                     </div>
                                                 @else

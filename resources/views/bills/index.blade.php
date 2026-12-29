@@ -246,11 +246,11 @@
                                         </span>
                                     </td>
                                     <td class="p-4">
-                                        <div class="text-xs font-medium text-slate-700">Gross: PKR {{ number_format($bill->gross_amount, 2) }}</div>
-                                        <div class="text-[11px] text-rose-500">Tax: -PKR {{ number_format($bill->tax_deduction, 2) }}</div>
+                                        <div class="text-xs font-medium text-slate-700">Gross: PKR {{ number_format((float) round((float) $bill->gross_amount, 0, PHP_ROUND_HALF_UP), 0) }}</div>
+                                        <div class="text-[11px] text-rose-500">Tax: -PKR {{ number_format((float) round((float) $bill->tax_deduction, 0, PHP_ROUND_HALF_UP), 0) }}</div>
                                     </td>
                                     <td class="p-4 font-extrabold text-slate-900">
-                                        PKR {{ number_format($bill->net_amount, 2) }}
+                                        PKR {{ number_format((float) round((float) $bill->net_amount, 0, PHP_ROUND_HALF_UP), 0) }}
                                     </td>
                                     <td class="p-4">
                                         @php

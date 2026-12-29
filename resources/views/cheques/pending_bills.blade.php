@@ -149,7 +149,7 @@
                                 <td style="font-weight:700;">{{ $b['company_name'] }}</td>
                                 <td>{{ strtoupper(str_replace('_', ' ', $b['tax_type'])) }}{{ $b['gst_rate'] > 0 ? ' (' . $b['gst_rate'] . '%)' : '' }}</td>
                                 <td>{{ $b['invoice_date'] }}</td>
-                                <td style="font-weight:800;">Rs. {{ number_format($b['bill_amount'], 2) }}</td>
+                                <td style="font-weight:800;">Rs. {{ number_format(round($b['bill_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                                 <td>
                                     <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;background:#FEE2E2;color:#B91C1C;font-size:11px;font-weight:800;">Pending Cheque</span>
                                 </td>
@@ -163,7 +163,7 @@
                     <tfoot>
                         <tr>
                             <td colspan="7">Total Pending Bills ({{ number_format($summary['count']) }})</td>
-                            <td class="chq-net-cell">Rs. {{ number_format($summary['total_amount'], 2) }}</td>
+                            <td class="chq-net-cell">Rs. {{ number_format(round($summary['total_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                             <td></td>
                         </tr>
                     </tfoot>

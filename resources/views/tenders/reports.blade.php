@@ -1202,12 +1202,13 @@
         .tcm-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 100;
-            padding: 16px;
+            z-index: 9990;
+            padding: 20px;
         }
 
         .tcm-modal-backdrop.open {
@@ -1225,8 +1226,8 @@
         }
         .tcm-view-box {
             width: 100%;
-            max-width: 1020px;
-            max-height: 92vh;
+            max-width: 1060px;
+            max-height: 90vh;
             background: #F4F7FB;
             border-radius: 16px;
             border: 2px solid #1565C0;
@@ -1236,11 +1237,13 @@
             flex-direction: column;
         }
         .tcm-view-scroll {
-            padding: 16px 18px;
+            padding: 14px 16px;
             overflow-y: auto;
+            flex: 1 1 auto;
+            min-height: 0;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
         .tcm-view-strip {
             background: #FFFFFF;
@@ -1305,14 +1308,65 @@
             padding: 9px 10px;
             text-align: center;
         }
+        .tcm-sd-mini-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #EEF2F7;
+        }
+        .tcm-sd-mini {
+            border-radius: 9px;
+            padding: 8px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 9px;
+        }
+        .tcm-sd-mini > div {
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: center;
+        }
+        .tcm-fin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            padding: 12px;
+        }
+        .tcm-fin-box {
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+        .tcm-fin-box > div {
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: center;
+        }
+        .tcm-fin-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #FFFFFF;
+            flex-shrink: 0;
+        }
 
         .tcm-modal-head {
             background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
             color: #FFFFFF;
-            padding: 13px 18px;
+            padding: 12px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-shrink: 0;
             font-weight: 700;
             font-size: 15px;
         }
@@ -1844,6 +1898,10 @@
                                         $cStart = $tender->contract_commencement_date ?: $tender->award_start_date;
                                         $cEnd = $tender->contract_completion_date ?: ($cStart && $tender->award_completion_days ? $cStart->copy()->addDays((int) $tender->award_completion_days) : null);
                                         $cDuration = $cStart && $cEnd ? ($cStart->diffInDays($cEnd) . ' Days') : ($tender->award_completion_days ? ($tender->award_completion_days . ' Days') : '—');
+                                        $tPurchaseCost = (float) $tender->tspPurchases->sum(fn ($p) => (float) $p->items->sum('amount'));
+                                        $tSalesAmount = (float) $tender->tspSales->sum(fn ($s) => (float) $s->items->sum('amount'));
+                                        $tGrossProfit = $tSalesAmount - $tPurchaseCost;
+                                        $tProfitMargin = $tSalesAmount > 0 ? (number_format(($tGrossProfit / $tSalesAmount) * 100, 2) . '%') : '-';
                                         $tcmViewPayload = [
                                             'tender_no' => $tender->effective_tender_no,
                                             'title' => $tender->title ?: ($tender->description ?: '—'),
@@ -1866,6 +1924,11 @@
                                             'end_date' => $cEnd ? $cEnd->format('d-M-Y') : '—',
                                             'duration' => $cDuration,
                                             'has_bill' => (bool) $latestBill,
+                                            'purchase_cost' => number_format($tPurchaseCost, 2),
+                                            'sales_amount' => number_format($tSalesAmount, 2),
+                                            'gross_profit' => number_format($tGrossProfit, 2),
+                                            'gross_profit_neg' => $tGrossProfit < 0,
+                                            'profit_margin' => $tProfitMargin,
                                             'inv_no' => $invNumber ?: '—',
                                             'inv_date' => $invNumber ? ($invDate ?: '—') : '—',
                                             'inv_amount' => $invNumber ? ('PKR ' . number_format($invAmount, 2)) : '—',
@@ -2244,17 +2307,31 @@
                         </table>
                     </div>
 
-                    <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
                         <div class="tcm-view-card">
                             <div class="tcm-view-card-head"><i class="fa-solid fa-calendar-check"></i><span>Status &amp; Dates</span></div>
+                            <div class="tcm-sd-mini-row">
+                                <div id="tcmVSdStatusBox" class="tcm-sd-mini" style="background:#ECFDF5; border:1px solid #86EFAC;">
+                                    <span style="width:32px;height:32px;border-radius:8px;background:#DCFCE7;color:#16A34A;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><i id="tcmVSdStatusIcon" class="fa-solid fa-trophy"></i></span>
+                                    <div>
+                                        <div style="font-size:10.5px; color:#64748B; font-weight:700;">Tender Status</div>
+                                        <div id="tcmVKvStatus" style="font-size:13.5px; color:#15803D; font-weight:800;">Awarded</div>
+                                    </div>
+                                </div>
+                                <div class="tcm-sd-mini" style="background:#EFF6FF; border:1px solid #93C5FD;">
+                                    <span style="width:32px;height:32px;border-radius:8px;background:#DBEAFE;color:#0866D9;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-calendar-days"></i></span>
+                                    <div>
+                                        <div style="font-size:10.5px; color:#64748B; font-weight:700;">Contract Duration</div>
+                                        <div id="tcmVKvDuration" style="font-size:13.5px; color:#0B2863; font-weight:800;">—</div>
+                                    </div>
+                                </div>
+                            </div>
                             <table class="tcm-view-kv">
                                 <tbody>
-                                    <tr><td>Tender Status</td><td id="tcmVKvStatus">—</td></tr>
-                                    <tr><td>Award / LOI Date</td><td id="tcmVKvLoiDate">—</td></tr>
-                                    <tr><td>Work Order Date</td><td id="tcmVKvWoDate">—</td></tr>
-                                    <tr><td>Contract Start Date</td><td id="tcmVKvStartDate">—</td></tr>
-                                    <tr><td>Contract End Date</td><td id="tcmVKvEndDate">—</td></tr>
-                                    <tr><td>Contract Duration</td><td id="tcmVKvDuration">—</td></tr>
+                                    <tr><td><i class="fa-solid fa-award text-slate-400 mr-1.5"></i>Award / LOI Date</td><td id="tcmVKvLoiDate">—</td></tr>
+                                    <tr><td><i class="fa-solid fa-file-signature text-slate-400 mr-1.5"></i>Work Order Date</td><td id="tcmVKvWoDate">—</td></tr>
+                                    <tr><td><i class="fa-solid fa-play text-slate-400 mr-1.5"></i>Contract Start Date</td><td id="tcmVKvStartDate">—</td></tr>
+                                    <tr><td><i class="fa-regular fa-flag text-slate-400 mr-1.5"></i>Contract End Date</td><td id="tcmVKvEndDate">—</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -2262,16 +2339,19 @@
                         <div class="tcm-view-card">
                             <div class="tcm-view-card-head"><i class="fa-solid fa-sack-dollar"></i><span>Tender Amounts (PKR)</span></div>
                             <div class="tcm-view-mini-grid">
-                                <div class="tcm-view-mini">
-                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Tender Fee</div>
+                                <div class="tcm-view-mini" style="background:#EFF6FF; border-color:#93C5FD;">
+                                    <div style="margin-bottom:3px;color:#0866D9;font-size:14px;"><i class="fa-solid fa-circle-dollar-to-slot"></i></div>
+                                    <div style="font-size:10.5px; color:#64748B; font-weight:700;">Tender Fee</div>
                                     <div id="tcmVMiniFee" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
                                 </div>
-                                <div class="tcm-view-mini">
-                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Work Order / Award</div>
+                                <div class="tcm-view-mini" style="background:#FFFBEB; border-color:#FDE68A;">
+                                    <div style="margin-bottom:3px;color:#D97706;font-size:14px;"><i class="fa-solid fa-handshake"></i></div>
+                                    <div style="font-size:10.5px; color:#64748B; font-weight:700;">Work Order / Award Value</div>
                                     <div id="tcmVMiniAward" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
                                 </div>
-                                <div class="tcm-view-mini">
-                                    <div style="font-size:11px; color:#64748B; font-weight:700;">Budget (PKR)</div>
+                                <div class="tcm-view-mini" style="background:#ECFDF5; border-color:#86EFAC;">
+                                    <div style="margin-bottom:3px;color:#16A34A;font-size:14px;"><i class="fa-solid fa-wallet"></i></div>
+                                    <div style="font-size:10.5px; color:#64748B; font-weight:700;">Budget (PKR)</div>
                                     <div id="tcmVMiniBudget" style="font-size:14.5px; color:#0B2863; font-weight:800; margin-top:2px;">0.00</div>
                                 </div>
                             </div>
@@ -2296,21 +2376,57 @@
                         </div>
                     </div>
 
-                    <div class="tcm-view-card">
-                        <div class="tcm-view-card-head"><i class="fa-solid fa-receipt"></i><span>Invoice / Billing Summary</span></div>
-                        <div style="padding:10px;">
-                            <table class="tcm-table" style="min-width:0;">
-                                <thead>
-                                    <tr>
-                                        <th>Invoice No.</th>
-                                        <th>Invoice Date</th>
-                                        <th>Invoice Amount (PKR)</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tcmVInvBody"></tbody>
-                            </table>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="tcm-view-card">
+                            <div class="tcm-view-card-head"><i class="fa-solid fa-receipt"></i><span>Invoice / Billing Summary</span></div>
+                            <div style="padding:10px;">
+                                <table class="tcm-table" style="min-width:0;">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice No.</th>
+                                            <th>Invoice Date</th>
+                                            <th>Invoice Amount (PKR)</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tcmVInvBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tcm-view-card">
+                            <div class="tcm-view-card-head"><i class="fa-solid fa-chart-simple"></i><span>Financial Summary</span></div>
+                            <div class="tcm-fin-grid">
+                                <div class="tcm-fin-box" style="background:#EFF6FF; border:1px solid #93C5FD;">
+                                    <span class="tcm-fin-ico" style="background:linear-gradient(180deg,#1E88E5,#0866D9);"><i class="fa-solid fa-cart-shopping"></i></span>
+                                    <div>
+                                        <div style="font-size:11px; color:#64748B; font-weight:700;">Purchase Cost</div>
+                                        <div id="tcmVFinPurchase" style="font-size:14.5px; color:#0B2863; font-weight:800;">PKR 0.00</div>
+                                    </div>
+                                </div>
+                                <div class="tcm-fin-box" style="background:#F5F3FF; border:1px solid #C4B5FD;">
+                                    <span class="tcm-fin-ico" style="background:linear-gradient(180deg,#9333EA,#6D28D9);"><i class="fa-solid fa-chart-column"></i></span>
+                                    <div>
+                                        <div style="font-size:11px; color:#64748B; font-weight:700;">Sales Amount</div>
+                                        <div id="tcmVFinSales" style="font-size:14.5px; color:#0B2863; font-weight:800;">PKR 0.00</div>
+                                    </div>
+                                </div>
+                                <div class="tcm-fin-box" style="background:#ECFDF5; border:1px solid #86EFAC;">
+                                    <span class="tcm-fin-ico" style="background:linear-gradient(180deg,#22C55E,#15803D);"><i class="fa-solid fa-sack-dollar"></i></span>
+                                    <div>
+                                        <div style="font-size:11px; color:#64748B; font-weight:700;">Gross Profit</div>
+                                        <div id="tcmVFinProfit" style="font-size:14.5px; color:#15803D; font-weight:800;">PKR 0.00</div>
+                                    </div>
+                                </div>
+                                <div class="tcm-fin-box" style="background:#FFF1F2; border:1px solid #FDA4AF;">
+                                    <span class="tcm-fin-ico" style="background:linear-gradient(180deg,#F43F5E,#E11D48);"><i class="fa-solid fa-percent"></i></span>
+                                    <div>
+                                        <div style="font-size:11px; color:#64748B; font-weight:700;">Profit Margin</div>
+                                        <div id="tcmVFinMargin" style="font-size:14.5px; color:#0B2863; font-weight:800;">-</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2431,7 +2547,30 @@
             document.getElementById('tcmVKvBidSec').innerHTML = 'PKR ' + (d.bid_security || '0.00') + ' <span class="tcm-pill tcm-pill-blue">' + (d.bid_security_status || '-') + '</span>';
             document.getElementById('tcmVKvPerfSec').innerHTML = 'PKR ' + (d.perf_security || '0.00') + ' <span class="tcm-pill tcm-pill-blue">' + (d.perf_security_status || '-') + '</span>';
 
-            document.getElementById('tcmVKvStatus').innerHTML = '<span class="tcm-pill tcm-pill-green"><i class="fa-solid fa-trophy"></i> ' + (d.status_label || 'Pending') + '</span>';
+            document.getElementById('tcmVKvStatus').textContent = d.status_label || 'Pending';
+            var sdBox = document.getElementById('tcmVSdStatusBox');
+            if (sdBox) {
+                if (d.status_kind === 'won') {
+                    sdBox.style.background = '#ECFDF5'; sdBox.style.borderColor = '#86EFAC';
+                    document.getElementById('tcmVKvStatus').style.color = '#15803D';
+                } else if (d.status_kind === 'lost') {
+                    sdBox.style.background = '#FEE2E2'; sdBox.style.borderColor = '#FCA5A5';
+                    document.getElementById('tcmVKvStatus').style.color = '#DC2626';
+                } else {
+                    sdBox.style.background = '#FEF3C7'; sdBox.style.borderColor = '#FDE68A';
+                    document.getElementById('tcmVKvStatus').style.color = '#B45309';
+                }
+            }
+            var topPill = document.getElementById('tcmVStatusPill');
+            if (topPill) {
+                if (d.status_kind === 'won') {
+                    topPill.style.background = '#DCFCE7'; topPill.style.borderColor = '#86EFAC'; topPill.style.color = '#15803D';
+                } else if (d.status_kind === 'lost') {
+                    topPill.style.background = '#FEE2E2'; topPill.style.borderColor = '#FCA5A5'; topPill.style.color = '#DC2626';
+                } else {
+                    topPill.style.background = '#FEF3C7'; topPill.style.borderColor = '#FDE68A'; topPill.style.color = '#B45309';
+                }
+            }
             document.getElementById('tcmVKvLoiDate').textContent = d.loi_date || '—';
             document.getElementById('tcmVKvWoDate').textContent = d.wo_date || '—';
             document.getElementById('tcmVKvStartDate').textContent = d.start_date || '—';
@@ -2441,6 +2580,13 @@
             document.getElementById('tcmVMiniFee').textContent = d.tender_fee || '0.00';
             document.getElementById('tcmVMiniAward').textContent = d.award_val || '0.00';
             document.getElementById('tcmVMiniBudget').textContent = d.budget || '0.00';
+
+            document.getElementById('tcmVFinPurchase').textContent = 'PKR ' + (d.purchase_cost || '0.00');
+            document.getElementById('tcmVFinSales').textContent = 'PKR ' + (d.sales_amount || '0.00');
+            var profitEl = document.getElementById('tcmVFinProfit');
+            profitEl.textContent = 'PKR ' + (d.gross_profit || '0.00');
+            profitEl.style.color = d.gross_profit_neg ? '#DC2626' : '#15803D';
+            document.getElementById('tcmVFinMargin').textContent = d.profit_margin || '-';
 
             var docStyles = {
                 'Tender Document': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-file-lines' },

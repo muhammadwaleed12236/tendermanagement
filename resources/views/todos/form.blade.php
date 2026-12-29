@@ -522,7 +522,19 @@
                                 </div>
                             </div>
 
-                            {{-- 5. Due Date --}}
+                            {{-- 5. Create Date --}}
+                            <div class="tdl-field-row">
+                                <div class="tdl-field-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                </div>
+                                <div class="tdl-field-box">
+                                    <label class="tdl-label">Create Date <span class="tdl-req">*</span></label>
+                                    <input type="date" name="create_date" id="tdlCreateDate" value="{{ old('create_date', ($todo && $todo->created_at) ? $todo->created_at->format('Y-m-d') : date('Y-m-d')) }}" class="tdl-input" required oninput="tdlDirty=true;">
+                                    @error('create_date')<div class="tdl-error">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+
+                            {{-- 6. Due Date --}}
                             <div class="tdl-field-row">
                                 <div class="tdl-field-icon" aria-hidden="true">
                                     <i class="fa-solid fa-calendar-days"></i>
@@ -532,23 +544,6 @@
                                     <input type="date" name="due_date" id="tdlDueDate" value="{{ old('due_date', optional($todo?->due_date)->format('Y-m-d')) }}" class="tdl-input" required onchange="tdlDirty=true; tdlCheckPastDate(this.value);">
                                     <div id="tdlPastDateWarn" style="display:none; font-size:11.5px; font-weight:600; color:#B45309; margin-top:4px;">Warning: Selected due date is in the past; non-completed tasks will show as Overdue.</div>
                                     @error('due_date')<div class="tdl-error">{{ $message }}</div>@enderror
-                                </div>
-                            </div>
-
-                            {{-- 6. Assigned To --}}
-                            <div class="tdl-field-row">
-                                <div class="tdl-field-icon" aria-hidden="true">
-                                    <i class="fa-solid fa-user-check"></i>
-                                </div>
-                                <div class="tdl-field-box">
-                                    <label class="tdl-label">Assigned To</label>
-                                    <select name="assigned_to" class="tdl-select" onchange="tdlDirty=true;">
-                                        <option value="">Select User / Person...</option>
-                                        @foreach($users as $u)
-                                            <option value="{{ $u->id }}" {{ (string) old('assigned_to', $todo?->assigned_to) === (string) $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('assigned_to')<div class="tdl-error">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                         </div>

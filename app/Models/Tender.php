@@ -202,6 +202,16 @@ class Tender extends Model
         return $this->hasMany(Bill::class);
     }
 
+    public function tspPurchases(): HasMany
+    {
+        return $this->hasMany(TspPurchase::class, 'tender_id');
+    }
+
+    public function tspSales(): HasMany
+    {
+        return $this->hasMany(TspSale::class, 'tender_id');
+    }
+
     public function financialHistories(): HasMany
     {
         return $this->hasMany(TenderFinancialHistory::class)->latest('action_date');

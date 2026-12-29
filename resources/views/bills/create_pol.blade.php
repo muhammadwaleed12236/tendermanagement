@@ -296,6 +296,75 @@
             box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.13);
         }
 
+        .pol-top-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        @media (min-width: 1024px) {
+            .pol-top-row {
+                grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+            }
+        }
+        .pol-ctx-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+        }
+        @media (min-width: 640px) {
+            .pol-ctx-grid {
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+            }
+            .pol-span-12 { grid-column: span 12 / span 12; min-width: 0; }
+            .pol-span-6 { grid-column: span 6 / span 6; min-width: 0; }
+            .pol-span-4 { grid-column: span 4 / span 4; min-width: 0; }
+            .pol-span-3 { grid-column: span 3 / span 3; min-width: 0; }
+            .pol-span-2 { grid-column: span 2 / span 2; min-width: 0; }
+        }
+        .pol-serial-tip-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .pol-serial-tip-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .pol-serial-tip-btn.is-danger { background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; }
+        .pol-serial-tip-btn.is-ok { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .pol-serial-tip-btn.is-muted { background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; }
+        .pol-serial-tip-pop {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 6px);
+            right: 0;
+            min-width: 185px;
+            max-width: 240px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: #0F172A;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.35;
+            white-space: normal;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+            z-index: 60;
+            pointer-events: none;
+        }
+        .pol-serial-tip-wrap:hover .pol-serial-tip-pop,
+        .pol-serial-tip-btn:focus .pol-serial-tip-pop {
+            display: block;
+        }
+
         /* Lock PDF Wave Compliance Cards */
         .bill-comp-grid {
             display: grid;
@@ -508,9 +577,9 @@
                 <input type="hidden" id="company_sst" name="sst_number" value="{{ $initialSst }}">
 
                 <!-- Top Context & Budget Compliance Row -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 mb-3.5">
+                <div class="pol-top-row">
                     <!-- Left: Department & Vendor Context -->
-                    <div class="lg:col-span-7 pol-card">
+                    <div class="pol-card">
                         <div class="pol-section-bar">
                             <div class="pol-tab-left">
                                 <div class="pol-curved-tab">
@@ -524,8 +593,8 @@
                         </div>
 
                         <div class="pol-card-body">
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                                <div class="sm:col-span-12">
+                            <div class="pol-ctx-grid">
+                                <div class="pol-span-12">
                                     <label class="pol-field-label" for="department_select">Organization / Department <span class="text-red-600">*</span></label>
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
                                         <option value="">-- Select Organization --</option>
@@ -565,13 +634,13 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="sm:col-span-6">
+                                <div class="pol-span-6">
                                     <label class="pol-field-label" for="budget_head_select">POL Account Head</label>
                                     <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="pol-select">
                                         <option value="">-- Optional Head --</option>
                                     </select>
                                 </div>
-                                <div class="sm:col-span-6">
+                                <div class="pol-span-6">
                                     <label class="pol-field-label" for="company_select">POL Supplier / Company</label>
                                     <select name="company_id" id="company_select" onchange="updatePolCompanyContext(true)" class="pol-select">
                                         @foreach($companies as $company)
@@ -589,26 +658,28 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="sm:col-span-3">
+                                <div class="pol-span-3">
                                     <label class="pol-field-label" for="cost_center_input">Cost Centre</label>
                                     <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center', $isEdit ? ($bill->cost_center ?? '') : '') }}"
                                            placeholder="e.g. KA-6914" class="pol-input">
                                 </div>
-                                <div class="sm:col-span-3">
-                                    <label class="pol-field-label" for="bill_number_input">Bill # <span class="text-red-600">*</span></label>
+                                <div class="pol-span-4">
+                                    <label class="pol-field-label" for="bill_number_input" style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                                        <span>Bill # <span class="text-red-600">*</span></span>
+                                        <span id="pol_company_serial_status" class="pol-serial-tip-wrap"></span>
+                                    </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input">
-                                    <div id="pol_company_serial_status" style="font-size:10.5px;margin-top:4px;line-height:1.25;"></div>
                                 </div>
-                                <div class="sm:col-span-4">
+                                <div class="pol-span-3">
                                     <label class="pol-field-label" for="invoice_date_input">Bill Date <span class="text-red-600">*</span></label>
                                     <input type="date" name="invoice_date" id="invoice_date_input" required
                                            value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
-                                           style="font-size:12px;padding:0 8px;" class="pol-input">
+                                           style="font-size:12px;padding:0 7px;" class="pol-input">
                                 </div>
-                                <div class="sm:col-span-2">
+                                <div class="pol-span-2">
                                     <label class="pol-field-label" for="quarter_select">Quarter</label>
-                                    <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;padding:0 22px 0 8px;">
+                                    <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
                                         <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                         <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
                                         <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
@@ -620,7 +691,7 @@
                     </div>
 
                     <!-- Right: Lock PDF Budget Compliance Cards -->
-                    <div class="lg:col-span-5 pol-card" id="budget-alert-box">
+                    <div class="pol-card" id="budget-alert-box">
                         <div class="pol-section-bar">
                             <div class="pol-tab-left">
                                 <div class="pol-curved-tab">
@@ -721,7 +792,9 @@
         let activeHeadBalance = null;
 
         function fmtMoney(n) {
-            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const v = Number(n || 0);
+            const r = v < 0 ? -Math.round(Math.abs(v)) : Math.round(v);
+            return r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
         }
 
         function handlePolBillDateChange(dateStr) {
@@ -801,7 +874,7 @@
 
             if (polIsEditMode) {
                 billEl.style.borderColor = '';
-                statusEl.innerHTML = '<span style="color:#475569;font-weight:600;">Edit Mode</span>';
+                statusEl.innerHTML = '<span class="pol-serial-tip-btn is-muted"><i class="fa-solid fa-lock"></i><span class="pol-serial-tip-pop">Edit Mode (Existing Bill #)</span></span>';
                 return;
             }
 
@@ -809,7 +882,7 @@
             if (!info) {
                 billEl.style.borderColor = '';
                 if (isUserChange) billEl.value = '';
-                statusEl.innerHTML = '<span style="color:#64748B;">Select POL company</span>';
+                statusEl.innerHTML = '<span class="pol-serial-tip-btn is-muted"><i class="fa-solid fa-circle-info"></i><span class="pol-serial-tip-pop">Select POL company to load free Bill No.</span></span>';
                 return;
             }
 
@@ -820,7 +893,7 @@
                 }
                 if (inlineEl) inlineEl.value = billEl.value;
                 billEl.style.borderColor = '#DC2626';
-                statusEl.innerHTML = '<span style="color:#B91C1C;font-weight:800;"><i class="fa-solid fa-triangle-exclamation"></i> 0 free Bill No. — <a href="{{ route('bill-serials.index') }}" class="underline font-extrabold text-red-700">Add Serials</a></span>';
+                statusEl.innerHTML = '<a href="{{ route('bill-serials.index') }}" class="pol-serial-tip-btn is-danger" title="0 free Bill No. — Click to Add Serials"><i class="fa-solid fa-triangle-exclamation"></i><span class="pol-serial-tip-pop"><strong style="color:#FCA5A5;">0 Free Bill No.</strong><br>Click icon to add serials in Master Data.</span></a>';
                 return;
             }
 
@@ -830,7 +903,7 @@
                 billEl.value = info.next_bill_no || freeNos[0] || '';
             }
             if (inlineEl) inlineEl.value = billEl.value;
-            statusEl.innerHTML = '<span style="color:#15803D;font-weight:700;">Free: ' + info.free_count + ' | Serial: ' + (info.next_serial_no || '-') + '</span>';
+            statusEl.innerHTML = '<span class="pol-serial-tip-btn is-ok"><i class="fa-solid fa-circle-check"></i><span class="pol-serial-tip-pop"><strong style="color:#86EFAC;">Free: ' + info.free_count + '</strong> &bull; Next Serial: ' + (info.next_serial_no || '-') + '</span></span>';
         }
 
         function updatePolCompanyContext(isUserChange = true) {

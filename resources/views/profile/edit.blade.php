@@ -1,9 +1,7 @@
 @php
     $roleDisplay = $user->role === 'admin' ? 'Administrator' : ucwords(str_replace('_', ' ', (string) $user->role));
     $statusDisplay = ucfirst((string) ($user->status ?: 'active'));
-    $avatarUrl = ($user->avatar_path && file_exists(public_path('storage/' . $user->avatar_path)))
-        ? asset('storage/' . $user->avatar_path)
-        : null;
+    $avatarUrl = $user->avatarUrl();
     $initials = '';
     foreach (array_slice(preg_split('/\s+/', trim((string) $user->name)), 0, 2) as $p) {
         $initials .= strtoupper(mb_substr($p, 0, 1));
@@ -275,7 +273,7 @@
                         </span>
                         <div>
                             <h1 class="text-[18px] font-extrabold m-0 leading-tight">My Profile</h1>
-                            <p class="text-[12px] text-sky-100 m-0">Personal Account Overview, Credentials, Appearance &amp; Security Settings</p>
+                            <p class="text-[12px] text-sky-100 m-0">Personal Account Overview, Credentials &amp; Security Settings</p>
                         </div>
                     </div>
 
@@ -315,10 +313,6 @@
                             <button type="button" @click="tab = 'password'" class="prof-tab-btn" :class="{ 'is-active': tab === 'password' }">
                                 <i class="fa-solid fa-lock"></i>
                                 <span>Change Password</span>
-                            </button>
-                            <button type="button" @click="tab = 'appearance'" class="prof-tab-btn" :class="{ 'is-active': tab === 'appearance' }">
-                                <i class="fa-solid fa-palette"></i>
-                                <span>Appearance</span>
                             </button>
                             <button type="button" @click="tab = 'notifications'" class="prof-tab-btn" :class="{ 'is-active': tab === 'notifications' }">
                                 <i class="fa-solid fa-bell"></i>
@@ -467,11 +461,55 @@
                                         @csrf
                                         <label class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0052B4] to-[#0866D9] text-white text-xs font-extrabold cursor-pointer shadow hover:opacity-95 transition">
                                             <i class="fa-solid fa-camera"></i>
-                                            <span>Change Photo</span>
-                                            <input type="file" name="avatar" accept="image/*" class="hidden" onchange="document.getElementById('avatarUploadForm').submit()">
+                                            <span id="avatarUploadBtnText">Change Photo</span>
+                                            <input type="file" name="avatar" id="avatarFileInput" accept="image/jpeg,image/png,image/webp,image/*" class="hidden" onchange="handleAvatarFileChange(this)">
                                         </label>
                                     </form>
                                     <span class="text-[11px] font-medium text-slate-500 text-center">JPG, PNG or WEBP (Max 4 MB)</span>
+                                    <script>
+                                        function handleAvatarFileChange(input) {
+                                            const form = document.getElementById('avatarUploadForm');
+                                            const labelText = document.getElementById('avatarUploadBtnText');
+                                            const file = input?.files?.[0];
+                                            if (!file || !form) return;
+                                            if (labelText) labelText.textContent = 'Uploading...';
+                                            // Resize large images client-side so uploads >1.5MB stay well under server 2MB limits
+                                            if (file.size <= 1500000 || !file.type.startsWith('image/')) {
+                                                form.submit();
+                                                return;
+                                            }
+                                            const reader = new FileReader();
+                                            reader.onload = function (ev) {
+                                                const img = new Image();
+                                                img.onload = function () {
+                                                    const maxDim = 900;
+                                                    let w = img.width, h = img.height;
+                                                    if (w > maxDim || h > maxDim) {
+                                                        const ratio = Math.min(maxDim / w, maxDim / h);
+                                                        w = Math.round(w * ratio);
+                                                        h = Math.round(h * ratio);
+                                                    }
+                                                    const canvas = document.createElement('canvas');
+                                                    canvas.width = w;
+                                                    canvas.height = h;
+                                                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                                                    canvas.toBlob(function (blob) {
+                                                        if (blob) {
+                                                            const compressed = new File([blob], (file.name || 'avatar').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+                                                            const dt = new DataTransfer();
+                                                            dt.items.add(compressed);
+                                                            input.files = dt.files;
+                                                        }
+                                                        form.submit();
+                                                    }, 'image/jpeg', 0.86);
+                                                };
+                                                img.onerror = function () { form.submit(); };
+                                                img.src = ev.target.result;
+                                            };
+                                            reader.onerror = function () { form.submit(); };
+                                            reader.readAsDataURL(file);
+                                        }
+                                    </script>
                                 </div>
                             </div>
 
@@ -523,40 +561,7 @@
                             </form>
                         </div>
 
-                        <!-- TAB 3: APPEARANCE -->
-                        <div x-show="tab === 'appearance'" style="display:none;">
-                            <div class="prof-pill-title mb-4">
-                                <i class="fa-solid fa-palette text-[#0866D9]"></i>
-                                <span>Appearance &amp; Typography</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="p-4 rounded-xl border border-[#C9E1FF] bg-[#F8FBFF]">
-                                    <div class="text-sm font-extrabold text-[#0B2863] flex items-center gap-2">
-                                        <i class="fa-solid fa-swatchbook text-[#0866D9]"></i> Color Theme Setting
-                                    </div>
-                                    <p class="text-xs text-slate-600 mt-1.5 mb-3">Customize software color theme globally or independently per module with live preview &amp; default restore.</p>
-                                    @if($user->isAdmin() || $user->hasPermission('users.manage'))
-                                        <a href="{{ route('settings.color-theme') }}" class="px-4 py-2 rounded-lg bg-[#0866D9] text-white text-xs font-bold no-underline inline-flex items-center gap-2">
-                                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Color Theme Setting
-                                        </a>
-                                    @endif
-                                </div>
-                                <div class="p-4 rounded-xl border border-[#C9E1FF] bg-[#F8FBFF]">
-                                    <div class="text-sm font-extrabold text-[#0B2863] flex items-center gap-2">
-                                        <i class="fa-solid fa-font text-[#0866D9]"></i> Font System Setting
-                                    </div>
-                                    <p class="text-xs text-slate-600 mt-1.5 mb-3">Control Inter typography weights &amp; font sizes globally or per module without altering theme colors.</p>
-                                    @if($user->isAdmin() || $user->hasPermission('users.manage'))
-                                        <a href="{{ route('settings.font-system') }}" class="px-4 py-2 rounded-lg bg-[#0866D9] text-white text-xs font-bold no-underline inline-flex items-center gap-2">
-                                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Font System Setting
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- TAB 4: NOTIFICATION SETTINGS -->
+                        <!-- TAB 3: NOTIFICATION SETTINGS -->
                         <div x-show="tab === 'notifications'" style="display:none;">
                             <div class="prof-pill-title mb-4">
                                 <i class="fa-solid fa-bell text-[#0866D9]"></i>

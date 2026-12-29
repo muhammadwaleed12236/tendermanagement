@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\AdvanceTransaction;
 use App\Models\Bill;
+use App\Models\ChequeBatch;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\Tender;
@@ -16,6 +17,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AdvancePaymentController extends Controller
@@ -258,15 +261,19 @@ class AdvancePaymentController extends Controller
             'contact_person' => 'required|string|max:180',
             'contact_no' => 'required|string|max:40',
             'cost_centre' => 'required|string|max:60',
+            'reference_no' => 'nullable|string|max:120',
             'description' => 'required|string|max:1000',
             'debit_amount' => 'nullable|numeric|min:0|max:999999999999',
             'credit_amount' => 'nullable|numeric|min:0|max:999999999999',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
             'idempotency_token' => 'nullable|string|max:64',
         ], [
             'department_id.required' => 'Department Name is required.',
             'contact_person.required' => 'Contact Person is required.',
             'contact_no.required' => 'Contact No. is required.',
             'cost_centre.required' => 'Cost Centre is required.',
+            'attachment.max' => 'Attachment must not exceed 10 MB.',
+            'attachment.mimes' => 'Attachment supports PDF, DOC, DOCX, JPEG, PNG, or ZIP only.',
         ]);
 
         $debit = round((float) ($validated['debit_amount'] ?? 0), 2);
@@ -284,13 +291,22 @@ class AdvancePaymentController extends Controller
         $type = $debit >= $credit ? AdvanceTransaction::TYPE_DEBIT : AdvanceTransaction::TYPE_CREDIT;
         $primaryAmt = $debit > 0 ? $debit : $credit;
 
-        $tx = DB::transaction(function () use ($department, $validated, $debit, $credit, $type, $primaryAmt, $token) {
-            $created = AdvanceTransaction::create([
+        $attachmentPath = null;
+        $attachmentName = null;
+        if ($request->hasFile('attachment') && Schema::hasColumn('advance_transactions', 'attachment_path')) {
+            $file = $request->file('attachment');
+            $attachmentPath = $file->store('advance_attachments', 'public');
+            $attachmentName = $file->getClientOriginalName();
+        }
+
+        $tx = DB::transaction(function () use ($department, $validated, $debit, $credit, $type, $primaryAmt, $token, $attachmentPath, $attachmentName) {
+            $payload = [
                 'advance_no' => AdvanceTransaction::nextVoucherNo('ADV'),
                 'department_id' => $department->id,
                 'contact_person' => trim($validated['contact_person']),
                 'contact_no' => trim($validated['contact_no']),
                 'cost_centre' => strtoupper(trim($validated['cost_centre'])),
+                'reference_no' => trim((string) ($validated['reference_no'] ?? '')) ?: null,
                 'transaction_type' => $type,
                 'entry_source' => AdvanceTransaction::SOURCE_REGISTER,
                 'amount' => $primaryAmt,
@@ -300,7 +316,12 @@ class AdvancePaymentController extends Controller
                 'description' => trim($validated['description']),
                 'idempotency_token' => $token,
                 'created_by' => Auth::id(),
-            ]);
+            ];
+            if ($attachmentPath !== null) {
+                $payload['attachment_path'] = $attachmentPath;
+                $payload['attachment_name'] = $attachmentName;
+            }
+            $created = AdvanceTransaction::create($payload);
 
             ActivityLog::record(
                 action: 'created',
@@ -314,6 +335,17 @@ class AdvancePaymentController extends Controller
         });
 
         return redirect()->route('advance-payments.register')->with('success', "Advance entry [{$tx->advance_no}] saved successfully.");
+    }
+
+    public function showAttachment(AdvanceTransaction $transaction)
+    {
+        $this->authorizeModule();
+        abort_if(!$transaction->attachment_path || !Storage::disk('public')->exists($transaction->attachment_path), 404, 'Attachment not found.');
+        $fullPath = Storage::disk('public')->path($transaction->attachment_path);
+        $name = $transaction->attachment_name ?: basename($transaction->attachment_path);
+        return response()->file($fullPath, [
+            'Content-Disposition' => 'inline; filename="' . str_replace('"', '', $name) . '"',
+        ]);
     }
 
     public function showTransaction(AdvanceTransaction $transaction)
@@ -358,9 +390,15 @@ class AdvancePaymentController extends Controller
             'contact_person' => 'required|string|max:180',
             'contact_no' => 'required|string|max:40',
             'cost_centre' => 'required|string|max:60',
+            'reference_no' => 'nullable|string|max:120',
             'description' => 'required|string|max:1000',
             'debit_amount' => 'nullable|numeric|min:0|max:999999999999',
             'credit_amount' => 'nullable|numeric|min:0|max:999999999999',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,zip|max:10240',
+            'remove_attachment' => 'nullable|boolean',
+        ], [
+            'attachment.max' => 'Attachment must not exceed 10 MB.',
+            'attachment.mimes' => 'Attachment supports PDF, DOC, DOCX, JPEG, PNG, or ZIP only.',
         ]);
 
         $debit = round((float) ($validated['debit_amount'] ?? 0), 2);
@@ -372,11 +410,12 @@ class AdvancePaymentController extends Controller
         $department = Department::findOrFail($validated['department_id']);
         $type = $debit >= $credit ? AdvanceTransaction::TYPE_DEBIT : AdvanceTransaction::TYPE_CREDIT;
 
-        $transaction->update([
+        $updatePayload = [
             'department_id' => $department->id,
             'contact_person' => trim($validated['contact_person']),
             'contact_no' => trim($validated['contact_no']),
             'cost_centre' => strtoupper(trim($validated['cost_centre'])),
+            'reference_no' => trim((string) ($validated['reference_no'] ?? '')) ?: null,
             'transaction_type' => $type,
             'amount' => $debit > 0 ? $debit : $credit,
             'debit_amount' => $debit,
@@ -384,7 +423,25 @@ class AdvancePaymentController extends Controller
             'transaction_date' => $validated['transaction_date'],
             'description' => trim($validated['description']),
             'updated_by' => Auth::id(),
-        ]);
+        ];
+
+        if (Schema::hasColumn('advance_transactions', 'attachment_path')) {
+            if ($request->boolean('remove_attachment') && $transaction->attachment_path) {
+                Storage::disk('public')->delete($transaction->attachment_path);
+                $updatePayload['attachment_path'] = null;
+                $updatePayload['attachment_name'] = null;
+            }
+            if ($request->hasFile('attachment')) {
+                if ($transaction->attachment_path) {
+                    Storage::disk('public')->delete($transaction->attachment_path);
+                }
+                $file = $request->file('attachment');
+                $updatePayload['attachment_path'] = $file->store('advance_attachments', 'public');
+                $updatePayload['attachment_name'] = $file->getClientOriginalName();
+            }
+        }
+
+        $transaction->update($updatePayload);
 
         ActivityLog::record(
             action: 'updated',
@@ -528,8 +585,9 @@ class AdvancePaymentController extends Controller
             if ($filterCostCentre !== '') $customerProfile['code'] = $filterCostCentre;
         }
 
+        $showSettled = $request->boolean('show_settled');
         $ledger = $selectedCustomer
-            ? AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null)
+            ? AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null, $showSettled)
             : null;
 
         $requestedCompanyId = $request->filled('company_id') ? $request->integer('company_id') : null;
@@ -565,6 +623,7 @@ class AdvancePaymentController extends Controller
             'selectedCustomer',
             'customerProfile',
             'ledger',
+            'showSettled',
             'companyCtx',
             'whatsappText',
             'filterContactPerson',
@@ -651,7 +710,8 @@ class AdvancePaymentController extends Controller
         if ($filterContactNo !== '') $customerProfile['mobile'] = $filterContactNo;
         if ($filterCostCentre !== '') $customerProfile['code'] = $filterCostCentre;
 
-        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null);
+        $showSettled = $request->boolean('show_settled');
+        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null, $showSettled);
         $companyCtx = $this->resolveLedgerCompany($selectedCustomer);
         $businessCompany = $companyCtx['company'];
         $businessName = $companyCtx['name'];
@@ -684,7 +744,8 @@ class AdvancePaymentController extends Controller
         if ($filterContactNo !== '') $customerProfile['mobile'] = $filterContactNo;
         if ($filterCostCentre !== '') $customerProfile['code'] = $filterCostCentre;
 
-        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null);
+        $showSettled = $request->boolean('show_settled');
+        $ledger = AdvanceTransaction::buildCustomerLedger($selectedCustomer->id, $filterContactPerson ?: null, $filterCostCentre ?: null, $showSettled);
         $companyCtx = $this->resolveLedgerCompany($selectedCustomer);
 
         $filePath = AdvanceLedgerXlsxExporter::generate($companyCtx['name'], $customerProfile, $ledger);
@@ -743,13 +804,17 @@ class AdvancePaymentController extends Controller
         $idempotencyToken = (string) Str::uuid();
         $payment = null;
         $selectedCustomerId = $request->query('customer_id');
+        $refSuggestions = ChequeBatch::orderByDesc('id')->limit(40)->pluck('batch_no')
+            ->merge(AdvanceTransaction::whereNotNull('advance_no')->orderByDesc('id')->limit(40)->pluck('advance_no'))
+            ->unique()->values();
 
         return view('advance_payments.receive_payment_form', array_merge($filters, compact(
             'customers',
             'nextReceiptNo',
             'idempotencyToken',
             'payment',
-            'selectedCustomerId'
+            'selectedCustomerId',
+            'refSuggestions'
         )));
     }
 
@@ -866,6 +931,9 @@ class AdvancePaymentController extends Controller
         $payment = $transaction;
         $balances = $this->paymentBalanceContext($transaction);
         $selectedCustomerId = $transaction->department_id;
+        $refSuggestions = ChequeBatch::orderByDesc('id')->limit(40)->pluck('batch_no')
+            ->merge(AdvanceTransaction::whereNotNull('advance_no')->orderByDesc('id')->limit(40)->pluck('advance_no'))
+            ->unique()->values();
 
         return view('advance_payments.receive_payment_form', array_merge($filters, compact(
             'customers',
@@ -873,7 +941,8 @@ class AdvancePaymentController extends Controller
             'idempotencyToken',
             'payment',
             'balances',
-            'selectedCustomerId'
+            'selectedCustomerId',
+            'refSuggestions'
         )));
     }
 

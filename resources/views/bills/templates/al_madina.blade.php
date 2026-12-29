@@ -247,14 +247,15 @@
 
     /* Footer Sign-off Line ("----- For Al Madina Enterprises -----") */
     .tpl-al-madina .am-sign-footer {
-        display: table;
+        display: flex;
+        align-items: center;
         width: 100%;
         margin-top: 28px;
         position: relative;
     }
     .tpl-al-madina .am-sign-line {
-        display: table-cell;
-        vertical-align: middle;
+        flex: 1 1 0;
+        min-width: 24px;
     }
     .tpl-al-madina .am-sign-line span {
         display: block;
@@ -262,9 +263,7 @@
         height: 0;
     }
     .tpl-al-madina .am-sign-text {
-        display: table-cell;
-        vertical-align: middle;
-        width: 1%;
+        flex: 0 0 auto;
         white-space: nowrap;
         padding: 0 14px;
         font-weight: 700;
@@ -784,7 +783,7 @@
         @endif
 
         <div class="orig-sig-block am-sign-footer" style="margin-top: {{ $isQuote ? '46px' : '28px' }};">
-            @include('bills.partials.stamp_overlay', ['bottom' => 16, 'width' => 136, 'align' => 'center'])
+            @include('bills.partials.stamp_overlay', ['bottom' => 22, 'width' => 112, 'align' => 'center'])
             <div class="am-sign-line"><span></span></div>
             <div class="am-sign-text">For {{ $vName }}</div>
             <div class="am-sign-line"><span></span></div>

@@ -136,16 +136,30 @@
     @endphp
 
     <style>
-        .exp-pi-list { display: flex; flex-direction: column; gap: 0; }
+        .exp-pi-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 38px;
+            row-gap: 2px;
+        }
+        @media (max-width: 768px) {
+            .exp-pi-list {
+                grid-template-columns: 1fr;
+            }
+        }
         .exp-pi-row {
             display: grid;
-            grid-template-columns: minmax(150px, 44%) 14px minmax(0, 1fr);
+            grid-template-columns: 165px 14px minmax(0, 1fr);
             align-items: center;
-            padding: 8px 2px;
+            padding: 8px 4px;
             border-bottom: 1px solid #EEF2F7;
         }
-        .exp-pi-row:last-child { border-bottom: none; padding-bottom: 2px; }
-        .exp-pi-row:first-child { padding-top: 2px; }
+        .exp-pi-row:last-child { border-bottom: none; }
+        @media (min-width: 769px) {
+            .exp-pi-row:nth-last-child(2):nth-child(odd) {
+                border-bottom: none;
+            }
+        }
         .exp-pi-k {
             display: inline-flex;
             align-items: center;
@@ -188,11 +202,11 @@
             border: 1.5px solid #93C5FD;
             border-radius: 10px;
             background: #F8FBFF;
-            padding: 12px 15px;
-            min-height: 76px;
+            padding: 10px 14px;
+            min-height: 44px;
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
+            justify-content: center;
             box-shadow: inset 0 1px 2px rgba(21, 101, 192, 0.04);
         }
         .exp-desc-box.is-remarks {
@@ -291,7 +305,7 @@
                         </div>
                         <div class="exp-wave-kpi-body">
                             <div class="exp-wave-kpi-lbl" style="font-size:12.5px;color:#475569;">{{ $kc['label'] }}</div>
-                            <div class="exp-wave-kpi-val" style="font-size:16.5px;color:var(--cat-text);margin-top:2px;display:flex;align-items:center;gap:7px;">
+                            <div class="exp-wave-kpi-val" style="font-size:16.5px;color:var(--cat-text);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:7px;">
                                 @if(!empty($kc['bank']))
                                     @include('expenses_module.partials.bank_logo', ['bankName' => $kc['bank']])
                                 @endif
@@ -306,8 +320,8 @@
                 @endforeach
             </div>
 
-            {{-- 3. SEPARATE SIDE-BY-SIDE CARDS: PAYMENT INFORMATION & DESCRIPTION & DETAILS (Matching Page 1 Reference) --}}
-            <div class="exp-detail-grid" style="margin-bottom:18px;">
+            {{-- 3. FULL-WIDTH STACKED CARDS: PAYMENT INFORMATION & DESCRIPTION & DETAILS (Matching P1-P4 Reference) --}}
+            <div style="display:flex;flex-direction:column;gap:18px;margin-bottom:18px;">
                 {{-- Card 1: Payment Information --}}
                 <div class="exp-lock-card">
                     <div class="exp-lock-strip">
@@ -358,7 +372,7 @@
                             @endforeach
 
                             @if($isOverpaid)
-                                <div style="margin-top:8px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
+                                <div style="grid-column:1 / -1;margin-top:8px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
                                     <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i> Overpayment Flagged: Paid exceeds bill by PKR {{ number_format(abs($remSigned), 2) }} (Remaining Balance: PKR {{ number_format($remSigned, 2) }})
                                 </div>
                             @endif

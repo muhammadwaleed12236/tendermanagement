@@ -270,11 +270,11 @@
                             <td style="text-align: center;">{{ $row['unit'] ?: '-' }}</td>
                         @endif
                         <td class="col-qty">{{ number_format($row['qty']) }}</td>
-                        <td class="col-total-amt font-mono">{{ number_format($row['val_incl_tax'], 2) }}</td>
-                        <td class="col-val-excl font-mono">{{ number_format($row['val_excl_tax'], 2) }}</td>
+                        <td class="col-total-amt font-mono">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $row['val_incl_tax'], false) }}</td>
+                        <td class="col-val-excl font-mono">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $row['val_excl_tax'], false) }}</td>
                         <td class="col-rate">{{ $row['gst_rate'] }}%</td>
-                        <td class="col-tax-amt font-mono">{{ number_format($row['gst_amount'], 2) }}</td>
-                        <td class="col-val-incl font-mono font-bold">{{ number_format($row['val_incl_tax'], 2) }}</td>
+                        <td class="col-tax-amt font-mono">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $row['gst_amount'], false) }}</td>
+                        <td class="col-val-incl font-mono font-bold">{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $row['val_incl_tax'], false) }}</td>
                     </tr>
                 @endforeach
 
@@ -285,11 +285,11 @@
                         <td></td>
                     @endif
                     <td class="col-qty"><strong>{{ number_format($totalQty) }}</strong></td>
-                    <td class="col-total-amt font-mono"><strong>{{ number_format($totalInclTax, 2) }}</strong></td>
-                    <td class="col-val-excl font-mono"><strong>{{ number_format($totalExclTax, 2) }}</strong></td>
+                    <td class="col-total-amt font-mono"><strong>{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $totalInclTax, false) }}</strong></td>
+                    <td class="col-val-excl font-mono"><strong>{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $totalExclTax, false) }}</strong></td>
                     <td class="col-rate"><strong>{{ $gstRate }}%</strong></td>
-                    <td class="col-tax-amt font-mono"><strong>{{ number_format($totalGst, 2) }}</strong></td>
-                    <td class="col-val-incl font-mono" style="font-size: 13px;"><strong>{{ number_format($totalInclTax, 2) }}</strong></td>
+                    <td class="col-tax-amt font-mono"><strong>{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $totalGst, false) }}</strong></td>
+                    <td class="col-val-incl font-mono" style="font-size: 13px;"><strong>{{ \App\Services\CompanyTemplateResolver::fmtAmount((float) $totalInclTax, false) }}</strong></td>
                 </tr>
             </tbody>
         </table>

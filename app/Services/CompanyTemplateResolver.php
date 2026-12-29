@@ -811,13 +811,6 @@ class CompanyTemplateResolver
                     'icon' => 'certificate',
                     'orientation' => 'portrait',
                 ],
-                [
-                    'key' => 'comparative_statement',
-                    'label' => 'Comparative Statement',
-                    'sub' => '3-Vendor Comparison Sheet',
-                    'icon' => 'compare',
-                    'orientation' => 'landscape',
-                ],
             ];
         }
 
@@ -845,13 +838,6 @@ class CompanyTemplateResolver
                     'icon' => 'challan',
                     'orientation' => 'portrait',
                 ],
-                [
-                    'key' => 'comparative_statement',
-                    'label' => 'Comparative Statement',
-                    'sub' => '3-Vendor Comparison Sheet',
-                    'icon' => 'compare',
-                    'orientation' => 'landscape',
-                ],
             ];
         }
 
@@ -877,13 +863,6 @@ class CompanyTemplateResolver
                 'sub' => 'Completion Sign-off',
                 'icon' => 'certificate',
                 'orientation' => 'portrait',
-            ],
-            [
-                'key' => 'comparative_statement',
-                'label' => 'Comparative Statement',
-                'sub' => '3-Vendor Comparison Sheet',
-                'icon' => 'compare',
-                'orientation' => 'landscape',
             ],
         ];
     }
@@ -951,6 +930,14 @@ class CompanyTemplateResolver
     }
 
     /**
+     * Round payable / grand total using standard half-up whole-rupee logic (>= .50 adds 1 PKR).
+     */
+    public static function roundPayable(float $amount): float
+    {
+        return (float) round($amount, 0, PHP_ROUND_HALF_UP);
+    }
+
+    /**
      * Format currency cleanly: integer when exact whole number (unless $alwaysTwoDecimals),
      * otherwise preserve 2 decimal places so decimal quotation markups like 7.5% never truncate.
      */
@@ -963,21 +950,15 @@ class CompanyTemplateResolver
     }
 
     /**
-     * Convert numeric PKR amount into readable English words (supports Paisa when present).
+     * Convert numeric PKR amount into readable English words rounded half-up to whole rupees (>= .50 adds 1 PKR).
      */
     public static function amountToWords(float $amount, string $prefix = 'Rupees'): string
     {
-        $rounded = round($amount, 2);
-        $whole = (int) floor($rounded);
-        $paisa = (int) round(($rounded - $whole) * 100);
-        if ($whole <= 0 && $paisa <= 0) {
+        $whole = (int) round(max(0, $amount), 0, PHP_ROUND_HALF_UP);
+        if ($whole <= 0) {
             return $prefix . ' Zero Only';
         }
-        $words = $prefix . ' ' . self::convertIntToWords($whole);
-        if ($paisa > 0) {
-            $words .= ' and ' . self::convertIntToWords($paisa) . ' Paisa';
-        }
-        return $words . ' Only';
+        return $prefix . ' ' . self::convertIntToWords($whole) . ' Only';
     }
 
     private static function convertIntToWords(int $num): string

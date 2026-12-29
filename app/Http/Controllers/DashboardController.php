@@ -11,6 +11,7 @@ use App\Models\Department;
 use App\Models\DepartmentBudgetHead;
 use App\Models\Tender;
 use App\Models\Todo;
+use App\Services\DashboardWidgetService;
 use App\Services\ErpThemeService;
 use Illuminate\Support\Facades\Auth;
 
@@ -140,6 +141,14 @@ class DashboardController extends Controller
 
         $canCustomizeQuickAccess = true;
 
+        $bottomWidgets = DashboardWidgetService::buildWidgetsForDashboard($user, [
+            'todosStats' => $todosStats,
+            'upcomingTodos' => $upcomingTodos,
+            'budgetSummary' => $budgetSummary,
+            'recentInvoices' => $recentInvoices,
+            'recentAdvances' => $recentAdvances,
+        ]);
+
         return view('dashboard', compact(
             'user',
             'todosStats',
@@ -149,7 +158,8 @@ class DashboardController extends Controller
             'recentAdvances',
             'quickAccessButtons',
             'quickAccessCatalog',
-            'canCustomizeQuickAccess'
+            'canCustomizeQuickAccess',
+            'bottomWidgets'
         ));
     }
 }

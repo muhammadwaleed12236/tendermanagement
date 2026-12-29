@@ -27,6 +27,8 @@ class ChequeBatch extends Model
         'cash_advance_date',
         'paid_amount',
         'paid_amount_date',
+        'settle_advance',
+        'settled_advance_amount',
         'created_by',
         'updated_by',
     ];
@@ -42,6 +44,8 @@ class ChequeBatch extends Model
             'previous_os_amount' => 'decimal:2',
             'cash_advance_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',
+            'settle_advance' => 'boolean',
+            'settled_advance_amount' => 'decimal:2',
         ];
     }
 
@@ -81,6 +85,11 @@ class ChequeBatch extends Model
         return $this->hasMany(ChequeAgprEntry::class, 'cheque_batch_id')->orderBy('id');
     }
 
+    public function advanceSettlement()
+    {
+        return $this->hasOne(AdvanceTransaction::class, 'cheque_batch_id');
+    }
+
     public static function nextBatchNo(): string
     {
         $year = Carbon::now()->format('Y');
@@ -103,11 +112,11 @@ class ChequeBatch extends Model
     {
         $items = $sheetType === 'office_record' ? $this->officeRecordItems : $this->departmentCopyItems;
         $count = $items->count();
-        $chequeAmt = round((float) $items->sum('cheque_amount'), 2);
-        $billAmt = round((float) $items->sum('bill_amount'), 2);
-        $deduction = round((float) $items->sum('total_deduction'), 2);
-        $netPayable = round((float) $items->sum('amount_to_paid_department'), 2);
-        $onlineFee = round($count * 100.0, 2); // Online Payment (Cheque Fee) Rs. 100 per cheque
+        $chequeAmt = (float) round((float) $items->sum('cheque_amount'), 0, PHP_ROUND_HALF_UP);
+        $billAmt = (float) round((float) $items->sum('bill_amount'), 0, PHP_ROUND_HALF_UP);
+        $deduction = (float) round((float) $items->sum('total_deduction'), 0, PHP_ROUND_HALF_UP);
+        $netPayable = (float) round((float) $items->sum('amount_to_paid_department'), 0, PHP_ROUND_HALF_UP);
+        $onlineFee = (float) round($count * 100.0, 0, PHP_ROUND_HALF_UP); // Online Payment (Cheque Fee) Rs. 100 per cheque
 
         return compact('count', 'chequeAmt', 'billAmt', 'deduction', 'netPayable', 'onlineFee');
     }

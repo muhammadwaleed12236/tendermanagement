@@ -25,7 +25,7 @@
     );
     $polColHeader = $bill->pol_col_header ?: ($polTableType === 'table_03' ? 'Type' : 'Accessories');
     $hasCngColumn = $billItems->contains(fn ($it) => ($it->cng_rate !== null && (float) $it->cng_rate > 0) || $it->fuel_type === 'CNG');
-    $displayNetPayable = (float) round((float) $grossTotal, 0);
+    $displayNetPayable = CompanyTemplateResolver::roundPayable((float) $grossTotal);
 
     $distinctVTypes = $billItems->pluck('vehicle_type')->filter()->unique()->values();
     $vehColHeader = ($distinctVTypes->count() === 1 && $distinctVTypes[0] !== '')
@@ -259,7 +259,7 @@
                 @endforeach
                 <tr class="gs-total-row">
                     <td>TOTAL</td>
-                    <td>{{ $t3TotalAmount > 0 ? number_format(round($t3TotalAmount), 0) . '/-' : '-' }}</td>
+                    <td>{{ $t3TotalAmount > 0 ? number_format(round($t3TotalAmount, 0, PHP_ROUND_HALF_UP), 0) . '/-' : '-' }}</td>
                     <td>-</td>
                     <td>-</td>
                     <td>-</td>
@@ -270,7 +270,7 @@
                 <tr class="gs-total-row">
                     <td colspan="6" style="background: #ffffff; border: none;"></td>
                     <td style="text-align: right; padding-right: 10px;">GRAND TOTAL</td>
-                    <td>{{ number_format(round($t3TotalAmount), 0) }}</td>
+                    <td>{{ number_format(round($t3TotalAmount, 0, PHP_ROUND_HALF_UP), 0) }}</td>
                 </tr>
             </tbody>
         </table>
@@ -358,16 +358,16 @@
                     @if($showPerRowVehicle)
                         <td>-</td>
                     @endif
-                    <td>{{ $totalAmount > 0 ? number_format(round($totalAmount), 0) . '/-' : '-' }}</td>
+                    <td>{{ $totalAmount > 0 ? number_format(round($totalAmount, 0, PHP_ROUND_HALF_UP), 0) . '/-' : '-' }}</td>
                     <td>{{ number_format($totalQty, 3) }} Ltrs.</td>
                     <td>-</td>
                     <td>-</td>
                     @if($hasCngColumn)
                         <td>-</td>
                     @endif
-                    <td>{{ $totalOil > 0 ? number_format(round($totalOil), 0) . '/-' : '-' }}</td>
-                    <td>{{ $totalBrakeOil > 0 ? number_format(round($totalBrakeOil), 0) . '/-' : '-' }}</td>
-                    <td>{{ $isLocMode ? '-' : ($totalAccessories > 0 ? number_format(round($totalAccessories), 0) . '/-' : '-') }}</td>
+                    <td>{{ $totalOil > 0 ? number_format(round($totalOil, 0, PHP_ROUND_HALF_UP), 0) . '/-' : '-' }}</td>
+                    <td>{{ $totalBrakeOil > 0 ? number_format(round($totalBrakeOil, 0, PHP_ROUND_HALF_UP), 0) . '/-' : '-' }}</td>
+                    <td>{{ $isLocMode ? '-' : ($totalAccessories > 0 ? number_format(round($totalAccessories, 0, PHP_ROUND_HALF_UP), 0) . '/-' : '-') }}</td>
                 </tr>
             </tbody>
         </table>
@@ -375,7 +375,7 @@
 
     <div class="orig-avoid-break" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid #1f2937; border-bottom: 1.5px solid #1f2937; padding: 8px 4px; font-size: 10.5pt;">
         <div><strong>Amount in Words:</strong> {{ CompanyTemplateResolver::amountToWords($displayNetPayable) }}</div>
-        <div style="font-size: 12.5pt; font-weight: 800;">NET PAYABLE: PKR {{ CompanyTemplateResolver::fmtAmount($displayNetPayable, false) }}/-</div>
+        <div style="font-size: 12.5pt; font-weight: 800;">NET PAYABLE: PKR {{ number_format($displayNetPayable, 0) }}/-</div>
     </div>
 
     <div class="orig-avoid-break lh-sig-spaced-tall" style="display: flex; justify-content: flex-end; margin-top: 96px; font-size: 10.5pt; font-weight: 700;">

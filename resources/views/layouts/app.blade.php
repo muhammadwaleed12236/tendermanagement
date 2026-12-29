@@ -891,10 +891,13 @@
             }
             @media (min-width: 1024px) and (max-width: 1460px), (min-width: 1024px) and (max-height: 820px) {
                 .erp-topbar {
-                    height: 54px;
-                    padding: 0 14px;
+                    min-height: 62px;
+                    height: auto;
+                    padding: 0;
                 }
                 .erp-topbar-inner {
+                    height: 62px;
+                    padding: 0 18px 2px 14px;
                     gap: 10px;
                 }
                 .erp-sidebar-toggle {
@@ -908,8 +911,8 @@
                 .erp-sidebar {
                     width: 214px;
                     margin: 8px 0 8px 10px;
-                    top: 62px;
-                    height: calc(100vh - 70px);
+                    top: 70px;
+                    height: calc(100vh - 78px);
                 }
                 .erp-sidebar.is-collapsed {
                     width: 66px;
@@ -948,7 +951,7 @@
                     gap: 7px;
                 }
                 .erp-main-content {
-                    min-height: calc(100vh - 54px);
+                    min-height: calc(100vh - 62px);
                 }
                 .erp-main-content [class*="-shell"]:not(.erp-dash-shell):not(.erp-pagi-shell),
                 .erp-main-content [class*="-page"],
@@ -1011,7 +1014,7 @@
                     font-size: 13px !important;
                 }
                 .erp-dash-shell {
-                    padding: 10px 14px 14px !important;
+                    padding: 18px 16px 20px !important;
                 }
                 .erp-dash-wrap,
                 .erp-dash-row {
@@ -1054,136 +1057,6 @@
                 min-width: 0;
                 background: transparent;
                 min-height: calc(100vh - 66px);
-            }
-
-            @media (min-width: 1024px) and (max-width: 1460px), (min-width: 1024px) and (max-height: 820px) {
-                .erp-topbar {
-                    height: 54px;
-                    padding: 0 14px;
-                }
-                .erp-topbar-inner {
-                    gap: 10px;
-                }
-                .erp-sidebar-toggle {
-                    width: 34px;
-                    height: 34px;
-                    border-radius: 9px;
-                }
-                .erp-brand-text {
-                    font-size: 13.5px;
-                }
-                .erp-sidebar {
-                    width: 214px;
-                    margin: 8px 0 8px 10px;
-                    top: 62px;
-                    height: calc(100vh - 70px);
-                }
-                .erp-sidebar.is-collapsed {
-                    width: 66px;
-                }
-                .erp-sidebar-scroll {
-                    padding: 8px 8px 10px;
-                    gap: 5px;
-                }
-                .erp-nav-item {
-                    min-height: 34px;
-                    padding: 4px 10px;
-                    gap: 8px;
-                    border-radius: 10px;
-                    font-size: 11.8px;
-                }
-                .erp-nav-ico {
-                    width: 22px;
-                    height: 22px;
-                }
-                .erp-nav-ico svg {
-                    width: 22px;
-                    height: 22px;
-                }
-                .erp-sidebar-skyline {
-                    bottom: 44px;
-                    height: 148px;
-                }
-                .erp-sidebar-skyline img {
-                    max-height: 140px;
-                }
-                .erp-sidebar-footer {
-                    padding: 7px 9px;
-                }
-                .erp-sidebar-firm-card {
-                    padding: 6px 8px;
-                    gap: 7px;
-                }
-                .erp-main-content {
-                    min-height: calc(100vh - 54px);
-                }
-                .erp-main-content [class*="-shell"]:not(.erp-dash-shell):not(.erp-pagi-shell),
-                .erp-main-content [class*="-page"],
-                .erp-main-content [class*="-page-wrap"],
-                .erp-main-content .tender-enterprise-page {
-                    padding: 10px 14px 16px !important;
-                }
-                .erp-main-content [class*="-container"],
-                .erp-main-content [class*="-wrap"]:not(.tr-table-wrap):not(.chq-tab-wrap):not(.tcm-inv-wrap):not(.ep-actions-wrap) {
-                    gap: 11px;
-                }
-                .erp-main-content [class*="master-banner"],
-                .erp-main-content .tcm-header-card,
-                .erp-main-content .ts-banner,
-                .erp-main-content .ep-banner,
-                .erp-main-content .bsn-banner,
-                .erp-main-content .cmp-banner,
-                .erp-main-content .dbl-master-banner,
-                .erp-main-content .dbr-banner,
-                .erp-main-content .chq-topbar {
-                    padding: 11px 16px !important;
-                    min-height: 64px !important;
-                }
-                .erp-main-content .erp-master-3d-ico {
-                    width: 44px !important;
-                    height: 44px !important;
-                }
-                .erp-main-content h1,
-                .erp-main-content .tcm-header-title,
-                .erp-main-content .ep-banner-title,
-                .erp-main-content .dbl-title {
-                    font-size: 19px !important;
-                    line-height: 1.2 !important;
-                }
-                .erp-main-content [class*="-section-bar"],
-                .erp-main-content [class*="-section-strip"],
-                .erp-main-content .adv-panel-head {
-                    min-height: 40px !important;
-                }
-                .erp-main-content [class*="-curved-tab"]:not(svg):not([class*="-cap"]),
-                .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]),
-                .erp-main-content .chq-tab-pill {
-                    font-size: 14px !important;
-                    padding-top: 5px !important;
-                    padding-bottom: 5px !important;
-                }
-                .erp-main-content [class*="-curved-tab-cap"],
-                .erp-main-content svg[class*="-curved-cap"],
-                .erp-main-content .chq-tab-wrap > svg {
-                    min-height: 40px !important;
-                }
-                .erp-main-content [class*="-tab-circle"],
-                .erp-main-content [class*="-tab-ico"],
-                .erp-main-content [class*="-tab-icon"],
-                .erp-main-content .chq-tab-pill .chq-tab-ico {
-                    width: 26px !important;
-                    height: 26px !important;
-                    min-width: 26px !important;
-                    min-height: 26px !important;
-                    font-size: 13px !important;
-                }
-                .erp-dash-shell {
-                    padding: 10px 14px 14px !important;
-                }
-                .erp-dash-wrap,
-                .erp-dash-row {
-                    gap: 11px !important;
-                }
             }
 
             @media (max-width: 1023px) {
@@ -1655,6 +1528,190 @@
                     justify-content: center !important;
                     flex-shrink: 0 !important;
                 }
+
+                /* Unified Software-Wide KPI Card & Icon-Box Spring Bounce on Hover (P26-P27) */
+                .erp-main-content .tr-kpi-card,
+                .erp-main-content .tcm-kpi-card,
+                .erp-main-content .tcm-fin-card,
+                .erp-main-content .chq-wave-kpi,
+                .erp-main-content .chq-kpi-box,
+                .erp-main-content .pic-kpi-card,
+                .erp-main-content .dbl-kpi-card,
+                .erp-main-content .usr-wave-kpi,
+                .erp-main-content .act-wave-kpi,
+                .erp-main-content .tdl-stat-card,
+                .erp-main-content .adv-kpi-card,
+                .erp-main-content .bsn-wave-kpi,
+                .erp-main-content .cmp-wave-kpi,
+                .erp-main-content .lh-summary-card,
+                .erp-main-content .cp-kpi-card,
+                .erp-main-content .dba-kpi-card,
+                .erp-main-content .dcc-summary-card,
+                .erp-main-content .ds-kpi-card,
+                .erp-main-content .ep-kpi-card,
+                .erp-main-content .epr-kpi-card,
+                .erp-main-content .exp-wave-kpi,
+                .erp-main-content .bnk-wave-kpi,
+                .erp-main-content .rs-kpi-card,
+                .erp-main-content .tsp-kpi-box,
+                .erp-main-content .dash-mini-kpi,
+                .erp-main-content .ad-sum-item {
+                    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease !important;
+                }
+                .erp-main-content .tr-kpi-card:hover,
+                .erp-main-content .tcm-kpi-card:hover,
+                .erp-main-content .tcm-fin-card:hover,
+                .erp-main-content .chq-wave-kpi:hover,
+                .erp-main-content .chq-kpi-box:hover,
+                .erp-main-content .pic-kpi-card:hover,
+                .erp-main-content .dbl-kpi-card:hover,
+                .erp-main-content .usr-wave-kpi:hover,
+                .erp-main-content .act-wave-kpi:hover,
+                .erp-main-content .tdl-stat-card:hover,
+                .erp-main-content .adv-kpi-card:hover,
+                .erp-main-content .bsn-wave-kpi:hover,
+                .erp-main-content .cmp-wave-kpi:hover,
+                .erp-main-content .lh-summary-card:hover,
+                .erp-main-content .cp-kpi-card:hover,
+                .erp-main-content .dba-kpi-card:hover,
+                .erp-main-content .dcc-summary-card:hover,
+                .erp-main-content .ds-kpi-card:hover,
+                .erp-main-content .ep-kpi-card:hover,
+                .erp-main-content .epr-kpi-card:hover,
+                .erp-main-content .exp-wave-kpi:hover,
+                .erp-main-content .bnk-wave-kpi:hover,
+                .erp-main-content .rs-kpi-card:hover,
+                .erp-main-content .tsp-kpi-box:hover,
+                .erp-main-content .dash-mini-kpi:hover,
+                .erp-main-content .ad-sum-item:hover {
+                    transform: translateY(-4px) !important;
+                    box-shadow: 0 10px 22px rgba(15, 41, 74, 0.14) !important;
+                }
+                .erp-main-content .tcm-kpi-card.tcm-kpi-active:hover,
+                .erp-main-content .tcm-fin-card.tcm-fin-active:hover,
+                .erp-main-content .tdl-stat-card.is-active:hover {
+                    transform: translateY(-6px) !important;
+                }
+                .erp-main-content .tr-kpi-icon-box,
+                .erp-main-content .tcm-card-ico,
+                .erp-main-content .chq-wave-kpi-icon,
+                .erp-main-content .pic-kpi-icon,
+                .erp-main-content .dbl-kpi-icon,
+                .erp-main-content .usr-wave-ico,
+                .erp-main-content .act-wave-ico,
+                .erp-main-content .tdl-stat-icon,
+                .erp-main-content .adv-kpi-icon,
+                .erp-main-content .bsn-wave-ico,
+                .erp-main-content .cmp-wave-ico,
+                .erp-main-content .lh-summary-icon,
+                .erp-main-content .cp-kpi-ico,
+                .erp-main-content .dba-kpi-icon,
+                .erp-main-content .dcc-summary-icon,
+                .erp-main-content .ds-kpi-icon,
+                .erp-main-content .ep-kpi-icon,
+                .erp-main-content .epr-kpi-ico,
+                .erp-main-content .exp-wave-kpi-ico,
+                .erp-main-content .bnk-wave-ico,
+                .erp-main-content .rs-kpi-ico,
+                .erp-main-content .tsp-kpi-ico,
+                .erp-main-content .dash-mini-ico,
+                .erp-main-content .ad-sum-icon {
+                    transition: transform 0.30s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease !important;
+                }
+                .erp-main-content :hover > .tr-kpi-icon-box,
+                .erp-main-content :hover > .tcm-card-ico,
+                .erp-main-content :hover > .chq-wave-kpi-icon,
+                .erp-main-content :hover > .pic-kpi-icon,
+                .erp-main-content :hover > .dbl-kpi-icon,
+                .erp-main-content :hover > .usr-wave-ico,
+                .erp-main-content :hover > .act-wave-ico,
+                .erp-main-content :hover > .tdl-stat-icon,
+                .erp-main-content :hover > .adv-kpi-icon,
+                .erp-main-content :hover > .bsn-wave-ico,
+                .erp-main-content :hover > .cmp-wave-ico,
+                .erp-main-content :hover > .lh-summary-icon,
+                .erp-main-content :hover > .cp-kpi-ico,
+                .erp-main-content :hover > .dba-kpi-icon,
+                .erp-main-content :hover > .dcc-summary-icon,
+                .erp-main-content :hover > .ds-kpi-icon,
+                .erp-main-content :hover > .ep-kpi-icon,
+                .erp-main-content :hover > .epr-kpi-ico,
+                .erp-main-content :hover > .exp-wave-kpi-ico,
+                .erp-main-content :hover > .bnk-wave-ico,
+                .erp-main-content :hover > .rs-kpi-ico,
+                .erp-main-content :hover > .tsp-kpi-ico,
+                .erp-main-content :hover > .dash-mini-ico,
+                .erp-main-content :hover > .ad-sum-icon {
+                    transform: translateY(-2px) scale(1.10) rotate(-4deg) !important;
+                }
+                /* Global KPI & Summary Card Layout: Icon Box Left-Aligned, Card Content Center-Aligned */
+                .erp-main-content .tr-kpi-card,
+                .erp-main-content .tcm-kpi-card,
+                .erp-main-content .tcm-fin-card,
+                .erp-main-content .chq-wave-kpi,
+                .erp-main-content .pic-kpi-card,
+                .erp-main-content .dbl-kpi-card,
+                .erp-main-content .usr-wave-kpi,
+                .erp-main-content .act-wave-kpi,
+                .erp-main-content .tdl-stat-card,
+                .erp-main-content .adv-kpi-card,
+                .erp-main-content .bsn-wave-kpi,
+                .erp-main-content .cp-kpi-card,
+                .erp-main-content .dba-kpi-card,
+                .erp-main-content .ep-kpi-card,
+                .erp-main-content .epr-kpi-card,
+                .erp-main-content .exp-wave-kpi,
+                .erp-main-content .bnk-wave-kpi,
+                .erp-main-content .rs-kpi-card,
+                .erp-main-content .tsp-kpi-box,
+                .erp-main-content .dash-mini-kpi,
+                .erp-main-content .dash-budget-stat,
+                .erp-main-content .tcm-sd-mini,
+                .erp-main-content .tcm-fin-box,
+                .erp-main-content .ds-mini-kpi,
+                .erp-main-content .ad-sum-item {
+                    justify-content: flex-start !important;
+                }
+                .erp-main-content .tr-kpi-content,
+                .erp-main-content .tcm-card-content,
+                .erp-main-content .chq-wave-kpi-body,
+                .erp-main-content .pic-kpi-body,
+                .erp-main-content .dbl-kpi-body,
+                .erp-main-content .usr-wave-body,
+                .erp-main-content .act-wave-body,
+                .erp-main-content .tdl-stat-body,
+                .erp-main-content .adv-kpi-body,
+                .erp-main-content .bsn-wave-body,
+                .erp-main-content .cmp-wave-body,
+                .erp-main-content .cp-kpi-body,
+                .erp-main-content .dba-kpi-body,
+                .erp-main-content .ds-kpi-text,
+                .erp-main-content .ds-mini-kpi > div:last-child,
+                .erp-main-content .ep-kpi-content,
+                .erp-main-content .epr-kpi-body,
+                .erp-main-content .exp-wave-kpi-body,
+                .erp-main-content .bnk-wave-body,
+                .erp-main-content .rs-kpi-body,
+                .erp-main-content .tsp-kpi-body,
+                .erp-main-content .dash-mini-meta,
+                .erp-main-content .dash-budget-stat > .min-w-0,
+                .erp-main-content .stat-card-3d:not(.stat-card-vertical) > .min-w-0.flex-1,
+                .erp-main-content .tcm-sd-mini > div,
+                .erp-main-content .tcm-fin-box > div,
+                .erp-main-content .ad-sum-item > div:not(.ad-sum-icon),
+                .erp-main-content .lh-summary-left > div:last-child {
+                    flex: 1 1 auto !important;
+                    min-width: 0 !important;
+                    text-align: center !important;
+                }
+                .erp-main-content .stat-card-3d:not(.stat-card-vertical) .stat-card-label,
+                .erp-main-content .stat-card-3d:not(.stat-card-vertical) .stat-card-value,
+                .erp-main-content .exp-wave-kpi-val,
+                .erp-main-content .bnk-wave-val {
+                    justify-content: center !important;
+                    text-align: center !important;
+                }
+
                 .erp-master-3d-ico-sm {
                     width: 42px !important;
                     height: 42px !important;

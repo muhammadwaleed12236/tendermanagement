@@ -129,9 +129,35 @@
                             </thead>
                             <tbody>
                                 @forelse($rows as $idx => $r)
-                                    @php $delProfFormId = 'del-tsp-prof-' . $r['tender_id']; @endphp
+                                    @php
+                                        $delProfFormId = 'del-tsp-prof-' . $r['tender_id'];
+                                        $rowPrefix = str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT);
+                                        $tspModalPayload = [
+                                            'row_prefix' => $rowPrefix,
+                                            'tender_no' => $r['tender_no'],
+                                            'title' => $r['title'],
+                                            'department' => $r['department'],
+                                            'award_value' => number_format($r['award_value'], 0),
+                                            'purchase_cost' => number_format($r['purchase_cost'], 0),
+                                            'sales_amount' => number_format($r['sales_amount'], 0),
+                                            'gross_profit' => number_format($r['gross_profit'], 0),
+                                            'gross_profit_neg' => $r['gross_profit'] < 0,
+                                            'profit_margin' => $r['profit_margin'] !== null ? number_format($r['profit_margin'], 2) . '%' : '-',
+                                            'items' => collect($r['item_breakdown'] ?? [])->values()->map(function ($it, $itIdx) use ($rowPrefix) {
+                                                return [
+                                                    'sr_no' => $rowPrefix . '.' . ($itIdx + 1),
+                                                    'description' => $it['description'],
+                                                    'purchase_cost' => number_format($it['purchase_cost'], 0),
+                                                    'sales_amount' => number_format($it['sales_amount'], 0),
+                                                    'gross_profit' => number_format($it['gross_profit'], 0),
+                                                    'gross_profit_neg' => $it['gross_profit'] < 0,
+                                                    'profit_margin' => $it['profit_margin'] !== null ? number_format($it['profit_margin'], 2) . '%' : '-',
+                                                ];
+                                            })->all(),
+                                        ];
+                                    @endphp
                                     <tr>
-                                        <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td>{{ $rowPrefix }}</td>
                                         <td style="font-weight:700; color:#0B2863;">
                                             <a href="{{ route('tsp.dashboard', ['tender_id' => $r['tender_id']]) }}" style="color:#1565C0; text-decoration:none;">{{ $r['tender_no'] }}</a>
                                             @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
@@ -146,16 +172,14 @@
                                         <td class="right" style="background:{{ $r['gross_profit'] >= 0 ? '#DCFCE7' : '#FEE2E2' }}; font-weight:700; color:{{ $r['gross_profit'] >= 0 ? '#14532D' : '#991B1B' }};">{{ number_format($r['gross_profit'], 0) }}</td>
                                         <td style="font-weight:700;">{{ $r['profit_margin'] !== null ? number_format($r['profit_margin'], 2) . '%' : '-' }}</td>
                                         <td style="white-space:nowrap;">
-                                            @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
-                                                <button type="button"
-                                                        onclick="tspToggleBreakdown({{ $r['tender_id'] }}, this)"
-                                                        class="inline-flex items-center justify-center rounded-full border cursor-pointer mr-1"
-                                                        style="width:30px;height:30px;background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;"
-                                                        title="Show / Hide Item Breakdown ({{ $r['item_breakdown']->count() }} items)"
-                                                        aria-expanded="false">
-                                                    <i class="fa-solid fa-chevron-down" style="font-size:12px;transition:transform 0.15s;"></i>
-                                                </button>
-                                            @endif
+                                            <button type="button"
+                                                    onclick="tspOpenDetailsModal(this)"
+                                                    data-details='@json($tspModalPayload)'
+                                                    class="inline-flex items-center justify-center rounded-full border cursor-pointer mr-1"
+                                                    style="width:30px;height:30px;background:#EFF6FF;border-color:#93C5FD;color:#0866D9;"
+                                                    title="View Tender Item Breakdown Details">
+                                                <i class="fa-solid fa-eye" style="font-size:13px;" aria-hidden="true"></i>
+                                            </button>
                                             <form id="{{ $delProfFormId }}" action="{{ route('tsp.profitability.destroy-tender', $r['tender_id']) }}" method="POST" style="display:inline;margin:0;">
                                                 @csrf
                                                 @method('DELETE')
@@ -164,27 +188,11 @@
                                                         style="width:30px;height:30px;background:#FEE2E2;border-color:#FCA5A5;color:#DC2626;"
                                                         title="Delete from Tender Summary"
                                                         onclick="const f=document.getElementById('{{ $delProfFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Tender #{{ addslashes($r['tender_no']) }} and clear its summary data?',()=>f.submit());}else if(confirm('Delete {{ addslashes($r['tender_no']) }} from summary?')){f.submit();}">
-                                                    <i class="fa-solid fa-trash-can" style="font-size:13px;"></i>
+                                                    <i class="fa-solid fa-trash-can" style="font-size:13px;" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         </td>
                                     </tr>
-                                    @if(!empty($r['item_breakdown']) && $r['item_breakdown']->count() > 0)
-                                        @foreach($r['item_breakdown'] as $itIdx => $it)
-                                            <tr class="tsp-breakdown-row" data-parent-tender="{{ $r['tender_id'] }}" style="display:none; background:#F8FBFF;">
-                                                <td style="background:#F8FBFF; color:#64748B; font-size:11px;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}.{{ $itIdx + 1 }}</td>
-                                                <td style="background:#F8FBFF; font-size:11px; color:#475569; font-weight:600;">↳ Item {{ $itIdx + 1 }}</td>
-                                                <td class="left" style="background:#F8FBFF; font-size:11.5px; font-weight:600; color:#0B2863;">{{ $it['description'] }}</td>
-                                                <td style="background:#F8FBFF; font-size:11px; color:#64748B;">Item Breakdown</td>
-                                                <td style="background:#F8FBFF; color:#94A3B8;">—</td>
-                                                <td class="right" style="background:#F8FBFF; font-size:11.5px; color:#0F172A;">{{ number_format($it['purchase_cost'], 0) }}</td>
-                                                <td class="right" style="background:#F8FBFF; font-size:11.5px; color:#0F172A;">{{ number_format($it['sales_amount'], 0) }}</td>
-                                                <td class="right" style="background:{{ $it['gross_profit'] >= 0 ? '#ECFDF5' : '#FEF2F2' }}; font-size:11.5px; font-weight:600; color:{{ $it['gross_profit'] >= 0 ? '#15803D' : '#B91C1C' }};">{{ number_format($it['gross_profit'], 0) }}</td>
-                                                <td style="background:#F8FBFF; font-size:11.5px; font-weight:600; color:#334155;">{{ $it['profit_margin'] !== null ? number_format($it['profit_margin'], 2) . '%' : '-' }}</td>
-                                                <td style="background:#F8FBFF;"></td>
-                                            </tr>
-                                        @endforeach
-                                    @endif
                                 @empty
                                     <tr><td colspan="10" style="padding:24px;">No tender profitability data available.</td></tr>
                                 @endforelse
@@ -329,22 +337,132 @@
         </div>
     </div>
 
+    {{-- TENDER ITEM BREAKDOWN DETAILS MODAL (Page 31 Match) --}}
+    <div id="tspTenderDetailsModal"
+         onclick="if(event.target===this) tspCloseDetailsModal();"
+         style="display:none; position:fixed; inset:0; z-index:9990; background:rgba(15,23,42,0.52); backdrop-filter:blur(2px); align-items:center; justify-content:center; padding:18px;">
+        <div style="width:100%; max-width:860px; max-height:90vh; background:#FFFFFF; border:2px solid #1565C0; border-radius:14px; overflow:hidden; box-shadow:0 24px 54px rgba(15,23,42,0.28); display:flex; flex-direction:column;">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%); color:#FFFFFF; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
+                <div style="display:flex; align-items:center; gap:9px; font-size:15px; font-weight:800;">
+                    <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                    <span id="tspDetModalTitle">Tender Details</span>
+                </div>
+                <button type="button" onclick="tspCloseDetailsModal()" style="border:none; background:transparent; color:#FFFFFF; font-size:22px; line-height:1; cursor:pointer; font-weight:700;">&times;</button>
+            </div>
+
+            <div style="padding:14px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+                <div style="border:1.5px solid #93C5FD; border-radius:10px; background:#F8FBFF; padding:10px 14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 20px; font-size:12.5px; color:#0B2863;">
+                    <div style="display:flex; align-items:center; gap:7px;">
+                        <i class="fa-solid fa-layer-group text-[#0866D9]"></i>
+                        <span style="font-weight:700; color:#475569; min-width:96px;">Tender Title</span>
+                        <span>:</span>
+                        <strong id="tspDetTitle" style="color:#0B2863;">—</strong>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px;">
+                        <i class="fa-solid fa-list-ol text-[#0866D9]"></i>
+                        <span style="font-weight:700; color:#475569; min-width:96px;">Total Items</span>
+                        <span>:</span>
+                        <strong id="tspDetCount" style="color:#0B2863;">00 Entries</strong>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px;">
+                        <i class="fa-solid fa-building-columns text-[#0866D9]"></i>
+                        <span style="font-weight:700; color:#475569; min-width:96px;">Department</span>
+                        <span>:</span>
+                        <strong id="tspDetDept" style="color:#0B2863;">—</strong>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px;">
+                        <i class="fa-solid fa-trophy text-[#D97706]"></i>
+                        <span style="font-weight:700; color:#475569; min-width:96px;">Award Value</span>
+                        <span>:</span>
+                        <strong id="tspDetAward" style="color:#0B2863;">Rs. 0</strong>
+                    </div>
+                </div>
+
+                <div class="tsp-table-wrap">
+                    <table class="tsp-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th class="left">Item Description</th>
+                                <th>Item Breakdown</th>
+                                <th class="right">Purchase Cost (Rs.)</th>
+                                <th class="right">Sales Amount (Rs.)</th>
+                                <th class="right">Gross Profit (Rs.)</th>
+                                <th>Profit Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tspDetTableBody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="text-align:center; font-weight:800;">Total</td>
+                                <td id="tspDetTotPurchase" class="right" style="font-weight:800;">0</td>
+                                <td id="tspDetTotSales" class="right" style="font-weight:800;">0</td>
+                                <td id="tspDetTotProfit" class="right" style="background:#DCFCE7; color:#14532D; font-weight:800;">0</td>
+                                <td id="tspDetTotMargin" style="font-weight:800;">-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        function tspToggleBreakdown(tenderId, btn) {
-            const rows = document.querySelectorAll('tr.tsp-breakdown-row[data-parent-tender="' + tenderId + '"]');
-            if (!rows.length) return;
-            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-            rows.forEach(function (tr) {
-                tr.style.display = isExpanded ? 'none' : 'table-row';
-            });
-            btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-            btn.style.background = isExpanded ? '#EFF6FF' : '#DCFCE7';
-            btn.style.borderColor = isExpanded ? '#93C5FD' : '#86EFAC';
-            btn.style.color = isExpanded ? '#1D4ED8' : '#15803D';
-            const icon = btn.querySelector('i');
-            if (icon) {
-                icon.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
-            }
+        function tspEscapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
+
+        function tspOpenDetailsModal(btn) {
+            const d = JSON.parse(btn.getAttribute('data-details') || '{}');
+            const items = Array.isArray(d.items) ? d.items : [];
+            document.getElementById('tspDetModalTitle').textContent = 'Tender Details – ' + (d.tender_no || '');
+            document.getElementById('tspDetTitle').textContent = d.title || '—';
+            document.getElementById('tspDetDept').textContent = d.department || '—';
+            document.getElementById('tspDetCount').textContent = String(items.length).padStart(2, '0') + (items.length === 1 ? ' Entry' : ' Entries');
+            document.getElementById('tspDetAward').textContent = 'Rs. ' + (d.award_value || '0');
+
+            const tbody = document.getElementById('tspDetTableBody');
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="padding:20px; color:#64748B; font-weight:600; text-align:center;">No item breakdown entries recorded for this tender yet.</td></tr>';
+            } else {
+                tbody.innerHTML = items.map(function (it) {
+                    const pBg = it.gross_profit_neg ? '#FEE2E2' : '#DCFCE7';
+                    const pCol = it.gross_profit_neg ? '#991B1B' : '#14532D';
+                    return '<tr>' +
+                        '<td style="font-weight:700; color:#475569;">' + tspEscapeHtml(it.sr_no) + '</td>' +
+                        '<td class="left" style="font-weight:700; color:#0B2863;">' + tspEscapeHtml(it.description) + '</td>' +
+                        '<td style="color:#475569; font-weight:600;">Item Breakdown</td>' +
+                        '<td class="right" style="font-weight:600;">' + tspEscapeHtml(it.purchase_cost) + '</td>' +
+                        '<td class="right" style="font-weight:600;">' + tspEscapeHtml(it.sales_amount) + '</td>' +
+                        '<td class="right" style="background:' + pBg + '; color:' + pCol + '; font-weight:700;">' + tspEscapeHtml(it.gross_profit) + '</td>' +
+                        '<td style="font-weight:700; color:#0B2863;">' + tspEscapeHtml(it.profit_margin) + '</td>' +
+                        '</tr>';
+                }).join('');
+            }
+
+            document.getElementById('tspDetTotPurchase').textContent = d.purchase_cost || '0';
+            document.getElementById('tspDetTotSales').textContent = d.sales_amount || '0';
+            const totProfitEl = document.getElementById('tspDetTotProfit');
+            totProfitEl.textContent = d.gross_profit || '0';
+            totProfitEl.style.background = d.gross_profit_neg ? '#FEE2E2' : '#DCFCE7';
+            totProfitEl.style.color = d.gross_profit_neg ? '#991B1B' : '#14532D';
+            document.getElementById('tspDetTotMargin').textContent = d.profit_margin || '-';
+
+            document.getElementById('tspTenderDetailsModal').style.display = 'flex';
+        }
+
+        function tspCloseDetailsModal() {
+            const modal = document.getElementById('tspTenderDetailsModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') tspCloseDetailsModal();
+        });
     </script>
 </x-app-layout>

@@ -135,10 +135,12 @@
                 flex-shrink: 0;
             }
             .ame-logo-badge--header {
-                height: 40px;
+                height: 44px;
+                padding: 5px 12px;
+                border-radius: 11px;
             }
             .ame-logo-badge--header img {
-                height: 27px;
+                height: 31px;
                 width: auto;
                 display: block;
                 object-fit: contain;
@@ -266,21 +268,21 @@
                 border-color: rgba(56, 189, 248, 0.10);
             }
 
-            /* 7 Surrounding 3D Glossy Neon Square Icon Tiles */
+            /* 7 Surrounding 3D Glossy Neon Square Icon Tiles (Crisp Al-Madina Portal Style) */
             .orbit-tile {
                 position: absolute;
-                width: 66px;
-                height: 66px;
-                border-radius: 16px;
+                width: 70px;
+                height: 70px;
+                border-radius: 17px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background: linear-gradient(145deg, rgba(24, 102, 218, 0.90) 0%, rgba(6, 38, 108, 0.96) 100%);
-                border: 1.5px solid rgba(105, 216, 255, 0.95);
+                background: linear-gradient(150deg, rgba(28, 114, 232, 0.90) 0%, rgba(7, 44, 124, 0.96) 100%);
+                border: 1.8px solid rgba(118, 224, 255, 0.96);
                 box-shadow:
-                    0 0 24px rgba(0, 184, 255, 0.62),
+                    0 0 26px rgba(0, 184, 255, 0.65),
                     0 10px 22px rgba(0, 8, 28, 0.68),
-                    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+                    inset 0 2px 4px rgba(255, 255, 255, 0.70);
                 color: #ffffff;
                 z-index: 6;
                 transition: all 0.42s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -319,13 +321,13 @@
             }
 
             /* Symmetrical arc placement around lamp SVG */
-            .tile-top        { top: 12px;  left: calc(50% - 33px); }
-            .tile-upper-l    { top: 72px;  left: calc(50% - 165px); }
-            .tile-upper-r    { top: 72px;  left: calc(50% + 99px); }
-            .tile-mid-l      { top: 178px; left: calc(50% - 236px); }
-            .tile-mid-r      { top: 178px; left: calc(50% + 170px); }
-            .tile-bot-l      { top: 294px; left: calc(50% - 254px); }
-            .tile-bot-r      { top: 294px; left: calc(50% + 188px); }
+            .tile-top        { top: 10px;  left: calc(50% - 35px); }
+            .tile-upper-l    { top: 70px;  left: calc(50% - 168px); }
+            .tile-upper-r    { top: 70px;  left: calc(50% + 98px); }
+            .tile-mid-l      { top: 176px; left: calc(50% - 238px); }
+            .tile-mid-r      { top: 176px; left: calc(50% + 168px); }
+            .tile-bot-l      { top: 292px; left: calc(50% - 256px); }
+            .tile-bot-r      { top: 292px; left: calc(50% + 186px); }
 
             /* Lamp SVG container centered inside showcase */
             .lamp-svg-stage {
@@ -695,62 +697,78 @@
 
                 <!-- 1. Bottom-Left: Users / Employees -->
                 <div class="orbit-tile tile-bot-l" title="Users & Employees">
-                    <svg width="45" height="45" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 12.2a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zm0 1.6c-2.6 0-5.1 1.3-5.1 3.2v1.3c0 .4.3.7.7.7h8.8c.4 0 .7-.3.7-.7V17c0-1.9-2.5-3.2-5.1-3.2zm-6.1-2.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zm.1 1.5c-2.1 0-4 1-4 2.5v1c0 .3.3.6.6.6h3.2c-.1-.4-.2-.8-.2-1.3 0-1 .4-1.9 1.1-2.7-.2-.1-.5-.1-.7-.1zm12.1-1.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zm-.1 1.5c-.2 0-.5 0-.7.1.7.8 1.1 1.7 1.1 2.7 0 .5-.1.9-.2 1.3h3.2c.3 0 .6-.3.6-.6v-1c0-1.5-1.9-2.5-4-2.5z"/>
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="8.2" r="2.7"/>
+                        <path d="M7.6 17.6c0-2.2 2-3.7 4.4-3.7s4.4 1.5 4.4 3.7v.9c0 .4-.3.7-.7.7H8.3a.7.7 0 0 1-.7-.7v-.9z"/>
+                        <circle cx="6.2" cy="10" r="2" fill-opacity="0.9"/>
+                        <path d="M2.8 17.4c0-1.6 1.4-2.8 3.2-2.8.5 0 1 .1 1.4.3-.6.7-1 1.6-1 2.7v.7H3.4a.6.6 0 0 1-.6-.6v-.3z" fill-opacity="0.9"/>
+                        <circle cx="17.8" cy="10" r="2" fill-opacity="0.9"/>
+                        <path d="M21.2 17.4v.3a.6.6 0 0 1-.6.6h-3v-.7c0-1.1-.4-2-.9-2.7.4-.2.8-.3 1.3-.3 1.8 0 3.2 1.2 3.2 2.8z" fill-opacity="0.9"/>
                     </svg>
                 </div>
 
-                <!-- 2. Mid-Left: Settings / Dual Gears (Font Awesome Classic Filled — Zero Broken Overlap) -->
+                <!-- 2. Mid-Left: Settings / Dual Gears -->
                 <div class="orbit-tile tile-mid-l" title="System Configuration">
-                    <i class="fa-solid fa-gears" style="font-size:35px;line-height:1;" aria-hidden="true"></i>
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M9.7 2.4h1.8l.4 1.7c.4.1.8.3 1.1.5l1.5-.9 1.3 1.3-.9 1.5c.2.3.4.7.5 1.1l1.7.4v1.8l-1.7.4c-.1.4-.3.8-.5 1.1l.9 1.5-1.3 1.3-1.5-.9c-.3.2-.7.4-1.1.5l-.4 1.7H9.7l-.4-1.7a5 5 0 0 1-1.1-.5l-1.5.9-1.3-1.3.9-1.5a5 5 0 0 1-.5-1.1L4 10V8.2l1.7-.4c.1-.4.3-.8.5-1.1l-.9-1.5L6.6 3.9l1.5.9c.3-.2.7-.4 1.1-.5l.5-1.9zm.9 4.7a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z"/>
+                        <path d="M16.9 13h1.3l.3 1.1.8.3 1-.6.9.9-.6 1 .3.8 1.1.3v1.3l-1.1.3-.3.8.6 1-.9.9-1-.6-.8.3-.3 1.1h-1.3l-.3-1.1-.8-.3-1 .6-.9-.9.6-1-.3-.8-1.1-.3v-1.3l1.1-.3.3-.8-.6-1 .9-.9 1 .6.8-.3.3-1.1zm.65 2.9a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9z" fill-opacity="0.95"/>
+                    </svg>
                 </div>
 
-                <!-- 3. Upper-Left: Procurement / Shopping Cart (Font Awesome Classic Filled) -->
+                <!-- 3. Upper-Left: Procurement / Shopping Cart -->
                 <div class="orbit-tile tile-upper-l" title="Procurement & Purchases">
-                    <i class="fa-solid fa-cart-shopping" style="font-size:34px;line-height:1;" aria-hidden="true"></i>
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 4.5h2.4l2.1 9.6h10.2l2-7H6.2"/>
+                        <path d="M6.9 8.8h12.1M7.6 11.4h10.6M10.4 7.1v7M13.6 7.1v7M16.8 7.1v7"/>
+                        <circle cx="9.2" cy="18.2" r="1.7" fill="currentColor" stroke="none"/>
+                        <circle cx="16.5" cy="18.2" r="1.7" fill="currentColor" stroke="none"/>
+                    </svg>
                 </div>
 
                 <!-- 4. Top Center: Inventory / Stacked 3D Isometric Cubes -->
                 <div class="orbit-tile tile-top" title="Inventory & Supply">
-                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
-                        <polygon points="12,2.4 16,4.6 12,6.8 8,4.6" fill="#ffffff" fill-opacity="0.98"/>
-                        <polygon points="8,4.6 12,6.8 12,11.1 8,8.9" fill="#ffffff" fill-opacity="0.84"/>
-                        <polygon points="16,4.6 12,6.8 12,11.1 16,8.9" fill="#ffffff" fill-opacity="0.66"/>
-                        <polygon points="7.5,10.5 11.5,12.7 7.5,14.9 3.5,12.7" fill="#ffffff" fill-opacity="0.98"/>
-                        <polygon points="3.5,12.7 7.5,14.9 7.5,19.4 3.5,17.2" fill="#ffffff" fill-opacity="0.84"/>
-                        <polygon points="11.5,12.7 7.5,14.9 7.5,19.4 11.5,17.2" fill="#ffffff" fill-opacity="0.64"/>
-                        <polygon points="16.5,10.5 20.5,12.7 16.5,14.9 12.5,12.7" fill="#ffffff" fill-opacity="0.98"/>
-                        <polygon points="12.5,12.7 16.5,14.9 16.5,19.4 12.5,17.2" fill="#ffffff" fill-opacity="0.84"/>
-                        <polygon points="20.5,12.7 16.5,14.9 16.5,19.4 20.5,17.2" fill="#ffffff" fill-opacity="0.64"/>
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <polygon points="12,2.4 16,4.6 12,6.8 8,4.6" fill="#ffffff"/>
+                        <polygon points="8,4.6 12,6.8 12,11.1 8,8.9" fill="#e0f2fe"/>
+                        <polygon points="16,4.6 12,6.8 12,11.1 16,8.9" fill="#bae6fd"/>
+                        <polygon points="7.5,10.5 11.5,12.7 7.5,14.9 3.5,12.7" fill="#ffffff"/>
+                        <polygon points="3.5,12.7 7.5,14.9 7.5,19.4 3.5,17.2" fill="#e0f2fe"/>
+                        <polygon points="11.5,12.7 7.5,14.9 7.5,19.4 11.5,17.2" fill="#bae6fd"/>
+                        <polygon points="16.5,10.5 20.5,12.7 16.5,14.9 12.5,12.7" fill="#ffffff"/>
+                        <polygon points="12.5,12.7 16.5,14.9 16.5,19.4 12.5,17.2" fill="#e0f2fe"/>
+                        <polygon points="20.5,12.7 16.5,14.9 16.5,19.4 20.5,17.2" fill="#bae6fd"/>
                     </svg>
                 </div>
 
-                <!-- 5. Upper-Right: Checklist / Tender Tasks (Font Awesome Classic Filled) -->
+                <!-- 5. Upper-Right: Checklist / Tender Tasks -->
                 <div class="orbit-tile tile-upper-r" title="Tenders & Tasks">
-                    <i class="fa-solid fa-clipboard-check" style="font-size:36px;line-height:1;" aria-hidden="true"></i>
+                    <svg width="41" height="41" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 4.5h6a1.5 1.5 0 0 1 1.5 1.5v1h-9V6A1.5 1.5 0 0 1 9 4.5z" fill="currentColor" fill-opacity="0.3"/>
+                        <rect x="5" y="5.5" width="14" height="15" rx="2.5"/>
+                        <path d="M8.8 13.4l2.2 2.2 4.6-4.8" stroke-width="2.3"/>
+                    </svg>
                 </div>
 
                 <!-- 6. Mid-Right: Reports & Analytics -->
                 <div class="orbit-tile tile-mid-r" title="Reports & Analytics">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor">
-                        <rect x="4" y="14" width="3.4" height="6" rx="0.8"></rect>
-                        <rect x="10.2" y="11" width="3.4" height="9" rx="0.8"></rect>
-                        <rect x="16.4" y="8" width="3.4" height="12" rx="0.8"></rect>
-                        <path d="M4.2 10.2C8.4 9.5 13 7.6 17.5 4.4l-.8-1.1 3.7-.3-.9 3.6-.9-1.1c-4.7 3.4-9.5 5.4-14.2 6.1l-.2-1.4z"></path>
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="4" y="14.2" width="3.5" height="6.2" rx="0.9"/>
+                        <rect x="10.2" y="11" width="3.5" height="9.4" rx="0.9"/>
+                        <rect x="16.4" y="7.6" width="3.5" height="12.8" rx="0.9"/>
+                        <path d="M4.2 11.4c3.8-.7 7.6-2.4 11.5-5.3l-1.1-1.3 4.3-.4-.9 4.2-1.1-1.2c-4.1 3.1-8.2 4.9-12.5 5.6l-.2-1.6z"/>
                     </svg>
                 </div>
 
-                <!-- 7. Bottom-Right: Database / Financial Coin Stacks -->
+                <!-- 7. Bottom-Right: Treasury / Clean Dual Coin Stacks -->
                 <div class="orbit-tile tile-bot-r" title="Treasury & Accounts">
-                    <svg width="45" height="45" viewBox="0 0 24 24" fill="currentColor">
-                        <ellipse cx="8.6" cy="5.8" rx="4.7" ry="1.8" fill-opacity="0.98"/>
-                        <path d="M3.9 7.3v2.2c0 1 2.1 1.8 4.7 1.8s4.7-.8 4.7-1.8V7.3c-1 .7-2.7 1.1-4.7 1.1s-3.7-.4-4.7-1.1z" fill-opacity="0.88"/>
-                        <path d="M3.9 10.8V13c0 1 2.1 1.8 4.7 1.8s4.7-.8 4.7-1.8v-2.2c-1 .7-2.7 1.1-4.7 1.1s-3.7-.4-4.7-1.1z" fill-opacity="0.88"/>
-                        <path d="M3.9 14.3v2.2c0 1 2.1 1.8 4.7 1.8s4.7-.8 4.7-1.8v-2.2c-1 .7-2.7 1.1-4.7 1.1s-3.7-.4-4.7-1.1z" fill-opacity="0.88"/>
-                        <ellipse cx="15.8" cy="10.2" rx="4.7" ry="1.8" fill="#103f91" stroke="#ffffff" stroke-width="0.6"/>
-                        <ellipse cx="15.8" cy="10.2" rx="4.4" ry="1.5" fill-opacity="0.98"/>
-                        <path d="M11.1 11.7v2.2c0 1 2.1 1.8 4.7 1.8s4.7-.8 4.7-1.8v-2.2c-1 .7-2.7 1.1-4.7 1.1s-3.7-.4-4.7-1.1z" fill-opacity="0.92"/>
-                        <path d="M11.1 15.2v2.2c0 1 2.1 1.8 4.7 1.8s4.7-.8 4.7-1.8v-2.2c-1 .7-2.7 1.1-4.7 1.1s-3.7-.4-4.7-1.1z" fill-opacity="0.92"/>
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <ellipse cx="8.6" cy="5.8" rx="4.6" ry="1.75"/>
+                        <path d="M4 7.5v2.1c0 1 2.1 1.75 4.6 1.75s4.6-.75 4.6-1.75V7.5c-1 .68-2.7 1.05-4.6 1.05S5 8.18 4 7.5z" fill-opacity="0.92"/>
+                        <path d="M4 11.1v2.1c0 1 2.1 1.75 4.6 1.75s4.6-.75 4.6-1.75v-2.1c-1 .68-2.7 1.05-4.6 1.05S5 11.78 4 11.1z" fill-opacity="0.92"/>
+                        <path d="M4 14.7v2.1c0 1 2.1 1.75 4.6 1.75s4.6-.75 4.6-1.75v-2.1c-1 .68-2.7 1.05-4.6 1.05S5 15.38 4 14.7z" fill-opacity="0.92"/>
+                        <ellipse cx="15.8" cy="10.4" rx="4.5" ry="1.7"/>
+                        <path d="M11.3 12.05v2.05c0 .95 2 1.7 4.5 1.7s4.5-.75 4.5-1.7v-2.05c-1 .66-2.6 1.02-4.5 1.02s-3.5-.36-4.5-1.02z" fill-opacity="0.92"/>
+                        <path d="M11.3 15.55v2.05c0 .95 2 1.7 4.5 1.7s4.5-.75 4.5-1.7v-2.05c-1 .66-2.6 1.02-4.5 1.02s-3.5-.36-4.5-1.02z" fill-opacity="0.92"/>
                     </svg>
                 </div>
 
@@ -925,9 +943,9 @@
 
                         <!-- 4. ARTICULATED UPPER ARM (Left Elbow -> Hood Neck Crest) -->
                         <g id="lampArmUpper">
-                            <line x1="114" y1="278" x2="206" y2="116" stroke="#020612" stroke-width="15" stroke-linecap="round"/>
-                            <line x1="114" y1="278" x2="206" y2="116" stroke="url(#armSteelGrad)" stroke-width="10" stroke-linecap="round"/>
-                            <line x1="111" y1="276" x2="203" y2="115" stroke="#85aad8" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+                            <line x1="114" y1="278" x2="207" y2="120" stroke="#020612" stroke-width="15" stroke-linecap="round"/>
+                            <line x1="114" y1="278" x2="207" y2="120" stroke="url(#armSteelGrad)" stroke-width="10" stroke-linecap="round"/>
+                            <line x1="111" y1="276" x2="204" y2="119" stroke="#85aad8" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
                         </g>
 
                         <!-- 5. ELBOW ORANGE RING PIVOT JOINT -->
@@ -939,14 +957,15 @@
 
                         <!-- 6. DESK LAMP HOOD / DOME SHADE -->
                         <g id="lampDomeGroup">
-                            <!-- Orange Top Finial Cap on Crest -->
-                            <ellipse cx="209" cy="110" rx="11" ry="6" fill="url(#orangeJointGrad)" stroke="#ffedd5" stroke-width="1"/>
-
                             <!-- Main Smooth Dome Outer Hood -->
                             <path d="M126 202 C125 96, 286 92, 304 198 Z"
                                   fill="url(#domeOuterGrad)"
                                   stroke="#415c84"
                                   stroke-width="2"/>
+
+                            <!-- Flush Metallic Collar & Orange Finial Cap (Topi centered directly on crest at y=120.5) -->
+                            <rect x="200" y="117" width="17" height="5.5" rx="2.5" fill="#334155" stroke="#64748b" stroke-width="0.9"/>
+                            <ellipse cx="208.5" cy="116" rx="11.5" ry="5.5" fill="url(#orangeJointGrad)" stroke="#ffedd5" stroke-width="1"/>
 
                             <!-- Top Blue-White Specular Crest Reflection -->
                             <path d="M152 158 C164 118, 210 108, 238 115"

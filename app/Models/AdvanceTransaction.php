@@ -22,6 +22,7 @@ class AdvanceTransaction extends Model
         'advance_no',
         'department_id',
         'company_id',
+        'cheque_batch_id',
         'contact_person',
         'contact_no',
         'cost_centre',
@@ -35,10 +36,91 @@ class AdvanceTransaction extends Model
         'transaction_date',
         'description',
         'remarks',
+        'attachment_path',
+        'attachment_name',
         'idempotency_token',
         'created_by',
         'updated_by',
     ];
+
+    public function chequeBatch(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(ChequeBatch::class, 'cheque_batch_id');
+    }
+
+    /**
+     * Resolve a clickable link metadata array for a transaction's Reference No. or Cheque Batch.
+     */
+    public static function resolveReferenceLink(?self $tx): ?array
+    {
+        if (!$tx) {
+            return null;
+        }
+
+        if ($tx->cheque_batch_id) {
+            $batch = $tx->relationLoaded('chequeBatch') ? $tx->chequeBatch : ChequeBatch::find($tx->cheque_batch_id);
+            if ($batch) {
+                return [
+                    'label' => trim((string) $tx->reference_no) !== '' && $tx->reference_no !== '-' ? $tx->reference_no : $batch->batch_no,
+                    'url' => route('cheques.batch.edit', $batch->id),
+                    'title' => "Open Cheque Batch {$batch->batch_no} (Billing Summary)",
+                    'badge' => 'Cheque Batch',
+                ];
+            }
+        }
+
+        $ref = trim((string) ($tx->reference_no ?? ''));
+        if ($ref === '' || $ref === '-') {
+            return null;
+        }
+
+        if (str_starts_with(strtoupper($ref), 'CHQ-') && ($batch = ChequeBatch::where('batch_no', $ref)->first())) {
+            return [
+                'label' => $ref,
+                'url' => route('cheques.batch.edit', $batch->id),
+                'title' => "Open Cheque Batch {$batch->batch_no}",
+                'badge' => 'Cheque Batch',
+            ];
+        }
+
+        if (str_starts_with(strtoupper($ref), 'ADV-') && ($adv = self::where('advance_no', $ref)->first())) {
+            return [
+                'label' => $ref,
+                'url' => route('advance-payments.transactions.show', $adv->id),
+                'title' => "View Advance Entry {$adv->advance_no}",
+                'badge' => 'Advance Voucher',
+            ];
+        }
+
+        if (str_starts_with(strtoupper($ref), 'RCP-') && ($rcp = self::where('advance_no', $ref)->first())) {
+            return [
+                'label' => $ref,
+                'url' => route('advance-payments.receive-payment.show', $rcp->id),
+                'title' => "View Payment Receipt {$rcp->advance_no}",
+                'badge' => 'Payment Receipt',
+            ];
+        }
+
+        if ($bill = Bill::where('bill_number', $ref)->first()) {
+            return [
+                'label' => $ref,
+                'url' => route('bills.invoice-design', $bill->id),
+                'title' => "Open Bill {$bill->bill_number}",
+                'badge' => 'Bill',
+            ];
+        }
+
+        if ($tx->department_id) {
+            return [
+                'label' => $ref,
+                'url' => route('advance-payments.ledger', ['customer_id' => $tx->department_id, 'show_settled' => 1]),
+                'title' => 'Open Customer Statement (Ledger) to review or clear',
+                'badge' => 'Ledger Ref',
+            ];
+        }
+
+        return null;
+    }
 
     protected function casts(): array
     {
@@ -182,7 +264,7 @@ class AdvanceTransaction extends Model
     /**
      * Compute chronological ledger rows with running balance from DB records for a customer/department.
      */
-    public static function buildCustomerLedger(int $departmentId, ?string $contactPersonFilter = null, ?string $costCentreFilter = null): array
+    public static function buildCustomerLedger(int $departmentId, ?string $contactPersonFilter = null, ?string $costCentreFilter = null, bool $includeSettled = false): array
     {
         $query = self::with(['department', 'creator'])
             ->where('department_id', $departmentId)
@@ -199,43 +281,72 @@ class AdvanceTransaction extends Model
             $query->where('cost_centre', $costCentreFilter);
         }
 
-        $transactions = $query->get();
+        $transactions = $query->with('chequeBatch:id,batch_no')->get();
 
         $runningBalance = 0.0;
-        $totalDebit = 0.0;
-        $totalCredit = 0.0;
-        $rows = [];
+        $allRows = [];
+        $lastSettledIndex = null;
 
         foreach ($transactions as $tx) {
             $debit = $tx->debit_value;
             $credit = $tx->credit_value;
-            $totalDebit += $debit;
-            $totalCredit += $credit;
             $runningBalance = round($runningBalance + $debit - $credit, 2);
 
-            $rows[] = [
+            $allRows[] = [
                 'model' => $tx,
+                'id' => $tx->id,
                 'advance_no' => $tx->advance_no ?: ('ADV-' . str_pad((string) $tx->id, 6, '0', STR_PAD_LEFT)),
                 'date' => $tx->transaction_date,
                 'date_formatted' => $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-',
                 'description' => $tx->description,
+                'remarks' => $tx->remarks,
                 'entry_source' => $tx->entry_source,
                 'payment_mode' => $tx->payment_mode ?: '-',
                 'reference_no' => $tx->reference_no ?: '-',
+                'cheque_batch_id' => $tx->cheque_batch_id,
+                'cheque_batch_no' => $tx->chequeBatch?->batch_no,
+                'attachment_path' => $tx->attachment_path,
+                'attachment_name' => $tx->attachment_name,
                 'debit' => $debit,
                 'credit' => $credit,
                 'running_balance' => $runningBalance,
                 'created_by' => $tx->creator?->name ?? 'System',
             ];
+
+            // Mark cycle boundary whenever cumulative running balance cleanly settles at 0.00
+            if (abs($runningBalance) < 0.01 && ($debit > 0 || $credit > 0)) {
+                $lastSettledIndex = count($allRows) - 1;
+            }
         }
 
+        if ($lastSettledIndex !== null) {
+            $settledRows = array_slice($allRows, 0, $lastSettledIndex + 1);
+            $activeRows = array_slice($allRows, $lastSettledIndex + 1);
+        } else {
+            $settledRows = [];
+            $activeRows = $allRows;
+        }
+
+        $displayRows = $includeSettled ? $allRows : $activeRows;
+        $totalDebit = round(collect($displayRows)->sum('debit'), 2);
+        $totalCredit = round(collect($displayRows)->sum('credit'), 2);
+        $netOutstanding = round($totalDebit - $totalCredit, 2);
+
+        $settledDebit = round(collect($settledRows)->sum('debit'), 2);
+        $settledCredit = round(collect($settledRows)->sum('credit'), 2);
+
         return [
-            'rows' => $rows,
+            'rows' => $displayRows,
             'opening_balance' => 0.00,
-            'total_debit' => round($totalDebit, 2),
-            'total_credit' => round($totalCredit, 2),
-            'net_outstanding' => round($totalDebit - $totalCredit, 2),
-            'count' => count($rows),
+            'total_debit' => $totalDebit,
+            'total_credit' => $totalCredit,
+            'net_outstanding' => $netOutstanding,
+            'count' => count($displayRows),
+            'all_count' => count($allRows),
+            'settled_count' => count($settledRows),
+            'settled_debit' => $settledDebit,
+            'settled_credit' => $settledCredit,
+            'show_settled' => $includeSettled,
         ];
     }
 }

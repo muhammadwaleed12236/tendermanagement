@@ -19,6 +19,12 @@
                                 <svg class="adv-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                             </div>
                             <div class="adv-panel-actions">
+                                <button type="submit" form="rcp-filter-form" class="adv-btn adv-btn-blue">
+                                    <i class="fa-solid fa-magnifying-glass"></i><span>Search</span>
+                                </button>
+                                <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white">
+                                    <i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span>
+                                </a>
                                 @if($canWrite)
                                     <a href="{{ route('advance-payments.receive-payment.create') }}" class="adv-btn adv-btn-orange">
                                         <i class="fa-solid fa-plus"></i><span>New Payment</span>
@@ -31,8 +37,8 @@
                         </div>
 
                         <div class="adv-panel-body" style="display:flex;flex-direction:column;gap:14px;">
-                            {{-- Filter Bar with Contact No. after Contact Person & inline Search / Refresh buttons --}}
-                            <form method="GET" action="{{ route('advance-payments.receive-payment') }}" class="adv-filter-bar adv-cascade-form" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:8px;align-items:end;">
+                            {{-- Full-Width Proportional Filter Bar (Search & Refresh moved to panel header so Department Name never clips) --}}
+                            <form id="rcp-filter-form" method="GET" action="{{ route('advance-payments.receive-payment') }}" class="adv-filter-bar adv-cascade-form" style="display:grid;grid-template-columns:126px 126px minmax(115px,1fr) minmax(112px,0.9fr) 92px minmax(230px,2.2fr) 118px;gap:8px;align-items:end;">
                                 <div>
                                     <label class="adv-label">Date From</label>
                                     <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
@@ -80,15 +86,11 @@
                                 <div>
                                     <label class="adv-label">Payment Mode</label>
                                     <select name="filter_payment_mode" class="adv-select">
-                                        <option value="">-- All Payment Modes --</option>
+                                        <option value="">-- All Modes --</option>
                                         @foreach(\App\Http\Controllers\AdvancePaymentController::PAYMENT_MODES as $pm)
                                             <option value="{{ $pm }}" {{ request('filter_payment_mode') === $pm ? 'selected' : '' }}>{{ $pm }}</option>
                                         @endforeach
                                     </select>
-                                </div>
-                                <div style="display:flex;gap:6px;align-items:center;white-space:nowrap;">
-                                    <button type="submit" class="adv-btn adv-btn-blue adv-btn-sm"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
-                                    <a href="{{ route('advance-payments.receive-payment') }}" class="adv-btn adv-btn-white adv-btn-sm"><i class="fa-solid fa-arrows-rotate" style="color:#0052B4;"></i><span>Refresh</span></a>
                                 </div>
                             </form>
 
@@ -145,10 +147,27 @@
                                                 <td style="font-weight:700;color:#0B2863;">{{ $p->display_contact_person }}</td>
                                                 <td style="white-space:nowrap;">{{ $p->display_contact_no }}</td>
                                                 <td style="font-weight:700;color:#0052B4;">{{ $p->display_cost_centre }}</td>
+                                                @php
+                                                    $rcpRefLink = \App\Models\AdvanceTransaction::resolveReferenceLink($p);
+                                                @endphp
                                                 <td>{{ $p->department?->name ?: '-' }}</td>
                                                 <td>{{ $p->payment_mode ?: 'Cash' }}</td>
-                                                <td>{{ $p->reference_no ?: '-' }}</td>
-                                                <td style="text-align:left;">{{ $p->description }}</td>
+                                                <td>
+                                                    @if($rcpRefLink)
+                                                        <a href="{{ $rcpRefLink['url'] }}" title="{{ $rcpRefLink['title'] }}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#EFF6FF;border:1px solid #93C5FD;color:#0866D9;font-weight:800;font-size:11px;text-decoration:none;white-space:nowrap;">
+                                                            <span>{{ $rcpRefLink['label'] }}</span>
+                                                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:9px;"></i>
+                                                        </a>
+                                                    @else
+                                                        {{ $p->reference_no ?: '-' }}
+                                                    @endif
+                                                </td>
+                                                <td style="text-align:left;">
+                                                    {{ $p->description }}
+                                                    @if($p->remarks)
+                                                        <div style="font-size:10.5px;color:#475569;font-weight:600;margin-top:2px;">{{ $p->remarks }}</div>
+                                                    @endif
+                                                </td>
                                                 <td class="adv-num adv-credit">{{ number_format($p->credit_value, 2) }}</td>
                                                 <td style="white-space:nowrap;">
                                                     <div style="display:inline-flex;gap:6px;">

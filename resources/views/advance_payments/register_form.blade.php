@@ -47,6 +47,7 @@
                         </div>
 
                         <form method="POST"
+                              enctype="multipart/form-data"
                               action="{{ $isEdit ? route('advance-payments.transactions.update', $transaction->id) : route('advance-payments.register.store') }}"
                               class="adv-panel-body">
                             @csrf
@@ -117,10 +118,100 @@
                                     </div>
                                 </div>
 
-                                {{-- Row 5: Full-Width Description --}}
+                                {{-- Row 5: Reference No. (Optional) + Status Info --}}
+                                <div style="grid-column:1 / -1;">
+                                    <label class="adv-label">Reference No. <span style="color:#64748B;font-weight:600;">(Optional)</span></label>
+                                    <input type="text" name="reference_no" value="{{ old('reference_no', $transaction?->reference_no ?? '') }}" class="adv-input" placeholder="Enter Cheque Batch No. (e.g. CHQ-2026-0001), Slip No., or Reference No. (Optional)">
+                                </div>
+
+                                {{-- Row 6: Full-Width Description --}}
                                 <div style="grid-column:1 / -1;">
                                     <label class="adv-label">Description <span class="req">*</span></label>
                                     <textarea name="description" required rows="3" class="adv-textarea" placeholder="Enter advance description / purpose (e.g. Online Transfer, Purchase, Service, etc.)">{{ old('description', $transaction?->description ?? '') }}</textarea>
+                                </div>
+
+                                {{-- Row 7: Drag & Drop Attachment (Optional) --}}
+                                <div style="grid-column:1 / -1;">
+                                    <label class="adv-label">Attachment <span style="color:#64748B;font-weight:600;">(Optional)</span></label>
+                                    <div x-data="{
+                                            dragging: false,
+                                            fileName: '',
+                                            fileSize: '',
+                                            removeExisting: false,
+                                            handleFile(file) {
+                                                if (!file) return;
+                                                this.fileName = file.name;
+                                                this.fileSize = (file.size / 1024 / 1024) >= 1
+                                                    ? (file.size / 1024 / 1024).toFixed(2) + ' MB'
+                                                    : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+                                                this.removeExisting = false;
+                                            },
+                                            onDrop(e) {
+                                                this.dragging = false;
+                                                const files = e.dataTransfer?.files;
+                                                if (files && files.length > 0 && this.$refs.fileInput) {
+                                                    const dt = new DataTransfer();
+                                                    dt.items.add(files[0]);
+                                                    this.$refs.fileInput.files = dt.files;
+                                                    this.handleFile(files[0]);
+                                                }
+                                            },
+                                            clearSelected() {
+                                                if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+                                                this.fileName = '';
+                                                this.fileSize = '';
+                                            }
+                                         }">
+                                        <div @click="$refs.fileInput.click()"
+                                             @dragover.prevent="dragging = true"
+                                             @dragleave.prevent="dragging = false"
+                                             @drop.prevent="onDrop($event)"
+                                             :style="dragging ? 'border-color:#0866D9;background:#EFF6FF;' : 'border-color:#93C5FD;background:#F8FBFF;'"
+                                             style="border:1.5px dashed #93C5FD;border-radius:11px;padding:18px 16px;text-align:center;cursor:pointer;transition:all 0.15s ease;">
+                                            <input type="file"
+                                                   x-ref="fileInput"
+                                                   name="attachment"
+                                                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                                                   @change="handleFile($event.target.files[0])"
+                                                   style="display:none;">
+                                            <div style="width:34px;height:34px;border-radius:50%;background:#DBEAFE;color:#0866D9;display:inline-flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:6px;">
+                                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                            </div>
+                                            <div style="font-size:12.5px;font-weight:700;color:#334155;">
+                                                Drag &amp; drop files here or <span style="color:#0866D9;text-decoration:underline;">click to upload</span>
+                                            </div>
+                                            <div style="font-size:11px;font-weight:600;color:#64748B;margin-top:2px;">
+                                                Supports PDF, DOC, DOCX, JPEG, PNG, ZIP &bull; Max size 10 MB
+                                            </div>
+
+                                            <template x-if="fileName">
+                                                <div @click.stop style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#DBEAFE;border:1px solid #93C5FD;color:#0B2863;font-size:12px;font-weight:700;">
+                                                    <i class="fa-solid fa-file-circle-check" style="color:#0866D9;"></i>
+                                                    <span x-text="fileName"></span>
+                                                    <span style="color:#475569;" x-text="'(' + fileSize + ')'"></span>
+                                                    <button type="button" @click="clearSelected()" style="background:none;border:none;color:#DC2626;cursor:pointer;font-size:13px;padding:0 2px;" title="Remove selected file">
+                                                        <i class="fa-solid fa-circle-xmark"></i>
+                                                    </button>
+                                                </div>
+                                            </template>
+                                        </div>
+
+                                        @if($isEdit && $transaction?->attachment_path)
+                                            <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:8px;background:#F1F5F9;border:1px solid #CBD5E1;font-size:12px;">
+                                                <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:#0B2863;">
+                                                    <i class="fa-solid fa-paperclip" style="color:#0866D9;"></i>
+                                                    <span>Current File:</span>
+                                                    <a href="{{ route('advance-payments.transactions.attachment', $transaction->id) }}" target="_blank" style="color:#0866D9;text-decoration:underline;">
+                                                        {{ $transaction->attachment_name ?: basename($transaction->attachment_path) }}
+                                                    </a>
+                                                </div>
+                                                <label style="display:inline-flex;align-items:center;gap:5px;color:#DC2626;font-weight:700;cursor:pointer;">
+                                                    <input type="checkbox" name="remove_attachment" value="1" x-model="removeExisting">
+                                                    <span>Remove Attachment</span>
+                                                </label>
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 

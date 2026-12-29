@@ -587,6 +587,30 @@
                 text-align: center;
             }
         }
+
+        .dbr-filter-row-1 {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (min-width: 640px) {
+            .dbr-filter-row-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .dbr-filter-row-1 { grid-template-columns: minmax(138px, 0.9fr) minmax(138px, 0.9fr) minmax(120px, 0.85fr) minmax(130px, 0.9fr) minmax(200px, 1.45fr); }
+        }
+        .dbr-filter-row-2 {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+        @media (min-width: 640px) {
+            .dbr-filter-row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .dbr-filter-row-2 { grid-template-columns: minmax(135px, 0.95fr) minmax(160px, 1.15fr) minmax(155px, 1.15fr) minmax(210px, 1.85fr) auto; }
+        }
     </style>
 
     <div class="dbr-page" x-data="{
@@ -599,6 +623,8 @@
         modalQuarter: '1st Qtr',
         modalHeadCode: '',
         modalHeadDesc: '',
+        reviewModalOpen: false,
+        reviewBill: null,
         openDispatchModal(bill) {
             this.modalBillId = bill.id;
             this.modalBillNo = bill.bill_number;
@@ -609,6 +635,10 @@
             this.modalHeadCode = bill.head_code || '';
             this.modalHeadDesc = bill.head_description || '';
             this.editModalOpen = true;
+        },
+        openReviewModal(billPayload) {
+            this.reviewBill = billPayload;
+            this.reviewModalOpen = true;
         }
     }">
         <div class="dbr-shell no-print">
@@ -743,7 +773,7 @@
 
                 <div class="dbr-card-body">
                     <form method="GET" action="{{ route('bills.daily-report') }}" id="reportFilterForm" onsubmit="return validateDateRangeFilter(event)" class="space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="dbr-filter-row-1">
                             <div>
                                 <label class="dbr-field-label" for="filter_date_from">Date From</label>
                                 <input type="date" name="date_from" id="filter_date_from" value="{{ request('date_from', request('date')) }}" class="dbr-input">
@@ -762,13 +792,43 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="dbr-field-label" for="filter_department">Department</label>
+                                <label class="dbr-field-label" for="filter_cost_center">Cost Centre</label>
+                                <select name="cost_center" id="filter_cost_center" class="dbr-select">
+                                    <option value="">All Cost Centres</option>
+                                    @foreach(($costCentres ?? []) as $cc)
+                                        <option value="{{ $cc }}" {{ request('cost_center') == $cc ? 'selected' : '' }}>{{ $cc }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="dbr-field-label" for="filter_department">Department Name</label>
                                 <select name="department_id" id="filter_department" class="dbr-select">
                                     <option value="">All Departments</option>
                                     @foreach($departments as $dept)
                                         <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>
                                             {{ $dept->name }} {{ $dept->code ? "({$dept->code})" : '' }}
                                         </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="dbr-filter-row-2">
+                            <div>
+                                <label class="dbr-field-label" for="filter_head_code">Head of Account</label>
+                                <select name="head_code" id="filter_head_code" class="dbr-select">
+                                    <option value="">All Account Heads</option>
+                                    @foreach(($headCodes ?? []) as $hc)
+                                        <option value="{{ $hc }}" {{ request('head_code') == $hc ? 'selected' : '' }}>{{ $hc }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="dbr-field-label" for="filter_head_description">Head Description</label>
+                                <select name="head_description" id="filter_head_description" class="dbr-select">
+                                    <option value="">All Head Descriptions</option>
+                                    @foreach(($headDescriptions ?? []) as $hd)
+                                        <option value="{{ $hd }}" {{ request('head_description') == $hd ? 'selected' : '' }}>{{ $hd }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -783,14 +843,14 @@
                                     @endforeach
                                 </select>
                             </div>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                            <div class="relative flex-1">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" name="search" value="{{ request('search') }}"
-                                       placeholder="Search by Bill No., Vendor Name, Cost Centre, Head of Account, Description, Remarks..."
-                                       style="padding-left: 34px;" class="dbr-input">
+                            <div>
+                                <label class="dbr-field-label" for="filter_search_kw">Search</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" id="filter_search_kw" name="search" value="{{ request('search') }}"
+                                           placeholder="Search by Bill No., Vendor Name, Cost Centre, Head of Account, Description..."
+                                           style="padding-left: 34px;" class="dbr-input">
+                                </div>
                             </div>
 
                             <div class="flex items-center gap-2 shrink-0">
@@ -842,15 +902,49 @@
                                     $amount = (float) ($bill->net_amount ?: $bill->gross_amount);
                                     $srNum = $startIdx + $idx + 1;
                                     $isDispatched = !empty($bill->dispatch_date);
+                                    $isPolDbr = !empty($bill->pol_table_type) || app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($bill->company);
+                                    $editDbrUrl = $isPolDbr ? route('bills.create-pol', ['edit' => $bill->id]) : route('bills.create', ['edit' => $bill->id]);
+                                    $billReviewPayload = [
+                                        'bill_number' => $bill->bill_number,
+                                        'create_date' => $bill->formatted_create_date,
+                                        'quarter' => $bill->quarter_display,
+                                        'vendor_name' => $bill->vendor_name_display,
+                                        'ntn' => $bill->ntn_number ?: ($bill->company?->ntn ?: '-'),
+                                        'strn' => $bill->strn_number ?: ($bill->company?->gst ?: '-'),
+                                        'cost_center' => $bill->cost_center_code_display,
+                                        'department_name' => $bill->department_name_display,
+                                        'head_code' => $bill->head_code_display,
+                                        'head_description' => $bill->head_description_display,
+                                        'head_subject' => $bill->head_of_account ?: ($bill->milestone_description ?: '-'),
+                                        'gross_amount' => number_format((float) round((float) $bill->gross_amount, 0, PHP_ROUND_HALF_UP), 0),
+                                        'gst_display' => $bill->gst_display,
+                                        'gst_amount' => number_format((float) round((float) $bill->gst_amount, 0, PHP_ROUND_HALF_UP), 0),
+                                        'net_amount' => number_format((float) round($amount, 0, PHP_ROUND_HALF_UP), 0),
+                                        'dispatch_date' => $isDispatched ? $bill->dispatch_date->format('d-m-Y') : 'Pending',
+                                        'remarks' => $bill->remarks ?: '-',
+                                        'edit_url' => $editDbrUrl,
+                                        'print_url' => route('bills.invoice-design', $bill),
+                                        'items' => $bill->items->map(function ($it) {
+                                            return [
+                                                'description' => $it->item_name ?: ($it->lubricant_text ?: '-'),
+                                                'qty' => (string) ($it->qty_label ?: $it->quantity),
+                                                'unit' => $it->unit ?: 'Nos',
+                                                'rate' => number_format((float) $it->unit_price, 2),
+                                                'total' => number_format((float) round((float) $it->total_price, 0, PHP_ROUND_HALF_UP), 0),
+                                            ];
+                                        })->values()->all(),
+                                    ];
                                 @endphp
                                 <tr>
                                     <td class="font-semibold text-slate-700">{{ str_pad((string) $srNum, 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="whitespace-nowrap">{{ $bill->quarter_display }}</td>
                                     <td class="whitespace-nowrap">{{ $bill->formatted_create_date }}</td>
                                     <td class="whitespace-nowrap">
-                                        <a href="{{ route('bills.show', $bill) }}" class="font-extrabold text-[#0866D9] underline hover:text-[#0B2863]">
+                                        <button type="button"
+                                                onclick='Alpine.$data(this.closest(".dbr-page")).openReviewModal(@json($billReviewPayload))'
+                                                class="font-extrabold text-[#0866D9] underline hover:text-[#0B2863] bg-transparent border-0 p-0 cursor-pointer">
                                             {{ $bill->bill_number }}
-                                        </a>
+                                        </button>
                                     </td>
                                     <td>{{ $bill->vendor_name_display }}</td>
                                     <td class="whitespace-nowrap font-semibold">{{ $bill->cost_center_code_display }}</td>
@@ -861,10 +955,6 @@
                                     <td class="whitespace-nowrap font-extrabold text-[#0B2863]" style="font-weight:800 !important;color:#0B2863 !important;font-size:13px;">PKR {{ number_format($amount, 0) }}</td>
                                     <td class="whitespace-nowrap">
                                         <div class="inline-flex items-center justify-center gap-2">
-                                            @php
-                                                $isPolDbr = !empty($bill->pol_table_type) || app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($bill->company);
-                                                $editDbrUrl = $isPolDbr ? route('bills.create-pol', ['edit' => $bill->id]) : route('bills.create', ['edit' => $bill->id]);
-                                            @endphp
                                             <a href="{{ $editDbrUrl }}" class="tr-act-btn tr-act-edit" title="Edit Bill">
                                                 <i class="fa-solid fa-pen text-[14px]"></i>
                                             </a>
@@ -1063,6 +1153,98 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+
+        <!-- Clean ERP Bill Review Modal (Replaces Legacy bills/show Window on Bill No. Click) -->
+        <div x-show="reviewModalOpen" x-cloak
+             style="display:none;z-index:9990;padding:16px;"
+             class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center"
+             @click.self="reviewModalOpen = false">
+            <div style="width:100%;max-width:860px;max-height:90vh;background:#FFFFFF;border-radius:16px;border:2px solid #1565C0;box-shadow:0 24px 48px rgba(11,40,99,0.28);display:flex;flex-direction:column;overflow:hidden;">
+                <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);padding:13px 20px;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                    <div class="flex items-center gap-2.5">
+                        <span style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:15px;"><i class="fa-solid fa-file-invoice"></i></span>
+                        <div>
+                            <div style="font-size:16px;font-weight:800;line-height:1.2;">Bill Review — #<span x-text="reviewBill?.bill_number || ''"></span></div>
+                            <div style="font-size:11.5px;color:#DCEEFF;font-weight:600;" x-text="(reviewBill?.vendor_name || '') + ' • ' + (reviewBill?.department_name || '')"></div>
+                        </div>
+                    </div>
+                    <button type="button" @click="reviewModalOpen = false"
+                            style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.18);color:#FFFFFF;font-size:17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">&times;</button>
+                </div>
+
+                <div style="padding:16px 20px;overflow-y:auto;flex:1 1 auto;min-height:0;background:#F8FBFF;" class="space-y-4">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;background:#FFFFFF;border:1.5px solid #BBD6F2;border-radius:12px;padding:12px 14px;font-size:12.5px;">
+                        <div><span class="text-slate-500 font-semibold block text-[11px]">Bill Create Date</span><strong class="text-[#0B2863]" x-text="reviewBill?.create_date || '-'"></strong></div>
+                        <div><span class="text-slate-500 font-semibold block text-[11px]">Quarter / Cost Centre</span><strong class="text-[#0B2863]" x-text="(reviewBill?.quarter || '-') + ' • ' + (reviewBill?.cost_center || '-')"></strong></div>
+                        <div><span class="text-slate-500 font-semibold block text-[11px]">Account Head</span><strong class="text-[#0B2863]" x-text="(reviewBill?.head_code || '-') + ' — ' + (reviewBill?.head_description || '-')"></strong></div>
+                        <div><span class="text-slate-500 font-semibold block text-[11px]">Dispatch / Remarks</span><strong class="text-[#0B2863]" x-text="(reviewBill?.dispatch_date || 'Pending') + ' • ' + (reviewBill?.remarks || '-')"></strong></div>
+                    </div>
+
+                    <div style="background:#FFFFFF;border:1.5px solid #BBD6F2;border-radius:12px;padding:10px 14px;font-size:12px;">
+                        <span class="text-slate-500 font-bold text-[11px] uppercase tracking-wide">Subject / Milestone</span>
+                        <div class="font-semibold text-slate-900 mt-0.5" x-text="reviewBill?.head_subject || '-'"></div>
+                    </div>
+
+                    <div class="tr-table-wrap">
+                        <table class="tr-table" style="font-size:12px;">
+                            <thead>
+                                <tr>
+                                    <th style="width:58px;">Sr. No.</th>
+                                    <th style="text-align:left !important;">Item Description</th>
+                                    <th style="width:82px;">Qty / Unit</th>
+                                    <th style="width:105px;">Rate (PKR)</th>
+                                    <th style="width:115px;">Amount (PKR)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="(it, i) in (reviewBill?.items || [])" :key="i">
+                                    <tr>
+                                        <td class="font-bold text-slate-600" x-text="String(i + 1).padStart(2, '0')"></td>
+                                        <td style="text-align:left !important;white-space:pre-line;font-weight:600;color:#0F172A;" x-text="it.description"></td>
+                                        <td x-text="it.qty + ' ' + (it.unit || '')"></td>
+                                        <td x-text="it.rate"></td>
+                                        <td class="font-bold text-[#0B2863]" x-text="it.total"></td>
+                                    </tr>
+                                </template>
+                                <tr x-show="!(reviewBill?.items || []).length">
+                                    <td colspan="5" class="py-4 text-slate-400">No line items recorded for this bill.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#FFFFFF;border:1.5px solid #93C5FD;border-radius:12px;padding:12px 16px;text-align:center;">
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500">Subtotal (Excl. Tax)</div>
+                            <div class="text-sm font-extrabold text-slate-800" x-text="'PKR ' + (reviewBill?.gross_amount || '0.00')"></div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-500">Tax (<span x-text="reviewBill?.gst_display || '-'"></span>)</div>
+                            <div class="text-sm font-extrabold text-amber-700" x-text="'PKR ' + (reviewBill?.gst_amount || '0.00')"></div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-[#0866D9]">Net Payable</div>
+                            <div class="text-base font-black text-[#0B2863]" x-text="'PKR ' + (reviewBill?.net_amount || '0')"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding:12px 20px;background:#FFFFFF;border-top:1.5px solid #BBD6F2;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-shrink:0;">
+                    <a :href="reviewBill?.edit_url || '#'"
+                       style="height:36px;padding:0 16px;border-radius:8px;background:#EFF6FF;border:1.5px solid #93C5FD;color:#0052B4;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                        <i class="fa-solid fa-pen"></i><span>Edit Bill</span>
+                    </a>
+                    <a :href="reviewBill?.print_url || '#'"
+                       style="height:36px;padding:0 18px;border-radius:8px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);border:1px solid #0052B4;color:#FFFFFF;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                        <i class="fa-solid fa-print"></i><span>Open Print Studio</span>
+                    </a>
+                    <button type="button" @click="reviewModalOpen = false"
+                            style="height:36px;padding:0 16px;border-radius:8px;background:#F1F5F9;border:1px solid #CBD5E1;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">
+                        Close
+                    </button>
+                </div>
             </div>
         </div>
     </div>

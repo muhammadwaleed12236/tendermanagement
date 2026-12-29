@@ -17,15 +17,17 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ChequeController extends Controller
 {
     /**
      * Compute net advance payment (Total Debit - Total Credit) dynamically from AdvanceTransaction.
      */
-    private function getAdvanceSummary(?int $departmentId = null, ?string $costCenter = null): array
+    private function getAdvanceSummary(?int $departmentId = null, ?string $costCenter = null, ?int $excludeBatchId = null): array
     {
         $query = AdvanceTransaction::query();
+        $hasBatchCol = Schema::hasColumn('advance_transactions', 'cheque_batch_id');
         if ($departmentId) {
             $query->where('department_id', $departmentId);
         } elseif ($costCenter !== null && trim($costCenter) !== '') {
@@ -36,23 +38,33 @@ class ChequeController extends Controller
             });
         }
 
+        $settledTx = ($excludeBatchId && $hasBatchCol)
+            ? AdvanceTransaction::where('cheque_batch_id', $excludeBatchId)->first()
+            : null;
+
+        if ($excludeBatchId && $hasBatchCol) {
+            $query->where(function ($q) use ($excludeBatchId) {
+                $q->whereNull('cheque_batch_id')->orWhere('cheque_batch_id', '!=', $excludeBatchId);
+            });
+        }
+
         $txs = $query->with('department')->orderBy('transaction_date', 'desc')->get();
-        $totalDebit = round((float) $txs->sum(fn ($t) => $t->debit_value), 2);
-        $totalCredit = round((float) $txs->sum(fn ($t) => $t->credit_value), 2);
-        $netAdvance = round($totalDebit - $totalCredit, 2);
+        $totalDebit = ChequeReconciliationService::roundRupee((float) $txs->sum(fn ($t) => $t->debit_value));
+        $totalCredit = ChequeReconciliationService::roundRupee((float) $txs->sum(fn ($t) => $t->credit_value));
+        $netAdvance = ChequeReconciliationService::roundRupee($totalDebit - $totalCredit);
 
         $byDepartment = $txs->groupBy(fn ($t) => (int) ($t->department_id ?? 0))
             ->map(function ($rows) {
                 $dept = $rows->first()?->department;
-                $debit = round((float) $rows->sum(fn ($r) => $r->debit_value), 2);
-                $credit = round((float) $rows->sum(fn ($r) => $r->credit_value), 2);
+                $debit = ChequeReconciliationService::roundRupee((float) $rows->sum(fn ($r) => $r->debit_value));
+                $credit = ChequeReconciliationService::roundRupee((float) $rows->sum(fn ($r) => $r->credit_value));
                 return [
                     'department_id' => $dept?->id,
                     'department_name' => $dept?->name ?? 'General / Unassigned',
                     'cost_center' => $rows->first()?->display_cost_centre ?? ($dept?->cost_center_description ?: $dept?->code ?: '-'),
                     'total_debit' => $debit,
                     'total_credit' => $credit,
-                    'net_advance' => round($debit - $credit, 2),
+                    'net_advance' => ChequeReconciliationService::roundRupee($debit - $credit),
                 ];
             })
             ->sortByDesc('net_advance')
@@ -63,9 +75,9 @@ class ChequeController extends Controller
                 'date' => $t->transaction_date ? $t->transaction_date->format('d-m-Y') : '-',
                 'description' => $t->description ?: ($t->remarks ?: ($t->department?->name ? 'Advance - ' . $t->department->name : 'Advance Payment')),
                 'type' => $t->transaction_type ?? 'debit',
-                'debit' => round((float) $t->debit_value, 2),
-                'credit' => round((float) $t->credit_value, 2),
-                'amount' => round((float) $t->debit_value - (float) $t->credit_value, 2),
+                'debit' => ChequeReconciliationService::roundRupee((float) $t->debit_value),
+                'credit' => ChequeReconciliationService::roundRupee((float) $t->credit_value),
+                'amount' => ChequeReconciliationService::roundRupee((float) $t->debit_value - (float) $t->credit_value),
             ];
         })->values()->all();
 
@@ -75,7 +87,74 @@ class ChequeController extends Controller
             'net_advance' => $netAdvance,
             'by_department' => $byDepartment,
             'rows' => $rows,
+            'settled_by_batch' => $settledTx !== null,
+            'settled_voucher_no' => $settledTx?->advance_no,
+            'settled_amount' => $settledTx ? ChequeReconciliationService::roundRupee((float) $settledTx->credit_value) : 0.0,
         ];
+    }
+
+    /**
+     * Auto-settle or remove Credit settlement entry in Advance Payment Ledger tied to a Cheque Batch (P16).
+     */
+    private function syncBatchAdvanceSettlement(ChequeBatch $batch, bool $settleAdvance, ?Department $dept = null): void
+    {
+        if (!Schema::hasColumn('advance_transactions', 'cheque_batch_id')) {
+            return;
+        }
+
+        $dept = $dept ?: ($batch->department_id ? Department::find($batch->department_id) : null);
+        $existing = AdvanceTransaction::where('cheque_batch_id', $batch->id)->first();
+
+        if (!$settleAdvance || !$batch->department_id) {
+            if ($existing) {
+                $existing->forceDelete();
+            }
+            $batch->update(['settle_advance' => false, 'settled_advance_amount' => 0]);
+            return;
+        }
+
+        $summary = $this->getAdvanceSummary($batch->department_id, $batch->cost_center, $batch->id);
+        $openAdvance = max(0.0, round((float) ($summary['net_advance'] ?? 0), 2));
+
+        if ($openAdvance <= 0) {
+            if ($existing) {
+                $existing->forceDelete();
+            }
+            $batch->update(['settle_advance' => false, 'settled_advance_amount' => 0]);
+            return;
+        }
+
+        $attrs = [
+            'department_id' => $batch->department_id,
+            'cheque_batch_id' => $batch->id,
+            'contact_person' => $dept?->head_of_department ?: ($dept?->name ?: $batch->department_name),
+            'contact_no' => $dept?->contact_no ?: '',
+            'cost_centre' => strtoupper(trim((string) ($batch->cost_center ?: ($dept?->code ?: '-')))),
+            'transaction_type' => AdvanceTransaction::TYPE_CREDIT,
+            'entry_source' => AdvanceTransaction::SOURCE_RECEIVE_PAYMENT,
+            'amount' => $openAdvance,
+            'debit_amount' => 0.00,
+            'credit_amount' => $openAdvance,
+            'payment_mode' => 'Cheque Billing Summary',
+            'reference_no' => $batch->batch_no,
+            'transaction_date' => $batch->entry_date ?: Carbon::today(),
+            'description' => "Advance settled via Cheque Batch {$batch->batch_no} Billing Summary",
+            'remarks' => "Auto-closed from Cheque Batch {$batch->batch_no} ({$batch->department_name})",
+            'updated_by' => Auth::id(),
+        ];
+
+        if ($existing) {
+            $existing->update($attrs);
+        } else {
+            $attrs['advance_no'] = AdvanceTransaction::nextVoucherNo('RCP');
+            $attrs['created_by'] = Auth::id();
+            AdvanceTransaction::create($attrs);
+        }
+
+        $batch->update([
+            'settle_advance' => true,
+            'settled_advance_amount' => $openAdvance,
+        ]);
     }
 
     /**
@@ -95,14 +174,14 @@ class ChequeController extends Controller
 
         $totalBatches = $batches->count();
         $totalCheques = $sheet1Cheques->count();
-        $totalBillAmount = round((float) $sheet1Cheques->sum('bill_amount'), 2);
-        $totalDeduction = round((float) $sheet1Cheques->sum('total_deduction'), 2);
-        $totalNetPayable = round((float) $sheet1Cheques->sum('amount_to_paid_department'), 2);
-        $onlinePayment = round($totalCheques * 100.0, 2);
+        $totalBillAmount = ChequeReconciliationService::roundRupee((float) $sheet1Cheques->sum('bill_amount'));
+        $totalDeduction = ChequeReconciliationService::roundRupee((float) $sheet1Cheques->sum('total_deduction'));
+        $totalNetPayable = ChequeReconciliationService::roundRupee((float) $sheet1Cheques->sum('amount_to_paid_department'));
+        $onlinePayment = ChequeReconciliationService::roundRupee($totalCheques * 100.0);
 
         $advanceData = $this->getAdvanceSummary();
         $advancePayment = $advanceData['net_advance'];
-        $balanceAmount = round($totalNetPayable - $advancePayment, 2);
+        $balanceAmount = ChequeReconciliationService::roundRupee($totalNetPayable - $advancePayment);
 
         $kpis = [
             'total_batches' => $totalBatches,
@@ -125,9 +204,9 @@ class ChequeController extends Controller
         $trendNetPayables = [];
         foreach ($trendGroups->take(-6) as $label => $rows) {
             $trendLabels[] = $label;
-            $trendChequeAmounts[] = round((float) $rows->sum('bill_amount'), 2);
-            $trendDeductions[] = round((float) $rows->sum('total_deduction'), 2);
-            $trendNetPayables[] = round((float) $rows->sum('amount_to_paid_department'), 2);
+            $trendChequeAmounts[] = ChequeReconciliationService::roundRupee((float) $rows->sum('bill_amount'));
+            $trendDeductions[] = ChequeReconciliationService::roundRupee((float) $rows->sum('total_deduction'));
+            $trendNetPayables[] = ChequeReconciliationService::roundRupee((float) $rows->sum('amount_to_paid_department'));
         }
         if (empty($trendLabels)) {
             $trendLabels = [Carbon::now()->format('M Y')];
@@ -150,12 +229,12 @@ class ChequeController extends Controller
 
             $s1Items = $groupBatches->flatMap(fn ($b) => $b->departmentCopyItems);
             $cnt = $s1Items->count();
-            $bill = round((float) $s1Items->sum('bill_amount'), 2);
-            $ded = round((float) $s1Items->sum('total_deduction'), 2);
-            $net = round((float) $s1Items->sum('amount_to_paid_department'), 2);
-            $online = round($cnt * 100.0, 2);
+            $bill = ChequeReconciliationService::roundRupee((float) $s1Items->sum('bill_amount'));
+            $ded = ChequeReconciliationService::roundRupee((float) $s1Items->sum('total_deduction'));
+            $net = ChequeReconciliationService::roundRupee((float) $s1Items->sum('amount_to_paid_department'));
+            $online = ChequeReconciliationService::roundRupee($cnt * 100.0);
             $adv = $deptId ? $this->getAdvanceSummary((int) $deptId)['net_advance'] : 0.0;
-            $bal = round($net - $adv, 2);
+            $bal = ChequeReconciliationService::roundRupee($net - $adv);
 
             $departmentSummary[] = [
                 'department_id' => $deptId,
@@ -233,7 +312,7 @@ class ChequeController extends Controller
                 'cheques_count' => $items->count(),
                 'matched_count' => $matchedCount,
                 'pending_bills_count' => count($recon['pending_bills']),
-                'total_cheque_amount' => round((float) $items->sum('cheque_amount'), 2),
+                'total_cheque_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('cheque_amount')),
                 'companies' => $items->pluck('company_name')->filter()->unique()->values()->all(),
                 'latest_date' => $items->max('cheque_date')?->format('d-m-Y') ?? '-',
                 'entries' => $items->map(fn ($e) => [
@@ -243,8 +322,8 @@ class ChequeController extends Controller
                     'token_number' => $e->token_number,
                     'document_number' => $e->document_number,
                     'cheque_date' => $e->cheque_date?->format('d-m-Y') ?? '-',
-                    'cheque_amount' => (float) $e->cheque_amount,
-                    'bill_amount' => $e->bill_amount !== null ? (float) $e->bill_amount : null,
+                    'cheque_amount' => ChequeReconciliationService::roundRupee((float) $e->cheque_amount),
+                    'bill_amount' => $e->bill_amount !== null ? ChequeReconciliationService::roundRupee((float) $e->bill_amount) : null,
                     'cost_center' => $e->cost_center,
                     'department_name' => $e->department_name,
                     'agpr_status' => $e->agpr_status,
@@ -333,6 +412,7 @@ class ChequeController extends Controller
             'cash_advance_date' => 'nullable|date',
             'paid_amount' => 'nullable|numeric|min:0',
             'paid_amount_date' => 'nullable|date',
+            'settle_advance' => 'nullable|boolean',
             'sheet1_items_json' => 'nullable|string',
             'sheet2_items_json' => 'nullable|string',
             'action_mode' => 'nullable|string|in:save,save_new',
@@ -350,7 +430,9 @@ class ChequeController extends Controller
         $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
         $batchNo = trim((string) ($validated['batch_no'] ?? '')) ?: ChequeBatch::nextBatchNo();
 
-        $batch = DB::transaction(function () use ($validated, $dept, $costCenter, $deptName, $batchNo, $sheet1Items, $sheet2Items) {
+        $settleAdv = $request->boolean('settle_advance');
+
+        $batch = DB::transaction(function () use ($validated, $dept, $costCenter, $deptName, $batchNo, $sheet1Items, $sheet2Items, $settleAdv) {
             $batch = ChequeBatch::create([
                 'batch_no' => $batchNo,
                 'department_id' => $dept?->id,
@@ -358,12 +440,12 @@ class ChequeController extends Controller
                 'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'General'),
                 'entry_date' => $validated['entry_date'],
                 'remarks' => $validated['remarks'] ?? null,
-                'online_fee_per_cheque' => round((float) ($validated['online_fee_per_cheque'] ?? 100), 2),
-                'previous_os_amount' => round((float) ($validated['previous_os_amount'] ?? 0), 2),
+                'online_fee_per_cheque' => ChequeReconciliationService::roundRupee((float) ($validated['online_fee_per_cheque'] ?? 100)),
+                'previous_os_amount' => ChequeReconciliationService::roundRupee((float) ($validated['previous_os_amount'] ?? 0)),
                 'previous_os_date' => $validated['previous_os_date'] ?? null,
-                'cash_advance_amount' => round((float) ($validated['cash_advance_amount'] ?? 0), 2),
+                'cash_advance_amount' => ChequeReconciliationService::roundRupee((float) ($validated['cash_advance_amount'] ?? 0)),
                 'cash_advance_date' => $validated['cash_advance_date'] ?? null,
-                'paid_amount' => round((float) ($validated['paid_amount'] ?? 0), 2),
+                'paid_amount' => ChequeReconciliationService::roundRupee((float) ($validated['paid_amount'] ?? 0)),
                 'paid_amount_date' => $validated['paid_amount_date'] ?? null,
                 'status' => 'saved',
                 'created_by' => Auth::id(),
@@ -372,6 +454,7 @@ class ChequeController extends Controller
 
             $this->persistSheetItems($batch, 'department_copy', $sheet1Items);
             $this->persistSheetItems($batch, 'office_record', $sheet2Items);
+            $this->syncBatchAdvanceSettlement($batch, $settleAdv, $dept);
 
             return $batch;
         });
@@ -411,7 +494,7 @@ class ChequeController extends Controller
 
         $sheet1Items = [];
         $sheet2Items = [];
-        $advanceData = $this->getAdvanceSummary($batch?->department_id, $batch?->cost_center);
+        $advanceData = $this->getAdvanceSummary($batch?->department_id, $batch?->cost_center, $batch?->id);
         $agprDeptGroups = $this->buildAgprDepartmentGroups();
         $initialReconcile = $batch
             ? ChequeReconciliationService::reconcileDepartment($batch->department_id, $batch->cost_center, $batch->department_name)
@@ -454,6 +537,7 @@ class ChequeController extends Controller
             'cash_advance_date' => 'nullable|date',
             'paid_amount' => 'nullable|numeric|min:0',
             'paid_amount_date' => 'nullable|date',
+            'settle_advance' => 'nullable|boolean',
             'sheet1_items_json' => 'nullable|string',
             'sheet2_items_json' => 'nullable|string',
             'action_mode' => 'nullable|string|in:update,update_new',
@@ -470,19 +554,21 @@ class ChequeController extends Controller
         $costCenter = trim((string) ($validated['cost_center'] ?? ($dept?->cost_center_description ?: $dept?->code ?: '')));
         $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
 
-        DB::transaction(function () use ($batch, $validated, $dept, $costCenter, $deptName, $sheet1Items, $sheet2Items) {
+        $settleAdv = $request->boolean('settle_advance');
+
+        DB::transaction(function () use ($batch, $validated, $dept, $costCenter, $deptName, $sheet1Items, $sheet2Items, $settleAdv) {
             $batch->update([
                 'department_id' => $dept?->id,
                 'cost_center' => $costCenter !== '' ? $costCenter : ($dept?->code ?: '-'),
                 'department_name' => $deptName !== '' ? $deptName : ($dept?->name ?: 'General'),
                 'entry_date' => $validated['entry_date'],
                 'remarks' => $validated['remarks'] ?? null,
-                'online_fee_per_cheque' => round((float) ($validated['online_fee_per_cheque'] ?? $batch->online_fee_per_cheque ?? 100), 2),
-                'previous_os_amount' => round((float) ($validated['previous_os_amount'] ?? 0), 2),
+                'online_fee_per_cheque' => ChequeReconciliationService::roundRupee((float) ($validated['online_fee_per_cheque'] ?? $batch->online_fee_per_cheque ?? 100)),
+                'previous_os_amount' => ChequeReconciliationService::roundRupee((float) ($validated['previous_os_amount'] ?? 0)),
                 'previous_os_date' => $validated['previous_os_date'] ?? null,
-                'cash_advance_amount' => round((float) ($validated['cash_advance_amount'] ?? 0), 2),
+                'cash_advance_amount' => ChequeReconciliationService::roundRupee((float) ($validated['cash_advance_amount'] ?? 0)),
                 'cash_advance_date' => $validated['cash_advance_date'] ?? null,
-                'paid_amount' => round((float) ($validated['paid_amount'] ?? 0), 2),
+                'paid_amount' => ChequeReconciliationService::roundRupee((float) ($validated['paid_amount'] ?? 0)),
                 'paid_amount_date' => $validated['paid_amount_date'] ?? null,
                 'updated_by' => Auth::id(),
             ]);
@@ -494,6 +580,7 @@ class ChequeController extends Controller
             Cheque::where('batch_id', $batch->id)->delete();
             $this->persistSheetItems($batch, 'department_copy', $sheet1Items);
             $this->persistSheetItems($batch, 'office_record', $sheet2Items);
+            $this->syncBatchAdvanceSettlement($batch, $settleAdv, $dept);
         });
 
         ActivityLog::record(
@@ -599,7 +686,7 @@ class ChequeController extends Controller
                 ];
             }
             $deptGroups[$ccKey]['count']++;
-            $deptGroups[$ccKey]['total_cheque_amount'] = round($deptGroups[$ccKey]['total_cheque_amount'] + (float) $row['cheque_amount'], 2);
+            $deptGroups[$ccKey]['total_cheque_amount'] = ChequeReconciliationService::roundRupee($deptGroups[$ccKey]['total_cheque_amount'] + (float) $row['cheque_amount']);
         }
 
         return response()->json([
@@ -640,9 +727,9 @@ class ChequeController extends Controller
                 $token = trim((string) ($r['token_number'] ?? ''));
                 $doc = trim((string) ($r['document_number'] ?? ''));
                 $chqDate = !empty($r['cheque_date']) ? $r['cheque_date'] : Carbon::today()->toDateString();
-                $chqAmt = round((float) ($r['cheque_amount'] ?? 0), 2);
+                $chqAmt = ChequeReconciliationService::roundRupee((float) ($r['cheque_amount'] ?? 0));
                 $billAmt = isset($r['bill_amount']) && $r['bill_amount'] !== '' && $r['bill_amount'] !== null
-                    ? round((float) $r['bill_amount'], 2)
+                    ? ChequeReconciliationService::roundRupee((float) $r['bill_amount'])
                     : null;
                 $cc = ChequeReconciliationService::cleanCostCenter((string) ($r['cost_center'] ?? ''));
                 $deptName = trim((string) ($r['department_name'] ?? ''));
@@ -725,8 +812,9 @@ class ChequeController extends Controller
             }
         }
 
+        $batchId = $request->filled('batch_id') ? (int) $request->query('batch_id') : null;
         $recon = ChequeReconciliationService::reconcileDepartment($deptId, $costCenter, $deptName);
-        $advance = $this->getAdvanceSummary($deptId, $costCenter);
+        $advance = $this->getAdvanceSummary($deptId, $costCenter, $batchId);
 
         return response()->json([
             'ok' => true,
@@ -781,7 +869,7 @@ class ChequeController extends Controller
 
         $summary = [
             'count' => $pendingBills->count(),
-            'total_amount' => round((float) $pendingBills->sum('bill_amount'), 2),
+            'total_amount' => ChequeReconciliationService::roundRupee((float) $pendingBills->sum('bill_amount')),
         ];
 
         return view('cheques.pending_bills', compact(
@@ -828,7 +916,8 @@ class ChequeController extends Controller
     {
         $deptId = $request->filled('department_id') ? (int) $request->query('department_id') : null;
         $costCenter = $request->query('cost_center');
-        return response()->json($this->getAdvanceSummary($deptId, $costCenter));
+        $batchId = $request->filled('batch_id') ? (int) $request->query('batch_id') : null;
+        return response()->json($this->getAdvanceSummary($deptId, $costCenter, $batchId));
     }
 
     /**
@@ -876,9 +965,9 @@ class ChequeController extends Controller
         $kpis = [
             'total_batches' => $allMatched->count(),
             'total_cheques' => $grandCheques,
-            'total_bill' => round($grandBill, 2),
-            'total_deduction' => round($grandDeduction, 2),
-            'total_net_payable' => round($grandNetPayable, 2),
+            'total_bill' => ChequeReconciliationService::roundRupee($grandBill),
+            'total_deduction' => ChequeReconciliationService::roundRupee($grandDeduction),
+            'total_net_payable' => ChequeReconciliationService::roundRupee($grandNetPayable),
             'pending_bills_count' => ChequeReconciliationService::getPendingBills()->count(),
         ];
 
@@ -1091,22 +1180,22 @@ class ChequeController extends Controller
     {
         return [
             'count' => $items->count(),
-            'cheque_amount' => round((float) $items->sum('cheque_amount'), 2),
-            'bill_amount' => round((float) $items->sum('bill_amount'), 2),
-            'gst_amount' => round((float) $items->sum('gst_amount'), 2),
-            'itax_5_5_amount' => round((float) $items->sum('itax_5_5_amount'), 2),
-            'itax_15_amount' => round((float) $items->sum('itax_15_amount'), 2),
-            'sst_amount' => round((float) $items->sum('sst_amount'), 2),
-            'xyz_commission' => round((float) $items->sum('xyz_commission'), 2),
-            'total_deduction' => round((float) $items->sum('total_deduction'), 2),
-            'amount_to_paid_department' => round((float) $items->sum('amount_to_paid_department'), 2),
-            'online_fee' => round((float) ($items->sum('online_fee') ?: ($items->count() * 100.0)), 2),
-            'sst_difference' => round((float) $items->sum('sst_difference'), 2),
-            'vendor_gst_difference' => round((float) $items->sum('vendor_gst_difference'), 2),
-            'other_commission' => round((float) $items->sum('other_commission'), 2),
-            'our_commission' => round((float) $items->sum('our_commission'), 2),
-            'ao_commission' => round((float) $items->sum('ao_commission'), 2),
-            'vendor_profit' => round((float) $items->sum('vendor_profit'), 2),
+            'cheque_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('cheque_amount')),
+            'bill_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('bill_amount')),
+            'gst_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('gst_amount')),
+            'itax_5_5_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('itax_5_5_amount')),
+            'itax_15_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('itax_15_amount')),
+            'sst_amount' => ChequeReconciliationService::roundRupee((float) $items->sum('sst_amount')),
+            'xyz_commission' => ChequeReconciliationService::roundRupee((float) $items->sum('xyz_commission')),
+            'total_deduction' => ChequeReconciliationService::roundRupee((float) $items->sum('total_deduction')),
+            'amount_to_paid_department' => ChequeReconciliationService::roundRupee((float) $items->sum('amount_to_paid_department')),
+            'online_fee' => ChequeReconciliationService::roundRupee((float) ($items->sum('online_fee') ?: ($items->count() * 100.0))),
+            'sst_difference' => ChequeReconciliationService::roundRupee((float) $items->sum('sst_difference')),
+            'vendor_gst_difference' => ChequeReconciliationService::roundRupee((float) $items->sum('vendor_gst_difference')),
+            'other_commission' => ChequeReconciliationService::roundRupee((float) $items->sum('other_commission')),
+            'our_commission' => ChequeReconciliationService::roundRupee((float) $items->sum('our_commission')),
+            'ao_commission' => ChequeReconciliationService::roundRupee((float) $items->sum('ao_commission')),
+            'vendor_profit' => ChequeReconciliationService::roundRupee((float) $items->sum('vendor_profit')),
         ];
     }
 
@@ -1157,7 +1246,7 @@ class ChequeController extends Controller
 
         $filterDeptId = $selectedBatch?->department_id ?? ($request->filled('department_id') ? (int) $request->query('department_id') : null);
         $filterCc = $selectedBatch?->cost_center ?? $request->query('cost_center');
-        $advanceData = $this->getAdvanceSummary($filterDeptId, $filterCc);
+        $advanceData = $this->getAdvanceSummary($filterDeptId, $filterCc, $selectedBatch?->id);
         $balanceAmount = round($summary['amount_to_paid_department'] - $advanceData['net_advance'], 2);
 
         $allDated = $sheet1Items->merge($sheet2Items);
@@ -1320,11 +1409,11 @@ class ChequeController extends Controller
 
             $s1Items = $groupBatches->flatMap(fn ($b) => $b->departmentCopyItems);
             $cnt = $s1Items->count();
-            $bill = round((float) $s1Items->sum('bill_amount'), 2);
-            $ded = round((float) $s1Items->sum('total_deduction'), 2);
-            $online = round($cnt * 100.0, 2);
-            $net = round((float) $s1Items->sum('amount_to_paid_department'), 2);
-            $bal = round($net - $adv, 2);
+            $bill = ChequeReconciliationService::roundRupee((float) $s1Items->sum('bill_amount'));
+            $ded = ChequeReconciliationService::roundRupee((float) $s1Items->sum('total_deduction'));
+            $online = ChequeReconciliationService::roundRupee($cnt * 100.0);
+            $net = ChequeReconciliationService::roundRupee((float) $s1Items->sum('amount_to_paid_department'));
+            $bal = ChequeReconciliationService::roundRupee($net - $adv);
 
             $rows[] = [
                 'cost_center' => $cc,
@@ -1349,7 +1438,7 @@ class ChequeController extends Controller
             $grand['balance_amount'] += $bal;
         }
 
-        $grand['total_payable'] = round($grand['net_payable'], 2);
+        $grand['total_payable'] = ChequeReconciliationService::roundRupee($grand['net_payable']);
 
         $costCenters = ChequeBatch::whereNotNull('cost_center')->distinct()->orderBy('cost_center')->pluck('cost_center');
         $departments = Department::orderBy('name')->get();
@@ -1403,6 +1492,9 @@ class ChequeController extends Controller
                 'reconciliation_status' => 'pending',
             ]);
             Cheque::where('batch_id', $batch->id)->delete();
+            if (Schema::hasColumn('advance_transactions', 'cheque_batch_id')) {
+                AdvanceTransaction::where('cheque_batch_id', $batch->id)->forceDelete();
+            }
             if (!empty($linkedBillIds)) {
                 $stillReferenced = Cheque::whereIn('bill_id', $linkedBillIds)->pluck('bill_id')->all();
                 $toRevert = array_diff($linkedBillIds, $stillReferenced);
@@ -1451,26 +1543,26 @@ class ChequeController extends Controller
 
     private function persistSheetItems(ChequeBatch $batch, string $sheetType, array $items): void
     {
-        $onlineFeePerCheque = round((float) ($batch->online_fee_per_cheque ?? 100.0), 2);
+        $onlineFeePerCheque = ChequeReconciliationService::roundRupee((float) ($batch->online_fee_per_cheque ?? 100.0));
         foreach (array_values($items) as $idx => $item) {
-            $chequeAmt = round((float) ($item['cheque_amount'] ?? 0), 2);
-            $billAmt = round((float) ($item['bill_amount'] ?? 0), 2);
-            $taxMode = (string) ($item['tax_mode'] ?? ChequeReconciliationService::inferModeFromKnownPair($billAmt, $chequeAmt, $item['agpr_status'] ?? null));
+            $chequeAmt = ChequeReconciliationService::roundRupee((float) ($item['cheque_amount'] ?? 0));
+            $billAmt = ChequeReconciliationService::roundRupee((float) ($item['bill_amount'] ?? 0));
+            $taxMode = ChequeReconciliationService::normalizeTaxMode((string) ($item['tax_mode'] ?? ChequeReconciliationService::inferModeFromKnownPair($billAmt, $chequeAmt, $item['agpr_status'] ?? null)));
 
-            $gst = round((float) ($item['gst_amount'] ?? 0), 2);
-            $itax55 = round((float) ($item['itax_5_5_amount'] ?? 0), 2);
-            $itax15 = round((float) ($item['itax_15_amount'] ?? 0), 2);
-            $sst = round((float) ($item['sst_amount'] ?? 0), 2);
-            $comm = round((float) ($item['xyz_commission'] ?? 0), 2);
+            $gst = ChequeReconciliationService::roundRupee((float) ($item['gst_amount'] ?? 0));
+            $itax55 = ChequeReconciliationService::roundRupee((float) ($item['itax_5_5_amount'] ?? 0));
+            $itax15 = ChequeReconciliationService::roundRupee((float) ($item['itax_15_amount'] ?? 0));
+            $sst = ChequeReconciliationService::roundRupee((float) ($item['sst_amount'] ?? 0));
+            $comm = ChequeReconciliationService::roundRupee((float) ($item['xyz_commission'] ?? 0));
 
-            $calcDed = round($gst + $itax55 + $itax15 + $sst + $comm, 2);
+            $calcDed = ChequeReconciliationService::roundRupee($gst + $itax55 + $itax15 + $sst + $comm);
             $totalDed = isset($item['total_deduction']) && $item['total_deduction'] !== ''
-                ? round((float) $item['total_deduction'], 2)
+                ? ChequeReconciliationService::roundRupee((float) $item['total_deduction'])
                 : $calcDed;
 
             $netPay = isset($item['amount_to_paid_department']) && $item['amount_to_paid_department'] !== ''
-                ? round((float) $item['amount_to_paid_department'], 2)
-                : round(max(0, $billAmt - $totalDed), 2);
+                ? ChequeReconciliationService::roundRupee((float) $item['amount_to_paid_department'])
+                : ChequeReconciliationService::roundRupee(max(0, $billAmt - $totalDed));
 
             $docNo = trim((string) ($item['document_number'] ?? ''));
             $company = trim((string) ($item['company_name'] ?? 'Al-Madina Enterprises'));
@@ -1488,12 +1580,12 @@ class ChequeController extends Controller
                 'ao_comm_rate' => $item['ao_comm_rate'] ?? 1.0,
             ]);
 
-            $sstDiff = isset($item['sst_difference']) ? round((float) $item['sst_difference'], 2) : $calc['sst_difference'];
-            $gstDiff = isset($item['vendor_gst_difference']) ? round((float) $item['vendor_gst_difference'], 2) : $calc['vendor_gst_difference'];
-            $otherComm = isset($item['other_commission']) ? round((float) $item['other_commission'], 2) : $calc['other_commission'];
-            $vendorCommS2 = isset($item['our_commission']) ? round((float) $item['our_commission'], 2) : $calc['our_commission'];
-            $aoComm = isset($item['ao_commission']) ? round((float) $item['ao_commission'], 2) : $calc['ao_commission'];
-            $vendorProfit = isset($item['vendor_profit']) ? round((float) $item['vendor_profit'], 2) : round($sstDiff + $gstDiff + $vendorCommS2, 2);
+            $sstDiff = isset($item['sst_difference']) ? ChequeReconciliationService::roundRupee((float) $item['sst_difference']) : $calc['sst_difference'];
+            $gstDiff = isset($item['vendor_gst_difference']) ? ChequeReconciliationService::roundRupee((float) $item['vendor_gst_difference']) : $calc['vendor_gst_difference'];
+            $otherComm = isset($item['other_commission']) ? ChequeReconciliationService::roundRupee((float) $item['other_commission']) : $calc['other_commission'];
+            $vendorCommS2 = isset($item['our_commission']) ? ChequeReconciliationService::roundRupee((float) $item['our_commission']) : $calc['our_commission'];
+            $aoComm = isset($item['ao_commission']) ? ChequeReconciliationService::roundRupee((float) $item['ao_commission']) : $calc['ao_commission'];
+            $vendorProfit = isset($item['vendor_profit']) ? ChequeReconciliationService::roundRupee((float) $item['vendor_profit']) : ChequeReconciliationService::roundRupee($sstDiff + $gstDiff + $vendorCommS2);
 
             $billId = !empty($item['bill_id']) ? (int) $item['bill_id'] : null;
             $agprEntryId = !empty($item['agpr_entry_id']) ? (int) $item['agpr_entry_id'] : null;
@@ -1522,20 +1614,20 @@ class ChequeController extends Controller
                 'gst_amount' => $gst,
                 'itax_5_5_amount' => $itax55,
                 'itax_15_amount' => $itax15,
-                'itax_amount' => round($itax55 + $itax15, 2),
+                'itax_amount' => ChequeReconciliationService::roundRupee($itax55 + $itax15),
                 'sst_amount' => $sst,
                 'sst_difference' => $sstDiff,
                 'vendor_gst_difference' => $gstDiff,
-                'agpr_purchased_gst' => round((float) ($item['agpr_purchased_gst'] ?? $calc['agpr_purchased_gst']), 2),
-                'agpr_purchased_itax' => round((float) ($item['agpr_purchased_itax'] ?? $calc['agpr_purchased_itax']), 2),
-                'agpr_repaired_sst' => round((float) ($item['agpr_repaired_sst'] ?? $calc['agpr_repaired_sst']), 2),
-                'agpr_repaired_itax' => round((float) ($item['agpr_repaired_itax'] ?? $calc['agpr_repaired_itax']), 2),
+                'agpr_purchased_gst' => ChequeReconciliationService::roundRupee((float) ($item['agpr_purchased_gst'] ?? $calc['agpr_purchased_gst'])),
+                'agpr_purchased_itax' => ChequeReconciliationService::roundRupee((float) ($item['agpr_purchased_itax'] ?? $calc['agpr_purchased_itax'])),
+                'agpr_repaired_sst' => ChequeReconciliationService::roundRupee((float) ($item['agpr_repaired_sst'] ?? $calc['agpr_repaired_sst'])),
+                'agpr_repaired_itax' => ChequeReconciliationService::roundRupee((float) ($item['agpr_repaired_itax'] ?? $calc['agpr_repaired_itax'])),
                 'xyz_commission' => $comm,
                 'our_commission' => $vendorCommS2,
                 'other_commission' => $otherComm,
-                'agpr_commission' => round((float) ($item['agpr_commission'] ?? $calc['agpr_commission']), 2),
-                'dept_commission' => round((float) ($item['dept_commission'] ?? $calc['dept_commission']), 2),
-                'contractor_commission' => round((float) ($item['contractor_commission'] ?? $calc['contractor_commission']), 2),
+                'agpr_commission' => ChequeReconciliationService::roundRupee((float) ($item['agpr_commission'] ?? $calc['agpr_commission'])),
+                'dept_commission' => ChequeReconciliationService::roundRupee((float) ($item['dept_commission'] ?? $calc['dept_commission'])),
+                'contractor_commission' => ChequeReconciliationService::roundRupee((float) ($item['contractor_commission'] ?? $calc['contractor_commission'])),
                 'ao_commission' => $aoComm,
                 'vendor_dept_comm_rate' => round((float) ($item['vendor_dept_comm_rate'] ?? $calc['vendor_dept_comm_rate']), 2),
                 'agpr_comm_rate' => round((float) ($item['agpr_comm_rate'] ?? $calc['agpr_comm_rate']), 2),
@@ -1584,27 +1676,27 @@ class ChequeController extends Controller
             'document_number' => $c->document_number,
             'cheque_date' => $c->cheque_date?->format('Y-m-d') ?? '',
             'agpr_status' => $c->agpr_status ?? '',
-            'tax_mode' => $c->tax_mode ?: 'without_tax',
+            'tax_mode' => ChequeReconciliationService::normalizeTaxMode($c->tax_mode),
             'sst_deduction_mode' => $c->sst_deduction_mode ?: '20',
-            'cheque_amount' => (float) $c->cheque_amount,
-            'bill_amount' => (float) $c->bill_amount,
-            'gst_amount' => (float) $c->gst_amount,
-            'itax_5_5_amount' => (float) $c->itax_5_5_amount,
-            'itax_15_amount' => (float) $c->itax_15_amount,
-            'sst_amount' => (float) $c->sst_amount,
-            'sst_difference' => (float) $c->sst_difference,
-            'vendor_gst_difference' => (float) $c->vendor_gst_difference,
-            'agpr_purchased_gst' => (float) $c->agpr_purchased_gst,
-            'agpr_purchased_itax' => (float) $c->agpr_purchased_itax,
-            'agpr_repaired_sst' => (float) $c->agpr_repaired_sst,
-            'agpr_repaired_itax' => (float) $c->agpr_repaired_itax,
-            'xyz_commission' => (float) $c->xyz_commission,
-            'agpr_commission' => (float) $c->agpr_commission,
-            'dept_commission' => (float) $c->dept_commission,
-            'contractor_commission' => (float) $c->contractor_commission,
-            'other_commission' => (float) $c->other_commission,
-            'our_commission' => (float) $c->our_commission,
-            'ao_commission' => (float) $c->ao_commission,
+            'cheque_amount' => ChequeReconciliationService::roundRupee((float) $c->cheque_amount),
+            'bill_amount' => ChequeReconciliationService::roundRupee((float) $c->bill_amount),
+            'gst_amount' => ChequeReconciliationService::roundRupee((float) $c->gst_amount),
+            'itax_5_5_amount' => ChequeReconciliationService::roundRupee((float) $c->itax_5_5_amount),
+            'itax_15_amount' => ChequeReconciliationService::roundRupee((float) $c->itax_15_amount),
+            'sst_amount' => ChequeReconciliationService::roundRupee((float) $c->sst_amount),
+            'sst_difference' => ChequeReconciliationService::roundRupee((float) $c->sst_difference),
+            'vendor_gst_difference' => ChequeReconciliationService::roundRupee((float) $c->vendor_gst_difference),
+            'agpr_purchased_gst' => ChequeReconciliationService::roundRupee((float) $c->agpr_purchased_gst),
+            'agpr_purchased_itax' => ChequeReconciliationService::roundRupee((float) $c->agpr_purchased_itax),
+            'agpr_repaired_sst' => ChequeReconciliationService::roundRupee((float) $c->agpr_repaired_sst),
+            'agpr_repaired_itax' => ChequeReconciliationService::roundRupee((float) $c->agpr_repaired_itax),
+            'xyz_commission' => ChequeReconciliationService::roundRupee((float) $c->xyz_commission),
+            'agpr_commission' => ChequeReconciliationService::roundRupee((float) $c->agpr_commission),
+            'dept_commission' => ChequeReconciliationService::roundRupee((float) $c->dept_commission),
+            'contractor_commission' => ChequeReconciliationService::roundRupee((float) $c->contractor_commission),
+            'other_commission' => ChequeReconciliationService::roundRupee((float) $c->other_commission),
+            'our_commission' => ChequeReconciliationService::roundRupee((float) $c->our_commission),
+            'ao_commission' => ChequeReconciliationService::roundRupee((float) $c->ao_commission),
             'vendor_dept_comm_rate' => (float) ($c->vendor_dept_comm_rate ?: 10.0),
             'agpr_comm_rate' => (float) ($c->agpr_comm_rate ?: 5.0),
             'dept_comm_rate' => (float) ($c->dept_comm_rate ?: 2.0),
@@ -1612,9 +1704,9 @@ class ChequeController extends Controller
             'other_comm_rate' => (float) ($c->other_comm_rate ?: 5.0),
             'vendor_comm_rate' => (float) ($c->vendor_comm_rate ?: 4.0),
             'ao_comm_rate' => (float) ($c->ao_comm_rate ?: 1.0),
-            'total_deduction' => (float) $c->total_deduction,
-            'amount_to_paid_department' => (float) $c->amount_to_paid_department,
-            'vendor_profit' => (float) $c->vendor_profit,
+            'total_deduction' => ChequeReconciliationService::roundRupee((float) $c->total_deduction),
+            'amount_to_paid_department' => ChequeReconciliationService::roundRupee((float) $c->amount_to_paid_department),
+            'vendor_profit' => ChequeReconciliationService::roundRupee((float) $c->vendor_profit),
             'match_status' => $c->bill_id ? 'matched' : 'manual',
         ];
     }

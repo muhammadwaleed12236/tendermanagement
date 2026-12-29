@@ -112,7 +112,12 @@
                                 </div>
                                 <div>
                                     <label class="adv-label">Reference No.</label>
-                                    <input type="text" name="reference_no" value="{{ old('reference_no', $payment?->reference_no ?? '-') }}" class="adv-input" placeholder="Cheque / Transfer Ref">
+                                    <input type="text" name="reference_no" list="rcpRefSuggestionsList" value="{{ old('reference_no', $payment?->reference_no ?? '-') }}" class="adv-input" placeholder="Cheque Batch / Advance / Transfer Ref">
+                                    <datalist id="rcpRefSuggestionsList">
+                                        @foreach(($refSuggestions ?? []) as $refOpt)
+                                            <option value="{{ $refOpt }}">
+                                        @endforeach
+                                    </datalist>
                                 </div>
                             </div>
 

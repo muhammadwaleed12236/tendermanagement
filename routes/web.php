@@ -256,10 +256,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/products/sample-csv', [\App\Http\Controllers\ProductController::class, 'sampleCsv'])->name('products.sample-csv');
         Route::get('/products/sample-excel', [\App\Http\Controllers\ProductController::class, 'sampleExcel'])->name('products.sample-excel');
     });
+    Route::middleware(['permission:products.manage|bills.create'])->group(function () {
+        Route::post('/products/import', [\App\Http\Controllers\ProductController::class, 'import'])->name('products.import');
+    });
     Route::middleware(['permission:products.manage'])->group(function () {
         Route::post('/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('products.store');
         Route::put('/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('products.update');
-        Route::post('/products/import', [\App\Http\Controllers\ProductController::class, 'import'])->name('products.import');
         Route::delete('/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('products.destroy');
         Route::post('/product-categories', [\App\Http\Controllers\ProductController::class, 'storeCategory'])->name('product-categories.store');
     });
@@ -414,6 +416,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/register/export', [AdvancePaymentController::class, 'exportRegister'])->name('register.export');
             Route::get('/transactions/{transaction}', [AdvancePaymentController::class, 'showTransaction'])->whereNumber('transaction')->name('transactions.show');
             Route::get('/transactions/{transaction}/print', [AdvancePaymentController::class, 'printTransaction'])->whereNumber('transaction')->name('transactions.print');
+            Route::get('/transactions/{transaction}/attachment', [AdvancePaymentController::class, 'showAttachment'])->whereNumber('transaction')->name('transactions.attachment');
             Route::get('/ledger', [AdvancePaymentController::class, 'ledger'])->name('ledger');
             Route::get('/ledger/print', [AdvancePaymentController::class, 'printLedger'])->name('ledger.print');
             Route::get('/ledger/export', [AdvancePaymentController::class, 'exportLedger'])->name('ledger.export');
@@ -469,6 +472,8 @@ Route::middleware(['auth'])->group(function () {
 
     // Company Profile
     Route::get('/company-profile', [\App\Http\Controllers\CompanyProfileController::class, 'index'])->name('company.profile');
+    Route::post('/company-profile/update-section', [\App\Http\Controllers\CompanyProfileController::class, 'updateSection'])->name('company.profile.update-section');
+    Route::get('/company-profile/official-pdf', [\App\Http\Controllers\CompanyProfileController::class, 'officialPdf'])->name('company.profile.official');
     Route::get('/company-profile/download', [\App\Http\Controllers\CompanyProfileController::class, 'downloadPdf'])->name('company.profile.download');
 
     // System Settings: Color Theme & Font System
@@ -481,6 +486,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/settings/font-system/restore', [\App\Http\Controllers\FontSettingsController::class, 'restoreDefault'])->name('settings.font-system.restore');
     Route::post('/settings/font-system/upload-font', [\App\Http\Controllers\FontSettingsController::class, 'uploadFont'])->name('settings.font-system.upload');
     Route::delete('/settings/font-system/delete-font/{slug}', [\App\Http\Controllers\FontSettingsController::class, 'deleteUploadedFont'])->name('settings.font-system.delete-font');
+
+    // Dashboard 4-Box Widgets Customization Setup
+    Route::get('/settings/dashboard-widgets', [\App\Http\Controllers\DashboardWidgetController::class, 'index'])->name('settings.dashboard-widgets');
+    Route::post('/settings/dashboard-widgets/save', [\App\Http\Controllers\DashboardWidgetController::class, 'save'])->name('settings.dashboard-widgets.save');
+    Route::post('/settings/dashboard-widgets/reset', [\App\Http\Controllers\DashboardWidgetController::class, 'reset'])->name('settings.dashboard-widgets.reset');
 
     // Complete Data Backup, Export & Safe Restore
     Route::get('/system/backup', [\App\Http\Controllers\SystemBackupController::class, 'index'])->name('system.backup.index');
@@ -497,6 +507,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::get('/profile/avatar/{user}', [ProfileController::class, 'avatar'])->name('profile.avatar');
     Route::post('/profile/notifications', [ProfileController::class, 'updateNotifications'])->name('profile.notifications');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

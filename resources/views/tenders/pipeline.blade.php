@@ -64,12 +64,12 @@
                         <div class="stat-candy-icon candy-icon-blue">
                             <i class="fa-solid fa-bolt" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
-                            <span class="stat-card-label text-left">Active Pipeline</span>
+                        <div class="min-w-0 flex-1 flex flex-col justify-center text-center">
+                            <span class="stat-card-label text-center">Active Pipeline</span>
                             <div class="w-full flex justify-center my-0.5">
                                 <span class="text-xl sm:text-2xl font-black stat-card-value">{{ str_pad($totalActiveCount, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-left">In-Progress Tenders</div>
+                            <div class="text-[11px] text-slate-500 font-medium truncate text-center">In-Progress Tenders</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 64px; height: 64px;" title="Active Tenders">
                             <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 40 40">
@@ -87,12 +87,12 @@
                         <div class="stat-candy-icon candy-icon-navy">
                             <i class="fa-solid fa-file-lines" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
-                            <span class="stat-card-label text-left" style="color: #2B2D4B !important;">Stage 1 (Technical)</span>
+                        <div class="min-w-0 flex-1 flex flex-col justify-center text-center">
+                            <span class="stat-card-label text-center" style="color: #2B2D4B !important;">Stage 1 (Technical)</span>
                             <div class="w-full flex justify-center my-0.5">
                                 <span class="text-xl sm:text-2xl font-black stat-card-value" style="color: #2B2D4B !important;">{{ str_pad($stage1PendingCount, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-left">Tech Eval In Progress</div>
+                            <div class="text-[11px] text-slate-500 font-medium truncate text-center">Tech Eval In Progress</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 64px; height: 64px;" title="Stage 1 Pending">
                             <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 40 40">
@@ -110,12 +110,12 @@
                         <div class="stat-candy-icon candy-icon-green">
                             <i class="fa-solid fa-sack-dollar" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
-                            <span class="stat-card-label text-left">Stage 2 (Financial)</span>
+                        <div class="min-w-0 flex-1 flex flex-col justify-center text-center">
+                            <span class="stat-card-label text-center">Stage 2 (Financial)</span>
                             <div class="w-full flex justify-center my-0.5">
                                 <span class="text-xl sm:text-2xl font-black stat-card-value">{{ str_pad($stage2PendingCount, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-left">Awaiting Financial Open</div>
+                            <div class="text-[11px] text-slate-500 font-medium truncate text-center">Awaiting Financial Open</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 64px; height: 64px;" title="Stage 2 Pending">
                             <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 40 40">
@@ -133,12 +133,12 @@
                         <div class="stat-candy-icon candy-icon-orange">
                             <i class="fa-solid fa-calendar-days" style="font-size:17px;" aria-hidden="true"></i>
                         </div>
-                        <div class="min-w-0 flex-1 flex flex-col justify-center text-left">
-                            <span class="stat-card-label text-left">Upcoming Openings</span>
+                        <div class="min-w-0 flex-1 flex flex-col justify-center text-center">
+                            <span class="stat-card-label text-center">Upcoming Openings</span>
                             <div class="w-full flex justify-center my-0.5">
                                 <span class="text-xl sm:text-2xl font-black stat-card-value">{{ str_pad($upcomingOpeningsCount, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 font-medium truncate text-left">Opening Dates Scheduled</div>
+                            <div class="text-[11px] text-slate-500 font-medium truncate text-center">Opening Dates Scheduled</div>
                         </div>
                         <div class="relative shrink-0 flex items-center justify-center self-center" style="width: 64px; height: 64px;" title="Upcoming Openings">
                             <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 40 40">

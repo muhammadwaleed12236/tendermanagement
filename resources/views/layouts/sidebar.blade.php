@@ -630,6 +630,15 @@
                         @endif
                     </a>
                 @endif
+                @if(($sbUser && ($sbUser->isAdmin() || $sbUser->hasPermission('settings.dashboard_widgets'))))
+                    <a href="{{ route('settings.dashboard-widgets') }}" class="erp-flyout-item {{ request()->routeIs('settings.dashboard-widgets*') ? 'is-sub-active' : '' }}">
+                        <span class="erp-flyout-ico">
+                            <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                        </span>
+                        <span class="erp-flyout-sep"></span>
+                        <span class="erp-flyout-label">Dashboard Widgets Setup</span>
+                    </a>
+                @endif
                 @if($sbCanBackup)
                     <a href="{{ route('system.backup.index') }}" class="erp-flyout-item {{ request()->routeIs('system.backup.*') ? 'is-sub-active' : '' }}">
                         <span class="erp-flyout-ico">

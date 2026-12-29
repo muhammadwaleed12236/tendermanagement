@@ -272,7 +272,7 @@ class ChequeSpreadsheetService
         $str = trim((string) ($val ?? ''));
         if ($str === '' || $str === '-' || $str === '--') return 0.0;
         $clean = str_replace([',', 'PKR', 'Rs.', 'Rs', ' '], '', $str);
-        return is_numeric($clean) ? round((float) $clean, 2) : 0.0;
+        return is_numeric($clean) ? ChequeReconciliationService::roundRupee((float) $clean) : 0.0;
     }
 
     /**
@@ -450,7 +450,7 @@ class ChequeSpreadsheetService
                 $profitRaw = $r[$col['vendor_profit'] ?? 14] ?? null;
                 $vendorProfit = ($profitRaw !== null && trim((string) $profitRaw) !== '')
                     ? self::parseNum($profitRaw, $rowNum, 'Vendor Total Profit')
-                    : round($sstDiff + $gstDiff + $vendorCommS2, 2);
+                    : ChequeReconciliationService::roundRupee($sstDiff + $gstDiff + $vendorCommS2);
 
                 $parsedRows[] = [
                     'cost_center' => trim((string) ($r[$col['cost_center'] ?? 1] ?? '')),
@@ -490,12 +490,12 @@ class ChequeSpreadsheetService
             $totalDedRaw = $r[$col['ded'] ?? 12] ?? null;
             $totalDed = ($totalDedRaw !== null && trim((string) $totalDedRaw) !== '')
                 ? self::parseNum($totalDedRaw, $rowNum, 'Total Deduction')
-                : round($gst + $itax55 + $itax15 + $sst + $comm, 2);
+                : ChequeReconciliationService::roundRupee($gst + $itax55 + $sst + $itax15 + $comm);
 
             $netRaw = $r[$col['net'] ?? 13] ?? null;
             $net = ($netRaw !== null && trim((string) $netRaw) !== '')
                 ? self::parseNum($netRaw, $rowNum, 'Amount to be Paid')
-                : round(max(0, $billAmt - $totalDed), 2);
+                : ChequeReconciliationService::roundRupee(max(0, $billAmt - $totalDed));
 
             $mode = ChequeReconciliationService::inferModeFromKnownPair($billAmt, $chequeAmt, null);
             $calc = ChequeReconciliationService::calculateRowFormulas($chequeAmt, $billAmt, $mode);
@@ -522,9 +522,30 @@ class ChequeSpreadsheetService
 
     private static function parseDate(string $raw): ?Carbon
     {
+        $raw = trim($raw);
         if ($raw === '') return Carbon::today();
         if (is_numeric($raw) && (float) $raw > 20000) {
             return Carbon::create(1899, 12, 30)->addDays((int) floor((float) $raw));
+        }
+        // Handle numeric dd/mm/yy or dd-mm-yy before Carbon::parse (which treats xx/yy/zz as yy/mm/dd!)
+        if (preg_match('/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2})$/', $raw, $m)) {
+            $p1 = (int) $m[1];
+            $p2 = (int) $m[2];
+            $yr = 2000 + (int) $m[3];
+            [$day, $mon] = ($p2 > 12 && $p1 <= 12) ? [$p2, $p1] : [$p1, $p2];
+            if (checkdate($mon, $day, $yr)) {
+                return Carbon::createFromDate($yr, $mon, $day);
+            }
+        }
+        // Handle numeric dd/mm/yyyy or mm/dd/yyyy
+        if (preg_match('/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/', $raw, $m)) {
+            $p1 = (int) $m[1];
+            $p2 = (int) $m[2];
+            $yr = (int) $m[3];
+            [$day, $mon] = ($p2 > 12 && $p1 <= 12) ? [$p2, $p1] : [$p1, $p2];
+            if (checkdate($mon, $day, $yr)) {
+                return Carbon::createFromDate($yr, $mon, $day);
+            }
         }
         try {
             return Carbon::parse($raw);
@@ -541,7 +562,7 @@ class ChequeSpreadsheetService
         if (!is_numeric($clean)) {
             throw ValidationException::withMessages(['excel_file' => "Row {$rowNum}: Invalid numeric value '{$str}' in {$label}."]);
         }
-        return round((float) $clean, 2);
+        return ChequeReconciliationService::roundRupee((float) $clean);
     }
 
     private static function esc(string $v): string

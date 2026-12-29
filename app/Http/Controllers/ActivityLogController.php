@@ -50,17 +50,19 @@ class ActivityLogController extends Controller
             });
         }
 
-        // 4. Filter by Date range
+        // 4. Filter by Date range (Convert Asia/Karachi local day boundaries to DB UTC)
         if ($dateFrom = $request->query('date_from')) {
             try {
-                $query->whereDate('created_at', '>=', Carbon::parse($dateFrom)->startOfDay());
+                $fromUtc = Carbon::parse($dateFrom, 'Asia/Karachi')->startOfDay()->utc();
+                $query->where('created_at', '>=', $fromUtc);
             } catch (\Throwable) {
                 // Ignore malformed date_from filter inputs gracefully
             }
         }
         if ($dateTo = $request->query('date_to')) {
             try {
-                $query->whereDate('created_at', '<=', Carbon::parse($dateTo)->endOfDay());
+                $toUtc = Carbon::parse($dateTo, 'Asia/Karachi')->endOfDay()->utc();
+                $query->where('created_at', '<=', $toUtc);
             } catch (\Throwable) {
                 // Ignore malformed date_to filter inputs gracefully
             }
@@ -82,9 +84,11 @@ class ActivityLogController extends Controller
         }
         $logs = $query->paginate($perPage)->withQueryString();
 
-        // High-level KPIs
+        // High-level KPIs (Today computed in Asia/Karachi converted to DB UTC window)
         $totalCount = ActivityLog::count();
-        $todayCount = ActivityLog::whereDate('created_at', today())->count();
+        $pkStartUtc = Carbon::today('Asia/Karachi')->startOfDay()->utc();
+        $pkEndUtc = Carbon::today('Asia/Karachi')->endOfDay()->utc();
+        $todayCount = ActivityLog::whereBetween('created_at', [$pkStartUtc, $pkEndUtc])->count();
         $uniqueUsersCount = ActivityLog::distinct('user_id')->whereNotNull('user_id')->count('user_id');
         $topModuleRow = ActivityLog::selectRaw('module, count(*) as count')
             ->groupBy('module')

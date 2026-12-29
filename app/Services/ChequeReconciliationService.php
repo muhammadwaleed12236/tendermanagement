@@ -12,9 +12,53 @@ use Illuminate\Support\Collection;
 class ChequeReconciliationService
 {
     public const TAX_MODE_WITHOUT_TAX = 'without_tax';
-    public const TAX_MODE_GST_18 = 'gst_18';
+    public const TAX_MODE_GST_18_20 = 'gst_18_20';
+    public const TAX_MODE_GST_18_80 = 'gst_18_80';
+    public const TAX_MODE_GST_18_100 = 'gst_18_100';
+    public const TAX_MODE_GST_18 = 'gst_18_20'; // Backward-compatible alias for 18% GST (20% AGPR)
     public const TAX_MODE_SST_15_20 = 'sst_15_20';
+    public const TAX_MODE_SST_15_80 = 'sst_15_80';
     public const TAX_MODE_SST_15_100 = 'sst_15_100';
+
+    /**
+     * Half-up whole-rupee rounding (.50 and above rounds up +1 PKR, below .50 stays floor).
+     */
+    public static function roundRupee(float $val): float
+    {
+        return (float) round($val, 0, PHP_ROUND_HALF_UP);
+    }
+
+    /**
+     * Normalize stored or legacy tax_mode values onto canonical 6+1 formula keys.
+     */
+    public static function normalizeTaxMode(?string $mode): string
+    {
+        return match (trim((string) $mode)) {
+            'gst_18', 'gst_18_20' => self::TAX_MODE_GST_18_20,
+            'gst_18_80' => self::TAX_MODE_GST_18_80,
+            'gst_18_100' => self::TAX_MODE_GST_18_100,
+            'sst_15_20' => self::TAX_MODE_SST_15_20,
+            'sst_15_80' => self::TAX_MODE_SST_15_80,
+            'sst_15_100' => self::TAX_MODE_SST_15_100,
+            default => self::TAX_MODE_WITHOUT_TAX,
+        };
+    }
+
+    /**
+     * Ordered list of all 6 Tax Formulas + No Tax / POL mode.
+     */
+    public static function allFormulaModes(): array
+    {
+        return [
+            self::TAX_MODE_WITHOUT_TAX,
+            self::TAX_MODE_GST_18_20,
+            self::TAX_MODE_GST_18_80,
+            self::TAX_MODE_GST_18_100,
+            self::TAX_MODE_SST_15_20,
+            self::TAX_MODE_SST_15_80,
+            self::TAX_MODE_SST_15_100,
+        ];
+    }
 
     /**
      * Normalize Cost Center strings for resilient matching (e.g. "KA-1453" === "KA1453").
@@ -61,30 +105,34 @@ class ChequeReconciliationService
     }
 
     /**
-     * Effective total Bill Amount on a Bill model (handles Dual Tax net_amount + fallback gross+gst).
+     * Effective total Bill Amount on a Bill model (handles Dual Tax net_amount + fallback gross+gst), half-up whole rupees.
      */
     public static function effectiveBillAmount(Bill $bill): float
     {
-        $net = round((float) ($bill->net_amount ?? 0), 2);
+        $net = self::roundRupee((float) ($bill->net_amount ?? 0));
         if ($net > 0) {
             return $net;
         }
-        $gross = round((float) ($bill->gross_amount ?? 0), 2);
-        $gst = round((float) ($bill->gst_amount ?? 0), 2);
-        return round($gross + $gst, 2);
+        $gross = (float) ($bill->gross_amount ?? 0);
+        $gst = (float) ($bill->gst_amount ?? 0);
+        return self::roundRupee($gross + $gst);
     }
 
     /**
-     * Forward Excel formula: given Bill Amount and Tax Mode, return Expected Cheque Amount (Sheet-3 Col AE).
+     * Forward Excel formula: given Bill Amount and any of the 6+1 Tax Modes, return Expected Cheque Amount (whole rupees).
      */
     public static function expectedChequeForMode(float $billAmount, string $taxMode): float
     {
-        $bill = max(0.0, round($billAmount, 2));
-        return match ($taxMode) {
-            self::TAX_MODE_GST_18 => round($bill - (($bill / 1.18) * 0.18 * 0.20) - ($bill * 0.055), 2),
-            self::TAX_MODE_SST_15_20 => round($bill - (($bill / 1.15) * 0.15 * 0.20) - ($bill * 0.15), 2),
-            self::TAX_MODE_SST_15_100 => round($bill - (($bill / 1.15) * 0.15) - ($bill * 0.15), 2),
-            default => round($bill, 2),
+        $bill = max(0.0, self::roundRupee($billAmount));
+        $mode = self::normalizeTaxMode($taxMode);
+        return match ($mode) {
+            self::TAX_MODE_GST_18_20 => self::roundRupee($bill - (($bill / 1.18) * 0.18 * 0.20) - ($bill * 0.055)),
+            self::TAX_MODE_GST_18_80 => self::roundRupee($bill - (($bill / 1.18) * 0.18 * 0.80) - ($bill * 0.055)),
+            self::TAX_MODE_GST_18_100 => self::roundRupee($bill - (($bill / 1.18) * 0.18) - ($bill * 0.055)),
+            self::TAX_MODE_SST_15_20 => self::roundRupee($bill - (($bill / 1.15) * 0.15 * 0.20) - ($bill * 0.15)),
+            self::TAX_MODE_SST_15_80 => self::roundRupee($bill - (($bill / 1.15) * 0.15 * 0.80) - ($bill * 0.15)),
+            self::TAX_MODE_SST_15_100 => self::roundRupee($bill - (($bill / 1.15) * 0.15) - ($bill * 0.15)),
+            default => $bill,
         };
     }
 
@@ -93,37 +141,48 @@ class ChequeReconciliationService
      */
     public static function inferFromChequeAndStatus(float $chequeAmount, ?string $agprStatus = null): array
     {
-        $chq = max(0.0, round($chequeAmount, 2));
+        $chq = max(0.0, self::roundRupee($chequeAmount));
         $st = mb_strtolower(trim((string) $agprStatus));
 
         if (str_contains($st, 'purchas') || str_contains($st, 'gst') || str_contains($st, '18')) {
-            $factor = 1.0 - ((0.18 / 1.18) * 0.20) - 0.055; // ~0.9144915254
+            $mode = str_contains($st, '100')
+                ? self::TAX_MODE_GST_18_100
+                : (str_contains($st, '80') ? self::TAX_MODE_GST_18_80 : self::TAX_MODE_GST_18_20);
+            $factor = match ($mode) {
+                self::TAX_MODE_GST_18_100 => 1.0 - (0.18 / 1.18) - 0.055,
+                self::TAX_MODE_GST_18_80 => 1.0 - ((0.18 / 1.18) * 0.80) - 0.055,
+                default => 1.0 - ((0.18 / 1.18) * 0.20) - 0.055,
+            };
             return [
-                'tax_mode' => self::TAX_MODE_GST_18,
-                'bill_amount' => $chq > 0 ? round($chq / $factor, 0) : 0.0,
+                'tax_mode' => $mode,
+                'bill_amount' => $chq > 0 ? self::roundRupee($chq / $factor) : 0.0,
             ];
         }
 
         if (str_contains($st, 'repair') || str_contains($st, 'sst') || str_contains($st, '15')) {
-            $mode = str_contains($st, '100') ? self::TAX_MODE_SST_15_100 : self::TAX_MODE_SST_15_20;
-            $factor = $mode === self::TAX_MODE_SST_15_100
-                ? (1.0 - (0.15 / 1.15) - 0.15) // ~0.7195652174
-                : (1.0 - ((0.15 / 1.15) * 0.20) - 0.15); // ~0.8239130435
+            $mode = str_contains($st, '100')
+                ? self::TAX_MODE_SST_15_100
+                : (str_contains($st, '80') ? self::TAX_MODE_SST_15_80 : self::TAX_MODE_SST_15_20);
+            $factor = match ($mode) {
+                self::TAX_MODE_SST_15_100 => 1.0 - (0.15 / 1.15) - 0.15,
+                self::TAX_MODE_SST_15_80 => 1.0 - ((0.15 / 1.15) * 0.80) - 0.15,
+                default => 1.0 - ((0.15 / 1.15) * 0.20) - 0.15,
+            };
             return [
                 'tax_mode' => $mode,
-                'bill_amount' => $chq > 0 ? round($chq / $factor, 0) : 0.0,
+                'bill_amount' => $chq > 0 ? self::roundRupee($chq / $factor) : 0.0,
             ];
         }
 
         return [
             'tax_mode' => self::TAX_MODE_WITHOUT_TAX,
-            'bill_amount' => round($chq, 2),
+            'bill_amount' => $chq,
         ];
     }
 
     /**
      * Compute COMPLETE Sheet-1 (Department Copy + AGPR Split) AND Sheet-2 (Office Record)
-     * numbers matching Cheque Details Reports.xlsx formulas.
+     * numbers across all 6+1 AGPR Tax Formulas with half-up whole-rupee rounding.
      */
     public static function calculateRowFormulas(
         float $chequeAmount,
@@ -131,8 +190,9 @@ class ChequeReconciliationService
         string $taxMode = self::TAX_MODE_WITHOUT_TAX,
         array $rates = []
     ): array {
-        $cheque = max(0.0, round($chequeAmount, 2));
-        $bill = max(0.0, round($billAmount, 2));
+        $taxMode = self::normalizeTaxMode($taxMode);
+        $cheque = max(0.0, self::roundRupee($chequeAmount));
+        $bill = max(0.0, self::roundRupee($billAmount));
 
         $agprCommRate = isset($rates['agpr_comm_rate']) ? (float) $rates['agpr_comm_rate'] : 5.0;
         $deptCommRate = isset($rates['dept_comm_rate']) ? (float) $rates['dept_comm_rate'] : 2.0;
@@ -149,7 +209,7 @@ class ChequeReconciliationService
         $itax55 = 0.0;
         $sst15 = 0.0;
         $itax15 = 0.0;
-        $agprGst20 = 0.0;
+        $agprGst = 0.0;
         $agprItax55 = 0.0;
         $gstDiff = 0.0;
         $agprSstDed = 0.0;
@@ -157,42 +217,52 @@ class ChequeReconciliationService
         $sstDiff = 0.0;
         $sstDeductionMode = '20';
 
-        if ($taxMode === self::TAX_MODE_GST_18 && $bill > 0) {
-            $gst18 = round(($bill / 1.18) * 0.18, 2);
-            $itax55 = round($bill * 0.055, 2);
-            $agprGst20 = round($gst18 * 0.20, 2);
+        if (in_array($taxMode, [self::TAX_MODE_GST_18_20, self::TAX_MODE_GST_18_80, self::TAX_MODE_GST_18_100], true) && $bill > 0) {
+            $gst18 = self::roundRupee(($bill / 1.18) * 0.18);
+            $itax55 = self::roundRupee($bill * 0.055);
+            if ($taxMode === self::TAX_MODE_GST_18_100) {
+                $agprGst = $gst18;
+                $sstDeductionMode = '100';
+            } elseif ($taxMode === self::TAX_MODE_GST_18_80) {
+                $agprGst = self::roundRupee($gst18 * 0.80);
+                $sstDeductionMode = '80';
+            } else {
+                $agprGst = self::roundRupee($gst18 * 0.20);
+                $sstDeductionMode = '20';
+            }
             $agprItax55 = $itax55;
-            $gstDiff = round($gst18 - $agprGst20, 2);
-        } elseif ($taxMode === self::TAX_MODE_SST_15_20 && $bill > 0) {
-            $sst15 = round(($bill / 1.15) * 0.15, 2);
-            $itax15 = round($bill * 0.15, 2);
-            $agprSstDed = round($sst15 * 0.20, 2);
+            $gstDiff = self::roundRupee($gst18 - $agprGst);
+        } elseif (in_array($taxMode, [self::TAX_MODE_SST_15_20, self::TAX_MODE_SST_15_80, self::TAX_MODE_SST_15_100], true) && $bill > 0) {
+            $sst15 = self::roundRupee(($bill / 1.15) * 0.15);
+            $itax15 = self::roundRupee($bill * 0.15);
+            if ($taxMode === self::TAX_MODE_SST_15_100) {
+                $agprSstDed = $sst15;
+                $sstDeductionMode = '100';
+            } elseif ($taxMode === self::TAX_MODE_SST_15_80) {
+                $agprSstDed = self::roundRupee($sst15 * 0.80);
+                $sstDeductionMode = '80';
+            } else {
+                $agprSstDed = self::roundRupee($sst15 * 0.20);
+                $sstDeductionMode = '20';
+            }
             $agprItax15 = $itax15;
-            $sstDiff = round($sst15 - $agprSstDed, 2);
-            $sstDeductionMode = '20';
-        } elseif ($taxMode === self::TAX_MODE_SST_15_100 && $bill > 0) {
-            $sst15 = round(($bill / 1.15) * 0.15, 2);
-            $itax15 = round($bill * 0.15, 2);
-            $agprSstDed = $sst15;
-            $agprItax15 = $itax15;
-            $sstDiff = 0.0;
-            $sstDeductionMode = '100';
+            $sstDiff = self::roundRupee($sst15 - $agprSstDed);
         }
 
-        // Commissions on Sheet-1 (Excel cols M, Z, AA, AB)
-        $agprCommission = round($cheque * ($agprCommRate / 100.0), 2);
-        $deptCommission = round($cheque * ($deptCommRate / 100.0), 2);
-        $contractorCommission = round($cheque * ($contractorCommRate / 100.0), 2);
-        $xyzCommission = round($cheque * ($vendorDeptCommRate / 100.0), 2);
+        // Commissions on Sheet-1 (Excel cols M, Z, AA, AB) — half-up whole rupees
+        $agprCommission = self::roundRupee($cheque * ($agprCommRate / 100.0));
+        $deptCommission = self::roundRupee($cheque * ($deptCommRate / 100.0));
+        $contractorCommission = self::roundRupee($cheque * ($contractorCommRate / 100.0));
+        $xyzCommission = self::roundRupee($cheque * ($vendorDeptCommRate / 100.0));
 
-        $totalDeduction = round($gst18 + $itax55 + $sst15 + $itax15 + $xyzCommission, 2);
-        $amountToPaidDepartment = round($bill - $totalDeduction, 2);
+        $totalDeduction = self::roundRupee($gst18 + $itax55 + $sst15 + $itax15 + $xyzCommission);
+        $amountToPaidDepartment = self::roundRupee($bill - $totalDeduction);
 
-        // Commissions & Profit on Sheet-2 (Excel "Cheque Detls from 1st Jul 25" cols L, M, N, O)
-        $otherCommission = round($cheque * ($otherCommRate / 100.0), 2);
-        $vendorCommissionS2 = round($bill * ($vendorCommRate / 100.0), 2);
-        $aoCommission = round($cheque * ($aoCommRate / 100.0), 2);
-        $vendorTotalProfit = round($sstDiff + $gstDiff + $vendorCommissionS2, 2);
+        // Commissions & Profit on Sheet-2 (half-up whole rupees)
+        $otherCommission = self::roundRupee($cheque * ($otherCommRate / 100.0));
+        $vendorCommissionS2 = self::roundRupee($bill * ($vendorCommRate / 100.0));
+        $aoCommission = self::roundRupee($cheque * ($aoCommRate / 100.0));
+        $vendorTotalProfit = self::roundRupee($sstDiff + $gstDiff + $vendorCommissionS2);
 
         return [
             'tax_mode' => $taxMode,
@@ -205,12 +275,12 @@ class ChequeReconciliationService
             'itax_5_5_amount' => $itax55,
             'sst_amount' => $sst15,
             'itax_15_amount' => $itax15,
-            'itax_amount' => round($itax55 + $itax15, 2),
+            'itax_amount' => self::roundRupee($itax55 + $itax15),
             'xyz_commission' => $xyzCommission,
             'total_deduction' => $totalDeduction,
             'amount_to_paid_department' => $amountToPaidDepartment,
             // Sheet 1 right AGPR verification split
-            'agpr_purchased_gst' => $agprGst20,
+            'agpr_purchased_gst' => $agprGst,
             'agpr_purchased_itax' => $agprItax55,
             'vendor_gst_difference' => $gstDiff,
             'agpr_repaired_sst' => $agprSstDed,
@@ -363,13 +433,13 @@ class ChequeReconciliationService
         foreach ($agprEntries as $entry) {
             if ($entry->matched_bill_id && ($pinned = $allDeptBills->firstWhere('id', $entry->matched_bill_id))) {
                 $billAmt = self::effectiveBillAmount($pinned);
-                $mode = self::pickBestModeForBillAndCheque($pinned, (float) $entry->cheque_amount, $entry->agpr_status);
+                $mode = self::pickBestModeForBillAndCheque($pinned, self::roundRupee((float) $entry->cheque_amount), $entry->agpr_status);
                 $expected = self::expectedChequeForMode($billAmt, $mode['mode']);
                 $entryMatchMap[$entry->id] = [
                     'bill' => $pinned,
                     'tax_mode' => $mode['mode'],
                     'expected_cheque' => $expected,
-                    'diff' => round(abs($expected - (float) $entry->cheque_amount), 2),
+                    'diff' => self::roundRupee(abs($expected - self::roundRupee((float) $entry->cheque_amount))),
                     'match_source' => 'pinned',
                 ];
                 $usedEntryIds[$entry->id] = true;
@@ -377,12 +447,12 @@ class ChequeReconciliationService
             }
         }
 
-        // Compute candidate formula pairs for remaining entries vs open bills
+        // Compute candidate formula pairs for remaining entries vs open bills across all 6+1 formulas
         foreach ($agprEntries as $entry) {
             if (isset($usedEntryIds[$entry->id])) {
                 continue;
             }
-            $chqAmt = round((float) $entry->cheque_amount, 2);
+            $chqAmt = self::roundRupee((float) $entry->cheque_amount);
             foreach ($openBills as $bill) {
                 if (isset($usedBillIds[$bill->id])) {
                     continue;
@@ -401,8 +471,12 @@ class ChequeReconciliationService
                 $best = self::pickBestModeForBillAndCheque($bill, $chqAmt, $entry->agpr_status);
                 $diff = $best['diff'];
 
-                $explicitMatch = $hasExplicitBill && abs((float) $entry->bill_amount - $billAmt) <= 2.50;
-                if ($diff <= 2.50 || $explicitMatch) {
+                // Allow small AGPR tax/stamp variance (~1% clamped Rs 20..100 for aligned tax types; <= Rs 15 if unaligned)
+                $alignedTolerance = max(20.0, min(100.0, self::roundRupee($billAmt * 0.01)));
+                $tolerance = $best['aligned'] ? $alignedTolerance : 15.0;
+                $explicitMatch = $hasExplicitBill && abs(self::roundRupee((float) $entry->bill_amount) - $billAmt) <= $alignedTolerance;
+
+                if ($diff <= $tolerance || $explicitMatch) {
                     $candidates[] = [
                         'entry_id' => $entry->id,
                         'bill' => $bill,
@@ -445,12 +519,12 @@ class ChequeReconciliationService
         $chequeRows = [];
         foreach ($agprEntries as $entry) {
             $match = $entryMatchMap[$entry->id] ?? null;
-            $chqAmt = round((float) $entry->cheque_amount, 2);
+            $chqAmt = self::roundRupee((float) $entry->cheque_amount);
 
             if ($match) {
                 $bill = $match['bill'];
                 $billAmt = self::effectiveBillAmount($bill);
-                $taxMode = $match['tax_mode'];
+                $taxMode = self::normalizeTaxMode($match['tax_mode']);
                 $calc = self::calculateRowFormulas($chqAmt, $billAmt, $taxMode);
                 $chequeRows[] = array_merge($calc, [
                     'agpr_entry_id' => $entry->id,
@@ -469,7 +543,7 @@ class ChequeReconciliationService
                 ]);
             } else {
                 // Unmatched against DB bill: either use entry's bill_amount or reverse-estimate from AGPR status
-                $explicitBill = $entry->bill_amount !== null ? round((float) $entry->bill_amount, 2) : 0.0;
+                $explicitBill = $entry->bill_amount !== null ? self::roundRupee((float) $entry->bill_amount) : 0.0;
                 if ($explicitBill > 0) {
                     $inferred = self::inferModeFromKnownPair($explicitBill, $chqAmt, $entry->agpr_status);
                     $taxMode = $inferred;
@@ -527,18 +601,21 @@ class ChequeReconciliationService
                 'cost_center' => $bill->cost_center ?: ($bill->department?->code ?? '-'),
                 'tax_type' => $bill->tax_type ?? 'without_tax',
                 'gst_rate' => (float) ($bill->gst_rate ?? 0),
-                'gross_amount' => (float) ($bill->gross_amount ?? 0),
-                'gst_amount' => (float) ($bill->gst_amount ?? 0),
+                'gross_amount' => self::roundRupee((float) ($bill->gross_amount ?? 0)),
+                'gst_amount' => self::roundRupee((float) ($bill->gst_amount ?? 0)),
                 'bill_amount' => $billAmt,
-                'expected_cheque_gst18' => self::expectedChequeForMode($billAmt, self::TAX_MODE_GST_18),
+                'expected_cheque_gst18' => self::expectedChequeForMode($billAmt, self::TAX_MODE_GST_18_20),
+                'expected_cheque_gst80' => self::expectedChequeForMode($billAmt, self::TAX_MODE_GST_18_80),
+                'expected_cheque_gst100' => self::expectedChequeForMode($billAmt, self::TAX_MODE_GST_18_100),
                 'expected_cheque_sst20' => self::expectedChequeForMode($billAmt, self::TAX_MODE_SST_15_20),
+                'expected_cheque_sst80' => self::expectedChequeForMode($billAmt, self::TAX_MODE_SST_15_80),
                 'expected_cheque_sst100' => self::expectedChequeForMode($billAmt, self::TAX_MODE_SST_15_100),
                 'invoice_date' => $bill->invoice_date?->format('d-m-Y') ?? ($bill->created_at?->format('d-m-Y') ?? '-'),
                 'bill_status' => $bill->status,
                 'reconcile_status' => $isSettledInBatch ? 'cleared' : ($isMatchedNow ? 'matched' : 'pending'),
                 'matched_document_number' => $matchedEntry?->document_number,
                 'matched_token_number' => $matchedEntry?->token_number,
-                'matched_cheque_amount' => $matchedEntry ? (float) $matchedEntry->cheque_amount : null,
+                'matched_cheque_amount' => $matchedEntry ? self::roundRupee((float) $matchedEntry->cheque_amount) : null,
             ];
 
             $billsStatus[] = $item;
@@ -558,43 +635,45 @@ class ChequeReconciliationService
     }
 
     /**
-     * Test all 4 Excel formulas against a (Bill, Cheque Amount) pair and pick best fit.
+     * Test all 6+1 Excel formulas against a (Bill, Cheque Amount) pair and pick best fit.
      */
     public static function pickBestModeForBillAndCheque(Bill $bill, float $chequeAmount, ?string $agprStatus = null): array
     {
         $billAmt = self::effectiveBillAmount($bill);
-        $modes = [
-            self::TAX_MODE_WITHOUT_TAX,
-            self::TAX_MODE_GST_18,
-            self::TAX_MODE_SST_15_20,
-            self::TAX_MODE_SST_15_100,
-        ];
+        $chequeAmt = self::roundRupee($chequeAmount);
+        $modes = self::allFormulaModes();
 
         $declaredModes = [];
         $rate = (float) ($bill->gst_rate ?? 0);
-        if ($bill->tax_type === 'gst_18' || ($bill->tax_type === 'without_tax' && abs($rate - 18) < 0.5)) {
-            $declaredModes[] = self::TAX_MODE_GST_18;
+        if ($bill->tax_type === 'gst_18' || abs($rate - 18) < 0.5) {
+            $declaredModes[] = self::TAX_MODE_GST_18_20;
+            $declaredModes[] = self::TAX_MODE_GST_18_80;
+            $declaredModes[] = self::TAX_MODE_GST_18_100;
         }
-        if ($bill->tax_type === 'sst_15' || ($bill->tax_type === 'without_tax' && abs($rate - 15) < 0.5)) {
+        if ($bill->tax_type === 'sst_15' || abs($rate - 15) < 0.5) {
             $declaredModes[] = self::TAX_MODE_SST_15_20;
+            $declaredModes[] = self::TAX_MODE_SST_15_80;
             $declaredModes[] = self::TAX_MODE_SST_15_100;
         }
-        if ($bill->tax_type === 'without_tax' && $rate == 0.0) {
+        if (($bill->tax_type === 'without_tax' || empty($bill->tax_type)) && $rate <= 0.0) {
             $declaredModes[] = self::TAX_MODE_WITHOUT_TAX;
         }
 
         $st = mb_strtolower(trim((string) $agprStatus));
         if (str_contains($st, 'purchas') || str_contains($st, 'gst')) {
-            $declaredModes[] = self::TAX_MODE_GST_18;
+            $declaredModes[] = self::TAX_MODE_GST_18_20;
+            $declaredModes[] = self::TAX_MODE_GST_18_80;
+            $declaredModes[] = self::TAX_MODE_GST_18_100;
         } elseif (str_contains($st, 'repair') || str_contains($st, 'sst')) {
             $declaredModes[] = self::TAX_MODE_SST_15_20;
+            $declaredModes[] = self::TAX_MODE_SST_15_80;
             $declaredModes[] = self::TAX_MODE_SST_15_100;
         }
 
         $best = null;
         foreach ($modes as $m) {
             $expected = self::expectedChequeForMode($billAmt, $m);
-            $diff = round(abs($expected - $chequeAmount), 2);
+            $diff = self::roundRupee(abs($expected - $chequeAmt));
             $aligned = in_array($m, $declaredModes, true);
             $score = $diff - ($aligned ? 0.25 : 0.0);
             if ($best === null || $score < $best['score']) {
@@ -616,16 +695,13 @@ class ChequeReconciliationService
         if ($billAmount <= 0 || $chequeAmount <= 0) {
             return self::inferFromChequeAndStatus($chequeAmount, $agprStatus)['tax_mode'];
         }
-        $modes = [
-            self::TAX_MODE_WITHOUT_TAX,
-            self::TAX_MODE_GST_18,
-            self::TAX_MODE_SST_15_20,
-            self::TAX_MODE_SST_15_100,
-        ];
+        $bill = self::roundRupee($billAmount);
+        $chq = self::roundRupee($chequeAmount);
+        $modes = self::allFormulaModes();
         $bestMode = self::TAX_MODE_WITHOUT_TAX;
         $bestDiff = PHP_FLOAT_MAX;
         foreach ($modes as $m) {
-            $diff = abs(self::expectedChequeForMode($billAmount, $m) - $chequeAmount);
+            $diff = abs(self::expectedChequeForMode($bill, $m) - $chq);
             if ($diff < $bestDiff) {
                 $bestDiff = $diff;
                 $bestMode = $m;
@@ -672,8 +748,8 @@ class ChequeReconciliationService
                 'company_name' => $b->company?->company_name ?? '-',
                 'tax_type' => $b->tax_type ?? 'without_tax',
                 'gst_rate' => (float) ($b->gst_rate ?? 0),
-                'gross_amount' => (float) ($b->gross_amount ?? 0),
-                'gst_amount' => (float) ($b->gst_amount ?? 0),
+                'gross_amount' => self::roundRupee((float) ($b->gross_amount ?? 0)),
+                'gst_amount' => self::roundRupee((float) ($b->gst_amount ?? 0)),
                 'bill_amount' => $amt,
                 'invoice_date' => $b->invoice_date?->format('d-m-Y') ?? ($b->created_at?->format('d-m-Y') ?? '-'),
                 'status' => $b->status,

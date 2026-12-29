@@ -756,7 +756,7 @@
                                 <span>Top Margin</span>
                                 <span id="bp_val_sig_top_m" style="color:#0866D9;">Default (0px)</span>
                             </div>
-                            <input type="range" id="bp_sl_sig_top_m" min="0" max="180" step="2" value="0"
+                            <input type="range" id="bp_sl_sig_top_m" min="0" max="360" step="2" value="0"
                                    oninput="onActiveCompanySpacingChange()" style="width:100%;accent-color:#0866D9;">
                         </div>
                         <div>
@@ -775,7 +775,7 @@
                             <span><i class="fa-solid fa-arrows-up-down mr-1 text-blue-600"></i>Table Row Spacing / Scale</span>
                             <span id="bp_val_row_scale" style="color:#0866D9;">Default (1.00x)</span>
                         </div>
-                        <input type="range" id="bp_sl_row_scale" min="60" max="280" step="5" value="100"
+                        <input type="range" id="bp_sl_row_scale" min="60" max="800" step="5" value="100"
                                oninput="onActiveCompanySpacingChange()" style="width:100%;accent-color:#0866D9;">
                     </div>
                 </div>
@@ -1183,7 +1183,7 @@
             g.spacing = {
                 sig_top: Math.max(0, parseInt(document.getElementById('bp_sl_sig_top_m')?.value || '0', 10) || 0),
                 sig_bot: Math.max(0, parseInt(document.getElementById('bp_sl_sig_bot_m')?.value || '0', 10) || 0),
-                row_scale: Math.max(60, Math.min(300, parseInt(document.getElementById('bp_sl_row_scale')?.value || '100', 10) || 100)),
+                row_scale: Math.max(60, Math.min(800, parseInt(document.getElementById('bp_sl_row_scale')?.value || '100', 10) || 100)),
             };
             document.getElementById('bp_val_sig_top_m').textContent = g.spacing.sig_top === 0 ? 'Default (0px)' : `+${g.spacing.sig_top}px`;
             document.getElementById('bp_val_sig_bot_m').textContent = g.spacing.sig_bot === 0 ? 'Default (0px)' : `+${g.spacing.sig_bot}px`;
@@ -1340,7 +1340,7 @@
         function applySpacingToSheetElement(sheetEl, spacingCfg, stampOn) {
             const sigTop = Math.max(0, parseInt(spacingCfg?.sig_top || 0, 10) || 0);
             const sigBot = Math.max(0, parseInt(spacingCfg?.sig_bot || 0, 10) || 0);
-            const rowScale = Math.max(60, Math.min(300, parseInt(spacingCfg?.row_scale || 100, 10) || 100));
+            const rowScale = Math.max(60, Math.min(800, parseInt(spacingCfg?.row_scale || 100, 10) || 100));
             const isStamp = Boolean(stampOn);
 
             sheetEl.querySelectorAll('.lh-sig-spaced, .lh-sig-spaced-tall, .lh-sig-spaced-rz, .orig-sig-block').forEach(el => {

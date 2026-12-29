@@ -143,9 +143,9 @@
                                 <td style="font-weight:700;color:#334155;">{{ $r['cost_center'] }}</td>
                                 <td style="font-weight:800;color:#0f172a;">{{ $r['department_name'] }}</td>
                                 <td style="font-weight:800;">{{ number_format($r['cheques_count']) }}</td>
-                                <td style="font-weight:700;">Rs. {{ number_format($r['bill_amount'], 2) }}</td>
-                                <td style="font-weight:700;color:#be123c;">Rs. {{ number_format($r['total_deduction'], 2) }}</td>
-                                <td class="chq-net-cell">Rs. {{ number_format($r['net_payable'], 2) }}</td>
+                                <td style="font-weight:700;">Rs. {{ number_format(round($r['bill_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                <td style="font-weight:700;color:#be123c;">Rs. {{ number_format(round($r['total_deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                                <td class="chq-net-cell">Rs. {{ number_format(round($r['net_payable'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -157,9 +157,9 @@
                         <tr>
                             <td colspan="3">Grand Total</td>
                             <td>{{ number_format($grand['total_cheques']) }}</td>
-                            <td>Rs. {{ number_format($grand['total_bill_amount'], 2) }}</td>
-                            <td style="color:#be123c;">Rs. {{ number_format($grand['total_deduction'], 2) }}</td>
-                            <td class="chq-net-cell">Rs. {{ number_format($grand['net_payable'], 2) }}</td>
+                            <td>Rs. {{ number_format(round($grand['total_bill_amount'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                            <td style="color:#be123c;">Rs. {{ number_format(round($grand['total_deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
+                            <td class="chq-net-cell">Rs. {{ number_format(round($grand['net_payable'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                         </tr>
                     </tfoot>
                 </table>

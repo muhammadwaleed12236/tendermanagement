@@ -103,6 +103,10 @@ body.show-stamp-mode .lh-sig-spaced-rz,
 .show-stamp-mode .lh-sig-spaced-rz {
     margin-top: 52px !important;
 }
+body.show-stamp-mode .am-sign-footer,
+.show-stamp-mode .am-sign-footer {
+    margin-top: 112px !important;
+}
 
 body.body-only-mode .lh-print-frame,
 .body-only-mode .lh-print-frame {

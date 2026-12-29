@@ -197,7 +197,8 @@
             position: relative;
             z-index: 2;
             min-width: 0;
-            flex: 1;
+            flex: 1 1 auto;
+            text-align: center;
         }
         .cmp-wave-lbl {
             font-size: 13px;
@@ -1359,7 +1360,7 @@
              x-cloak
              class="cmp-modal-backdrop"
              style="display: none;">
-            <div @click.outside="createModalOpen = false" class="cmp-modal-dialog">
+            <div class="cmp-modal-dialog">
                 <div class="cmp-modal-head">
                     <div class="cmp-modal-head-left">
                         <div class="cmp-modal-head-icon">
@@ -1557,7 +1558,7 @@
              x-cloak
              class="cmp-modal-backdrop"
              style="display: none;">
-            <div @click.outside="editModalOpen = false" class="cmp-modal-dialog">
+            <div class="cmp-modal-dialog">
                 <div class="cmp-modal-head">
                     <div class="cmp-modal-head-left">
                         <div class="cmp-modal-head-icon">

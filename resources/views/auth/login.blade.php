@@ -1,10 +1,10 @@
 <x-guest-layout>
     <!-- Card Brand Header: Official AME Logo Badge | Al-Madina Enterprises (No ERP badge inside card) -->
     <div style="display:flex; align-items:center; gap:15px; padding-bottom:16px;">
-        <span class="ame-logo-badge" style="height:46px; padding:6px 14px; border-radius:11px; flex-shrink:0;">
-            <img src="{{ asset('images/ame-logo.png') }}" alt="AME Logo" style="height:33px; width:auto; display:block; object-fit:contain;">
+        <span class="ame-logo-badge" style="height:54px; padding:7px 14px; border-radius:13px; box-shadow:0 4px 12px rgba(0,10,35,0.45); flex-shrink:0;">
+            <img src="{{ asset('images/ame-logo.png') }}" alt="AME Logo" style="height:38px; width:auto; display:block; object-fit:contain;">
         </span>
-        <span style="width:1.5px; height:36px; background:rgba(255,255,255,0.68); border-radius:2px; flex-shrink:0;"></span>
+        <span style="width:1.5px; height:38px; background:rgba(255,255,255,0.68); border-radius:2px; flex-shrink:0;"></span>
         <span style="font-size:23px; font-weight:700; color:#ffffff; letter-spacing:-0.015em; line-height:1.15;">
             Al-Madina Enterprises
         </span>
@@ -43,14 +43,14 @@
         </div>
     @endif
 
-    <!-- Validation Errors Banner -->
+    <!-- Validation Errors Banner (Vivid High-Contrast Red Alert — P23) -->
     @if ($errors->any())
-        <div style="margin-bottom:14px; padding:10px 12px; border-radius:10px; background:rgba(190,18,60,0.26); border:1px solid rgba(251,113,133,0.55); font-size:12px; color:#fecdd3;">
-            <div style="font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:2px;">
-                <svg width="16" height="16" fill="none" stroke="#fda4af" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div style="margin-bottom:14px; padding:11px 14px; border-radius:11px; background:linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); border:1.5px solid #FCA5A5; box-shadow:0 6px 18px rgba(220,38,38,0.52); font-size:12.5px; color:#FFFFFF;">
+            <div style="font-weight:800; display:flex; align-items:center; gap:7px; margin-bottom:3px;">
+                <svg width="17" height="17" fill="none" stroke="#FFFFFF" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>Please check your credentials:</span>
             </div>
-            <ul style="list-style:disc; padding-left:18px; margin:0; font-size:11.5px; color:#ffe4e6;">
+            <ul style="list-style:disc; padding-left:20px; margin:0; font-size:12px; font-weight:600; color:#FFFFFF;">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach

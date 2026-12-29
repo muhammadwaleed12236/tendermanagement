@@ -19,7 +19,7 @@
         .chq-qa-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            gap: 11px;
         }
         @media (min-width: 640px) {
             .chq-qa-grid {
@@ -27,37 +27,88 @@
             }
         }
         .chq-qa-tile {
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            min-height: 112px;
-            border-radius: 12px;
-            color: #ffffff !important;
-            text-decoration: none;
-            font-size: 13px;
+            gap: 9px;
+            min-height: 114px;
+            border-radius: 13px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E7F2FF 100%);
+            border: 1.5px solid #93C5FD;
+            border-bottom: 3.5px solid #3B82F6;
+            color: #072A6E !important;
+            text-decoration: none !important;
+            font-size: 12.5px;
+            letter-spacing: -0.015em;
             font-weight: 800;
             line-height: 1.25;
             text-align: center;
-            padding: 14px 10px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-            transition: transform .12s ease, filter .12s ease;
+            padding: 13px 10px 11px;
+            box-shadow: 0 5px 14px rgba(8, 102, 217, 0.14), inset 0 1.5px 0 #FFFFFF;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .chq-qa-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 8%;
+            right: 8%;
+            height: 40%;
+            border-radius: 0 0 50% 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
         }
         .chq-qa-tile:hover {
-            transform: translateY(-2px);
-            filter: brightness(0.95);
+            transform: translateY(-3px);
+            border-color: #0EA5E9;
+            background: linear-gradient(180deg, #FFFFFF 0%, #D8ECFF 100%);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), 0 8px 18px rgba(8, 102, 217, 0.20);
+        }
+        .chq-qa-tile:active {
+            transform: translateY(1px);
+            border-bottom-width: 2px;
         }
         .chq-qa-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.22);
+            position: relative;
+            z-index: 1;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            color: #FFFFFF !important;
             border: 1px solid rgba(255, 255, 255, 0.35);
+            border-bottom-width: 3px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 17px;
+            font-size: 21px;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .chq-qa-icon::after {
+            content: '';
+            position: absolute;
+            inset: 1px 1px auto 1px;
+            height: 42%;
+            border-radius: 10px 10px 50% 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
+        .chq-qa-icon i {
+            position: relative;
+            z-index: 1;
+            color: #FFFFFF !important;
+            filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.20));
+        }
+        .chq-qa-tile:hover .chq-qa-icon {
+            transform: translateY(-3px) scale(1.10);
+        }
+        .chq-qa-label {
+            position: relative;
+            z-index: 1;
         }
         .chq-adv-row {
             display: flex;
@@ -222,34 +273,46 @@
             </div>
             <div class="chq-card-body" style="display:flex;align-items:center;">
                 <div class="chq-qa-grid" style="width:100%;">
-                    <a href="{{ route('cheques.list', ['open_agpr' => 1]) }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#0866D9 0%,#0052B4 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-file-import"></i></span>
-                        <span>Bulk Import AGPR ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
+                    <a href="{{ route('cheques.list', ['open_agpr' => 1]) }}" class="chq-qa-tile">
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#1D7BF2 0%,#0866D9 100%);border-bottom-color:#053A99;box-shadow:0 7px 15px rgba(8,102,217,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                        </span>
+                        <span class="chq-qa-label">Bulk Import AGPR ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
                     </a>
 
-                    <a href="{{ route('cheques.create') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-plus"></i></span>
-                        <span>Create &amp; Reconcile</span>
+                    <a href="{{ route('cheques.create') }}" class="chq-qa-tile">
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#22C55E 0%,#16A34A 100%);border-bottom-color:#15803D;box-shadow:0 7px 15px rgba(22,163,74,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <i class="fa-solid fa-plus"></i>
+                        </span>
+                        <span class="chq-qa-label">Create &amp; Reconcile</span>
                     </a>
 
-                    <a href="{{ route('cheques.list') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-list-ul"></i></span>
-                        <span>Cheque Checklist</span>
+                    <a href="{{ route('cheques.list') }}" class="chq-qa-tile">
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#8B5CF6 0%,#7C3AED 100%);border-bottom-color:#5B21B6;box-shadow:0 7px 15px rgba(124,58,237,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <i class="fa-solid fa-list-ul"></i>
+                        </span>
+                        <span class="chq-qa-label">Cheque Checklist</span>
                     </a>
 
-                    <a href="{{ route('cheques.edit') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-pen-to-square"></i></span>
-                        <span>Edit Cheque Batch</span>
+                    <a href="{{ route('cheques.edit') }}" class="chq-qa-tile">
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#06B6D4 0%,#0284C7 100%);border-bottom-color:#0369A1;box-shadow:0 7px 15px rgba(2,132,199,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </span>
+                        <span class="chq-qa-label">Edit Cheque Batch</span>
                     </a>
 
-                    <a href="{{ route('cheques.reports.details') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#ea580c 0%,#c2410c 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-file-lines"></i></span>
-                        <span>Sheet-1 &amp; Sheet-2 Report</span>
+                    <a href="{{ route('cheques.reports.details') }}" class="chq-qa-tile">
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#FFB020 0%,#F59E0B 100%);border-bottom-color:#D97706;box-shadow:0 7px 15px rgba(245,158,11,0.36),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </span>
+                        <span class="chq-qa-label">Sheet-1 &amp; Sheet-2 Report</span>
                     </a>
 
-                    <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-qa-tile" style="background:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%);">
-                        <span class="chq-qa-icon"><i class="fa-solid fa-clock"></i></span>
-                        <span>Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})</span>
+                    <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-qa-tile">
+                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#F43F5E 0%,#DC2626 100%);border-bottom-color:#991B1B;box-shadow:0 7px 15px rgba(220,38,38,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </span>
+                        <span class="chq-qa-label">Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})</span>
                     </a>
                 </div>
             </div>
@@ -434,21 +497,21 @@
                         <span class="chq-adv-ico" style="color:#0866D9;"><i class="fa-solid fa-pen-to-square"></i></span>
                         <span>Total Advance Payment</span>
                     </span>
-                    <span style="font-weight:900;color:#0f172a;font-size:15.5px;">Rs. {{ number_format($advanceData['total_debit'], 2) }}</span>
+                    <span style="font-weight:900;color:#0f172a;font-size:15.5px;">Rs. {{ number_format(round($advanceData['total_debit'], 0, PHP_ROUND_HALF_UP), 0) }}</span>
                 </div>
                 <div class="chq-adv-row" style="background:#ecfdf5;border-color:#a7f3d0;">
                     <span class="chq-adv-label-wrap" style="color:#065f46;">
                         <span class="chq-adv-ico" style="color:#059669;"><i class="fa-solid fa-file-invoice-dollar"></i></span>
                         <span>Adjusted in Cheque(s)</span>
                     </span>
-                    <span style="font-weight:900;color:#047857;font-size:15.5px;">Rs. {{ number_format($advanceData['total_credit'], 2) }}</span>
+                    <span style="font-weight:900;color:#047857;font-size:15.5px;">Rs. {{ number_format(round($advanceData['total_credit'], 0, PHP_ROUND_HALF_UP), 0) }}</span>
                 </div>
                 <div class="chq-adv-row" style="background:#fef9c3;border-color:#fde047;">
                     <span class="chq-adv-label-wrap" style="color:#854d0e;">
                         <span class="chq-adv-ico" style="color:#D97706;"><i class="fa-solid fa-scale-balanced"></i></span>
                         <span>Remaining Advance Payment</span>
                     </span>
-                    <span style="font-weight:900;color:#dc2626;font-size:16px;">Rs. {{ number_format($advanceData['net_advance'], 2) }}</span>
+                    <span style="font-weight:900;color:#dc2626;font-size:16px;">Rs. {{ number_format(round($advanceData['net_advance'], 0, PHP_ROUND_HALF_UP), 0) }}</span>
                 </div>
             </div>
         </div>

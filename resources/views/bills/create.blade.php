@@ -25,8 +25,8 @@
         if ($initialGstRate === '') {
             $initialGstRate = '0';
         }
-        $initialGstAmount = old('gst_amount', $editingBill ? number_format((float) $editingBill->gst_amount, 2, '.', '') : '0.00');
-        $initialTaxDeduction = old('tax_deduction', $editingBill ? number_format((float) $editingBill->tax_deduction, 2, '.', '') : '0');
+        $initialGstAmount = old('gst_amount', $editingBill ? (string) round((float) $editingBill->gst_amount, 0, PHP_ROUND_HALF_UP) : '0');
+        $initialTaxDeduction = old('tax_deduction', $editingBill ? (string) round((float) $editingBill->tax_deduction, 0, PHP_ROUND_HALF_UP) : '0');
         $initialDeductionRate = ($editingBill && (float) $editingBill->gross_amount > 0 && (float) $editingBill->tax_deduction > 0)
             ? round(((float) $editingBill->tax_deduction / (float) $editingBill->gross_amount) * 100, 2)
             : 0;
@@ -419,13 +419,67 @@
 
         @media (min-width: 640px) {
             .bill-row-c-grid {
-                grid-template-columns: 56px minmax(98px, 0.86fr) minmax(138px, 1.26fr);
-                gap: 6px;
+                grid-template-columns: minmax(145px, 1.35fr) 136px minmax(136px, 1fr);
+                gap: 8px;
             }
             .bill-row-c-grid .bill-input {
-                padding-left: 7px;
-                padding-right: 7px;
+                padding-left: 8px;
+                padding-right: 8px;
             }
+        }
+        .bill-serial-tip-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .bill-serial-tip-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .bill-serial-tip-btn.is-danger {
+            background: #FEE2E2;
+            color: #DC2626;
+            border: 1px solid #FCA5A5;
+        }
+        .bill-serial-tip-btn.is-ok {
+            background: #DCFCE7;
+            color: #15803D;
+            border: 1px solid #86EFAC;
+        }
+        .bill-serial-tip-btn.is-muted {
+            background: #F1F5F9;
+            color: #64748B;
+            border: 1px solid #CBD5E1;
+        }
+        .bill-serial-tip-pop {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 6px);
+            right: 0;
+            min-width: 185px;
+            max-width: 240px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: #0F172A;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.35;
+            white-space: normal;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+            z-index: 60;
+            pointer-events: none;
+        }
+        .bill-serial-tip-wrap:hover .bill-serial-tip-pop,
+        .bill-serial-tip-btn:focus .bill-serial-tip-pop {
+            display: block;
         }
 
         .bill-col-stack {
@@ -1234,11 +1288,13 @@
                             <!-- Row C: Bill #, Bill Date & Bill Status -->
                             <div class="bill-row-c-grid">
                                 <div>
-                                    <label class="bill-field-label" for="bill_number_input">Bill # <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="bill_number_input" style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                                        <span>Bill # <span class="bill-req">*</span></span>
+                                        <span id="company_serial_status" class="bill-serial-tip-wrap"></span>
+                                    </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ $initialBillNumber }}"
                                            placeholder="Auto / Stocked Bill #" class="bill-input text-center">
-                                    <div id="company_serial_status" class="bill-help" style="white-space:normal;line-height:1.25;">Invoice No.</div>
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="invoice_date_input">Bill Date <span class="bill-req">*</span></label>
@@ -1246,7 +1302,6 @@
                                            value="{{ $initialInvoiceDate }}"
                                            onchange="handleBillDateChange(this.value)"
                                            style="padding: 0 7px; font-size: 12px;" class="bill-input">
-                                    <div class="bill-help whitespace-nowrap">Bill Date (dd-mm-yyyy)</div>
                                 </div>
                                 <div>
                                     <label class="bill-field-label">Bill Status</label>
@@ -1381,7 +1436,7 @@
                                         Sales Tax (GST / SST) Dual-Linked % &amp; PKR
                                     </span>
                                     <span id="gst_badge_val" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-extrabold">
-                                        + PKR 0.00
+                                        + PKR 0
                                     </span>
                                 </div>
 
@@ -1460,7 +1515,7 @@
                                     <div class="bill-comp-tile bill-comp-blue">
                                         <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></div>
                                         <span class="bill-comp-k text-[#173870]">Released Budget</span>
-                                        <span id="comp-avail" class="bill-comp-v text-[#0b2863] tabular-nums">PKR 0.00</span>
+                                        <span id="comp-avail" class="bill-comp-v text-[#0b2863] tabular-nums">PKR 0</span>
                                         <svg class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                                             <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.65"/>
                                             <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C9D6F0" fill-opacity="0.95"/>
@@ -1469,7 +1524,7 @@
                                     <div class="bill-comp-tile bill-comp-amber">
                                         <div class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                                         <span class="bill-comp-k text-[#B94E00]">This Bill</span>
-                                        <span id="comp-bill" class="bill-comp-v text-[#7C2D12] tabular-nums">PKR 0.00</span>
+                                        <span id="comp-bill" class="bill-comp-v text-[#7C2D12] tabular-nums">PKR 0</span>
                                         <svg class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                                             <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.65"/>
                                             <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#F8D7B8" fill-opacity="0.95"/>
@@ -1478,7 +1533,7 @@
                                     <div id="comp-rem-tile" class="bill-comp-tile bill-comp-green">
                                         <div id="comp-rem-icon" class="bill-comp-icon" aria-hidden="true"><i class="fa-solid fa-sack-dollar"></i></div>
                                         <span id="comp-rem-label" class="bill-comp-k text-[#315D32]">Remaining Budget</span>
-                                        <span id="comp-rem" class="bill-comp-v text-[#1B4332] tabular-nums">PKR 0.00</span>
+                                        <span id="comp-rem" class="bill-comp-v text-[#1B4332] tabular-nums">PKR 0</span>
                                         <svg id="comp-rem-wave" class="bill-comp-wave" viewBox="0 0 260 28" preserveAspectRatio="none" aria-hidden="true">
                                             <path d="M0,18 C65,4 145,28 260,8 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.65"/>
                                             <path d="M0,22 C85,12 165,26 260,14 L260,28 L0,28 Z" fill="#C8DEC9" fill-opacity="0.95"/>
@@ -1508,21 +1563,21 @@
                                 <div class="space-y-2.5 text-[13px]">
                                     <div class="flex items-center justify-between">
                                         <span class="font-semibold text-slate-600">Subtotal (Gross Items)</span>
-                                        <span id="subtotal_display" class="font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
+                                        <span id="subtotal_display" class="font-extrabold text-slate-900 tabular-nums">PKR 0</span>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <span class="font-semibold text-slate-600">Sales Tax (GST)</span>
-                                        <span id="summary_gst_display" class="font-extrabold text-red-600 tabular-nums">+ PKR 0.00</span>
+                                        <span id="summary_gst_display" class="font-extrabold text-red-600 tabular-nums">+ PKR 0</span>
                                     </div>
                                     <div id="summary_ded_row" class="{{ (float) $initialTaxDeduction > 0 ? '' : 'hidden' }} flex items-center justify-between">
                                         <span class="font-semibold text-slate-600">Withholding Tax (WHT)</span>
-                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR {{ number_format((float) $initialTaxDeduction, 2) }}</span>
+                                        <span id="summary_deduction_display" class="font-extrabold text-amber-700 tabular-nums">- PKR {{ number_format((float) round((float) $initialTaxDeduction, 0, PHP_ROUND_HALF_UP), 0) }}</span>
                                     </div>
                                 </div>
 
                                 <div class="border-t border-slate-200 pt-3 flex items-center justify-between">
                                     <span class="text-[13px] font-extrabold tracking-wide text-slate-900">Net Payable:</span>
-                                    <span id="net_display" class="text-[18px] font-extrabold text-slate-900 tabular-nums">PKR 0.00</span>
+                                    <span id="net_display" class="text-[18px] font-extrabold text-slate-900 tabular-nums">PKR 0</span>
                                 </div>
                             </div>
                         </div>
@@ -1579,6 +1634,10 @@
                                 <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap" style="display:inline-flex;align-items:center;gap:7px;">
                                     <input type="radio" name="paste_mode" value="replace" checked class="accent-blue-600 w-3.5 h-3.5" style="margin:0;">
                                     <span>Replace Existing Rows</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap text-blue-800" style="display:inline-flex;align-items:center;gap:7px;">
+                                    <input type="checkbox" id="paste_save_catalog" checked class="accent-blue-600 w-3.5 h-3.5 rounded" style="margin:0;">
+                                    <span>Save to Products Catalog</span>
                                 </label>
                             </div>
 
@@ -1665,7 +1724,7 @@
                                                            class="bill-cell-input item-price text-center bill-no-spin">
                                                 </td>
                                                 <td class="row-total text-center font-bold text-slate-900 tabular-nums">
-                                                    {{ number_format($rowTot, 2) }}
+                                                    {{ number_format((float) round($rowTot, 0, PHP_ROUND_HALF_UP), 0) }}
                                                 </td>
                                                 <td class="text-center">
                                                     <button type="button" onclick="removeItemRow(this)" class="tr-act-btn tr-act-delete" title="Remove Item">
@@ -1835,22 +1894,32 @@
                        placeholder="Search product catalog by name or unit..." class="bill-input">
                 <div class="max-h-72 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100" id="catalog-items-list">
                     @forelse($products as $prod)
+                        @php
+                            $prodDesc = $prod->description ?? $prod->name ?? '';
+                            $prodUnit = $prod->unit ?? 'Nos';
+                            $prodPrice = (float) ($prod->default_price ?? $prod->unit_price ?? 0);
+                        @endphp
                         <div class="catalog-pick-row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-blue-50/70"
-                             data-search="{{ strtolower(($prod->name ?? '') . ' ' . ($prod->unit ?? '')) }}">
+                             data-search="{{ strtolower(trim($prodDesc . ' ' . $prodUnit . ' ' . ($prod->head_of_account ?? ''))) }}">
                             <div class="min-w-0">
-                                <div class="text-xs font-bold text-slate-900 truncate">{{ $prod->name }}</div>
+                                <div class="text-xs font-bold text-slate-900 truncate">
+                                    @if(!empty($prod->head_of_account))
+                                        <span class="inline-block px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-extrabold mr-1">{{ $prod->head_of_account }}</span>
+                                    @endif
+                                    {{ $prodDesc }}
+                                </div>
                                 <div class="text-[11px] font-semibold text-slate-500">
-                                    Unit: {{ $prod->unit ?? 'Nos' }} &bull; Default Rate: PKR {{ number_format((float) ($prod->unit_price ?? 0), 2) }}
+                                    Unit: {{ $prodUnit }} &bull; Default Rate: PKR {{ number_format($prodPrice, 2) }}
                                 </div>
                             </div>
                             <button type="button"
-                                    onclick='pickCatalogProduct(@json($prod->name), @json($prod->unit ?? "Nos"), {{ (float) ($prod->unit_price ?? 0) }})'
+                                    onclick='pickCatalogProduct(@json($prodDesc), @json($prodUnit), {{ $prodPrice }})'
                                     class="bill-hbtn-primary shrink-0">
                                 <i class="fa-solid fa-plus"></i> Insert
                             </button>
                         </div>
                     @empty
-                        <div class="p-6 text-center text-xs font-semibold text-slate-500">
+                        <div id="catalog-empty-placeholder" class="p-6 text-center text-xs font-semibold text-slate-500">
                             No catalog items found yet. You can import or add items via Manage / Import Catalog.
                         </div>
                     @endforelse
@@ -1949,8 +2018,13 @@
             return { rel: annualRel, spent: annualSpent, bal: annualBal };
         }
 
+        function erpBillRound(v) {
+            const n = Number(v) || 0;
+            return n < 0 ? -Math.round(Math.abs(n)) : Math.round(n);
+        }
+
         function fmtMoney(n) {
-            return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return erpBillRound(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
         }
 
         function setBillStatus(status) {
@@ -2323,7 +2397,7 @@
 
             if (isEditMode) {
                 billEl.style.borderColor = '';
-                statusEl.innerHTML = '<span style="color:#475569;">Existing Bill # (Edit Mode)</span>';
+                statusEl.innerHTML = '<span class="bill-serial-tip-btn is-muted"><i class="fa-solid fa-lock"></i><span class="bill-serial-tip-pop">Existing Bill # (Edit Mode)</span></span>';
                 return;
             }
 
@@ -2331,7 +2405,7 @@
             if (!info) {
                 billEl.style.borderColor = '';
                 if (isUserChange) billEl.value = '';
-                statusEl.innerHTML = '<span style="color:#64748B;">Select vendor to load Bill No.</span>';
+                statusEl.innerHTML = '<span class="bill-serial-tip-btn is-muted"><i class="fa-solid fa-circle-info"></i><span class="bill-serial-tip-pop">Select billing company to load free Bill No.</span></span>';
                 return;
             }
 
@@ -2341,7 +2415,7 @@
                     billEl.value = '';
                 }
                 billEl.style.borderColor = '#DC2626';
-                statusEl.innerHTML = '<span style="color:#B91C1C;font-weight:800;"><i class="fa-solid fa-triangle-exclamation"></i> 0 free Bill No. — <a href="{{ route('bill-serials.index') }}" class="underline font-extrabold text-red-700">Add Serials</a></span>';
+                statusEl.innerHTML = '<a href="{{ route('bill-serials.index') }}" class="bill-serial-tip-btn is-danger" title="0 free Bill No. — Click to Add Serials"><i class="fa-solid fa-triangle-exclamation"></i><span class="bill-serial-tip-pop"><strong style="color:#FCA5A5;">0 Free Bill No.</strong><br>Click icon to add serials in Master Data.</span></a>';
                 return;
             }
 
@@ -2350,7 +2424,7 @@
             if (isUserChange || !curVal || !freeNos.includes(curVal)) {
                 billEl.value = info.next_bill_no || freeNos[0] || '';
             }
-            statusEl.innerHTML = '<span style="color:#15803D;font-weight:700;">Free: ' + info.free_count + ' | Serial: ' + (info.next_serial_no || '-') + '</span>';
+            statusEl.innerHTML = '<span class="bill-serial-tip-btn is-ok"><i class="fa-solid fa-circle-check"></i><span class="bill-serial-tip-pop"><strong style="color:#86EFAC;">Free: ' + info.free_count + '</strong> &bull; Next Serial: ' + (info.next_serial_no || '-') + '</span></span>';
         }
 
         function updateCompanyDetails(isUserChange = true) {
@@ -2407,7 +2481,7 @@
             const amtEl = document.getElementById('gst_amount');
             if (modeEl) modeEl.value = 'without_tax';
             if (rateEl) rateEl.value = '0';
-            if (amtEl) amtEl.value = '0.00';
+            if (amtEl) amtEl.value = '0';
             lastGstSource = 'rate';
             calcTotals();
             formDirty = true;
@@ -2452,17 +2526,17 @@
             lastDeductionSource = 'rate';
             document.getElementById('deduction_rate').value = val || '0';
             const g = currentGross || 0;
-            const dedAmt = (g * (parseFloat(val) || 0)) / 100;
-            document.getElementById('tax_deduction').value = dedAmt.toFixed(2);
-            document.getElementById('deduction_amount_vis').value = dedAmt.toFixed(2);
+            const dedAmt = erpBillRound((g * (parseFloat(val) || 0)) / 100);
+            document.getElementById('tax_deduction').value = String(dedAmt);
+            document.getElementById('deduction_amount_vis').value = String(dedAmt);
             document.getElementById('summary_ded_row')?.classList.toggle('hidden', dedAmt <= 0);
             calcTotals();
         }
 
         function syncWhtFromAmount(val) {
             lastDeductionSource = 'amount';
-            const amt = parseFloat(val) || 0;
-            document.getElementById('tax_deduction').value = amt.toFixed(2);
+            const amt = erpBillRound(parseFloat(val) || 0);
+            document.getElementById('tax_deduction').value = String(amt);
             document.getElementById('summary_ded_row')?.classList.toggle('hidden', amt <= 0);
             calcTotals();
         }
@@ -2481,8 +2555,8 @@
             if (billEl) billEl.textContent = 'PKR ' + fmtMoney(netBill);
 
             if (!opt || !opt.value) {
-                if (availEl) availEl.textContent = 'PKR 0.00';
-                if (remEl) remEl.textContent = 'PKR 0.00';
+                if (availEl) availEl.textContent = 'PKR 0';
+                if (remEl) remEl.textContent = 'PKR 0';
                 if (alertBanner) alertBanner.className = 'bill-comp-alert-box';
                 if (alertText) alertText.textContent = 'Please select a target department to verify available (Released) Budget Balance.';
                 return;
@@ -2769,18 +2843,38 @@
         async function applyExcelPasteToInvoice() {
             const ta = document.getElementById('excel_paste_input');
             const raw = ta?.value || '';
-            const rawRows = parseDelimitedClipboardRows(raw);
+            let rawRows = parseDelimitedClipboardRows(raw);
             if (!rawRows.length) return;
 
             const mode = document.querySelector('input[name="paste_mode"]:checked')?.value || 'replace';
             const insertInvoice = true;
-            const saveCatalog = true;
+            const saveCatalog = document.getElementById('paste_save_catalog') ? document.getElementById('paste_save_catalog').checked : true;
             const curHeadCode = document.getElementById('head_code_input')?.value?.trim() || '';
             const curHeadDesc = document.getElementById('head_desc_select')?.value?.trim() || '';
 
             const parsed = [];
             rawRows.forEach(clean => {
                 if (!clean[0]) return;
+                // Fallback when pasted as single-line space-separated columns (e.g. "A03942 Cost of Others Stores Tissue Box 1 200.00 Nos")
+                if (clean.length === 1 && !String(clean[0]).includes('\n')) {
+                    const mSpace = String(clean[0]).trim().match(/^([A-Z]\d{3,5})\s+(.+?)\s+(\d+(?:\.\d+)?)\s+([\d,]+(?:\.\d+)?)\s+([A-Za-z]+)$/i);
+                    if (mSpace) {
+                        const rowHead = mSpace[1].trim();
+                        const midText = mSpace[2].trim();
+                        const rowQty = parseFloat(mSpace[3]) || 1;
+                        const rowPrice = parseFloat(mSpace[4].replace(/,/g, '')) || 0;
+                        const rowUnit = mSpace[5].trim() || 'Nos';
+                        parsed.push({
+                            head_of_account: rowHead,
+                            head_description: curHeadDesc || null,
+                            name: midText,
+                            qty: rowQty,
+                            unit: rowUnit,
+                            price: rowPrice
+                        });
+                        return;
+                    }
+                }
                 // Detect 6-column Product Catalog paste: HeadCode | HeadDesc | ProductDesc | Qty | Rate | Unit
                 if (clean.length >= 6 && /^[A-Z]\d{3,}/i.test(clean[0])) {
                     const rowHead = clean[0].trim();
@@ -2825,6 +2919,7 @@
             }
 
             if (saveCatalog && parsed.length) {
+                const badge = document.getElementById('paste-catalog-status');
                 try {
                     const catRes = await fetch(@json(route('products.import')), {
                         method: 'POST',
@@ -2845,11 +2940,30 @@
                         })
                     });
                     const catJson = await catRes.json().catch(() => null);
-                    const badge = document.getElementById('paste-catalog-status');
-                    if (badge && catJson && catJson.success) {
-                        badge.textContent = catJson.count > 0
-                            ? `${catJson.count} item(s) saved to Product Catalog`
-                            : 'Already in Product Catalog';
+                    if (catRes.ok && catJson && catJson.success) {
+                        if (badge) {
+                            badge.textContent = catJson.count > 0
+                                ? `${catJson.count} item(s) saved to Product Catalog`
+                                : 'Already in Product Catalog';
+                            badge.classList.remove('hidden');
+                        }
+                        if (catJson.count > 0) {
+                            const list = document.getElementById('catalog-items-list');
+                            document.getElementById('catalog-empty-placeholder')?.remove();
+                            if (list) {
+                                parsed.forEach(p => {
+                                    const row = document.createElement('div');
+                                    row.className = 'catalog-pick-row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-blue-50/70';
+                                    row.setAttribute('data-search', ((p.name || '') + ' ' + (p.unit || 'Nos') + ' ' + (p.head_of_account || '')).toLowerCase());
+                                    const headTag = p.head_of_account ? `<span class="inline-block px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-extrabold mr-1">${escapeHtml(p.head_of_account)}</span>` : '';
+                                    row.innerHTML = `<div class="min-w-0"><div class="text-xs font-bold text-slate-900 truncate">${headTag}${escapeHtml(p.name)}</div><div class="text-[11px] font-semibold text-slate-500">Unit: ${escapeHtml(p.unit || 'Nos')} &bull; Default Rate: PKR ${Number(p.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></div><button type="button" class="bill-hbtn-primary shrink-0"><i class="fa-solid fa-plus"></i> Insert</button>`;
+                                    row.querySelector('button').addEventListener('click', () => pickCatalogProduct(p.name, p.unit || 'Nos', Number(p.price || 0)));
+                                    list.prepend(row);
+                                });
+                            }
+                        }
+                    } else if (badge) {
+                        badge.textContent = catJson?.message || 'Catalog save failed';
                         badge.classList.remove('hidden');
                     }
                 } catch (e) { console.warn('Catalog sync skipped', e); }

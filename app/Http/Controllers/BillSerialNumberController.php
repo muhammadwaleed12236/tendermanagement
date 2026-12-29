@@ -197,16 +197,24 @@ class BillSerialNumberController extends Controller
 
         $billNo = $billSerialNumber->bill_no;
         $serialNo = $billSerialNumber->serial_no;
+        $linkedBillExists = Bill::where('bill_number', $billNo)->exists();
+
+        // Remove ONLY the serial registry record; associated bills in the bills table must never be deleted.
         $billSerialNumber->delete();
 
         ActivityLog::record(
             action: 'deleted',
             module: 'Invoice Numbers',
-            description: "Removed Bill No. [{$billNo}] / Serial No. [{$serialNo}] from Invoice Number registry.",
-            properties: ['bill_no' => $billNo, 'serial_no' => $serialNo]
+            description: "Removed serial registry entry Bill No. [{$billNo}] / Serial No. [{$serialNo}]." . ($linkedBillExists ? " Existing Bill #{$billNo} preserved." : ''),
+            properties: ['bill_no' => $billNo, 'serial_no' => $serialNo, 'bill_preserved' => $linkedBillExists]
         );
 
-        return back()->with('success', "Removed Bill No. {$billNo} / Serial No. {$serialNo}.");
+        $msg = "Removed Bill No. {$billNo} / Serial No. {$serialNo} from registry.";
+        if ($linkedBillExists) {
+            $msg .= " Associated Bill #{$billNo} remains preserved and unaffected.";
+        }
+
+        return back()->with('success', $msg);
     }
 
     private function buildFilteredQuery($companyId, string $billFrom, string $billTo, string $status)

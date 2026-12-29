@@ -158,8 +158,22 @@
         }
     </style>
 
-    <div class="cp-shell" x-data="{ clientQuery: '' }">
+    <div class="cp-shell" x-data="{ clientQuery: '', editModal: null }">
         <div class="cp-wrap">
+
+            @if(session('success'))
+                <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+            @if($errors->any())
+                <div class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold space-y-1">
+                    @foreach($errors->all() as $err)
+                        <div><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $err }}</div>
+                    @endforeach
+                </div>
+            @endif
 
             <!-- Corporate Master Header -->
             <div class="cp-banner">
@@ -181,8 +195,16 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <a href="{{ route('company.profile.download') }}" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white text-xs font-bold no-underline inline-flex items-center gap-2 shadow">
+                    @if(!empty($canEditProfile))
+                        <button type="button" @click="editModal = 'header_tax'" class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0B2863] text-xs font-extrabold border-0 cursor-pointer inline-flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Header &amp; Tax
+                        </button>
+                    @endif
+                    <a href="{{ route('company.profile.official') }}" target="_blank" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white text-xs font-bold no-underline inline-flex items-center gap-2 shadow">
                         <i class="fa-solid fa-file-pdf"></i> Official Profile PDF
+                    </a>
+                    <a href="{{ route('company.profile.download') }}" class="px-3.5 py-2 rounded-lg bg-[#0F2C6B] hover:bg-[#081F4E] text-white text-xs font-bold no-underline inline-flex items-center gap-1.5 border border-sky-400/40 shadow">
+                        <i class="fa-solid fa-download"></i> Download PDF
                     </a>
                     <a href="{{ route('dashboard') }}" class="px-4 py-2 rounded-lg bg-white text-[#0B2863] text-xs font-bold no-underline inline-flex items-center gap-2 shadow">
                         <i class="fa-solid fa-arrow-left"></i> Back To Dashboard
@@ -246,6 +268,13 @@
                             <div class="cp-curved-tab"><i class="fa-solid fa-briefcase"></i><span>Corporate Overview &amp; Leadership</span></div>
                             <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
+                        @if(!empty($canEditProfile))
+                            <div class="px-3 flex items-center">
+                                <button type="button" @click="editModal = 'overview'" class="px-3 py-1 rounded-lg bg-[#EFF6FF] hover:bg-blue-100 text-[#0866D9] border border-[#93C5FD] text-[11.5px] font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                            </div>
+                        @endif
                     </div>
                     <div class="p-5 space-y-4">
                         <div class="px-3.5 py-2 rounded-lg bg-[#EFF6FF] border border-[#BFD7F4] text-xs font-extrabold text-[#0052B4]">
@@ -283,6 +312,13 @@
                             <div class="cp-curved-tab"><i class="fa-solid fa-address-card"></i><span>Proprietor &amp; Key Contact Details</span></div>
                             <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
+                        @if(!empty($canEditProfile))
+                            <div class="px-3 flex items-center">
+                                <button type="button" @click="editModal = 'contact_keypoints'" class="px-3 py-1 rounded-lg bg-[#EFF6FF] hover:bg-blue-100 text-[#0866D9] border border-[#93C5FD] text-[11.5px] font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                            </div>
+                        @endif
                     </div>
                     <div class="p-5 space-y-4">
                         <div class="p-4 rounded-xl bg-[#F5F8FE] border border-[#C9E1FF] space-y-2.5 text-[13px]">
@@ -334,6 +370,13 @@
                         <div class="cp-curved-tab"><i class="fa-solid fa-layer-group"></i><span>Services &amp; Supply Portfolio</span></div>
                         <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
+                    @if(!empty($canEditProfile))
+                        <div class="px-4 flex items-center">
+                            <button type="button" @click="editModal = 'services'" class="px-3 py-1 rounded-lg bg-[#EFF6FF] hover:bg-blue-100 text-[#0866D9] border border-[#93C5FD] text-[11.5px] font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit Services
+                            </button>
+                        </div>
+                    @endif
                 </div>
                 <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="p-4 rounded-xl bg-[#F8FBFF] border border-[#C9E1FF]">
@@ -373,8 +416,13 @@
                         <div class="cp-curved-tab"><i class="fa-solid fa-handshake"></i><span>Government &amp; Institutional Clients Directory</span></div>
                         <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                     </div>
-                    <div class="px-4 flex items-center">
+                    <div class="px-4 flex items-center gap-2">
                         <input type="text" x-model="clientQuery" placeholder="Filter Client Department..." class="px-3 py-1.5 rounded-lg border border-[#9DC0EC] text-xs font-semibold w-56 focus:outline-none">
+                        @if(!empty($canEditProfile))
+                            <button type="button" @click="editModal = 'clients'" class="px-3 py-1.5 rounded-lg bg-[#EFF6FF] hover:bg-blue-100 text-[#0866D9] border border-[#93C5FD] text-[11.5px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit Clients
+                            </button>
+                        @endif
                     </div>
                 </div>
 
@@ -388,6 +436,171 @@
                     @endforeach
                 </div>
             </div>
+
+            <!-- Section-Wise Company Profile Edit Modal (P22) -->
+            @if(!empty($canEditProfile))
+                <div x-show="editModal !== null" x-cloak style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;">
+                    <div @click.stop style="width:100%;max-width:680px;max-height:90vh;background:#FFFFFF;border:2px solid #1565C0;border-radius:16px;overflow:hidden;box-shadow:0 24px 48px rgba(0,30,80,0.3);display:flex;flex-direction:column;">
+                        <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;">
+                            <div style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span x-text="editModal === 'header_tax' ? 'Edit Company Header & Tax Registration' : (editModal === 'overview' ? 'Edit Corporate Overview, Vision & Mission' : (editModal === 'contact_keypoints' ? 'Edit Proprietor, Contact Details & Key Points' : (editModal === 'services' ? 'Edit Services & Supply Portfolio' : 'Edit Clients Directory')))"></span>
+                            </div>
+                            <button type="button" @click="editModal = null" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;">&times;</button>
+                        </div>
+
+                        <div style="padding:18px;overflow-y:auto;flex:1;">
+                            <!-- Form 1: Header & Tax -->
+                            <form x-show="editModal === 'header_tax'" method="POST" action="{{ route('company.profile.update-section') }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="section" value="header_tax">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Company Name</label>
+                                        <input type="text" name="name" value="{{ $profile['name'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Established</label>
+                                        <input type="text" name="established" value="{{ $profile['established'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Main Tagline</label>
+                                        <input type="text" name="tagline" value="{{ $profile['tagline'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Operating Cities (comma or | separated)</label>
+                                        <input type="text" name="cities_text" value="{{ implode(', ', $profile['cities']) }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">FBR NTN</label>
+                                        <input type="text" name="ntn" value="{{ $profile['ntn'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">GST / STRN</label>
+                                        <input type="text" name="gst" value="{{ $profile['gst'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">SRB Registration</label>
+                                        <input type="text" name="srb" value="{{ $profile['srb'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                                    <button type="button" @click="editModal = null" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer">Save Changes</button>
+                                </div>
+                            </form>
+
+                            <!-- Form 2: Corporate Overview -->
+                            <form x-show="editModal === 'overview'" method="POST" action="{{ route('company.profile.update-section') }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="section" value="overview">
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Certification / Status Badge</label>
+                                    <input type="text" name="status_badge" value="{{ $profile['status_badge'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Introduction</label>
+                                    <textarea name="introduction" rows="3" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ $profile['introduction'] }}</textarea>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Our Vision</label>
+                                        <textarea name="vision" rows="3" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ $profile['vision'] }}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Our Mission</label>
+                                        <textarea name="mission" rows="3" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ $profile['mission'] }}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Government License</label>
+                                        <textarea name="license" rows="2" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ $profile['license'] }}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Achievement</label>
+                                        <textarea name="achievement" rows="2" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ $profile['achievement'] }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                                    <button type="button" @click="editModal = null" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer">Save Changes</button>
+                                </div>
+                            </form>
+
+                            <!-- Form 3: Contact & Key Points -->
+                            <form x-show="editModal === 'contact_keypoints'" method="POST" action="{{ route('company.profile.update-section') }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="section" value="contact_keypoints">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Proprietor</label>
+                                        <input type="text" name="proprietor" value="{{ $profile['proprietor'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Primary Contact</label>
+                                        <input type="text" name="phone_primary" value="{{ $profile['phone_primary'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Official Contact</label>
+                                        <input type="text" name="phone_secondary" value="{{ $profile['phone_secondary'] }}" class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Official Email</label>
+                                        <input type="text" name="email" value="{{ $profile['email'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Website Portal</label>
+                                        <input type="text" name="website" value="{{ $profile['website'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Head Office Address</label>
+                                        <input type="text" name="address" value="{{ $profile['address'] }}" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Key Institutional Strengths (One per line)</label>
+                                    <textarea name="key_points_text" rows="5" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ implode("\n", $profile['key_points']) }}</textarea>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                                    <button type="button" @click="editModal = null" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer">Save Changes</button>
+                                </div>
+                            </form>
+
+                            <!-- Form 4: Services Portfolio -->
+                            <form x-show="editModal === 'services'" method="POST" action="{{ route('company.profile.update-section') }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="section" value="services">
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1">General Order Supplies (One per line)</label>
+                                    <textarea name="services_general_text" rows="5" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ implode("\n", $profile['services_general']) }}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Service Provider &amp; Engineering Works (One per line)</label>
+                                    <textarea name="services_provider_text" rows="5" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ implode("\n", $profile['services_provider']) }}</textarea>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                                    <button type="button" @click="editModal = null" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer">Save Changes</button>
+                                </div>
+                            </form>
+
+                            <!-- Form 5: Clients Directory -->
+                            <form x-show="editModal === 'clients'" method="POST" action="{{ route('company.profile.update-section') }}" class="space-y-3">
+                                @csrf
+                                <input type="hidden" name="section" value="clients">
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1">Government &amp; Institutional Clients (One department per line)</label>
+                                    <textarea name="clients_text" rows="10" required class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] text-xs font-semibold">{{ implode("\n", $profile['clients']) }}</textarea>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                                    <button type="button" @click="editModal = null" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

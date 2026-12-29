@@ -13,7 +13,7 @@
     $effectiveTaxAmount = $effectiveTaxRate > 0
         ? ($usePassedTaxAmount ? round((float) $gstAmount, 2) : round($grossTotal * ($effectiveTaxRate / 100), 2))
         : 0.0;
-    $effectiveGrandTotal = round($grossTotal + $effectiveTaxAmount, 2);
+    $effectiveGrandTotal = \App\Services\CompanyTemplateResolver::roundPayable($grossTotal + $effectiveTaxAmount);
     $showsTaxBreakdown = in_array($docType, ['sales_tax_invoice', 'sindh_sales_tax_invoice', 'comparative_statement'], true);
     $hideTaxOnBill = !empty($taxInfo['hide_tax_on_bill']) || (($taxInfo['mode'] ?? '') === 'without_tax');
     $showTaxRow = ($effectiveTaxRate > 0 && empty($taxInfo['is_tax_exempt'])) && ($showsTaxBreakdown || !$hideTaxOnBill);

@@ -411,26 +411,27 @@
         .dbl-table {
             width: 100%;
             border-collapse: separate;
-            border-spacing: 3px 3px;
+            border-spacing: 2px 3px;
             text-align: center;
-            min-width: 1220px;
+            table-layout: auto;
         }
         .dbl-table th {
             background: #E3F2FD;
-            padding: 9px 7px;
-            font-size: 11.5px;
+            padding: 7px 5px;
+            font-size: 11px;
             font-weight: 700;
             color: #111827;
             border: 1px solid #C5DDF7;
-            border-radius: 7px;
-            white-space: nowrap;
+            border-radius: 6px;
+            white-space: normal;
+            line-height: 1.2;
             text-align: center;
             vertical-align: middle;
         }
         .dbl-table td {
             background: #FFFFFF;
-            padding: 8px 7px;
-            font-size: 12px;
+            padding: 6px 5px;
+            font-size: 11.5px;
             font-weight: 500;
             color: #111827;
             border: 1px solid #E3F2FD;
@@ -443,20 +444,21 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
         }
         .dbl-col-filter-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 4px;
             border: 1px solid #BFD9F8;
             background: #FFFFFF;
             color: #475569;
             cursor: pointer;
-            font-size: 9px;
+            font-size: 8.5px;
+            flex-shrink: 0;
             transition: all 0.15s ease;
         }
         .dbl-col-filter-btn:hover,
@@ -469,10 +471,11 @@
             text-align: justify !important;
             text-align-last: left !important;
             white-space: pre-line;
-            line-height: 1.5;
-            padding: 10px 12px !important;
-            min-width: 245px;
-            max-width: 340px;
+            line-height: 1.45;
+            padding: 8px 8px !important;
+            min-width: 135px;
+            max-width: 210px;
+            word-break: break-word;
             font-weight: 600;
             color: #0B2863;
         }
@@ -910,39 +913,39 @@
                         <table class="dbl-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 38px;">
+                                    <th style="width: 32px;">
                                         <input type="checkbox"
                                                :checked="allVisibleSelected"
                                                @change="toggleSelectAllVisible($event.target.checked)"
-                                               class="w-4 h-4 accent-[#0866D9] cursor-pointer"
+                                               class="w-3.5 h-3.5 accent-[#0866D9] cursor-pointer"
                                                title="Select / Deselect All Rows">
                                     </th>
-                                    <th style="width: 66px; white-space: nowrap;">Sr. No.</th>
+                                    <th style="width: 48px; white-space: nowrap;">Sr. No.</th>
                                     @php
                                         $headerCols = [
-                                            ['key' => 'financial_year', 'label' => 'Years'],
-                                            ['key' => 'quarter', 'label' => 'Quarter'],
-                                            ['key' => 'cost_center', 'label' => 'Cost Centre'],
-                                            ['key' => 'short_name', 'label' => 'Department Name'],
-                                            ['key' => 'head_of_account', 'label' => 'Head of Account'],
-                                            ['key' => 'head_description', 'label' => 'Head Description'],
-                                            ['key' => 'description', 'label' => 'Item Description'],
-                                            ['key' => 'quantity', 'label' => 'Qty'],
-                                            ['key' => 'rate', 'label' => 'Rate'],
-                                            ['key' => 'vendor_name', 'label' => 'Vendor Name'],
-                                            ['key' => 'tax_info', 'label' => 'Tax %'],
+                                            ['key' => 'financial_year', 'label' => 'Years', 'html' => 'Years', 'w' => '68px'],
+                                            ['key' => 'quarter', 'label' => 'Quarter', 'html' => 'Quarter', 'w' => '62px'],
+                                            ['key' => 'cost_center', 'label' => 'Cost Centre', 'html' => 'Cost<br>Centre', 'w' => '68px'],
+                                            ['key' => 'short_name', 'label' => 'Department Name', 'html' => 'Department<br>Name', 'w' => '112px'],
+                                            ['key' => 'head_of_account', 'label' => 'Head of Account', 'html' => 'Head of<br>Account', 'w' => '72px'],
+                                            ['key' => 'head_description', 'label' => 'Head Description', 'html' => 'Head<br>Description', 'w' => '98px'],
+                                            ['key' => 'description', 'label' => 'Item Description', 'html' => 'Item<br>Description', 'w' => ''],
+                                            ['key' => 'quantity', 'label' => 'Qty', 'html' => 'Qty', 'w' => '42px'],
+                                            ['key' => 'rate', 'label' => 'Rate', 'html' => 'Rate', 'w' => '66px'],
+                                            ['key' => 'vendor_name', 'label' => 'Vendor Name', 'html' => 'Vendor<br>Name', 'w' => '96px'],
+                                            ['key' => 'tax_info', 'label' => 'Tax %', 'html' => 'Tax %', 'w' => '64px'],
                                         ];
                                     @endphp
 
                                     @foreach($headerCols as $col)
-                                        <th>
+                                        <th @if(!empty($col['w'])) style="width: {{ $col['w'] }};" @endif>
                                             <span class="dbl-th-inner">
                                                 <button type="button"
                                                         @click="toggleColumnSort('{{ $col['key'] }}')"
-                                                        class="inline-flex items-center gap-1 bg-transparent border-none p-0 text-inherit font-bold cursor-pointer"
+                                                        class="inline-flex items-center gap-1 bg-transparent border-none p-0 text-inherit font-bold cursor-pointer leading-tight"
                                                         title="Sort by {{ $col['label'] }}">
-                                                    <span>{{ $col['label'] }}</span>
-                                                    <i class="fa-solid {{ $sortBy === $col['key'] ? ($sortDir === 'desc' ? 'fa-arrow-down-wide-short text-[#0866D9]' : 'fa-arrow-up-short-wide text-[#0866D9]') : 'fa-arrows-up-down text-slate-400' }} text-[10px]"></i>
+                                                    <span>{!! $col['html'] !!}</span>
+                                                    <i class="fa-solid {{ $sortBy === $col['key'] ? ($sortDir === 'desc' ? 'fa-arrow-down-wide-short text-[#0866D9]' : 'fa-arrow-up-short-wide text-[#0866D9]') : 'fa-arrows-up-down text-slate-400' }} text-[9.5px]"></i>
                                                 </button>
                                                 <button type="button"
                                                         @click.stop="openColumnFilter('{{ $col['key'] }}', '{{ $col['label'] }}', $event)"
@@ -954,7 +957,7 @@
                                             </span>
                                         </th>
                                     @endforeach
-                                    <th style="width: 145px; white-space: nowrap;">Action</th>
+                                    <th style="width: 82px; white-space: nowrap;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>

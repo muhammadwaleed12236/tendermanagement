@@ -162,8 +162,8 @@ class TodoController extends Controller
             'category' => 'required|in:tender,billing,follow_up,tax,admin,general,quotation,bill_invoice,cheque_agpr',
             'priority' => 'required|in:high,medium,low,urgent',
             'status' => 'required|in:pending,in_progress,completed',
+            'create_date' => 'nullable|date',
             'due_date' => 'required|date',
-            'assigned_to' => 'nullable|exists:users,id',
             'description' => 'nullable|string|max:2000',
             'remarks' => 'nullable|string|max:2000',
         ]);
@@ -184,7 +184,7 @@ class TodoController extends Controller
             'priority' => $validated['priority'],
             'status' => $effectiveStatus,
             'due_date' => $validated['due_date'],
-            'assigned_to' => !empty($validated['assigned_to']) ? (int) $validated['assigned_to'] : null,
+            'assigned_to' => Auth::id(),
             'description' => $validated['description'] ?? null,
             'remarks' => $validated['remarks'] ?? null,
             'is_completed' => $isCompleted,
@@ -198,6 +198,10 @@ class TodoController extends Controller
         } catch (QueryException $e) {
             $this->widenTodoColumnsForMysql();
             $todo = Todo::create($attributes);
+        }
+        if (!empty($validated['create_date'])) {
+            $todo->created_at = Carbon::parse($validated['create_date'])->setTimeFrom(Carbon::now());
+            $todo->save();
         }
 
         ActivityLog::record('create', 'Todo', "Created task '{$todo->title}'", $todo);
@@ -235,8 +239,8 @@ class TodoController extends Controller
             'category' => 'required|in:tender,billing,follow_up,tax,admin,general,quotation,bill_invoice,cheque_agpr',
             'priority' => 'required|in:high,medium,low,urgent',
             'status' => 'required|in:pending,in_progress,completed,overdue',
+            'create_date' => 'nullable|date',
             'due_date' => 'required|date',
-            'assigned_to' => 'nullable|exists:users,id',
             'description' => 'nullable|string|max:2000',
             'remarks' => 'nullable|string|max:2000',
         ]);
@@ -253,7 +257,7 @@ class TodoController extends Controller
             'priority' => $validated['priority'],
             'status' => $effectiveStatus,
             'due_date' => $validated['due_date'],
-            'assigned_to' => !empty($validated['assigned_to']) ? (int) $validated['assigned_to'] : null,
+            'assigned_to' => $todo->assigned_to ?: Auth::id(),
             'description' => $validated['description'] ?? null,
             'remarks' => $validated['remarks'] ?? null,
             'is_completed' => $isCompleted,
@@ -266,6 +270,10 @@ class TodoController extends Controller
         } catch (QueryException $e) {
             $this->widenTodoColumnsForMysql();
             $todo->update($attributes);
+        }
+        if (!empty($validated['create_date'])) {
+            $todo->created_at = Carbon::parse($validated['create_date'])->setTimeFrom($todo->created_at ?: Carbon::now());
+            $todo->save();
         }
 
         ActivityLog::record('update', 'Todo', "Updated task '{$todo->title}'", $todo);

@@ -2,6 +2,8 @@
     function chequeBatchEditor(config) {
         return {
             isEdit: !!config.isEdit,
+            batchId: config.batchId || null,
+            settleAdvance: config.settleAdvance !== undefined ? !!config.settleAdvance : true,
             activeSheetView: 'combined',
             activeSheet: 'department_copy',
             showAgprSplit: false,
@@ -37,12 +39,48 @@
             defaultCompany: config.defaultCompany || 'Al-Madina Enterprises',
 
             init() {
+                this.sheet1 = (this.sheet1 || []).map(r => this.sanitizeRow(r));
+                this.sheet2 = (this.sheet2 || []).map(r => this.sanitizeRow(r));
                 if (!this.isEdit && this.sheet1.length === 0) {
                     this.addRow('department_copy');
                 }
                 if (!this.isEdit && this.sheet2.length === 0) {
                     this.addRow('office_record');
                 }
+            },
+
+            erpRound(v) {
+                const n = Number(v) || 0;
+                return n < 0 ? -Math.round(Math.abs(n)) : Math.round(n);
+            },
+
+            normalizeTaxMode(mode) {
+                const m = String(mode || '').trim();
+                if (m === 'gst_18' || m === 'gst_18_20') return 'gst_18_20';
+                if (m === 'gst_18_80') return 'gst_18_80';
+                if (m === 'gst_18_100') return 'gst_18_100';
+                if (m === 'sst_15_20') return 'sst_15_20';
+                if (m === 'sst_15_80') return 'sst_15_80';
+                if (m === 'sst_15_100') return 'sst_15_100';
+                return 'without_tax';
+            },
+
+            sanitizeRow(raw) {
+                const r = Object.assign({}, raw || {});
+                r.tax_mode = this.normalizeTaxMode(r.tax_mode);
+                [
+                    'cheque_amount', 'bill_amount', 'expected_cheque', 'gst_amount', 'itax_5_5_amount',
+                    'sst_amount', 'itax_15_amount', 'agpr_purchased_gst', 'agpr_purchased_itax',
+                    'vendor_gst_difference', 'agpr_repaired_sst', 'agpr_repaired_itax', 'sst_difference',
+                    'xyz_commission', 'agpr_commission', 'dept_commission', 'contractor_commission',
+                    'total_deduction', 'amount_to_paid_department', 'other_commission', 'our_commission',
+                    'ao_commission', 'vendor_profit'
+                ].forEach(k => {
+                    if (r[k] !== undefined && r[k] !== null && r[k] !== '') {
+                        r[k] = this.erpRound(r[k]);
+                    }
+                });
+                return r;
             },
 
             normalizeCc(cc) {
@@ -103,6 +141,7 @@
                     if (this.departmentId) params.set('department_id', this.departmentId);
                     if (this.costCenter) params.set('cost_center', this.costCenter);
                     if (this.departmentName) params.set('department_name', this.departmentName);
+                    if (this.batchId) params.set('batch_id', this.batchId);
 
                     const res = await fetch(`{{ route('cheques.reconcile-data') }}?${params.toString()}`, {
                         headers: { 'Accept': 'application/json' }
@@ -116,8 +155,8 @@
 
                     const rows = data.cheque_rows || [];
                     if (replaceChequeRows && rows.length > 0) {
-                        this.sheet1 = rows.map(r => Object.assign({}, r));
-                        this.sheet2 = rows.map(r => Object.assign({}, r));
+                        this.sheet1 = rows.map(r => this.sanitizeRow(r));
+                        this.sheet2 = rows.map(r => this.sanitizeRow(r));
                         const matched = rows.filter(r => r.match_status === 'matched').length;
                         this.importNotice = `Loaded ${rows.length} AGPR cheque(s) for ${this.departmentName || this.costCenter}: ${matched} matched to Bills, ${this.pendingBills.length} bill(s) remain Pending.`;
                     }
@@ -133,6 +172,7 @@
                     const params = new URLSearchParams();
                     if (this.departmentId) params.set('department_id', this.departmentId);
                     if (this.costCenter) params.set('cost_center', this.costCenter);
+                    if (this.batchId) params.set('batch_id', this.batchId);
                     const res = await fetch(`{{ route('cheques.advance-summary') }}?${params.toString()}`, {
                         headers: { 'Accept': 'application/json' }
                     });
@@ -210,17 +250,29 @@
                     this.recalcFromFormula(row);
                     return;
                 }
-                row.bill_amount = Number(bill.bill_amount) || 0;
+                row.bill_amount = this.erpRound(bill.bill_amount);
                 if (bill.company_name) row.company_name = bill.company_name;
-                const chq = parseFloat(row.cheque_amount) || 0;
-                // Choose matching tax mode automatically against Cheque Amount
-                const modes = ['without_tax', 'gst_18', 'sst_15_20', 'sst_15_100'];
-                let bestMode = row.tax_mode || 'without_tax';
-                let bestDiff = Infinity;
+                const chq = this.erpRound(row.cheque_amount);
+                const rate = Number(bill.gst_rate || 0);
+                const declared = [];
+                if (bill.tax_type === 'gst_18' || Math.abs(rate - 18) < 0.5) {
+                    declared.push('gst_18_20', 'gst_18_80', 'gst_18_100');
+                }
+                if (bill.tax_type === 'sst_15' || Math.abs(rate - 15) < 0.5) {
+                    declared.push('sst_15_20', 'sst_15_80', 'sst_15_100');
+                }
+                if ((bill.tax_type === 'without_tax' || !bill.tax_type) && rate <= 0) {
+                    declared.push('without_tax');
+                }
+
+                // Choose matching tax mode across all 6+1 formulas automatically against Cheque Amount
+                const modes = ['without_tax', 'gst_18_20', 'gst_18_80', 'gst_18_100', 'sst_15_20', 'sst_15_80', 'sst_15_100'];
+                let bestMode = this.normalizeTaxMode(row.tax_mode);
+                let bestScore = Infinity;
                 modes.forEach(m => {
                     const exp = this.calcExpectedCheque(row.bill_amount, m);
-                    const d = Math.abs(exp - chq);
-                    if (d < bestDiff) { bestDiff = d; bestMode = m; }
+                    const d = Math.abs(exp - chq) - (declared.includes(m) ? 0.25 : 0);
+                    if (d < bestScore) { bestScore = d; bestMode = m; }
                 });
                 row.tax_mode = bestMode;
                 this.recalcFromFormula(row);
@@ -236,12 +288,15 @@
                     if (usedBillMap[String(b.id)]) {
                         b.reconcile_status = 'matched';
                         b.matched_document_number = usedBillMap[String(b.id)].document_number;
-                        b.matched_cheque_amount = usedBillMap[String(b.id)].cheque_amount;
+                        b.matched_token_number = usedBillMap[String(b.id)].token_number;
+                        b.matched_cheque_amount = this.erpRound(usedBillMap[String(b.id)].cheque_amount);
                     } else if (b.bill_status === 'paid') {
                         b.reconcile_status = 'cleared';
                     } else {
                         b.reconcile_status = 'pending';
                         b.matched_document_number = null;
+                        b.matched_token_number = null;
+                        b.matched_cheque_amount = null;
                     }
                 });
                 this.pendingBills = this.billsStatus.filter(b => b.reconcile_status === 'pending');
@@ -249,49 +304,68 @@
             },
 
             calcExpectedCheque(bill, mode) {
-                const b = parseFloat(bill) || 0;
-                if (mode === 'gst_18') return Math.round((b - (b / 1.18) * 0.18 * 0.20 - b * 0.055) * 100) / 100;
-                if (mode === 'sst_15_20') return Math.round((b - (b / 1.15) * 0.15 * 0.20 - b * 0.15) * 100) / 100;
-                if (mode === 'sst_15_100') return Math.round((b - (b / 1.15) * 0.15 - b * 0.15) * 100) / 100;
-                return Math.round(b * 100) / 100;
+                const b = this.erpRound(bill);
+                const m = this.normalizeTaxMode(mode);
+                if (m === 'gst_18_20') return this.erpRound(b - (b / 1.18) * 0.18 * 0.20 - b * 0.055);
+                if (m === 'gst_18_80') return this.erpRound(b - (b / 1.18) * 0.18 * 0.80 - b * 0.055);
+                if (m === 'gst_18_100') return this.erpRound(b - (b / 1.18) * 0.18 - b * 0.055);
+                if (m === 'sst_15_20') return this.erpRound(b - (b / 1.15) * 0.15 * 0.20 - b * 0.15);
+                if (m === 'sst_15_80') return this.erpRound(b - (b / 1.15) * 0.15 * 0.80 - b * 0.15);
+                if (m === 'sst_15_100') return this.erpRound(b - (b / 1.15) * 0.15 - b * 0.15);
+                return b;
             },
 
             recalcFromFormula(row) {
-                const chq = parseFloat(row.cheque_amount) || 0;
-                const bill = parseFloat(row.bill_amount) || 0;
-                const mode = row.tax_mode || 'without_tax';
-                const r2 = v => Math.round(v * 100) / 100;
+                const chq = this.erpRound(row.cheque_amount);
+                const bill = this.erpRound(row.bill_amount);
+                const mode = this.normalizeTaxMode(row.tax_mode);
+                row.tax_mode = mode;
 
                 let gst18 = 0, i55 = 0, sst15 = 0, i15 = 0;
-                let agprGst20 = 0, gstDiff = 0, agprSst = 0, sstDiff = 0;
+                let agprGst = 0, gstDiff = 0, agprSst = 0, sstDiff = 0;
+                let dedPct = '20';
 
-                if (mode === 'gst_18' && bill > 0) {
-                    gst18 = r2((bill / 1.18) * 0.18);
-                    i55 = r2(bill * 0.055);
-                    agprGst20 = r2(gst18 * 0.20);
-                    gstDiff = r2(gst18 - agprGst20);
-                } else if (mode === 'sst_15_20' && bill > 0) {
-                    sst15 = r2((bill / 1.15) * 0.15);
-                    i15 = r2(bill * 0.15);
-                    agprSst = r2(sst15 * 0.20);
-                    sstDiff = r2(sst15 - agprSst);
-                } else if (mode === 'sst_15_100' && bill > 0) {
-                    sst15 = r2((bill / 1.15) * 0.15);
-                    i15 = r2(bill * 0.15);
-                    agprSst = sst15;
-                    sstDiff = 0;
+                if ((mode === 'gst_18_20' || mode === 'gst_18_80' || mode === 'gst_18_100') && bill > 0) {
+                    gst18 = this.erpRound((bill / 1.18) * 0.18);
+                    i55 = this.erpRound(bill * 0.055);
+                    if (mode === 'gst_18_100') {
+                        agprGst = gst18;
+                        dedPct = '100';
+                    } else if (mode === 'gst_18_80') {
+                        agprGst = this.erpRound(gst18 * 0.80);
+                        dedPct = '80';
+                    } else {
+                        agprGst = this.erpRound(gst18 * 0.20);
+                        dedPct = '20';
+                    }
+                    gstDiff = this.erpRound(gst18 - agprGst);
+                } else if ((mode === 'sst_15_20' || mode === 'sst_15_80' || mode === 'sst_15_100') && bill > 0) {
+                    sst15 = this.erpRound((bill / 1.15) * 0.15);
+                    i15 = this.erpRound(bill * 0.15);
+                    if (mode === 'sst_15_100') {
+                        agprSst = sst15;
+                        dedPct = '100';
+                    } else if (mode === 'sst_15_80') {
+                        agprSst = this.erpRound(sst15 * 0.80);
+                        dedPct = '80';
+                    } else {
+                        agprSst = this.erpRound(sst15 * 0.20);
+                        dedPct = '20';
+                    }
+                    sstDiff = this.erpRound(sst15 - agprSst);
                 }
 
-                const agprComm = r2(chq * 0.05);
-                const deptComm = r2(chq * 0.02);
-                const contComm = r2(chq * 0.03);
-                const totalVendorComm = r2(chq * 0.10);
+                const agprComm = this.erpRound(chq * 0.05);
+                const deptComm = this.erpRound(chq * 0.02);
+                const contComm = this.erpRound(chq * 0.03);
+                const totalVendorComm = this.erpRound(chq * 0.10);
 
+                row.sst_deduction_mode = dedPct;
                 row.gst_amount = gst18;
                 row.itax_5_5_amount = i55;
                 row.sst_amount = sst15;
                 row.itax_15_amount = i15;
-                row.agpr_purchased_gst = agprGst20;
+                row.agpr_purchased_gst = agprGst;
                 row.agpr_purchased_itax = i55;
                 row.vendor_gst_difference = gstDiff;
                 row.agpr_repaired_sst = agprSst;
@@ -303,45 +377,45 @@
                 row.xyz_commission = totalVendorComm;
                 row.expected_cheque = bill > 0 ? this.calcExpectedCheque(bill, mode) : chq;
 
-                const ded = r2(gst18 + i55 + sst15 + i15 + totalVendorComm);
+                const ded = this.erpRound(gst18 + i55 + sst15 + i15 + totalVendorComm);
                 row.total_deduction = ded;
-                row.amount_to_paid_department = r2(bill - ded);
+                row.amount_to_paid_department = this.erpRound(bill - ded);
 
                 // Keep Sheet-2 values on the row updated cleanly too
                 this.recalcOfficeRow(row);
             },
 
             recalcManualTotals(row) {
-                const bill = parseFloat(row.bill_amount) || 0;
-                const ded = Math.round(((parseFloat(row.gst_amount) || 0)
-                    + (parseFloat(row.itax_5_5_amount) || 0)
-                    + (parseFloat(row.itax_15_amount) || 0)
-                    + (parseFloat(row.sst_amount) || 0)
-                    + (parseFloat(row.xyz_commission) || 0)) * 100) / 100;
+                const bill = this.erpRound(row.bill_amount);
+                const ded = this.erpRound(
+                    this.erpRound(row.gst_amount)
+                    + this.erpRound(row.itax_5_5_amount)
+                    + this.erpRound(row.itax_15_amount)
+                    + this.erpRound(row.sst_amount)
+                    + this.erpRound(row.xyz_commission)
+                );
                 row.total_deduction = ded;
-                row.amount_to_paid_department = Math.round((bill - ded) * 100) / 100;
+                row.amount_to_paid_department = this.erpRound(bill - ded);
             },
 
             recalcOfficeRow(row) {
-                const r2 = v => Math.round(v * 100) / 100;
-                const chq = parseFloat(row.cheque_amount) || 0;
-                const bill = parseFloat(row.bill_amount) || 0;
+                const chq = this.erpRound(row.cheque_amount);
+                const bill = this.erpRound(row.bill_amount);
                 const oRate = parseFloat(row.other_comm_rate ?? this.defaultOtherRate) || 0;
                 const vRate = parseFloat(row.vendor_comm_rate ?? this.defaultVendorRate) || 0;
                 const aRate = parseFloat(row.ao_comm_rate ?? this.defaultAoRate) || 0;
 
-                row.other_commission = r2(chq * (oRate / 100));
-                row.our_commission = r2(bill * (vRate / 100));
-                row.ao_commission = r2(chq * (aRate / 100));
+                row.other_commission = this.erpRound(chq * (oRate / 100));
+                row.our_commission = this.erpRound(bill * (vRate / 100));
+                row.ao_commission = this.erpRound(chq * (aRate / 100));
                 this.recalcOfficeProfitOnly(row);
             },
 
             recalcOfficeProfitOnly(row) {
-                const r2 = v => Math.round(v * 100) / 100;
-                const sstDiff = parseFloat(row.sst_difference) || 0;
-                const gstDiff = parseFloat(row.vendor_gst_difference) || 0;
-                const vendComm = parseFloat(row.our_commission) || 0;
-                row.vendor_profit = r2(sstDiff + gstDiff + vendComm);
+                const sstDiff = this.erpRound(row.sst_difference);
+                const gstDiff = this.erpRound(row.vendor_gst_difference);
+                const vendComm = this.erpRound(row.our_commission);
+                row.vendor_profit = this.erpRound(sstDiff + gstDiff + vendComm);
             },
 
             applyOfficeRatesAll() {
@@ -385,7 +459,7 @@
             },
 
             sumRows(rows, field) {
-                return rows.reduce((acc, r) => acc + (parseFloat(r[field]) || 0), 0);
+                return this.erpRound(rows.reduce((acc, r) => acc + this.erpRound(r[field]), 0));
             },
 
             sheetTotals(sheetName) {
@@ -425,14 +499,14 @@
                 const bill = this.sumRows(rows, 'bill_amount');
                 const ded = this.sumRows(rows, 'total_deduction');
                 const netPayable = this.sumRows(rows, 'amount_to_paid_department');
-                const online = count * (parseFloat(this.onlineFeePerCheque) || 0);
-                const afterOnline = netPayable - online;
-                const prevOs = parseFloat(this.previousOsAmount) || 0;
-                const adv = parseFloat(this.advanceSummary?.net_advance) || 0;
-                const cashAdv = parseFloat(this.cashAdvanceAmount) || 0;
-                const afterAdv = afterOnline - prevOs - adv - cashAdv;
-                const paid = parseFloat(this.paidAmount) || 0;
-                const finalBalance = afterAdv - paid;
+                const online = this.erpRound(count * (parseFloat(this.onlineFeePerCheque) || 0));
+                const afterOnline = this.erpRound(netPayable - online);
+                const prevOs = this.erpRound(this.previousOsAmount);
+                const adv = this.erpRound(this.advanceSummary?.net_advance);
+                const cashAdv = this.erpRound(this.cashAdvanceAmount);
+                const afterAdv = this.erpRound(afterOnline - prevOs - adv - cashAdv);
+                const paid = this.erpRound(this.paidAmount);
+                const finalBalance = this.erpRound(afterAdv - paid);
                 return { count, bill, ded, netPayable, online, afterOnline, prevOs, adv, cashAdv, paid, finalBalance };
             },
 
@@ -488,7 +562,7 @@
             },
 
             fmt(n) {
-                return Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                return this.erpRound(n).toLocaleString('en-PK', { maximumFractionDigits: 0 });
             },
 
             submitForm(mode) {

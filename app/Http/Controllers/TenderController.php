@@ -290,7 +290,7 @@ class TenderController extends Controller
      */
     private function buildReportsQuery(Request $request)
     {
-        $query = Tender::with(['creator', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount', 'bills']);
+        $query = Tender::with(['creator', 'department', 'company', 'tenderFeeBankAccount', 'bidSecurityBankAccount', 'bills', 'tspPurchases.items', 'tspSales.items']);
 
         // Only show tenders that have moved into Tender Management
         $query->where(function ($q) {

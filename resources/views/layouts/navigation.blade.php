@@ -4,9 +4,7 @@
     $latestNotifs = $navUser ? $navUser->notifications()->latest()->limit(6)->get() : collect();
     $pktNow = now('Asia/Karachi');
     $userRoleLabel = $navUser ? ($navUser->role === 'admin' ? 'Administrator' : ucwords(str_replace('_', ' ', (string) $navUser->role))) : 'Guest';
-    $userAvatarUrl = ($navUser && $navUser->avatar_path && file_exists(public_path('storage/' . $navUser->avatar_path)))
-        ? asset('storage/' . $navUser->avatar_path)
-        : null;
+    $userAvatarUrl = $navUser ? $navUser->avatarUrl() : null;
     $userInitials = '';
     if ($navUser) {
         $parts = preg_split('/\s+/', trim((string) $navUser->name));
@@ -206,6 +204,9 @@
                                                 <i class="fa-solid fa-lock text-[10px] text-rose-500"></i>
                                             @endif
                                         </a>
+                                    @endif
+                                    @if($navUser->isAdmin() || $navUser->hasPermission('settings.dashboard_widgets'))
+                                        <a href="{{ route('settings.dashboard-widgets') }}" class="block px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#0B2863] hover:bg-blue-50 no-underline">Dashboard Widgets Setup</a>
                                     @endif
                                     @if($navUser->hasPermission('settings.backup'))
                                         <a href="{{ route('system.backup.index') }}" class="block px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#0B2863] hover:bg-blue-50 no-underline">Backup &amp; Restore</a>

@@ -221,9 +221,15 @@
         .ad-sum-item {
             display: flex;
             align-items: center;
+            justify-content: flex-start;
             gap: 11px;
             padding-right: 10px;
             border-right: 1px solid #E2E8F0;
+        }
+        .ad-sum-item > div:not(.ad-sum-icon) {
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: center;
         }
         .ad-sum-item:last-child { border-right: none; padding-right: 0; }
         .ad-sum-icon {

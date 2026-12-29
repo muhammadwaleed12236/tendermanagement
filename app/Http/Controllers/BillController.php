@@ -192,9 +192,9 @@ class BillController extends Controller
             'body_top_margin' => 'required|integer|min:0|max:360',
             'body_bottom_margin' => 'required|integer|min:0|max:280',
             'body_side_margin' => 'required|integer|min:0|max:120',
-            'sig_top_margin' => 'nullable|integer|min:0|max:220',
+            'sig_top_margin' => 'nullable|integer|min:0|max:400',
             'sig_bottom_margin' => 'nullable|integer|min:0|max:180',
-            'table_row_scale' => 'nullable|integer|min:60|max:300',
+            'table_row_scale' => 'nullable|integer|min:60|max:800',
         ]);
 
         $company = \App\Models\Company::findOrFail($validated['company_id']);
@@ -363,9 +363,9 @@ class BillController extends Controller
             ];
 
             $spacing = [
-                'sig_top' => isset($compCfg['spacing']['sig_top']) ? max(0, min(220, (int) $compCfg['spacing']['sig_top'])) : max(0, min(220, (int) ($company->sig_top_margin ?? 32))),
+                'sig_top' => isset($compCfg['spacing']['sig_top']) ? max(0, min(400, (int) $compCfg['spacing']['sig_top'])) : max(0, min(400, (int) ($company->sig_top_margin ?? 32))),
                 'sig_bot' => isset($compCfg['spacing']['sig_bot']) ? max(0, min(180, (int) $compCfg['spacing']['sig_bot'])) : max(0, min(180, (int) ($company->sig_bottom_margin ?? 0))),
-                'row_scale' => isset($compCfg['spacing']['row_scale']) ? max(60, min(300, (int) $compCfg['spacing']['row_scale'])) : max(60, min(300, (int) ($company->table_row_scale ?? 100))),
+                'row_scale' => isset($compCfg['spacing']['row_scale']) ? max(60, min(800, (int) $compCfg['spacing']['row_scale'])) : max(60, min(800, (int) ($company->table_row_scale ?? 100))),
             ];
 
             if (!isset($companyGroupsMap[$compId])) {
@@ -580,7 +580,7 @@ class BillController extends Controller
         $suggestedBillNumber = $bill?->bill_number ?: $nextFreeSerialNo;
 
         // Load all catalog products for instant datalist autocomplete & line item selection
-        $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'unit', 'default_price']);
+        $products = \App\Models\Product::orderBy('description')->get(['id', 'description', 'head_of_account', 'head_description', 'unit', 'default_price']);
 
         return view('bills.create', compact('bill', 'departments', 'vendors', 'tenders', 'selectedTenderId', 'selectedDeptId', 'suggestedBillNumber', 'products', 'companies', 'defaultCompany', 'companySerialMap'));
     }
@@ -716,10 +716,10 @@ class BillController extends Controller
             if ($qty <= 0 && $qtyLabel !== null && $price > 0) {
                 $qty = 1.0;
             }
-            $oilAmt = round((float) ($item['oil_amount'] ?? 0), 2);
-            $brakeAmt = round((float) ($item['brake_oil_amount'] ?? 0), 2);
-            $accAmt = round((float) ($item['accessories_amount'] ?? 0), 2);
-            $total = round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 2);
+            $oilAmt = (float) round((float) ($item['oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
+            $brakeAmt = (float) round((float) ($item['brake_oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
+            $accAmt = (float) round((float) ($item['accessories_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
+            $total = (float) round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
             $gross += $total;
 
             $itemsData[] = [
@@ -761,6 +761,7 @@ class BillController extends Controller
             }
         }
 
+        $gross = (float) round($gross, 0, PHP_ROUND_HALF_UP);
         $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : null;
         $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
 
@@ -771,26 +772,27 @@ class BillController extends Controller
             $taxType = 'without_tax';
             $taxDeduction = 0.00;
         } else {
-            // GST / SST Calculation (Preserve user's Tax Mode even if Tax Rate is entered manually under Without Tax)
+            // GST / SST Calculation (Preserve user's Tax Mode even if Tax Rate is entered manually under Without Tax, half-up whole rupees)
             $inputRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : null;
             if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
-                $gstAmount = round((float) $request->gst_amount, 2);
-                if ($inputRate !== null && $inputRate > 0 && abs($gstAmount - round(($gross * $inputRate) / 100, 2)) <= 0.02) {
+                $gstAmount = (float) round((float) $request->gst_amount, 0, PHP_ROUND_HALF_UP);
+                $expectedRounded = $inputRate !== null ? (float) round(($gross * $inputRate) / 100, 0, PHP_ROUND_HALF_UP) : 0.0;
+                if ($inputRate !== null && $inputRate > 0 && abs($gstAmount - $expectedRounded) <= 1.00) {
                     $gstRate = $inputRate;
                 } else {
                     $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : ($inputRate ?? 18.00);
                 }
             } else {
                 $gstRate = $inputRate ?? 18.00;
-                $gstAmount = round(($gross * $gstRate) / 100, 2);
+                $gstAmount = (float) round(($gross * $gstRate) / 100, 0, PHP_ROUND_HALF_UP);
             }
             $taxType = !empty($validated['tax_type'])
                 ? $validated['tax_type']
                 : ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
-            $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
+            $taxDeduction = (float) round((float) ($validated['tax_deduction'] ?? 0), 0, PHP_ROUND_HALF_UP);
         }
 
-        $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
+        $totalPayable = (float) round(max(0, $gross + $gstAmount - $taxDeduction), 0, PHP_ROUND_HALF_UP);
 
         $billQuarter = !empty($validated['quarter'])
             ? $validated['quarter']
@@ -1169,10 +1171,10 @@ class BillController extends Controller
             if ($qty <= 0 && $qtyLabel !== null && $price > 0) {
                 $qty = 1.0;
             }
-            $oilAmt = round((float) ($item['oil_amount'] ?? 0), 2);
-            $brakeAmt = round((float) ($item['brake_oil_amount'] ?? 0), 2);
-            $accAmt = round((float) ($item['accessories_amount'] ?? 0), 2);
-            $total = round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 2);
+            $oilAmt = (float) round((float) ($item['oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
+            $brakeAmt = (float) round((float) ($item['brake_oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
+            $accAmt = (float) round((float) ($item['accessories_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
+            $total = (float) round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
             $gross += $total;
 
             $itemsData[] = [
@@ -1214,6 +1216,7 @@ class BillController extends Controller
             }
         }
 
+        $gross = (float) round($gross, 0, PHP_ROUND_HALF_UP);
         $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : $bill->company;
         $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
 
@@ -1223,26 +1226,27 @@ class BillController extends Controller
             $taxType = 'without_tax';
             $taxDeduction = 0.00;
         } else {
-            // GST / SST Calculation (Preserve user's Tax Mode even if Tax Rate is entered manually under Without Tax)
+            // GST / SST Calculation (Preserve user's Tax Mode even if Tax Rate is entered manually under Without Tax, half-up whole rupees)
             $inputRate = isset($validated['gst_rate']) && $validated['gst_rate'] !== '' ? (float) $validated['gst_rate'] : null;
             if ($request->filled('gst_amount') && (float) $request->gst_amount > 0) {
-                $gstAmount = round((float) $request->gst_amount, 2);
-                if ($inputRate !== null && $inputRate > 0 && abs($gstAmount - round(($gross * $inputRate) / 100, 2)) <= 0.02) {
+                $gstAmount = (float) round((float) $request->gst_amount, 0, PHP_ROUND_HALF_UP);
+                $expectedRounded = $inputRate !== null ? (float) round(($gross * $inputRate) / 100, 0, PHP_ROUND_HALF_UP) : 0.0;
+                if ($inputRate !== null && $inputRate > 0 && abs($gstAmount - $expectedRounded) <= 1.00) {
                     $gstRate = $inputRate;
                 } else {
                     $gstRate = $gross > 0 ? round(($gstAmount / $gross) * 100, 2) : ($inputRate ?? 18.00);
                 }
             } else {
                 $gstRate = $inputRate ?? 0.00;
-                $gstAmount = round(($gross * $gstRate) / 100, 2);
+                $gstAmount = (float) round(($gross * $gstRate) / 100, 0, PHP_ROUND_HALF_UP);
             }
             $taxType = !empty($validated['tax_type'])
                 ? $validated['tax_type']
                 : ($gstRate <= 0 ? 'without_tax' : (abs($gstRate - 15.0) < 0.01 ? 'sst_15' : (abs($gstRate - 18.0) < 0.01 ? 'gst_18' : 'custom')));
-            $taxDeduction = (float) ($validated['tax_deduction'] ?? 0);
+            $taxDeduction = (float) round((float) ($validated['tax_deduction'] ?? 0), 0, PHP_ROUND_HALF_UP);
         }
 
-        $totalPayable = max(0, $gross + $gstAmount - $taxDeduction);
+        $totalPayable = (float) round(max(0, $gross + $gstAmount - $taxDeduction), 0, PHP_ROUND_HALF_UP);
 
         $department = Department::findOrFail($validated['department_id']);
         $oldHeadId = $bill->budget_head_id;
@@ -1586,10 +1590,10 @@ class BillController extends Controller
             $qty = (float) $item->quantity;
             $basePrice = (float) $item->unit_price;
             $unitPrice = round($basePrice * $factor, 2);
-            $oilAmt = round((float) ($item->oil_amount ?? 0), 2);
-            $brakeAmt = round((float) ($item->brake_oil_amount ?? 0), 2);
-            $accAmt = round((float) ($item->accessories_amount ?? 0), 2);
-            $total = round(($qty * $unitPrice) + $oilAmt + $brakeAmt + $accAmt, 2);
+            $oilAmt = (float) round((float) ($item->oil_amount ?? 0), 0, PHP_ROUND_HALF_UP);
+            $brakeAmt = (float) round((float) ($item->brake_oil_amount ?? 0), 0, PHP_ROUND_HALF_UP);
+            $accAmt = (float) round((float) ($item->accessories_amount ?? 0), 0, PHP_ROUND_HALF_UP);
+            $total = (float) round(($qty * $unitPrice) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
             $grossTotal += $total;
 
             $items[] = [
@@ -1611,6 +1615,7 @@ class BillController extends Controller
             ];
         }
 
+        $grossTotal = (float) round($grossTotal, 0, PHP_ROUND_HALF_UP);
         $taxInfo = $resolution['tax'] ?? [];
         $gstRate = (float) ($taxInfo['rate'] ?? 0.0);
         $hasStoredBillTax = ($markupPercent <= 0.0001)
@@ -1619,12 +1624,12 @@ class BillController extends Controller
             && (float) ($bill->gst_amount ?? 0) > 0
             && abs($gstRate - (float) ($bill->gst_rate ?? 0)) < 0.02;
         $gstAmount = $gstRate > 0
-            ? ($hasStoredBillTax ? round((float) $bill->gst_amount, 2) : round($grossTotal * ($gstRate / 100), 2))
+            ? ($hasStoredBillTax ? (float) round((float) $bill->gst_amount, 0, PHP_ROUND_HALF_UP) : (float) round($grossTotal * ($gstRate / 100), 0, PHP_ROUND_HALF_UP))
             : 0.0;
         $taxDeduction = (!empty($resolution['is_simple_bill_only']) || $documentType === 'quotation')
             ? 0.0
-            : (float) ($bill->tax_deduction ?? 0);
-        $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
+            : (float) round((float) ($bill->tax_deduction ?? 0), 0, PHP_ROUND_HALF_UP);
+        $grandTotal = (float) round(max(0, $grossTotal + $gstAmount - $taxDeduction), 0, PHP_ROUND_HALF_UP);
         $billingPeriodLabel = $resolver->billingPeriodLabel($bill);
 
         $targetSerialCompanyId = $company?->id ?: $bill->company_id;
@@ -1747,9 +1752,9 @@ class BillController extends Controller
         foreach ($bill->items as $item) {
             $qty = (float) $item->quantity;
             $unitPrice = (float) $item->unit_price;
-            $valExcl = round($qty * $unitPrice, 2);
-            $gstAmount = $gstRate > 0 ? round($valExcl * ($gstRate / 100), 2) : 0.0;
-            $valIncl = round($valExcl + $gstAmount, 2);
+            $valExcl = (float) round($qty * $unitPrice, 0, PHP_ROUND_HALF_UP);
+            $gstAmount = $gstRate > 0 ? (float) round($valExcl * ($gstRate / 100), 0, PHP_ROUND_HALF_UP) : 0.0;
+            $valIncl = (float) round($valExcl + $gstAmount, 0, PHP_ROUND_HALF_UP);
 
             $items[] = [
                 'name' => $item->item_name,
@@ -2522,6 +2527,30 @@ class BillController extends Controller
             $query->where('department_id', $request->department_id);
         }
 
+        // Cost Centre filter
+        if ($request->filled('cost_center')) {
+            $cc = trim((string) $request->cost_center);
+            $query->where(function ($q) use ($cc) {
+                $q->where('cost_center', $cc)
+                  ->orWhereHas('department', fn ($dq) => $dq->where('code', $cc));
+            });
+        }
+
+        // Head of Account (Code) filter
+        if ($request->filled('head_code')) {
+            $hc = trim((string) $request->head_code);
+            $query->where(function ($q) use ($hc) {
+                $q->where('head_code', $hc)
+                  ->orWhere('head_of_account', 'like', "{$hc}%");
+            });
+        }
+
+        // Head Description filter
+        if ($request->filled('head_description')) {
+            $hd = trim((string) $request->head_description);
+            $query->where('head_description', $hd);
+        }
+
         // Company / Vendor filter
         if ($request->filled('company_id')) {
             $query->where('company_id', $request->company_id);
@@ -2555,8 +2584,19 @@ class BillController extends Controller
         $departments = Department::where('status', 'active')->orderBy('name')->get();
         $companies = \App\Models\Company::selectable()->get();
         $quarters = ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr'];
+        $costCentres = Bill::query()
+            ->leftJoin('departments', 'bills.department_id', '=', 'departments.id')
+            ->selectRaw('COALESCE(NULLIF(TRIM(bills.cost_center), ""), departments.code) as cc')
+            ->get()
+            ->pluck('cc')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+        $headCodes = Bill::query()->pluck('head_code')->filter()->map(fn($v) => trim((string)$v))->unique()->sort()->values();
+        $headDescriptions = Bill::query()->pluck('head_description')->filter()->map(fn($v) => trim((string)$v))->unique()->sort()->values();
 
-        return view('bills.daily_report', compact('bills', 'allBills', 'stats', 'departments', 'companies', 'quarters', 'selectedDate', 'dateFrom', 'dateTo'));
+        return view('bills.daily_report', compact('bills', 'allBills', 'stats', 'departments', 'companies', 'quarters', 'costCentres', 'headCodes', 'headDescriptions', 'selectedDate', 'dateFrom', 'dateTo'));
     }
 
     /**
@@ -2584,8 +2624,25 @@ class BillController extends Controller
         if ($request->filled('quarter')) {
             $query->where('quarter', $request->quarter);
         }
+        if ($request->filled('cost_center')) {
+            $cc = trim((string) $request->cost_center);
+            $query->where(function ($q) use ($cc) {
+                $q->where('cost_center', $cc)
+                  ->orWhereHas('department', fn ($dq) => $dq->where('code', $cc));
+            });
+        }
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->department_id);
+        }
+        if ($request->filled('head_code')) {
+            $hc = trim((string) $request->head_code);
+            $query->where(function ($q) use ($hc) {
+                $q->where('head_code', $hc)
+                  ->orWhere('head_of_account', 'like', "{$hc}%");
+            });
+        }
+        if ($request->filled('head_description')) {
+            $query->where('head_description', trim((string) $request->head_description));
         }
         if ($request->filled('company_id')) {
             $query->where('company_id', $request->company_id);

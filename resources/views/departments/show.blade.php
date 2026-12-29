@@ -557,6 +557,32 @@
             padding: 0 !important;
         }
 
+        .ds-add-head-grid {
+            display: grid;
+            grid-template-columns: 105px minmax(220px, 1.85fr) repeat(3, minmax(105px, 1fr)) auto;
+            gap: 10px;
+            align-items: end;
+            width: 100%;
+        }
+        @media (max-width: 960px) {
+            .ds-add-head-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .ds-modal-kpi-row {
+            padding: 12px 18px;
+            background: #F4F8FF;
+            border-bottom: 1.5px solid #B6D4F6;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        @media (max-width: 820px) {
+            .ds-modal-kpi-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
         /* Pills & Action Buttons (Lock PDF) */
         .ds-qtr-pill {
             display: inline-flex;
@@ -1638,9 +1664,9 @@
     </div>
 
     <!-- Lock PDF Budget Detail & Object Heads Allocation Modal (Matched Full ERP Theme) -->
-    <div id="budget-detail-modal-overlay" style="z-index: 9990; padding: 20px 16px;" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto" onclick="if (event.target === this) closeBudgetDetailModal()">
-        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 1140px; background: #EDF4FC; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.30); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
-            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 76px; padding: 14px 22px;">
+    <div id="budget-detail-modal-overlay" style="z-index: 9990; padding: 16px;" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center overflow-y-auto" onclick="if (event.target === this) closeBudgetDetailModal()">
+        <div style="font-family: 'Inter', system-ui, sans-serif; width: 100%; max-width: 1180px; background: #EDF4FC; border-radius: 16px; border: 2px solid #1565C0; box-shadow: 0 24px 48px rgba(11, 40, 99, 0.30); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; margin: auto;">
+            <div class="ds-master-banner" style="border-radius: 0; border-width: 0 0 2px 0; min-height: 74px; padding: 12px 20px; flex-shrink: 0;">
                 <svg class="ds-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
                     <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#1E88E5" fill-opacity="0.28"/>
@@ -1658,12 +1684,12 @@
                 <button type="button" onclick="closeBudgetDetailModal()" aria-label="Close modal" style="position: relative; z-index: 3; border: 1.5px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.16); color: #FFFFFF; width: 34px; height: 34px; border-radius: 9px; font-size: 16px; font-weight: 700; cursor: pointer; display:inline-flex; align-items:center; justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div style="padding: 14px 20px; background: #F4F8FF; border-bottom: 1.5px solid #B6D4F6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex-shrink: 0;">
+            <div class="ds-modal-kpi-row">
                 <div class="ds-kpi-card ds-pal-blue" style="min-height: 76px; padding: 10px 14px;">
                     <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
                     <div class="ds-kpi-left-wrap" style="gap: 10px;">
                         <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-landmark"></i></div>
-                        <div class="ds-kpi-text" style="text-align: left;">
+                        <div class="ds-kpi-text">
                             <div class="ds-kpi-title" style="font-size: 11.5px; color: #1E3A8A;">Sanctioned Ceiling</div>
                             <div class="ds-kpi-amount" style="font-size: 14.5px; color: #0B2863;" id="modal-dept-allocated-badge">PKR {{ number_format($totalAllocated) }}</div>
                         </div>
@@ -1673,7 +1699,7 @@
                     <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
                     <div class="ds-kpi-left-wrap" style="gap: 10px;">
                         <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-diagram-project"></i></div>
-                        <div class="ds-kpi-text" style="text-align: left;">
+                        <div class="ds-kpi-text">
                             <div class="ds-kpi-title" style="font-size: 11.5px; color: #0052B4;">Allocated in Heads</div>
                             <div class="ds-kpi-amount" style="font-size: 14.5px; color: #0052B4;" id="modal-dept-heads-sum">PKR 0.00</div>
                         </div>
@@ -1683,7 +1709,7 @@
                     <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
                     <div class="ds-kpi-left-wrap" style="gap: 10px;">
                         <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-hourglass-half"></i></div>
-                        <div class="ds-kpi-text" style="text-align: left;">
+                        <div class="ds-kpi-text">
                             <div class="ds-kpi-title" style="font-size: 11.5px; color: #BE123C;">Unallocated Ceiling</div>
                             <div class="ds-kpi-amount" style="font-size: 14.5px; color: #DC2626;" id="modal-dept-unallocated">PKR 0.00</div>
                         </div>
@@ -1693,7 +1719,7 @@
                     <svg class="ds-kpi-wave" viewBox="0 0 280 28" preserveAspectRatio="none"><path d="M0,22 C80,6 180,28 280,10 L280,28 L0,28 Z" fill="currentColor"/></svg>
                     <div class="ds-kpi-left-wrap" style="gap: 10px;">
                         <div class="ds-kpi-icon" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-money-bill-trend-up"></i></div>
-                        <div class="ds-kpi-text" style="text-align: left;">
+                        <div class="ds-kpi-text">
                             <div class="ds-kpi-title" style="font-size: 11.5px; color: #15803D;">Total Released in Heads</div>
                             <div class="ds-kpi-amount" style="font-size: 14.5px; color: #15803D;" id="modal-dept-heads-released">PKR 0.00</div>
                         </div>
@@ -1701,8 +1727,8 @@
                 </div>
             </div>
 
-            <div style="padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1;">
-                <div class="ds-lock-section">
+            <div style="padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0;">
+                <div class="ds-lock-section" style="flex-shrink: 0;">
                     <div class="ds-section-strip">
                         <div class="ds-tab-group">
                             <div class="ds-section-tab" style="min-width: 240px;">
@@ -1712,8 +1738,8 @@
                             <svg class="ds-curved-cap" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
-                    <div style="padding: 14px; overflow-x: auto;">
-                        <div class="ds-table-outer" style="width: 100%; overflow-x: auto;">
+                    <div style="padding: 12px; overflow-x: auto;">
+                        <div class="ds-table-outer" style="width: 100%; overflow: auto; max-height: 280px;">
                             <table class="ds-lock-table" style="width: 100%; table-layout: auto; font-size: 12.5px;">
                                 <thead>
                                     <tr>
@@ -1745,7 +1771,7 @@
                 </div>
 
                 <!-- Add New Head Form Card (Locked Royal Blue Curved-Tab Theme) -->
-                <div class="ds-lock-section">
+                <div class="ds-lock-section" style="flex-shrink: 0;">
                     <div class="ds-section-strip">
                         <div class="ds-tab-group">
                             <div class="ds-section-tab" style="min-width: 280px;">
@@ -1759,10 +1785,10 @@
                         </div>
                     </div>
 
-                    <form id="add-head-form" onsubmit="submitAddHeadForm(event)" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF;">
+                    <form id="add-head-form" onsubmit="submitAddHeadForm(event)" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF;">
                         <input type="hidden" id="form-dept-id" value="{{ $department->id }}">
 
-                        <div style="display: grid; grid-template-columns: 105px minmax(0, 1.85fr) repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; width: 100%;">
+                        <div class="ds-add-head-grid">
                             <div style="min-width: 0;">
                                 <label style="display:block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 5px;">Quarter</label>
                                 <select id="form-head-quarter" class="ds-cselect-filter" style="width: 100%; height: 38px;">

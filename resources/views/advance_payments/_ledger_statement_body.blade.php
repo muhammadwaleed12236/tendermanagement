@@ -63,13 +63,21 @@
                     <tr>
                         <td style="font-weight:700;">{{ $i + 1 }}</td>
                         <td style="white-space:nowrap;font-weight:600;">{{ $row['date_formatted'] }}</td>
-                        <td style="font-weight:700;">{{ $row['description'] }}</td>
+                        <td style="font-weight:700;">
+                            <div>{{ $row['description'] }}</div>
+                            @if(!empty($row['remarks']) || (!empty($row['reference_no']) && $row['reference_no'] !== '-'))
+                                <div style="font-size:0.72rem;font-weight:600;color:#475569;margin-top:2px;">
+                                    {{ (!empty($row['reference_no']) && $row['reference_no'] !== '-') ? ('Ref: ' . $row['reference_no']) : '' }}
+                                    {{ (!empty($row['remarks'])) ? ((!empty($row['reference_no']) && $row['reference_no'] !== '-') ? ' — ' : '') . $row['remarks'] : '' }}
+                                </div>
+                            @endif
+                        </td>
                         <td style="text-align:right;white-space:nowrap;" class="adv-debit">{{ $row['debit'] > 0 ? number_format($row['debit'], 2) : '-' }}</td>
                         <td style="text-align:right;white-space:nowrap;" class="adv-credit">{{ $row['credit'] > 0 ? number_format($row['credit'], 2) : '-' }}</td>
                         <td style="text-align:right;white-space:nowrap;color:#dc2626;font-weight:800;">Rs. {{ number_format($row['running_balance'], 2) }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">No ledger entries found.</td></tr>
+                    <tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">{{ ($ledger['settled_count'] ?? 0) > 0 && empty($ledger['show_settled']) ? 'All prior advance cycles are settled (Net Balance: Rs. 0.00).' : 'No ledger entries found.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

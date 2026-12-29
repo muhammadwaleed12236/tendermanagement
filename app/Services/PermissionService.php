@@ -136,6 +136,7 @@ class PermissionService
         'System Settings' => [
             'settings.color_theme' => 'Color Theme Setting (Custom Colors & Module Themes)',
             'settings.font_system' => 'Font System Setting (Font Family, Size & Weights)',
+            'settings.dashboard_widgets' => 'Dashboard Widgets Setup (Customize Bottom 4 Boxes)',
             'settings.backup' => 'Complete Data Backup & Safe Restore',
             'company.profile' => 'Company Profile & Overview',
         ],

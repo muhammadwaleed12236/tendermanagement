@@ -94,6 +94,19 @@ class User extends Authenticatable
         return $primary ? ((int) $this->id === (int) $primary->id) : true;
     }
 
+    public function avatarUrl(): ?string
+    {
+        $path = trim((string) ($this->avatar_path ?? ''));
+        if ($path === '') {
+            return null;
+        }
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($path) || file_exists(public_path('storage/' . $path))) {
+            $ver = $this->updated_at ? $this->updated_at->timestamp : time();
+            return route('profile.avatar', ['user' => $this->id, 'v' => $ver], false);
+        }
+        return null;
+    }
+
     public function isSecondAdmin(): bool
     {
         return $this->adminTier() === 2;

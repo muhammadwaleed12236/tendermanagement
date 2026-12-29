@@ -165,7 +165,7 @@
             padding: 15px 14px 24px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 13px;
             border: 2px solid #93C5FD;
             text-decoration: none;
@@ -231,7 +231,7 @@
         .tdl-stat-body {
             position: relative;
             z-index: 2;
-            flex: 0 1 auto;
+            flex: 1 1 auto;
             min-width: 0;
             text-align: center;
         }
@@ -522,6 +522,7 @@
             transition: transform 0.12s ease, filter 0.12s ease;
         }
         .tdl-circle-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
+        .tdl-circle-view { background: #DBEAFE; color: #1D4ED8; }
         .tdl-circle-edit { background: #FEF9C3; color: #B45309; }
         .tdl-circle-del  { background: #FEE2E2; color: #DC2626; }
 
@@ -774,7 +775,7 @@
                                     <th style="width:135px;"><i class="fa-solid fa-flag"></i>Priority</th>
                                     <th style="width:145px;"><i class="fa-solid fa-calendar-days"></i>Due Date</th>
                                     <th style="width:155px;"><i class="fa-solid fa-circle-info"></i>Status</th>
-                                    <th style="width:115px;">Actions</th>
+                                    <th style="width:140px;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -787,13 +788,26 @@
                                     <tr>
                                         <td style="font-weight:600; color:#0B2863;">{{ str_pad((string) $serial, 2, '0', STR_PAD_LEFT) }}</td>
 
+                                        @php
+                                            $assignedName = $todo->assignee?->name ?? $todo->creator?->name ?? Auth::user()?->name ?? 'System Admin';
+                                            $viewTaskPayload = [
+                                                'title' => $todo->title,
+                                                'category' => $todo->category_label,
+                                                'priority' => ucfirst((string) $todo->priority),
+                                                'status' => $effStatus === 'in_progress' ? 'In Progress' : ucfirst((string) $effStatus),
+                                                'create_date' => $todo->created_at ? $todo->created_at->format('d-M-Y') : '—',
+                                                'due_date' => $todo->due_date ? $todo->due_date->format('d-M-Y') : '—',
+                                                'assigned' => $assignedName,
+                                                'description' => trim((string) ($todo->description ?? '')) ?: 'No description provided.',
+                                                'remarks' => trim((string) ($todo->remarks ?? '')) ?: 'No remarks recorded.',
+                                                'edit_url' => route('todos.edit', $todo),
+                                            ];
+                                        @endphp
                                         <td class="left">
                                             <div style="font-weight:500; color:#0F172A;">{{ $todo->title }}</div>
-                                            @if($todo->assignee)
-                                                <div style="font-size:11px; color:#64748B; margin-top:2px;">
-                                                    <i class="fa-solid fa-user" style="font-size:10px; margin-right:4px; color:#0866D9;"></i>Assigned: {{ $todo->assignee->name }}
-                                                </div>
-                                            @endif
+                                            <div style="font-size:11px; color:#64748B; margin-top:2px;">
+                                                <i class="fa-solid fa-user" style="font-size:10px; margin-right:4px; color:#0866D9;"></i>Assigned: {{ $assignedName }}
+                                            </div>
                                         </td>
 
                                         <td>
@@ -851,6 +865,13 @@
 
                                         <td>
                                             <div class="tdl-act-group">
+                                                <button type="button"
+                                                        onclick='tdlOpenViewModal(@json($viewTaskPayload))'
+                                                        class="tdl-circle-btn tdl-circle-view"
+                                                        title="View Task Details">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </button>
+
                                                 <a href="{{ route('todos.edit', $todo) }}" class="tdl-circle-btn tdl-circle-edit" title="Edit Task">
                                                     <i class="fa-solid fa-pen-to-square"></i>
                                                 </a>
@@ -886,7 +907,78 @@
         </div>
     </div>
 
+    {{-- View Task Details Modal (Full Description & Remarks) --}}
+    <div id="tdlViewModal"
+         style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,0.58);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:16px;"
+         onclick="if(event.target===this) tdlCloseViewModal()">
+        <div style="width:100%;max-width:680px;max-height:90vh;background:#FFFFFF;border-radius:16px;border:2px solid #1565C0;box-shadow:0 24px 48px rgba(11,40,99,0.28);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);padding:13px 20px;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:15px;">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </span>
+                    <div>
+                        <div style="font-size:15.5px;font-weight:800;">Task Overview &amp; Details</div>
+                        <div id="tdl_v_sub" style="font-size:11.5px;color:#DCEEFF;font-weight:600;"></div>
+                    </div>
+                </div>
+                <button type="button" onclick="tdlCloseViewModal()"
+                        style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.18);color:#FFFFFF;font-size:17px;font-weight:700;cursor:pointer;">&times;</button>
+            </div>
+            <div style="padding:18px 20px;overflow-y:auto;background:#F8FBFF;display:flex;flex-direction:column;gap:14px;">
+                <div style="background:#FFFFFF;border:1.5px solid #BBD6F2;border-radius:12px;padding:14px 16px;">
+                    <div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;">Task / Activity</div>
+                    <div id="tdl_v_title" style="font-size:15px;font-weight:800;color:#0B2863;margin-top:2px;"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#FFFFFF;border:1.5px solid #BBD6F2;border-radius:12px;padding:12px 16px;font-size:12.5px;">
+                    <div><span style="display:block;font-size:11px;font-weight:700;color:#64748B;">Task Type</span><strong id="tdl_v_category" style="color:#0B2863;"></strong></div>
+                    <div><span style="display:block;font-size:11px;font-weight:700;color:#64748B;">Priority</span><strong id="tdl_v_priority" style="color:#0B2863;"></strong></div>
+                    <div><span style="display:block;font-size:11px;font-weight:700;color:#64748B;">Status</span><strong id="tdl_v_status" style="color:#0866D9;"></strong></div>
+                    <div><span style="display:block;font-size:11px;font-weight:700;color:#64748B;">Create Date</span><strong id="tdl_v_create_date" style="color:#0B2863;"></strong></div>
+                    <div><span style="display:block;font-size:11px;font-weight:700;color:#64748B;">Due Date</span><strong id="tdl_v_due_date" style="color:#0B2863;"></strong></div>
+                    <div><span style="display:block;font-size:11px;font-weight:700;color:#64748B;">Assigned To</span><strong id="tdl_v_assigned" style="color:#15803D;"></strong></div>
+                </div>
+                <div style="background:#FFFFFF;border:1.5px solid #93C5FD;border-radius:12px;padding:12px 15px;">
+                    <div style="font-size:12px;font-weight:800;color:#0866D9;margin-bottom:5px;"><i class="fa-solid fa-align-left" style="margin-right:6px;"></i>Description / Details</div>
+                    <div id="tdl_v_desc" style="font-size:13px;font-weight:500;color:#0F172A;white-space:pre-line;line-height:1.55;"></div>
+                </div>
+                <div style="background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;padding:12px 15px;">
+                    <div style="font-size:12px;font-weight:800;color:#D97706;margin-bottom:5px;"><i class="fa-solid fa-comment-dots" style="margin-right:6px;"></i>Remarks</div>
+                    <div id="tdl_v_remarks" style="font-size:13px;font-weight:500;color:#334155;white-space:pre-line;line-height:1.55;"></div>
+                </div>
+            </div>
+            <div style="padding:12px 20px;background:#FFFFFF;border-top:1.5px solid #BBD6F2;display:flex;justify-content:flex-end;gap:10px;">
+                <a id="tdl_v_edit_link" href="#"
+                   style="height:36px;padding:0 16px;border-radius:8px;background:linear-gradient(180deg,#1E7BE5 0%,#0866D9 100%);border:1px solid #0052B4;color:#FFFFFF;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                    <i class="fa-solid fa-pen-to-square"></i><span>Edit Task</span>
+                </a>
+                <button type="button" onclick="tdlCloseViewModal()"
+                        style="height:36px;padding:0 16px;border-radius:8px;background:#EFF5FD;border:1.5px solid #C7D9F2;color:#0B2863;font-size:12.5px;font-weight:700;cursor:pointer;">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        function tdlOpenViewModal(data) {
+            document.getElementById('tdl_v_title').textContent = data.title || '—';
+            document.getElementById('tdl_v_sub').textContent = (data.category || '') + ' • Assigned to ' + (data.assigned || '');
+            document.getElementById('tdl_v_category').textContent = data.category || '—';
+            document.getElementById('tdl_v_priority').textContent = data.priority || '—';
+            document.getElementById('tdl_v_status').textContent = data.status || '—';
+            document.getElementById('tdl_v_create_date').textContent = data.create_date || '—';
+            document.getElementById('tdl_v_due_date').textContent = data.due_date || '—';
+            document.getElementById('tdl_v_assigned').textContent = data.assigned || '—';
+            document.getElementById('tdl_v_desc').textContent = data.description || '—';
+            document.getElementById('tdl_v_remarks').textContent = data.remarks || '—';
+            document.getElementById('tdl_v_edit_link').href = data.edit_url || '#';
+            document.getElementById('tdlViewModal').style.display = 'flex';
+        }
+        function tdlCloseViewModal() {
+            document.getElementById('tdlViewModal').style.display = 'none';
+        }
+
         var tdlTimer = null;
         function tdlDebouncedSearch() {
             clearTimeout(tdlTimer);

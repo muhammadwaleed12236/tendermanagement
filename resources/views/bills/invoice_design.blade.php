@@ -38,9 +38,9 @@
         $initBotM = (int) ($company?->body_bottom_margin ?? 90);
         $initSideM = (int) ($company?->body_side_margin ?? 10);
         $settingsCompany = $selectedBillingCompany ?? $company;
-        $initSigTopM = max(0, min(220, (int) ($settingsCompany?->sig_top_margin ?? 32)));
+        $initSigTopM = max(0, min(400, (int) ($settingsCompany?->sig_top_margin ?? 32)));
         $initSigBotM = max(0, min(180, (int) ($settingsCompany?->sig_bottom_margin ?? 0)));
-        $initRowScale = max(60, min(300, (int) ($settingsCompany?->table_row_scale ?? 100)));
+        $initRowScale = max(60, min(800, (int) ($settingsCompany?->table_row_scale ?? 100)));
         $docType = $resolution['document_type'] ?? 'invoice';
         $isDuplicate = request()->boolean('duplicate');
         $autoPrint = request()->boolean('auto_print');
@@ -888,7 +888,7 @@
                                 <span>Top Margin</span>
                                 <span id="val_sig_top_m" style="color:#0866D9;">{{ $initSigTopM === 0 ? 'Default (0px)' : '+' . $initSigTopM . 'px' }}</span>
                             </div>
-                            <input type="range" id="sl_sig_top_m" min="0" max="180" step="2" value="{{ $initSigTopM }}"
+                            <input type="range" id="sl_sig_top_m" min="0" max="360" step="2" value="{{ $initSigTopM }}"
                                    oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
                         </div>
                         <div>
@@ -907,7 +907,7 @@
                             <span><i class="fa-solid fa-arrows-up-down mr-1 text-blue-600"></i>Table Row Spacing / Scale</span>
                             <span id="val_row_scale" style="color:#0866D9;">{{ $initRowScale === 100 ? 'Default (1.00x)' : number_format($initRowScale / 100, 2) . 'x' }}</span>
                         </div>
-                        <input type="range" id="sl_row_scale" min="60" max="280" step="5" value="{{ $initRowScale }}"
+                        <input type="range" id="sl_row_scale" min="60" max="800" step="5" value="{{ $initRowScale }}"
                                oninput="applyStudioCustomSpacing()" style="width:100%;accent-color:#0866D9;">
                     </div>
                 </div>
@@ -1446,7 +1446,7 @@
         function applyStudioCustomSpacing() {
             const sigTop = Math.max(0, parseInt(document.getElementById('sl_sig_top_m')?.value || '0', 10) || 0);
             const sigBot = Math.max(0, parseInt(document.getElementById('sl_sig_bot_m')?.value || '0', 10) || 0);
-            const rowScale = Math.max(60, Math.min(300, parseInt(document.getElementById('sl_row_scale')?.value || '100', 10) || 100));
+            const rowScale = Math.max(60, Math.min(800, parseInt(document.getElementById('sl_row_scale')?.value || '100', 10) || 100));
             const stampOn = Boolean(document.getElementById('toggle_stamp_checkbox')?.checked);
 
             const vTop = document.getElementById('val_sig_top_m');

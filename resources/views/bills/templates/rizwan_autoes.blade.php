@@ -220,7 +220,7 @@
         background: #ffffff;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl tr:first-child td {
-        border-top: 1.5px solid #000000;
+        border-top: none;
     }
     .tpl-rizwan-autoes table.ra-hang-tbl td:first-child {
         border-left: 1.5px solid #000000;

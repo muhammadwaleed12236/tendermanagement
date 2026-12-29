@@ -909,12 +909,17 @@
         recalcPolTableTotals();
     }
 
+    function erpPolRound(v) {
+        const n = Number(v) || 0;
+        return n < 0 ? -Math.round(Math.abs(n)) : Math.round(n);
+    }
+
     function onPolQtyDirectChange(tr) {
         const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value);
         const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value);
         const amtEl = tr.querySelector('.pol-fuel-amt-input');
         if (amtEl && !isNaN(qty) && !isNaN(rate) && rate > 0) {
-            amtEl.value = (qty * rate).toFixed(2);
+            amtEl.value = String(erpPolRound(qty * rate));
         }
         recalcPolTableTotals();
     }
@@ -969,9 +974,10 @@
             });
             const t3Tot = document.getElementById('pol_t3_total_amount_cell');
             const t3Grand = document.getElementById('pol_t3_grand_total_cell');
-            if (t3Tot) t3Tot.textContent = fmtDash(sumT3Amt, '/-');
-            if (t3Grand) t3Grand.textContent = sumT3Amt > 0 ? Number(sumT3Amt).toLocaleString('en-PK', { maximumFractionDigits: 2 }) : '0';
-            if (grandPill) grandPill.textContent = 'PKR ' + Number(sumT3Amt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const roundedT3 = erpPolRound(sumT3Amt);
+            if (t3Tot) t3Tot.textContent = fmtDash(roundedT3, '/-');
+            if (t3Grand) t3Grand.textContent = roundedT3 > 0 ? roundedT3.toLocaleString('en-PK', { maximumFractionDigits: 0 }) : '0';
+            if (grandPill) grandPill.textContent = 'PKR ' + roundedT3.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
             if (isAlMehranCompanySelected() && typeof calcTotals === 'function') calcTotals();
             return;
         }
@@ -984,11 +990,11 @@
             const oil = parseFloat(tr.querySelector('.pol-oil-input')?.value) || 0;
             const brake = parseFloat(tr.querySelector('.pol-brake-input')?.value) || 0;
             const acc = parseFloat(tr.querySelector('.pol-acc-input')?.value) || 0;
-            sumAmt += (amt > 0 ? amt : (qty * rate));
+            sumAmt += erpPolRound(amt > 0 ? amt : (qty * rate));
             sumQty += qty;
-            sumOil += oil;
-            sumBrake += brake;
-            sumAcc += acc;
+            sumOil += erpPolRound(oil);
+            sumBrake += erpPolRound(brake);
+            sumAcc += erpPolRound(acc);
         });
 
         const cAmt = document.getElementById('pol_total_amount_cell');
@@ -1003,9 +1009,9 @@
         if (cBrake) cBrake.textContent = fmtDash(sumBrake);
         if (cAcc) cAcc.textContent = fmtDash(sumAcc);
 
-        const grandTotal = sumAmt + sumOil + sumBrake + sumAcc;
+        const grandTotal = erpPolRound(sumAmt + sumOil + sumBrake + sumAcc);
         if (grandPill) {
-            grandPill.textContent = 'PKR ' + Number(grandTotal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            grandPill.textContent = 'PKR ' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
         }
 
         if (isAlMehranCompanySelected() && typeof calcTotals === 'function') {
@@ -1018,26 +1024,27 @@
         if (isAlMehranCompanySelected()) {
             if (currentPolTableType === 'table_03') {
                 document.querySelectorAll('#pol-t3-items-body tr.pol-t3-row').forEach(tr => {
-                    gross += parseFloat(tr.querySelector('.pol-t3-amt-input')?.value) || 0;
+                    gross += erpPolRound(parseFloat(tr.querySelector('.pol-t3-amt-input')?.value) || 0);
                 });
             } else {
                 document.querySelectorAll('#pol-items-body tr.pol-item-row').forEach(tr => {
                     const qty = parseFloat(tr.querySelector('.pol-qty-input')?.value) || 0;
                     const rate = parseFloat(tr.querySelector('.pol-rate-input')?.value) || 0;
                     const amt = parseFloat(tr.querySelector('.pol-fuel-amt-input')?.value) || 0;
-                    const oil = parseFloat(tr.querySelector('.pol-oil-input')?.value) || 0;
-                    const brake = parseFloat(tr.querySelector('.pol-brake-input')?.value) || 0;
-                    const acc = parseFloat(tr.querySelector('.pol-acc-input')?.value) || 0;
-                    gross += (amt > 0 ? amt : (qty * rate)) + oil + brake + acc;
+                    const oil = erpPolRound(parseFloat(tr.querySelector('.pol-oil-input')?.value) || 0);
+                    const brake = erpPolRound(parseFloat(tr.querySelector('.pol-brake-input')?.value) || 0);
+                    const acc = erpPolRound(parseFloat(tr.querySelector('.pol-acc-input')?.value) || 0);
+                    gross += erpPolRound((amt > 0 ? amt : (qty * rate)) + oil + brake + acc);
                 });
             }
         } else {
             document.querySelectorAll('#items-body .item-row').forEach(tr => {
                 const qty = parseFloat(tr.querySelector('.item-qty')?.value) || 0;
                 const price = parseFloat(tr.querySelector('.item-price')?.value) || 0;
-                gross += qty * price;
+                gross += erpPolRound(qty * price);
             });
         }
+        gross = erpPolRound(gross);
         if (typeof currentGross !== 'undefined') currentGross = gross;
 
         let gstAmount = 0;
@@ -1045,18 +1052,18 @@
         const gstAmountInput = document.getElementById('gst_amount');
         if (isAlMehranCompanySelected()) {
             if (gstRateInput) gstRateInput.value = '0';
-            if (gstAmountInput) gstAmountInput.value = '0.00';
+            if (gstAmountInput) gstAmountInput.value = '0';
             gstAmount = 0;
         } else if (typeof lastGstSource !== 'undefined' && lastGstSource === 'amount') {
-            gstAmount = parseFloat(gstAmountInput?.value) || 0;
+            gstAmount = erpPolRound(parseFloat(gstAmountInput?.value) || 0);
             if (gross > 0 && document.activeElement === gstAmountInput && gstRateInput) {
                 gstRateInput.value = ((gstAmount / gross) * 100).toFixed(2);
             }
         } else {
             const gstRate = parseFloat(gstRateInput?.value) || 0;
-            gstAmount = (gross * gstRate) / 100;
+            gstAmount = erpPolRound((gross * gstRate) / 100);
             if (gstAmountInput && document.activeElement !== gstAmountInput) {
-                gstAmountInput.value = gstAmount.toFixed(2);
+                gstAmountInput.value = String(gstAmount);
             }
         }
 
@@ -1069,21 +1076,21 @@
             deduction = 0;
         } else if (typeof lastDeductionSource !== 'undefined' && lastDeductionSource === 'rate') {
             const dedRate = parseFloat(dedRateInput?.value) || 0;
-            deduction = (gross * dedRate) / 100;
+            deduction = erpPolRound((gross * dedRate) / 100);
             if (dedAmountInput && document.activeElement !== dedAmountInput) {
-                dedAmountInput.value = deduction.toFixed(2);
+                dedAmountInput.value = String(deduction);
             }
         } else {
-            deduction = parseFloat(dedAmountInput?.value) || 0;
+            deduction = erpPolRound(parseFloat(dedAmountInput?.value) || 0);
             if (gross > 0 && document.activeElement === dedAmountInput && dedRateInput) {
                 dedRateInput.value = ((deduction / gross) * 100).toFixed(2);
             }
         }
 
-        const net = Math.max(0, gross + gstAmount - deduction);
+        const net = erpPolRound(Math.max(0, gross + gstAmount - deduction));
         const setMoney = (id, prefix, val) => {
             const el = document.getElementById(id);
-            if (el) el.textContent = prefix + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (el) el.textContent = prefix + erpPolRound(val).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
         };
         setMoney('gst_badge_val', '+ PKR ', gstAmount);
         setMoney('summary_gst_display', '+ PKR ', gstAmount);

@@ -20,7 +20,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $activeTab = (string) $request->query('tab', 'overview');
-        if (!in_array($activeTab, ['overview', 'password', 'appearance', 'notifications', 'activity', 'security'], true)) {
+        if (!in_array($activeTab, ['overview', 'password', 'notifications', 'activity', 'security'], true)) {
             $activeTab = 'overview';
         }
 
@@ -70,7 +70,10 @@ class ProfileController extends Controller
         }
 
         $path = $request->file('avatar')->store('avatars', 'public');
-        $user->update(['avatar_path' => $path]);
+        $user->forceFill([
+            'avatar_path' => $path,
+            'updated_at' => now(),
+        ])->save();
 
         ActivityLog::record(
             action: 'updated',
@@ -79,6 +82,22 @@ class ProfileController extends Controller
         );
 
         return Redirect::route('profile.edit', ['tab' => 'overview'])->with('success', 'Profile photo updated successfully.');
+    }
+
+    public function avatar(\App\Models\User $user)
+    {
+        $path = trim((string) ($user->avatar_path ?? ''));
+        if ($path !== '' && Storage::disk('public')->exists($path)) {
+            return response()->file(Storage::disk('public')->path($path), [
+                'Cache-Control' => 'private, max-age=300',
+            ]);
+        }
+        if ($path !== '' && file_exists(public_path('storage/' . $path))) {
+            return response()->file(public_path('storage/' . $path), [
+                'Cache-Control' => 'private, max-age=300',
+            ]);
+        }
+        abort(404);
     }
 
     /**

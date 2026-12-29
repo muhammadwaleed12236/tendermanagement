@@ -604,7 +604,7 @@
                                                         <tr>
                                                             <td style="text-align:center;">01</td>
                                                             <td>Supply / Services</td>
-                                                            <td style="text-align:right;font-weight:700;">{{ $previewAmt > 0 ? number_format($previewAmt, 0) : '0.00' }}</td>
+                                                            <td style="text-align:right;font-weight:700;">{{ $previewAmt > 0 ? number_format((float) round($previewAmt, 0, PHP_ROUND_HALF_UP), 0) : '0' }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td style="text-align:center;">02</td>
