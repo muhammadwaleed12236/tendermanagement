@@ -335,16 +335,16 @@
 
         @media (min-width: 1120px) and (max-width: 1380px) {
             .bill-top-grid {
-                grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.14fr) minmax(0, 0.96fr);
+                grid-template-columns: minmax(0, 1.30fr) minmax(0, 0.99fr) minmax(0, 0.95fr);
             }
             .erp-main-content .bill-top-grid .bill-curved-tab {
                 padding: 6px 7px 6px 9px !important;
                 gap: 6px !important;
             }
             .bill-status-btn {
-                font-size: 10px;
-                gap: 2px;
-                padding: 0 2px;
+                font-size: 10.5px;
+                gap: 3px;
+                padding: 0 5px;
             }
         }
 
@@ -419,12 +419,21 @@
 
         @media (min-width: 640px) {
             .bill-row-c-grid {
-                grid-template-columns: minmax(145px, 1.35fr) 136px minmax(136px, 1fr);
-                gap: 8px;
+                grid-template-columns: minmax(86px, 0.8fr) 118px minmax(156px, 1.3fr);
+                gap: 6px;
+            }
+            .bill-row-c-grid > div {
+                min-width: 0;
             }
             .bill-row-c-grid .bill-input {
-                padding-left: 8px;
-                padding-right: 8px;
+                padding-left: 7px;
+                padding-right: 7px;
+            }
+        }
+        @media (min-width: 1381px) {
+            .bill-row-c-grid {
+                grid-template-columns: minmax(96px, 0.8fr) 128px minmax(170px, 1.3fr);
+                gap: 8px;
             }
         }
         .bill-serial-tip-wrap {
@@ -462,7 +471,8 @@
             display: none;
             position: absolute;
             bottom: calc(100% + 6px);
-            right: 0;
+            left: 0;
+            right: auto;
             min-width: 185px;
             max-width: 240px;
             padding: 7px 10px;
@@ -612,22 +622,22 @@
         .bill-status-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 2px;
+            gap: 3px;
             background: #F1F5F9;
             border: 1.5px solid #CBD5E1;
             border-radius: 8px;
-            padding: 2px;
+            padding: 3px;
             height: 36px;
             width: 100%;
             min-width: 0;
-            overflow: hidden;
+            box-sizing: border-box;
         }
 
         .bill-status-btn {
-            flex: 1;
+            flex: 1 1 auto;
             min-width: 0;
             height: 28px;
-            padding: 0 5px;
+            padding: 0 7px;
             border-radius: 6px;
             border: none;
             font-size: 11px;
@@ -636,7 +646,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 3px;
+            gap: 4px;
             transition: all 0.15s ease;
             white-space: nowrap;
             background: transparent;
@@ -1178,7 +1188,10 @@
                                                 $billBackAmount = $isEditingThisDept ? (float) ($editingBill->net_amount ?? 0) : 0.0;
                                                 $editingHeadId = $isEditingThisDept ? (int) ($editingBill->budget_head_id ?? 0) : 0;
 
-                                                $deptHeadsJson = $dept->budgetHeads->map(function ($h) use ($isEditingThisDept, $editingHeadId, $billBackAmount, $editingQuarterNum) {
+                                                $uniqueDeptHeads = \App\Models\DepartmentBudgetHead::consolidateUniqueHeads($dept->budgetHeads, $editingHeadId ?: null)
+                                                    ->reject(fn ($h) => $h->isPolHead() && !($isEditingThisDept && $editingHeadId > 0 && (int) $h->id === $editingHeadId));
+
+                                                $deptHeadsJson = $uniqueDeptHeads->map(function ($h) use ($isEditingThisDept, $editingHeadId, $billBackAmount, $editingQuarterNum) {
                                                     $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
                                                         ?? ($h->quarters
                                                             ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
@@ -1288,23 +1301,23 @@
                             <!-- Row C: Bill #, Bill Date & Bill Status -->
                             <div class="bill-row-c-grid">
                                 <div>
-                                    <label class="bill-field-label" for="bill_number_input" style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                                        <span>Bill # <span class="bill-req">*</span></span>
+                                    <label class="bill-field-label" for="bill_number_input" style="display:flex;align-items:center;justify-content:flex-start;gap:5px;min-height:18px;">
                                         <span id="company_serial_status" class="bill-serial-tip-wrap"></span>
+                                        <span>Bill # <span class="bill-req">*</span></span>
                                     </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ $initialBillNumber }}"
-                                           placeholder="Auto / Stocked Bill #" class="bill-input text-center">
+                                           placeholder="Auto #" style="font-size: 12.5px;" class="bill-input text-center">
                                 </div>
                                 <div>
-                                    <label class="bill-field-label" for="invoice_date_input">Bill Date <span class="bill-req">*</span></label>
+                                    <label class="bill-field-label" for="invoice_date_input" style="display:flex;align-items:center;min-height:18px;">Bill Date <span class="bill-req">*</span></label>
                                     <input type="date" name="invoice_date" id="invoice_date_input" required
                                            value="{{ $initialInvoiceDate }}"
                                            onchange="handleBillDateChange(this.value)"
                                            style="padding: 0 7px; font-size: 12px;" class="bill-input">
                                 </div>
                                 <div>
-                                    <label class="bill-field-label">Bill Status</label>
+                                    <label class="bill-field-label" style="display:flex;align-items:center;min-height:18px;">Bill Status</label>
                                     <div class="bill-status-wrap" role="group" aria-label="Bill Status">
                                         <button type="button" id="status_btn_approved"
                                                 onclick="setBillStatus('approved')"
@@ -1323,19 +1336,24 @@
                             </div>
 
                             <!-- Active Head of Account / Description Balance Banner & Editable Bill Subject (P22) -->
-                            <div id="head-active-banner" class="{{ ($initialHeadCode || $initialHeadOfAccount) ? '' : 'hidden' }} rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-2.5 flex flex-col gap-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-extrabold text-[#0B2863]">Active Head of Account / Description</span>
-                                    <button type="button" onclick="quickFillHeadBill()"
-                                            class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[10.5px] font-bold hover:bg-blue-700 cursor-pointer shrink-0">
-                                        Auto-Fill Head
-                                    </button>
+                            <div id="head-active-banner"
+                                 style="border: 1px solid #BFDBFE; background: rgba(239, 246, 255, 0.82); border-radius: 10px; padding: 9px 11px; flex-direction: column; gap: 7px;"
+                                 class="{{ ($initialHeadCode || $initialHeadOfAccount) ? '' : 'hidden' }} rounded-lg border border-blue-200 bg-blue-50/80 flex flex-col">
+                                <div style="display: flex; flex-direction: column; gap: 5px; line-height: 1.25;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                        <span class="text-[11px] font-extrabold text-[#0B2863]" style="line-height: 1.25;">Active Head of Account / Description</span>
+                                        <button type="button" onclick="quickFillHeadBill()"
+                                                style="padding: 2px 9px; line-height: 1.25; border: none;"
+                                                class="rounded-md bg-blue-600 text-white text-[10.5px] font-bold hover:bg-blue-700 cursor-pointer shrink-0">
+                                            Auto-Fill Head
+                                        </button>
+                                    </div>
+                                    <div id="banner-head-name" class="text-[11.5px] font-bold text-slate-900 break-words" style="line-height: 1.25;">{{ trim(implode(' - ', array_filter([$initialHeadCode, $initialHeadDesc]))) ?: '—' }}</div>
+                                    <div class="text-[11px] font-semibold text-slate-700" style="line-height: 1.25;">
+                                        Balance: <strong id="banner-head-rem" class="text-emerald-700">PKR 0.00</strong>
+                                    </div>
                                 </div>
-                                <div id="banner-head-name" class="text-[11.5px] font-bold text-slate-900 break-words">{{ trim(implode(' - ', array_filter([$initialHeadCode, $initialHeadDesc]))) ?: '—' }}</div>
-                                <div class="text-[11px] font-semibold text-slate-700">
-                                    Balance: <strong id="banner-head-rem" class="text-emerald-700">PKR 0.00</strong>
-                                </div>
-                                <div class="pt-0.5">
+                                <div>
                                     <textarea name="head_of_account" id="head_of_account_input" rows="2" maxlength="2000"
                                               oninput="this.dataset.manual='1'; formDirty = true;"
                                               placeholder="Enter Head of Account / Description (Custom Subject printed on Bill / Cash Memo)..."
@@ -3019,6 +3037,14 @@
                 return;
             }
 
+            const codeNorm = (code || '').toUpperCase().replace(/[\s\-_]+/g, '');
+            if (['A03807', 'A03809', 'A03305'].includes(codeNorm) || /\b(p\.?\s*o\.?\s*l|cng)\b/i.test(name)) {
+                msg.textContent = 'POL Account Heads belong to POL Billing (/bills/create-pol) and cannot be added inside standard Create Bill.';
+                msg.className = 'text-xs font-bold text-red-600';
+                msg.classList.remove('hidden');
+                return;
+            }
+
             try {
                 const res = await fetch(`/departments/${deptId}/budget-heads`, {
                     method: 'POST',
@@ -3027,7 +3053,7 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
-                    body: JSON.stringify({ name, code, allocated_budget })
+                    body: JSON.stringify({ head_name: name, head_code: code, original_budget: allocated_budget, released_budget: allocated_budget })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.id) {

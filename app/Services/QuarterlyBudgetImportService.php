@@ -24,19 +24,66 @@ class QuarterlyBudgetImportService
         $exactCode = strtoupper(trim($headCode));
         $normCode = DepartmentBudgetHeadQuarter::normalizeHeadCode($headCode);
 
-        $candidates = DepartmentBudgetHead::where('department_id', $departmentId)
+        $allDeptHeads = DepartmentBudgetHead::where('department_id', $departmentId)
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->get()
-            ->filter(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeYearKey($h->year) === $yearNormKey);
+            ->get();
 
-        // Prefer exact trimmed uppercase code match first, then punctuation/hyphen-insensitive head code match
-        $exact = $candidates->first(fn (DepartmentBudgetHead $h) => strtoupper(trim((string) $h->head_code)) === $exactCode);
-        if ($exact) {
-            return $exact;
+        $pickByCode = function (\Illuminate\Support\Collection $pool) use ($exactCode, $normCode): ?DepartmentBudgetHead {
+            $exact = $pool->first(fn (DepartmentBudgetHead $h) => strtoupper(trim((string) $h->head_code)) === $exactCode);
+            if ($exact) {
+                return $exact;
+            }
+            return $pool->first(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code) === $normCode);
+        };
+
+        $exactYearPool = $allDeptHeads->filter(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeYearKey($h->year) === $yearNormKey);
+        if ($match = $pickByCode($exactYearPool)) {
+            return $match;
         }
 
-        return $candidates->first(fn (DepartmentBudgetHead $h) => DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code) === $normCode);
+        // Bridge single-year notation (e.g. "2026") <-> full FY ("2026-2027") if no match in exact FY
+        if (preg_match('/^(\d{4})(?:-(\d{4}))?$/', $yearNormKey, $ym)) {
+            $startYear = $ym[1];
+            $compatPool = $allDeptHeads->filter(function (DepartmentBudgetHead $h) use ($yearNormKey, $startYear) {
+                $hk = DepartmentBudgetHeadQuarter::normalizeYearKey($h->year);
+                if (strlen($yearNormKey) > 4) {
+                    return $hk === $startYear;
+                }
+                return str_starts_with($hk, $startYear . '-');
+            });
+            if ($match = $pickByCode($compatPool)) {
+                return $match;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find an existing head in the same department & compatible year by case-insensitive normalized name.
+     */
+    public function findMatchingHeadByName(int $departmentId, string $yearNormKey, string $headName): ?DepartmentBudgetHead
+    {
+        $normName = strtolower(preg_replace('/\s+/', ' ', trim($headName)));
+        if ($normName === '') {
+            return null;
+        }
+
+        $allDeptHeads = DepartmentBudgetHead::where('department_id', $departmentId)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return $allDeptHeads->first(function (DepartmentBudgetHead $h) use ($yearNormKey, $normName) {
+            $hk = DepartmentBudgetHeadQuarter::normalizeYearKey($h->year);
+            $yearCompat = ($hk === $yearNormKey)
+                || (preg_match('/^(\d{4})/', $yearNormKey, $ym) && ($hk === $ym[1] || str_starts_with($hk, $ym[1] . '-')));
+            if (!$yearCompat) {
+                return false;
+            }
+            return strtolower(preg_replace('/\s+/', ' ', trim((string) $h->head_name))) === $normName;
+        });
     }
 
     /**

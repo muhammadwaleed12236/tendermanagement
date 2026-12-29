@@ -135,7 +135,8 @@
                                                 <i class="fa-solid fa-eye text-[12px]"></i>
                                             </button>
                                             <form method="POST" action="{{ route('cheques.agpr.destroy-group') }}"
-                                                  onsubmit="return window.confirmDelete(this, 'Remove all pending AGPR cheques for {{ $grp['department_name'] }}?')" style="display:inline;">
+                                                  data-confirm-msg="Remove all pending AGPR cheques for {{ $grp['department_name'] }}?"
+                                                  onsubmit="return window.confirmDelete(this, this.getAttribute('data-confirm-msg'))" style="display:inline;">
                                                 @csrf
                                                 @method('DELETE')
                                                 @if($grp['department_id'])
@@ -183,7 +184,9 @@
                                                         <td>{{ $ent['cost_center'] }}</td>
                                                         <td>{{ $ent['agpr_status'] ?: '-' }}</td>
                                                         <td>
-                                                            <form method="POST" action="{{ route('cheques.agpr.destroy', $ent['id']) }}" onsubmit="return window.confirmDelete(this, 'Remove AGPR cheque {{ $ent['document_number'] }}?')" style="display:inline;">
+                                                            <form method="POST" action="{{ route('cheques.agpr.destroy', $ent['id']) }}"
+                                                                  data-confirm-msg="Remove AGPR cheque {{ $ent['document_number'] }}?"
+                                                                  onsubmit="return window.confirmDelete(this, this.getAttribute('data-confirm-msg'))" style="display:inline;">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit" class="tr-act-btn tr-act-delete"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
@@ -334,7 +337,8 @@
                                         <i class="fa-solid fa-print text-[11px]"></i>
                                     </a>
                                     <form method="POST" action="{{ route('cheques.batch.destroy', $b) }}"
-                                          onsubmit="return window.confirmDelete(this, 'Delete Batch {{ $b->batch_no }} permanently?')" style="display:inline;">
+                                          data-confirm-msg="Delete Batch {{ $b->batch_no }} permanently?"
+                                          onsubmit="return window.confirmDelete(this, this.getAttribute('data-confirm-msg'))" style="display:inline;">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" title="Delete Batch" class="tr-act-btn tr-act-delete">

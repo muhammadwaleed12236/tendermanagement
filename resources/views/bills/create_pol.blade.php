@@ -317,7 +317,11 @@
                 grid-template-columns: repeat(12, minmax(0, 1fr));
             }
             .pol-span-12 { grid-column: span 12 / span 12; min-width: 0; }
+            .pol-span-9 { grid-column: span 9 / span 9; min-width: 0; }
+            .pol-span-8 { grid-column: span 8 / span 8; min-width: 0; }
+            .pol-span-7 { grid-column: span 7 / span 7; min-width: 0; }
             .pol-span-6 { grid-column: span 6 / span 6; min-width: 0; }
+            .pol-span-5 { grid-column: span 5 / span 5; min-width: 0; }
             .pol-span-4 { grid-column: span 4 / span 4; min-width: 0; }
             .pol-span-3 { grid-column: span 3 / span 3; min-width: 0; }
             .pol-span-2 { grid-column: span 2 / span 2; min-width: 0; }
@@ -345,7 +349,8 @@
             display: none;
             position: absolute;
             bottom: calc(100% + 6px);
-            right: 0;
+            left: 0;
+            right: auto;
             min-width: 185px;
             max-width: 240px;
             padding: 7px 10px;
@@ -561,9 +566,9 @@
 
                 <span id="organization_resolved_text" class="hidden"></span>
                 <input type="hidden" name="status" id="bill_status_input" value="{{ old('status', $isEdit ? ($bill->status ?: 'approved') : 'approved') }}">
-                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account', 'POL (Petrol, Oil & Lubricants)') }}">
-                <input type="hidden" name="head_code" id="head_code_input" value="{{ old('head_code') }}">
-                <input type="hidden" name="head_description" value="POL (Petrol, Oil & Lubricants)">
+                <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account', $isEdit ? ($bill->head_of_account ?? 'POL (Petrol, Oil & Lubricants)') : 'POL (Petrol, Oil & Lubricants)') }}">
+                <input type="hidden" name="head_code" id="head_code_input" value="{{ old('head_code', $isEdit ? ($bill->head_code ?? '') : '') }}">
+                <input type="hidden" name="head_description" id="head_description_input" value="{{ old('head_description', $isEdit ? ($bill->head_description ?? 'POL (Petrol, Oil & Lubricants)') : 'POL (Petrol, Oil & Lubricants)') }}">
                 <input type="hidden" name="tax_type" id="tax_type_select" value="without_tax">
                 <input type="hidden" name="gst_rate" id="gst_rate" value="0">
                 <input type="hidden" name="gst_amount" id="gst_amount" value="0.00">
@@ -594,28 +599,41 @@
 
                         <div class="pol-card-body">
                             <div class="pol-ctx-grid">
-                                <div class="pol-span-12">
+                                <!-- Row 1: Cost Centre + Organization / Department * -->
+                                <div class="pol-span-3">
+                                    <label class="pol-field-label" for="cost_center_input">Cost Centre</label>
+                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center', $isEdit ? ($bill->cost_center ?? '') : '') }}"
+                                           placeholder="e.g. KA-6914" class="pol-input">
+                                </div>
+                                <div class="pol-span-9">
                                     <label class="pol-field-label" for="department_select">Organization / Department <span class="text-red-600">*</span></label>
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
                                         <option value="">-- Select Organization --</option>
                                         @foreach($departments as $dept)
                                             @php
-                                                $polHeadsJson = $dept->budgetHeads->map(function ($h) {
-                                                    $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
-                                                        ?? ($h->quarters
-                                                            ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
-                                                            ->first()?->quarter_number ?? 1);
-                                                    $primaryQtrLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(max(1, min(4, (int) $primaryQtrNum)));
-                                                    return [
-                                                        'id' => $h->id,
-                                                        'code' => (string) ($h->head_code ?? ''),
-                                                        'name' => (string) ($h->head_name ?? ''),
-                                                        'released_budget' => (float) ($h->released_budget ?? 0),
-                                                        'spent' => (float) ($h->expenditure ?? 0),
-                                                        'quarter' => $primaryQtrLabel,
-                                                        'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
-                                                    ];
-                                                })->values();
+                                                $editingPolHeadId = ($isEdit && (int) $bill->department_id === (int) $dept->id)
+                                                    ? (int) ($bill->budget_head_id ?? 0)
+                                                    : null;
+                                                $uniqueDeptHeads = \App\Models\DepartmentBudgetHead::consolidateUniqueHeads($dept->budgetHeads, $editingPolHeadId);
+                                                $polHeadsJson = $uniqueDeptHeads
+                                                    ->filter(fn ($h) => $h->isPolHead() || ($editingPolHeadId && (int) $h->id === $editingPolHeadId))
+                                                    ->map(function ($h) {
+                                                        $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
+                                                            ?? ($h->quarters
+                                                                ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
+                                                                ->first()?->quarter_number ?? 1);
+                                                        $primaryQtrLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(max(1, min(4, (int) $primaryQtrNum)));
+                                                        return [
+                                                            'id' => $h->id,
+                                                            'code' => (string) ($h->head_code ?? ''),
+                                                            'name' => (string) ($h->head_name ?? ''),
+                                                            'released_budget' => (float) ($h->released_budget ?? 0),
+                                                            'spent' => (float) ($h->expenditure ?? 0),
+                                                            'released_balance' => (float) ($h->released_balance ?? 0),
+                                                            'quarter' => $primaryQtrLabel,
+                                                            'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
+                                                        ];
+                                                    })->values();
                                             @endphp
                                             <option value="{{ $dept->id }}"
                                                     data-name="{{ $dept->name }}"
@@ -634,14 +652,27 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="pol-span-6">
+
+                                <!-- Row 2: Quarter (same width as Cost Centre) + POL Account Head (same width as Organization) -->
+                                <div class="pol-span-3">
+                                    <label class="pol-field-label" for="quarter_select">Quarter</label>
+                                    <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
+                                        <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
+                                        <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
+                                        <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
+                                        <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
+                                    </select>
+                                </div>
+                                <div class="pol-span-9">
                                     <label class="pol-field-label" for="budget_head_select">POL Account Head</label>
                                     <select name="budget_head_id" id="budget_head_select" onchange="handleBudgetHeadChange()" class="pol-select">
                                         <option value="">-- Optional Head --</option>
                                     </select>
                                 </div>
+
+                                <!-- Row 3: Vendor Name + Bill # * + Bill Date * -->
                                 <div class="pol-span-6">
-                                    <label class="pol-field-label" for="company_select">POL Supplier / Company</label>
+                                    <label class="pol-field-label" for="company_select">Vendor Name</label>
                                     <select name="company_id" id="company_select" onchange="updatePolCompanyContext(true)" class="pol-select">
                                         @foreach($companies as $company)
                                             <option value="{{ $company->id }}"
@@ -659,14 +690,9 @@
                                     </select>
                                 </div>
                                 <div class="pol-span-3">
-                                    <label class="pol-field-label" for="cost_center_input">Cost Centre</label>
-                                    <input type="text" name="cost_center" id="cost_center_input" value="{{ old('cost_center', $isEdit ? ($bill->cost_center ?? '') : '') }}"
-                                           placeholder="e.g. KA-6914" class="pol-input">
-                                </div>
-                                <div class="pol-span-4">
-                                    <label class="pol-field-label" for="bill_number_input" style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                                        <span>Bill # <span class="text-red-600">*</span></span>
+                                    <label class="pol-field-label" for="bill_number_input" style="display:flex;align-items:center;justify-content:flex-start;gap:5px;min-height:18px;">
                                         <span id="pol_company_serial_status" class="pol-serial-tip-wrap"></span>
+                                        <span>Bill # <span class="text-red-600">*</span></span>
                                     </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input">
@@ -676,15 +702,6 @@
                                     <input type="date" name="invoice_date" id="invoice_date_input" required
                                            value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
                                            style="font-size:12px;padding:0 7px;" class="pol-input">
-                                </div>
-                                <div class="pol-span-2">
-                                    <label class="pol-field-label" for="quarter_select">Quarter</label>
-                                    <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
-                                        <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
-                                        <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
-                                        <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
-                                        <option value="4th Qtr" {{ $initialQuarter === '4th Qtr' ? 'selected' : '' }}>4th Qtr</option>
-                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -830,8 +847,10 @@
                     o.value = h.id;
                     o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head');
                     o.setAttribute('data-code', h.code || '');
+                    o.setAttribute('data-name', h.name || '');
                     o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
                     o.setAttribute('data-spent', h.spent ?? 0);
+                    o.setAttribute('data-balance', h.released_balance ?? Math.max(0, (h.released_budget ?? 0) - (h.spent ?? 0)));
                     o.setAttribute('data-quarter', h.quarter || '');
                     o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     headSel.appendChild(o);
@@ -844,12 +863,19 @@
         function handleBudgetHeadChange() {
             const headSel = document.getElementById('budget_head_select');
             const opt = headSel?.options[headSel.selectedIndex];
+            const codeEl = document.getElementById('head_code_input');
+            const descEl = document.getElementById('head_description_input');
+            const subjEl = document.getElementById('head_of_account_hidden');
             if (opt && opt.value) {
                 const rel = parseFloat(opt.getAttribute('data-released') || '0') || 0;
                 const spent = parseFloat(opt.getAttribute('data-spent') || '0') || 0;
-                activeHeadBalance = Math.max(0, rel - spent);
+                const balAttr = opt.getAttribute('data-balance');
+                activeHeadBalance = balAttr !== null && balAttr !== '' ? parseFloat(balAttr) : Math.max(0, rel - spent);
                 const hc = opt.getAttribute('data-code') || '';
-                if (hc) document.getElementById('head_code_input').value = hc;
+                const hn = opt.getAttribute('data-name') || 'POL (Petrol, Oil & Lubricants)';
+                if (codeEl) codeEl.value = hc;
+                if (descEl) descEl.value = hn;
+                if (subjEl) subjEl.value = hc ? `${hc} - ${hn}` : hn;
                 const rawQtr = (opt.getAttribute('data-quarter') || '').trim().toLowerCase();
                 let hQtr = '';
                 if (rawQtr.includes('1st') || rawQtr === 'q1' || rawQtr === '1') hQtr = '1st Qtr';
@@ -862,6 +888,9 @@
                 }
             } else {
                 activeHeadBalance = null;
+                if (codeEl) codeEl.value = '';
+                if (descEl) descEl.value = 'POL (Petrol, Oil & Lubricants)';
+                if (subjEl) subjEl.value = 'POL (Petrol, Oil & Lubricants)';
             }
             if (typeof calcTotals === 'function') calcTotals();
         }
@@ -989,7 +1018,7 @@
                 const billNoVal = (billEl?.value || '').trim();
                 if (!compId || !serialInfo) {
                     e.preventDefault();
-                    alert('Please select a POL Supplier / Company first.');
+                    alert('Please select a Vendor Name first.');
                     compSel?.focus();
                     return false;
                 }

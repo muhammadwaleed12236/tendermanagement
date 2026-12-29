@@ -521,6 +521,13 @@ class DepartmentBudgetAllocationController extends Controller
                     'remarks' => $validated['remarks'] ?? null,
                 ]);
             } else {
+                $yearNormKey = DepartmentBudgetHeadQuarter::normalizeYearKey($year);
+                $dupHead = app(QuarterlyBudgetImportService::class)->findMatchingHead($department->id, $yearNormKey, $headCode);
+                if ($dupHead) {
+                    throw ValidationException::withMessages([
+                        'head_code' => "Duplicate Account Head '{$headCode}' already exists for {$department->name} ({$year}). Please select the existing head to edit.",
+                    ]);
+                }
                 $head = DepartmentBudgetHead::create([
                     'department_id' => $department->id,
                     'year' => $year,

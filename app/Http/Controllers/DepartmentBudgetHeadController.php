@@ -99,44 +99,39 @@ class DepartmentBudgetHeadController extends Controller
         $relVal = isset($validated['released_budget']) ? (float) $validated['released_budget'] : 0.0;
         $expVal = isset($validated['expenditure']) ? (float) $validated['expenditure'] : 0.0;
 
-        $existing = null;
-        if ($headCode !== '') {
-            $yearNormKey = DepartmentBudgetHeadQuarter::normalizeYearKey($year);
-            $existing = app(\App\Services\QuarterlyBudgetImportService::class)->findMatchingHead(
-                $department->id,
-                $yearNormKey,
-                $headCode
-            );
+        $yearNormKey = DepartmentBudgetHeadQuarter::normalizeYearKey($year);
+        $importSvc = app(\App\Services\QuarterlyBudgetImportService::class);
+        $existing = $headCode !== ''
+            ? $importSvc->findMatchingHead($department->id, $yearNormKey, $headCode)
+            : null;
+        if (!$existing) {
+            $existing = $importSvc->findMatchingHeadByName($department->id, $yearNormKey, $headName);
         }
 
         if ($existing) {
-            $existing->update([
-                'quarter' => $canonicalQuarter,
-                'head_name' => $headName,
-                'original_budget' => isset($validated['original_budget']) ? $origVal : $existing->original_budget,
-                'released_budget' => isset($validated['released_budget']) ? $relVal : $existing->released_budget,
-                'expenditure' => isset($validated['expenditure']) ? $expVal : $existing->expenditure,
-                'client_released_balance' => null,
-                'max_one_bill_limit' => array_key_exists('max_one_bill_limit', $validated)
-                    ? ((isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null)
-                    : $existing->max_one_bill_limit,
-                'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $existing->notes,
-            ]);
-            $head = $existing->fresh();
-        } else {
-            $head = DepartmentBudgetHead::create([
-                'department_id' => $department->id,
-                'year' => $year,
-                'quarter' => $canonicalQuarter,
-                'head_code' => $headCode,
-                'head_name' => $headName,
-                'original_budget' => $origVal,
-                'released_budget' => $relVal,
-                'expenditure' => $expVal,
-                'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
-                'notes' => $validated['notes'] ?? null,
-            ]);
+            $dupLabel = trim(($existing->head_code ? "[{$existing->head_code}] " : '') . $existing->head_name);
+            $dupMsg = "Duplicate entry prevented: Account Head '{$dupLabel}' already exists for {$department->name}. Please edit the existing head instead.";
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $dupMsg,
+                ], 422);
+            }
+            return back()->withInput()->with('error', $dupMsg);
         }
+
+        $head = DepartmentBudgetHead::create([
+            'department_id' => $department->id,
+            'year' => $year,
+            'quarter' => $canonicalQuarter,
+            'head_code' => $headCode,
+            'head_name' => $headName,
+            'original_budget' => $origVal,
+            'released_budget' => $relVal,
+            'expenditure' => $expVal,
+            'max_one_bill_limit' => (isset($validated['max_one_bill_limit']) && (float) $validated['max_one_bill_limit'] > 0) ? (float) $validated['max_one_bill_limit'] : null,
+            'notes' => $validated['notes'] ?? null,
+        ]);
 
         DepartmentBudgetHeadQuarter::updateOrCreate(
             [
@@ -164,6 +159,11 @@ class DepartmentBudgetHeadController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Budget head added successfully!',
+                'id' => $head->id,
+                'code' => $head->head_code,
+                'name' => $head->head_name,
+                'allocated_budget' => (float) $head->original_budget,
+                'released_budget' => (float) $head->released_budget,
                 'head' => $head,
             ]);
         }

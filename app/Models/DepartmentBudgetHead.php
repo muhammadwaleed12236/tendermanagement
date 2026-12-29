@@ -76,6 +76,73 @@ class DepartmentBudgetHead extends Model
         return max(0, (float) $this->released_budget - (float) $this->expenditure);
     }
 
+    public function isPolHead(): bool
+    {
+        return self::isPolHeadCodeOrName($this->head_code, $this->head_name);
+    }
+
+    /**
+     * Identify official POL (Petroleum, Oil, Lubricants / CNG / Generator POL) account heads.
+     */
+    public static function isPolHeadCodeOrName(?string $code, ?string $name = null): bool
+    {
+        $normCode = DepartmentBudgetHeadQuarter::normalizeHeadCode($code);
+        if (in_array($normCode, ['A03807', 'A03809', 'A03305'], true)) {
+            return true;
+        }
+
+        $lowerName = strtolower(trim((string) $name));
+        if ($lowerName === '') {
+            return false;
+        }
+
+        if (preg_match('/\b(p\.?\s*o\.?\s*l|cng)\b/i', $lowerName) === 1) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Consolidate any duplicate budget-head rows in the same department into one unique entry per normalized code/name,
+     * preferring active/positive balance rows (or preserving the explicitly edited head ID in edit mode).
+     *
+     * @param  \Illuminate\Support\Collection<int, self>  $heads
+     * @return \Illuminate\Support\Collection<int, self>
+     */
+    public static function consolidateUniqueHeads(\Illuminate\Support\Collection $heads, ?int $preserveHeadId = null): \Illuminate\Support\Collection
+    {
+        return $heads
+            ->groupBy(function (self $h) {
+                $codeKey = DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code);
+                if ($codeKey !== '') {
+                    return 'CODE:' . $codeKey;
+                }
+                return 'NAME:' . strtolower(preg_replace('/\s+/', ' ', trim((string) $h->head_name)));
+            })
+            ->map(function (\Illuminate\Support\Collection $group) use ($preserveHeadId) {
+                if ($preserveHeadId && $group->contains(fn (self $h) => (int) $h->id === $preserveHeadId)) {
+                    return $group->first(fn (self $h) => (int) $h->id === $preserveHeadId);
+                }
+                return $group->sort(function (self $a, self $b) {
+                    $aHasBal = ((float) $a->released_balance > 0.009) ? 1 : 0;
+                    $bHasBal = ((float) $b->released_balance > 0.009) ? 1 : 0;
+                    if ($aHasBal !== $bHasBal) {
+                        return $bHasBal <=> $aHasBal;
+                    }
+                    $qA = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($a->quarter) ?? 0;
+                    $qB = DepartmentBudgetHeadQuarter::normalizeQuarterNumber($b->quarter) ?? 0;
+                    if ($qA !== $qB) {
+                        return $qB <=> $qA;
+                    }
+                    $cmpTime = ($b->updated_at?->timestamp ?? 0) <=> ($a->updated_at?->timestamp ?? 0);
+                    return $cmpTime !== 0 ? $cmpTime : ($b->id <=> $a->id);
+                })->first();
+            })
+            ->filter()
+            ->values();
+    }
+
     /**
      * Calculated remaining unreleased ceiling for this head
      */

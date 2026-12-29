@@ -2248,6 +2248,22 @@
 
                 window.closeConfirmDeleteModal = closeModal;
 
+                window.confirmDelete = function (form, message) {
+                    if (!form) return false;
+                    if (form.dataset && form.dataset.confirmedDelete === '1') {
+                        form.dataset.confirmedDelete = '';
+                        return true;
+                    }
+                    window.openConfirmDeleteModal(
+                        message || (form.dataset && form.dataset.confirmDeleteMsg) || 'Are you sure you want to delete this record?',
+                        function () {
+                            if (form.dataset) form.dataset.confirmedDelete = '1';
+                            form.submit();
+                        }
+                    );
+                    return false;
+                };
+
                 if (okBtn) {
                     okBtn.addEventListener('click', function () {
                         const cb = pendingCallback;

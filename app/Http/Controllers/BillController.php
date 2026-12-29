@@ -808,17 +808,26 @@ class BillController extends Controller
         } elseif ($department->budgetHeads()->exists()) {
             $hc = trim((string) ($validated['head_code'] ?? ''));
             $hd = trim((string) ($validated['head_description'] ?? ''));
-            $deptHeads = $department->budgetHeads()->with('quarters')->get();
-            if ($hc !== '') {
-                $normHc = \App\Models\DepartmentBudgetHeadQuarter::normalizeHeadCode($hc);
-                $budgetHead = $deptHeads->first(fn ($h) => \App\Models\DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code) === $normHc);
-            }
-            if (!$budgetHead && $hd !== '') {
-                $budgetHead = $deptHeads->first(fn ($h) => strcasecmp(trim((string) $h->head_name), $hd) === 0);
-            }
-            if (!$budgetHead) {
-                $errorMsg = 'Please select a valid Head / Product with an active released budget before saving this bill.';
-                return back()->withInput()->withErrors(['budget_head_id' => $errorMsg])->with('error', $errorMsg);
+            $allDeptHeads = $department->budgetHeads()->with('quarters')->get();
+            $isPolSubmission = !empty($validated['pol_table_type']) || $isAlMehranPol;
+            $deptHeads = $isPolSubmission
+                ? $allDeptHeads->filter(fn ($h) => $h->isPolHead())->values()
+                : $allDeptHeads->reject(fn ($h) => $h->isPolHead())->values();
+
+            if ($deptHeads->isNotEmpty()) {
+                if ($hc !== '') {
+                    $normHc = \App\Models\DepartmentBudgetHeadQuarter::normalizeHeadCode($hc);
+                    $budgetHead = $deptHeads->first(fn ($h) => \App\Models\DepartmentBudgetHeadQuarter::normalizeHeadCode($h->head_code) === $normHc);
+                }
+                if (!$budgetHead && $hd !== '') {
+                    $budgetHead = $deptHeads->first(fn ($h) => strcasecmp(trim((string) $h->head_name), $hd) === 0);
+                }
+                if (!$budgetHead) {
+                    $errorMsg = $isPolSubmission
+                        ? 'Please select a valid POL Account Head (CNG, POL Charges, or POL for Generator) with an active released budget before saving this bill.'
+                        : 'Please select a valid Head / Product with an active released budget before saving this bill.';
+                    return back()->withInput()->withErrors(['budget_head_id' => $errorMsg])->with('error', $errorMsg);
+                }
             }
         }
 
@@ -943,6 +952,48 @@ class BillController extends Controller
             : ($headCode ? ($headCode . ($headDesc ? ' - ' . $headDesc : '')) : ($headDesc ?: 'Cost of Other Stores'));
 
         $resolvedBudgetHeadId = $budgetHead?->id ?? ($validated['budget_head_id'] ?? null);
+
+        if (!empty($validated['pol_table_type'])) {
+            $incomingItemSig = collect($itemsData)->map(function ($it) {
+                return implode('|', [
+                    (string) ($it['item_date'] ?? ''),
+                    strtolower(trim((string) ($it['vehicle_no'] ?? ''))),
+                    strtolower(trim((string) ($it['fuel_type'] ?? ''))),
+                    round((float) ($it['quantity'] ?? 0), 3),
+                    round((float) ($it['unit_price'] ?? 0), 2),
+                    round((float) ($it['total_price'] ?? 0), 2),
+                ]);
+            })->sort()->implode('||');
+
+            $candidatePolBills = Bill::with('items')
+                ->where('department_id', $department->id)
+                ->where('pol_table_type', $validated['pol_table_type'])
+                ->whereDate('invoice_date', $validated['invoice_date'])
+                ->where('net_amount', $totalPayable)
+                ->where('status', '!=', 'cancelled')
+                ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+                ->when($resolvedBudgetHeadId, fn ($q) => $q->where('budget_head_id', $resolvedBudgetHeadId))
+                ->get();
+
+            foreach ($candidatePolBills as $existingPolBill) {
+                $existingSig = $existingPolBill->items->map(function ($it) {
+                    $d = $it->item_date ? (string) \Carbon\Carbon::parse($it->item_date)->toDateString() : '';
+                    return implode('|', [
+                        $d,
+                        strtolower(trim((string) ($it->vehicle_no ?? ''))),
+                        strtolower(trim((string) ($it->fuel_type ?? ''))),
+                        round((float) ($it->quantity ?? 0), 3),
+                        round((float) ($it->unit_price ?? 0), 2),
+                        round((float) ($it->total_price ?? 0), 2),
+                    ]);
+                })->sort()->implode('||');
+
+                if ($incomingItemSig !== '' && $incomingItemSig === $existingSig) {
+                    $dupPolMsg = "Duplicate POL bill entry prevented: An identical POL bill (#{$existingPolBill->bill_number}) with the same account head, date, amount, and line items already exists.";
+                    return back()->withInput()->with('error', $dupPolMsg);
+                }
+            }
+        }
 
         $costCenter = !empty($validated['cost_center']) 
             ? trim($validated['cost_center']) 

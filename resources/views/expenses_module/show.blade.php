@@ -139,23 +139,26 @@
         .exp-pi-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: 38px;
-            row-gap: 2px;
+            column-gap: 12px;
+            row-gap: 6px;
+            padding: 4px 0;
+            width: 100%;
         }
-        @media (max-width: 768px) {
+        @media (max-width: 1180px) {
             .exp-pi-list {
                 grid-template-columns: 1fr;
             }
         }
         .exp-pi-row {
             display: grid;
-            grid-template-columns: 165px 14px minmax(0, 1fr);
+            grid-template-columns: 128px 8px minmax(0, 1fr);
             align-items: center;
-            padding: 8px 4px;
+            gap: 2px;
+            padding: 11px 2px;
             border-bottom: 1px solid #EEF2F7;
         }
         .exp-pi-row:last-child { border-bottom: none; }
-        @media (min-width: 769px) {
+        @media (min-width: 1181px) {
             .exp-pi-row:nth-last-child(2):nth-child(odd) {
                 border-bottom: none;
             }
@@ -163,50 +166,58 @@
         .exp-pi-k {
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            font-size: 13px;
+            gap: 5px;
+            font-size: 11.2px;
             font-weight: 700;
             color: #334155;
             min-width: 0;
+            white-space: nowrap;
         }
         .exp-pi-ico {
-            width: 26px;
-            height: 26px;
-            border-radius: 7px;
+            width: 21px;
+            height: 21px;
+            border-radius: 6px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
+            font-size: 10.5px;
             flex-shrink: 0;
         }
-        .exp-pi-c { font-weight: 800; color: #64748B; text-align: center; }
+        .exp-pi-c { font-weight: 800; color: #64748B; text-align: center; font-size: 11.5px; }
         .exp-pi-v { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
         .exp-pi-pill {
             display: inline-flex;
             align-items: center;
-            padding: 4px 11px;
-            border-radius: 7px;
-            font-size: 12.5px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            font-size: 11.2px;
             font-weight: 800;
-            line-height: 1.3;
+            line-height: 1.25;
             border: 1.5px solid #CBD5E1;
             background: #F8FAFC;
             color: #0F172A;
+            max-width: 100%;
             word-break: break-word;
+        }
+        .exp-pi-list .exp-badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            white-space: nowrap;
         }
         .exp-pi-pill.is-blue { background: #EFF6FF; border-color: #93C5FD; color: #0866D9; }
         .exp-pi-pill.is-green { background: #ECFDF5; border-color: #86EFAC; color: #15803D; }
         .exp-pi-pill.is-mint { background: #F0FDF4; border-color: #86EFAC; color: #065F46; }
         .exp-pi-pill.is-red { background: #FEF2F2; border-color: #FCA5A5; color: #DC2626; }
         .exp-desc-box {
+            flex: 1 1 auto;
             border: 1.5px solid #93C5FD;
             border-radius: 10px;
             background: #F8FBFF;
-            padding: 10px 14px;
-            min-height: 44px;
+            padding: 10px 13px;
+            min-height: 46px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             box-shadow: inset 0 1px 2px rgba(21, 101, 192, 0.04);
         }
         .exp-desc-box.is-remarks {
@@ -215,15 +226,16 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
         .exp-desc-title {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 800;
             color: #0866D9;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
         .exp-desc-group {
+            flex: 1 1 0;
             display: flex;
             flex-direction: column;
         }
@@ -320,8 +332,8 @@
                 @endforeach
             </div>
 
-            {{-- 3. FULL-WIDTH STACKED CARDS: PAYMENT INFORMATION & DESCRIPTION & DETAILS (Matching P1-P4 Reference) --}}
-            <div style="display:flex;flex-direction:column;gap:18px;margin-bottom:18px;">
+            {{-- 3. SEPARATE SIDE-BY-SIDE CARDS: PAYMENT INFORMATION & DESCRIPTION & DETAILS (1 Row) --}}
+            <div class="exp-detail-grid" style="margin-bottom:18px;">
                 {{-- Card 1: Payment Information --}}
                 <div class="exp-lock-card">
                     <div class="exp-lock-strip">
@@ -335,7 +347,7 @@
                             <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
-                    <div class="dcc-card-body">
+                    <div class="dcc-card-body" style="padding:18px 16px;display:flex;align-items:center;flex:1 1 auto;">
                         <div class="exp-pi-list">
                             @foreach($paymentInfoRows as $row)
                                 <div class="exp-pi-row">
@@ -372,7 +384,7 @@
                             @endforeach
 
                             @if($isOverpaid)
-                                <div style="grid-column:1 / -1;margin-top:8px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
+                                <div style="margin-top:8px;padding:10px 12px;border-radius:9px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:12.5px;font-weight:700;">
                                     <i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i> Overpayment Flagged: Paid exceeds bill by PKR {{ number_format(abs($remSigned), 2) }} (Remaining Balance: PKR {{ number_format($remSigned, 2) }})
                                 </div>
                             @endif
@@ -393,7 +405,7 @@
                             <svg class="exp-lock-cap is-themed" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                         </div>
                     </div>
-                    <div class="dcc-card-body" style="display:flex;flex-direction:column;gap:14px;flex:1 1 auto;">
+                    <div class="dcc-card-body" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto;">
                         <div class="exp-desc-group">
                             <div class="exp-desc-title">
                                 <i class="fa-solid fa-align-left"></i>
@@ -494,7 +506,7 @@
                         <div class="exp-lock-tab-group">
                             <div class="exp-lock-tab is-themed" style="min-width:220px;">
                                 <span class="exp-lock-tab-ico" aria-hidden="true">
-                                    <i class="fa-solid fa-shield-check"></i>
+                                    <i class="fa-solid fa-circle-check"></i>
                                 </span>
                                 <span>Record Status</span>
                             </div>
