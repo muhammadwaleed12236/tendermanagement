@@ -267,7 +267,7 @@
                                                                 <button type="button"
                                                                         class="exp-circle-act is-del"
                                                                         title="Delete Permanently (Admin)"
-                                                                        onclick="const f=document.getElementById('del-cf-exp-{{ $row['id'] }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('{{ $delPrompt }}', () => f.submit()); } else if (confirm('{{ $delPrompt }}')) { f.submit(); }">
+                                                                        onclick="const f=document.getElementById('del-cf-exp-{{ $row['id'] }}'); window.openConfirmDeleteModal('{{ $delPrompt }}', () => f.submit());">
                                                                     <i class="fa-solid fa-trash-can"></i>
                                                                 </button>
                                                             </form>
@@ -286,7 +286,7 @@
                                                                     <button type="button"
                                                                             class="exp-circle-act is-del"
                                                                             title="Delete Entry"
-                                                                            onclick="const f=document.getElementById('del-cf-exp-{{ $row['id'] }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($row['form_id']) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($row['form_id']) }}?')) { f.submit(); }">
+                                                                            onclick="const f=document.getElementById('del-cf-exp-{{ $row['id'] }}'); window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($row['form_id']) }}?', () => f.submit());">
                                                                         <i class="fa-solid fa-trash-can"></i>
                                                                     </button>
                                                                 </form>
@@ -312,7 +312,7 @@
                                                             <button type="button"
                                                                     class="exp-circle-act is-del"
                                                                     title="Delete Credit Entry"
-                                                                    onclick="const f=document.getElementById('del-cf-row-{{ $row['id'] }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($row['form_id']) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($row['form_id']) }}?')) { f.submit(); }">
+                                                                    onclick="const f=document.getElementById('del-cf-row-{{ $row['id'] }}'); window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($row['form_id']) }}?', () => f.submit());">
                                                                 <i class="fa-solid fa-trash-can"></i>
                                                             </button>
                                                         </form>

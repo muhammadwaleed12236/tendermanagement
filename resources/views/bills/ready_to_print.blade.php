@@ -580,7 +580,7 @@
                                                 <span style="font-size:5.5px;font-weight:800;color:#0F172A;">{{ $previewTarget ? '#' . $previewTarget->bill_number : '#—' }} @if($miniTaxText) &bull; {{ $miniTaxText }} @endif</span>
                                             </div>
                                             <div style="font-size:5px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                                {{ $previewTarget?->department?->name ? Str::limit($previewTarget->department->name, 26) : 'Department Billing Invoice' }}
+                                                {{ ($previewTarget?->department?->name ?: $previewTarget?->department_name) ? Str::limit($previewTarget?->department?->name ?: $previewTarget?->department_name, 26) : 'Department Billing Invoice' }}
                                             </div>
 
                                             <table class="rtp-mini-table">

@@ -19,13 +19,15 @@
     <div class="erp-topbar-inner">
         <!-- Left: Sidebar Hamburger Toggle + White AME Pill Logo + Corporate Title -->
         <div class="erp-topbar-left">
-            <button type="button"
-                    class="erp-sidebar-toggle"
-                    @click="if (window.innerWidth >= 1024) { sidebarCollapsed = !sidebarCollapsed; localStorage.setItem('erp_sidebar_collapsed', sidebarCollapsed ? '1' : '0'); } else { sidebarOpen = !sidebarOpen; }"
-                    title="Toggle Sidebar"
-                    aria-label="Toggle Sidebar">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            @if(empty($hideSidebar))
+                <button type="button"
+                        class="erp-sidebar-toggle"
+                        @click="if (window.innerWidth >= 1024) { sidebarCollapsed = !sidebarCollapsed; localStorage.setItem('erp_sidebar_collapsed', sidebarCollapsed ? '1' : '0'); } else { sidebarOpen = !sidebarOpen; }"
+                        title="Toggle Sidebar"
+                        aria-label="Toggle Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            @endif
 
             <a href="{{ route('dashboard') }}" class="erp-brand-link">
                 <span class="erp-brand-logo-wrap">

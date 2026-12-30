@@ -756,7 +756,7 @@
                                                         <button type="button"
                                                                 class="tr-act-btn tr-act-delete"
                                                                 title="Delete Rate"
-                                                                onclick="const f=document.getElementById('{{ $delFuelFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete fuel rate record for {{ $r->rate_date->format('d-m-Y') }}?',()=>f.submit());}else if(confirm('Are you sure you want to delete this fuel rate record?')){f.submit();}">
+                                                                onclick="const f=document.getElementById('{{ $delFuelFormId }}'); window.openConfirmDeleteModal('Are you sure you want to delete fuel rate record for {{ $r->rate_date->format('d-m-Y') }}?', ()=>f.submit());">
                                                             <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                         </button>
                                                     </form>
@@ -815,11 +815,7 @@
                                 });
                                 form.submit();
                             };
-                            if (typeof window.openConfirmDeleteModal === 'function') {
-                                window.openConfirmDeleteModal('Are you sure you want to delete ' + checked.length + ' selected fuel rate record(s)?', doSubmit);
-                            } else if (confirm('Delete ' + checked.length + ' selected fuel rate record(s)?')) {
-                                doSubmit();
-                            }
+                            window.openConfirmDeleteModal('Are you sure you want to delete ' + checked.length + ' selected fuel rate record(s)?', doSubmit);
                         }
                     </script>
                 @endif
@@ -1065,7 +1061,7 @@
 
                             <form action="{{ route('fuel-rates.import.undo') }}" method="POST"
                                   style="display:flex;"
-                                  onsubmit="return confirm('Rollback the last Excel fuel rate import?')">
+                                  data-confirm="Rollback the last Excel fuel rate import?" data-confirm-variant="warning">
                                 @csrf
                                 <button type="submit" {{ empty($canUndoImport) ? 'disabled' : '' }}
                                         style="width:100%;"

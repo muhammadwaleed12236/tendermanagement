@@ -218,7 +218,7 @@
                                             <a href="{{ route('expenses.show', $exp) }}" class="px-2.5 py-1 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
                                                 Voucher
                                             </a>
-                                            <form method="POST" action="{{ route('expenses.destroy', $exp) }}" onsubmit="return confirm('Delete this expense voucher? If paid via bank, balance will be reverted.');" class="inline">
+                                            <form method="POST" action="{{ route('expenses.destroy', $exp) }}" data-confirm-delete="Delete this expense voucher? If paid via bank, balance will be reverted." class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">

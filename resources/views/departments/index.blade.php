@@ -603,7 +603,7 @@
                                     @if(Auth::user()->isAdmin() || Auth::user()->hasPermission('departments.manage'))
                                         <a href="{{ route('departments.edit', $dept) }}" class="tr-act-btn tr-act-edit" title="Edit"><i class="fa-solid fa-pen text-[11px]"></i></a>
                                         <form method="POST" action="{{ route('departments.destroy', $dept) }}"
-                                              onsubmit="return window.confirmDelete(this, 'Are you sure you want to delete {{ $dept->name }}?')">
+                                              onsubmit="return window.confirmDelete(this, 'Delete department {{ addslashes($dept->name) }} and its budget allocations? Existing Bills will remain permanently preserved and locked.')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="tr-act-btn tr-act-delete" title="Delete"><i class="fa-solid fa-trash-can text-[12px]"></i></button>
@@ -663,7 +663,7 @@
                                                     <i class="fa-solid fa-pen text-[11px]"></i>
                                                 </a>
                                                 <form method="POST" action="{{ route('departments.destroy', $dept) }}"
-                                                      onsubmit="return window.confirmDelete(this, 'Are you sure you want to delete {{ $dept->name }}?')">
+                                                      onsubmit="return window.confirmDelete(this, 'Delete department {{ addslashes($dept->name) }} and its budget allocations? Existing Bills will remain permanently preserved and locked.')">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="tr-act-btn tr-act-delete" title="Delete Department">

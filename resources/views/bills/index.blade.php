@@ -239,10 +239,10 @@
                                     </td>
                                     <td class="p-4">
                                         <span class="font-semibold text-slate-800 block">
-                                            {{ $bill->department ? $bill->department->name : 'General' }}
+                                            {{ $bill->department ? $bill->department->name : ($bill->department_name ?: 'General') }}
                                         </span>
                                         <span class="font-mono text-xs font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded mt-0.5 inline-block">
-                                            {{ $bill->department ? $bill->department->code : 'N/A' }}
+                                            {{ $bill->cost_center ?: ($bill->department ? $bill->department->code : 'N/A') }}
                                         </span>
                                     </td>
                                     <td class="p-4">

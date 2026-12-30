@@ -544,7 +544,10 @@
                                         <i class="fa-solid fa-star" style="font-size:10px;"></i> Primary Default
                                     </span>
                                 @endif
-                                <a href="{{ route('companies.letterhead', $comp) }}" class="lh-btn-primary">
+                                <a href="{{ route('companies.letterhead', $comp) }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="lh-btn-primary">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                     <span>Customize Letterhead &amp; Body</span>
                                 </a>

@@ -313,8 +313,11 @@
         .bsn-btn-blue { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; border-color: #0052B4; }
         .bsn-btn-green { background: #16A34A; color: #FFFFFF; border-color: #15803D; }
         .bsn-btn-navy { background: #0F294A; color: #FFFFFF; border-color: #0B2863; }
+        .bsn-btn-red { background: #DC2626; color: #FFFFFF; border-color: #B91C1C; }
+        .bsn-btn-red:hover { background: #B91C1C; }
         .bsn-btn-outline { background: #FFFFFF; color: #0B2863; border-color: #9DC0EC; }
         .bsn-btn-outline:hover { background: #EFF6FF; }
+        .bsn-chk { width: 16px; height: 16px; accent-color: #0052B4; cursor: pointer; vertical-align: middle; margin: 0; }
 
         /* Lock PDF Rounded Separated Center Table */
         .bsn-table-wrap { padding: 14px 16px; }
@@ -483,6 +486,8 @@
          x-data="billSerialManager({
             companiesCount: {{ $totalCompanies }},
             initialCompanyId: {{ (int) $selectedModalCompanyId }},
+            billOnlyCompanyIds: @json($billOnlyCompanyIds ?? []),
+            pageIds: @json($records->pluck('id')->map(fn ($id) => (string) $id)->values()->all()),
             initialStats: { total: {{ $modalCompTotal }}, available: {{ $modalCompAvail }}, used: {{ $modalCompUsed }} },
             statsUrl: '{{ route('bill-serials.company-stats') }}',
             parseUrl: '{{ route('bill-serials.parse') }}',
@@ -536,6 +541,10 @@
                         <i class="fa-solid fa-shield-check"></i>
                         <span>Total Records: {{ number_format($totalRecords) }}</span>
                     </div>
+                    <button type="button" @click="openSingleModal()" class="bsn-banner-cta" style="background:#ECFDF5;border-color:#86EFAC;color:#15803D;">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Single</span>
+                    </button>
                     <button type="button" @click="openImportModal()" class="bsn-banner-cta">
                         <i class="fa-solid fa-file-import"></i>
                         <span>+ Import / Paste from Excel</span>
@@ -596,6 +605,10 @@
                     </div>
 
                     <div class="bsn-strip-right no-print">
+                        <button type="button" x-show="selectedIds.length > 0" x-cloak @click="confirmBulkDelete()" class="bsn-btn bsn-btn-red">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Delete Selected (<span x-text="selectedIds.length"></span>)</span>
+                        </button>
                         <a href="{{ route('bill-serials.index') }}" class="bsn-btn bsn-btn-blue">
                             <i class="fa-solid fa-arrows-rotate"></i>
                             <span>Refresh</span>
@@ -667,11 +680,24 @@
                 </form>
 
                 <!-- Data Table -->
+                <form id="bsnBulkDeleteForm" method="POST" action="{{ route('bill-serials.bulk-destroy') }}" style="display:none;">
+                    @csrf
+                    @method('DELETE')
+                    <div id="bsnBulkDeleteInputs"></div>
+                </form>
                 <div class="bsn-table-wrap">
                     <div class="bsn-table-outer">
                         <table class="bsn-table">
                             <thead>
                                 <tr>
+                                    <th style="width:42px;white-space:nowrap;" class="no-print">
+                                        <input type="checkbox"
+                                               id="bsnSelectAll"
+                                               class="bsn-chk"
+                                               :checked="pageIds.length > 0 && selectedIds.length === pageIds.length"
+                                               @change="toggleSelectAll($event.target.checked)"
+                                               title="Select All Rows">
+                                    </th>
                                     <th style="width:68px;white-space:nowrap;">Sr. No.</th>
                                     <th>Company</th>
                                     <th>Bill No.</th>
@@ -690,10 +716,17 @@
                                         $isFrozen = $rec->status === 'frozen';
                                     @endphp
                                     <tr>
+                                        <td class="no-print">
+                                            <input type="checkbox"
+                                                   class="bsn-chk bsn-row-chk"
+                                                   value="{{ $rec->id }}"
+                                                   x-model="selectedIds"
+                                                   aria-label="Select Bill No. {{ $rec->bill_no }}">
+                                        </td>
                                         <td style="color:#475569;font-weight:700;">{{ str_pad((string) $rowNum, 2, '0', STR_PAD_LEFT) }}</td>
                                         <td style="font-weight:700;color:#0B2863;">{{ $rec->company?->company_name ?? '-' }}</td>
                                         <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800;">{{ $rec->bill_no }}</td>
-                                        <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700;">{{ $rec->serial_no }}</td>
+                                        <td style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700;">{{ $rec->serial_no ?: '-' }}</td>
                                         <td>
                                             @if($isFrozen)
                                                 <span class="bsn-pill bsn-pill-frozen">
@@ -713,28 +746,24 @@
                                             {{ $rec->remarks ?: ($isFrozen ? 'Auto Locked' : 'Available') }}
                                         </td>
                                         <td class="no-print">
-                                            @if(!$isFrozen || Auth::user()->isAdmin())
-                                                <form id="del-bsn-{{ $rec->id }}" method="POST" action="{{ route('bill-serials.destroy', $rec) }}" style="margin:0;display:inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="button"
-                                                            onclick="confirmDeleteBsn('del-bsn-{{ $rec->id }}', '{{ $rec->bill_no }}')"
-                                                            class="bsn-circle-del"
-                                                            title="Delete Record">
-                                                        <i class="fa-solid fa-trash-can"></i>
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <span style="color:#94A3B8;" title="Permanently Locked"><i class="fa-solid fa-lock"></i></span>
-                                            @endif
+                                            <form id="del-bsn-{{ $rec->id }}" method="POST" action="{{ route('bill-serials.destroy', $rec) }}" style="margin:0;display:inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button"
+                                                        onclick="confirmDeleteBsn('del-bsn-{{ $rec->id }}', '{{ $rec->bill_no }}')"
+                                                        class="bsn-circle-del"
+                                                        title="Delete Record (Locked in Backend)">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" style="padding:38px 16px;color:#64748B;">
+                                        <td colspan="10" style="padding:38px 16px;color:#64748B;">
                                             <div style="font-size:32px;color:#1D4ED8;margin-bottom:8px;"><i class="fa-solid fa-hashtag"></i></div>
                                             <div style="font-size:15px;font-weight:800;color:#0B2863;">No Bill &amp; Serial Number Records Found</div>
-                                            <div style="font-size:12.5px;margin-top:4px;">Click <strong>"+ Import / Paste from Excel"</strong> above to load numbers for any company.</div>
+                                            <div style="font-size:12.5px;margin-top:4px;">Click <strong>"Add Single"</strong> or <strong>"+ Import / Paste from Excel"</strong> above to add numbers for any company.</div>
                                         </td>
                                     </tr>
                                 @endforelse
@@ -805,7 +834,7 @@
                         <div style="background:#FFFFFF;border:1.5px solid #9DC0EC;border-radius:12px;padding:11px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
                             <div style="display:flex;align-items:center;gap:10px;flex:1 1 320px;">
                                 <label style="font-size:13px;font-weight:800;color:#0B2863;white-space:nowrap;">Select Company:</label>
-                                <select name="company_id" x-model="selectedCompanyId" @change="fetchCompanyStats()" class="bsn-select" style="flex:1;min-width:220px;" required>
+                                <select name="company_id" x-model="selectedCompanyId" @change="onCompanyChange()" class="bsn-select" style="flex:1;min-width:220px;" required>
                                     @foreach($companies as $comp)
                                         <option value="{{ $comp->id }}">{{ $comp->company_name }}</option>
                                     @endforeach
@@ -856,14 +885,18 @@
                                     <svg class="bsn-curved-cap" style="min-height:40px;" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                                 </div>
                                 <div class="bsn-strip-right" style="font-size:11.5px;font-weight:600;color:#475569;">
-                                    Copy Bill No. and Serial No. columns from Excel and paste here (Tab separated)
+                                    <span x-text="isBillOnlyCompany() ? 'Copy Bill No. column only from Excel and paste here (Single column — No Serial No.)' : 'Copy Bill No. and Serial No. columns from Excel and paste here (2 columns, Tab separated)'"></span>
+                                    <button type="button" @click="clearPaste()" x-show="rawText.length > 0 || previewRows.length > 0" class="bsn-btn bsn-btn-outline" style="height:28px;padding:0 10px;font-size:11.5px;color:#DC2626;border-color:#FCA5A5;">
+                                        <i class="fa-solid fa-eraser"></i>
+                                        <span>Clear</span>
+                                    </button>
                                 </div>
                             </div>
 
-                            <div style="padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:12px;align-items:stretch;">
+                            <div style="padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:12px;align-items:stretch;">
                                 <textarea name="raw_text"
                                           x-model="rawText"
-                                          placeholder="1001&#9;5001&#10;1002&#9;5002&#10;1003&#9;5003&#10;1004&#9;5004"
+                                          :placeholder="isBillOnlyCompany() ? '90339\n90347\n90358\n90364' : '1001\t5001\n1002\t5002\n1003\t5003\n1004\t5004'"
                                           class="bsn-paste-area"
                                           style="min-height:118px;"
                                           required></textarea>
@@ -871,15 +904,26 @@
                                 <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:118px;">
                                     <div style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:10px;padding:10px 12px;text-align:center;">
                                         <div style="font-size:12.5px;font-weight:800;color:#0052B4;"><i class="fa-solid fa-circle-info" style="margin-right:4px;"></i>Format Guide:</div>
-                                        <div style="font-size:12px;font-weight:700;color:#0B2863;margin-top:4px;">Bill No. \t Serial No.</div>
-                                        <div style="font-size:11px;color:#475569;margin-top:2px;line-height:1.35;">(Separate with Tab, Comma or Space)</div>
+                                        <div style="font-size:12px;font-weight:700;color:#0B2863;margin-top:4px;" x-text="isBillOnlyCompany() ? 'Bill No. (1 Column Only)' : 'Bill No. \\t Serial No. (2 Columns)'"></div>
+                                        <div style="font-size:11px;color:#475569;margin-top:2px;line-height:1.35;" x-text="isBillOnlyCompany() ? '(One Bill No. per line — No Sales Tax Serial)' : '(Separate with Tab, Comma or Space)'"></div>
                                     </div>
-                                    <button type="button" @click="parseLines()" class="bsn-btn bsn-btn-blue" style="width:100%;height:38px;flex-shrink:0;" :disabled="parsing">
-                                        <i class="fa-solid fa-table"></i>
-                                        <span x-text="parsing ? 'Parsing...' : 'Load from Excel'"></span>
-                                    </button>
+                                    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;flex-shrink:0;">
+                                        <button type="button" @click="parseLines()" class="bsn-btn bsn-btn-blue" style="width:100%;height:38px;" :disabled="parsing">
+                                            <i class="fa-solid fa-table"></i>
+                                            <span x-text="parsing ? 'Parsing...' : 'Load from Excel'"></span>
+                                        </button>
+                                        <button type="button" @click="clearPaste()" class="bsn-btn bsn-btn-outline" style="height:38px;padding:0 13px;color:#DC2626;border-color:#FCA5A5;" title="Clear pasted text & preview">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                            <span>Clear</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div x-show="schemaErrorText !== ''" x-cloak style="background:#FEF2F2;border:1.5px solid #FCA5A5;color:#991B1B;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size:15px;"></i>
+                            <span x-text="schemaErrorText"></span>
                         </div>
 
                         <!-- Preview Table + Freeze Used Numbers Info Card -->
@@ -964,7 +1008,7 @@
                     </div>
 
                     <div style="background:#FFFFFF;border-top:1.5px solid #D5E5F7;padding:12px 20px;display:flex;justify-content:flex-end;gap:10px;">
-                        <button type="submit" class="bsn-btn bsn-btn-green" :disabled="previewRows.length > 0 && parsedSummary.valid === 0">
+                        <button type="submit" class="bsn-btn bsn-btn-green" :disabled="(previewRows.length > 0 && parsedSummary.valid === 0) || parsedSummary.schema_errors > 0">
                             <i class="fa-solid fa-check"></i><span>Confirm &amp; Save</span>
                         </button>
                         <button type="button" @click="importOpen = false" class="bsn-btn bsn-btn-outline">
@@ -1016,34 +1060,252 @@
                 </div>
             </div>
         </div>
+
+        <!-- ==================================================================
+             SCREEN 3 MODAL: ADD SINGLE BILL & SERIAL NUMBER
+             ================================================================== -->
+        <div x-show="singleOpen" x-cloak class="bsn-modal-backdrop" style="z-index:65;display:none;">
+            <div @click.outside="singleOpen = false" class="bsn-modal-dialog" style="max-width:560px;">
+                <div class="bsn-modal-head">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="bsn-banner-icon" style="width:40px;height:40px;font-size:18px;">
+                            <i class="fa-solid fa-hashtag"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin:0;font-size:16.5px;font-weight:800;">Add Single Bill &amp; Serial Number</h3>
+                            <p style="margin:2px 0 0;font-size:12px;color:#E3F2FD;">Add an individual Bill No. (and Serial No. when applicable)</p>
+                        </div>
+                    </div>
+                    <button type="button" @click="singleOpen = false"
+                            style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.16);color:#FFFFFF;font-size:18px;cursor:pointer;">&times;</button>
+                </div>
+
+                <form method="POST" action="{{ route('bill-serials.store-single') }}" style="display:flex;flex-direction:column;overflow:hidden;">
+                    @csrf
+                    <div class="bsn-modal-body" style="gap:12px;">
+                        <div class="bsn-filter-group">
+                            <label class="bsn-filter-lbl" for="single_company_select">Select Company <span style="color:#DC2626;">*</span></label>
+                            <select id="single_company_select" name="company_id" x-model="singleCompanyId" @change="onSingleCompanyChange()" class="bsn-select" style="width:100%;" required>
+                                @foreach($companies as $comp)
+                                    <option value="{{ $comp->id }}">{{ $comp->company_name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:9px 12px;text-align:center;">
+                            <div>
+                                <div style="font-size:11px;font-weight:700;color:#475569;">Total</div>
+                                <div style="font-size:15px;font-weight:800;color:#0B2863;" x-text="(singleStats.total || 0).toLocaleString()"></div>
+                            </div>
+                            <div style="border-left:1px solid #BFDBFE;border-right:1px solid #BFDBFE;">
+                                <div style="font-size:11px;font-weight:700;color:#475569;">Available</div>
+                                <div style="font-size:15px;font-weight:800;color:#15803D;" x-text="(singleStats.available || 0).toLocaleString()"></div>
+                            </div>
+                            <div>
+                                <div style="font-size:11px;font-weight:700;color:#475569;">Used</div>
+                                <div style="font-size:15px;font-weight:800;color:#6D28D9;" x-text="(singleStats.used || 0).toLocaleString()"></div>
+                            </div>
+                        </div>
+
+                        <div :style="{ display: 'grid', gap: '12px', gridTemplateColumns: isSingleBillOnly() ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))' }">
+                            <div class="bsn-filter-group">
+                                <label class="bsn-filter-lbl" for="single_bill_no_input">Bill No. <span style="color:#DC2626;">*</span></label>
+                                <input id="single_bill_no_input" type="text" name="bill_no" x-model="singleBillNo"
+                                       @input.debounce.250ms="checkSingleAvailability()"
+                                       placeholder="e.g. 93370"
+                                       class="bsn-input" style="width:100%;font-family:ui-monospace,monospace;" required>
+                            </div>
+
+                            <div class="bsn-filter-group" x-show="!isSingleBillOnly()">
+                                <label class="bsn-filter-lbl" for="single_serial_no_input">Serial No. <span style="color:#DC2626;">*</span></label>
+                                <input id="single_serial_no_input" type="text" name="serial_no" x-model="singleSerialNo"
+                                       :required="!isSingleBillOnly()"
+                                       @input.debounce.250ms="checkSingleAvailability()"
+                                       placeholder="e.g. 5001"
+                                       class="bsn-input" style="width:100%;font-family:ui-monospace,monospace;">
+                            </div>
+                        </div>
+
+                        <div x-show="isSingleBillOnly()" x-cloak style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;color:#1D4ED8;display:flex;align-items:center;gap:8px;">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Al-Mehran Gasoline uses Bill No. only — Serial No. is not applicable.</span>
+                        </div>
+
+                        <div x-show="singleCheckStatus === 'free'" x-cloak style="background:#ECFDF5;border:1.5px solid #86EFAC;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;color:#15803D;display:flex;align-items:center;gap:8px;">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span x-text="singleCheckMessage"></span>
+                        </div>
+
+                        <div x-show="singleCheckStatus === 'blocked'" x-cloak style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;color:#991B1B;display:flex;align-items:center;gap:8px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span x-text="singleCheckMessage"></span>
+                        </div>
+                    </div>
+
+                    <div style="background:#FFFFFF;border-top:1.5px solid #D5E5F7;padding:12px 18px;display:flex;justify-content:flex-end;gap:10px;">
+                        <button type="submit" class="bsn-btn bsn-btn-green" :disabled="singleCheckStatus === 'blocked' || !singleBillNo.trim() || (!isSingleBillOnly() && !singleSerialNo.trim())">
+                            <i class="fa-solid fa-check"></i><span>Save Entry</span>
+                        </button>
+                        <button type="button" @click="singleOpen = false" class="bsn-btn bsn-btn-outline">
+                            <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script>
         function confirmDeleteBsn(formId, billNo) {
             const msg = 'Remove serial entry for Bill No. "' + billNo + '" from registry? (Note: Existing Bills are never deleted.)';
-            if (typeof window.openConfirmDeleteModal === 'function') {
-                window.openConfirmDeleteModal(msg, function () {
-                    document.getElementById(formId)?.submit();
-                });
-            } else if (confirm(msg)) {
+            window.openConfirmDeleteModal(msg, function () {
                 document.getElementById(formId)?.submit();
-            }
+            });
         }
 
         function billSerialManager(cfg) {
             return {
                 importOpen: false,
+                singleOpen: false,
                 fullPreviewOpen: false,
                 parsing: false,
                 selectedCompanyId: cfg.initialCompanyId,
+                singleCompanyId: cfg.initialCompanyId,
+                singleBillNo: '',
+                singleSerialNo: '',
+                singleStats: { ...cfg.initialStats },
+                singleCheckStatus: 'idle',
+                singleCheckMessage: '',
+                billOnlyCompanyIds: (cfg.billOnlyCompanyIds || []).map(String),
+                pageIds: (cfg.pageIds || []).map(String),
+                selectedIds: [],
                 companyStats: cfg.initialStats,
                 rawText: '',
                 previewRows: [],
-                parsedSummary: { total: 0, valid: 0, duplicates: 0 },
+                schemaErrorText: '',
+                parsedSummary: { total: 0, valid: 0, duplicates: 0, schema_errors: 0 },
+
+                isBillOnlyCompany() {
+                    return this.billOnlyCompanyIds.includes(String(this.selectedCompanyId));
+                },
+
+                isSingleBillOnly() {
+                    return this.billOnlyCompanyIds.includes(String(this.singleCompanyId));
+                },
+
+                openSingleModal() {
+                    this.singleOpen = true;
+                    this.singleCheckStatus = 'idle';
+                    this.singleCheckMessage = '';
+                    this.fetchSingleStats();
+                },
+
+                onSingleCompanyChange() {
+                    if (this.isSingleBillOnly()) {
+                        this.singleSerialNo = '';
+                    }
+                    this.fetchSingleStats();
+                    this.checkSingleAvailability();
+                },
+
+                async fetchSingleStats() {
+                    if (!this.singleCompanyId) return;
+                    try {
+                        const res = await fetch(cfg.statsUrl + '?company_id=' + encodeURIComponent(this.singleCompanyId), {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (res.ok) {
+                            this.singleStats = await res.json();
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                async checkSingleAvailability() {
+                    const b = (this.singleBillNo || '').trim();
+                    const s = (this.singleSerialNo || '').trim();
+                    const billOnly = this.isSingleBillOnly();
+                    if (!b || (!billOnly && !s)) {
+                        this.singleCheckStatus = 'idle';
+                        this.singleCheckMessage = '';
+                        return;
+                    }
+                    const rawLine = billOnly ? b : (b + '\t' + s);
+                    try {
+                        const res = await fetch(cfg.parseUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken
+                            },
+                            body: JSON.stringify({
+                                raw_text: rawLine,
+                                company_id: this.singleCompanyId
+                            })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const row = (data.rows || [])[0];
+                            if (!row) {
+                                this.singleCheckStatus = 'idle';
+                                return;
+                            }
+                            if (row.status === 'free' && !row.schema_error) {
+                                this.singleCheckStatus = 'free';
+                                this.singleCheckMessage = 'Available — Ready to Save.';
+                            } else {
+                                this.singleCheckStatus = 'blocked';
+                                this.singleCheckMessage = row.reason || 'Already used, duplicate, or locked.';
+                            }
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                toggleSelectAll(checked) {
+                    this.selectedIds = checked ? [...this.pageIds] : [];
+                },
+
+                confirmBulkDelete() {
+                    if (this.selectedIds.length === 0) return;
+                    const msg = 'Remove ' + this.selectedIds.length + ' selected record(s) from the visible list? They will remain permanently locked in backend so deleted/used numbers cannot be re-imported, and existing Bills are never deleted.';
+                    const submitBulk = () => {
+                        const container = document.getElementById('bsnBulkDeleteInputs');
+                        const form = document.getElementById('bsnBulkDeleteForm');
+                        if (!container || !form) return;
+                        container.innerHTML = '';
+                        this.selectedIds.forEach((id) => {
+                            const inp = document.createElement('input');
+                            inp.type = 'hidden';
+                            inp.name = 'ids[]';
+                            inp.value = id;
+                            container.appendChild(inp);
+                        });
+                        form.submit();
+                    };
+                    window.openConfirmDeleteModal(msg, submitBulk);
+                },
 
                 openImportModal() {
                     this.importOpen = true;
                     this.fetchCompanyStats();
+                },
+
+                onCompanyChange() {
+                    this.fetchCompanyStats();
+                    if (this.rawText.trim()) {
+                        this.parseLines();
+                    }
+                },
+
+                clearPaste() {
+                    this.rawText = '';
+                    this.previewRows = [];
+                    this.schemaErrorText = '';
+                    this.parsedSummary = { total: 0, valid: 0, duplicates: 0, schema_errors: 0 };
                 },
 
                 async fetchCompanyStats() {
@@ -1063,10 +1325,12 @@
                 async parseLines() {
                     if (!this.rawText.trim()) {
                         this.previewRows = [];
-                        this.parsedSummary = { total: 0, valid: 0, duplicates: 0 };
+                        this.schemaErrorText = '';
+                        this.parsedSummary = { total: 0, valid: 0, duplicates: 0, schema_errors: 0 };
                         return;
                     }
                     this.parsing = true;
+                    this.schemaErrorText = '';
                     try {
                         const res = await fetch(cfg.parseUrl, {
                             method: 'POST',
@@ -1075,7 +1339,10 @@
                                 'Accept': 'application/json',
                                 'X-CSRF-TOKEN': cfg.csrfToken
                             },
-                            body: JSON.stringify({ raw_text: this.rawText })
+                            body: JSON.stringify({
+                                raw_text: this.rawText,
+                                company_id: this.selectedCompanyId
+                            })
                         });
                         if (res.ok) {
                             const data = await res.json();
@@ -1083,8 +1350,13 @@
                             this.parsedSummary = {
                                 total: data.total || 0,
                                 valid: data.valid || 0,
-                                duplicates: data.duplicates || 0
+                                duplicates: data.duplicates || 0,
+                                schema_errors: data.schema_errors || 0
                             };
+                            if ((data.schema_errors || 0) > 0) {
+                                const firstErr = this.previewRows.find(r => r.schema_error);
+                                this.schemaErrorText = (firstErr && firstErr.reason) ? firstErr.reason : 'Column mismatch detected. Check column count before importing.';
+                            }
                         }
                     } catch (e) {
                         console.error(e);

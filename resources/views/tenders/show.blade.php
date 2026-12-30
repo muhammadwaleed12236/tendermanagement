@@ -32,7 +32,28 @@
                     {{ $tender->title }}
                 </h2>
             </div>
+            @php
+                $showCloseDt = $tender->closing_date ?: $tender->submission_deadline;
+                $showTenderRemPayload = [
+                    'id' => $tender->id,
+                    'title' => $tender->title,
+                    'tender_no' => $tender->effective_tender_no,
+                    'department' => $tender->department?->name ?: '-',
+                    'submission_date' => $showCloseDt ? \Carbon\Carbon::parse($showCloseDt)->format('d M Y, h:i A') : 'Not Set',
+                    'submission_type' => $tender->isEpad() ? 'Online – EPADS' : 'Manual Submission',
+                    'is_closed' => $showCloseDt ? \Carbon\Carbon::parse($showCloseDt)->isPast() : false,
+                    'detail_url' => route('tenders.show', $tender),
+                    'open_url' => route('tenders.bidding-prep', $tender),
+                ];
+            @endphp
             <div class="flex items-center gap-2">
+                <button type="button"
+                        onclick='window.openTenderDeadlineReminder(@json($showTenderRemPayload))'
+                        class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5"
+                        title="Tender Deadline Reminder">
+                    <i class="fa-solid fa-bell text-rose-700" style="font-size:13px;" aria-hidden="true"></i>
+                    <span>Deadline Reminder</span>
+                </button>
                 <!-- Information / i Button (Section 05) -->
                 <button type="button" onclick="openTenderInfoModal()" 
                         class="px-3.5 py-2 bg-white hover:bg-stone-50 text-stone-700 border border-[#e5ded4] text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5"
@@ -59,13 +80,9 @@
                         <script>
                             function confirmDeleteDraftShow() {
                                 const form = document.getElementById('deleteDraftFormShow');
-                                if (typeof window.openConfirmDeleteModal === 'function') {
-                                    window.openConfirmDeleteModal('Are you sure you want to delete this record?', function () {
-                                        form.submit();
-                                    });
-                                } else if (confirm("Are you sure you want to permanently delete this draft tender?")) {
+                                window.openConfirmDeleteModal('Are you sure you want to permanently delete this draft tender?', function () {
                                     form.submit();
-                                }
+                                });
                             }
                         </script>
                     @endif
@@ -501,7 +518,7 @@
                                     </form>
 
                                     <!-- LOSE FORM -->
-                                    <form method="POST" action="{{ route('tenders.stage-status', $tender) }}" class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3 flex flex-col justify-between">
+                                    <form method="POST" action="{{ route('tenders.stage-status', $tender) }}" data-confirm="Confirm marking this tender as Not Awarded?" data-confirm-variant="confirm" class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3 flex flex-col justify-between">
                                         @csrf
                                         <input type="hidden" name="outcome" value="lost">
 
@@ -516,7 +533,7 @@
                                             <input type="text" name="notes" placeholder="Reason / remarks..." class="w-full text-xs rounded-xl border-stone-200">
                                         </div>
 
-                                        <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-xs transition" onclick="return confirm('Confirm marking this tender as Not Awarded?')">
+                                        <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-xs transition">
                                             Confirm Tender Not Awarded
                                         </button>
                                     </form>
@@ -992,7 +1009,7 @@
 
                                 <!-- One-click release button if submitted and tender has concluded -->
                                 @if($tender->bid_security_amount && $tender->bid_security_status === 'submitted' && Auth::check() && Auth::user()->isAdmin())
-                                    <form method="POST" action="{{ route('tenders.release-bid-security', $tender) }}" onsubmit="return confirm('Confirm that Bid Security / CDR has been returned from department and deposited back in bank?')">
+                                    <form method="POST" action="{{ route('tenders.release-bid-security', $tender) }}" data-confirm="Confirm that Bid Security / CDR has been returned from department and deposited back in bank?" data-confirm-variant="confirm">
                                         @csrf
                                         <button type="submit" class="px-2.5 py-1 text-[11px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 rounded-lg transition">
                                             Mark Returned to Bank ✓

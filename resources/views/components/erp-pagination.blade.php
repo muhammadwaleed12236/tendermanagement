@@ -41,19 +41,19 @@
             $btnDisabled = $btnBase . ' border:1.5px solid #DCE7F5; background:#F8FAFC; color:#94A3B8; box-shadow:0 2px 5px rgba(15, 23, 42, 0.06); pointer-events:none; cursor:default;';
         @endphp
         <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <a href="{{ $onFirst ? '#' : $paginator->url(1) }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="First page" title="First">
+            <a href="{{ $onFirst ? '#' : $paginator->url(1) }}" class="erp-pagi-btn {{ $onFirst ? 'is-disabled' : 'is-normal' }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="First page" title="First">
                 <i class="fa-solid fa-angles-left" style="font-size:16px;" aria-hidden="true"></i>
             </a>
-            <a href="{{ $paginator->previousPageUrl() ?: '#' }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="Previous page" title="Previous">
+            <a href="{{ $paginator->previousPageUrl() ?: '#' }}" class="erp-pagi-btn {{ $onFirst ? 'is-disabled' : 'is-normal' }}" style="{{ $onFirst ? $btnDisabled : $btnNormal }}" aria-label="Previous page" title="Previous">
                 <i class="fa-solid fa-angle-left" style="font-size:16px;" aria-hidden="true"></i>
             </a>
             @for($p = $startPg; $p <= $endPg; $p++)
-                <a href="{{ $paginator->url($p) }}" class="erp-pagi-btn {{ $p === $cur ? 'is-active' : '' }}" style="{{ $p === $cur ? $btnActive : $btnNormal }}">{{ $p }}</a>
+                <a href="{{ $paginator->url($p) }}" class="erp-pagi-btn {{ $p === $cur ? 'is-active' : 'is-normal' }}" style="{{ $p === $cur ? $btnActive : $btnNormal }}">{{ $p }}</a>
             @endfor
-            <a href="{{ $paginator->nextPageUrl() ?: '#' }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Next page" title="Next">
+            <a href="{{ $paginator->nextPageUrl() ?: '#' }}" class="erp-pagi-btn {{ !$hasMore ? 'is-disabled' : 'is-normal' }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Next page" title="Next">
                 <i class="fa-solid fa-angle-right" style="font-size:16px;" aria-hidden="true"></i>
             </a>
-            <a href="{{ !$hasMore ? '#' : $paginator->url($lastPg) }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Last page" title="Last">
+            <a href="{{ !$hasMore ? '#' : $paginator->url($lastPg) }}" class="erp-pagi-btn {{ !$hasMore ? 'is-disabled' : 'is-normal' }}" style="{{ !$hasMore ? $btnDisabled : $btnNormal }}" aria-label="Last page" title="Last">
                 <i class="fa-solid fa-angles-right" style="font-size:16px;" aria-hidden="true"></i>
             </a>
         </div>

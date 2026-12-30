@@ -197,7 +197,108 @@
         padding-bottom: 10px;
     }
 
-    /* Flush Hanging Summary Table (Under Right Columns) */
+    /* Unified Fixed-Layout Table With Pixel-Exact Flush Hanging Totals */
+    .tpl-rizwan-autoes table.ra-unified-tbl {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: transparent;
+        margin-bottom: 24px;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl thead th {
+        background: #e5e7eb;
+        color: #000000;
+        font-weight: 700;
+        font-size: 9.5pt;
+        padding: 7px 5px;
+        text-align: center;
+        vertical-align: middle;
+        border-top: 1.5px solid #000000;
+        border-bottom: 1.25px solid #000000;
+        border-right: 1.25px solid #000000;
+        line-height: 1.2;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl thead th:first-child {
+        border-left: 1.5px solid #000000;
+        border-top-left-radius: 8px;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl thead th:last-child {
+        border-right: 1.5px solid #000000;
+        border-top-right-radius: 8px;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody td {
+        padding: 7px 8px;
+        font-size: 9.5pt;
+        color: #000000;
+        vertical-align: middle;
+        background: #ffffff;
+        border-bottom: 1px solid #000000;
+        border-right: 1.25px solid #000000;
+        line-height: 1.32;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl.is-zebra tbody tr:nth-child(even) td {
+        background: #f3f4f6;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody td:first-child {
+        border-left: 1.5px solid #000000;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody td:last-child {
+        border-right: 1.5px solid #000000;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody tr:last-child td {
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 10px;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody tr:last-child td:first-child {
+        border-bottom-left-radius: 8px;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody tr:last-child td:last-child {
+        border-bottom-right-radius: 0;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl td.ra-hang-spacer {
+        border: none !important;
+        background: transparent !important;
+        padding: 0;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl td.ra-hang-lbl {
+        border-left: 1.5px solid #000000;
+        border-right: 1.25px solid #000000;
+        border-bottom: 1.25px solid #000000;
+        padding: 5px 8px;
+        font-size: 9.8pt;
+        color: #000000;
+        text-align: right;
+        vertical-align: middle;
+        white-space: nowrap;
+        background: #ffffff;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl td.ra-hang-val {
+        border-right: 1.5px solid #000000;
+        border-bottom: 1.25px solid #000000;
+        padding: 5px 8px;
+        font-size: 10pt;
+        font-weight: 700;
+        color: #000000;
+        text-align: right;
+        vertical-align: middle;
+        background: #ffffff;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl tr.ra-total-row td.ra-hang-lbl,
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl tr.ra-total-row td.ra-hang-val {
+        background: #e5e7eb;
+        font-weight: 700;
+        font-size: 10.5pt;
+        border-bottom: 1.5px solid #000000;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl tr:last-child td.ra-hang-lbl {
+        border-bottom-left-radius: 8px;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl tr:last-child td.ra-hang-val {
+        border-bottom-right-radius: 8px;
+    }
+
+    /* Flush Hanging Summary Table (Fallback Legacy Classes) */
     .tpl-rizwan-autoes .ra-hang-wrap {
         display: flex;
         justify-content: flex-end;
@@ -518,57 +619,62 @@
             SUBJECT: {{ strtoupper($subj) }}
         </div>
 
-        <div class="ra-tbl-shell ra-tbl-shell--hang">
-            <table class="orig-items-table ra-grid-tbl is-zebra">
-                <thead>
-                    <tr>
-                        <th class="ra-sr-col" style="width: 8%;">S. #.</th>
-                        <th style="width: 56%;">PARTICULARS</th>
-                        <th style="width: 10%;">QUANTITY</th>
-                        <th style="width: 12%;">RATE<br>(Rs.)</th>
-                        <th style="width: 14%;">AMOUNT<br>(Rs.)</th>
+        <table class="orig-items-table ra-grid-tbl is-zebra ra-unified-tbl">
+            <colgroup>
+                <col style="width: 7%;">
+                <col style="width: 49%;">
+                <col style="width: 11%;">
+                <col style="width: 18%;">
+                <col style="width: 15%;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="ra-sr-col">S. #.</th>
+                    <th>PARTICULARS</th>
+                    <th>QUANTITY</th>
+                    <th>RATE<br>(Rs.)</th>
+                    <th>AMOUNT<br>(Rs.)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($items as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
+                        $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
+                    @endphp
+                    <tr class="orig-item-row">
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach($items as $idx => $item)
-                        @php
-                            $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
-                            $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                            $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
-                            $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
-                            $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
-                            $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
-                        @endphp
-                        <tr class="orig-item-row">
-                            <td style="text-align: center;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="ra-hang-wrap">
-            <table class="ra-hang-tbl">
+                @endforeach
+            </tbody>
+            <tfoot class="ra-hang-tbl">
                 @if(!empty($showTaxRow))
                     <tr>
-                        <td>Sub Total (Amount):</td>
-                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                        <td colspan="3" class="ra-hang-spacer"></td>
+                        <td class="ra-hang-lbl">Sub Total (Amount):</td>
+                        <td class="ra-hang-val">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                     </tr>
                     <tr>
-                        <td>{{ $taxRateLabel }} {{ $taxShort }}:</td>
-                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                        <td colspan="3" class="ra-hang-spacer"></td>
+                        <td class="ra-hang-lbl">{{ $taxRateLabel }} {{ $taxShort }}:</td>
+                        <td class="ra-hang-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
                     </tr>
                 @endif
                 <tr class="ra-total-row">
-                    <td>TOTAL AMOUNT:</td>
-                    <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                    <td colspan="3" class="ra-hang-spacer"></td>
+                    <td class="ra-hang-lbl">TOTAL AMOUNT:</td>
+                    <td class="ra-hang-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                 </tr>
-            </table>
-        </div>
+            </tfoot>
+        </table>
 
         <div class="lh-sig-spaced" style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 48px; position: relative;">
             <div style="width: 37%; border-top: 1.25px solid #000000; padding-top: 4px; text-align: left; position: relative;">
@@ -668,57 +774,62 @@
 
         <div class="ra-sale-bar">SALE TYPE: {{ strtoupper($subj) }}</div>
 
-        <div class="ra-tbl-shell ra-tbl-shell--hang">
-            <table class="orig-items-table ra-grid-tbl is-zebra">
-                <thead>
-                    <tr>
-                        <th class="ra-sr-col" style="width: 8%;">S. #.</th>
-                        <th style="width: 56%;">PARTICULARS OF ITEMS</th>
-                        <th style="width: 10%;">QUANTITY</th>
-                        <th style="width: 12%;">RATE</th>
-                        <th style="width: 14%;">AMOUNT</th>
+        <table class="orig-items-table ra-grid-tbl is-zebra ra-unified-tbl">
+            <colgroup>
+                <col style="width: 7%;">
+                <col style="width: 49%;">
+                <col style="width: 11%;">
+                <col style="width: 18%;">
+                <col style="width: 15%;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="ra-sr-col">S. #.</th>
+                    <th>PARTICULARS OF ITEMS</th>
+                    <th>QUANTITY</th>
+                    <th>RATE</th>
+                    <th>AMOUNT</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($items as $idx => $item)
+                    @php
+                        $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
+                        $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
+                        $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
+                        $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
+                        $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
+                        $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
+                    @endphp
+                    <tr class="orig-item-row">
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
+                        <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
+                        <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach($items as $idx => $item)
-                        @php
-                            $desc = is_array($item) ? ($item['description'] ?? ($item['item_name'] ?? ($item['name'] ?? ''))) : ($item->description ?? ($item->item_name ?? ($item->name ?? '')));
-                            $qty = (float) (is_array($item) ? ($item['quantity'] ?? ($item['qty'] ?? 1)) : ($item->quantity ?? ($item->qty ?? 1)));
-                            $unit = trim((string) (is_array($item) ? ($item['unit'] ?? '') : ($item->unit ?? '')));
-                            $showUnit = $unit !== '' && strtolower($unit) !== 'nos';
-                            $rate = (float) (is_array($item) ? ($item['unit_price'] ?? ($item['rate'] ?? 0)) : ($item->unit_price ?? ($item->rate ?? 0)));
-                            $lineTotal = (float) (is_array($item) ? ($item['total_price'] ?? ($item['total'] ?? ($item['amount'] ?? ($qty * $rate)))) : ($item->total_price ?? ($item->total ?? ($item->amount ?? ($qty * $rate)))));
-                        @endphp
-                        <tr class="orig-item-row">
-                            <td style="text-align: center;">{{ $idx + 1 }}</td>
-                            <td style="text-align: left;">{!! \App\Services\CompanyTemplateResolver::formatItemDescription($desc) !!}</td>
-                            <td style="text-align: center;">{{ CompanyTemplateResolver::fmtAmount($qty, false) }}{{ $showUnit ? ' ' . $unit : '' }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($rate, false) }}</td>
-                            <td style="text-align: right;">{{ CompanyTemplateResolver::fmtAmount($lineTotal, false) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="ra-hang-wrap">
-            <table class="ra-hang-tbl">
+                @endforeach
+            </tbody>
+            <tfoot class="ra-hang-tbl">
                 @if(!empty($showTaxRow))
                     <tr>
-                        <td style="font-weight: 700;">Total:</td>
-                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                        <td colspan="3" class="ra-hang-spacer"></td>
+                        <td class="ra-hang-lbl" style="font-weight: 700;">Total:</td>
+                        <td class="ra-hang-val">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                     </tr>
                     <tr>
-                        <td style="font-weight: 700;">{{ $taxShort }} {{ $taxRateLabel }}:</td>
-                        <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
+                        <td colspan="3" class="ra-hang-spacer"></td>
+                        <td class="ra-hang-lbl" style="font-weight: 700;">{{ $taxShort }} {{ $taxRateLabel }}:</td>
+                        <td class="ra-hang-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveTaxAmount ?? 0), false) }}</td>
                     </tr>
                 @endif
                 <tr class="ra-total-row">
-                    <td>TOTAL AMOUNT:</td>
-                    <td>{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                    <td colspan="3" class="ra-hang-spacer"></td>
+                    <td class="ra-hang-lbl">TOTAL AMOUNT:</td>
+                    <td class="ra-hang-val">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                 </tr>
-            </table>
-        </div>
+            </tfoot>
+        </table>
 
         <div class="ra-sign-right lh-sig-spaced" style="margin-top: 34px;">
             <div class="ra-sign-right-inner">

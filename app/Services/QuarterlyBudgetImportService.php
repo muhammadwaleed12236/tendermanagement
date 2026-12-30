@@ -451,7 +451,8 @@ class QuarterlyBudgetImportService
         UploadedFile $file,
         string $defaultYear,
         string $defaultQuarter,
-        ?Department $lockedDepartment = null
+        ?Department $lockedDepartment = null,
+        string $schemaContext = 'auto'
     ): array {
         $ext = strtolower($file->getClientOriginalExtension());
         $rawMatrix = match ($ext) {
@@ -477,8 +478,17 @@ class QuarterlyBudgetImportService
             ]);
         }
 
-        // Detect header row & column mapping
-        $firstRow = array_map(fn ($c) => strtolower(trim((string) $c)), $nonEmpty[0]);
+        // Trim trailing empty cells on each row while counting true cell width
+        $trimRowRight = function (array $row): array {
+            $last = count($row) - 1;
+            while ($last >= 0 && trim((string) $row[$last]) === '') {
+                $last--;
+            }
+            return array_slice($row, 0, $last + 1);
+        };
+
+        $firstTrimmed = $trimRowRight($nonEmpty[0]);
+        $firstRow = array_map(fn ($c) => strtolower(trim((string) $c)), $firstTrimmed);
         $hasHeader = false;
         foreach ($firstRow as $hCell) {
             if (preg_match('/cost\s*cent|account\s*head|head\s*code|original\s*budget|released|detail\s*object/i', $hCell)) {
@@ -490,50 +500,124 @@ class QuarterlyBudgetImportService
         $colMap = $hasHeader ? $this->mapHeaderColumns($firstRow) : [];
         $startIdx = $hasHeader ? 1 : 0;
 
+        if ($schemaContext === 'bulk_locked_dept') {
+            if ($hasHeader && (isset($colMap['cost_center']) || isset($colMap['department_name']) || count($firstTrimmed) !== 8)) {
+                throw ValidationException::withMessages([
+                    'excel_file' => 'Column mismatch: Selected department is locked above, so uploaded Excel must NOT include Cost Center or Department Name. Expected strictly 8 columns: Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance.',
+                ]);
+            }
+        } elseif ($schemaContext === 'bulk_all_depts') {
+            if ($hasHeader && (count($firstTrimmed) !== 10 || !isset($colMap['year'], $colMap['quarter'], $colMap['cost_center'], $colMap['department_name'], $colMap['account_head'], $colMap['head_description'], $colMap['original_budget'], $colMap['released_budget']))) {
+                throw ValidationException::withMessages([
+                    'excel_file' => 'Column mismatch: All-Departments import expects strictly 10 columns matching the table (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance).',
+                ]);
+            }
+        } elseif ($hasHeader && (count($firstTrimmed) < 9 || count($firstTrimmed) > 10 || !isset($colMap['account_head'], $colMap['original_budget'], $colMap['released_budget']))) {
+            throw ValidationException::withMessages([
+                'excel_file' => 'Column mismatch: Expected 9 columns (or 10 with Department Name) matching the table schema.',
+            ]);
+        }
+
         $parsedRows = [];
         $ignoredTotals = 0;
 
         for ($i = $startIdx; $i < count($nonEmpty); $i++) {
             $cols = $nonEmpty[$i];
+            $trimmedCols = $trimRowRight($cols);
+            $colWidth = count($trimmedCols);
             $joined = strtolower(implode(' ', array_slice($cols, 0, 6)));
             $ccVal = trim((string) ($cols[$colMap['cost_center'] ?? 2] ?? ''));
-            $headVal = trim((string) ($cols[$colMap['account_head'] ?? 4] ?? ''));
+            $headVal = trim((string) ($cols[$colMap['account_head'] ?? ($schemaContext === 'bulk_locked_dept' ? 2 : 4)] ?? ''));
             if (preg_match('/\b(total|grand total|sub total)\b/', $joined) && ($ccVal === '' || $headVal === '')) {
                 $ignoredTotals++;
                 continue;
             }
 
-            // Support compact 6/7/8-column sheets when user locked a Department & Cost Center (no CC/Dept columns in Excel)
-            if (!$hasHeader && $lockedDepartment !== null && count($cols) >= 6 && count($cols) <= 8) {
-                $yearRaw = count($cols) >= 7 ? trim((string) ($cols[0] ?? $defaultYear)) : $defaultYear;
-                $yearClean = DepartmentBudgetHeadQuarter::stripFyPrefix($yearRaw) ?: $defaultYear;
-                $quarterRaw = count($cols) === 8 ? trim((string) ($cols[1] ?? $defaultQuarter)) : $defaultQuarter;
-                $costCenter = strtoupper(trim((string) $lockedDepartment->code));
-                $deptName = trim((string) $lockedDepartment->name);
-                $offset = count($cols) === 8 ? 2 : (count($cols) === 7 ? 1 : 0);
-                $accountHead = strtoupper(trim((string) ($cols[$offset] ?? '')));
-                $headDesc = trim((string) ($cols[$offset + 1] ?? ''));
-                $origNum = $this->parseNumber($cols[$offset + 2] ?? 0);
-                $expNum = $this->parseNumber($cols[$offset + 3] ?? 0);
-                $relNum = $this->parseNumber($cols[$offset + 4] ?? 0);
-                $balCol = $cols[$offset + 5] ?? null;
+            if ($schemaContext === 'bulk_locked_dept') {
+                if (!$lockedDepartment) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => 'Locked department context missing for 8-column import.',
+                    ]);
+                }
+                if ($colWidth < 7 || $colWidth > 8) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => "Column mismatch on Excel row " . ($i + 1) . ": Locked department table expects strictly 8 columns (Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance), found {$colWidth} columns.",
+                    ]);
+                }
+
+                $yearRaw = trim((string) ($cols[$colMap['year'] ?? 0] ?? ''));
+                $yearClean = DepartmentBudgetHeadQuarter::stripFyPrefix($yearRaw);
+                $quarterRaw = trim((string) ($cols[$colMap['quarter'] ?? 1] ?? ''));
+                $accountHead = strtoupper(trim((string) ($cols[$colMap['account_head'] ?? 2] ?? '')));
+                $headDesc = trim((string) ($cols[$colMap['head_description'] ?? 3] ?? ''));
+                $origNum = $this->parseNumber($cols[$colMap['original_budget'] ?? 4] ?? null);
+                $expNum = $this->parseNumber($cols[$colMap['expenditure'] ?? 5] ?? 0);
+                $relNum = $this->parseNumber($cols[$colMap['released_budget'] ?? 6] ?? null);
+                $balCol = $cols[$colMap['released_budget_balance'] ?? 7] ?? null;
                 $hasExplicitBal = $balCol !== null && trim((string) $balCol) !== '';
-                $balNum = $hasExplicitBal ? $this->parseNumber($balCol) : (is_numeric($relNum) && is_numeric($expNum) ? max(0, $relNum - $expNum) : NAN);
+                $balNum = $hasExplicitBal ? $this->parseNumber($balCol) : (($relNum !== null && $expNum !== null) ? max(0, $relNum - $expNum) : null);
+
+                if (!preg_match('/\d{4}/', $yearClean) || DepartmentBudgetHeadQuarter::normalizeQuarterNumber($quarterRaw) === null || $accountHead === '' || $headDesc === '' || preg_match('/^[\d,\.\s\-]+$/', $headDesc) || $origNum === null || $expNum === null || $relNum === null || ($hasExplicitBal && $balNum === null)) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => "Column alignment mismatch on Excel row " . ($i + 1) . ": Values do not match the 8-column locked table (Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance).",
+                    ]);
+                }
+
+                $parsedRows[] = [
+                    'year' => $yearClean,
+                    'quarter' => $quarterRaw,
+                    'cost_center' => strtoupper(trim((string) $lockedDepartment->code)),
+                    'department_name' => trim((string) $lockedDepartment->name),
+                    'account_head' => $accountHead,
+                    'head_description' => $headDesc,
+                    'original_budget' => (float) $origNum,
+                    'expenditure' => (float) $expNum,
+                    'released_budget' => (float) $relNum,
+                    'released_budget_balance' => (float) ($balNum ?? 0),
+                    'has_explicit_balance' => $hasExplicitBal,
+                    '_raw_invalid_num' => false,
+                    '_raw_col_count' => 8,
+                ];
+                continue;
+            }
+
+            $expectedMinWidth = $schemaContext === 'bulk_all_depts' ? 9 : 8;
+            if ($colWidth < $expectedMinWidth || $colWidth > 10) {
+                throw ValidationException::withMessages([
+                    'excel_file' => "Column mismatch on Excel row " . ($i + 1) . ": Expected table schema columns (found {$colWidth} columns).",
+                ]);
+            }
+
+            $isNineColNoDept = ($schemaContext !== 'bulk_all_depts') && !isset($colMap['department_name']) && $colWidth === 9;
+            if ($isNineColNoDept) {
+                $yearRaw = trim((string) ($cols[0] ?? ''));
+                $yearClean = DepartmentBudgetHeadQuarter::stripFyPrefix($yearRaw);
+                $quarterRaw = trim((string) ($cols[1] ?? ''));
+                $costCenter = $lockedDepartment ? strtoupper(trim((string) $lockedDepartment->code)) : strtoupper(trim((string) ($cols[2] ?? '')));
+                $deptName = $lockedDepartment ? trim((string) $lockedDepartment->name) : '';
+                $accountHead = strtoupper(trim((string) ($cols[3] ?? '')));
+                $headDesc = trim((string) ($cols[4] ?? ''));
+                $origNum = $this->parseNumber($cols[5] ?? null);
+                $expNum = $this->parseNumber($cols[6] ?? 0);
+                $relNum = $this->parseNumber($cols[7] ?? null);
+                $rawBalCell = $cols[8] ?? null;
+                $hasExplicitBal = $rawBalCell !== null && trim((string) $rawBalCell) !== '';
+                $balNum = $hasExplicitBal ? $this->parseNumber($rawBalCell) : ($relNum !== null && $expNum !== null ? max(0, $relNum - $expNum) : null);
 
                 $parsedRows[] = [
                     'year' => $yearClean ?: $defaultYear,
-                    'quarter' => $quarterRaw ?: $defaultQuarter,
+                    'quarter' => $quarterRaw !== '' ? $quarterRaw : $defaultQuarter,
                     'cost_center' => $costCenter,
                     'department_name' => $deptName,
                     'account_head' => $accountHead,
                     'head_description' => $headDesc,
-                    'original_budget' => is_numeric($origNum) ? (float) $origNum : 0,
-                    'expenditure' => is_numeric($expNum) ? (float) $expNum : 0,
-                    'released_budget' => is_numeric($relNum) ? (float) $relNum : 0,
-                    'released_budget_balance' => is_numeric($balNum) ? (float) $balNum : 0,
+                    'original_budget' => $origNum ?? 0,
+                    'expenditure' => $expNum ?? 0,
+                    'released_budget' => $relNum ?? 0,
+                    'released_budget_balance' => $balNum ?? 0,
                     'has_explicit_balance' => $hasExplicitBal,
-                    '_raw_invalid_num' => is_nan((float) $origNum) || is_nan((float) $expNum) || is_nan((float) $relNum) || ($hasExplicitBal && is_nan((float) $balNum)),
-                    '_raw_col_count' => 10,
+                    '_raw_invalid_num' => ($origNum === null || $expNum === null || $relNum === null || ($hasExplicitBal && $balNum === null)),
+                    '_raw_col_count' => 9,
                 ];
                 continue;
             }
@@ -557,6 +641,12 @@ class QuarterlyBudgetImportService
                 ? $this->parseNumber($rawBalCell)
                 : ($relNum !== null && $expNum !== null ? max(0, $relNum - $expNum) : null);
 
+            if (preg_match('/^[\d,\.\s\-]+$/', $headDesc)) {
+                throw ValidationException::withMessages([
+                    'excel_file' => "Column alignment mismatch on Excel row " . ($i + 1) . ": Head Description contains numeric value '{$headDesc}'. Check column structure.",
+                ]);
+            }
+
             $parsedRows[] = [
                 'year' => $yearClean,
                 'quarter' => $quarterRaw !== '' ? $quarterRaw : $defaultQuarter,
@@ -570,7 +660,7 @@ class QuarterlyBudgetImportService
                 'released_budget_balance' => $balNum ?? 0,
                 'has_explicit_balance' => $hasExplicitBal,
                 '_raw_invalid_num' => ($origNum === null || $expNum === null || $relNum === null || ($hasExplicitBal && $balNum === null)),
-                '_raw_col_count' => max(count($cols), 10),
+                '_raw_col_count' => 10,
             ];
         }
 

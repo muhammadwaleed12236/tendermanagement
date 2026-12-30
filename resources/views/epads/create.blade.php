@@ -623,9 +623,16 @@
             this.isDirty = true;
         },
         confirmCancel(url) {
-            if (!this.isDirty || confirm('You have unsaved changes. Are you sure you want to leave without saving?')) {
+            if (!this.isDirty) {
                 window.location.href = url;
+                return;
             }
+            window.erpPopup.warning('You have unsaved changes. Are you sure you want to leave without saving?', {
+                showCancel: true,
+                confirmText: 'Leave Page',
+                cancelText: 'Stay',
+                onConfirm: () => { window.location.href = url; }
+            });
         }
     }">
         <div class="epf-shell">

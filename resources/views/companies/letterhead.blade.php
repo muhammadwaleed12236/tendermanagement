@@ -1,1343 +1,1612 @@
-<x-app-layout>
-    @php
-        $lhdTplFonts = \App\Services\ErpThemeService::companyTemplateFontFamilies();
-        $lhdCustomFonts = \App\Services\ErpThemeService::getCustomUploadedFonts();
-        $lhdCanUploadFont = Auth::user()?->hasPermission('settings.font_system') ?? false;
-    @endphp
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Carlito:wght@400;700&family=Figtree:wght@400;600;700&family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+@php
+    $googleFontsToLoad = [];
+    if (!empty($lhdTplFonts)) {
+        foreach ($lhdTplFonts as $fk => $fm) {
+            if (in_array($fk, \App\Services\ErpThemeService::googleFontFamilies(), true)) {
+                $googleFontsToLoad[] = str_replace(' ', '+', $fk) . ':wght@400;500;600;700;800';
+            }
+        }
+    }
+    $companyBillsList = $companyBills ?? collect();
+@endphp
+
+<x-app-layout :hideSidebar="true">
+    @if(!empty($googleFontsToLoad))
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ implode('&family=', $googleFontsToLoad) }}&display=swap">
+    @endif
+
+    @if(!empty($lhdCustomFonts))
+        <style>
+            @foreach($lhdCustomFonts as $cf)
+                @font-face {
+                    font-family: '{{ $cf['name'] }}';
+                    src: url('{{ asset($cf['file_path']) }}') format('{{ $cf['format'] ?? 'truetype' }}');
+                    font-weight: 100 900;
+                    font-style: normal;
+                }
+            @endforeach
+        </style>
+    @endif
+
     <style>
-        .lhd-shell {
-            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(180deg, #dcebfa 0%, #edf4fc 50%, #dcebfa 100%);
-            min-height: calc(100vh - 64px);
-            padding: 14px 16px 36px;
-            color: #0B2863;
-            overflow-x: clip;
-        }
-        .lhd-container {
-            max-width: 100%;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .lhd-breadcrumb {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 7px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #475569;
-        }
-        .lhd-breadcrumb a { color: #0052B4; text-decoration: none; }
-        .lhd-breadcrumb a:hover { text-decoration: underline; }
-
-        /* Lock PDF Master Header Banner */
-        .lhd-banner {
+        .dds-shell {
             width: 100%;
-            min-height: 90px;
-            padding: 15px 22px;
-            border-radius: 14px;
-            border: 2px solid #FFFFFF;
-            background: linear-gradient(90deg, #0052B4 0%, #0066CC 52%, #0073E6 100%);
-            box-shadow: 0 4px 12px rgba(0, 65, 130, 0.16);
-            position: relative;
-            overflow: visible;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-        }
-        .lhd-banner-wave {
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 520px;
-            max-width: 65%;
-            border-radius: 0 14px 14px 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .lhd-banner-left {
-            display: flex;
-            align-items: center;
-            position: relative;
-            z-index: 3;
-            min-width: 0;
-            flex: 1 1 340px;
-        }
-        .lhd-banner-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 11px;
-            background: #FFFFFF;
-            border: 1.5px solid #DBEAFE;
-            color: #0052B4;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 21px;
-            box-shadow: 0 2px 8px rgba(0, 35, 85, 0.18);
-        }
-        .lhd-banner-divider {
-            width: 2px;
-            height: 40px;
-            background: rgba(255, 255, 255, 0.65);
-            margin: 0 14px;
-            flex-shrink: 0;
-        }
-        .lhd-title { font-size: 19px; font-weight: 700; color: #FFFFFF; margin: 0; line-height: 24px; }
-        .lhd-subtitle { font-size: 12.5px; color: #E3F2FD; margin: 2px 0 0 0; }
-        .lhd-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; position: relative; z-index: 3; }
-        .lhd-switcher {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            height: 37px;
-            padding: 0 12px;
-            background: #FFFFFF;
-            border: 1.5px solid #BFDBFE;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-        }
-        .lhd-switcher-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; white-space: nowrap; }
-        .lhd-switcher-trigger {
-            display: inline-flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            border: none;
-            background: transparent;
-            font-size: 12.5px;
-            font-weight: 800;
-            color: #0B2863;
-            padding: 4px 2px;
-            min-width: 145px;
-            max-width: 210px;
-            cursor: pointer;
-            outline: none;
-        }
-        .lhd-switcher-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            width: 270px;
-            max-width: calc(100vw - 48px);
-            max-height: 310px;
-            overflow-y: auto;
-            background: #FFFFFF;
-            border: 2px solid #1565C0;
-            border-radius: 12px;
-            box-shadow: 0 14px 32px rgba(11, 40, 99, 0.25);
-            z-index: 90;
-            padding: 5px;
-        }
-        .lhd-switcher-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 11px;
-            border-radius: 8px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #0F172A;
-            text-decoration: none;
-            transition: background 0.12s ease;
-        }
-        .lhd-switcher-item:hover { background: #EFF6FF; color: #0866D9; }
-        .lhd-switcher-item.is-current { background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; }
-        .lhd-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            height: 37px;
-            padding: 0 14px;
-            border-radius: 10px;
-            font-size: 12.5px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
-        }
-        .lhd-btn-white { background: #FFFFFF; border: 1.5px solid #BFDBFE; color: #0052B4; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
-        .lhd-btn-white:hover { background: #EFF6FF; }
-        .lhd-btn-primary {
-            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
-            border: 1.5px solid #FFFFFF;
-            color: #FFFFFF;
-            box-shadow: 0 2px 8px rgba(0, 82, 180, 0.28);
-        }
-        .lhd-btn-primary:hover { filter: brightness(1.06); }
-
-        /* 3-Panel Designer Workspace (Left Panel | Wide Center A4 Preview | Right Panel) */
-        .lhd-workspace {
-            display: grid;
-            grid-template-columns: 300px minmax(480px, 1fr) 310px;
-            gap: 14px;
-            align-items: start;
-        }
-        @media (max-width: 1560px) {
-            .lhd-workspace {
-                grid-template-columns: 286px minmax(400px, 1fr) 292px;
-                gap: 12px;
-            }
-        }
-        @media (max-width: 1280px) {
-            .lhd-workspace {
-                grid-template-columns: 264px minmax(320px, 1fr) 270px;
-                gap: 10px;
-            }
-        }
-        @media (max-width: 1020px) {
-            .lhd-workspace {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-        .lhd-side-col {
+            min-height: calc(100vh - 66px);
+            background: var(--erp-page-bg, #F4F7FC);
+            padding: 12px 16px 18px;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            min-width: 0;
+            gap: 10px;
         }
-        @media (min-width: 1021px) {
-            .lhd-side-col {
-                position: sticky;
-                top: 78px;
-                max-height: calc(100vh - 94px);
-                overflow-y: auto;
-                overscroll-behavior: contain;
-                padding-right: 4px;
-                padding-bottom: 6px;
-                scrollbar-width: thin;
-                scrollbar-color: #93C5FD #EAF2FD;
-            }
-            .lhd-side-col::-webkit-scrollbar {
-                width: 6px;
-            }
-            .lhd-side-col::-webkit-scrollbar-track {
-                background: #EAF2FD;
-                border-radius: 9999px;
-            }
-            .lhd-side-col::-webkit-scrollbar-thumb {
-                background: #93C5FD;
-                border-radius: 9999px;
-            }
-            .lhd-center-card {
-                position: sticky;
-                top: 78px;
-                height: calc(100vh - 94px);
-                max-height: calc(100vh - 94px);
-            }
-        }
-        .lhd-panel-card {
-            background: #ffffff;
-            border: 2px solid #1565C0;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.10);
-            min-width: 0;
-            flex-shrink: 0;
-        }
-        .lhd-lock-strip {
+        .dds-topbar {
+            background: linear-gradient(135deg, var(--erp-primary-deep, #073884) 0%, var(--erp-primary, #0866D9) 100%);
+            border-radius: 12px;
+            padding: 11px 16px;
+            color: #FFFFFF;
             display: flex;
             flex-wrap: wrap;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 8px;
-            background: #F5F8FE;
-            border-bottom: 2px solid #1565C0;
-            min-height: 44px;
-            padding-right: 12px;
-        }
-        .lhd-lock-tab-group { display: flex; align-items: stretch; flex: 0 1 auto; min-width: 0; }
-        .lhd-lock-tab {
-            display: inline-flex;
             align-items: center;
-            gap: 7px;
-            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
-            color: #FFFFFF;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 5px 11px;
-            white-space: nowrap;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 8px 22px rgba(8, 102, 217, 0.18);
+            border: 1px solid rgba(147, 197, 253, 0.35);
         }
-        .lhd-lock-ico {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: #FFFFFF;
-            color: #0866D9;
+        .dds-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+        .dds-topbar-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-size: 17px;
+            color: #FFFFFF;
             flex-shrink: 0;
-            font-size: 11px;
-            box-shadow: 0 1px 4px rgba(0, 38, 100, 0.18);
         }
-        .lhd-curved-cap { width: 28px; min-height: 44px; flex-shrink: 0; display: block; margin-left: -1px; }
-        .lhd-strip-right { display: flex; align-items: center; gap: 5px; padding: 5px 10px; flex-wrap: wrap; }
-        .lhd-card-body { padding: 14px 15px; }
-        .lhd-panel-head {
-            display: none;
+        .dds-title {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #FFFFFF !important;
+            line-height: 1.2;
         }
-        .lhd-badge {
+        .dds-subtitle {
+            font-size: 11.5px;
+            color: rgba(226, 232, 240, 0.92);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            flex-wrap: wrap;
+        }
+        .dds-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 9px;
+            border-radius: 999px;
             font-size: 10.5px;
             font-weight: 800;
-            padding: 2px 9px;
-            border-radius: 9999px;
-            background: #DBEAFE;
-            border: 1px solid #93C5FD;
-            color: #0052B4;
-            white-space: nowrap;
-            flex-shrink: 0;
+            letter-spacing: 0.02em;
         }
-        .lhd-label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            line-height: 1.4;
-            color: #0e2443;
-            margin-bottom: 5px;
-            overflow-wrap: anywhere;
+        .dds-status-pill.is-locked {
+            background: rgba(255, 255, 255, 0.18);
+            color: #E0F2FE;
+            border: 1px solid rgba(255, 255, 255, 0.3);
         }
-        .lhd-input, .lhd-textarea, .lhd-select {
-            width: 100%;
-            min-width: 0;
-            max-width: 100%;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.79rem;
-            color: #0f172a;
-            padding: 8px 10px;
-            outline: none;
+        .dds-status-pill.is-custom {
+            background: #10B981;
+            color: #FFFFFF;
+            border: 1px solid #6EE7B7;
         }
-        .lhd-input:focus, .lhd-textarea:focus, .lhd-select:focus {
-            border-color: #1f62d6;
-            box-shadow: 0 0 0 3px rgba(31, 98, 214, 0.14);
+        .dds-status-pill.is-dirty {
+            background: #F59E0B;
+            color: #0F172A;
+            border: 1px solid #FDE68A;
         }
-
-        /* Center Live Preview Stage */
-        .lhd-center-card {
-            background: #ffffff;
-            border: 2px solid #1565C0;
-            border-radius: 14px;
-            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.11);
-            overflow: hidden;
+        .dds-topbar-actions {
             display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-        .lhd-center-bar {
-            background: #F5F8FE;
-            border-bottom: 2px solid #1565C0;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 8px;
-            min-height: 46px;
-            flex-shrink: 0;
-        }
-        .lhd-tab-group {
-            display: inline-flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 4px;
-            padding: 3px;
-            background: #ffffff;
-            border: 1px solid #d5e0ec;
-            border-radius: 8px;
+            gap: 8px;
         }
-        .lhd-tab-btn {
-            padding: 4px 8px;
+        .dds-top-select {
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.96);
+            color: #0F172A;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 28px 0 10px;
+            cursor: pointer;
+            max-width: 240px;
+        }
+        .dds-btn {
+            height: 34px;
+            padding: 0 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .dds-btn-ghost {
+            background: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.32);
+        }
+        .dds-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        .dds-btn-reset {
+            background: #FFFFFF;
+            color: #DC2626;
+            border-color: #FCA5A5;
+        }
+        .dds-btn-reset:hover {
+            background: #FEF2F2;
+        }
+        .dds-btn-save {
+            background: #16A34A;
+            color: #FFFFFF;
+            border-color: #15803D;
+            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.32);
+        }
+        .dds-btn-save:hover {
+            background: #15803D;
+        }
+        .dds-btn-save:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Document Selector Strip */
+        .dds-docbar {
+            background: #FFFFFF;
+            border: 1px solid #D5E0EC;
+            border-radius: 11px;
+            padding: 7px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .dds-doc-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .dds-doc-tab {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .dds-doc-tab:hover {
+            border-color: #60A5FA;
+            color: #0052B4;
+            background: #EFF6FF;
+        }
+        .dds-doc-tab.is-active {
+            background: var(--erp-primary, #0866D9);
+            color: #FFFFFF;
+            border-color: var(--erp-primary, #0866D9);
+            box-shadow: 0 3px 10px rgba(8, 102, 217, 0.24);
+        }
+        .dds-doc-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #10B981;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .dds-doc-tab.is-active .dds-doc-dot {
+            background: #6EE7B7;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+        }
+        .dds-view-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .dds-seg {
+            display: inline-flex;
+            background: #F1F5F9;
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid #CBD5E1;
+        }
+        .dds-seg-btn {
+            height: 26px;
+            padding: 0 10px;
             border-radius: 6px;
-            border: none;
+            font-size: 11px;
+            font-weight: 700;
+            border: 0;
+            background: transparent;
+            color: #475569;
+            cursor: pointer;
+        }
+        .dds-seg-btn.is-active {
+            background: #FFFFFF;
+            color: var(--erp-primary, #0866D9);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+        }
+
+        /* 3-Panel Studio Workspace */
+        .dds-workspace {
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr) 290px;
+            gap: 12px;
+            align-items: start;
+            flex: 1 1 auto;
+        }
+        @media (max-width: 1279px) {
+            .dds-workspace {
+                grid-template-columns: 280px minmax(0, 1fr);
+            }
+            .dds-right-col {
+                grid-column: 1 / -1;
+            }
+        }
+        @media (max-width: 900px) {
+            .dds-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dds-side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: calc(100vh - 190px);
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .dds-card {
+            background: #FFFFFF;
+            border: 1px solid #D5E0EC;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            flex-shrink: 0;
+        }
+        .dds-card-head {
+            padding: 9px 12px;
+            background: linear-gradient(90deg, #F8FBFF 0%, #EFF6FF 100%);
+            border-bottom: 1px solid #DCE7F5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .dds-card-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0B2863;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dds-card-title i {
+            color: var(--erp-primary, #0866D9);
+            font-size: 12px;
+        }
+        .dds-card-body {
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .dds-lbl {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .dds-input, .dds-select, .dds-textarea {
+            width: 100%;
+            border-radius: 7px;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #0F172A;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 9px;
+            box-sizing: border-box;
+        }
+        .dds-input:focus, .dds-select:focus, .dds-textarea:focus {
+            outline: none;
+            border-color: var(--erp-primary, #0866D9);
+            box-shadow: 0 0 0 2px rgba(8, 102, 217, 0.14);
+        }
+        .dds-btn-group {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 4px;
+        }
+        .dds-mini-btn {
+            height: 29px;
+            border-radius: 6px;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #334155;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 0 6px;
         }
-        .lhd-tab-btn.is-active {
-            background: #1f62d6;
-            color: #ffffff;
+        .dds-mini-btn:hover {
+            border-color: #60A5FA;
+            color: #0052B4;
         }
-        .lhd-tab-btn:not(.is-active) {
+        .dds-mini-btn.is-active {
+            background: var(--erp-primary, #0866D9);
+            border-color: var(--erp-primary, #0866D9);
+            color: #FFFFFF;
+        }
+        .dds-swatch-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .dds-swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1.5px solid rgba(15, 23, 42, 0.18);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            transition: transform 0.1s;
+        }
+        .dds-swatch:hover { transform: scale(1.1); }
+        .dds-swatch.is-active {
+            outline: 2px solid var(--erp-primary, #0866D9);
+            outline-offset: 1px;
+        }
+        .dds-color-input {
+            width: 28px;
+            height: 22px;
+            padding: 0;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            cursor: pointer;
             background: transparent;
+        }
+        .dds-stepper {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .dds-step-btn {
+            width: 28px;
+            height: 29px;
+            border-radius: 6px;
+            border: 1px solid #CBD5E1;
+            background: #F1F5F9;
+            color: #0F172A;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .dds-step-btn:hover { background: #E2E8F0; }
+
+        /* Center Canvas */
+        .dds-canvas-panel {
+            background: #FFFFFF;
+            border: 1px solid #D5E0EC;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+        .dds-canvas-bar {
+            padding: 8px 14px;
+            background: #F8FBFF;
+            border-bottom: 1px solid #DCE7F5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
             color: #475569;
         }
-        .lhd-tab-btn:not(.is-active):hover {
-            background: #f1f6fb;
-            color: #0e2443;
+        .dds-hint-chips {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
         }
-        .lhd-preview-stage-wrap {
-            background: #E2ECF7;
-            padding: 16px;
+        .dds-hint-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #0052B4;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+        .dds-stage {
+            background: #E2E8F0;
+            padding: 18px 16px 26px;
+            overflow: auto;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            flex: 1 1 0;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: auto;
-            scrollbar-width: thin;
-            scrollbar-color: #0866D9 #D5E5F8;
+            min-height: calc(100vh - 235px);
+            max-height: calc(100vh - 235px);
         }
-        @media (max-width: 1020px) {
-            .lhd-preview-stage-wrap {
-                flex: 0 0 auto;
-                min-height: 420px;
-            }
-        }
-        .lhd-preview-stage-wrap::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        .lhd-preview-stage-wrap::-webkit-scrollbar-track {
-            background: #D5E5F8;
-        }
-        .lhd-preview-stage-wrap::-webkit-scrollbar-thumb {
-            background: #0866D9;
-            border-radius: 9999px;
-        }
-        .lhd-preview-viewport {
-            width: 794px;
-            max-width: 100%;
-            aspect-ratio: 794 / 1123;
+        .dds-viewport {
             position: relative;
-            overflow: hidden;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            box-shadow: 0 14px 34px rgba(14, 36, 67, 0.16);
-            flex-shrink: 0;
+            transform-origin: top center;
+            box-shadow: 0 12px 34px rgba(15, 23, 42, 0.18);
+            background: #FFFFFF;
+            border-radius: 2px;
         }
-        .lhd-a4-canvas {
+        .dds-a4-sheet {
             width: 794px;
             min-height: 1123px;
-            position: absolute;
-            top: 0;
-            left: 0;
+            background: #FFFFFF;
             transform-origin: top left;
-            background: #ffffff;
-            box-sizing: border-box;
+            position: relative;
         }
-        .lhd-a4-canvas .orig-doc-wrap,
-        .lhd-a4-canvas .lh-print-frame {
-            width: 794px;
-            min-height: 1123px;
+        /* Hide only letterhead graphics ink while preserving exact pre-printed stationary box geometry */
+        .dds-a4-sheet.is-body-only .lh-print-header-band img,
+        .dds-a4-sheet.is-body-only .lh-print-footer-band img,
+        .dds-a4-sheet.is-body-only .orig-full-lh-bg {
+            visibility: hidden !important;
+            opacity: 0 !important;
         }
-        .lhd-stationary-mode thead.lh-official-header,
-        .lhd-stationary-mode tfoot.lh-official-footer {
-            display: none !important;
+        .dds-a4-sheet.is-hide-stamp .orig-stamp-img,
+        .dds-a4-sheet.is-hide-stamp .erp-stamp-overlay-img,
+        .dds-a4-sheet.is-hide-stamp img[src*="stamp"] {
+            visibility: hidden !important;
+            opacity: 0 !important;
         }
 
-        /* Official Company Fixed Template CSS */
-        @include('bills.partials.company_original_templates_css')
-
-        /* 7 Inner Body Patterns CSS for Custom Designer Preview Mode */
-        .items-table { width: 100%; margin-bottom: 18px; font-size: 11.5px; }
-        .total-box { margin-left: auto; width: 280px; font-size: 11.5px; }
-        .total-row { display: flex; justify-content: space-between; padding: 5px 10px; }
-
-        .body-corporate_navy .items-table { border-collapse: separate; border-spacing: 0; border: 1.5px solid #1e3a8a; border-radius: 8px; overflow: hidden; }
-        .body-corporate_navy .items-table th { background: #1e3a8a; color: #ffffff; font-weight: bold; padding: 8px 10px; border-right: 1px solid #2563eb; border-bottom: 2px solid #172554; letter-spacing: 0.5px; }
-        .body-corporate_navy .items-table th:last-child { border-right: none; }
-        .body-corporate_navy .items-table td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; color: #1e293b; }
-        .body-corporate_navy .items-table td:last-child { border-right: none; }
-        .body-corporate_navy .items-table tr:nth-child(even) td { background: #f8fafc; }
-        .body-corporate_navy .items-table tr:last-child td { border-bottom: none; }
-        .body-corporate_navy .total-box { border: 1.5px solid #1e3a8a; border-radius: 8px; overflow: hidden; }
-        .body-corporate_navy .total-row { border-bottom: 1px solid #e2e8f0; background: #ffffff; }
-        .body-corporate_navy .grand-total { background: #1e3a8a; color: #ffffff; font-weight: 900; border-bottom: none; padding: 7px 10px; }
-        .body-corporate_navy .grand-total span:last-child { color: #38bdf8 !important; }
-
-        .body-classic_mono .items-table { border-collapse: collapse; border: 1px solid #000000; }
-        .body-classic_mono .items-table th { background: #ffffff; color: #000000; font-weight: 900; padding: 8px 10px; border: 1px solid #000000; border-bottom: 2.5px solid #000000; text-transform: uppercase; font-size: 11px; }
-        .body-classic_mono .items-table td { padding: 7px 10px; border: 1px solid #334155; color: #000000; }
-        .body-classic_mono .total-box { border: 1px solid #000000; background: #ffffff; padding: 4px; }
-        .body-classic_mono .total-row { border-bottom: 1px dotted #94a3b8; color: #000000; }
-        .body-classic_mono .grand-total { border-top: 2px solid #000000; border-bottom: 3.5px double #000000; font-weight: 900; padding: 6px 10px; background: #f8fafc; margin-top: 2px; }
-
-        .body-modern_slate .items-table { border-collapse: separate; border-spacing: 0; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
-        .body-modern_slate .items-table th { background: #f1f5f9; color: #334155; font-weight: 800; padding: 9px 10px; border-bottom: 2px solid #cbd5e1; text-transform: uppercase; font-size: 10.5px; }
-        .body-modern_slate .items-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; }
-        .body-modern_slate .total-box { border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; padding: 4px; }
-        .body-modern_slate .total-row { border-bottom: 1px solid #e2e8f0; }
-        .body-modern_slate .grand-total { background: #ffffff; color: #0284c7; font-weight: 900; border-bottom: none; border-radius: 6px; padding: 7px 10px; margin-top: 4px; border: 1px solid #bae6fd; }
-
-        .body-warm_crimson .items-table { border-collapse: collapse; border: 1.5px solid #991b1b; }
-        .body-warm_crimson .items-table th { background: #991b1b; color: #ffffff; font-weight: 800; padding: 8px 10px; border-right: 1px solid #b91c1c; border-bottom: 2px solid #7f1d1d; }
-        .body-warm_crimson .items-table td { padding: 7px 10px; border-bottom: 1px solid #fee2e2; border-right: 1px solid #fff1f2; color: #1e293b; }
-        .body-warm_crimson .items-table tr:nth-child(even) td { background: #fff1f2; }
-        .body-warm_crimson .total-box { border: 1.5px solid #991b1b; border-radius: 6px; overflow: hidden; }
-        .body-warm_crimson .total-row { border-bottom: 1px solid #fecaca; background: #ffffff; }
-        .body-warm_crimson .grand-total { background: #991b1b; color: #ffffff; font-weight: 900; padding: 7px 10px; border-bottom: none; }
-        .body-warm_crimson .grand-total span:last-child { color: #fef08a !important; }
-
-        .body-forest_green .items-table { border-collapse: collapse; border-top: 2.5px solid #065f46; border-bottom: 2.5px solid #065f46; }
-        .body-forest_green .items-table th { background: #ecfdf5; color: #065f46; font-weight: 900; padding: 8px 10px; border-bottom: 1.5px solid #065f46; text-transform: uppercase; font-size: 11px; }
-        .body-forest_green .items-table td { padding: 7px 10px; border-bottom: 1px solid #d1fae5; color: #1e293b; }
-        .body-forest_green .total-box { border: 1.5px solid #065f46; border-radius: 6px; background: #f0fdf4; overflow: hidden; }
-        .body-forest_green .total-row { border-bottom: 1px solid #a7f3d0; }
-        .body-forest_green .grand-total { background: #065f46; color: #ffffff; font-weight: 900; border-bottom: none; padding: 7px 10px; }
-
-        .body-ledger_grid .items-table { border-collapse: collapse; border: 2px solid #334155; }
-        .body-ledger_grid .items-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; padding: 7px 10px; border: 1px solid #475569; text-transform: uppercase; font-size: 10.5px; }
-        .body-ledger_grid .items-table td { padding: 7px 10px; border: 1px solid #64748b; color: #0f172a; }
-        .body-ledger_grid .total-box { border: 2px solid #334155; background: #ffffff; }
-        .body-ledger_grid .total-row { border-bottom: 1px solid #64748b; }
-        .body-ledger_grid .grand-total { background: #f1f5f9; color: #0f172a; font-weight: 900; border-top: 2px solid #334155; border-bottom: none; padding: 7px 10px; }
-
-        .body-minimal_dotted .items-table { border-collapse: collapse; border-top: 2px solid #0f172a; border-bottom: 2px solid #0f172a; }
-        .body-minimal_dotted .items-table th { background: transparent; color: #0f172a; font-weight: 800; padding: 8px 6px; border-bottom: 1.5px dotted #64748b; text-transform: uppercase; font-size: 10.5px; }
-        .body-minimal_dotted .items-table td { padding: 8px 6px; border-bottom: 1px dotted #cbd5e1; color: #1e293b; }
-        .body-minimal_dotted .items-table tr:last-child td { border-bottom: none; }
-        .body-minimal_dotted .total-box { border: none; padding: 0; }
-        .body-minimal_dotted .total-row { border-bottom: 1px dotted #cbd5e1; padding: 5px 0; }
-        .body-minimal_dotted .grand-total { border-top: 2px solid #0f172a; border-bottom: 1px solid #0f172a; font-weight: 800; padding: 6px 0; margin-top: 4px; color: #0f172a; }
+        /* Right Panel Element Rows */
+        .dds-layer-btn {
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #1E293B;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .dds-layer-btn:hover {
+            border-color: #93C5FD;
+            background: #F8FBFF;
+        }
+        .dds-layer-btn.is-selected {
+            background: #EFF6FF;
+            border-color: var(--erp-primary, #0866D9);
+            color: #0052B4;
+            box-shadow: 0 0 0 2px rgba(8, 102, 217, 0.12);
+        }
+        .dds-layer-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #64748B;
+        }
+        .dds-layer-btn.is-selected .dds-layer-tag {
+            background: #DBEAFE;
+            color: #0052B4;
+        }
     </style>
 
-    <div class="lhd-shell" x-data="letterheadDesigner()" x-init="initScale()">
-        <div class="lhd-container">
+    <div class="dds-shell"
+         x-data="docStudioController()"
+         x-init="initStudio()">
 
-            <!-- Breadcrumb -->
-            <div class="lhd-breadcrumb">
-                <a href="{{ route('dashboard') }}"><i class="fa-solid fa-house" style="margin-right:4px;"></i>Dashboard</a>
-                <span>/</span>
-                <a href="{{ route('companies.letterheads') }}">Official Letterheads</a>
-                <span>/</span>
-                <span style="color: #0B2863;">{{ $company->company_name }}</span>
+        <!-- Top Studio Control Bar -->
+        <div class="dds-topbar">
+            <div class="dds-topbar-left">
+                <div class="dds-topbar-ico">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div style="min-width: 0;">
+                    <div class="dds-title">{{ $company->company_name }} — Document Template Studio</div>
+                    <div class="dds-subtitle">
+                        <span>Visual per-document customization across Bills, Sales Tax Invoices, Quotations, Challans &amp; Certificates</span>
+                        <template x-if="isDirtyDoc(activeDoc)">
+                            <span class="dds-status-pill is-dirty"><i class="fa-solid fa-pen"></i> Unsaved Changes</span>
+                        </template>
+                        <template x-if="!isDirtyDoc(activeDoc) && savedStatus[activeDoc]">
+                            <span class="dds-status-pill is-custom"><i class="fa-solid fa-circle-check"></i> Custom Saved Active</span>
+                        </template>
+                        <template x-if="!isDirtyDoc(activeDoc) && !savedStatus[activeDoc]">
+                            <span class="dds-status-pill is-locked"><i class="fa-solid fa-lock"></i> Locked Original Default</span>
+                        </template>
+                    </div>
+                </div>
             </div>
 
-            <!-- Lock PDF Master Header Banner -->
-            <div class="lhd-banner">
-                <svg class="lhd-banner-wave" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0,110 C120,75 180,15 310,35 C415,52 465,12 520,0 L520,110 Z" fill="#003E92" fill-opacity="0.45"/>
-                    <path d="M90,110 C200,82 260,30 385,48 C455,58 492,28 520,12 L520,110 Z" fill="#38BDF8" fill-opacity="0.24"/>
-                </svg>
+            <div class="dds-topbar-actions">
+                <!-- Company Switcher -->
+                <select class="dds-top-select"
+                        aria-label="Switch Company"
+                        @change="window.location.href = $event.target.value">
+                    @foreach($allCompanies as $c)
+                        <option value="{{ route('companies.letterhead', ['company' => $c->id, 'doc_type' => $activeDocType]) }}"
+                                {{ $c->id === $company->id ? 'selected' : '' }}>
+                            Company: {{ $c->company_name }}
+                        </option>
+                    @endforeach
+                </select>
 
-                <div class="lhd-banner-left">
-                    <div class="lhd-banner-icon" aria-hidden="true">
-                        <x-master-icon type="letterheads" />
+                <!-- Sample Bill Data Switcher -->
+                @if($companyBillsList->isNotEmpty())
+                    <select class="dds-top-select"
+                            aria-label="Preview Bill Record"
+                            x-model="selectedBillId"
+                            @change="loadSampleBillPreview()">
+                        @foreach($companyBillsList as $bOpt)
+                            <option value="{{ $bOpt->id }}">
+                                Data: Bill #{{ $bOpt->bill_number }} (PKR {{ number_format((float) $bOpt->net_amount, 0) }})
+                            </option>
+                        @endforeach
+                    </select>
+                @endif
+
+                <button type="button" class="dds-btn dds-btn-ghost" @click="uploadDrawerOpen = true">
+                    <i class="fa-solid fa-image"></i>
+                    <span>Letterhead Images</span>
+                </button>
+
+                @if(($sampleBill->id ?? 0) > 0)
+                    <a href="{{ route('bills.invoice-design', ['bill' => $sampleBill->id, 'doc_type' => $activeDocType, 'company_id' => $company->id]) }}"
+                       target="_blank"
+                       class="dds-btn dds-btn-ghost">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print Preview</span>
+                    </a>
+                @endif
+
+                <button type="button" class="dds-btn dds-btn-reset" @click="resetActiveDocument()" :disabled="busy">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Reset to Default</span>
+                </button>
+
+                <button type="button" class="dds-btn dds-btn-save" @click="saveAllDesigns()" :disabled="busy">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span x-text="busy ? 'Saving...' : 'Save Template'"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Document Type Tabs + Paper Mode Switch Strip -->
+        <div class="dds-docbar">
+            <div class="dds-doc-tabs">
+                @foreach($availableDocs as $docKey => $docMeta)
+                    <button type="button"
+                            class="dds-doc-tab"
+                            :class="activeDoc === '{{ $docKey }}' ? 'is-active' : ''"
+                            @click="switchDocument('{{ $docKey }}')">
+                        <span class="dds-doc-dot" x-show="savedStatus['{{ $docKey }}'] || isDirtyDoc('{{ $docKey }}')"></span>
+                        <span>{{ $docMeta['short'] }}</span>
+                    </button>
+                @endforeach
+            </div>
+
+            <div class="dds-view-controls">
+                <div class="dds-seg">
+                    <button type="button" class="dds-seg-btn" :class="paperMode === 'body' ? 'is-active' : ''" @click="paperMode = 'body'">Body Only</button>
+                    <button type="button" class="dds-seg-btn" :class="paperMode === 'letterhead' ? 'is-active' : ''" @click="paperMode = 'letterhead'">With Letterhead</button>
+                </div>
+                <div class="dds-seg">
+                    <button type="button" class="dds-seg-btn" :class="showStamp ? 'is-active' : ''" @click="showStamp = !showStamp">
+                        <i class="fa-solid fa-stamp mr-1"></i>Stamp: <span x-text="showStamp ? 'ON' : 'OFF'"></span>
+                    </button>
+                </div>
+                <div class="dds-seg">
+                    <button type="button" class="dds-seg-btn" :class="zoomMode === 'fit' ? 'is-active' : ''" @click="zoomMode = 'fit'; rescaleCanvas()">Fit Width</button>
+                    <button type="button" class="dds-seg-btn" :class="zoomMode === 'actual' ? 'is-active' : ''" @click="zoomMode = 'actual'; rescaleCanvas()">100%</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3-Panel Visual Editor Body -->
+        <div class="dds-workspace">
+
+            <!-- LEFT PANEL: Focused Typography, Colors, Spacing, Borders & Block Properties -->
+            <div class="dds-side-panel">
+
+                <!-- Editing Target Banner -->
+                <div class="dds-card">
+                    <div class="dds-card-head">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-crosshairs"></i>
+                            <span>Editing: <span x-text="blockLabels[selectedBlock] || 'Entire Document'"></span></span>
+                        </span>
+                        <button type="button"
+                                x-show="selectedBlock !== 'global'"
+                                @click="resetSelectedBlock()"
+                                style="font-size: 10.5px; font-weight: 800; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 5px; padding: 2px 7px; cursor: pointer;">
+                            Clear Block
+                        </button>
                     </div>
-                    <div class="lhd-banner-divider" aria-hidden="true"></div>
-                    <div style="min-width: 0;">
-                        <h1 class="lhd-title">Letterhead &amp; Inner Body Designer: {{ $company->company_name }}</h1>
-                        <p class="lhd-subtitle">Upload your official company letterhead, adjust body margins, and customize inner quotation body texts.</p>
+                    <div class="dds-card-body">
+                        <!-- Font Family (Global) -->
+                        <div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                                <label class="dds-lbl" style="margin: 0;">Font Family (Document)</label>
+                                @if($lhdCanUploadFont)
+                                    <button type="button" @click="uploadFontModalOpen = true"
+                                            style="font-size: 10px; font-weight: 800; color: #0052B4; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 5px; padding: 1px 6px; cursor: pointer;">
+                                        + Upload Font
+                                    </button>
+                                @endif
+                            </div>
+                            <select class="dds-select" x-model="designs[activeDoc].font_family" @change="applyLive()">
+                                <option value="">Locked Template Default Font</option>
+                                @foreach($lhdTplFonts as $fontKey => $fontMeta)
+                                    <option value="{{ $fontMeta['css'] }}">{{ $fontMeta['label'] }}</option>
+                                @endforeach
+                                <template x-for="cf in uploadedCustomFonts" :key="cf.slug">
+                                    <option :value="'\'' + cf.name + '\', Arial, sans-serif'" x-text="cf.name + ' (Uploaded)'"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <!-- Dynamic Typography Controls bound to selected block -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label class="dds-lbl" x-text="(selectedBlock === 'global' ? 'Base' : 'Block') + ' Size (px)'"></label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepActiveFontSize(-1)">−</button>
+                                    <input type="number" step="0.5" min="7" max="36"
+                                           class="dds-input"
+                                           style="text-align: center; padding: 4px;"
+                                           placeholder="Auto"
+                                           :value="getActiveFontSize() ?? ''"
+                                           @input="setActiveFontSize($event.target.value)">
+                                    <button type="button" class="dds-step-btn" @click="stepActiveFontSize(1)">+</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="dds-lbl">Line Height</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepLineHeight(-0.05)">−</button>
+                                    <input type="number" step="0.05" min="0.9" max="2.4"
+                                           class="dds-input"
+                                           style="text-align: center; padding: 4px;"
+                                           placeholder="Auto"
+                                           x-model.number="designs[activeDoc].line_height"
+                                           @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepLineHeight(0.05)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boldness & Alignment (Shown for all block targets) -->
+                        <div x-show="selectedBlock !== 'global'">
+                            <label class="dds-lbl">Font Weight (Boldness)</label>
+                            <div class="dds-btn-group">
+                                <button type="button" class="dds-mini-btn" :class="getActiveBold() === '' ? 'is-active' : ''" @click="setActiveBold('')">Auto</button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveBold() === '400' ? 'is-active' : ''" @click="setActiveBold('400')">Normal</button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveBold() === '600' ? 'is-active' : ''" @click="setActiveBold('600')">Semi</button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveBold() === '700' ? 'is-active' : ''" @click="setActiveBold('700')">Bold</button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveBold() === '800' ? 'is-active' : ''" @click="setActiveBold('800')">Heavy</button>
+                            </div>
+                        </div>
+
+                        <div x-show="selectedBlock !== 'global' && selectedBlock !== 'stamp'">
+                            <label class="dds-lbl">Text Alignment</label>
+                            <div class="dds-btn-group">
+                                <button type="button" class="dds-mini-btn" :class="getActiveAlign() === '' ? 'is-active' : ''" @click="setActiveAlign('')">Auto</button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveAlign() === 'left' ? 'is-active' : ''" @click="setActiveAlign('left')"><i class="fa-solid fa-align-left"></i></button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveAlign() === 'center' ? 'is-active' : ''" @click="setActiveAlign('center')"><i class="fa-solid fa-align-center"></i></button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveAlign() === 'right' ? 'is-active' : ''" @click="setActiveAlign('right')"><i class="fa-solid fa-align-right"></i></button>
+                                <button type="button" class="dds-mini-btn" :class="getActiveAlign() === 'justify' ? 'is-active' : ''" @click="setActiveAlign('justify')"><i class="fa-solid fa-align-justify"></i></button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="lhd-toolbar-actions">
-                    <div class="lhd-switcher" @click.outside="companyMenuOpen = false">
-                        <span class="lhd-switcher-label">Switch Company:</span>
-                        <button type="button"
-                                @click="companyMenuOpen = !companyMenuOpen"
-                                class="lhd-switcher-trigger"
-                                aria-expanded="false">
-                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $company->company_name }}</span>
-                            <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #0866D9; transition: transform 0.15s;" :style="companyMenuOpen ? 'transform: rotate(180deg);' : ''"></i>
-                        </button>
-                        <div x-show="companyMenuOpen" x-cloak class="lhd-switcher-menu" style="display: none;">
-                            @foreach($allCompanies as $c)
-                                <a href="{{ route('companies.letterhead', $c) }}"
-                                   class="lhd-switcher-item {{ $c->id === $company->id ? 'is-current' : '' }}">
-                                    <span>{{ $c->company_name }}</span>
-                                    @if($c->id === $company->id)
-                                        <i class="fa-solid fa-check" style="font-size: 11px;"></i>
-                                    @endif
-                                </a>
+                <!-- Table Colors, Borders & Inner Spacing -->
+                <div class="dds-card">
+                    <div class="dds-card-head">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-table"></i>
+                            <span>Table Colors, Borders &amp; Spacing</span>
+                        </span>
+                    </div>
+                    <div class="dds-card-body">
+                        <!-- Table Header Background Color -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label class="dds-lbl" style="margin: 0;">Table Header (TH) Color</label>
+                                <button type="button" x-show="designs[activeDoc].table.th_bg" @click="designs[activeDoc].table.th_bg = ''; applyLive()" style="font-size: 10px; color: #64748B; background: none; border: 0; cursor: pointer; font-weight: 700;">Reset</button>
+                            </div>
+                            <div class="dds-swatch-row">
+                                @foreach(['#1E293B', '#0052B4', '#0F172A', '#334155', '#E5E7EB', '#F1F5F9', '#0F766E', '#7C2D12'] as $clr)
+                                    <button type="button"
+                                            class="dds-swatch"
+                                            :class="designs[activeDoc].table.th_bg === '{{ $clr }}' ? 'is-active' : ''"
+                                            style="background: {{ $clr }};"
+                                            @click="designs[activeDoc].table.th_bg = '{{ $clr }}'; applyLive()"
+                                            title="{{ $clr }}"></button>
+                                @endforeach
+                                <input type="color" class="dds-color-input"
+                                       :value="designs[activeDoc].table.th_bg || '#1E293B'"
+                                       @input="designs[activeDoc].table.th_bg = $event.target.value.toUpperCase(); applyLive()">
+                            </div>
+                        </div>
+
+                        <!-- Totals Row Background Color -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label class="dds-lbl" style="margin: 0;">Grand Total Row Fill</label>
+                                <button type="button" x-show="designs[activeDoc].table.total_bg" @click="designs[activeDoc].table.total_bg = ''; applyLive()" style="font-size: 10px; color: #64748B; background: none; border: 0; cursor: pointer; font-weight: 700;">Reset</button>
+                            </div>
+                            <div class="dds-swatch-row">
+                                @foreach(['#111827', '#0052B4', '#E5E7EB', '#DBEAFE', '#DCFCE7', '#FEF3C7'] as $clr)
+                                    <button type="button"
+                                            class="dds-swatch"
+                                            :class="designs[activeDoc].table.total_bg === '{{ $clr }}' ? 'is-active' : ''"
+                                            style="background: {{ $clr }};"
+                                            @click="designs[activeDoc].table.total_bg = '{{ $clr }}'; applyLive()"
+                                            title="{{ $clr }}"></button>
+                                @endforeach
+                                <input type="color" class="dds-color-input"
+                                       :value="designs[activeDoc].table.total_bg || '#E5E7EB'"
+                                       @input="designs[activeDoc].table.total_bg = $event.target.value.toUpperCase(); applyLive()">
+                            </div>
+                        </div>
+
+                        <!-- Table Border Color & Width -->
+                        <div style="display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: end;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                    <label class="dds-lbl" style="margin: 0;">Table Border Color</label>
+                                    <button type="button" x-show="designs[activeDoc].table.border_color" @click="designs[activeDoc].table.border_color = ''; applyLive()" style="font-size: 10px; color: #64748B; background: none; border: 0; cursor: pointer; font-weight: 700;">Reset</button>
+                                </div>
+                                <div class="dds-swatch-row">
+                                    @foreach(['#000000', '#1E293B', '#64748B', '#94A3B8', '#CBD5E1'] as $clr)
+                                        <button type="button"
+                                                class="dds-swatch"
+                                                :class="designs[activeDoc].table.border_color === '{{ $clr }}' ? 'is-active' : ''"
+                                                style="background: {{ $clr }};"
+                                                @click="designs[activeDoc].table.border_color = '{{ $clr }}'; applyLive()"></button>
+                                    @endforeach
+                                    <input type="color" class="dds-color-input"
+                                           :value="designs[activeDoc].table.border_color || '#111827'"
+                                           @input="designs[activeDoc].table.border_color = $event.target.value.toUpperCase(); applyLive()">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="dds-lbl">Border Width</label>
+                                <select class="dds-select" style="padding: 4px 6px;" x-model="designs[activeDoc].table.border_width" @change="applyLive()">
+                                    <option value="">Default</option>
+                                    <option value="0">0 px</option>
+                                    <option value="0.75">0.75 px</option>
+                                    <option value="1">1 px</option>
+                                    <option value="1.5">1.5 px</option>
+                                    <option value="2">2 px</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Header & Row Top/Bottom Padding -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 4px; border-top: 1px dashed #E2E8F0;">
+                            <div>
+                                <label class="dds-lbl">Header Padding Y (px)</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepTableNum('header_pad_y', -1, 0, 28)">−</button>
+                                    <input type="number" min="0" max="28" placeholder="Auto"
+                                           class="dds-input" style="text-align: center; padding: 4px;"
+                                           x-model.number="designs[activeDoc].table.header_pad_y" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepTableNum('header_pad_y', 1, 0, 28)">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="dds-lbl">Row Spacing Y (px)</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepTableNum('row_pad_y', -1, 0, 38)">−</button>
+                                    <input type="number" min="0" max="38" placeholder="Auto"
+                                           class="dds-input" style="text-align: center; padding: 4px;"
+                                           x-model.number="designs[activeDoc].table.row_pad_y" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepTableNum('row_pad_y', 1, 0, 38)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box Size, Date Height, Stamp Position, Terms & Margins -->
+                <div class="dds-card">
+                    <div class="dds-card-head">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Stamp, Date Box, Terms &amp; Margins</span>
+                        </span>
+                    </div>
+                    <div class="dds-card-body">
+                        <!-- Date Box & Summary Box Sizing -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label class="dds-lbl">Date Box Height (px)</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepMetaHeight(-2)">−</button>
+                                    <input type="number" min="18" max="200" placeholder="Auto"
+                                           class="dds-input" style="text-align: center; padding: 4px;"
+                                           x-model.number="designs[activeDoc].blocks.meta_date.height" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepMetaHeight(2)">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="dds-lbl">Totals Width (%)</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepSummaryWidth(-5)">−</button>
+                                    <input type="number" min="25" max="100" placeholder="Auto"
+                                           class="dds-input" style="text-align: center; padding: 4px;"
+                                           x-model.number="designs[activeDoc].blocks.summary.width" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepSummaryWidth(5)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stamp / Signature Vertical & Horizontal Positioning + Box Border -->
+                        <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <label class="dds-lbl" style="margin: 0;">Stamp &amp; Signature Position</label>
+                                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer;">
+                                    <input type="checkbox" x-model="designs[activeDoc].blocks.stamp.visible" @change="applyLive()" style="accent-color: #0866D9;">
+                                    <span>Visible</span>
+                                </label>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <div>
+                                    <label class="dds-lbl">Up / Down (Y px)</label>
+                                    <div class="dds-stepper">
+                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_y', -5)">↑</button>
+                                        <input type="number" min="-160" max="220"
+                                               class="dds-input" style="text-align: center; padding: 4px;"
+                                               x-model.number="designs[activeDoc].blocks.stamp.offset_y" @input="applyLive()">
+                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_y', 5)">↓</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="dds-lbl">Left / Right (X px)</label>
+                                    <div class="dds-stepper">
+                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_x', -5)">←</button>
+                                        <input type="number" min="-220" max="220"
+                                               class="dds-input" style="text-align: center; padding: 4px;"
+                                               x-model.number="designs[activeDoc].blocks.stamp.offset_x" @input="applyLive()">
+                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_x', 5)">→</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="dds-lbl">Stamp / Checked By Box Outline</label>
+                                <select class="dds-select" x-model="designs[activeDoc].blocks.stamp.border_style" @change="applyLive()">
+                                    <option value="">Template Default</option>
+                                    <option value="dashed">Dashed Box Border</option>
+                                    <option value="solid">Solid 1.5px Box Border</option>
+                                    <option value="bold_solid">Bold Solid 2px Box</option>
+                                    <option value="none">No Border</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Terms & Conditions Custom Text -->
+                        <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                                <label class="dds-lbl" style="margin: 0;">Terms &amp; Conditions Override</label>
+                                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer;">
+                                    <input type="checkbox" x-model="designs[activeDoc].blocks.terms.visible" @change="applyLive()" style="accent-color: #0866D9;">
+                                    <span>Visible</span>
+                                </label>
+                            </div>
+                            <textarea rows="3"
+                                      class="dds-textarea"
+                                      placeholder="Leave blank to keep locked default lines, or enter custom lines (one per line)..."
+                                      x-model="designs[activeDoc].blocks.terms.custom_text"
+                                      @input="applyLive()"></textarea>
+                        </div>
+
+                        <!-- Body Margins Override -->
+                        <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0;">
+                            <label class="dds-lbl">Body Margins Override (px — blank = default)</label>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                                <input type="number" min="0" max="450" placeholder="Top"
+                                       class="dds-input" style="padding: 4px; text-align: center;"
+                                       x-model.number="designs[activeDoc].margins.top" @input="applyLive()">
+                                <input type="number" min="0" max="350" placeholder="Bottom"
+                                       class="dds-input" style="padding: 4px; text-align: center;"
+                                       x-model.number="designs[activeDoc].margins.bottom" @input="applyLive()">
+                                <input type="number" min="0" max="120" placeholder="Side"
+                                       class="dds-input" style="padding: 4px; text-align: center;"
+                                       x-model.number="designs[activeDoc].margins.side" @input="applyLive()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER PANEL: Interactive Live Real-Time A4 Document Canvas -->
+            <div class="dds-canvas-panel">
+                <div class="dds-canvas-bar">
+                    <div class="dds-hint-chips">
+                        <span class="dds-hint-chip"><i class="fa-solid fa-mouse-pointer"></i> Click section to edit</span>
+                        <span class="dds-hint-chip"><i class="fa-solid fa-arrows-left-right"></i> Drag table vertical borders</span>
+                        <span class="dds-hint-chip"><i class="fa-solid fa-arrows-up-down"></i> Drag row/date/stamp spacing</span>
+                    </div>
+                    <span style="font-family: monospace; color: #0052B4;" x-text="docLabels[activeDoc] || activeDoc"></span>
+                </div>
+
+                <div class="dds-stage" id="ddsStage">
+                    <div class="dds-viewport" id="ddsViewport">
+                        <div class="dds-a4-sheet"
+                             id="ddsA4Sheet"
+                             :class="[
+                                 paperMode === 'body' ? 'is-body-only' : '',
+                                 !showStamp ? 'is-hide-stamp' : 'show-stamp-mode'
+                             ]">
+                            @foreach($documentsHtml as $docKey => $docMarkup)
+                                <div x-show="activeDoc === '{{ $docKey }}'"
+                                     id="designer-panel-{{ $docKey }}"
+                                     data-doc-container="{{ $docKey }}">
+                                    {!! $docMarkup !!}
+                                </div>
                             @endforeach
                         </div>
                     </div>
-
-                    <a href="{{ route('companies.letterheads') }}" class="lhd-btn lhd-btn-white">
-                        <i class="fa-solid fa-list"></i>
-                        <span>All Letterheads</span>
-                    </a>
-
-                    @if($bill)
-                        <a href="{{ route('bills.quotation', [$bill, 1]) }}?company_id={{ $company->id }}"
-                           target="_blank"
-                           class="lhd-btn lhd-btn-primary">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            <span>Test in Quotation View</span>
-                        </a>
-                    @endif
                 </div>
             </div>
 
-            <!-- Alerts -->
-            @if(session('success'))
-                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-check" style="font-size:16px;" aria-hidden="true"></i>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
-            @if($errors->any())
-                <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 12px 16px; font-weight: 600; font-size: 0.84rem;">
-                    @foreach($errors->all() as $err)
-                        <div>{{ $err }}</div>
-                    @endforeach
-                </div>
-            @endif
+            <!-- RIGHT PANEL: Document Elements / Components + Live Column Widths (%) -->
+            <div class="dds-side-panel dds-right-col">
 
-            <!-- Single Unified Form Spanning Left Controls | Center Large Live A4 Preview | Right Table & Summary Controls -->
-            <form action="{{ route('companies.letterhead.update', $company) }}"
-                  method="POST"
-                  enctype="multipart/form-data">
-                @csrf
-
-                <div class="lhd-workspace">
-
-                    <!-- =================================================================
-                         LEFT PANEL — EDITING OPTIONS
-                         ================================================================= -->
-                    <div class="lhd-side-col">
-
-                        <!-- 1. Letterhead Mode -->
-                        <div class="lhd-panel-card">
-                            <div class="lhd-lock-strip">
-                                <div class="lhd-lock-tab-group">
-                                    <div class="lhd-lock-tab">
-                                        <span class="lhd-lock-ico"><i class="fa-solid fa-file-lines"></i></span>
-                                        <span>1. Letterhead Mode</span>
-                                    </div>
-                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
-                                </div>
-                                <div class="lhd-strip-right"><span class="lhd-badge">A4 Format</span></div>
-                            </div>
-                            <div class="lhd-card-body">
-
-                            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
-                                <label class="cursor-pointer rounded-lg p-2.5 text-center transition flex flex-col items-center justify-between"
-                                       style="border: 2px solid;"
-                                       :style="form.letterhead_type === 'header_footer' ? 'border-color: #1f62d6; background: #eff6ff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'"
-                                       @click="activePreviewSource = 'custom'">
-                                    <input type="radio" name="letterhead_type" value="header_footer" x-model="form.letterhead_type" class="sr-only">
-                                    <i class="fa-solid fa-bars" style="color: #1f62d6; margin-bottom: 4px; font-size:16px;" aria-hidden="true"></i>
-                                    <div style="font-size: 0.7rem; font-weight: 800; line-height: 1.2;">Header &amp; Footer</div>
-                                    <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">2 Banners</div>
-                                </label>
-
-                                <label class="cursor-pointer rounded-lg p-2.5 text-center transition flex flex-col items-center justify-between"
-                                       style="border: 2px solid;"
-                                       :style="form.letterhead_type === 'full_page' ? 'border-color: #1f62d6; background: #eff6ff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'"
-                                       @click="activePreviewSource = 'custom'">
-                                    <input type="radio" name="letterhead_type" value="full_page" x-model="form.letterhead_type" class="sr-only">
-                                    <i class="fa-solid fa-image" style="color: #1f62d6; margin-bottom: 4px; font-size:16px;" aria-hidden="true"></i>
-                                    <div style="font-size: 0.7rem; font-weight: 800; line-height: 1.2;">Full A4 Sheet</div>
-                                    <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">1 Full Image</div>
-                                </label>
-
-                                <label class="cursor-pointer rounded-lg p-2.5 text-center transition flex flex-col items-center justify-between"
-                                       style="border: 2px solid;"
-                                       :style="form.letterhead_type === 'system_default' ? 'border-color: #1f62d6; background: #eff6ff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'">
-                                    <input type="radio" name="letterhead_type" value="system_default" x-model="form.letterhead_type" class="sr-only">
-                                    <i class="fa-solid fa-code" style="color: #1f62d6; margin-bottom: 4px; font-size:16px;" aria-hidden="true"></i>
-                                    <div style="font-size: 0.7rem; font-weight: 800; line-height: 1.2;">Built-in Layout</div>
-                                    <div style="font-size: 0.62rem; color: #64748b; margin-top: 2px;">Official / HTML</div>
-                                </label>
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- 2. Letterhead File Uploads -->
-                        <div class="lhd-panel-card">
-                            <div class="lhd-lock-strip">
-                                <div class="lhd-lock-tab-group">
-                                    <div class="lhd-lock-tab">
-                                        <span class="lhd-lock-ico"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-                                        <span>2. Letterhead File Uploads</span>
-                                    </div>
-                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
-                                </div>
-                            </div>
-                            <div class="lhd-card-body">
-
-                            <div x-show="form.letterhead_type === 'header_footer' || headerPreview || footerPreview" style="display: flex; flex-direction: column; gap: 14px;">
-                                <div>
-                                    <label class="lhd-label">Top Header Banner (PNG, JPG, SVG)</label>
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                        <template x-if="headerPreview">
-                                            <div style="width: 72px; height: 46px; border-radius: 6px; border: 1px solid #cbd5e1; overflow: hidden; background: #f8fafd; flex-shrink: 0;">
-                                                <img :src="headerPreview" style="width: 100%; height: 100%; object-fit: contain;">
-                                            </div>
-                                        </template>
-                                        <input type="file" name="header_image_file" accept="image/*" @change="onFileChange($event, 'header')"
-                                               class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                                    </div>
-                                    @if($company->header_image)
-                                        <div style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; background: #f1f6fb; padding: 5px 8px; border-radius: 6px; border: 1px solid #d5e0ec;">
-                                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ basename($company->header_image) }}</span>
-                                            <button type="submit" formaction="{{ route('companies.letterhead.remove-image', $company) }}" name="image_type" value="header" style="color: #dc2626; font-weight: 700; border: none; background: transparent; cursor: pointer; margin-left: 6px;">Remove</button>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <div style="padding-top: 12px; border-top: 1px solid #e2e8f0;">
-                                    <label class="lhd-label">Bottom Footer Banner (PNG, JPG, SVG)</label>
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                        <template x-if="footerPreview">
-                                            <div style="width: 72px; height: 46px; border-radius: 6px; border: 1px solid #cbd5e1; overflow: hidden; background: #f8fafd; flex-shrink: 0;">
-                                                <img :src="footerPreview" style="width: 100%; height: 100%; object-fit: contain;">
-                                            </div>
-                                        </template>
-                                        <input type="file" name="footer_image_file" accept="image/*" @change="onFileChange($event, 'footer')"
-                                               class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                                    </div>
-                                    @if($company->footer_image)
-                                        <div style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; background: #f1f6fb; padding: 5px 8px; border-radius: 6px; border: 1px solid #d5e0ec;">
-                                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ basename($company->footer_image) }}</span>
-                                            <button type="submit" formaction="{{ route('companies.letterhead.remove-image', $company) }}" name="image_type" value="footer" style="color: #dc2626; font-weight: 700; border: none; background: transparent; cursor: pointer; margin-left: 6px;">Remove</button>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div x-show="form.letterhead_type === 'full_page'" style="display: flex; flex-direction: column; gap: 10px;">
-                                <label class="lhd-label">Full Page A4 Letterhead Scan</label>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <template x-if="fullPreview">
-                                        <div style="width: 54px; height: 76px; border-radius: 6px; border: 1px solid #cbd5e1; overflow: hidden; background: #f8fafd; flex-shrink: 0;">
-                                            <img :src="fullPreview" style="width: 100%; height: 100%; object-fit: cover;">
-                                        </div>
-                                    </template>
-                                    <input type="file" name="full_letterhead_image_file" accept="image/*" @change="onFileChange($event, 'full_page')"
-                                           class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                                </div>
-                                @if($company->full_letterhead_image)
-                                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; background: #f1f6fb; padding: 5px 8px; border-radius: 6px; border: 1px solid #d5e0ec;">
-                                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ basename($company->full_letterhead_image) }}</span>
-                                        <button type="submit" formaction="{{ route('companies.letterhead.remove-image', $company) }}" name="image_type" value="full_page" style="color: #dc2626; font-weight: 700; border: none; background: transparent; cursor: pointer; margin-left: 6px;">Remove</button>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <div x-show="form.letterhead_type === 'system_default'" style="padding: 10px 12px; border-radius: 8px; background: #f1f6fb; border: 1px solid #d5e0ec; font-size: 0.76rem; color: #475569; line-height: 1.45;">
-                                Uses {{ $company->company_name }}'s official template plate or clean typographic header with NTN, STRN &amp; Vendor #.
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- 3. Dimensions & Margins -->
-                        <div class="lhd-panel-card">
-                            <div class="lhd-lock-strip">
-                                <div class="lhd-lock-tab-group">
-                                    <div class="lhd-lock-tab">
-                                        <span class="lhd-lock-ico"><i class="fa-solid fa-ruler-combined"></i></span>
-                                        <span>3. Dimensions &amp; Margins</span>
-                                    </div>
-                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
-                                </div>
-                            </div>
-                            <div class="lhd-card-body">
-
-                            <div style="display: flex; flex-direction: column; gap: 11px;">
-                                <div x-show="form.letterhead_type === 'header_footer'">
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
-                                        <span>Header Height</span>
-                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.header_height + 'px'"></span>
-                                    </label>
-                                    <input type="range" min="40" max="300" step="5" x-model.number="form.header_height" @input="activePreviewSource = 'custom'" name="header_height" style="width: 100%; accent-color: #1f62d6;">
-                                </div>
-
-                                <div x-show="form.letterhead_type === 'header_footer'">
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
-                                        <span>Footer Height</span>
-                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.footer_height + 'px'"></span>
-                                    </label>
-                                    <input type="range" min="20" max="250" step="5" x-model.number="form.footer_height" @input="activePreviewSource = 'custom'" name="footer_height" style="width: 100%; accent-color: #1f62d6;">
-                                </div>
-
-                                <div>
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
-                                        <span>Top Margin</span>
-                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.body_top_margin + 'px'"></span>
-                                    </label>
-                                    <input type="range" min="30" max="400" step="5" x-model.number="form.body_top_margin" @input="activePreviewSource = 'custom'" name="body_top_margin" style="width: 100%; accent-color: #1f62d6;">
-                                </div>
-
-                                <div>
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
-                                        <span>Bottom Margin</span>
-                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.body_bottom_margin + 'px'"></span>
-                                    </label>
-                                    <input type="range" min="20" max="300" step="5" x-model.number="form.body_bottom_margin" @input="activePreviewSource = 'custom'" name="body_bottom_margin" style="width: 100%; accent-color: #1f62d6;">
-                                </div>
-
-                                <div>
-                                    <label class="lhd-label" style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
-                                        <span>Left &amp; Right Side Margin</span>
-                                        <span style="color: #1f62d6; font-family: monospace; white-space: nowrap; flex-shrink: 0;" x-text="form.body_side_margin + 'px'"></span>
-                                    </label>
-                                    <input type="range" min="15" max="100" step="5" x-model.number="form.body_side_margin" @input="activePreviewSource = 'custom'" name="body_side_margin" style="width: 100%; accent-color: #1f62d6;">
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- 5. Inner Body Customization -->
-                        <div class="lhd-panel-card">
-                            <div class="lhd-lock-strip">
-                                <div class="lhd-lock-tab-group">
-                                    <div class="lhd-lock-tab">
-                                        <span class="lhd-lock-ico"><i class="fa-solid fa-align-left"></i></span>
-                                        <span>5. Inner Body Customization</span>
-                                    </div>
-                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
-                                </div>
-                            </div>
-                            <div class="lhd-card-body">
-
-                            <div style="display: flex; flex-direction: column; gap: 11px;">
-                                <div>
-                                    <label class="lhd-label">Default Subject Line</label>
-                                    <input type="text" name="default_subject" x-model="form.default_subject"
-                                           placeholder="e.g. Supply of Procurement / Store Items"
-                                           class="lhd-input">
-                                </div>
-
-                                <div>
-                                    <label class="lhd-label">Default Terms &amp; Conditions</label>
-                                    <textarea name="default_terms" rows="3" x-model="form.default_terms"
-                                              placeholder="1. Prices are inclusive of applicable Taxes.&#10;2. Delivery period: 7-10 days."
-                                              class="lhd-textarea" style="font-family: monospace;"></textarea>
-                                </div>
-
-                                <div>
-                                    <label class="lhd-label">Signatory / Stamp Title</label>
-                                    <input type="text" name="signatory_title" x-model="form.signatory_title"
-                                           placeholder="e.g. Authorized Signatory & Stamp"
-                                           class="lhd-input">
-                                </div>
-
-                                <div style="padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; align-items: flex-start; gap: 8px;">
-                                    <input type="checkbox" name="show_on_print" id="show_on_print" value="1" x-model="form.show_on_print"
-                                           style="margin-top: 2px; accent-color: #1f62d6;">
-                                    <label for="show_on_print" style="font-size: 0.74rem; color: #334155; font-weight: 600; cursor: pointer; line-height: 1.4;">
-                                        <strong>Print Letterhead Images on Paper</strong> (uncheck for pre-printed stationary body-only printing).
-                                    </label>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-
+                <!-- Document Components Quick Select -->
+                <div class="dds-card">
+                    <div class="dds-card-head">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Document Elements</span>
+                        </span>
                     </div>
-
-                    <!-- =================================================================
-                         CENTER PANEL — LARGE LIVE REAL-TIME A4 PREVIEW
-                         ================================================================= -->
-                    <div class="lhd-center-card">
-                        <div class="lhd-center-bar">
-                            <div class="lhd-lock-tab-group">
-                                <div class="lhd-lock-tab">
-                                    <span class="lhd-lock-ico"><i class="fa-solid fa-eye"></i></span>
-                                    <span>Live Real-Time A4 Preview</span>
-                                </div>
-                                <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
-                            </div>
-
-                            <div class="lhd-strip-right">
-                                <span class="lhd-badge" style="font-family: monospace;">1:1.414 Standard A4</span>
-                                <div class="lhd-tab-group">
-                                    <button type="button" @click="previewZoomMode = 'fit'; rescaleNow()"
-                                            :class="previewZoomMode === 'fit' ? 'is-active' : ''"
-                                            class="lhd-tab-btn">
-                                        Fit Width
-                                    </button>
-                                    <button type="button" @click="previewZoomMode = 'actual'; rescaleNow()"
-                                            :class="previewZoomMode === 'actual' ? 'is-active' : ''"
-                                            class="lhd-tab-btn">
-                                        100% Scroll
-                                    </button>
-                                </div>
-                                @if(!empty($resolution['is_original_company_template']))
-                                    <div class="lhd-tab-group">
-                                        <button type="button" @click="activePreviewSource = 'official'"
-                                                :class="activePreviewSource === 'official' ? 'is-active' : ''"
-                                                class="lhd-tab-btn">
-                                            Official Company Template
-                                        </button>
-                                        <button type="button" @click="activePreviewSource = 'custom'"
-                                                :class="activePreviewSource === 'custom' ? 'is-active' : ''"
-                                                class="lhd-tab-btn">
-                                            Custom Body Preview
-                                        </button>
-                                    </div>
-                                @endif
-
-                                <div class="lhd-tab-group">
-                                    <button type="button" @click="previewPaperMode = 'digital'"
-                                            :class="previewPaperMode === 'digital' ? 'is-active' : ''"
-                                            class="lhd-tab-btn">
-                                        Digital / Plain Paper
-                                    </button>
-                                    <button type="button" @click="previewPaperMode = 'stationary'"
-                                            :class="previewPaperMode === 'stationary' ? 'is-active' : ''"
-                                            class="lhd-tab-btn">
-                                        Stationary (Body Only)
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="lhd-preview-stage-wrap">
-                            <div class="lhd-preview-viewport">
-                                <div class="lhd-a4-canvas"
-                                     id="lhd_a4_canvas"
-                                     :class="previewPaperMode === 'stationary' ? 'lhd-stationary-mode' : ''">
-
-                                    <!-- 1. Official Company-Specific Fixed Template (Matches Bills & Quotation Output) -->
-                                    @if(!empty($resolution['is_original_company_template']))
-                                        <div x-show="activePreviewSource === 'official'" style="width: 794px; min-height: 1123px;">
-                                            @include('bills.partials.company_original_templates', [
-                                                'company' => $company,
-                                                'bill' => $sampleSetup['bill'],
-                                                'resolution' => $resolution,
-                                                'documentType' => 'quotation',
-                                                'items' => $sampleSetup['items'],
-                                                'grossTotal' => $sampleSetup['grossTotal'],
-                                                'gstRate' => $sampleSetup['gstRate'],
-                                                'taxDeduction' => $sampleSetup['taxDeduction'],
-                                                'vendorName' => $company->company_name,
-                                                'vendorAddress' => $company->address ?: 'Karachi, Pakistan',
-                                                'vendorPhone' => $company->contact_number ?: '-',
-                                                'vendorNtn' => $company->ntn ?: '-',
-                                                'vendorStrn' => $company->gst ?: '-',
-                                                'vendorSst' => $company->sst ?: '',
-                                                'vendorNo' => $company->vendor_no ?: '-',
-                                                'customerName' => $sampleSetup['customerName'],
-                                                'customerAddress' => $sampleSetup['customerAddress'],
-                                                'customerDept' => $sampleSetup['customerDept'],
-                                                'vendorNum' => 1,
-                                                'blankPreview' => false,
-                                            ])
-                                        </div>
-                                    @endif
-
-                                    <!-- 2. Interactive Designer Preview (Custom Uploads, Margins, Columns, Body Patterns, Typography) -->
-                                    <div x-show="activePreviewSource === 'custom'"
-                                         :class="'body-' + form.body_style"
-                                         :style="{
-                                             width: '794px',
-                                             minHeight: '1123px',
-                                             position: 'relative',
-                                             backgroundColor: '#ffffff',
-                                             fontFamily: previewFontFamily,
-                                             backgroundImage: (form.letterhead_type === 'full_page' && fullPreview && previewPaperMode !== 'stationary') ? 'url(' + fullPreview + ')' : 'none',
-                                             backgroundSize: '100% 100%',
-                                             backgroundRepeat: 'no-repeat'
-                                         }">
-
-                                        <!-- Uploaded Header Banner -->
-                                        <div x-show="headerPreview && form.letterhead_type !== 'full_page' && previewPaperMode !== 'stationary'"
-                                             class="absolute top-0 left-0 w-full overflow-hidden"
-                                             :style="{ height: form.header_height + 'px' }">
-                                            <img :src="headerPreview" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                        </div>
-
-                                        <!-- System Built-in Header -->
-                                        <div x-show="form.letterhead_type === 'system_default' && !headerPreview && previewPaperMode !== 'stationary'"
-                                             class="absolute top-0 left-0 w-full px-10 pt-8 pb-4"
-                                             style="border-bottom: 3px double #0e2443;">
-                                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                                                <div>
-                                                    <div style="font-size: 22px; font-weight: 900; color: #0e2443; text-transform: uppercase;">
-                                                        {{ $company->company_name }}
-                                                    </div>
-                                                    <div style="font-size: 11px; color: #475569; line-height: 1.5; margin-top: 3px;">
-                                                        <div>{{ $company->address ?: 'Karachi, Pakistan' }}</div>
-                                                        <div>Phone: {{ $company->contact_number ?: '-' }} | NTN: {{ $company->ntn ?: '-' }} | STRN: {{ $company->gst ?: '-' }}</div>
-                                                    </div>
-                                                </div>
-                                                <div style="text-align: right;">
-                                                    <div style="font-size: 18px; font-weight: 900; color: #1f62d6; letter-spacing: 1px;">QUOTATION</div>
-                                                    <div style="font-size: 11px; font-family: monospace; color: #64748b;">Ref: QTN-{{ $bill ? $bill->bill_number : '2026-0045' }}-01</div>
-                                                    <div style="font-size: 11px; color: #64748b;">Date: {{ now()->format('d/m/Y') }}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Inner Dynamic Body Content -->
-                                        <div :style="{
-                                                 paddingTop: form.body_top_margin + 'px',
-                                                 paddingBottom: form.body_bottom_margin + 'px',
-                                                 paddingLeft: form.body_side_margin + 'px',
-                                                 paddingRight: form.body_side_margin + 'px',
-                                                 fontSize: previewFontSize + 'px'
-                                             }"
-                                             class="relative z-10 text-slate-800 leading-normal">
-
-                                            <div class="flex justify-between items-start gap-4 mb-5 pb-3 border-b border-slate-200">
-                                                <div>
-                                                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Addressed To:</div>
-                                                    <div class="font-extrabold text-[13px] text-slate-900">{{ $sampleSetup['customerName'] }}</div>
-                                                    <div class="text-slate-500 text-[11px]">{{ $sampleSetup['customerAddress'] }}</div>
-                                                </div>
-                                                <div class="text-right text-[11px] text-slate-600 space-y-0.5">
-                                                    <div><strong>Quotation Ref:</strong> <span class="font-mono">QTN-{{ $bill ? $bill->bill_number : '2026-0045' }}-01</span></div>
-                                                    <div><strong>Date:</strong> <span>{{ now()->format('d/m/Y') }}</span></div>
-                                                    <div><strong>Validity:</strong> <span>30 Days</span></div>
-                                                </div>
-                                            </div>
-
-                                            <div class="font-bold text-[13px] text-slate-900 underline mb-4"
-                                                 x-text="'Subject: ' + (form.default_subject || 'Quotation for the Supply of Procurement / Store Items')">
-                                            </div>
-
-                                            <table class="items-table">
-                                                <thead>
-                                                    <tr>
-                                                        <th x-show="form.show_sr_column" style="width: 7%; text-align: center;">S#</th>
-                                                        <th :style="{ width: (form.show_unit_column ? (form.show_sr_column ? '48%' : '55%') : (form.show_sr_column ? '58%' : '65%')) }" style="text-align: left;">Particulars / Description of Items</th>
-                                                        <th x-show="form.show_unit_column" style="width: 10%; text-align: center;">Unit</th>
-                                                        <th style="width: 10%; text-align: center;">Qty</th>
-                                                        <th style="width: 12%; text-align: right;">Unit Rate</th>
-                                                        <th style="width: 13%; text-align: right;">Total (PKR)</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <template x-for="(it, idx) in previewItems" :key="idx">
-                                                        <tr>
-                                                            <td x-show="form.show_sr_column" style="text-align: center;" x-text="idx + 1"></td>
-                                                            <td><strong x-text="it.name"></strong></td>
-                                                            <td x-show="form.show_unit_column" style="text-align: center;" x-text="it.unit"></td>
-                                                            <td style="text-align: center; font-family: monospace;" x-text="it.qty"></td>
-                                                            <td style="text-align: right; font-family: monospace;" x-text="Number(it.rate).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></td>
-                                                            <td style="text-align: right; font-family: monospace; font-weight: bold;" x-text="Number(it.total).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></td>
-                                                        </tr>
-                                                    </template>
-                                                </tbody>
-                                                <tfoot x-show="activeTotalLayout === 'in_table_footer'">
-                                                    <tr>
-                                                        <td :colspan="computedColSpan" style="text-align: right; font-weight: bold; padding: 7px 10px;">SUB TOTAL:</td>
-                                                        <td style="text-align: right; font-family: monospace; font-weight: bold; padding: 7px 10px;" x-text="'PKR ' + Number(grossTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td :colspan="computedColSpan" style="text-align: right; padding: 6px 10px;" x-text="'GST (' + gstRate + '%):'"></td>
-                                                        <td style="text-align: right; font-family: monospace; padding: 6px 10px;" x-text="'PKR ' + Number(gstAmount).toLocaleString('en-US', {minimumFractionDigits: 2})"></td>
-                                                    </tr>
-                                                    <tr class="grand-total-row">
-                                                        <td :colspan="computedColSpan" style="text-align: right; font-weight: 900; font-size: 13.5px; padding: 8px 10px;">GRAND TOTAL:</td>
-                                                        <td style="text-align: right; font-family: monospace; font-weight: 900; font-size: 13.5px; padding: 8px 10px;" x-text="'PKR ' + Number(grandTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table>
-
-                                            <!-- Summary Layout 2: Right Card Box -->
-                                            <div x-show="activeTotalLayout === 'card_box'" class="flex justify-end mb-6">
-                                                <div class="total-box">
-                                                    <div class="total-row">
-                                                        <span>Sub Total:</span>
-                                                        <span class="font-mono font-bold" x-text="'PKR ' + Number(grossTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
-                                                    </div>
-                                                    <div class="total-row">
-                                                        <span x-text="'GST (' + gstRate + '%):'"></span>
-                                                        <span class="font-mono" x-text="'PKR ' + Number(gstAmount).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
-                                                    </div>
-                                                    <div class="total-row grand-total">
-                                                        <span>Grand Total:</span>
-                                                        <span class="font-mono" x-text="'PKR ' + Number(grandTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Summary Layout 3: Split Banner -->
-                                            <div x-show="activeTotalLayout === 'split_banner'" class="grid grid-cols-12 gap-4 mb-6 items-stretch">
-                                                <div class="col-span-7 bg-slate-50/80 p-3 rounded-xl border border-slate-200 text-[11px] flex flex-col justify-between">
-                                                    <div>
-                                                        <div class="text-[9.5px] font-bold text-slate-400 uppercase tracking-wider">Amount Chargeable in Words:</div>
-                                                        <div class="font-bold text-slate-800 text-[11.5px] mt-0.5">{{ \App\Services\CompanyTemplateResolver::amountToWords($previewGrandTotal) }}</div>
-                                                    </div>
-                                                    <div class="text-[10px] text-slate-500 mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
-                                                        <span>Payment Terms: 30 Days</span>
-                                                        <span class="font-mono">All Taxes Inclusive</span>
-                                                    </div>
-                                                </div>
-                                                <div class="col-span-5">
-                                                    <div class="total-box" style="width: 100%;">
-                                                        <div class="total-row">
-                                                            <span>Sub Total:</span>
-                                                            <span class="font-mono font-bold" x-text="'PKR ' + Number(grossTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
-                                                        </div>
-                                                        <div class="total-row">
-                                                            <span x-text="'GST (' + gstRate + '%):'"></span>
-                                                            <span class="font-mono" x-text="'PKR ' + Number(gstAmount).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
-                                                        </div>
-                                                        <div class="total-row grand-total">
-                                                            <span>Grand Total:</span>
-                                                            <span class="font-mono" x-text="'PKR ' + Number(grandTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Summary Layout 4: Wide Highlight Strip -->
-                                            <div x-show="activeTotalLayout === 'wide_bar'" class="mb-6 rounded-xl overflow-hidden border border-slate-300 shadow-2xs">
-                                                <div class="grid grid-cols-3 text-center text-xs divide-x divide-slate-200 bg-slate-50">
-                                                    <div class="p-2.5">
-                                                        <div class="text-[10px] text-slate-500 uppercase font-bold">Sub Total</div>
-                                                        <div class="font-mono font-extrabold text-slate-800 mt-0.5" x-text="'PKR ' + Number(grossTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
-                                                    </div>
-                                                    <div class="p-2.5">
-                                                        <div class="text-[10px] text-slate-500 uppercase font-bold" x-text="'Sales Tax GST (' + gstRate + '%)'"></div>
-                                                        <div class="font-mono font-bold text-slate-700 mt-0.5" x-text="'PKR ' + Number(gstAmount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
-                                                    </div>
-                                                    <div class="p-2.5 bg-slate-900 text-white flex flex-col justify-center">
-                                                        <div class="text-[10px] text-slate-300 uppercase font-bold">Grand Total</div>
-                                                        <div class="font-mono font-black text-amber-300 text-sm mt-0.5" x-text="'PKR ' + Number(grandTotal).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Terms & Signatures -->
-                                            <div class="border-t border-dashed border-slate-300 pt-3 mb-10 text-[10.5px] text-slate-600 space-y-1">
-                                                <div class="font-bold text-slate-800">Terms &amp; Conditions:</div>
-                                                <div class="whitespace-pre-line font-mono" x-text="form.default_terms || '1. Prices are inclusive of all applicable Government Taxes.\n2. Delivery period: Within 7-10 days of purchase order.\n3. Quotation validity: 30 days.'"></div>
-                                            </div>
-
-                                            <div class="flex justify-between items-end pt-8">
-                                                <div class="text-center w-48 border-t border-slate-800 pt-2 text-[11px] font-bold text-slate-700">
-                                                    Prepared By (Sales Dept)
-                                                </div>
-                                                <div class="text-center w-56 border-t border-slate-800 pt-2 text-[11px] font-bold text-slate-900">
-                                                    <div>For {{ $company->company_name }}</div>
-                                                    <div class="text-[10px] text-slate-500 font-normal" x-text="form.signatory_title || 'Authorized Signatory & Stamp'"></div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Uploaded Footer Banner -->
-                                        <div x-show="footerPreview && form.letterhead_type !== 'full_page' && previewPaperMode !== 'stationary'"
-                                             class="absolute bottom-0 left-0 w-full overflow-hidden"
-                                             :style="{ height: form.footer_height + 'px' }">
-                                            <img :src="footerPreview" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- =================================================================
-                         RIGHT PANEL — TABLE AND SUMMARY CUSTOMIZATION
-                         ================================================================= -->
-                    <div class="lhd-side-col">
-
-                        <!-- 4. Body Table & Summary Pattern -->
-                        <div class="lhd-panel-card">
-                            <div class="lhd-lock-strip">
-                                <div class="lhd-lock-tab-group">
-                                    <div class="lhd-lock-tab">
-                                        <span class="lhd-lock-ico"><i class="fa-solid fa-table-list"></i></span>
-                                        <span>4. Body Table &amp; Summary</span>
-                                    </div>
-                                    <svg class="lhd-curved-cap" viewBox="0 0 28 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L0,44 C12,44 16,0 28,0 Z" fill="#0866D9"/></svg>
-                                </div>
-                                <div class="lhd-strip-right"><span class="lhd-badge">7 Styles</span></div>
-                            </div>
-                            <div class="lhd-card-body">
-
-                            <div style="display: flex; flex-direction: column; gap: 7px;">
-                                @if(isset($bodyStyleOptions))
-                                    @foreach($bodyStyleOptions as $key => $opt)
-                                        <label class="cursor-pointer rounded-lg p-2.5 transition block"
-                                               style="border: 1.5px solid;"
-                                               :style="form.body_style === '{{ $key }}' ? 'border-color: #1f62d6; background: #eff6ff;' : 'border-color: #e2e8f0; background: #ffffff;'"
-                                               @click="activePreviewSource = 'custom'">
-                                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                                                <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
-                                                    <input type="radio" name="body_style" value="{{ $key }}" x-model="form.body_style" style="accent-color: #1f62d6;">
-                                                    <span style="width: 10px; height: 10px; border-radius: 9999px; background-color: {{ $opt['color'] }}; flex-shrink: 0;"></span>
-                                                    <span style="font-size: 0.74rem; font-weight: 800; color: #0e2443; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $opt['name'] }}</span>
-                                                </div>
-                                                <span style="font-size: 0.62rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: #f1f6fb; color: #0e2443; flex-shrink: 0;">{{ $opt['badge'] }}</span>
-                                            </div>
-                                            <div style="font-size: 0.67rem; color: #5b6b82; margin: 3px 0 0 21px; line-height: 1.35;">{{ $opt['desc'] }}</div>
-                                        </label>
-                                    @endforeach
-                                @endif
-                            </div>
-
-                            <!-- Table Columns Control -->
-                            <div style="margin-top: 14px; padding: 11px 12px; border-radius: 9px; background: #f8fafd; border: 1px solid #d5e0ec;">
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <span style="font-size: 0.75rem; font-weight: 800; color: #0e2443;">Table Columns Control</span>
-                                    <span class="lhd-badge">Customizable</span>
-                                </div>
-                                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
-                                    <label style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; color: #334155; cursor: pointer;">
-                                        <input type="checkbox" name="show_unit_column" value="1" x-model="form.show_unit_column" @change="activePreviewSource = 'custom'" style="accent-color: #1f62d6;">
-                                        <span>Show Unit Col</span>
-                                    </label>
-                                    <label style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; color: #334155; cursor: pointer;">
-                                        <input type="checkbox" name="show_sr_column" value="1" x-model="form.show_sr_column" @change="activePreviewSource = 'custom'" style="accent-color: #1f62d6;">
-                                        <span>Show S# Col</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Totals Summary Box Layout -->
-                            <div style="margin-top: 12px; padding: 11px 12px; border-radius: 9px; background: #f8fafd; border: 1px solid #d5e0ec;">
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <span style="font-size: 0.75rem; font-weight: 800; color: #0e2443;">Totals Summary Box Layout</span>
-                                    <span class="lhd-badge">5 Variations</span>
-                                </div>
-                                <div style="display: flex; flex-direction: column; gap: 6px;">
-                                    @if(isset($totalLayoutOptions))
-                                        @foreach($totalLayoutOptions as $tKey => $tOpt)
-                                            @continue($tKey === 'split_banner')
-                                            <label class="cursor-pointer rounded-md p-2 transition block"
-                                                   style="border: 1.5px solid;"
-                                                   :style="form.total_layout === '{{ $tKey }}' ? 'border-color: #1f62d6; background: #ffffff; color: #0e2443;' : 'border-color: #e2e8f0; background: #ffffff; color: #475569;'"
-                                                   @click="activePreviewSource = 'custom'">
-                                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                                                    <div style="display: flex; align-items: center; gap: 6px;">
-                                                        <input type="radio" name="total_layout" value="{{ $tKey }}" x-model="form.total_layout" style="accent-color: #1f62d6;">
-                                                        <span style="font-size: 0.73rem; font-weight: 700;">{{ $tOpt['name'] }}</span>
-                                                    </div>
-                                                    <span style="font-size: 0.62rem; font-family: monospace; color: #64748b;">{{ $tOpt['badge'] }}</span>
-                                                </div>
-                                            </label>
-                                        @endforeach
-                                    @endif
-                                </div>
-                            </div>
-
-                            <!-- Preview Typography Controls -->
-                            <div style="margin-top: 12px; padding: 11px 12px; border-radius: 9px; background: #f8fafd; border: 1px solid #d5e0ec;">
-                                <div style="display: flex; flex-direction: column; gap: 10px;">
-                                    <div>
-                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px;">
-                                            <label class="lhd-label" style="margin: 0;">Preview Font</label>
-                                            @if($lhdCanUploadFont)
-                                                <button type="button" @click="uploadFontModalOpen = true"
-                                                        style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #93C5FD; background: #EFF6FF; color: #0052B4; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                                                    <i class="fa-solid fa-plus"></i><span>Add Custom Font</span>
-                                                </button>
-                                            @endif
-                                        </div>
-                                        <select x-model="previewFontFamily" @change="activePreviewSource = 'custom'" class="lhd-select" style="padding: 6px 8px;">
-                                            <optgroup label="Theme Fonts">
-                                                <option value="'Calibri Light', 'Carlito', 'Segoe UI', Arial, sans-serif">Calibri Light (Headings)</option>
-                                                <option value="Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif">Calibri (Body)</option>
-                                                <option value="'Inter', system-ui, sans-serif">Inter (Modern Default)</option>
-                                            </optgroup>
-                                            <optgroup label="Company Letterhead &amp; Invoice Fonts">
-                                                @foreach($lhdTplFonts as $fontKey => $fontMeta)
-                                                    @continue(in_array($fontKey, ['Calibri Light', 'Calibri', 'Inter'], true))
-                                                    <option value="{{ $fontMeta['css'] }}">{{ $fontMeta['label'] }}</option>
-                                                @endforeach
-                                            </optgroup>
-                                            <optgroup label="Uploaded Custom Fonts" x-show="uploadedCustomFonts.length > 0">
-                                                <template x-for="cf in uploadedCustomFonts" :key="cf.slug">
-                                                    <option :value="'\'' + cf.name + '\', Arial, sans-serif'" x-text="cf.name + ' (Uploaded)'"></option>
-                                                </template>
-                                            </optgroup>
-                                        </select>
-                                    </div>
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                                        <label class="lhd-label" style="margin: 0;">Font Size</label>
-                                        <div style="display: inline-flex; gap: 4px;">
-                                            <template x-for="sz in [11, 12, 13]">
-                                                <button type="button" @click="previewFontSize = sz; activePreviewSource = 'custom'"
-                                                        :style="previewFontSize === sz ? 'background: #1f62d6; color: #ffffff; border-color: #1f62d6;' : 'background: #ffffff; color: #0e2443; border-color: #cbd5e1;'"
-                                                        style="padding: 5px 10px; border-radius: 6px; border: 1px solid; font-size: 0.72rem; font-weight: 700; cursor: pointer;"
-                                                        x-text="sz + 'px'"></button>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        </div>
-
-                        <!-- Save Settings Card (Clean non-overlapping footer of Right Panel) -->
-                        <div class="lhd-panel-card">
-                            <div style="padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #F8FBFF;">
-                                <span style="font-size: 0.74rem; font-weight: 700; color: #0B2863;">Changes save per company.</span>
-                                <button type="submit" class="lhd-btn" style="background: #16A34A; border: 1.5px solid #15803D; color: #FFFFFF; width: 100%;">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    <span>Save Letterhead Settings</span>
-                                </button>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-            </form>
-
-            <!-- Custom Font Upload Modal inside Letterhead Designer -->
-            <div x-show="uploadFontModalOpen"
-                 x-cloak
-                 @click.self="uploadFontModalOpen = false"
-                 style="display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 16px;"
-                 :style="uploadFontModalOpen ? 'display: flex;' : 'display: none;'">
-                <div style="width: 100%; max-width: 420px; background: #FFFFFF; border: 2px solid #1565C0; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 44px rgba(11, 40, 99, 0.28);">
-                    <div style="padding: 13px 18px; background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;">
-                        <span style="font-size: 14px; font-weight: 800;"><i class="fa-solid fa-font mr-1.5"></i> Upload Downloaded Font</span>
-                        <button type="button" @click="uploadFontModalOpen = false" style="background: rgba(255,255,255,0.2); border: 0; color: #FFFFFF; width: 26px; height: 26px; border-radius: 999px; font-weight: 700; cursor: pointer;">&times;</button>
-                    </div>
-                    <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
-                        <div x-show="uploadFontErr" style="padding: 8px 10px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #B91C1C; font-size: 11.5px; font-weight: 700;" x-text="uploadFontErr"></div>
-                        <div>
-                            <label class="lhd-label">Font Name (Optional — Auto-detects from File)</label>
-                            <input type="text" x-model="newFontName" placeholder="e.g. Montserrat" style="width: 100%; height: 34px; padding: 0 10px; border: 1.5px solid #9DC0EC; border-radius: 8px; font-size: 12px; font-weight: 600;">
-                        </div>
-                        <div>
-                            <label class="lhd-label">Font File (.ttf, .otf, .woff, .woff2) <span style="color:#DC2626;">*</span></label>
-                            <input type="file" id="lhdCustomFontInput" accept=".ttf,.otf,.woff,.woff2" style="width: 100%; font-size: 12px; color: #334155;">
-                        </div>
-                        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0;">
-                            <button type="button" @click="uploadFontModalOpen = false" class="lhd-btn lhd-btn-white" style="height: 34px; font-size: 12px;">Cancel</button>
-                            <button type="button" @click="submitCustomFontUpload()" :disabled="uploadFontBusy" class="lhd-btn lhd-btn-primary" style="height: 34px; font-size: 12px;">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
-                                <span x-text="uploadFontBusy ? 'Uploading...' : 'Upload & Preview'"></span>
+                    <div class="dds-card-body" style="gap: 6px;">
+                        <template x-for="el in elementList" :key="el.key">
+                            <button type="button"
+                                    class="dds-layer-btn"
+                                    :class="selectedBlock === el.key ? 'is-selected' : ''"
+                                    @click="selectBlock(el.key)">
+                                <span style="display: inline-flex; align-items: center; gap: 7px;">
+                                    <i :class="el.icon" style="width: 14px; text-align: center;"></i>
+                                    <span x-text="el.label"></span>
+                                </span>
+                                <span class="dds-layer-tag" x-text="isBlockCustomized(el.key) ? 'Edited' : 'Default'"></span>
                             </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Table Column Widths (%) -->
+                <div class="dds-card">
+                    <div class="dds-card-head">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-table-columns"></i>
+                            <span>Table Column Widths (%)</span>
+                        </span>
+                        <button type="button"
+                                x-show="(designs[activeDoc]?.table?.col_widths || []).length > 0"
+                                @click="resetColumnWidths()"
+                                style="font-size: 10.5px; font-weight: 800; color: #0052B4; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 5px; padding: 2px 7px; cursor: pointer;">
+                            Reset Cols
+                        </button>
+                    </div>
+                    <div class="dds-card-body">
+                        <p style="font-size: 11px; color: #64748B; margin: 0;">
+                            Drag the vertical lines directly inside the invoice header or adjust column percentages below:
+                        </p>
+                        <template x-if="activeColWidths.length > 0">
+                            <div style="display: flex; flex-direction: column; gap: 6px;">
+                                <template x-for="(colPct, cIdx) in activeColWidths" :key="cIdx">
+                                    <div style="display: grid; grid-template-columns: 1fr 78px; align-items: center; gap: 6px;">
+                                        <span style="font-size: 11.5px; font-weight: 700; color: #1E293B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                                              x-text="(activeColNames[cIdx] || ('Col ' + (cIdx + 1)))"></span>
+                                        <div style="display: flex; align-items: center; gap: 3px;">
+                                            <input type="number" step="0.5" min="4" max="85"
+                                                   class="dds-input"
+                                                   style="padding: 3px 5px; text-align: right;"
+                                                   :value="colPct"
+                                                   @input="setColumnWidth(cIdx, $event.target.value)">
+                                            <span style="font-size: 11px; font-weight: 700; color: #64748B;">%</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template x-if="activeColWidths.length === 0">
+                            <div style="font-size: 11px; color: #64748B;">No table detected on active preview.</div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Company Document Status List -->
+                <div class="dds-card">
+                    <div class="dds-card-head">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span>Company Documents</span>
+                        </span>
+                    </div>
+                    <div class="dds-card-body" style="gap: 5px;">
+                        @foreach($availableDocs as $docKey => $docMeta)
+                            <div @click="switchDocument('{{ $docKey }}')"
+                                 style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 7px; border: 1px solid #E2E8F0; cursor: pointer; font-size: 11.5px; font-weight: 700;"
+                                 :style="activeDoc === '{{ $docKey }}' ? 'border-color: #0866D9; background: #EFF6FF; color: #0052B4;' : 'background: #FFFFFF; color: #334155;'">
+                                <span>{{ $docMeta['label'] }}</span>
+                                <span style="font-size: 10px; padding: 1px 7px; border-radius: 999px;"
+                                      :style="savedStatus['{{ $docKey }}'] ? 'background: #DCFCE7; color: #166534;' : 'background: #F1F5F9; color: #64748B;'"
+                                      x-text="savedStatus['{{ $docKey }}'] ? 'Custom' : 'Locked'"></span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Secondary Modal: Manage Letterhead Header/Footer/Full-Page Images -->
+        <div x-show="uploadDrawerOpen"
+             x-cloak
+             @click.self="uploadDrawerOpen = false"
+             style="display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 16px;"
+             :style="uploadDrawerOpen ? 'display: flex;' : 'display: none;'">
+            <div style="width: 100%; max-width: 540px; background: #FFFFFF; border: 2px solid #0866D9; border-radius: 14px; overflow: hidden; box-shadow: 0 22px 50px rgba(11, 40, 99, 0.3);">
+                <div style="padding: 13px 18px; background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 14px; font-weight: 800;"><i class="fa-solid fa-image mr-1.5"></i> Manage Company Letterhead Graphics</span>
+                    <button type="button" @click="uploadDrawerOpen = false" style="background: rgba(255,255,255,0.2); border: 0; color: #FFFFFF; width: 26px; height: 26px; border-radius: 999px; font-weight: 700; cursor: pointer;">&times;</button>
+                </div>
+                <form action="{{ route('companies.letterhead.update', $company) }}" method="POST" enctype="multipart/form-data" style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+                    @csrf
+                    <div>
+                        <label class="dds-lbl">Letterhead Mode</label>
+                        <select name="letterhead_type" class="dds-select">
+                            <option value="system_default" {{ $company->letterhead_type === 'system_default' ? 'selected' : '' }}>Official Built-in Template</option>
+                            <option value="header_footer" {{ $company->letterhead_type === 'header_footer' ? 'selected' : '' }}>Header &amp; Footer Banners</option>
+                            <option value="full_page" {{ $company->letterhead_type === 'full_page' ? 'selected' : '' }}>Full A4 Sheet Image</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label class="dds-lbl">Header Banner Image</label>
+                            <input type="file" name="header_image_file" accept="image/*" class="dds-input" style="font-size: 11px;">
                         </div>
+                        <div>
+                            <label class="dds-lbl">Footer Banner Image</label>
+                            <input type="file" name="footer_image_file" accept="image/*" class="dds-input" style="font-size: 11px;">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="dds-lbl">Full-Page A4 Letterhead Background</label>
+                        <input type="file" name="full_letterhead_image_file" accept="image/*" class="dds-input" style="font-size: 11px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                        <div>
+                            <label class="dds-lbl">Top Margin (px)</label>
+                            <input type="number" name="body_top_margin" value="{{ $company->body_top_margin }}" class="dds-input">
+                        </div>
+                        <div>
+                            <label class="dds-lbl">Bottom Margin (px)</label>
+                            <input type="number" name="body_bottom_margin" value="{{ $company->body_bottom_margin }}" class="dds-input">
+                        </div>
+                        <div>
+                            <label class="dds-lbl">Side Margin (px)</label>
+                            <input type="number" name="body_side_margin" value="{{ $company->body_side_margin }}" class="dds-input">
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0;">
+                        <button type="button" @click="uploadDrawerOpen = false" class="dds-btn dds-btn-reset" style="color: #475569; border-color: #CBD5E1;">Cancel</button>
+                        <button type="submit" class="dds-btn dds-btn-save">Save Graphics</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Custom Font Upload Modal -->
+        <div x-show="uploadFontModalOpen"
+             x-cloak
+             @click.self="uploadFontModalOpen = false"
+             style="display: none; position: fixed; inset: 0; z-index: 65; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 16px;"
+             :style="uploadFontModalOpen ? 'display: flex;' : 'display: none;'">
+            <div style="width: 100%; max-width: 420px; background: #FFFFFF; border: 2px solid #1565C0; border-radius: 14px; overflow: hidden;">
+                <div style="padding: 13px 18px; background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 14px; font-weight: 800;"><i class="fa-solid fa-font mr-1.5"></i> Upload Downloaded Font</span>
+                    <button type="button" @click="uploadFontModalOpen = false" style="background: rgba(255,255,255,0.2); border: 0; color: #FFFFFF; width: 26px; height: 26px; border-radius: 999px; cursor: pointer;">&times;</button>
+                </div>
+                <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+                    <div x-show="uploadFontErr" style="padding: 8px 10px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #B91C1C; font-size: 11.5px; font-weight: 700;" x-text="uploadFontErr"></div>
+                    <div>
+                        <label class="dds-lbl">Font Name (Optional)</label>
+                        <input type="text" x-model="newFontName" placeholder="e.g. Montserrat" class="dds-input">
+                    </div>
+                    <div>
+                        <label class="dds-lbl">Font File (.ttf, .otf, .woff, .woff2)</label>
+                        <input type="file" id="lhdCustomFontInput" accept=".ttf,.otf,.woff,.woff2" style="width: 100%; font-size: 12px;">
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0;">
+                        <button type="button" @click="uploadFontModalOpen = false" class="dds-btn dds-btn-reset" style="color:#475569; border-color:#CBD5E1;">Cancel</button>
+                        <button type="button" @click="submitCustomFontUpload()" :disabled="uploadFontBusy" class="dds-btn dds-btn-save" x-text="uploadFontBusy ? 'Uploading...' : 'Upload Font'"></button>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 
-    <!-- Alpine.js Live Interactive State Controller -->
     <script>
-        function letterheadDesigner() {
-            const hasOriginalTemplate = {{ !empty($resolution['is_original_company_template']) ? 'true' : 'false' }};
+        function docStudioController() {
+            const initialDesigns = @js($designsPayload);
+            const defaultTemplate = @js($defaultSettings);
+            const clone = (o) => JSON.parse(JSON.stringify(o));
+
             return {
-                companyMenuOpen: false,
-                previewPaperMode: 'digital',
-                previewZoomMode: 'fit',
-                activePreviewSource: hasOriginalTemplate ? 'official' : 'custom',
-                previewFontFamily: 'Arial, Helvetica, sans-serif',
-                previewFontSize: 12,
-                uploadedCustomFonts: @js($lhdCustomFonts),
+                activeDoc: '{{ $activeDocType }}',
+                selectedBlock: 'global',
+                paperMode: 'letterhead',
+                showStamp: true,
+                zoomMode: 'fit',
+                busy: false,
+                uploadDrawerOpen: false,
                 uploadFontModalOpen: false,
-                newFontName: '',
-                uploadFontErr: '',
                 uploadFontBusy: false,
+                uploadFontErr: '',
+                newFontName: '',
+                selectedBillId: '{{ $sampleBill->id ?? 0 }}',
+                uploadedCustomFonts: @js($lhdCustomFonts),
+                savedStatus: @js($savedStatusMap),
+                designs: clone(initialDesigns),
+                savedSnapshot: clone(initialDesigns),
+                docLabels: @js(collect($availableDocs)->mapWithKeys(fn($d, $k) => [$k => $d['label']])->all()),
+                activeColWidths: [],
+                activeColNames: [],
+                blockLabels: {
+                    global: 'Entire Document',
+                    title: 'Header / Title Banner',
+                    party: 'Party / Recipient Details',
+                    meta_date: 'Date & Meta Box',
+                    table_header: 'Items Table Header',
+                    table_body: 'Items Table Rows',
+                    table: 'Items Table',
+                    summary: 'Totals / Summary Box',
+                    terms: 'Terms & Conditions',
+                    stamp: 'Stamp & Signature / Checked By'
+                },
+                elementList: [
+                    { key: 'global', label: 'Entire Document', icon: 'fa-solid fa-file-lines' },
+                    { key: 'title', label: 'Header / Title', icon: 'fa-solid fa-heading' },
+                    { key: 'party', label: 'Party / Recipient', icon: 'fa-solid fa-address-card' },
+                    { key: 'meta_date', label: 'Date / Meta Box', icon: 'fa-solid fa-calendar-days' },
+                    { key: 'table_header', label: 'Table Header (TH)', icon: 'fa-solid fa-table-list' },
+                    { key: 'table_body', label: 'Table Rows (TD)', icon: 'fa-solid fa-table-cells' },
+                    { key: 'summary', label: 'Totals / Summary', icon: 'fa-solid fa-calculator' },
+                    { key: 'terms', label: 'Terms & Conditions', icon: 'fa-solid fa-list-check' },
+                    { key: 'stamp', label: 'Stamp & Signature', icon: 'fa-solid fa-stamp' }
+                ],
+
+                initStudio() {
+                    this.$nextTick(() => {
+                        this.applyAllTabs();
+                        this.refreshColumnList();
+                        this.rescaleCanvas();
+                    });
+                    window.addEventListener('resize', () => this.rescaleCanvas());
+                    if (typeof ResizeObserver !== 'undefined') {
+                        const st = document.getElementById('ddsStage');
+                        if (st) new ResizeObserver(() => this.rescaleCanvas()).observe(st);
+                    }
+                },
+
+                getActiveScope() {
+                    return document.querySelector('#designer-panel-' + this.activeDoc + ' .orig-doc-wrap');
+                },
+
+                switchDocument(docKey) {
+                    this.activeDoc = docKey;
+                    this.$nextTick(() => {
+                        this.applyLive();
+                        this.refreshColumnList();
+                    });
+                },
+
+                selectBlock(blockKey) {
+                    this.selectedBlock = blockKey === 'table' ? 'table_body' : blockKey;
+                    const scope = this.getActiveScope();
+                    if (scope && window.erpSelectDocumentBlock) {
+                        const target = (this.selectedBlock === 'table_header' || this.selectedBlock === 'table_body') ? 'table' : this.selectedBlock;
+                        window.erpSelectDocumentBlock(scope, target === 'global' ? null : target);
+                    }
+                },
+
+                isDirtyDoc(docKey) {
+                    return JSON.stringify(this.designs[docKey] || {}) !== JSON.stringify(this.savedSnapshot[docKey] || {});
+                },
+
+                isBlockCustomized(blockKey) {
+                    const d = this.designs[this.activeDoc] || {};
+                    if (blockKey === 'global') return Boolean(d.font_family || d.base_font_size || d.line_height || d.margins?.top || d.margins?.bottom || d.margins?.side);
+                    if (blockKey === 'table_header') return Boolean(d.table?.th_bg || d.table?.header_font_size || d.table?.header_bold || d.table?.header_align || d.table?.header_pad_y !== null);
+                    if (blockKey === 'table_body') return Boolean(d.table?.body_font_size || d.table?.body_align || d.table?.row_pad_y !== null || d.table?.border_color || d.table?.border_width !== null || (d.table?.col_widths || []).length > 0);
+                    const b = d.blocks?.[blockKey] || {};
+                    return Boolean(b.font_size || b.bold || b.align || b.bg || b.height || b.width || (b.offset_y && b.offset_y !== 0) || (b.offset_x && b.offset_x !== 0) || b.border_style || (b.custom_text && b.custom_text.trim()) || b.visible === false);
+                },
+
+                applyAllTabs() {
+                    Object.keys(this.designs).forEach((dk) => {
+                        const scope = document.querySelector('#designer-panel-' + dk + ' .orig-doc-wrap');
+                        if (!scope || !window.erpApplyDocumentDesign) return;
+                        this.applyScopeForKey(dk, scope);
+                    });
+                },
+
+                applyScopeForKey(dk, scope) {
+                    window.erpApplyDocumentDesign(scope, this.designs[dk], {
+                        interactive: true,
+                        injectDynamicCss: true,
+                        selectedBlock: (this.selectedBlock === 'table_header' || this.selectedBlock === 'table_body') ? 'table' : (this.selectedBlock === 'global' ? null : this.selectedBlock),
+                        onSelectBlock: (bk) => {
+                            this.selectedBlock = bk === 'table' ? 'table_body' : bk;
+                        },
+                        onColsChange: (widths) => {
+                            this.designs[dk].table.col_widths = widths;
+                            this.activeColWidths = widths.slice();
+                        },
+                        onRowPadChange: (pad) => {
+                            this.designs[dk].table.row_pad_y = pad;
+                            this.applyScopeForKey(dk, scope);
+                        },
+                        onMetaHeightChange: (h) => {
+                            this.designs[dk].blocks.meta_date.height = h;
+                            this.applyScopeForKey(dk, scope);
+                        },
+                        onStampMove: (ox, oy) => {
+                            this.designs[dk].blocks.stamp.offset_x = ox;
+                            this.designs[dk].blocks.stamp.offset_y = oy;
+                            this.applyScopeForKey(dk, scope);
+                        }
+                    });
+                },
+
+                applyLive() {
+                    const scope = this.getActiveScope();
+                    if (scope) {
+                        this.applyScopeForKey(this.activeDoc, scope);
+                    }
+                },
+
+                refreshColumnList() {
+                    const scope = this.getActiveScope();
+                    if (!scope) {
+                        this.activeColWidths = [];
+                        this.activeColNames = [];
+                        return;
+                    }
+                    const tbl = scope.querySelector('table.orig-items-table, table.cs-table');
+                    if (!tbl) {
+                        this.activeColWidths = [];
+                        this.activeColNames = [];
+                        return;
+                    }
+                    const thead = tbl.querySelector('thead');
+                    const leaves = thead
+                        ? Array.from(thead.querySelectorAll('th'))
+                            .filter((th) => parseInt(th.getAttribute('colspan') || '1', 10) <= 1)
+                            .map((th) => ({ th, left: th.getBoundingClientRect().left, name: (th.innerText || th.textContent || '').replace(/\s+/g, ' ').trim() }))
+                            .sort((a, b) => a.left - b.left)
+                        : [];
+
+                    this.activeColNames = leaves.map((x, idx) => x.name || ('Column ' + (idx + 1)));
+                    const savedCols = this.designs[this.activeDoc]?.table?.col_widths || [];
+                    if (savedCols.length === leaves.length && savedCols.length > 0) {
+                        this.activeColWidths = savedCols.slice();
+                    } else if (window.erpReadTableColumnWidths) {
+                        this.activeColWidths = window.erpReadTableColumnWidths(scope);
+                    } else {
+                        this.activeColWidths = [];
+                    }
+                },
+
+                setColumnWidth(idx, val) {
+                    const num = parseFloat(val);
+                    if (isNaN(num)) return;
+                    const clamped = Math.max(4, Math.min(85, Math.round(num * 100) / 100));
+                    const next = this.activeColWidths.slice();
+                    next[idx] = clamped;
+                    this.activeColWidths = next;
+                    this.designs[this.activeDoc].table.col_widths = next;
+                    this.applyLive();
+                },
+
+                resetColumnWidths() {
+                    this.designs[this.activeDoc].table.col_widths = [];
+                    const scope = this.getActiveScope();
+                    if (scope) {
+                        const tbl = scope.querySelector('table.orig-items-table, table.cs-table');
+                        if (tbl) {
+                            tbl.style.removeProperty('table-layout');
+                            tbl.querySelectorAll('colgroup[data-erp-colgroup="1"]').forEach((c) => c.remove());
+                            tbl.querySelectorAll('th').forEach((th) => {
+                                th.style.removeProperty('min-width');
+                            });
+                        }
+                    }
+                    this.applyLive();
+                    this.$nextTick(() => this.refreshColumnList());
+                },
+
+                getActiveFontSize() {
+                    const d = this.designs[this.activeDoc];
+                    if (!d) return null;
+                    if (this.selectedBlock === 'global') return d.base_font_size;
+                    if (this.selectedBlock === 'table_header') return d.table.header_font_size;
+                    if (this.selectedBlock === 'table_body' || this.selectedBlock === 'table') return d.table.body_font_size;
+                    return d.blocks[this.selectedBlock]?.font_size ?? null;
+                },
+
+                setActiveFontSize(val) {
+                    const v = (val === '' || val === null) ? null : parseFloat(val);
+                    const d = this.designs[this.activeDoc];
+                    if (this.selectedBlock === 'global') d.base_font_size = v;
+                    else if (this.selectedBlock === 'table_header') d.table.header_font_size = v;
+                    else if (this.selectedBlock === 'table_body' || this.selectedBlock === 'table') d.table.body_font_size = v;
+                    else if (d.blocks[this.selectedBlock]) d.blocks[this.selectedBlock].font_size = v;
+                    this.applyLive();
+                },
+
+                stepActiveFontSize(delta) {
+                    const cur = parseFloat(this.getActiveFontSize() ?? 12);
+                    const next = Math.max(7, Math.min(36, Math.round((cur + delta) * 10) / 10));
+                    this.setActiveFontSize(next);
+                },
+
+                stepLineHeight(delta) {
+                    const cur = parseFloat(this.designs[this.activeDoc].line_height ?? 1.35);
+                    this.designs[this.activeDoc].line_height = Math.max(0.9, Math.min(2.4, Math.round((cur + delta) * 100) / 100));
+                    this.applyLive();
+                },
+
+                getActiveBold() {
+                    const d = this.designs[this.activeDoc];
+                    if (this.selectedBlock === 'table_header') return d.table.header_bold || '';
+                    return d.blocks[this.selectedBlock]?.bold || '';
+                },
+
+                setActiveBold(val) {
+                    const d = this.designs[this.activeDoc];
+                    if (this.selectedBlock === 'table_header') d.table.header_bold = val;
+                    else if (d.blocks[this.selectedBlock]) d.blocks[this.selectedBlock].bold = val;
+                    this.applyLive();
+                },
+
+                getActiveAlign() {
+                    const d = this.designs[this.activeDoc];
+                    if (this.selectedBlock === 'table_header') return d.table.header_align || '';
+                    if (this.selectedBlock === 'table_body' || this.selectedBlock === 'table') return d.table.body_align || '';
+                    return d.blocks[this.selectedBlock]?.align || '';
+                },
+
+                setActiveAlign(val) {
+                    const d = this.designs[this.activeDoc];
+                    if (this.selectedBlock === 'table_header') d.table.header_align = val;
+                    else if (this.selectedBlock === 'table_body' || this.selectedBlock === 'table') d.table.body_align = val;
+                    else if (d.blocks[this.selectedBlock]) d.blocks[this.selectedBlock].align = val;
+                    this.applyLive();
+                },
+
+                stepTableNum(field, delta, minV, maxV) {
+                    const cur = parseInt(this.designs[this.activeDoc].table[field] ?? 6, 10);
+                    this.designs[this.activeDoc].table[field] = Math.max(minV, Math.min(maxV, cur + delta));
+                    this.applyLive();
+                },
+
+                stepMetaHeight(delta) {
+                    const cur = parseInt(this.designs[this.activeDoc].blocks.meta_date.height ?? 28, 10);
+                    this.designs[this.activeDoc].blocks.meta_date.height = Math.max(18, Math.min(200, cur + delta));
+                    this.applyLive();
+                },
+
+                stepSummaryWidth(delta) {
+                    const cur = parseInt(this.designs[this.activeDoc].blocks.summary.width ?? 50, 10);
+                    this.designs[this.activeDoc].blocks.summary.width = Math.max(25, Math.min(100, cur + delta));
+                    this.applyLive();
+                },
+
+                stepStampOffset(axis, delta) {
+                    const cur = parseInt(this.designs[this.activeDoc].blocks.stamp[axis] ?? 0, 10);
+                    this.designs[this.activeDoc].blocks.stamp[axis] = cur + delta;
+                    this.applyLive();
+                },
+
+                resetSelectedBlock() {
+                    const d = this.designs[this.activeDoc];
+                    const def = clone(defaultTemplate);
+                    if (this.selectedBlock === 'table_header') {
+                        d.table.th_bg = '';
+                        d.table.header_font_size = null;
+                        d.table.header_bold = '';
+                        d.table.header_align = '';
+                        d.table.header_pad_y = null;
+                    } else if (this.selectedBlock === 'table_body' || this.selectedBlock === 'table') {
+                        d.table.body_font_size = null;
+                        d.table.body_align = '';
+                        d.table.row_pad_y = null;
+                        d.table.border_color = '';
+                        d.table.border_width = null;
+                        d.table.col_widths = [];
+                    } else if (d.blocks[this.selectedBlock]) {
+                        d.blocks[this.selectedBlock] = clone(def.blocks[this.selectedBlock]);
+                    }
+                    this.applyLive();
+                    this.$nextTick(() => this.refreshColumnList());
+                },
+
+                rescaleCanvas() {
+                    const sheet = document.getElementById('ddsA4Sheet');
+                    const vp = document.getElementById('ddsViewport');
+                    const stage = document.getElementById('ddsStage');
+                    if (!sheet || !vp || !stage) return;
+                    const avail = Math.max(300, stage.clientWidth - 40);
+                    const scale = this.zoomMode === 'actual' ? 1 : Math.max(0.45, Math.min(1, avail / 794));
+                    sheet.style.transform = 'scale(' + scale + ')';
+                    vp.style.width = Math.round(794 * scale) + 'px';
+                    vp.style.height = Math.round(1123 * scale) + 'px';
+                },
+
+                async loadSampleBillPreview() {
+                    try {
+                        const url = '{{ route("companies.letterhead.preview", $company) }}?bill_id=' + encodeURIComponent(this.selectedBillId);
+                        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                        const data = await res.json();
+                        if (data.success && data.documents_html) {
+                            Object.keys(data.documents_html).forEach((dk) => {
+                                const panel = document.getElementById('designer-panel-' + dk);
+                                if (panel) panel.innerHTML = data.documents_html[dk];
+                            });
+                            this.$nextTick(() => {
+                                this.applyAllTabs();
+                                this.refreshColumnList();
+                            });
+                        }
+                    } catch (e) {
+                        window.erpPopup.error('Failed to load bill preview: ' + e.message);
+                    }
+                },
+
+                async saveAllDesigns() {
+                    this.busy = true;
+                    try {
+                        const res = await fetch('{{ route("companies.letterhead.design.save", $company) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                document_type: this.activeDoc,
+                                designs: this.designs
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            window.erpPopup.error(data.message || 'Unable to save template customization.');
+                            return;
+                        }
+                        this.savedStatus = data.saved_status_map || {};
+                        this.savedSnapshot = clone(this.designs);
+                        window.erpPopup.success(data.message || 'Template saved across the entire software.');
+                    } catch (e) {
+                        window.erpPopup.error('Save failed: ' + e.message);
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+
+                async resetActiveDocument() {
+                    const label = this.docLabels[this.activeDoc] || this.activeDoc;
+                    const ok = await window.erpPopup.confirm(
+                        'Restore Locked Default?',
+                        `Reset "${label}" for {{ $company->company_name }} back to its original locked template? All custom fonts, column widths, spacing & color edits for this document will be removed.`,
+                        { confirmText: 'Restore Default', tone: 'danger' }
+                    );
+                    if (!ok) return;
+
+                    this.busy = true;
+                    try {
+                        const res = await fetch('{{ route("companies.letterhead.design.reset", $company) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ document_type: this.activeDoc })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            window.erpPopup.error(data.message || 'Reset failed.');
+                            return;
+                        }
+                        this.designs[this.activeDoc] = clone(data.default_settings || defaultTemplate);
+                        this.savedSnapshot[this.activeDoc] = clone(this.designs[this.activeDoc]);
+                        this.savedStatus = data.saved_status_map || {};
+                        this.resetColumnWidths();
+                        this.applyLive();
+                        this.$nextTick(() => this.refreshColumnList());
+                        window.erpPopup.success(data.message || 'Document restored to locked default.');
+                    } catch (e) {
+                        window.erpPopup.error('Reset failed: ' + e.message);
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+
                 async submitCustomFontUpload() {
                     const input = document.getElementById('lhdCustomFontInput');
                     const file = input?.files?.[0];
                     if (!file) {
-                        this.uploadFontErr = 'Please select a .ttf, .otf, .woff, or .woff2 font file.';
+                        this.uploadFontErr = 'Please select a .ttf, .otf, .woff, or .woff2 file.';
                         return;
                     }
                     this.uploadFontErr = '';
@@ -1348,15 +1617,12 @@
                     try {
                         const res = await fetch('{{ route("settings.font-system.upload") }}', {
                             method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Accept': 'application/json'
-                            },
+                            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                             body: fd
                         });
                         const data = await res.json();
                         if (!res.ok || !data.success) {
-                            this.uploadFontErr = data.message || 'Unable to upload custom font.';
+                            this.uploadFontErr = data.message || 'Upload failed.';
                             return;
                         }
                         if (data.font) {
@@ -1364,121 +1630,20 @@
                             const st = document.createElement('style');
                             st.textContent = `@font-face { font-family: '${data.font.name}'; src: url('${fUrl}') format('${data.font.format || 'truetype'}'); font-weight: 100 900; font-style: normal; }`;
                             document.head.appendChild(st);
-                            this.uploadedCustomFonts = this.uploadedCustomFonts.filter(x => x.name !== data.font.name);
+                            this.uploadedCustomFonts = this.uploadedCustomFonts.filter((x) => x.name !== data.font.name);
                             this.uploadedCustomFonts.push(data.font);
-                            this.previewFontFamily = "'" + data.font.name + "', Arial, sans-serif";
-                            this.activePreviewSource = 'custom';
+                            this.designs[this.activeDoc].font_family = "'" + data.font.name + "', Arial, sans-serif";
+                            this.applyLive();
                         }
                         this.newFontName = '';
                         if (input) input.value = '';
                         this.uploadFontModalOpen = false;
+                        window.erpPopup.success('Font uploaded and applied to preview.');
                     } catch (e) {
                         this.uploadFontErr = 'Upload error: ' + e.message;
                     } finally {
                         this.uploadFontBusy = false;
                     }
-                },
-                form: {
-                    letterhead_type: '{{ $company->letterhead_type ?: "system_default" }}',
-                    body_style: '{{ $company->body_style ?: "corporate_navy" }}',
-                    total_layout: '{{ $company->total_layout ?: "auto" }}',
-                    show_unit_column: {{ $company->show_unit_column ? 'true' : 'false' }},
-                    show_sr_column: {{ $company->show_sr_column ? 'true' : 'false' }},
-                    header_height: {{ $company->header_height ?: 140 }},
-                    footer_height: {{ $company->footer_height ?: 80 }},
-                    body_top_margin: {{ $company->body_top_margin ?: 150 }},
-                    body_bottom_margin: {{ $company->body_bottom_margin ?: 90 }},
-                    body_side_margin: {{ $company->body_side_margin ?: 45 }},
-                    show_on_print: {{ $company->show_on_print ? 'true' : 'false' }},
-                    default_subject: @js($company->default_subject ?: ''),
-                    default_terms: @js($company->default_terms ?: ''),
-                    signatory_title: @js($company->signatory_title ?: '')
-                },
-                headerPreview: @js($company->header_image_url),
-                footerPreview: @js($company->footer_image_url),
-                fullPreview: @js($company->full_letterhead_image_url),
-
-                previewItems: @json($previewItems),
-                grossTotal: {{ $previewGross }},
-                gstRate: {{ $gstRate }},
-                gstAmount: {{ $previewGst }},
-                grandTotal: {{ $previewGrandTotal }},
-
-                rescaleNow() {
-                    const canvas = document.getElementById('lhd_a4_canvas');
-                    if (!canvas || !canvas.parentElement) return;
-                    const viewport = canvas.parentElement;
-                    const stage = viewport.parentElement;
-                    if (!stage) return;
-
-                    const stageStyle = window.getComputedStyle(stage);
-                    const padX = (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0);
-                    const availableWidth = Math.max(260, stage.clientWidth - padX);
-
-                    const scale = this.previewZoomMode === 'actual'
-                        ? 1
-                        : Math.max(0.42, Math.min(1, availableWidth / 794));
-                    viewport.style.width = Math.round(794 * scale) + 'px';
-                    viewport.style.maxWidth = this.previewZoomMode === 'actual' ? 'none' : '100%';
-                    viewport.style.height = Math.round(1123 * scale) + 'px';
-                    canvas.style.transform = 'scale(' + scale + ')';
-                },
-
-                initScale() {
-                    const rescale = () => this.rescaleNow();
-                    this.$nextTick(rescale);
-                    setTimeout(rescale, 120);
-                    window.addEventListener('resize', rescale);
-                    if (typeof ResizeObserver !== 'undefined') {
-                        const stage = document.querySelector('.lhd-preview-stage-wrap');
-                        if (stage) new ResizeObserver(rescale).observe(stage);
-                    }
-                },
-
-                get activeTotalLayout() {
-                    if (this.form.total_layout && this.form.total_layout !== 'auto') {
-                        return this.form.total_layout;
-                    }
-                    if (this.form.body_style === 'classic_mono' || this.form.body_style === 'ledger_grid') {
-                        return 'in_table_footer';
-                    }
-                    if (this.form.body_style === 'modern_slate') {
-                        return 'split_banner';
-                    }
-                    if (this.form.body_style === 'warm_crimson') {
-                        return 'wide_bar';
-                    }
-                    return 'card_box';
-                },
-
-                get computedColSpan() {
-                    let span = 2;
-                    if (this.form.show_sr_column) span++;
-                    if (this.form.show_unit_column) span++;
-                    span++;
-                    return span;
-                },
-
-                onFileChange(event, type) {
-                    const file = event.target.files[0];
-                    if (!file) return;
-                    if (type === 'header' || type === 'footer') {
-                        this.form.letterhead_type = 'header_footer';
-                    } else if (type === 'full_page') {
-                        this.form.letterhead_type = 'full_page';
-                    }
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        if (type === 'header') {
-                            this.headerPreview = e.target.result;
-                        } else if (type === 'footer') {
-                            this.footerPreview = e.target.result;
-                        } else if (type === 'full_page') {
-                            this.fullPreview = e.target.result;
-                        }
-                        this.activePreviewSource = 'custom';
-                    };
-                    reader.readAsDataURL(file);
                 }
             };
         }

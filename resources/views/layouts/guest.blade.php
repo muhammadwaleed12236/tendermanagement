@@ -75,6 +75,37 @@
                 opacity: 0;
             }
 
+            /* Left-Side Building Photo With Average Framing & Multi-Edge Atmospheric Fade */
+            .login-building-bg {
+                position: fixed;
+                top: 86px;
+                left: 0;
+                width: 41%;
+                max-width: 545px;
+                height: calc(100vh - 150px);
+                max-height: 575px;
+                z-index: 0;
+                pointer-events: none;
+                background:
+                    linear-gradient(90deg, rgba(2, 16, 48, 0.16) 0%, rgba(2, 16, 48, 0.34) 58%, rgba(2, 18, 56, 0.94) 94%, #021238 100%),
+                    linear-gradient(180deg, rgba(3, 24, 70, 0.62) 0%, rgba(2, 18, 56, 0.10) 22%, rgba(2, 18, 56, 0.12) 76%, rgba(1, 10, 36, 0.88) 100%),
+                    url('{{ asset('images/almadina-building.jpg') }}') center center / cover no-repeat;
+                opacity: 0.74;
+                transition: opacity 0.45s ease, filter 0.45s ease;
+                -webkit-mask-image:
+                    linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.90) 56%, rgba(0, 0, 0, 0.32) 84%, transparent 100%),
+                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 1) 82%, transparent 100%);
+                -webkit-mask-composite: source-in;
+                mask-image:
+                    linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.90) 56%, rgba(0, 0, 0, 0.32) 84%, transparent 100%),
+                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 1) 82%, transparent 100%);
+                mask-composite: intersect;
+            }
+            body.lamp-off .login-building-bg {
+                opacity: 0.42;
+                filter: brightness(0.75);
+            }
+
             /* =========================================================
                2. FIXED 3D GLOSSY ROYAL BLUE TOP HEADER BAR
                ========================================================= */
@@ -191,37 +222,115 @@
                 width: 100%;
                 max-width: 1360px;
                 margin: 0 auto;
-                padding: 78px 34px 66px;
+                padding: 74px 34px 44px;
                 display: grid;
-                grid-template-columns: minmax(430px, 1.06fr) minmax(420px, 530px);
+                grid-template-columns: minmax(430px, 1.08fr) minmax(420px, 530px);
                 align-items: center;
                 justify-content: space-between;
-                gap: 44px;
+                gap: 36px;
             }
 
             /* =========================================================
-               4. LEFT SHOWCASE: ORBITAL 3D ICONS + INTERACTIVE DESK LAMP
+               4. LEFT SHOWCASE: BRAND STACK + ORBITAL ICONS + LAMP + TAGS
                ========================================================= */
+            .login-left-panel {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                max-width: 590px;
+                margin: 0 auto;
+                user-select: none;
+            }
+
+            .left-brand-stack {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                margin-bottom: 24px;
+                position: relative;
+                z-index: 12;
+            }
+
+            .left-brand-logo-nobg {
+                height: 60px;
+                width: auto;
+                object-fit: contain;
+                display: block;
+                margin-bottom: 6px;
+                filter: drop-shadow(0 3px 12px rgba(56, 189, 248, 0.42)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.60));
+            }
+
+            .left-brand-title {
+                font-size: 32px;
+                font-weight: 800;
+                color: #ffffff;
+                letter-spacing: -0.02em;
+                line-height: 1.14;
+                text-shadow: 0 2px 14px rgba(0, 14, 52, 0.88);
+            }
+
+            .left-brand-sub {
+                margin-top: 5px;
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 21px;
+                font-weight: 800;
+                color: #facc15;
+                letter-spacing: 0.03em;
+                text-shadow: 0 0 14px rgba(250, 204, 21, 0.48);
+            }
+            .left-brand-sub::before,
+            .left-brand-sub::after {
+                content: '';
+                width: 64px;
+                height: 2px;
+                background: linear-gradient(90deg, transparent, #facc15);
+                border-radius: 2px;
+            }
+            .left-brand-sub::after {
+                background: linear-gradient(90deg, #facc15, transparent);
+            }
+
+            .left-brand-pills {
+                margin-top: 8px;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                font-size: 15px;
+                font-weight: 700;
+                color: #e0f2fe;
+                text-shadow: 0 1px 8px rgba(0, 10, 35, 0.88);
+            }
+            .left-brand-pills span.sep {
+                color: rgba(125, 211, 252, 0.68);
+                font-weight: 500;
+            }
+
             .lamp-showcase {
                 position: relative;
                 width: 100%;
-                max-width: 600px;
-                height: 550px;
+                max-width: 560px;
+                height: 392px;
                 margin: 0 auto;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                user-select: none;
             }
 
             /* Circular Luminous Backdrop Sphere Behind Lamp */
             .lamp-back-sphere {
                 position: absolute;
-                top: 106px;
+                top: 68px;
                 left: 50%;
                 transform: translateX(-50%);
-                width: 312px;
-                height: 312px;
+                width: 256px;
+                height: 256px;
                 border-radius: 9999px;
                 background: radial-gradient(circle at 50% 48%,
                     rgba(56, 189, 248, 0.44) 0%,
@@ -230,8 +339,8 @@
                     rgba(5, 36, 108, 0.14) 100%);
                 border: 1.5px solid rgba(110, 210, 255, 0.52);
                 box-shadow:
-                    0 0 75px rgba(14, 175, 255, 0.48),
-                    inset 0 0 42px rgba(96, 205, 255, 0.35);
+                    0 0 70px rgba(14, 175, 255, 0.48),
+                    inset 0 0 38px rgba(96, 205, 255, 0.35);
                 transition: all 0.42s ease;
                 z-index: 2;
             }
@@ -250,13 +359,13 @@
             /* Thin orbital arc ring connecting the 7 surrounding tiles */
             .lamp-orbit-ring {
                 position: absolute;
-                top: 46px;
+                top: 26px;
                 left: 50%;
                 transform: translateX(-50%);
-                width: 446px;
-                height: 446px;
+                width: 372px;
+                height: 372px;
                 border-radius: 9999px;
-                border: 1.2px solid rgba(82, 200, 255, 0.26);
+                border: 1.2px solid rgba(82, 200, 255, 0.28);
                 mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 64%, transparent 82%);
                 -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 64%, transparent 82%);
                 pointer-events: none;
@@ -271,21 +380,25 @@
             /* 7 Surrounding 3D Glossy Neon Square Icon Tiles (Crisp Al-Madina Portal Style) */
             .orbit-tile {
                 position: absolute;
-                width: 70px;
-                height: 70px;
-                border-radius: 17px;
+                width: 58px;
+                height: 58px;
+                border-radius: 15px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background: linear-gradient(150deg, rgba(28, 114, 232, 0.90) 0%, rgba(7, 44, 124, 0.96) 100%);
+                background: linear-gradient(150deg, rgba(28, 114, 232, 0.92) 0%, rgba(7, 44, 124, 0.97) 100%);
                 border: 1.8px solid rgba(118, 224, 255, 0.96);
                 box-shadow:
-                    0 0 26px rgba(0, 184, 255, 0.65),
-                    0 10px 22px rgba(0, 8, 28, 0.68),
+                    0 0 24px rgba(0, 184, 255, 0.65),
+                    0 10px 20px rgba(0, 8, 28, 0.68),
                     inset 0 2px 4px rgba(255, 255, 255, 0.70);
                 color: #ffffff;
                 z-index: 6;
                 transition: all 0.42s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            .orbit-tile svg {
+                width: 33px;
+                height: 33px;
             }
 
             /* Top glossy crescent highlight inside each icon tile */
@@ -293,10 +406,10 @@
                 content: '';
                 position: absolute;
                 top: 2px;
-                left: 7px;
-                right: 7px;
-                height: 18px;
-                border-radius: 11px 11px 28px 28px;
+                left: 6px;
+                right: 6px;
+                height: 15px;
+                border-radius: 10px 10px 24px 24px;
                 background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
                 pointer-events: none;
             }
@@ -320,37 +433,38 @@
                 color: #b7cae4;
             }
 
-            /* Symmetrical arc placement around lamp SVG */
-            .tile-top        { top: 10px;  left: calc(50% - 35px); }
-            .tile-upper-l    { top: 70px;  left: calc(50% - 168px); }
-            .tile-upper-r    { top: 70px;  left: calc(50% + 98px); }
-            .tile-mid-l      { top: 176px; left: calc(50% - 238px); }
-            .tile-mid-r      { top: 176px; left: calc(50% + 168px); }
-            .tile-bot-l      { top: 292px; left: calc(50% - 256px); }
-            .tile-bot-r      { top: 292px; left: calc(50% + 186px); }
+            /* Strictly symmetric orbital arc placement around centered 58x58px tiles */
+            .tile-top        { top: 0px;   left: calc(50% - 29px); }
+            .tile-upper-l    { top: 48px;  left: calc(50% - 142px); }
+            .tile-upper-r    { top: 48px;  left: calc(50% + 84px); }
+            .tile-mid-l      { top: 136px; left: calc(50% - 200px); }
+            .tile-mid-r      { top: 136px; left: calc(50% + 142px); }
+            .tile-bot-l      { top: 230px; left: calc(50% - 214px); }
+            .tile-bot-r      { top: 230px; left: calc(50% + 156px); }
 
-            /* Lamp SVG container centered inside showcase */
+            /* Lamp SVG stage aligned squarely along x = 50% */
             .lamp-svg-stage {
                 position: relative;
                 z-index: 8;
-                width: 430px;
-                height: 500px;
-                margin-top: 34px;
+                width: 342px;
+                height: 392px;
+                margin: 12px auto 0;
             }
 
             /* Accessible Native Button Overlay Positioned Directly Over Pull Cord & Orange Ring */
             .lamp-cord-btn {
                 position: absolute;
-                left: 51%;
-                top: 43%;
-                width: 64px;
-                height: 128px;
+                left: 46%;
+                top: 40%;
+                width: 56px;
+                height: 112px;
                 background: transparent;
                 border: none;
                 cursor: pointer;
                 z-index: 20;
                 border-radius: 14px;
             }
+
             .lamp-cord-btn:focus-visible {
                 outline: 2px solid #38bdf8;
                 outline-offset: 2px;
@@ -597,6 +711,15 @@
 
             /* Responsive Breakpoints */
             @media (max-width: 1060px) {
+                .login-building-bg {
+                    width: 100%;
+                    max-width: none;
+                    height: 55%;
+                    bottom: auto;
+                    opacity: 0.45;
+                    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 65%, transparent 100%);
+                    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 65%, transparent 100%);
+                }
                 .login-stage {
                     grid-template-columns: 1fr;
                     gap: 18px;
@@ -604,9 +727,9 @@
                     justify-content: center;
                 }
                 .lamp-showcase {
-                    transform: scale(0.84);
-                    height: 440px;
-                    margin-bottom: -24px;
+                    transform: scale(0.86);
+                    height: 360px;
+                    margin-bottom: -14px;
                 }
             }
 
@@ -649,6 +772,8 @@
         </style>
     </head>
     <body class="portal-body lamp-lit" id="portalBody">
+        <!-- Left-Side Atmospheric Al-Madina Corporate Building Backdrop -->
+        <div class="login-building-bg" aria-hidden="true"></div>
         <!-- Soft Dynamic Room Glow -->
         <div class="ambient-room-glow"></div>
 
@@ -689,8 +814,22 @@
              ========================================================= -->
         <main class="login-stage">
 
-            <!-- LEFT SIDE: INTERACTIVE 3D DESK LAMP & 7 SURROUNDING BUSINESS ICONS -->
-            <section class="lamp-showcase" aria-label="Interactive 3D Desk Lamp">
+            <!-- LEFT SIDE: BRAND STACK + INTERACTIVE 3D DESK LAMP & 7 FILLED BUSINESS ICONS + FEATURE TAGS -->
+            <div class="login-left-panel">
+                <div class="left-brand-stack">
+                    <img src="{{ asset('images/ame-logo-outline.png') }}" alt="AME Logo" class="left-brand-logo-nobg">
+                    <div class="left-brand-title">Al-Madina Enterprises</div>
+                    <div class="left-brand-sub">ERP System</div>
+                    <div class="left-brand-pills">
+                        <span>Tender</span><span class="sep">|</span>
+                        <span>Procurement</span><span class="sep">|</span>
+                        <span>Finance</span><span class="sep">|</span>
+                        <span>Billing</span><span class="sep">|</span>
+                        <span>Reports</span>
+                    </div>
+                </div>
+
+                <section class="lamp-showcase" aria-label="Interactive 3D Desk Lamp">
                 <!-- Orbital Ring & Circular Glowing Backdrop Sphere -->
                 <div class="lamp-orbit-ring"></div>
                 <div class="lamp-back-sphere"></div>
@@ -715,13 +854,10 @@
                     </svg>
                 </div>
 
-                <!-- 3. Upper-Left: Procurement / Shopping Cart -->
+                <!-- 3. Upper-Left: Procurement / Solid Filled Shopping Cart -->
                 <div class="orbit-tile tile-upper-l" title="Procurement & Purchases">
-                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 4.5h2.4l2.1 9.6h10.2l2-7H6.2"/>
-                        <path d="M6.9 8.8h12.1M7.6 11.4h10.6M10.4 7.1v7M13.6 7.1v7M16.8 7.1v7"/>
-                        <circle cx="9.2" cy="18.2" r="1.7" fill="currentColor" stroke="none"/>
-                        <circle cx="16.5" cy="18.2" r="1.7" fill="currentColor" stroke="none"/>
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M2.25 3a.75.75 0 0 0 0 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 0 0-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 0 0 0-1.5H5.378A2.25 2.25 0 0 1 7.5 15h11.218a.75.75 0 0 0 .674-.421 60.358 60.358 0 0 0 2.96-7.228.75.75 0 0 0-.525-.965A60.864 60.864 0 0 0 5.68 4.509l-.232-.867A1.875 1.875 0 0 0 3.636 2.25H2.25ZM3.75 20.25a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM16.5 20.25a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0Z"/>
                     </svg>
                 </div>
 
@@ -740,12 +876,10 @@
                     </svg>
                 </div>
 
-                <!-- 5. Upper-Right: Checklist / Tender Tasks -->
+                <!-- 5. Upper-Right: Solid Filled Checklist / Tender Tasks -->
                 <div class="orbit-tile tile-upper-r" title="Tenders & Tasks">
-                    <svg width="41" height="41" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 4.5h6a1.5 1.5 0 0 1 1.5 1.5v1h-9V6A1.5 1.5 0 0 1 9 4.5z" fill="currentColor" fill-opacity="0.3"/>
-                        <rect x="5" y="5.5" width="14" height="15" rx="2.5"/>
-                        <path d="M8.8 13.4l2.2 2.2 4.6-4.8" stroke-width="2.3"/>
+                    <svg width="41" height="41" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10.5 3A1.5 1.5 0 0 0 9 4.5v.75h6V4.5A1.5 1.5 0 0 0 13.5 3h-3ZM7.5 5.25H6A2.25 2.25 0 0 0 3.75 7.5v12A2.25 2.25 0 0 0 6 21.75h12a2.25 2.25 0 0 0 2.25-2.25v-12A2.25 2.25 0 0 0 18 5.25h-1.5V6a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 6v-.75Zm8.53 6.28a.75.75 0 0 0-1.06-1.06l-4.22 4.22-1.72-1.72a.75.75 0 1 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.06 0l4.75-4.75Z" clip-rule="evenodd"/>
                     </svg>
                 </div>
 
@@ -1018,6 +1152,7 @@
                     </svg>
                 </div>
             </section>
+            </div>
 
             <!-- RIGHT SIDE: DARK GLOSSY NEON LOGIN CARD -->
             <section class="neon-login-card">
@@ -1162,5 +1297,6 @@
                 setInterval(updateDateTime, 10000);
             })();
         </script>
+        @include('partials.erp_global_popup', ['erpAutoFlashPopup' => false])
     </body>
 </html>

@@ -410,6 +410,7 @@ class ChequeController extends Controller
             'previous_os_date' => 'nullable|date',
             'cash_advance_amount' => 'nullable|numeric|min:0',
             'cash_advance_date' => 'nullable|date',
+            'cash_advance_entries_json' => 'nullable|string',
             'paid_amount' => 'nullable|numeric|min:0',
             'paid_amount_date' => 'nullable|date',
             'settle_advance' => 'nullable|boolean',
@@ -431,8 +432,13 @@ class ChequeController extends Controller
         $batchNo = trim((string) ($validated['batch_no'] ?? '')) ?: ChequeBatch::nextBatchNo();
 
         $settleAdv = $request->boolean('settle_advance');
+        $cashAdvanceNormalized = $this->normalizeCashAdvanceEntries(
+            $request->input('cash_advance_entries_json'),
+            $validated['cash_advance_amount'] ?? null,
+            $validated['cash_advance_date'] ?? null
+        );
 
-        $batch = DB::transaction(function () use ($validated, $dept, $costCenter, $deptName, $batchNo, $sheet1Items, $sheet2Items, $settleAdv) {
+        $batch = DB::transaction(function () use ($validated, $dept, $costCenter, $deptName, $batchNo, $sheet1Items, $sheet2Items, $settleAdv, $cashAdvanceNormalized) {
             $batch = ChequeBatch::create([
                 'batch_no' => $batchNo,
                 'department_id' => $dept?->id,
@@ -443,8 +449,9 @@ class ChequeController extends Controller
                 'online_fee_per_cheque' => ChequeReconciliationService::roundRupee((float) ($validated['online_fee_per_cheque'] ?? 100)),
                 'previous_os_amount' => ChequeReconciliationService::roundRupee((float) ($validated['previous_os_amount'] ?? 0)),
                 'previous_os_date' => $validated['previous_os_date'] ?? null,
-                'cash_advance_amount' => ChequeReconciliationService::roundRupee((float) ($validated['cash_advance_amount'] ?? 0)),
-                'cash_advance_date' => $validated['cash_advance_date'] ?? null,
+                'cash_advance_amount' => $cashAdvanceNormalized['total'],
+                'cash_advance_date' => $cashAdvanceNormalized['first_date'],
+                'cash_advance_entries' => $cashAdvanceNormalized['entries'],
                 'paid_amount' => ChequeReconciliationService::roundRupee((float) ($validated['paid_amount'] ?? 0)),
                 'paid_amount_date' => $validated['paid_amount_date'] ?? null,
                 'status' => 'saved',
@@ -535,6 +542,7 @@ class ChequeController extends Controller
             'previous_os_date' => 'nullable|date',
             'cash_advance_amount' => 'nullable|numeric|min:0',
             'cash_advance_date' => 'nullable|date',
+            'cash_advance_entries_json' => 'nullable|string',
             'paid_amount' => 'nullable|numeric|min:0',
             'paid_amount_date' => 'nullable|date',
             'settle_advance' => 'nullable|boolean',
@@ -555,8 +563,13 @@ class ChequeController extends Controller
         $deptName = trim((string) ($validated['department_name'] ?? ($dept?->name ?: '')));
 
         $settleAdv = $request->boolean('settle_advance');
+        $cashAdvanceNormalized = $this->normalizeCashAdvanceEntries(
+            $request->input('cash_advance_entries_json'),
+            $validated['cash_advance_amount'] ?? null,
+            $validated['cash_advance_date'] ?? null
+        );
 
-        DB::transaction(function () use ($batch, $validated, $dept, $costCenter, $deptName, $sheet1Items, $sheet2Items, $settleAdv) {
+        DB::transaction(function () use ($batch, $validated, $dept, $costCenter, $deptName, $sheet1Items, $sheet2Items, $settleAdv, $cashAdvanceNormalized) {
             $batch->update([
                 'department_id' => $dept?->id,
                 'cost_center' => $costCenter !== '' ? $costCenter : ($dept?->code ?: '-'),
@@ -566,8 +579,9 @@ class ChequeController extends Controller
                 'online_fee_per_cheque' => ChequeReconciliationService::roundRupee((float) ($validated['online_fee_per_cheque'] ?? $batch->online_fee_per_cheque ?? 100)),
                 'previous_os_amount' => ChequeReconciliationService::roundRupee((float) ($validated['previous_os_amount'] ?? 0)),
                 'previous_os_date' => $validated['previous_os_date'] ?? null,
-                'cash_advance_amount' => ChequeReconciliationService::roundRupee((float) ($validated['cash_advance_amount'] ?? 0)),
-                'cash_advance_date' => $validated['cash_advance_date'] ?? null,
+                'cash_advance_amount' => $cashAdvanceNormalized['total'],
+                'cash_advance_date' => $cashAdvanceNormalized['first_date'],
+                'cash_advance_entries' => $cashAdvanceNormalized['entries'],
                 'paid_amount' => ChequeReconciliationService::roundRupee((float) ($validated['paid_amount'] ?? 0)),
                 'paid_amount_date' => $validated['paid_amount_date'] ?? null,
                 'updated_by' => Auth::id(),
@@ -598,23 +612,38 @@ class ChequeController extends Controller
     }
 
     /**
-     * AJAX JSON: Parse uploaded Excel/CSV into live table rows before saving.
+     * AJAX JSON: Parse uploaded Excel (.xlsx/.xls) into live table rows before saving.
      */
     public function parseImportSheet(Request $request)
     {
         $request->validate([
-            'excel_file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+            'excel_file' => 'required|file|mimes:xlsx,xls|max:10240',
             'target_sheet' => 'nullable|string|in:department_copy,office_record',
         ]);
 
         $targetSheet = $request->input('target_sheet', 'department_copy');
-        $rows = ChequeSpreadsheetService::parseUploadedSheet($request->file('excel_file'), $targetSheet);
+        $parsed = ChequeSpreadsheetService::parseUploadedSheetWithMeta($request->file('excel_file'), $targetSheet);
+
+        // Also try loading paired Office Record (Sheet-2) if present in the same workbook
+        $pairedSheet2 = null;
+        if ($targetSheet === 'department_copy') {
+            try {
+                $s2Try = ChequeSpreadsheetService::parseUploadedSheetWithMeta($request->file('excel_file'), 'office_record');
+                if (!empty($s2Try['rows']) && isset($s2Try['rows'][0]['vendor_profit'])) {
+                    $pairedSheet2 = $s2Try['rows'];
+                }
+            } catch (\Throwable) {
+                $pairedSheet2 = null;
+            }
+        }
 
         return response()->json([
             'ok' => true,
             'target_sheet' => $targetSheet,
-            'count' => count($rows),
-            'rows' => $rows,
+            'count' => count($parsed['rows']),
+            'rows' => $parsed['rows'],
+            'sheet2_rows' => $pairedSheet2,
+            'meta' => $parsed['meta'] ?? [],
         ]);
     }
 
@@ -646,7 +675,7 @@ class ChequeController extends Controller
     public function parseAgprIntake(Request $request)
     {
         if ($request->hasFile('excel_file')) {
-            $request->validate(['excel_file' => 'required|file|mimes:xlsx,xls,csv|max:10240']);
+            $request->validate(['excel_file' => 'required|file|mimes:xlsx,xls|max:10240']);
             $parsed = ChequeSpreadsheetService::parseAgprUploadedFile($request->file('excel_file'));
         } else {
             $rawText = (string) $request->input('raw_text', '');
@@ -1254,6 +1283,8 @@ class ChequeController extends Controller
         $maxD = $allDated->max('cheque_date') ?? $selectedBatch?->entry_date ?? Carbon::today();
         $reportPeriod = Carbon::parse($minD)->format('d M Y') . ' — ' . Carbon::parse($maxD)->format('d M Y');
 
+        $deptMeta = $this->buildDepartmentReportMeta($request, $selectedBatch, $sheet1Items);
+
         return view('cheques.details_report', compact(
             'reportType',
             'allBatches',
@@ -1268,7 +1299,8 @@ class ChequeController extends Controller
             'summaryS2',
             'advanceData',
             'balanceAmount',
-            'reportPeriod'
+            'reportPeriod',
+            'deptMeta'
         ));
     }
 
@@ -1278,76 +1310,235 @@ class ChequeController extends Controller
     public function exportDetailsReport(Request $request)
     {
         $reportType = $request->query('report_type', 'combined');
-        $fetchItems = function (string $sheetType) use ($request) {
+        $selectedBatch = null;
+        if ($request->filled('batch_id')) {
+            $selectedBatch = ChequeBatch::with(['department'])->find($request->query('batch_id'));
+        }
+
+        $fetchItems = function (string $sheetType) use ($request, $selectedBatch) {
             $q = Cheque::with(['batch'])->where('sheet_type', $sheetType);
-            if ($request->filled('batch_id')) $q->where('batch_id', (int) $request->query('batch_id'));
-            if ($request->filled('cost_center')) $q->where('cost_center', $request->query('cost_center'));
-            if ($request->filled('department_id')) $q->where('department_id', (int) $request->query('department_id'));
+            if ($selectedBatch) {
+                $q->where('batch_id', $selectedBatch->id);
+            } else {
+                if ($request->filled('cost_center')) {
+                    $cc = $request->query('cost_center');
+                    $q->where(function ($sub) use ($cc) {
+                        $sub->where('cost_center', $cc)->orWhereHas('batch', fn ($bq) => $bq->where('cost_center', $cc));
+                    });
+                }
+                if ($request->filled('department_id')) {
+                    $q->where('department_id', (int) $request->query('department_id'));
+                }
+            }
             return $q->orderBy('row_order')->orderBy('id')->get();
         };
 
-        $mapS1 = function ($items) {
-            $rows = [];
-            foreach ($items as $idx => $c) {
-                $rows[] = [
-                    $idx + 1,
-                    $c->company_name,
-                    $c->token_number,
-                    $c->document_number,
-                    $c->cheque_date?->format('Y-m-d') ?? '',
-                    (float) $c->cheque_amount,
-                    (float) $c->bill_amount,
-                    (float) $c->gst_amount,
-                    (float) $c->itax_5_5_amount,
-                    (float) $c->itax_15_amount,
-                    (float) $c->sst_amount,
-                    (float) $c->xyz_commission,
-                    (float) $c->total_deduction,
-                    (float) $c->amount_to_paid_department,
-                ];
-            }
-            return $rows;
-        };
-
-        $mapS2 = function ($items) {
-            $rows = [];
-            foreach ($items as $idx => $c) {
-                $rows[] = [
-                    $idx + 1,
-                    $c->cost_center ?: ($c->batch?->cost_center ?: '-'),
-                    $c->department_name ?: ($c->batch?->department_name ?: '-'),
-                    $c->company_name,
-                    $c->token_number,
-                    $c->document_number,
-                    $c->cheque_date?->format('Y-m-d') ?? '',
-                    (float) $c->cheque_amount,
-                    (float) $c->bill_amount,
-                    (float) $c->sst_difference,
-                    (float) $c->vendor_gst_difference,
-                    (float) $c->other_commission,
-                    (float) $c->our_commission,
-                    (float) $c->ao_commission,
-                    (float) $c->vendor_profit,
-                ];
-            }
-            return $rows;
-        };
+        $sheet1Items = $fetchItems('department_copy');
+        $sheet2Items = $fetchItems('office_record');
+        $meta = $this->buildDepartmentReportMeta($request, $selectedBatch, $sheet1Items);
 
         if ($reportType === 'office_record') {
-            $rows = $mapS2($fetchItems('office_record'));
-            $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Office Record Sheet-2', ChequeSpreadsheetService::OFFICE_RECORD_HEADERS, $rows);
+            $path = ChequeSpreadsheetService::generateCompanyProfitReportXlsx($sheet2Items);
+            $filename = 'company-profit-report-' . Carbon::now()->format('Y-m-d') . '.xlsx';
         } elseif ($reportType === 'department_copy') {
-            $rows = $mapS1($fetchItems('department_copy'));
-            $path = ChequeSpreadsheetService::generateSingleSheetXlsx('Department Copy Sheet-1', ChequeSpreadsheetService::HEADERS, $rows);
+            $path = ChequeSpreadsheetService::generateDepartmentReportXlsx($sheet1Items, $meta);
+            $slugCc = preg_replace('/[^A-Za-z0-9\-]+/', '-', trim((string) ($meta['cost_center'] ?: 'department')));
+            $filename = strtolower($slugCc) . '-department-report-' . Carbon::now()->format('Y-m-d') . '.xlsx';
         } else {
-            $s1Rows = $mapS1($fetchItems('department_copy'));
-            $s2Rows = $mapS2($fetchItems('office_record'));
-            $path = ChequeSpreadsheetService::generateCombinedReportXlsx($s1Rows, $s2Rows);
+            $path = ChequeSpreadsheetService::generateFormattedCombinedReportXlsx($sheet1Items, $sheet2Items, $meta);
+            $filename = 'cheque-details-combined-' . Carbon::now()->format('Y-m-d') . '.xlsx';
         }
 
-        return response()->download($path, "cheque-details-{$reportType}-" . Carbon::now()->format('Y-m-d') . '.xlsx', [
+        return response()->download($path, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Export live unsaved or edited two-sheet editor tables directly into the exact reference Excel format.
+     */
+    public function exportLiveExcel(Request $request)
+    {
+        $sheet1Raw = json_decode((string) $request->input('sheet1_items_json', '[]'), true) ?: [];
+        $sheet2Raw = json_decode((string) $request->input('sheet2_items_json', '[]'), true) ?: [];
+        $deptId = $request->filled('department_id') ? (int) $request->input('department_id') : null;
+        $cc = trim((string) $request->input('cost_center', ''));
+        $dn = trim((string) $request->input('department_name', ''));
+        if ($dn === '' && $deptId) {
+            $dn = (string) (Department::find($deptId)?->name ?? '');
+        }
+
+        $toObjects = function (array $rows) use ($cc, $dn) {
+            return collect($rows)->map(function ($r) use ($cc, $dn) {
+                $obj = (object) $r;
+                $obj->cost_center = $obj->cost_center ?? $cc;
+                $obj->department_name = $obj->department_name ?? $dn;
+                if (!empty($r['cheque_date'])) {
+                    try {
+                        $obj->cheque_date = Carbon::parse($r['cheque_date']);
+                    } catch (\Throwable) {
+                        $obj->cheque_date = null;
+                    }
+                }
+                return $obj;
+            });
+        };
+
+        $s1Items = $toObjects($sheet1Raw);
+        $s2Items = $toObjects(!empty($sheet2Raw) ? $sheet2Raw : $sheet1Raw);
+
+        $cashEntries = $this->normalizeCashAdvanceEntries(
+            $request->input('cash_advance_entries_json'),
+            $request->input('cash_advance_amount'),
+            $request->input('cash_advance_date')
+        )['entries'];
+
+        $advanceData = $this->getAdvanceSummary($deptId, $cc, $request->filled('batch_id') ? (int) $request->input('batch_id') : null);
+        $advDate = null;
+        if (!empty($advanceData['rows'][0]['date'])) {
+            try {
+                $advDate = Carbon::parse($advanceData['rows'][0]['date'])->format('Y-m-d');
+            } catch (\Throwable) {
+                $advDate = null;
+            }
+        }
+
+        $meta = [
+            'cost_center' => $cc !== '' ? $cc : 'ALL',
+            'department_name' => $dn !== '' ? $dn : 'Department',
+            'online_fee_per_cheque' => (float) $request->input('online_fee_per_cheque', 100),
+            'previous_os_amount' => (float) $request->input('previous_os_amount', 0),
+            'previous_os_date' => $request->input('previous_os_date') ?: null,
+            'advance_amount' => (float) ($advanceData['net_advance'] ?? 0),
+            'advance_date' => $advDate,
+            'cash_advance_entries' => $cashEntries,
+            'paid_amount' => (float) $request->input('paid_amount', 0),
+            'paid_amount_date' => $request->input('paid_amount_date') ?: null,
+        ];
+
+        $path = ChequeSpreadsheetService::generateFormattedCombinedReportXlsx($s1Items, $s2Items, $meta);
+        $slug = preg_replace('/[^A-Za-z0-9\-]+/', '-', strtolower(trim(($cc ?: 'cheques') . '-' . ($dn ?: 'report'))));
+
+        return response()->download($path, trim($slug, '-') . '-' . Carbon::now()->format('Y-m-d') . '.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    private function normalizeCashAdvanceEntries(?string $entriesJson, $scalarAmount = null, $scalarDate = null): array
+    {
+        $decoded = $entriesJson ? json_decode($entriesJson, true) : null;
+        $entries = [];
+        if (is_array($decoded)) {
+            foreach ($decoded as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $amt = ChequeReconciliationService::roundRupee((float) ($item['amount'] ?? 0));
+                $dt = !empty($item['date']) ? trim((string) $item['date']) : null;
+                if ($amt > 0 || $dt) {
+                    $entries[] = ['amount' => $amt, 'date' => $dt];
+                }
+            }
+        }
+
+        if (empty($entries) && (float) ($scalarAmount ?? 0) > 0) {
+            $entries[] = [
+                'amount' => ChequeReconciliationService::roundRupee((float) $scalarAmount),
+                'date' => $scalarDate ? trim((string) $scalarDate) : null,
+            ];
+        }
+
+        $total = 0.0;
+        $firstDate = null;
+        foreach ($entries as $e) {
+            $total += (float) $e['amount'];
+            if ($firstDate === null && !empty($e['date'])) {
+                $firstDate = $e['date'];
+            }
+        }
+
+        return [
+            'entries' => $entries,
+            'total' => ChequeReconciliationService::roundRupee($total),
+            'first_date' => $firstDate,
+        ];
+    }
+
+    private function buildDepartmentReportMeta(Request $request, ?ChequeBatch $selectedBatch, $sheet1Items): array
+    {
+        $filterDeptId = $selectedBatch?->department_id ?? ($request->filled('department_id') ? (int) $request->query('department_id') : null);
+        $filterCc = $selectedBatch?->cost_center ?? $request->query('cost_center');
+        $firstItem = $sheet1Items->first();
+        $costCenter = trim((string) ($selectedBatch?->cost_center ?: ($filterCc ?: ($firstItem?->cost_center ?: ''))));
+        $deptName = trim((string) ($selectedBatch?->department_name ?: ($selectedBatch?->department?->name ?: ($firstItem?->department_name ?: ''))));
+        if ($deptName === '' && $filterDeptId) {
+            $deptName = (string) (Department::find($filterDeptId)?->name ?? '');
+        }
+        if ($costCenter === '' && $filterDeptId) {
+            $d = Department::find($filterDeptId);
+            $costCenter = (string) ($d?->cost_center_description ?: $d?->code ?: '');
+        }
+
+        if ($selectedBatch) {
+            $batches = collect([$selectedBatch]);
+        } else {
+            $batchesQuery = ChequeBatch::query();
+            if ($filterDeptId) {
+                $batchesQuery->where('department_id', $filterDeptId);
+            }
+            if ($filterCc) {
+                $batchesQuery->where('cost_center', $filterCc);
+            }
+            $batches = $batchesQuery->orderBy('entry_date')->orderBy('id')->get();
+        }
+
+        $prevOs = 0.0;
+        $prevOsDate = null;
+        $paidAmount = 0.0;
+        $paidDate = null;
+        $cashAdvances = [];
+        $onlineFeePerCheque = (float) ($selectedBatch?->online_fee_per_cheque ?? 100.0);
+
+        foreach ($batches as $b) {
+            $p = (float) ($b->previous_os_amount ?? 0);
+            if ($p > 0) {
+                $prevOs += $p;
+                $prevOsDate = $prevOsDate ?: $b->previous_os_date?->format('Y-m-d');
+            }
+            $pa = (float) ($b->paid_amount ?? 0);
+            if ($pa > 0) {
+                $paidAmount += $pa;
+                $paidDate = $b->paid_amount_date?->format('Y-m-d') ?: $paidDate;
+            }
+            foreach ($b->cashAdvanceList() as $ca) {
+                if ((float) ($ca['amount'] ?? 0) > 0) {
+                    $cashAdvances[] = $ca;
+                }
+            }
+        }
+
+        $advanceData = $this->getAdvanceSummary($filterDeptId, $filterCc, $selectedBatch?->id);
+        $advDate = null;
+        if (!empty($advanceData['rows'][0]['date'])) {
+            try {
+                $advDate = Carbon::parse($advanceData['rows'][0]['date'])->format('Y-m-d');
+            } catch (\Throwable) {
+                $advDate = null;
+            }
+        }
+
+        return [
+            'cost_center' => $costCenter !== '' ? $costCenter : 'ALL',
+            'department_name' => $deptName !== '' ? $deptName : 'All Departments',
+            'online_fee_per_cheque' => $onlineFeePerCheque,
+            'previous_os_amount' => ChequeReconciliationService::roundRupee($prevOs),
+            'previous_os_date' => $prevOsDate,
+            'advance_amount' => (float) ($advanceData['net_advance'] ?? 0),
+            'advance_date' => $advDate,
+            'cash_advance_entries' => $cashAdvances,
+            'paid_amount' => ChequeReconciliationService::roundRupee($paidAmount),
+            'paid_amount_date' => $paidDate,
+        ];
     }
 
     /**

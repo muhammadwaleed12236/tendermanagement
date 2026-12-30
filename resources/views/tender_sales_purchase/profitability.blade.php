@@ -187,7 +187,7 @@
                                                         class="inline-flex items-center justify-center rounded-full border cursor-pointer"
                                                         style="width:30px;height:30px;background:#FEE2E2;border-color:#FCA5A5;color:#DC2626;"
                                                         title="Delete from Tender Summary"
-                                                        onclick="const f=document.getElementById('{{ $delProfFormId }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Tender #{{ addslashes($r['tender_no']) }} and clear its summary data?',()=>f.submit());}else if(confirm('Delete {{ addslashes($r['tender_no']) }} from summary?')){f.submit();}">
+                                                        onclick="const f=document.getElementById('{{ $delProfFormId }}'); window.openConfirmDeleteModal('Are you sure you want to delete Tender #{{ addslashes($r['tender_no']) }} and clear its summary data?', ()=>f.submit());">
                                                     <i class="fa-solid fa-trash-can" style="font-size:13px;" aria-hidden="true"></i>
                                                 </button>
                                             </form>

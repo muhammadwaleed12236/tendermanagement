@@ -113,6 +113,17 @@
                                 <div>
                                     <label class="adv-label">Reference No.</label>
                                     <input type="text" name="reference_no" list="rcpRefSuggestionsList" value="{{ old('reference_no', $payment?->reference_no ?? '-') }}" class="adv-input" placeholder="Cheque Batch / Advance / Transfer Ref">
+                                    @if($isEdit && $payment)
+                                        @php $editRcpLink = \App\Models\AdvanceTransaction::resolveReferenceLink($payment); @endphp
+                                        @if($editRcpLink)
+                                            <div style="margin-top:4px;">
+                                                <a href="{{ $editRcpLink['url'] }}" title="{{ $editRcpLink['title'] }}" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:#EFF6FF;border:1px solid #93C5FD;color:#0866D9;font-size:11px;font-weight:800;text-decoration:none;">
+                                                    <span>Open {{ $editRcpLink['badge'] }} ({{ $editRcpLink['label'] }})</span>
+                                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:9px;"></i>
+                                                </a>
+                                            </div>
+                                        @endif
+                                    @endif
                                     <datalist id="rcpRefSuggestionsList">
                                         @foreach(($refSuggestions ?? []) as $refOpt)
                                             <option value="{{ $refOpt }}">

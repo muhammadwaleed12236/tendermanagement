@@ -747,7 +747,7 @@
                                                     <button type="button"
                                                             class="rs-circle-act rs-act-del"
                                                             title="Delete Budget Head"
-                                                            onclick="const f=document.getElementById('del-rel-head-{{ $head->id }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to remove this budget head?', ()=>f.submit());}else if(confirm('Remove this budget head?')){f.submit();}">
+                                                            onclick="const f=document.getElementById('del-rel-head-{{ $head->id }}'); window.openConfirmDeleteModal('Are you sure you want to remove this budget head?', ()=>f.submit());">
                                                         <i class="fa-solid fa-trash-can"></i>
                                                     </button>
                                                 </form>
@@ -836,7 +836,7 @@
                                                     <button type="button"
                                                             class="rs-circle-act rs-act-del"
                                                             title="Revoke Release"
-                                                            onclick="const f=document.getElementById('del-tranche-{{ $rel->id }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to revoke this fund release?', ()=>f.submit());}else if(confirm('Revoke this release?')){f.submit();}">
+                                                            onclick="const f=document.getElementById('del-tranche-{{ $rel->id }}'); window.openConfirmDeleteModal('Are you sure you want to revoke this fund release?', ()=>f.submit());">
                                                         <i class="fa-solid fa-trash-can"></i>
                                                     </button>
                                                 </form>
@@ -1311,29 +1311,37 @@
             const presetSelect = document.getElementById('form-head-preset');
             const customInput = document.getElementById('form-head-custom');
             const headName = presetSelect.value === 'CUSTOM' ? customInput.value.trim() : presetSelect.value;
-            if (!headName) { alert('Please select or specify a Detail Object Head.'); return; }
+            if (!headName) { window.erpPopup.warning('Please select or specify a Detail Object Head.'); return; }
             const originalBudget = document.getElementById('form-head-original').value;
             const releasedBudget = document.getElementById('form-head-released').value || 0;
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
             const url = editingHeadId ? `/budget-heads/${editingHeadId}` : `/departments/${deptId}/budget-heads`;
             const method = editingHeadId ? 'PUT' : 'POST';
+            const wasEdit = Boolean(editingHeadId);
             fetch(url, {
                 method,
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
                 body: JSON.stringify({ head_name: headName, original_budget: originalBudget, released_budget: releasedBudget, year: '2026' })
-            }).then(res => res.json()).then(() => { resetHeadForm(); loadBudgetHeads(deptId); });
+            }).then(res => res.json()).then(res => {
+                if (res && res.success === false && res.message) {
+                    window.erpPopup.warning(res.message);
+                } else {
+                    resetHeadForm();
+                    window.erpPopup.success(wasEdit ? 'Budget head updated successfully.' : 'Budget head created successfully.');
+                }
+                loadBudgetHeads(deptId);
+            });
         }
         function deleteBudgetHead(headId) {
             const runDelete = function () {
                 const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
                 fetch(`/budget-heads/${headId}`, { method: 'DELETE', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token } })
-                    .then(res => res.json()).then(() => { if (currentModalDeptId) loadBudgetHeads(currentModalDeptId); });
+                    .then(res => res.json()).then(() => {
+                        if (currentModalDeptId) loadBudgetHeads(currentModalDeptId);
+                        window.erpPopup.success('Detail Object Head deleted successfully.');
+                    });
             };
-            if (typeof window.openConfirmDeleteModal === 'function') {
-                window.openConfirmDeleteModal('Are you sure you want to delete this record?', runDelete);
-            } else if (confirm('Are you sure you want to delete this Detail Object Head?')) {
-                runDelete();
-            }
+            window.openConfirmDeleteModal('Are you sure you want to delete this Detail Object Head?', runDelete);
         }
         function escapeHtml(text) {
             if (!text) return '';

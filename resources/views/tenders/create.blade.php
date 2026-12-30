@@ -1719,9 +1719,13 @@
         if (cancelLink) {
             cancelLink.addEventListener('click', function (e) {
                 if (formDirty) {
-                    if (!confirm('Kya aap waqai bahar nikalna chahte hain?')) {
-                        e.preventDefault();
-                    }
+                    e.preventDefault();
+                    window.erpPopup.warning('Kya aap waqai bahar nikalna chahte hain?', {
+                        showCancel: true,
+                        confirmText: 'Leave Page',
+                        cancelText: 'Stay',
+                        onConfirm: () => { window.location.href = cancelLink.href; }
+                    });
                 }
             });
         }

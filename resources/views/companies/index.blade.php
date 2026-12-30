@@ -902,23 +902,19 @@
                 }
             },
             confirmDeleteCompany(formId, name) {
-                if (typeof window.openConfirmDeleteModal === 'function') {
-                    window.openConfirmDeleteModal('Are you sure you want to delete company &quot;' + name + '&quot;?', function () {
-                        document.getElementById(formId)?.submit();
-                    });
-                } else if (confirm('Delete company ' + name + '?')) {
+                window.openConfirmDeleteModal('Are you sure you want to delete company "' + name + '"?', function () {
                     document.getElementById(formId)?.submit();
-                }
+                });
             },
             async downloadCompaniesPdf() {
                 const grid = document.querySelector('.cmp-cards-grid');
                 if (!grid || !grid.querySelector('.cmp-card')) {
-                    alert('No company cards are available to download.');
+                    window.erpPopup.warning('No company cards are available to download.');
                     return;
                 }
                 if (this.pdfDownloading) return;
                 if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
-                    alert('The PDF library is still loading. Please try again in a moment.');
+                    window.erpPopup.info('The PDF library is still loading. Please try again in a moment.');
                     return;
                 }
 
@@ -1010,7 +1006,7 @@
                     pdf.save('configured-companies-' + stamp + '.pdf');
                 } catch (error) {
                     console.error(error);
-                    alert('Unable to generate the PDF right now. Please try again.');
+                    window.erpPopup.warning('Unable to generate the PDF right now. Please try again.');
                 } finally {
                     if (holder.parentNode) {
                         holder.parentNode.removeChild(holder);

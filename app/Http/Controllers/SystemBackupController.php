@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\ErpBackup;
 use App\Models\ErpBackupSchedule;
+use App\Services\BackupDocumentPackageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class SystemBackupController extends Controller
         ],
         'billing_cheques' => [
             'label' => 'Billing, Quotations & Cheques',
-            'tables' => ['bills', 'bill_items', 'bill_serial_numbers', 'cheques', 'cheque_batches', 'fuel_rates', 'department_billing_ledger_entries'],
+            'tables' => ['bills', 'bill_items', 'bill_serial_numbers', 'cheques', 'cheque_batches', 'cheque_agpr_entries', 'fuel_rates', 'department_billing_ledger_entries'],
         ],
         'budget_finance' => [
             'label' => 'Budget, Finance & Taxation',
@@ -178,6 +179,9 @@ class SystemBackupController extends Controller
         $safeBase = preg_replace('/[^A-Za-z0-9_\-.]/', '_', $baseName) ?: 'AlMadinaERP_Backup_' . now()->format('YmdHis');
 
         try {
+            @set_time_limit(300);
+            @ini_set('memory_limit', '512M');
+
             $result = $this->generateBackupArtifact($safeBase, $type, $format, $selectedModules, $includeFiles, $validated['notes'] ?? null, $user->id);
 
             ActivityLog::record(
@@ -213,8 +217,8 @@ class SystemBackupController extends Controller
         }
 
         $path = $backup->file_path;
-        if (!$path || !file_exists($path)) {
-            return back()->with('error', 'Backup file not found on disk.');
+        if (!$path || !file_exists($path) || (int) @filesize($path) <= 0 || $backup->status === 'Failed') {
+            return back()->with('error', 'This backup archive is empty or missing on disk. Please delete it and create a fresh backup.');
         }
 
         ActivityLog::record(
@@ -235,10 +239,12 @@ class SystemBackupController extends Controller
 
         $manifest = null;
         $entries = [];
-        if ($backup->file_path && file_exists($backup->file_path) && str_ends_with(strtolower($backup->file_path), '.zip') && class_exists(ZipArchive::class)) {
+        $totalFiles = 0;
+        if ($backup->file_path && file_exists($backup->file_path) && (int) @filesize($backup->file_path) > 0 && str_ends_with(strtolower($backup->file_path), '.zip') && class_exists(ZipArchive::class)) {
             $zip = new ZipArchive();
             if ($zip->open($backup->file_path) === true) {
-                for ($i = 0; $i < min($zip->numFiles, 40); $i++) {
+                $totalFiles = $zip->numFiles;
+                for ($i = 0; $i < min($zip->numFiles, 250); $i++) {
                     $entries[] = $zip->getNameIndex($i);
                 }
                 $mRaw = $zip->getFromName('manifest.json');
@@ -262,6 +268,7 @@ class SystemBackupController extends Controller
             'created_at' => $backup->created_at?->timezone('Asia/Karachi')->format('d-M-Y h:i A'),
             'modules' => $backup->modules_json ?? [],
             'manifest' => $manifest,
+            'total_files' => $totalFiles,
             'entries' => $entries,
         ]);
     }
@@ -470,6 +477,42 @@ class SystemBackupController extends Controller
         return back()->with('success', "Backup schedule '{$name}' deleted.");
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user->hasPermission('settings.backup')) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $validated = $request->validate([
+            'backup_ids' => 'required|array|min:1',
+            'backup_ids.*' => 'integer',
+        ], [
+            'backup_ids.required' => 'Please select at least one backup archive to delete.',
+            'backup_ids.min' => 'Please select at least one backup archive to delete.',
+        ]);
+
+        $backups = ErpBackup::whereIn('id', $validated['backup_ids'])->get();
+        $deletedCount = 0;
+        foreach ($backups as $backup) {
+            if ($backup->file_path && file_exists($backup->file_path)) {
+                @unlink($backup->file_path);
+            }
+            $backup->delete();
+            $deletedCount++;
+        }
+
+        if ($deletedCount > 0) {
+            ActivityLog::record(
+                action: 'deleted',
+                module: 'Data Backup',
+                description: "Bulk deleted {$deletedCount} backup archive(s)."
+            );
+        }
+
+        return back()->with('success', "{$deletedCount} selected backup archive(s) deleted cleanly.");
+    }
+
     public function destroy(ErpBackup $backup)
     {
         $user = Auth::user();
@@ -554,35 +597,13 @@ class SystemBackupController extends Controller
                 $zip->addFromString('database/erp_dump.sql', implode("\n", $sqlLines));
 
                 if ($includeFiles) {
-                    $publicStorage = storage_path('app/public');
-                    $isAllModules = count(array_intersect(array_keys(self::MODULE_TABLES), $selectedModules)) === count(self::MODULE_TABLES);
-                    $allowedPrefixes = [];
-                    if (in_array('tenders_epads', $selectedModules, true)) {
-                        $allowedPrefixes = array_merge($allowedPrefixes, ['epad_documents', 'tender_documents', 'tenders', 'epads']);
-                    }
-                    if (in_array('billing_cheques', $selectedModules, true)) {
-                        $allowedPrefixes = array_merge($allowedPrefixes, ['bills_invoices', 'bills', 'cheques', 'quotations']);
-                    }
-                    if (in_array('budget_finance', $selectedModules, true)) {
-                        $allowedPrefixes = array_merge($allowedPrefixes, ['expenses', 'advance_payments', 'budget', 'finance']);
-                    }
-                    if (in_array('master_data', $selectedModules, true)) {
-                        $allowedPrefixes = array_merge($allowedPrefixes, ['letterheads', 'companies', 'stamps', 'signatures', 'users', 'avatars']);
-                    }
-
-                    if (is_dir($publicStorage)) {
-                        foreach (File::allFiles($publicStorage) as $file) {
-                            $rel = str_replace('\\', '/', $file->getRelativePathname());
-                            $topFolder = strtolower(explode('/', ltrim($rel, '/'))[0] ?? '');
-                            if (!$isAllModules && !in_array($topFolder, $allowedPrefixes, true)) {
-                                continue;
-                            }
-                            $zip->addFile($file->getRealPath(), 'files/' . $rel);
-                        }
-                    }
+                    app(BackupDocumentPackageService::class)->addScopedFiles($zip, $selectedModules);
                 }
                 $this->populateReadableDocumentsIntoZip($zip, $selectedModules, $includeFiles);
-                $zip->close();
+                if (!$zip->close() || !is_file($targetPath) || (int) @filesize($targetPath) <= 0) {
+                    @unlink($targetPath);
+                    throw new \RuntimeException('Failed to finalize ZIP archive at ' . $targetPath);
+                }
             } else {
                 // Fallback JSON bundle if zip extension missing
                 $targetPath = $dir . DIRECTORY_SEPARATOR . $safeBase . '.json';
@@ -618,20 +639,31 @@ class SystemBackupController extends Controller
         }
         $count = 0;
         $basePublic = storage_path('app/public');
+        $webPublic = public_path();
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = str_replace('\\', '/', (string) $zip->getNameIndex($i));
-            if (!str_starts_with($name, 'files/') || str_ends_with($name, '/')) {
+            if (str_ends_with($name, '/') || str_contains($name, '..')) {
                 continue;
             }
-            $rel = ltrim(substr($name, 6), '/');
-            if ($rel === '' || str_contains($rel, '..')) {
+            $dest = null;
+            if (str_starts_with($name, 'files/')) {
+                $rel = ltrim(substr($name, 6), '/');
+                if ($rel !== '') {
+                    $dest = $basePublic . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+                }
+            } elseif (str_starts_with($name, 'files_public/')) {
+                $rel = ltrim(substr($name, strlen('files_public/')), '/');
+                if ($rel !== '' && (str_starts_with($rel, 'uploads/') || str_starts_with($rel, 'docs/'))) {
+                    $dest = $webPublic . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+                }
+            }
+            if (!$dest) {
                 continue;
             }
             $contents = $zip->getFromIndex($i);
             if ($contents === false) {
                 continue;
             }
-            $dest = $basePublic . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
             $destDir = dirname($dest);
             if (!is_dir($destDir)) {
                 mkdir($destDir, 0755, true);
@@ -645,266 +677,7 @@ class SystemBackupController extends Controller
 
     private function populateReadableDocumentsIntoZip(ZipArchive $zip, array $selectedModules, bool $includeFiles): void
     {
-        $tempFiles = [];
-        try {
-            $resolver = app(\App\Services\CompanyTemplateResolver::class);
-            $allCompanies = \App\Models\Company::selectable()->orderBy('id')->get();
-            $toCsv = function (array $headers, array $rows): string {
-                $fh = fopen('php://temp', 'r+');
-                fwrite($fh, "\xEF\xBB\xBF");
-                fputcsv($fh, $headers);
-                foreach ($rows as $row) {
-                    fputcsv($fh, $row);
-                }
-                rewind($fh);
-                $csv = stream_get_contents($fh);
-                fclose($fh);
-                return (string) $csv;
-            };
-            $cleanSlug = fn (?string $s, string $fallback = 'Item') => preg_replace('/[^A-Za-z0-9_\-.]+/', '_', trim((string) $s)) ?: $fallback;
-
-            // 1. BILLING, QUOTATIONS & CHEQUES FOLDERS
-            if (in_array('billing_cheques', $selectedModules, true)) {
-                $bills = \App\Models\Bill::with(['department', 'company', 'vendor', 'items'])->orderBy('id')->get();
-                $zip->addFromString('Documents/Bills & Invoices/Daily_Billing_Report.xls', view('bills.export_excel', compact('bills'))->render());
-
-                $billCsvRows = [];
-                foreach ($bills as $b) {
-                    $amt = (float) ($b->net_amount ?: $b->gross_amount);
-                    $coName = $b->company?->company_name ?: ($b->vendor_name_display ?? 'Company');
-                    $billCsvRows[] = [
-                        $b->id,
-                        $b->bill_number,
-                        optional($b->invoice_date)->format('d-m-Y'),
-                        $b->quarter,
-                        $b->department?->cost_center,
-                        $b->department?->name,
-                        $coName,
-                        $b->tax_type,
-                        $b->gst_rate,
-                        $b->gst_amount,
-                        $amt,
-                        $b->status,
-                    ];
-
-                    $folder = 'Documents/Bills & Invoices/' . $cleanSlug($b->bill_number . '_' . $coName, 'Bill_' . $b->id);
-                    $comp = $b->company ?: ($allCompanies->firstWhere('is_default', true) ?: $allCompanies->first());
-                    $availDocs = $resolver->availableDocumentsForBill($b, $comp);
-
-                    foreach ($availDocs as $docOpt) {
-                        $docKey = $docOpt['key'];
-                        $mType = match ($docKey) {
-                            'bill' => 'invoice',
-                            'delivery' => 'delivery_challan',
-                            'completion' => 'work_completion',
-                            default => $docKey,
-                        };
-                        try {
-                            $ctx = $this->renderDocumentContextForBackup($b, $comp, 0.0, $mType);
-                            $frag = view('bills.partials.preview_fragment', array_merge($ctx, [
-                                'bill' => $b,
-                                'company' => $comp,
-                                'allCompanies' => $allCompanies,
-                                'printMode' => 'letterhead',
-                                'showStamp' => false,
-                                'vendorNum' => 1,
-                                'markupPercent' => 0.0,
-                                'docType' => $mType,
-                            ]))->render();
-                            $docHtml = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>{$docOpt['label']} - Bill {$b->bill_number}</title><style>body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#fff;}</style></head><body>{$frag}</body></html>";
-                            $zip->addFromString($folder . '/' . $cleanSlug($docOpt['label'], $docKey) . '.html', $docHtml);
-                        } catch (\Throwable $e) {
-                        }
-                    }
-
-                    // Quotation Document in Documents/Quotations/
-                    try {
-                        $qCtx = $this->renderDocumentContextForBackup($b, $comp, 0.0, 'quotation');
-                        $qFrag = view('bills.partials.preview_fragment', array_merge($qCtx, [
-                            'bill' => $b,
-                            'company' => $comp,
-                            'allCompanies' => $allCompanies,
-                            'printMode' => 'letterhead',
-                            'showStamp' => false,
-                            'vendorNum' => 1,
-                            'markupPercent' => 0.0,
-                            'docType' => 'quotation',
-                        ]))->render();
-                        $qHtml = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Quotation - Bill {$b->bill_number}</title><style>body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#fff;}</style></head><body>{$qFrag}</body></html>";
-                        $zip->addFromString('Documents/Quotations/' . $cleanSlug('Quotation_' . $b->bill_number . '_' . $coName, 'Quotation_' . $b->id) . '.html', $qHtml);
-                    } catch (\Throwable $e) {
-                    }
-
-                    if ($includeFiles && !empty($b->document_path)) {
-                        $attPath = storage_path('app/public/' . ltrim((string) $b->document_path, '/'));
-                        if (is_file($attPath)) {
-                            $zip->addFile($attPath, $folder . '/Attachment_' . basename($attPath));
-                        }
-                    }
-                }
-                $zip->addFromString('Documents/Bills & Invoices/Bills_Register.csv', $toCsv(
-                    ['ID', 'Bill #', 'Date', 'Quarter', 'Cost Center', 'Department', 'Company', 'Tax Mode', 'Tax Rate %', 'Tax Amount', 'Net Amount', 'Status'],
-                    $billCsvRows
-                ));
-
-                // Cheques Excel Reports
-                $cheques = \App\Models\Cheque::with(['department', 'bill'])->orderBy('id')->get();
-                $chqRows = $cheques->map(fn ($c) => [
-                    $c->id,
-                    $c->batch_id,
-                    $c->department?->cost_center,
-                    $c->department?->name,
-                    $c->bill?->bill_number,
-                    $c->company_name,
-                    $c->token_no,
-                    $c->cheque_no,
-                    optional($c->cheque_date)->format('Y-m-d'),
-                    $c->cheque_amount,
-                    $c->bill_amount,
-                    $c->gst_18_amount,
-                    $c->sst_15_amount,
-                    $c->income_tax_5_5_amount,
-                    $c->total_deduction,
-                    $c->amount_paid_to_dept,
-                    $c->status,
-                ])->all();
-                $zip->addFromString('Documents/Cheques/Cheques_Register.csv', $toCsv(
-                    ['ID', 'Batch ID', 'Cost Center', 'Department', 'Bill #', 'Company', 'Token #', 'Cheque / Doc #', 'Cheque Date', 'Cheque Amount', 'Bill Amount', '18% GST', '15% SST', '5.5% IT', 'Total Deduction', 'Paid To Dept', 'Status'],
-                    $chqRows
-                ));
-                if (class_exists(\App\Services\ChequeSpreadsheetService::class) && !empty($chqRows)) {
-                    $s1Rows = $cheques->map(fn ($c, $i) => [
-                        $i + 1, $c->company_name, $c->token_no, $c->cheque_no,
-                        optional($c->cheque_date)->format('Y-m-d'), $c->cheque_amount, $c->bill_amount,
-                        $c->gst_18_amount, $c->income_tax_5_5_amount, $c->income_tax_15_amount ?? 0,
-                        $c->sst_15_amount, $c->contractor_commission ?? 0, $c->total_deduction, $c->amount_paid_to_dept,
-                    ])->all();
-                    $xlsxPath = \App\Services\ChequeSpreadsheetService::generateSingleSheetXlsx('Cheque Details', \App\Services\ChequeSpreadsheetService::HEADERS, $s1Rows);
-                    if (is_file($xlsxPath)) {
-                        $tempFiles[] = $xlsxPath;
-                        $zip->addFile($xlsxPath, 'Documents/Cheques/Cheques_Details_Report.xlsx');
-                    }
-                }
-            }
-
-            // 2. TENDERS, EPADS & TO-DO FOLDERS
-            if (in_array('tenders_epads', $selectedModules, true)) {
-                $tenders = \App\Models\Tender::with(['department', 'company'])->orderBy('id')->get();
-                $tRows = $tenders->map(fn ($t) => [
-                    $t->id, $t->tender_number, $t->title, $t->department?->name,
-                    $t->company?->company_name, $t->status, $t->awarded_amount,
-                    optional($t->submission_date)->format('Y-m-d'),
-                ])->all();
-                $zip->addFromString('Documents/Tenders & EPADS/Tender_Register.csv', $toCsv(
-                    ['ID', 'Tender #', 'Title', 'Department', 'Company', 'Status', 'Awarded Amount', 'Submission Date'],
-                    $tRows
-                ));
-                $todos = \App\Models\Todo::orderBy('id')->get();
-                $zip->addFromString('Documents/Tenders & EPADS/ToDo_List.csv', $toCsv(
-                    ['ID', 'Title', 'Category', 'Priority', 'Status', 'Due Date'],
-                    $todos->map(fn ($td) => [$td->id, $td->title, $td->category, $td->priority, $td->status, optional($td->due_date)->format('Y-m-d')])->all()
-                ));
-            }
-
-            // 3. BUDGET & FINANCE FOLDERS
-            if (in_array('budget_finance', $selectedModules, true)) {
-                $depts = \App\Models\Department::orderBy('id')->get();
-                $zip->addFromString('Documents/Budget & Finance/Departments_Budgets.csv', $toCsv(
-                    ['ID', 'Cost Center', 'Department Name', 'Office Location', 'Sanctioned Budget', 'Released Budget', 'Status'],
-                    $depts->map(fn ($d) => [$d->id, $d->cost_center, $d->name, $d->city, $d->sanctioned_budget, $d->released_budget ?? 0, $d->is_active ? 'Active' : 'Inactive'])->all()
-                ));
-                $exps = \App\Models\Expense::orderBy('id')->get();
-                $zip->addFromString('Documents/Budget & Finance/Expenses_Register.csv', $toCsv(
-                    ['ID', 'Title', 'Amount', 'Date', 'Status'],
-                    $exps->map(fn ($e) => [$e->id, $e->title ?? $e->description, $e->amount, $e->expense_date ?? $e->created_at, $e->status ?? ''])->all()
-                ));
-            }
-
-            // 4. MASTER DATA FOLDERS
-            if (in_array('master_data', $selectedModules, true)) {
-                $zip->addFromString('Documents/Master Data/Companies_Profiles.csv', $toCsv(
-                    ['ID', 'Company Name', 'NTN', 'GST / STRN', 'SST / SRB', 'AGPR Vendor #', 'AG Sindh Vendor #', 'Contact #', 'Email', 'Address'],
-                    $allCompanies->map(fn ($c) => [$c->id, $c->company_name, $c->ntn, $c->gst, $c->sst, $c->vendor_no, $c->vendor_ag_sindh, $c->contact_number, $c->email, $c->address])->all()
-                ));
-                $products = \App\Models\Product::orderBy('id')->get();
-                $zip->addFromString('Documents/Master Data/Products_Catalog.csv', $toCsv(
-                    ['ID', 'Head Code', 'Head Description', 'Product Name', 'Unit', 'Unit Price'],
-                    $products->map(fn ($p) => [$p->id, $p->head_code, $p->head_description, $p->name ?? $p->item_name, $p->unit, $p->unit_price ?? $p->rate])->all()
-                ));
-            }
-        } catch (\Throwable $e) {
-            // Do not abort ZIP database safety backup if optional document generation encounters missing relations
-        } finally {
-            foreach ($tempFiles as $tmp) {
-                if (is_file($tmp)) {
-                    @unlink($tmp);
-                }
-            }
-        }
-    }
-
-    private function renderDocumentContextForBackup(\App\Models\Bill $bill, ?\App\Models\Company $company, float $markupPercent, string $documentType): array
-    {
-        $resolver = app(\App\Services\CompanyTemplateResolver::class);
-        $resolution = $resolver->resolveForDocument($company, $bill, $documentType);
-        $factor = 1 + ($markupPercent / 100);
-        $isSameCompanyAsBill = !$company || !$bill->company_id || ((int) $company->id === (int) $bill->company_id);
-        $vendorName = $company?->company_name ?: ($bill->vendor ? ($bill->vendor->company_name ?: $bill->vendor->name) : 'M/S. COMZON');
-        $vendorAddress = $company?->address ?: 'Office # 1/2 Block # 6, PECHS Nursery Karachi';
-        $vendorPhone = $company?->contact_number ?: ($bill->vendor?->phone ?: '-');
-        $vendorEmail = $company?->email ?: 'info@company.com';
-        $companyPreferredVendorNo = ($isSameCompanyAsBill && $bill->vendor_type === 'AG Sindh')
-            ? ($company?->vendor_ag_sindh ?: $company?->vendor_no)
-            : ($company?->vendor_no ?: $company?->vendor_ag_sindh);
-        $vendorNtn = $isSameCompanyAsBill ? ($bill->ntn_number ?: ($company?->ntn ?: '')) : ($company?->ntn ?: '');
-        $vendorStrn = $isSameCompanyAsBill ? ($bill->strn_number ?: ($company?->gst ?: '')) : ($company?->gst ?: ($company?->sst ?: ''));
-        $vendorSst = $isSameCompanyAsBill ? ($bill->sst_number ?: ($company?->sst ?: '')) : ($company?->sst ?: ($company?->gst ?: ''));
-        $vendorNo = $isSameCompanyAsBill ? ($bill->vendor_number ?: ($bill->agpr_vendor_no ?: ($companyPreferredVendorNo ?: ''))) : ($companyPreferredVendorNo ?: '');
-        $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'Department';
-        $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi';
-        $customerDept = $bill->department ? $bill->department->name : 'Department';
-        $customerPhone = $bill->department ? ($bill->department->contact_no ?: '') : '';
-
-        $items = [];
-        $grossTotal = 0.0;
-        foreach ($bill->items as $item) {
-            $qty = (float) $item->quantity;
-            $basePrice = (float) $item->unit_price;
-            $unitPrice = round($basePrice * $factor, 2);
-            $total = round(($qty * $unitPrice) + (float) ($item->oil_amount ?? 0) + (float) ($item->brake_oil_amount ?? 0) + (float) ($item->accessories_amount ?? 0), 2);
-            $grossTotal += $total;
-            $items[] = [
-                'name' => $item->item_name,
-                'qty' => $qty,
-                'unit' => $item->unit ?: 'Nos',
-                'base_price' => $basePrice,
-                'unit_price' => $unitPrice,
-                'total_price' => $total,
-                'item_date' => $item->item_date ? $item->item_date->format('Y-m-d') : null,
-                'vehicle_type' => $item->vehicle_type,
-                'vehicle_no' => $item->vehicle_no,
-                'fuel_type' => $item->fuel_type,
-                'premier_rate' => $item->premier_rate !== null ? (float) $item->premier_rate : null,
-                'diesel_rate' => $item->diesel_rate !== null ? (float) $item->diesel_rate : null,
-                'oil_amount' => round((float) ($item->oil_amount ?? 0), 2),
-                'brake_oil_amount' => round((float) ($item->brake_oil_amount ?? 0), 2),
-                'accessories_amount' => round((float) ($item->accessories_amount ?? 0), 2),
-            ];
-        }
-        $taxInfo = $resolution['tax'] ?? [];
-        $gstRate = (float) ($taxInfo['rate'] ?? 0.0);
-        $hasStoredBillTax = ($markupPercent <= 0.0001) && empty($taxInfo['is_tax_exempt']) && (float) ($bill->gst_amount ?? 0) > 0 && abs($gstRate - (float) ($bill->gst_rate ?? 0)) < 0.02;
-        $gstAmount = $gstRate > 0 ? ($hasStoredBillTax ? round((float) $bill->gst_amount, 2) : round($grossTotal * ($gstRate / 100), 2)) : 0.0;
-        $taxDeduction = (!empty($resolution['is_simple_bill_only']) || $documentType === 'quotation') ? 0.0 : (float) ($bill->tax_deduction ?? 0);
-        $grandTotal = max(0, $grossTotal + $gstAmount - $taxDeduction);
-        $billingPeriodLabel = $resolver->billingPeriodLabel($bill);
-
-        return compact(
-            'resolution', 'vendorName', 'vendorAddress', 'vendorPhone', 'vendorEmail',
-            'vendorNtn', 'vendorStrn', 'vendorSst', 'vendorNo', 'customerName',
-            'customerAddress', 'customerDept', 'customerPhone', 'items', 'grossTotal',
-            'gstRate', 'gstAmount', 'taxDeduction', 'grandTotal', 'billingPeriodLabel'
-        );
+        app(BackupDocumentPackageService::class)->populateDocuments($zip, $selectedModules, $includeFiles);
     }
 
     private function extractTableDataFromBackup(string $path): ?array
@@ -942,39 +715,11 @@ class SystemBackupController extends Controller
 
     private function computeModuleStats(): array
     {
-        $out = [];
-        foreach (self::MODULE_TABLES as $key => $meta) {
-            $tableCount = 0;
-            $rowCount = 0;
-            foreach ($meta['tables'] as $t) {
-                if (\Illuminate\Support\Facades\Schema::hasTable($t)) {
-                    $tableCount++;
-                    $rowCount += DB::table($t)->count();
-                }
-            }
-            $estBytes = max(4096, $rowCount * 650);
-            $out[$key] = [
-                'key' => $key,
-                'label' => $meta['label'],
-                'table_count' => $tableCount,
-                'record_count' => $rowCount,
-                'est_size' => $this->formatBytes($estBytes),
-            ];
-        }
-        return $out;
+        return app(BackupDocumentPackageService::class)->computeModuleStats();
     }
 
     private function formatBytes(int $bytes): string
     {
-        if ($bytes >= 1073741824) {
-            return number_format($bytes / 1073741824, 2) . ' GB';
-        }
-        if ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2) . ' MB';
-        }
-        if ($bytes >= 1024) {
-            return number_format($bytes / 1024, 1) . ' KB';
-        }
-        return $bytes . ' B';
+        return BackupDocumentPackageService::formatBytes($bytes);
     }
 }

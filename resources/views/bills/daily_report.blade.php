@@ -969,7 +969,7 @@
                                                     <button type="button"
                                                             class="tr-act-btn tr-act-del"
                                                             title="Delete Bill"
-                                                            onclick="const f=document.getElementById('del-dbr-bill-{{ $bill->id }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete Bill #{{ addslashes($bill->bill_number) }}?',()=>f.submit());}else if(confirm('Delete Bill #{{ addslashes($bill->bill_number) }}?')){f.submit();}">
+                                                            onclick="const f=document.getElementById('del-dbr-bill-{{ $bill->id }}'); window.openConfirmDeleteModal('Are you sure you want to delete Bill #{{ addslashes($bill->bill_number) }}?', ()=>f.submit());">
                                                         <i class="fa-solid fa-trash-can text-[13.5px]"></i>
                                                     </button>
                                                 </form>
@@ -1158,10 +1158,10 @@
 
         <!-- Clean ERP Bill Review Modal (Replaces Legacy bills/show Window on Bill No. Click) -->
         <div x-show="reviewModalOpen" x-cloak
-             style="display:none;z-index:9990;padding:16px;"
+             style="display:none;z-index:9990;padding:20px;overflow-y:auto;"
              class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center"
              @click.self="reviewModalOpen = false">
-            <div style="width:100%;max-width:860px;max-height:90vh;background:#FFFFFF;border-radius:16px;border:2px solid #1565C0;box-shadow:0 24px 48px rgba(11,40,99,0.28);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="width:100%;max-width:1020px;margin:auto;background:#FFFFFF;border-radius:16px;border:2px solid #1565C0;box-shadow:0 24px 48px rgba(11,40,99,0.28);display:flex;flex-direction:column;overflow:hidden;">
                 <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);padding:13px 20px;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
                     <div class="flex items-center gap-2.5">
                         <span style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:15px;"><i class="fa-solid fa-file-invoice"></i></span>
@@ -1174,8 +1174,8 @@
                             style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.18);color:#FFFFFF;font-size:17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">&times;</button>
                 </div>
 
-                <div style="padding:16px 20px;overflow-y:auto;flex:1 1 auto;min-height:0;background:#F8FBFF;" class="space-y-4">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;background:#FFFFFF;border:1.5px solid #BBD6F2;border-radius:12px;padding:12px 14px;font-size:12.5px;">
+                <div style="padding:16px 20px;background:#F8FBFF;display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#FFFFFF;border:1.5px solid #BBD6F2;border-radius:12px;padding:12px 14px;font-size:12.5px;">
                         <div><span class="text-slate-500 font-semibold block text-[11px]">Bill Create Date</span><strong class="text-[#0B2863]" x-text="reviewBill?.create_date || '-'"></strong></div>
                         <div><span class="text-slate-500 font-semibold block text-[11px]">Quarter / Cost Centre</span><strong class="text-[#0B2863]" x-text="(reviewBill?.quarter || '-') + ' • ' + (reviewBill?.cost_center || '-')"></strong></div>
                         <div><span class="text-slate-500 font-semibold block text-[11px]">Account Head</span><strong class="text-[#0B2863]" x-text="(reviewBill?.head_code || '-') + ' — ' + (reviewBill?.head_description || '-')"></strong></div>
@@ -1255,7 +1255,7 @@
             const t = document.getElementById('filter_date_to')?.value;
             if (f && t && f > t) {
                 e.preventDefault();
-                alert('Date From cannot be later than Date To.');
+                window.erpPopup.warning('Date From cannot be later than Date To.');
                 return false;
             }
             return true;

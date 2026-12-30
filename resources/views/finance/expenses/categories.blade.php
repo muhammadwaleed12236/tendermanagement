@@ -124,7 +124,7 @@
                                         </td>
                                         <td class="p-3 text-right">
                                             @if($cat->expenses_count === 0)
-                                                <form method="POST" action="{{ route('expenses.categories.destroy', $cat) }}" onsubmit="return confirm('Delete category {{ $cat->name }}?');" class="inline">
+                                                <form method="POST" action="{{ route('expenses.categories.destroy', $cat) }}" data-confirm-delete="Delete category {{ $cat->name }}?" class="inline">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Delete">

@@ -676,6 +676,7 @@ class BillController extends Controller
             'items.*.quantity' => 'nullable|numeric|min:0',
             'items.*.qty_label' => 'nullable|string|max:60',
             'items.*.unit_price' => 'nullable|numeric|min:0',
+            'items.*.fuel_amount' => 'nullable|numeric|min:0',
             'items.*.item_date' => 'nullable|date',
             'items.*.vehicle_type' => 'nullable|string|max:50',
             'items.*.vehicle_no' => 'nullable|string|max:80',
@@ -719,13 +720,18 @@ class BillController extends Controller
             $oilAmt = (float) round((float) ($item['oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
             $brakeAmt = (float) round((float) ($item['brake_oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
             $accAmt = (float) round((float) ($item['accessories_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
-            $total = (float) round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
+            $computedFuel = $qty * $price;
+            $enteredFuel = isset($item['fuel_amount']) && $item['fuel_amount'] !== '' ? (float) $item['fuel_amount'] : null;
+            $fuelAmt = ($enteredFuel !== null && $enteredFuel > 0 && $price > 0 && abs($enteredFuel - $computedFuel) <= max(5.0, $price * 0.015))
+                ? (float) round($enteredFuel, 0, PHP_ROUND_HALF_UP)
+                : (float) round($computedFuel, 0, PHP_ROUND_HALF_UP);
+            $total = (float) round($fuelAmt + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
             $gross += $total;
 
             $itemsData[] = [
                 'item_name' => \App\Services\CompanyTemplateResolver::normalizeItemDescription($item['item_name']),
                 'unit' => (isset($item['unit']) && trim($item['unit']) !== '') ? trim($item['unit']) : null,
-                'quantity' => $qty,
+                'quantity' => round($qty, 3),
                 'qty_label' => $qtyLabel,
                 'unit_price' => $price,
                 'total_price' => $total,
@@ -893,7 +899,11 @@ class BillController extends Controller
         // Strict company-wise Bill & Serial Number validation (no cross-company borrowing, no frozen reuse, no synthetic numbers)
         $requestedBillNo = trim($validated['bill_number'] ?? '');
         if ($requestedBillNo !== '') {
-            if (\App\Models\BillSerialNumber::frozen()->where('bill_no', $requestedBillNo)->exists()) {
+            if (\App\Models\BillSerialNumber::withTrashed()
+                ->where('bill_no', $requestedBillNo)
+                ->where(function ($q) {
+                    $q->where('status', 'frozen')->orWhereNotNull('deleted_at');
+                })->exists()) {
                 return back()->withInput()
                     ->withErrors(['bill_number' => "Bill No. '{$requestedBillNo}' is permanently frozen/locked and cannot be reused."])
                     ->with('error', "Bill No. '{$requestedBillNo}' is permanently frozen and cannot be reused.");
@@ -1003,6 +1013,9 @@ class BillController extends Controller
             'bill_number' => $billNumber,
             'quarter' => $billQuarter,
             'department_id' => $department->id,
+            'department_name' => $department->name,
+            'department_address' => $department->city ?: 'Karachi',
+            'department_contact_no' => $department->contact_no,
             'budget_head_id' => $resolvedBudgetHeadId,
             'tender_id' => $validated['tender_id'] ?? null,
             'vendor_id' => $vendorId,
@@ -1109,7 +1122,10 @@ class BillController extends Controller
         if ($request->input('after_action') === 'print_studio' && $bill->status === 'approved') {
             $redir = redirect()->route('bills.invoice-design', $bill)->with('success', 'POL Bill #' . $billNumber . ' approved and ready for Print Preview Studio.');
         } else {
-            $redir = redirect()->route('bills.ready-to-print')->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!');
+            $redir = redirect()->route('bills.ready-to-print')
+                ->with('success', 'Bill / Invoice ' . $billNumber . ' created successfully with ' . count($itemsData) . ' product items!')
+                ->with('popup_view_url', route('bills.invoice-design', $bill))
+                ->with('popup_view_label', 'View Invoice');
         }
 
         if ($complianceSnapshot['bill_limit_exceeded']) {
@@ -1196,6 +1212,7 @@ class BillController extends Controller
             'items.*.quantity' => 'nullable|numeric|min:0',
             'items.*.qty_label' => 'nullable|string|max:60',
             'items.*.unit_price' => 'nullable|numeric|min:0',
+            'items.*.fuel_amount' => 'nullable|numeric|min:0',
             'items.*.item_date' => 'nullable|date',
             'items.*.vehicle_type' => 'nullable|string|max:50',
             'items.*.vehicle_no' => 'nullable|string|max:80',
@@ -1225,13 +1242,18 @@ class BillController extends Controller
             $oilAmt = (float) round((float) ($item['oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
             $brakeAmt = (float) round((float) ($item['brake_oil_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
             $accAmt = (float) round((float) ($item['accessories_amount'] ?? 0), 0, PHP_ROUND_HALF_UP);
-            $total = (float) round(($qty * $price) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
+            $computedFuel = $qty * $price;
+            $enteredFuel = isset($item['fuel_amount']) && $item['fuel_amount'] !== '' ? (float) $item['fuel_amount'] : null;
+            $fuelAmt = ($enteredFuel !== null && $enteredFuel > 0 && $price > 0 && abs($enteredFuel - $computedFuel) <= max(5.0, $price * 0.015))
+                ? (float) round($enteredFuel, 0, PHP_ROUND_HALF_UP)
+                : (float) round($computedFuel, 0, PHP_ROUND_HALF_UP);
+            $total = (float) round($fuelAmt + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
             $gross += $total;
 
             $itemsData[] = [
                 'item_name' => \App\Services\CompanyTemplateResolver::normalizeItemDescription($item['item_name']),
                 'unit' => (isset($item['unit']) && trim($item['unit']) !== '') ? trim($item['unit']) : null,
-                'quantity' => $qty,
+                'quantity' => round($qty, 3),
                 'qty_label' => $qtyLabel,
                 'unit_price' => $price,
                 'total_price' => $total,
@@ -1420,6 +1442,9 @@ class BillController extends Controller
             'bill_number' => trim($validated['bill_number']),
             'quarter' => $billQuarter,
             'department_id' => $department->id,
+            'department_name' => $department->name,
+            'department_address' => $department->city ?: 'Karachi',
+            'department_contact_no' => $department->contact_no,
             'budget_head_id' => $newHeadId,
             'tender_id' => $validated['tender_id'] ?? $bill->tender_id,
             'company_id' => $companyId,
@@ -1485,7 +1510,10 @@ class BillController extends Controller
         if ($request->input('return_to') === 'print_studio') {
             $redirectResp = redirect()->route('bills.invoice-design', $bill)->with('success', "Bill #{$bill->bill_number} updated successfully — ready to print!");
         } else {
-            $redirectResp = redirect()->route('bills.ready-to-print')->with('success', "Bill #{$bill->bill_number} has been updated successfully!");
+            $redirectResp = redirect()->route('bills.ready-to-print')
+                ->with('success', "Bill #{$bill->bill_number} has been updated successfully!")
+                ->with('popup_view_url', route('bills.invoice-design', $bill))
+                ->with('popup_view_label', 'View Invoice');
         }
         if ($complianceSnapshot['bill_limit_exceeded']) {
             \App\Models\ActivityLog::record(
@@ -1587,7 +1615,7 @@ class BillController extends Controller
     /**
      * Build unified bill/company/tax/template payload for invoice, quotation, and print views.
      */
-    protected function prepareDocumentContext(
+    public function prepareDocumentContext(
         Bill $bill,
         ?Company $company,
         float $markupPercent = 0.0,
@@ -1630,10 +1658,10 @@ class BillController extends Controller
             ? ($bill->vendor_number ?: ($bill->agpr_vendor_no ?: ($companyPreferredVendorNo ?: '30368984')))
             : ($companyPreferredVendorNo ?: '30368984');
 
-        $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi';
-        $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : 'Karachi';
-        $customerDept = $bill->department ? $bill->department->name : 'Department of Stores';
-        $customerPhone = $bill->department ? ($bill->department->contact_no ?: '') : '';
+        $customerName = $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : ($bill->department_name ?: 'The Directorate of Transit Trade Karachi');
+        $customerAddress = $bill->department ? ($bill->department->city ?: 'Karachi') : ($bill->department_address ?: 'Karachi');
+        $customerDept = $bill->department ? $bill->department->name : ($bill->department_name ?: 'Department of Stores');
+        $customerPhone = $bill->department ? ($bill->department->contact_no ?: '') : ($bill->department_contact_no ?: '');
 
         $items = [];
         $grossTotal = 0.0;
@@ -1644,7 +1672,10 @@ class BillController extends Controller
             $oilAmt = (float) round((float) ($item->oil_amount ?? 0), 0, PHP_ROUND_HALF_UP);
             $brakeAmt = (float) round((float) ($item->brake_oil_amount ?? 0), 0, PHP_ROUND_HALF_UP);
             $accAmt = (float) round((float) ($item->accessories_amount ?? 0), 0, PHP_ROUND_HALF_UP);
-            $total = (float) round(($qty * $unitPrice) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
+            $storedLineTotal = (float) ($item->total_price ?? 0);
+            $total = ($markupPercent <= 0.0001 && $storedLineTotal > 0)
+                ? (float) round($storedLineTotal, 0, PHP_ROUND_HALF_UP)
+                : (float) round(($qty * $unitPrice) + $oilAmt + $brakeAmt + $accAmt, 0, PHP_ROUND_HALF_UP);
             $grossTotal += $total;
 
             $items[] = [
@@ -1685,7 +1716,8 @@ class BillController extends Controller
 
         $targetSerialCompanyId = $company?->id ?: $bill->company_id;
         $matchedSerialRecord = ($targetSerialCompanyId && !empty($bill->bill_number))
-            ? \App\Models\BillSerialNumber::where('company_id', $targetSerialCompanyId)
+            ? \App\Models\BillSerialNumber::withTrashed()
+                ->where('company_id', $targetSerialCompanyId)
                 ->where('bill_no', $bill->bill_number)
                 ->first()
             : null;

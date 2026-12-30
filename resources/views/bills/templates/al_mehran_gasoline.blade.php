@@ -315,11 +315,23 @@
                         $rowOil = (float) ($bi->oil_amount ?? 0);
                         $rowBrake = (float) ($bi->brake_oil_amount ?? 0);
                         $rowAcc = (float) ($bi->accessories_amount ?? 0);
-                        $rowFuelAmt = round((float) $bi->quantity * (float) $bi->unit_price, 2);
-                        if ($rowFuelAmt <= 0 && (float) $bi->total_price > 0) {
-                            $rowFuelAmt = max(0, (float) $bi->total_price - $rowOil - $rowBrake - $rowAcc);
-                        }
                         $rowQty = (float) $bi->quantity;
+                        $rateVal = (float) $bi->unit_price;
+                        $storedLineTotal = (float) ($bi->total_price ?? 0);
+                        $hasMarkup = isset($markupPercent) && (float) $markupPercent > 0.0001;
+                        if (!$hasMarkup && $storedLineTotal > 0) {
+                            $rowFuelAmt = max(0.0, (float) round($storedLineTotal - $rowOil - $rowBrake - $rowAcc, 0, PHP_ROUND_HALF_UP));
+                        } else {
+                            $factorVal = 1 + (((float) ($markupPercent ?? 0)) / 100);
+                            $rowFuelAmt = (float) round($rowQty * round($rateVal * $factorVal, 2), 0, PHP_ROUND_HALF_UP);
+                        }
+                        if ($rowFuelAmt > 0 && $rateVal > 0 && abs($rowQty - round($rowQty, 2)) < 0.0001) {
+                            $approxQtyFromAmt = round($rowFuelAmt / $rateVal, 3);
+                            if (abs((float) round($rowQty * $rateVal, 0, PHP_ROUND_HALF_UP) - $rowFuelAmt) >= 1.0
+                                && abs(round($approxQtyFromAmt, 2) - round($rowQty, 2)) < 0.0001) {
+                                $rowQty = $approxQtyFromAmt;
+                            }
+                        }
 
                         $totalAmount += $rowFuelAmt;
                         $totalQty += $rowQty;

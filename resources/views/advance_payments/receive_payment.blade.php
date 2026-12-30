@@ -37,20 +37,45 @@
                         </div>
 
                         <div class="adv-panel-body" style="display:flex;flex-direction:column;gap:14px;">
-                            {{-- Full-Width Proportional Filter Bar (Search & Refresh moved to panel header so Department Name never clips) --}}
-                            <form id="rcp-filter-form" method="GET" action="{{ route('advance-payments.receive-payment') }}" class="adv-filter-bar adv-cascade-form" style="display:grid;grid-template-columns:126px 126px minmax(115px,1fr) minmax(112px,0.9fr) 92px minmax(230px,2.2fr) 118px;gap:8px;align-items:end;">
+                            {{-- Full-Width Proportional Filter Bar (Search & Refresh in panel header; Department Name wide, Cost Centre & Mode compact) --}}
+                            <style>
+                                .rcp-filter-grid {
+                                    display: grid;
+                                    grid-template-columns: 120px 120px minmax(110px, 0.9fr) minmax(106px, 0.78fr) minmax(88px, 0.6fr) minmax(240px, 2.5fr) minmax(96px, 0.68fr);
+                                    gap: 8px;
+                                    align-items: end;
+                                    width: 100%;
+                                }
+                                @media (max-width: 1180px) {
+                                    .rcp-filter-grid {
+                                        grid-template-columns: repeat(4, minmax(0, 1fr));
+                                    }
+                                    .rcp-filter-grid .rcp-dept-col {
+                                        grid-column: span 2 / span 2;
+                                    }
+                                }
+                                @media (max-width: 720px) {
+                                    .rcp-filter-grid {
+                                        grid-template-columns: 1fr;
+                                    }
+                                    .rcp-filter-grid .rcp-dept-col {
+                                        grid-column: span 1 / span 1;
+                                    }
+                                }
+                            </style>
+                            <form id="rcp-filter-form" method="GET" action="{{ route('advance-payments.receive-payment') }}" class="adv-filter-bar adv-cascade-form rcp-filter-grid">
                                 <div>
                                     <label class="adv-label">Date From</label>
-                                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input">
+                                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="adv-input" style="padding:0 6px;font-size:12px;">
                                 </div>
                                 <div>
                                     <label class="adv-label">Date To</label>
-                                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input">
+                                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="adv-input" style="padding:0 6px;font-size:12px;">
                                 </div>
                                 <div>
                                     <label class="adv-label">Contact Person</label>
                                     <select name="filter_contact_person" class="adv-select">
-                                        <option value="">-- All Contact Persons --</option>
+                                        <option value="">-- All --</option>
                                         @foreach($contactPersons as $cp)
                                             <option value="{{ $cp }}" {{ request('filter_contact_person') === $cp ? 'selected' : '' }}>{{ $cp }}</option>
                                         @endforeach
@@ -59,7 +84,7 @@
                                 <div>
                                     <label class="adv-label">Contact No.</label>
                                     <select name="filter_contact_no" class="adv-select">
-                                        <option value="">-- All Contact Nos. --</option>
+                                        <option value="">-- All Nos. --</option>
                                         @foreach($contactNos as $cn)
                                             <option value="{{ $cn }}" {{ request('filter_contact_no') === $cn ? 'selected' : '' }}>{{ $cn }}</option>
                                         @endforeach
@@ -68,13 +93,13 @@
                                 <div>
                                     <label class="adv-label">Cost Centre</label>
                                     <select name="filter_cost_centre" class="adv-select">
-                                        <option value="">-- All Cost Centres --</option>
+                                        <option value="">-- All --</option>
                                         @foreach($costCentres as $cc)
                                             <option value="{{ $cc }}" {{ request('filter_cost_centre') === $cc ? 'selected' : '' }}>{{ $cc }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div>
+                                <div class="rcp-dept-col">
                                     <label class="adv-label">Department Name</label>
                                     <select name="filter_department_id" class="adv-select">
                                         <option value="">-- All Departments --</option>
@@ -185,7 +210,7 @@
                                                                 <button type="button"
                                                                         title="Delete Payment"
                                                                         class="adv-icon-action adv-act-del"
-                                                                        onclick="const f=document.getElementById('del-rcp-{{ $p->id }}'); if (typeof window.openConfirmDeleteModal==='function') { window.openConfirmDeleteModal('Are you sure you want to delete payment receipt {{ addslashes($p->advance_no) }}?', () => f.submit()); } else if (confirm('Delete payment receipt {{ addslashes($p->advance_no) }}?')) { f.submit(); }">
+                                                                        onclick="const f=document.getElementById('del-rcp-{{ $p->id }}'); window.openConfirmDeleteModal('Are you sure you want to delete payment receipt {{ addslashes($p->advance_no) }}?', () => f.submit());">
                                                                     <i class="fa-solid fa-trash-can"></i>
                                                                 </button>
                                                             </form>

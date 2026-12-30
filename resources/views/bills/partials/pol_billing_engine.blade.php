@@ -577,7 +577,7 @@
                        class="pol-cell-input pol-vno-input" placeholder="-">
             </td>
             <td>
-                <input type="number" step="0.01" min="0" value="${amount}"
+                <input type="number" step="0.01" min="0" name="items[${idx}][fuel_amount]" value="${amount}"
                        oninput="onPolAmountOrRateChange(this.closest('tr')); checkPolDuplicates();"
                        class="pol-cell-input pol-fuel-amt-input" placeholder="-">
             </td>

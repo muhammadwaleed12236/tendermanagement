@@ -222,6 +222,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/cheques/reconcile-data', [\App\Http\Controllers\ChequeController::class, 'reconcileDepartmentJson'])->name('cheques.reconcile-data');
         Route::get('/cheques/reports/details', [\App\Http\Controllers\ChequeController::class, 'detailsReport'])->name('cheques.reports.details');
         Route::get('/cheques/reports/details/export', [\App\Http\Controllers\ChequeController::class, 'exportDetailsReport'])->name('cheques.reports.details.export');
+    Route::post('/cheques/export-live', [\App\Http\Controllers\ChequeController::class, 'exportLiveExcel'])->name('cheques.export-live');
         Route::get('/cheques/reports/summary', [\App\Http\Controllers\ChequeController::class, 'summaryReport'])->name('cheques.reports.summary');
         Route::get('/cheques/reports/summary/export', [\App\Http\Controllers\ChequeController::class, 'exportSummaryReport'])->name('cheques.reports.summary.export');
         Route::get('/cheques/reports/pending-bills', [\App\Http\Controllers\ChequeController::class, 'pendingBillsReport'])->name('cheques.reports.pending-bills');
@@ -286,8 +287,11 @@ Route::middleware(['auth'])->group(function () {
     });
     Route::middleware(['permission:letterheads.manage|companies.manage'])->group(function () {
         Route::get('/companies/letterheads', [\App\Http\Controllers\CompanyController::class, 'allLetterheads'])->name('companies.letterheads');
-        Route::get('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'letterhead'])->name('companies.letterhead');
+        Route::get('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'letterheadDesigner'])->name('companies.letterhead');
+        Route::get('/companies/{company}/letterhead/preview', [\App\Http\Controllers\CompanyController::class, 'previewLetterheadDocument'])->name('companies.letterhead.preview');
         Route::post('/companies/{company}/letterhead', [\App\Http\Controllers\CompanyController::class, 'updateLetterhead'])->name('companies.letterhead.update');
+        Route::post('/companies/{company}/letterhead/design', [\App\Http\Controllers\CompanyController::class, 'saveDocumentDesign'])->name('companies.letterhead.design.save');
+        Route::post('/companies/{company}/letterhead/design/reset', [\App\Http\Controllers\CompanyController::class, 'resetDocumentDesign'])->name('companies.letterhead.design.reset');
         Route::post('/companies/{company}/letterhead/remove-image', [\App\Http\Controllers\CompanyController::class, 'removeLetterheadImage'])->name('companies.letterhead.remove-image');
     });
     Route::post('/companies/verify-admin-password', [\App\Http\Controllers\CompanyController::class, 'verifyAdminPassword'])->middleware(['permission:companies.manage'])->name('companies.verify-admin-password');
@@ -304,8 +308,10 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['permission:bill_serials.manage'])->group(function () {
         Route::get('/bill-serials', [\App\Http\Controllers\BillSerialNumberController::class, 'index'])->name('bill-serials.index');
         Route::post('/bill-serials/parse', [\App\Http\Controllers\BillSerialNumberController::class, 'parse'])->name('bill-serials.parse');
+        Route::post('/bill-serials/single', [\App\Http\Controllers\BillSerialNumberController::class, 'storeSingle'])->name('bill-serials.store-single');
         Route::post('/bill-serials', [\App\Http\Controllers\BillSerialNumberController::class, 'store'])->name('bill-serials.store');
         Route::get('/bill-serials/export', [\App\Http\Controllers\BillSerialNumberController::class, 'export'])->name('bill-serials.export');
+        Route::delete('/bill-serials/bulk-destroy', [\App\Http\Controllers\BillSerialNumberController::class, 'bulkDestroy'])->name('bill-serials.bulk-destroy');
         Route::delete('/bill-serials/{billSerialNumber}', [\App\Http\Controllers\BillSerialNumberController::class, 'destroy'])->name('bill-serials.destroy');
     });
 
@@ -475,6 +481,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/company-profile/update-section', [\App\Http\Controllers\CompanyProfileController::class, 'updateSection'])->name('company.profile.update-section');
     Route::get('/company-profile/official-pdf', [\App\Http\Controllers\CompanyProfileController::class, 'officialPdf'])->name('company.profile.official');
     Route::get('/company-profile/download', [\App\Http\Controllers\CompanyProfileController::class, 'downloadPdf'])->name('company.profile.download');
+    Route::post('/company-profile/upload-pdf', [\App\Http\Controllers\CompanyProfileController::class, 'uploadPdf'])->name('company.profile.upload-pdf');
 
     // System Settings: Color Theme & Font System
     Route::get('/settings/color-theme', [\App\Http\Controllers\ThemeSettingsController::class, 'index'])->name('settings.color-theme');
@@ -501,6 +508,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/system/backup/schedule', [\App\Http\Controllers\SystemBackupController::class, 'saveSchedule'])->name('system.backup.schedule.save');
     Route::patch('/system/backup/schedule/{schedule}/toggle', [\App\Http\Controllers\SystemBackupController::class, 'toggleSchedule'])->name('system.backup.schedule.toggle');
     Route::delete('/system/backup/schedule/{schedule}', [\App\Http\Controllers\SystemBackupController::class, 'destroySchedule'])->name('system.backup.schedule.destroy');
+    Route::delete('/system/backup/bulk-destroy', [\App\Http\Controllers\SystemBackupController::class, 'bulkDestroy'])->name('system.backup.bulk-destroy');
     Route::delete('/system/backup/{backup}', [\App\Http\Controllers\SystemBackupController::class, 'destroy'])->name('system.backup.destroy');
 
     // Profile

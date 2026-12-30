@@ -2,7 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bill;
+use App\Models\BillItem;
 use App\Models\Company;
+use App\Models\CompanyDocumentDesign;
+use App\Models\Department;
+use App\Services\CompanyTemplateResolver;
+use App\Services\DocumentDesignOverrideService;
+use App\Services\ErpThemeService;
 use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -878,5 +885,261 @@ class CompanyController extends Controller
         }
 
         return back()->with('success', "Letterhead image removed successfully.");
+    }
+
+    /**
+     * Full-screen interactive per-company, per-document Letterhead & Body Designer (sidebar hidden).
+     */
+    public function letterheadDesigner(Request $request, Company $company)
+    {
+        $allCompanies = Company::selectable()
+            ->orderByDesc('is_default')
+            ->orderBy('company_name')
+            ->get();
+
+        $resolver = app(CompanyTemplateResolver::class);
+        $availableDocs = DocumentDesignOverrideService::availableDocumentsForCompany($company, $resolver);
+
+        $requestedDoc = CompanyDocumentDesign::canonicalDocType($request->query('doc_type', array_key_first($availableDocs)));
+        $activeDocType = array_key_exists($requestedDoc, $availableDocs) ? $requestedDoc : array_key_first($availableDocs);
+
+        $companyBills = Bill::where('company_id', $company->id)
+            ->with(['department', 'items', 'tender'])
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get();
+
+        $requestedBillId = (int) $request->query('bill_id', 0);
+        $sampleBill = $this->resolveDesignerSampleBill($company, $companyBills, $requestedBillId, $resolver);
+
+        $documentsHtml = [];
+        $designsPayload = [];
+        $billCtrl = app(BillController::class);
+
+        foreach ($availableDocs as $docKey => $docMeta) {
+            $taxMode = $docMeta['tax_mode'] ?? 'without_tax';
+            if ($docKey === 'quotation' && $sampleBill->tax_type && in_array($sampleBill->tax_type, ['gst_18', 'sst_15', 'without_tax'], true)) {
+                $taxMode = $sampleBill->tax_type;
+            }
+            $ctx = $billCtrl->prepareDocumentContext($sampleBill, $company, 0.0, $docKey, $taxMode);
+            $documentsHtml[$docKey] = view('bills.partials.preview_fragment', array_merge($ctx, [
+                'bill' => $sampleBill,
+                'company' => $company,
+                'allCompanies' => $allCompanies,
+                'showLetterhead' => true,
+                'showStamp' => true,
+                'isDesignEditor' => true,
+                'omitDesignRuntimeScript' => true,
+                'skipSavedDesign' => true,
+                'designScopeId' => 'designer-doc-' . $docKey,
+            ]))->render();
+
+            $saved = DocumentDesignOverrideService::getSettingsForDocument($company->id, $docKey);
+            $designsPayload[$docKey] = $saved ?: DocumentDesignOverrideService::defaultSettings();
+        }
+
+        $savedStatusMap = DocumentDesignOverrideService::savedStatusMapForCompany($company->id);
+        $defaultSettings = DocumentDesignOverrideService::defaultSettings();
+        $lhdTplFonts = ErpThemeService::companyTemplateFontFamilies();
+        $lhdCustomFonts = ErpThemeService::getCustomUploadedFonts();
+        $lhdCanUploadFont = Auth::user() && (Auth::user()->isAdmin() || Auth::user()->hasPermission('settings.manage'));
+        $isOfficialCompanyTemplate = $resolver->resolveCompanyKey($company) !== null;
+
+        return view('companies.letterhead', compact(
+            'company',
+            'allCompanies',
+            'availableDocs',
+            'activeDocType',
+            'companyBills',
+            'sampleBill',
+            'documentsHtml',
+            'designsPayload',
+            'savedStatusMap',
+            'defaultSettings',
+            'lhdTplFonts',
+            'lhdCustomFonts',
+            'lhdCanUploadFont',
+            'isOfficialCompanyTemplate'
+        ));
+    }
+
+    /**
+     * AJAX preview renderer when switching sample bill inside Letterhead Designer.
+     */
+    public function previewLetterheadDocument(Request $request, Company $company)
+    {
+        $resolver = app(CompanyTemplateResolver::class);
+        $availableDocs = DocumentDesignOverrideService::availableDocumentsForCompany($company, $resolver);
+        $companyBills = Bill::where('company_id', $company->id)
+            ->with(['department', 'items', 'tender'])
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get();
+
+        $billId = (int) $request->query('bill_id', 0);
+        $sampleBill = $this->resolveDesignerSampleBill($company, $companyBills, $billId, $resolver);
+        $billCtrl = app(BillController::class);
+        $allCompanies = Company::selectable()->orderByDesc('is_default')->orderBy('company_name')->get();
+
+        $documentsHtml = [];
+        foreach ($availableDocs as $docKey => $docMeta) {
+            $taxMode = $docMeta['tax_mode'] ?? 'without_tax';
+            $ctx = $billCtrl->prepareDocumentContext($sampleBill, $company, 0.0, $docKey, $taxMode);
+            $documentsHtml[$docKey] = view('bills.partials.preview_fragment', array_merge($ctx, [
+                'bill' => $sampleBill,
+                'company' => $company,
+                'allCompanies' => $allCompanies,
+                'showLetterhead' => true,
+                'showStamp' => true,
+                'isDesignEditor' => true,
+                'omitDesignRuntimeScript' => true,
+                'skipSavedDesign' => true,
+                'designScopeId' => 'designer-doc-' . $docKey,
+            ]))->render();
+        }
+
+        return response()->json([
+            'success' => true,
+            'documents_html' => $documentsHtml,
+        ]);
+    }
+
+    /**
+     * Persist per-company, per-document design overrides (applied globally on print & preview).
+     */
+    public function saveDocumentDesign(Request $request, Company $company)
+    {
+        $resolver = app(CompanyTemplateResolver::class);
+        $availableDocs = DocumentDesignOverrideService::availableDocumentsForCompany($company, $resolver);
+
+        $allDesigns = $request->input('designs');
+        if (is_array($allDesigns) && !empty($allDesigns)) {
+            foreach ($allDesigns as $rawKey => $rawSettings) {
+                $canon = CompanyDocumentDesign::canonicalDocType((string) $rawKey);
+                if (!array_key_exists($canon, $availableDocs) || !is_array($rawSettings)) {
+                    continue;
+                }
+                $clean = DocumentDesignOverrideService::mergeWithDefaults($rawSettings);
+                if (CompanyDocumentDesign::settingsHaveOverrides($clean)) {
+                    CompanyDocumentDesign::updateOrCreate(
+                        ['company_id' => $company->id, 'document_type' => $canon],
+                        ['is_active' => true, 'settings' => $clean]
+                    );
+                } else {
+                    CompanyDocumentDesign::where('company_id', $company->id)
+                        ->where('document_type', $canon)
+                        ->delete();
+                }
+                DocumentDesignOverrideService::flushCache($company->id, $canon);
+            }
+        } else {
+            $docType = CompanyDocumentDesign::canonicalDocType($request->input('document_type', 'invoice'));
+            $rawSettings = $request->input('settings', []);
+            if (!is_array($rawSettings)) {
+                $rawSettings = [];
+            }
+            $clean = DocumentDesignOverrideService::mergeWithDefaults($rawSettings);
+            if (CompanyDocumentDesign::settingsHaveOverrides($clean)) {
+                CompanyDocumentDesign::updateOrCreate(
+                    ['company_id' => $company->id, 'document_type' => $docType],
+                    ['is_active' => true, 'settings' => $clean]
+                );
+            } else {
+                CompanyDocumentDesign::where('company_id', $company->id)
+                    ->where('document_type', $docType)
+                    ->delete();
+            }
+            DocumentDesignOverrideService::flushCache($company->id, $docType);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Document design overrides for {$company->company_name} saved and applied globally.",
+            'saved_status_map' => DocumentDesignOverrideService::savedStatusMapForCompany($company->id),
+        ]);
+    }
+
+    /**
+     * Restore a company document (or all documents for the company) back to locked original defaults.
+     */
+    public function resetDocumentDesign(Request $request, Company $company)
+    {
+        $resetAll = $request->boolean('reset_all', false);
+        if ($resetAll) {
+            CompanyDocumentDesign::where('company_id', $company->id)->delete();
+            DocumentDesignOverrideService::flushCache($company->id);
+            $msg = "All document customizations for {$company->company_name} restored to locked defaults.";
+        } else {
+            $docType = CompanyDocumentDesign::canonicalDocType($request->input('document_type', 'invoice'));
+            CompanyDocumentDesign::where('company_id', $company->id)
+                ->where('document_type', $docType)
+                ->delete();
+            DocumentDesignOverrideService::flushCache($company->id, $docType);
+            $msg = "Selected document for {$company->company_name} restored to its locked default layout.";
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $msg,
+            'default_settings' => DocumentDesignOverrideService::defaultSettings(),
+            'saved_status_map' => DocumentDesignOverrideService::savedStatusMapForCompany($company->id),
+        ]);
+    }
+
+    /**
+     * Pick a requested real bill, company's latest bill, or build a realistic in-memory preview bill.
+     */
+    protected function resolveDesignerSampleBill(Company $company, $companyBills, int $billId, CompanyTemplateResolver $resolver): Bill
+    {
+        if ($billId > 0) {
+            $found = Bill::with(['department', 'items', 'tender'])->find($billId);
+            if ($found && $found->items->isNotEmpty()) {
+                return $found;
+            }
+        }
+
+        $withItems = $companyBills->first(fn ($b) => $b->items && $b->items->isNotEmpty());
+        if ($withItems) {
+            return $withItems;
+        }
+
+        // Build clean in-memory sample bill without saving to DB
+        $bill = new Bill([
+            'bill_number' => 'BILL-' . now()->format('Y') . '-001',
+            'bill_date' => now()->format('Y-m-d'),
+            'invoice_number' => 'INV-' . now()->format('Y') . '-001',
+            'invoice_date' => now()->format('Y-m-d'),
+            'head_of_account' => 'A03970 - Purchase of Store / Stationery Items',
+            'department_name' => 'Post Master General, Metropolitan Circle, Karachi',
+            'cost_center' => 'KA8999',
+            'tax_type' => 'gst_18',
+            'gst_rate' => 18,
+            'gst_amount' => 4500,
+            'gross_amount' => 25000,
+            'net_amount' => 29500,
+        ]);
+        $bill->id = 0;
+        $bill->setRelation('company', $company);
+        $dept = Department::first();
+        if ($dept) {
+            $bill->setRelation('department', $dept);
+        }
+
+        if ($resolver->isAlMehranGasoline($company)) {
+            $bill->setAttribute('pol_mode', 'loc');
+            $items = collect([
+                new BillItem(['item_date' => now()->subDays(4)->format('Y-m-d'), 'vehicle_no' => 'GS-4192', 'fuel_type' => 'Super Petrol', 'premier_rate' => 282.50, 'quantity' => 35, 'unit' => 'Ltrs', 'unit_price' => 282.50, 'total_price' => 9888, 'oil_amount' => 0, 'item_name' => 'Super Petrol']),
+                new BillItem(['item_date' => now()->subDays(2)->format('Y-m-d'), 'vehicle_no' => 'GS-8820', 'fuel_type' => 'Super Petrol', 'premier_rate' => 282.50, 'quantity' => 40, 'unit' => 'Ltrs', 'unit_price' => 282.50, 'total_price' => 11300, 'oil_amount' => 1200, 'item_name' => 'Super Petrol & Engine Oil']),
+            ]);
+        } else {
+            $items = collect([
+                new BillItem(['item_name' => 'A4 Photocopy Paper 80gsm (Box of 5 Reams)', 'quantity' => 10, 'unit' => 'Box', 'unit_price' => 1250, 'total_price' => 12500]),
+                new BillItem(['item_name' => 'LaserJet Black Toner Cartridge 85A', 'quantity' => 2, 'unit' => 'Nos', 'unit_price' => 4250, 'total_price' => 8500]),
+                new BillItem(['item_name' => 'Executive Gel Pens & File Folders Pack', 'quantity' => 8, 'unit' => 'Pkt', 'unit_price' => 500, 'total_price' => 4000]),
+            ]);
+        }
+
+        $bill->setRelation('items', $items);
+        return $bill;
     }
 }

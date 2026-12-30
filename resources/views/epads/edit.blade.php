@@ -1046,23 +1046,25 @@
                 },
                 deleteAttachment(actionUrl, title) {
                     const msg = 'Are you sure you want to delete this record?';
-                    const submitDelete = function () {
+                    window.openConfirmDeleteModal(msg, function () {
                         const form = document.getElementById('ep-del-att-form');
                         if (form) {
                             form.action = actionUrl;
                             form.submit();
                         }
-                    };
-                    if (typeof window.openConfirmDeleteModal === 'function') {
-                        window.openConfirmDeleteModal(msg, submitDelete);
-                    } else if (confirm(msg)) {
-                        submitDelete();
-                    }
+                    });
                 },
                 confirmCancel(url) {
-                    if (!this.isDirty || confirm('You have unsaved changes. Leave without saving?')) {
+                    if (!this.isDirty) {
                         window.location.href = url;
+                        return;
                     }
+                    window.erpPopup.warning('You have unsaved changes. Leave without saving?', {
+                        showCancel: true,
+                        confirmText: 'Leave Page',
+                        cancelText: 'Stay',
+                        onConfirm: () => { window.location.href = url; }
+                    });
                 }
             };
         };

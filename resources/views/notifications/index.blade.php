@@ -50,7 +50,7 @@
                     @endif
 
                     @if($totalCount > 0)
-                        <form action="{{ route('notifications.clear-read') }}" method="POST" onsubmit="return confirm('Clear all read notifications?');">
+                        <form action="{{ route('notifications.clear-read') }}" method="POST" data-confirm-delete="Are you sure you want to clear all read notifications?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-500 hover:text-rose-600 hover:bg-rose-50 border border-stone-200 hover:border-rose-200 transition">
@@ -196,7 +196,7 @@
                                     </form>
                                 @endif
 
-                                <form action="{{ route('notifications.destroy', $n->id) }}" method="POST" onsubmit="return confirm('Delete this notification?');">
+                                <form action="{{ route('notifications.destroy', $n->id) }}" method="POST" data-confirm-delete="Are you sure you want to delete this notification?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" title="Delete notification" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition">

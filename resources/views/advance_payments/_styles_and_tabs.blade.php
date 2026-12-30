@@ -366,14 +366,14 @@
     .adv-label .req { color: #DC2626; }
     .adv-filter-bar > div { min-width: 0; }
     .adv-input, .adv-select, .adv-textarea {
-        width: 100%; min-width: 0; background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
-        font-size: 13px; font-weight: 600; color: #0F172A; padding: 7px 11px; height: 38px; outline: none;
+        width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important;
+        background: #FFFFFF; border: 1.5px solid #9DC0EC; border-radius: 8px;
+        font-size: 12.5px; font-weight: 600; color: #0F172A; padding: 7px 10px; height: 38px; outline: none;
     }
     .adv-input:focus, .adv-select:focus, .adv-textarea:focus {
         border-color: #1565C0; box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.14);
     }
     .adv-select {
-        appearance: auto; -webkit-appearance: auto; background-image: none !important;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         padding: 0 24px 0 10px; line-height: 36px; font-weight: 600;
     }

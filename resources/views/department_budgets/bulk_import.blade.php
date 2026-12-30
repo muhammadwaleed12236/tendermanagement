@@ -858,7 +858,9 @@
                     <textarea x-ref="pasteTextarea"
                               x-model="rawText"
                               @input="parseExcelData()"
-                              placeholder="Copy rows from Excel (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) and paste here (Ctrl+V), or choose an Excel file above..."
+                              :placeholder="selectedDeptCode
+                                  ? 'Locked to ' + selectedDeptCode + ': Paste strictly 8 tab-separated columns (Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance) — do NOT include Cost Center or Department columns...'
+                                  : 'All Departments: Paste strictly 10 tab-separated columns (Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance)...'"
                               class="bi-textarea"></textarea>
 
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;" x-show="rows.length > 0 || structureError !== ''">
@@ -1152,6 +1154,7 @@
                     formData.append('excel_file', file);
                     formData.append('financial_year', this.financialYear);
                     formData.append('quarter', this.quarter);
+                    formData.append('schema_context', this.selectedDeptCode ? 'bulk_locked_dept' : 'bulk_all_depts');
                     if (this.selectedDeptCode && this.deptIdMap[this.selectedDeptCode]) {
                         formData.append('department_id', this.deptIdMap[this.selectedDeptCode]);
                     }
@@ -1233,24 +1236,48 @@
                     const lines = text.split('\n').filter(line => line.trim() !== '');
                     if (lines.length === 0) return;
 
-                    lines.forEach((line, idx) => {
+                    const isLockedDept = Boolean(this.selectedDeptCode);
+                    const expectedCols = isLockedDept ? 8 : 10;
+                    const expectedSchemaDesc = isLockedDept
+                        ? 'Year, Quarter, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance'
+                        : 'Year, Quarter, Cost Center, Department Name, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Released Budget Balance';
+
+                    for (let idx = 0; idx < lines.length; idx++) {
+                        const line = lines[idx];
                         const cols = line.split('\t').map(c => c.trim());
 
                         if (idx === 0 && (
                             /^(year|fy|s\.?no\.?|sr\.?)$/i.test(cols[0] || '') ||
-                            /cost\s*center|account\s*head|head\s*desc/i.test(cols.join(' '))
+                            /cost\s*cent|account\s*head|head\s*desc|original\s*budget|released/i.test(cols.join(' '))
                         )) {
-                            return;
+                            const hdrJoined = cols.join(' ').toLowerCase();
+                            if (isLockedDept && /cost\s*cent|department/.test(hdrJoined)) {
+                                this.structureError = `Column mismatch: ${this.selectedDeptCode} is locked above, so Cost Center / Department columns are not allowed. Expected strictly ${expectedCols} columns (${expectedSchemaDesc}).`;
+                                this.rows = [];
+                                return;
+                            }
+                            if (cols.length !== expectedCols) {
+                                this.structureError = `Header column mismatch: Expected strictly ${expectedCols} columns (${expectedSchemaDesc}), found ${cols.length} column(s).`;
+                                this.rows = [];
+                                return;
+                            }
+                            continue;
                         }
 
                         const joinedFirstCols = cols.slice(0, 6).join(' ').toLowerCase();
                         if (/\b(total|grand total|sub total)\b/.test(joinedFirstCols) && !/[a-zA-Z]\d{3,}/.test(cols.join(' '))) {
                             this.ignoredTotalRows++;
+                            continue;
+                        }
+
+                        if (cols.length !== expectedCols) {
+                            this.structureError = `Column mismatch on line ${idx + 1}: Active table requires strictly ${expectedCols} columns (${expectedSchemaDesc}), found ${cols.length} column(s). Import blocked to prevent shifted data.`;
+                            this.rows = [];
                             return;
                         }
 
-                        let yearVal = this.financialYear;
-                        let quarterVal = this.quarter;
+                        let yearVal = '';
+                        let quarterVal = '';
                         let ccVal = '';
                         let deptNameVal = '';
                         let headCodeVal = '';
@@ -1259,60 +1286,44 @@
                         let expCol = 7;
                         let relCol = 8;
                         let balCol = 9;
-                        let effectiveColCount = cols.length;
 
-                        // Flexible parsing when user locked a Department & Cost Center above (or Excel omits CC/Dept)
-                        if (cols.length >= 9) {
-                            yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
-                            quarterVal = cols[1] || this.quarter;
-                            ccVal = (cols[2] || '').toUpperCase();
-                            deptNameVal = cols[3] || '';
-                            headCodeVal = (cols[4] || '').toUpperCase();
-                            headDescVal = cols[5] || '';
-                        } else if (this.selectedDeptCode && cols.length >= 6 && cols.length <= 8) {
-                            effectiveColCount = 10;
+                        if (isLockedDept) {
+                            // Strictly 8 columns matching locked-department table:
+                            // Year | Quarter | Account Head | Head Description | Original Budget | Expenditure | Released Budget | Released Budget Balance
+                            yearVal = String(cols[0] || '').replace(/^\s*FY\s+/i, '').trim();
+                            quarterVal = cols[1] || '';
                             ccVal = this.selectedDeptCode;
                             deptNameVal = this.deptMap[this.selectedDeptCode] || '';
-                            if (cols.length === 8) {
-                                // Year | Quarter | Account Head | Description | Original | Exp | Released | Balance
-                                yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
-                                quarterVal = cols[1] || this.quarter;
-                                headCodeVal = (cols[2] || '').toUpperCase();
-                                headDescVal = cols[3] || '';
-                                origCol = 4; expCol = 5; relCol = 6; balCol = 7;
-                            } else if (cols.length === 7) {
-                                // Year | Account Head | Description | Original | Exp | Released | Balance
-                                yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
-                                headCodeVal = (cols[1] || '').toUpperCase();
-                                headDescVal = cols[2] || '';
-                                origCol = 3; expCol = 4; relCol = 5; balCol = 6;
-                            } else {
-                                // Account Head | Description | Original | Exp | Released | Balance
-                                headCodeVal = (cols[0] || '').toUpperCase();
-                                headDescVal = cols[1] || '';
-                                origCol = 2; expCol = 3; relCol = 4; balCol = 5;
-                            }
+                            headCodeVal = (cols[2] || '').toUpperCase();
+                            headDescVal = cols[3] || '';
+                            origCol = 4; expCol = 5; relCol = 6; balCol = 7;
                         } else {
-                            this.structureError = 'Some pasted rows have fewer columns than expected. Select a Department above or paste full columns (Year through Released Budget).';
-                            yearVal = String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear;
-                            quarterVal = cols[1] || this.quarter;
+                            // Strictly 10 columns matching All-Departments table
+                            yearVal = String(cols[0] || '').replace(/^\s*FY\s+/i, '').trim();
+                            quarterVal = cols[1] || '';
                             ccVal = (cols[2] || '').toUpperCase();
                             deptNameVal = cols[3] || '';
                             headCodeVal = (cols[4] || '').toUpperCase();
                             headDescVal = cols[5] || '';
-                        }
-
-                        // Always freeze/enforce top selected department when chosen
-                        if (this.selectedDeptCode) {
-                            ccVal = this.selectedDeptCode;
-                            deptNameVal = this.deptMap[this.selectedDeptCode] || deptNameVal;
                         }
 
                         const orig = this.parseNumber(cols[origCol]);
-                        const exp = this.parseNumber(cols[expCol] || '0');
+                        const exp = this.parseNumber(cols[expCol] === '' ? '0' : cols[expCol]);
                         const rel = this.parseNumber(cols[relCol]);
                         const hasExplicitBal = cols[balCol] !== undefined && String(cols[balCol]).trim() !== '';
                         const bal = hasExplicitBal ? this.parseNumber(cols[balCol]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+
+                        if (
+                            !yearVal || !/\d{4}/.test(yearVal) ||
+                            !quarterVal || !/^(q?[1-4]|(1st|2nd|3rd|4th)\s*(qtr|quarter)?)$/i.test(quarterVal) ||
+                            !headCodeVal || !headDescVal ||
+                            /^[\d,\.\s\-]+$/.test(headDescVal) ||
+                            Number.isNaN(orig) || Number.isNaN(exp) || Number.isNaN(rel) || (hasExplicitBal && Number.isNaN(bal))
+                        ) {
+                            this.structureError = `Column format mismatch on line ${idx + 1}: Data values do not match expected columns (${expectedSchemaDesc}). Check column order and ensure no extra/missing columns exist.`;
+                            this.rows = [];
+                            return;
+                        }
 
                         const row = {
                             _id: this.nextId++,
@@ -1327,15 +1338,15 @@
                             released_budget: Number.isFinite(rel) ? rel : 0,
                             released_budget_balance: Number.isFinite(bal) ? bal : 0,
                             has_explicit_balance: hasExplicitBal,
-                            _rawInvalidNum: Number.isNaN(orig) || Number.isNaN(exp) || Number.isNaN(rel) || (hasExplicitBal && Number.isNaN(bal)),
-                            _rawColCount: effectiveColCount,
+                            _rawInvalidNum: false,
+                            _rawColCount: expectedCols,
                             editing: false,
                             error: '',
                         };
 
                         this.validateRow(row);
                         this.rows.push(row);
-                    });
+                    }
                     this.flagDuplicateHeads();
                 },
 
@@ -1370,8 +1381,8 @@
                     row.cost_center = (row.cost_center || '').toUpperCase().trim();
                     row.account_head = (row.account_head || '').toUpperCase().trim();
 
-                    if (row._rawColCount < 9) {
-                        row.error = 'Incomplete column structure (expected at least 9 columns).';
+                    if (row._rawColCount !== 8 && row._rawColCount !== 10) {
+                        row.error = 'Column count mismatch.';
                         return;
                     }
                     if (!row.year || !row.quarter) {

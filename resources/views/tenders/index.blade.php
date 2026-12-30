@@ -1788,6 +1788,17 @@
                                         ])),
                                     ];
                                     $trViewPayloads[$tender->id] = $trViewPayload;
+                                    $trRemPayload = [
+                                        'id' => $tender->id,
+                                        'title' => $tender->title,
+                                        'tender_no' => $tender->effective_tender_no,
+                                        'department' => $tender->department ? $tender->department->name : '-',
+                                        'submission_date' => $subDate ? $subDate->format('d M Y, h:i A') : 'Not Set',
+                                        'submission_type' => $tender->isEpad() ? 'Online – EPADS' : 'Manual Submission',
+                                        'is_closed' => $subDate ? $subDate->isPast() : false,
+                                        'detail_url' => route('tenders.show', $tender),
+                                        'open_url' => $isWon ? route('tenders.show', $tender) : route('tenders.bidding-prep', $tender),
+                                    ];
                                 @endphp
                                 <tr>
                                     <!-- 1. S. No. (01, 02, 03) -->
@@ -1839,8 +1850,13 @@
                                     <!-- 7. Submission Date -->
                                     <td style="text-align: center; line-height: 1.35;">
                                         @if($subDate)
-                                            <div>{{ $subDate->format('d-M-Y') }}</div>
-                                            <div style="font-size:11.5px; color:#374151;">{{ $subDate->format('h:i A') }}</div>
+                                            <button type="button"
+                                                    onclick='window.openTenderDeadlineReminder(@json($trRemPayload))'
+                                                    title="View Tender Deadline Reminder"
+                                                    style="background:transparent;border:none;padding:0;cursor:pointer;text-align:center;line-height:1.35;">
+                                                <div style="color:#0B2863;font-weight:700;">{{ $subDate->format('d-M-Y') }}</div>
+                                                <div style="font-size:11.5px; color:#374151;">{{ $subDate->format('h:i A') }}</div>
+                                            </button>
                                         @else
                                             <span>-</span>
                                         @endif
@@ -2104,7 +2120,7 @@
 
                     <!-- Not Interested -->
                     <form id="interestNotForm" method="POST" action=""
-                        onsubmit="return confirm('Mark this tender as Not Interested?')" style="margin:0;">
+                        data-confirm="Mark this tender as Not Interested?" data-confirm-variant="confirm" style="margin:0;">
                         @csrf
                         <input type="hidden" name="status" value="not_interested">
                         <button type="submit" class="tr-choice-red">
@@ -2482,7 +2498,7 @@
 
             var docStyles = {
                 'Tender Document': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-file-lines' },
-                'Tender Fee Receipt': { bg: '#E0F2FE', border: '#38BDF8', color: '#0369A1', icon: 'fa-solid fa-receipt' },
+                'Tender Fee Receipt': { bg: '#CCFBF1', border: '#2DD4BF', color: '#0F766E', icon: 'fa-solid fa-receipt' },
                 'Bid Security': { bg: '#DBEAFE', border: '#60A5FA', color: '#1D4ED8', icon: 'fa-solid fa-shield-halved' },
                 'Performance Security': { bg: '#DCFCE7', border: '#4ADE80', color: '#15803D', icon: 'fa-solid fa-circle-check' },
                 'Letter of Intent': { bg: '#FEF3C7', border: '#FBBF24', color: '#B45309', icon: 'fa-solid fa-file-signature' },
@@ -2496,10 +2512,10 @@
                 docsBody.innerHTML = '<tr><td colspan="3" style="padding:14px; color:#64748B; font-weight:600;">No documents uploaded yet.</td></tr>';
             } else {
                 docList.forEach(function (doc, idx) {
-                    var st = docStyles[doc.name] || { bg: '#F1F5F9', border: '#CBD5E1', color: '#0F172A', icon: 'fa-solid fa-file' };
+                    var st = docStyles[doc.name] || { bg: '#EFF6FF', border: '#93C5FD', color: '#0866D9', icon: 'fa-solid fa-file' };
                     var tr = document.createElement('tr');
                     tr.innerHTML = '<td>' + String(idx + 1).padStart(2, '0') + '</td>' +
-                        '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + '; font-size:11.5px; font-weight:700; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '"></i><span>' + doc.name + '</span></a></td>' +
+                        '<td><a href="' + doc.view_url + '" target="_blank" title="Open ' + doc.name + ' Viewer" style="display:flex; width:100%; align-items:center; justify-content:center; gap:6px; padding:5px 12px; border-radius:6px; background:' + st.bg + '; border:1px solid ' + st.border + '; color:' + st.color + ' !important; font-size:11.5px; font-weight:700; font-style:normal !important; white-space:nowrap; text-decoration:none; box-sizing:border-box;"><i class="' + st.icon + '" style="color:' + st.color + ' !important;"></i><span style="color:' + st.color + ' !important; font-style:normal !important;">' + doc.name + '</span></a></td>' +
                         '<td><div style="display:inline-flex; gap:5px; justify-content:center;">' +
                         '<a href="' + doc.view_url + '" target="_blank" title="View Document" style="padding:3px 9px; border-radius:6px; background:#EFF6FF; border:1px solid #93C5FD; color:#1D4ED8; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-eye"></i> View</a>' +
                         '<a href="' + doc.download_url + '" download style="padding:3px 9px; border-radius:6px; background:#ECFDF5; border:1px solid #86EFAC; color:#15803D; font-size:11px; font-weight:700; text-decoration:none;"><i class="fa-solid fa-download"></i></a>' +

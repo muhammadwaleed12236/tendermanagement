@@ -17,9 +17,11 @@
                         </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <a href="{{ route('cheques.agpr.template') }}" class="chq-btn chq-btn-light" style="padding:6px 12px;font-size:11.5px;">
-                            <i class="fa-solid fa-download text-emerald-700"></i> Sample AGPR Excel
-                        </a>
+                        <label class="chq-btn chq-btn-light" style="padding:6px 12px;font-size:11.5px;margin:0;cursor:pointer;">
+                            <i class="fa-solid fa-file-excel text-emerald-700"></i>
+                            <span x-text="uploadedFileName ? uploadedFileName : 'Import Excel File (.xlsx/.xls)'"></span>
+                            <input type="file" accept=".xlsx,.xls" style="display:none;" @change="uploadAgprFile($event)">
+                        </label>
                         <button type="button" @click="closeModal()" style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);color:#ffffff;font-size:18px;font-weight:800;cursor:pointer;line-height:1;">&times;</button>
                     </div>
                 </div>
@@ -40,56 +42,33 @@
                         </div>
                     </template>
 
-                    <!-- Input Grid: Paste from Excel (Left) + Upload / Format Spec (Right) -->
-                    <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;">
-                        <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:12px;padding:12px;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                                <label style="font-size:12.5px;font-weight:800;color:#0B2863;">
-                                    <i class="fa-solid fa-paste text-blue-600 mr-1"></i> Paste AGPR Rows Directly From Excel (Ctrl+V)
-                                </label>
-                                <div style="display:flex;gap:6px;">
-                                    <button type="button" @click="parseRawText()" :disabled="parsing" class="chq-btn chq-btn-blue" style="padding:4px 10px;font-size:11px;">
-                                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span x-text="parsing ? 'Parsing...' : 'Parse Pasted Data'"></span>
-                                    </button>
-                                    <button type="button" @click="clearInput()" class="chq-btn chq-btn-gray" style="padding:4px 10px;font-size:11px;">Clear</button>
-                                </div>
+                    <!-- Full-Width Paste from Excel Card -->
+                    <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:12px;padding:12px;width:100%;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                            <label style="font-size:12.5px;font-weight:800;color:#0B2863;">
+                                <i class="fa-solid fa-paste text-blue-600 mr-1"></i> Paste AGPR Rows Directly From Excel (Ctrl+V)
+                            </label>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" @click="parseRawText()" :disabled="parsing" class="chq-btn chq-btn-blue" style="padding:4px 10px;font-size:11px;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span x-text="parsing ? 'Parsing...' : 'Parse Pasted Data'"></span>
+                                </button>
+                                <button type="button" @click="clearInput()" class="chq-btn chq-btn-gray" style="padding:4px 10px;font-size:11px;">Clear</button>
                             </div>
-                            <textarea x-model="rawText"
-                                      @paste="setTimeout(() => parseRawText(), 60)"
-                                      rows="6"
-                                      placeholder="Copy rows from Excel sheet 'Data from AGPR' and paste here (Ctrl+V)...&#10;Columns: Company Name | Token Number | Document #. | Cheque Date | Cheque Amount | Bill Amount | Cost Ctr | Department Name | STATUS"
-                                      style="width:100%;border:1.5px solid #93C5FD;border-radius:9px;padding:10px;font-size:12px;font-family:monospace;line-height:1.45;background:#F8FBFF;color:#0F172A;resize:vertical;"></textarea>
                         </div>
-
-                        <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-                            <div>
-                                <div style="font-size:12.5px;font-weight:800;color:#0B2863;margin-bottom:6px;">
-                                    <i class="fa-solid fa-file-excel text-emerald-600 mr-1"></i> Or Upload AGPR Excel / CSV File
-                                </div>
-                                <label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;border:2px dashed #60A5FA;border-radius:10px;background:#EFF6FF;cursor:pointer;text-align:center;">
-                                    <i class="fa-solid fa-cloud-arrow-up text-blue-700" style="font-size:20px;"></i>
-                                    <span style="font-size:12px;font-weight:800;color:#0B2863;" x-text="uploadedFileName ? uploadedFileName : 'Click to Upload .xlsx / .xls / .csv'"></span>
-                                    <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadAgprFile($event)">
-                                </label>
-                            </div>
-
-                            <div style="background:#F8FBFF;border:1px solid #DBEAFE;border-radius:9px;padding:9px 10px;font-size:11px;color:#334155;">
-                                <div style="font-weight:800;color:#0052B4;margin-bottom:4px;">Required Data from AGPR Fields (9):</div>
-                                <div style="line-height:1.5;font-weight:600;">
-                                    Company Name &bull; Token Number &bull; Document #. &bull; Cheque Date &bull; Cheque Amount &bull; Bill Amount (optional) &bull; Cost Ctr &bull; Department Name &bull; STATUS (Purchase / Repair)
-                                </div>
-                            </div>
-
-                            <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:#0F172A;">
-                                <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-                                    <input type="checkbox" x-model="autoCreateDepts" style="width:15px;height:15px;accent-color:#0866D9;">
-                                    <span>Auto-create missing Departments by Cost Ctr</span>
-                                </label>
-                                <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-                                    <input type="checkbox" x-model="skipDuplicates" style="width:15px;height:15px;accent-color:#0866D9;">
-                                    <span>Skip duplicate Document # + Token + Date</span>
-                                </label>
-                            </div>
+                        <textarea x-model="rawText"
+                                  @paste="setTimeout(() => parseRawText(), 60)"
+                                  rows="6"
+                                  placeholder="Copy rows from Excel sheet 'Data from AGPR' and paste here (Ctrl+V)...&#10;Columns: Company Name | Token Number | Document #. | Cheque Date | Cheque Amount | Bill Amount | Cost Ctr | Department Name | STATUS"
+                                  style="width:100%;border:1.5px solid #93C5FD;border-radius:9px;padding:10px;font-size:12px;font-family:monospace;line-height:1.45;background:#F8FBFF;color:#0F172A;resize:vertical;"></textarea>
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:8px;padding-top:8px;border-top:1px solid #E2E8F0;font-size:11.5px;font-weight:700;color:#0F172A;">
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
+                                <input type="checkbox" x-model="autoCreateDepts" style="width:15px;height:15px;accent-color:#0866D9;">
+                                <span>Auto-create missing Departments by Cost Ctr</span>
+                            </label>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
+                                <input type="checkbox" x-model="skipDuplicates" style="width:15px;height:15px;accent-color:#0866D9;">
+                                <span>Skip duplicate Document # + Token + Date</span>
+                            </label>
                         </div>
                     </div>
 
@@ -346,6 +325,7 @@
                         throw new Error(data.message || 'Failed to save AGPR cheques.');
                     }
                     this.noticeMsg = data.message;
+                    await window.erpPopup.success(data.message || 'AGPR cheques imported successfully.');
                     window.location.href = `{{ route('cheques.list') }}`;
                 } catch (e) {
                     this.errorMsg = e.message || 'Save error.';

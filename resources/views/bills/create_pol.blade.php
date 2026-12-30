@@ -20,6 +20,10 @@
         };
         $initialQuarter = old('quarter', $isEdit ? ($bill->quarter ?: $autoQuarter) : $autoQuarter);
         $initialBudgetHeadId = old('budget_head_id', $isEdit ? ($bill->budget_head_id ?? '') : '');
+        $rawInitStatus = old('status', $isEdit ? ($bill->status ?: 'approved') : 'approved');
+        $initialBillStatus = in_array($rawInitStatus, ['pending', 'draft'], true)
+            ? 'pending'
+            : (in_array($rawInitStatus, ['paid', 'printed'], true) ? $rawInitStatus : 'approved');
     @endphp
 
     <style>
@@ -370,6 +374,53 @@
             display: block;
         }
 
+        /* Status Toggle Pill (Generated / Pending) */
+        .pol-status-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: #F1F5F9;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 3px;
+            height: 36px;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .pol-status-btn {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            background: transparent;
+            color: #64748B;
+        }
+
+        .pol-status-btn.active-generated {
+            background: #16A34A;
+            color: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25);
+        }
+
+        .pol-status-btn.active-pending {
+            background: #F59E0B;
+            color: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(245, 158, 11, 0.25);
+        }
+
         /* Lock PDF Wave Compliance Cards */
         .bill-comp-grid {
             display: grid;
@@ -565,7 +616,7 @@
                 <input type="hidden" name="return_to" value="{{ $returnTo }}">
 
                 <span id="organization_resolved_text" class="hidden"></span>
-                <input type="hidden" name="status" id="bill_status_input" value="{{ old('status', $isEdit ? ($bill->status ?: 'approved') : 'approved') }}">
+                <input type="hidden" name="status" id="bill_status_input" value="{{ $initialBillStatus }}">
                 <input type="hidden" name="head_of_account" id="head_of_account_hidden" value="{{ old('head_of_account', $isEdit ? ($bill->head_of_account ?? 'POL (Petrol, Oil & Lubricants)') : 'POL (Petrol, Oil & Lubricants)') }}">
                 <input type="hidden" name="head_code" id="head_code_input" value="{{ old('head_code', $isEdit ? ($bill->head_code ?? '') : '') }}">
                 <input type="hidden" name="head_description" id="head_description_input" value="{{ old('head_description', $isEdit ? ($bill->head_description ?? 'POL (Petrol, Oil & Lubricants)') : 'POL (Petrol, Oil & Lubricants)') }}">
@@ -606,32 +657,62 @@
                                            placeholder="e.g. KA-6914" class="pol-input">
                                 </div>
                                 <div class="pol-span-9">
-                                    <label class="pol-field-label" for="department_select">Organization / Department <span class="text-red-600">*</span></label>
+                                    <label class="pol-field-label" for="department_select">Department Name <span class="text-red-600">*</span></label>
                                     <select name="department_id" id="department_select" required onchange="updateDepartmentDetails()" class="pol-select">
-                                        <option value="">-- Select Organization --</option>
+                                        <option value="">-- Select Department --</option>
                                         @foreach($departments as $dept)
                                             @php
-                                                $editingPolHeadId = ($isEdit && (int) $bill->department_id === (int) $dept->id)
+                                                $isEditingThisDept = $isEdit && (int) $bill->department_id === (int) $dept->id;
+                                                $billBackAmount = $isEditingThisDept ? (float) ($bill->net_amount ?? 0) : 0.0;
+                                                $editingPolHeadId = $isEditingThisDept
                                                     ? (int) ($bill->budget_head_id ?? 0)
+                                                    : null;
+                                                $editingQtrNum = ($isEditingThisDept && !empty($bill->quarter))
+                                                    ? \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($bill->quarter)
                                                     : null;
                                                 $uniqueDeptHeads = \App\Models\DepartmentBudgetHead::consolidateUniqueHeads($dept->budgetHeads, $editingPolHeadId);
                                                 $polHeadsJson = $uniqueDeptHeads
                                                     ->filter(fn ($h) => $h->isPolHead() || ($editingPolHeadId && (int) $h->id === $editingPolHeadId))
-                                                    ->map(function ($h) {
+                                                    ->map(function ($h) use ($isEditingThisDept, $editingPolHeadId, $billBackAmount, $editingQtrNum) {
                                                         $primaryQtrNum = \App\Models\DepartmentBudgetHeadQuarter::normalizeQuarterNumber($h->quarter)
                                                             ?? ($h->quarters
                                                                 ->sortByDesc(fn ($q) => (float) ($q->released_budget ?? 0) + (float) ($q->original_budget ?? 0))
                                                                 ->first()?->quarter_number ?? 1);
                                                         $primaryQtrLabel = \App\Models\DepartmentBudgetHeadQuarter::canonicalQuarterLabel(max(1, min(4, (int) $primaryQtrNum)));
+                                                        $headRel = (float) ($h->released_budget ?? 0);
+                                                        $headSpent = (float) ($h->expenditure ?? 0);
+                                                        $isSameHead = $isEditingThisDept && $editingPolHeadId > 0 && (int) $h->id === $editingPolHeadId;
+                                                        if ($isSameHead) {
+                                                            $headSpent = max(0, $headSpent - $billBackAmount);
+                                                        }
+                                                        $headBal = $isSameHead ? max(0, $headRel - $headSpent) : (float) ($h->released_balance ?? 0);
                                                         return [
                                                             'id' => $h->id,
                                                             'code' => (string) ($h->head_code ?? ''),
                                                             'name' => (string) ($h->head_name ?? ''),
-                                                            'released_budget' => (float) ($h->released_budget ?? 0),
-                                                            'spent' => (float) ($h->expenditure ?? 0),
-                                                            'released_balance' => (float) ($h->released_balance ?? 0),
+                                                            'released_budget' => $headRel,
+                                                            'spent' => $headSpent,
+                                                            'released_balance' => $headBal,
                                                             'quarter' => $primaryQtrLabel,
                                                             'max_one_bill_limit' => $h->max_one_bill_limit !== null ? (float) $h->max_one_bill_limit : null,
+                                                            'quarters' => $h->quarters->mapWithKeys(function ($q) use ($isSameHead, $billBackAmount, $editingQtrNum) {
+                                                                $qRel = (float) ($q->released_budget ?? 0);
+                                                                $qSpent = (float) ($q->expenditure ?? 0);
+                                                                $isSameQtr = $isSameHead && $editingQtrNum !== null && (int) $q->quarter_number === (int) $editingQtrNum;
+                                                                if ($isSameQtr) {
+                                                                    $qSpent = max(0, $qSpent - $billBackAmount);
+                                                                }
+                                                                $qBal = $isSameQtr
+                                                                    ? max(0, $qRel - $qSpent)
+                                                                    : (float) ($q->released_budget_balance ?? max(0, $qRel - $qSpent));
+                                                                return [
+                                                                    (int) $q->quarter_number => [
+                                                                        'released_budget' => $qRel,
+                                                                        'spent' => $qSpent,
+                                                                        'released_balance' => $qBal,
+                                                                    ],
+                                                                ];
+                                                            })->all(),
                                                         ];
                                                     })->values();
                                             @endphp
@@ -639,7 +720,7 @@
                                                     data-name="{{ $dept->name }}"
                                                     data-code="{{ $dept->code }}"
                                                     data-cost-center="{{ $dept->cost_center ?? '' }}"
-                                                    data-available="{{ $dept->available_budget }}"
+                                                    data-available="{{ $dept->availableReleasedBudget() }}"
                                                     data-comm-applicable="{{ $dept->commission_applicable ? '1' : '0' }}"
                                                     data-comm-type="{{ $dept->commission_type ?? 'percentage' }}"
                                                     data-comm-basis="{{ $dept->commission_basis ?? 'bill_amount' }}"
@@ -656,7 +737,7 @@
                                 <!-- Row 2: Quarter (same width as Cost Centre) + POL Account Head (same width as Organization) -->
                                 <div class="pol-span-3">
                                     <label class="pol-field-label" for="quarter_select">Quarter</label>
-                                    <select name="quarter" id="quarter_select" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
+                                    <select name="quarter" id="quarter_select" onchange="refreshPolHeadOptions()" class="pol-select" style="font-size:12px;padding:0 20px 0 8px;">
                                         <option value="1st Qtr" {{ $initialQuarter === '1st Qtr' ? 'selected' : '' }}>1st Qtr</option>
                                         <option value="2nd Qtr" {{ $initialQuarter === '2nd Qtr' ? 'selected' : '' }}>2nd Qtr</option>
                                         <option value="3rd Qtr" {{ $initialQuarter === '3rd Qtr' ? 'selected' : '' }}>3rd Qtr</option>
@@ -702,6 +783,23 @@
                                     <input type="date" name="invoice_date" id="invoice_date_input" required
                                            value="{{ $initialInvoiceDate }}" onchange="handlePolBillDateChange(this.value)"
                                            style="font-size:12px;padding:0 7px;" class="pol-input">
+                                </div>
+                                <div class="pol-span-5">
+                                    <label class="pol-field-label" style="display:flex;align-items:center;min-height:18px;">Bill Status</label>
+                                    <div class="pol-status-wrap" role="group" aria-label="Bill Status">
+                                        <button type="button" id="pol_status_btn_approved"
+                                                onclick="setPolBillStatus('approved')"
+                                                class="pol-status-btn {{ $initialBillStatus !== 'pending' ? 'active-generated' : '' }}">
+                                            <i class="fa-solid fa-check"></i>
+                                            <span>Generated</span>
+                                        </button>
+                                        <button type="button" id="pol_status_btn_pending"
+                                                onclick="setPolBillStatus('pending')"
+                                                class="pol-status-btn {{ $initialBillStatus === 'pending' ? 'active-pending' : '' }}">
+                                            <i class="fa-solid fa-clock"></i>
+                                            <span>Pending</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -788,7 +886,7 @@
                                 <span>Save Draft</span>
                             </button>
                         @endif
-                        <button type="button" onclick="submitPolWithStatus('{{ $isEdit ? ($bill->status ?: 'approved') : 'approved' }}')" id="pol_approve_btn"
+                        <button type="button" onclick="submitPolWithStatus(document.getElementById('bill_status_input')?.value || 'approved')" id="pol_approve_btn"
                                 style="background:linear-gradient(180deg,#16A34A 0%,#15803D 100%);border:1.5px solid #166534;color:#FFFFFF;border-radius:10px;padding:10px 22px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 12px rgba(21,128,61,0.28);">
                             <i class="fa-solid fa-check"></i>
                             <span>{{ $returnTo === 'print_studio' && $isEdit ? 'Save & Return to Print Studio' : ($isEdit ? 'Update POL Bill' : 'Approve & Submit POL Bill') }}</span>
@@ -827,6 +925,55 @@
             if (qSel) qSel.value = q;
         }
 
+        function getPolHeadMetrics(h) {
+            const qStr = String(document.getElementById('quarter_select')?.value || '').toLowerCase();
+            let qNum = 1;
+            if (qStr.includes('2nd')) qNum = 2;
+            else if (qStr.includes('3rd')) qNum = 3;
+            else if (qStr.includes('4th')) qNum = 4;
+
+            const qData = (h.quarters && (h.quarters[qNum] || h.quarters[String(qNum)])) ? (h.quarters[qNum] || h.quarters[String(qNum)]) : null;
+            if (qData) {
+                const rel = Number(qData.released_budget || 0);
+                const spent = Number(qData.spent || 0);
+                const bal = qData.released_balance !== undefined ? Number(qData.released_balance || 0) : Math.max(0, rel - spent);
+                return { rel, spent, bal };
+            }
+            const rel = Number(h.released_budget ?? h.allocated_budget ?? 0);
+            const spent = Number(h.spent || 0);
+            const bal = h.released_balance !== undefined ? Number(h.released_balance || 0) : Math.max(0, rel - spent);
+            return { rel, spent, bal };
+        }
+
+        function refreshPolHeadOptions() {
+            const deptSel = document.getElementById('department_select');
+            const headSel = document.getElementById('budget_head_select');
+            if (!deptSel || !headSel) return;
+            const prevVal = headSel.value || '';
+            const opt = deptSel.options[deptSel.selectedIndex];
+            headSel.innerHTML = '<option value="">-- Optional Head --</option>';
+            if (opt && opt.value) {
+                let heads = [];
+                try { heads = JSON.parse(opt.getAttribute('data-heads') || '[]'); } catch (e) { heads = []; }
+                heads.forEach(h => {
+                    const m = getPolHeadMetrics(h);
+                    const o = document.createElement('option');
+                    o.value = h.id;
+                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(m.bal)}`;
+                    o.setAttribute('data-code', h.code || '');
+                    o.setAttribute('data-name', h.name || '');
+                    o.setAttribute('data-released', m.rel);
+                    o.setAttribute('data-spent', m.spent);
+                    o.setAttribute('data-balance', m.bal);
+                    o.setAttribute('data-quarter', h.quarter || '');
+                    o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
+                    if (prevVal && String(h.id) === String(prevVal)) o.selected = true;
+                    headSel.appendChild(o);
+                });
+            }
+            handleBudgetHeadChange();
+        }
+
         function updateDepartmentDetails() {
             const deptSel = document.getElementById('department_select');
             const headSel = document.getElementById('budget_head_select');
@@ -843,14 +990,15 @@
                 let heads = [];
                 try { heads = JSON.parse(opt.getAttribute('data-heads') || '[]'); } catch (e) { heads = []; }
                 heads.forEach(h => {
+                    const m = getPolHeadMetrics(h);
                     const o = document.createElement('option');
                     o.value = h.id;
-                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head');
+                    o.textContent = (h.code ? `[${h.code}] ` : '') + (h.name || 'Budget Head') + ` — Avail: PKR ${fmtMoney(m.bal)}`;
                     o.setAttribute('data-code', h.code || '');
                     o.setAttribute('data-name', h.name || '');
-                    o.setAttribute('data-released', h.released_budget ?? h.allocated_budget ?? 0);
-                    o.setAttribute('data-spent', h.spent ?? 0);
-                    o.setAttribute('data-balance', h.released_balance ?? Math.max(0, (h.released_budget ?? 0) - (h.spent ?? 0)));
+                    o.setAttribute('data-released', m.rel);
+                    o.setAttribute('data-spent', m.spent);
+                    o.setAttribute('data-balance', m.bal);
                     o.setAttribute('data-quarter', h.quarter || '');
                     o.setAttribute('data-max-bill-limit', h.max_one_bill_limit ?? '');
                     headSel.appendChild(o);
@@ -1001,9 +1149,17 @@
             }
         }
 
-        function submitPolWithStatus(statusVal) {
+        function setPolBillStatus(statusVal) {
             const statusInput = document.getElementById('bill_status_input');
+            const btnGen = document.getElementById('pol_status_btn_approved');
+            const btnPen = document.getElementById('pol_status_btn_pending');
             if (statusInput) statusInput.value = statusVal;
+            if (btnGen) btnGen.classList.toggle('active-generated', statusVal !== 'pending');
+            if (btnPen) btnPen.classList.toggle('active-pending', statusVal === 'pending');
+        }
+
+        function submitPolWithStatus(statusVal) {
+            setPolBillStatus(statusVal);
             const afterInput = document.getElementById('after_action_input');
             if (afterInput) afterInput.value = '';
             document.getElementById('bill-form')?.requestSubmit();
@@ -1018,19 +1174,21 @@
                 const billNoVal = (billEl?.value || '').trim();
                 if (!compId || !serialInfo) {
                     e.preventDefault();
-                    alert('Please select a Vendor Name first.');
-                    compSel?.focus();
+                    window.erpPopup.warning('Please select a Vendor Name first.', {
+                        onClose: () => compSel?.focus()
+                    });
                     return false;
                 }
                 if ((serialInfo.free_count || 0) <= 0) {
                     e.preventDefault();
-                    alert(`Cannot create POL bill: No available Bill & Serial Numbers exist for "${serialInfo.company_name}". Please add Bill & Serial Numbers first in Master Data > Bill & Serial Number Management.`);
+                    window.erpPopup.warning(`Cannot create POL bill: No available Bill & Serial Numbers exist for "${serialInfo.company_name}". Please add Bill & Serial Numbers first in Master Data > Bill & Serial Number Management.`);
                     return false;
                 }
                 if (!billNoVal || !(serialInfo.free_bill_nos || []).includes(billNoVal)) {
                     e.preventDefault();
-                    alert(`Bill No. "${billNoVal || '(empty)'}" is not an available stocked Bill Number for "${serialInfo.company_name}". Next available Bill No: ${serialInfo.next_bill_no || 'None'}.`);
-                    billEl?.focus();
+                    window.erpPopup.warning(`Bill No. "${billNoVal || '(empty)'}" is not an available stocked Bill Number for "${serialInfo.company_name}". Next available Bill No: ${serialInfo.next_bill_no || 'None'}.`, {
+                        onClose: () => billEl?.focus()
+                    });
                     return false;
                 }
             }
@@ -1040,7 +1198,7 @@
                 });
                 if (!hasValidT3) {
                     e.preventDefault();
-                    alert('Please enter at least one Lubricant row with a valid Amount before submitting.');
+                    window.erpPopup.warning('Please enter at least one Lubricant row with a valid Amount before submitting.');
                     return false;
                 }
             } else {
@@ -1052,7 +1210,7 @@
                 });
                 if (missingRateRow) {
                     e.preventDefault();
-                    alert('Is date ka rate maujood nahi. Please pick a date with a configured fuel rate or enter the rate before submitting.');
+                    window.erpPopup.warning('Is date ka rate maujood nahi. Please pick a date with a configured fuel rate or enter the rate before submitting.');
                     return false;
                 }
             }

@@ -105,10 +105,19 @@
                                     'In Progress' => 'background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;',
                                     default => 'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;',
                                 };
+                                $todoRemPayload = [
+                                    'heading' => $isOverdue ? 'Overdue Task' : 'Upcoming Task',
+                                    'message' => $todo->title,
+                                    'dueDate' => $todo->due_date ? $todo->due_date->format('d M Y') : 'No due date',
+                                    'primaryUrl' => route('todos.edit', $todo),
+                                    'primaryText' => 'View Task',
+                                    'secondaryText' => 'Snooze',
+                                ];
                             @endphp
                             <tr>
                                 <td style="font-weight:700;color:#475569;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                <td class="dash-td-trunc" style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;max-width:190px;" title="{{ $todo->title }}">
+                                <td class="dash-td-trunc" style="text-align:left;padding-left:10px;font-weight:700;color:#0B2863;max-width:190px;cursor:pointer;" title="{{ $todo->title }}"
+                                    onclick='window.erpPopup.reminder(@json($todoRemPayload))'>
                                     {{ $todo->title }}
                                 </td>
                                 <td style="font-weight:700;color:{{ $prioColor }};">

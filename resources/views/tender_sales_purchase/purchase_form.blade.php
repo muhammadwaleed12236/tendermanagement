@@ -527,7 +527,10 @@
 
         function purCreateVendor() {
             var name = document.getElementById('newVName').value.trim();
-            if (!name) return;
+            if (!name) {
+                window.erpPopup.warning('Please enter a vendor name.');
+                return;
+            }
             fetch('{{ route('tsp.vendors.store') }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
@@ -546,7 +549,12 @@
                     purSyncVendor(v.id);
                     document.getElementById('addVendorModal').style.display = 'none';
                     document.getElementById('newVName').value = '';
+                    window.erpPopup.success('Vendor "' + v.name + '" created successfully.');
+                } else {
+                    window.erpPopup.warning(data.message || 'Unable to create vendor.');
                 }
+            }).catch(function () {
+                window.erpPopup.warning('Unable to save vendor right now.');
             });
         }
 

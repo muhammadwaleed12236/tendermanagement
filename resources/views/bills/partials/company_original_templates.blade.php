@@ -34,7 +34,32 @@
     $showLetterheadBand = ($docType !== 'comparative_statement');
 @endphp
 
-<div class="orig-doc-wrap">
+@php
+    $ddRawDocType = $docType ?? ($documentType ?? 'invoice');
+    $ddCanonDocType = \App\Models\CompanyDocumentDesign::canonicalDocType($ddRawDocType);
+    $ddCompanyId = isset($company) ? ($company->id ?? null) : null;
+    $ddSettings = $customDesignSettings ?? (!empty($skipSavedDesign) ? null : \App\Services\DocumentDesignOverrideService::getSettingsForDocument($ddCompanyId, $ddCanonDocType));
+    $ddHasOverrides = !empty($ddSettings) && \App\Models\CompanyDocumentDesign::settingsHaveOverrides($ddSettings);
+    $ddScopeId = $designScopeId ?? ('doc-scope-' . ($ddCompanyId ?? '0') . '-' . $ddCanonDocType . '-' . substr(md5(uniqid('', true)), 0, 6));
+    $ddScopedCss = $ddHasOverrides ? \App\Services\DocumentDesignOverrideService::buildScopedCss('[data-design-scope="' . $ddScopeId . '"]', $ddSettings) : '';
+    $ddShouldBindRuntime = $ddHasOverrides || !empty($isDesignEditor);
+@endphp
+@if($ddHasOverrides && $ddScopedCss !== '')
+<style data-doc-design-css="{{ $ddScopeId }}">
+{!! $ddScopedCss !!}
+</style>
+@endif
+<div class="orig-doc-wrap"
+     @if($ddShouldBindRuntime)
+         id="{{ $ddScopeId }}"
+         data-design-scope="{{ $ddScopeId }}"
+         data-company-id="{{ $ddCompanyId ?? 0 }}"
+         data-doc-type="{{ $ddCanonDocType }}"
+         @if($ddHasOverrides) data-design-config='@json($ddSettings)' @endif
+     @endif>
+@if($ddShouldBindRuntime && empty($omitDesignRuntimeScript))
+    @include('bills.partials.document_design_runtime')
+@endif
 <table class="lh-print-frame">
 
     {{-- =======================================================================

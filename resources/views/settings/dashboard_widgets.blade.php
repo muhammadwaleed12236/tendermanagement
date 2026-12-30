@@ -2,10 +2,10 @@
     <style>
         .dw-shell {
             font-family: var(--erp-font-family, 'Inter', system-ui, sans-serif);
-            background: linear-gradient(180deg, #E2EEFB 0%, #F5F8FE 55%, #E7F1FC 100%);
+            background: var(--erp-page-bg, linear-gradient(180deg, #E2EEFB 0%, #F5F8FE 55%, #E7F1FC 100%));
             min-height: calc(100vh - 64px);
             padding: 18px 20px 44px;
-            color: #0B2863;
+            color: var(--erp-heading-text, #0B2863);
         }
         .dw-shell *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
             box-sizing: border-box;
@@ -21,7 +21,7 @@
         .dw-banner {
             border-radius: 14px;
             border: 2px solid #FFFFFF;
-            background: linear-gradient(95deg, #0052B4 0%, #0866D9 52%, #0EA5E9 100%);
+            background: linear-gradient(95deg, var(--erp-btn-hover, #0052B4) 0%, var(--erp-primary, #0866D9) 55%, var(--erp-section-heading-bg, #0EA5E9) 100%);
             padding: 16px 22px;
             color: #FFFFFF;
             display: flex;
@@ -29,18 +29,18 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            box-shadow: 0 8px 22px rgba(0, 82, 180, 0.22);
+            box-shadow: 0 8px 22px color-mix(in srgb, var(--erp-primary, #0052B4) 24%, transparent);
         }
         .dw-card {
-            background: #FFFFFF;
-            border: 2px solid #1565C0;
+            background: var(--erp-card-bg, #FFFFFF);
+            border: 2px solid var(--erp-border-line, #1565C0);
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 6px 18px rgba(21, 101, 192, 0.11);
+            box-shadow: 0 6px 18px color-mix(in srgb, var(--erp-border-line, #1565C0) 12%, transparent);
         }
         .dw-sec-bar {
-            background: #F5F8FE;
-            border-bottom: 2px solid #1565C0;
+            background: color-mix(in srgb, var(--erp-section-bg, #F5F8FE) 42%, #FFFFFF);
+            border-bottom: 2px solid var(--erp-border-line, #1565C0);
             min-height: 44px;
             display: flex;
             flex-wrap: wrap;
@@ -57,8 +57,8 @@
             align-items: center;
             gap: 9px;
             padding: 8px 16px;
-            background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
-            color: #FFFFFF;
+            background: linear-gradient(90deg, var(--erp-primary, #0052B4) 0%, var(--erp-section-heading-bg, #0866D9) 100%);
+            color: var(--erp-section-heading-text, #FFFFFF);
             font-size: 13.5px;
             font-weight: 800;
         }
@@ -72,9 +72,9 @@
             .dw-slots-grid { grid-template-columns: 1fr; }
         }
         .dw-slot-card {
-            border: 2px solid #93C5FD;
+            border: 2px solid var(--erp-input-border, #93C5FD);
             border-radius: 12px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+            background: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, var(--erp-section-bg, #F8FBFF) 45%, #FFFFFF) 100%);
             padding: 14px 16px;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -84,14 +84,14 @@
             position: relative;
         }
         .dw-slot-card:hover {
-            border-color: #0866D9;
+            border-color: var(--erp-primary, #0866D9);
             transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(8, 102, 217, 0.14);
+            box-shadow: 0 8px 18px color-mix(in srgb, var(--erp-primary, #0866D9) 14%, transparent);
         }
         .dw-slot-card.is-target {
-            border-color: #0866D9;
-            background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
-            box-shadow: 0 0 0 3px rgba(8, 102, 217, 0.18), 0 10px 22px rgba(8, 102, 217, 0.15);
+            border-color: var(--erp-border-line, #0866D9);
+            background: linear-gradient(180deg, color-mix(in srgb, var(--erp-section-bg, #EFF6FF) 65%, #FFFFFF) 0%, var(--erp-section-bg, #DBEAFE) 100%);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--erp-primary, #0866D9) 20%, transparent), 0 10px 22px color-mix(in srgb, var(--erp-primary, #0866D9) 15%, transparent);
         }
         .dw-mod-grid {
             display: grid;
@@ -106,7 +106,7 @@
         }
         .dw-mod-btn {
             text-align: left;
-            border: 1.5px solid #BFDBFE;
+            border: 1.5px solid var(--erp-input-border, #BFDBFE);
             border-radius: 12px;
             background: #FFFFFF;
             padding: 12px 14px;
@@ -118,15 +118,32 @@
             position: relative;
         }
         .dw-mod-btn:hover {
-            border-color: #0866D9;
-            background: #F5F9FF;
+            border-color: var(--erp-primary, #0866D9);
+            background: color-mix(in srgb, var(--erp-section-bg, #F5F9FF) 45%, #FFFFFF);
             transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(8, 102, 217, 0.12);
+            box-shadow: 0 6px 14px color-mix(in srgb, var(--erp-primary, #0866D9) 12%, transparent);
         }
         .dw-mod-btn.is-selected {
             border-color: #16A34A;
             background: #F0FDF4;
             box-shadow: 0 4px 12px rgba(22, 163, 74, 0.14);
+        }
+        .dw-slot-ico-box {
+            background: linear-gradient(135deg, var(--erp-btn-hover, #0052B4) 0%, var(--erp-primary, #0866D9) 100%);
+        }
+        .dw-step-pill {
+            background: color-mix(in srgb, var(--erp-section-bg, #EFF6FF) 65%, #FFFFFF);
+            color: var(--erp-heading-text, #0866D9);
+            border: 1px solid var(--erp-input-border, #BFDBFE);
+        }
+        .dw-box-badge {
+            background: var(--erp-primary, #0866D9);
+            color: #FFFFFF;
+        }
+        .dw-pill-soft {
+            background: color-mix(in srgb, var(--erp-section-bg, #EFF6FF) 65%, #FFFFFF);
+            color: var(--erp-heading-text, #0866D9);
+            border: 1px solid var(--erp-input-border, #BFDBFE);
         }
     </style>
 
@@ -197,7 +214,7 @@
                 <form method="POST" action="{{ route('settings.dashboard-widgets.save') }}" class="m-0">
                     @csrf
                     <div class="px-4 pt-3.5 text-[12.5px] font-semibold text-slate-600 flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md bg-blue-50 text-[#0866D9] border border-blue-200 font-extrabold">
+                        <span class="px-2.5 py-1 rounded-md dw-step-pill font-extrabold">
                             Step 1:
                         </span>
                         <span>Click any of the 4 Box Slots below to select it as your target slot, then click any module from the Navigation Catalog below.</span>
@@ -212,7 +229,7 @@
 
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0866D9] text-white"
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold dw-box-badge"
                                               x-text="'Box 0' + (idx + 1) + (idx < 2 ? ' (Top Row)' : ' (Bottom Row)')"></span>
                                         <span class="text-[11px] font-bold text-slate-500" x-text="catalog[key]?.group || ''"></span>
                                     </div>
@@ -236,36 +253,37 @@
                                 </div>
 
                                 <div class="flex items-center gap-3">
-                                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0052B4] to-[#0866D9] text-white flex items-center justify-center text-lg shadow shrink-0">
+                                    <span class="w-11 h-11 rounded-xl dw-slot-ico-box text-white flex items-center justify-center text-lg shadow shrink-0">
                                         <i :class="catalog[key]?.icon || 'fa-solid fa-cube'"></i>
                                     </span>
                                     <div class="min-w-0 flex-1">
-                                        <div class="text-[14.5px] font-extrabold text-[#0B2863] truncate" x-text="catalog[key]?.title || key"></div>
+                                        <div class="text-[14.5px] font-extrabold truncate" style="color: var(--erp-heading-text, #0B2863);" x-text="catalog[key]?.title || key"></div>
                                         <div class="text-[11.5px] font-medium text-slate-600 line-clamp-2" x-text="catalog[key]?.description || ''"></div>
                                     </div>
                                     <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0"
-                                          :class="activeSlot === idx ? 'bg-[#0866D9] text-white' : 'bg-blue-50 text-[#0866D9] border border-blue-200'"
+                                          :class="activeSlot === idx ? 'dw-box-badge' : 'dw-pill-soft'"
                                           x-text="activeSlot === idx ? 'Target Selected' : 'Click To Change'"></span>
                                 </div>
                             </div>
                         </template>
                     </div>
 
-                    <div class="px-4 py-3 bg-[#F5F8FE] border-t border-[#BFD7F4] flex flex-wrap items-center justify-between gap-3">
-                        <div class="text-[12px] font-bold text-[#0B2863]">
-                            Currently Editing: <span class="text-[#0866D9]" x-text="'Box 0' + (activeSlot + 1) + ' — ' + (catalog[slots[activeSlot]]?.title || '')"></span>
+                    <div class="px-4 py-3 border-t flex flex-wrap items-center justify-between gap-3" style="background: color-mix(in srgb, var(--erp-section-bg, #F5F8FE) 42%, #FFFFFF); border-color: var(--erp-input-border, #BFD7F4);">
+                        <div class="text-[12px] font-bold" style="color: var(--erp-heading-text, #0B2863);">
+                            Currently Editing: <span style="color: var(--erp-icon-color, #0866D9);" x-text="'Box 0' + (activeSlot + 1) + ' — ' + (catalog[slots[activeSlot]]?.title || '')"></span>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2.5">
                             <button type="submit"
                                     form="dwResetForm"
                                     class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-slate-100">
-                                <i class="fa-solid fa-rotate-left text-[#0866D9]"></i>
+                                <i class="fa-solid fa-rotate-left" style="color: var(--erp-icon-color, #0866D9);"></i>
                                 <span>Restore Default 4 Boxes</span>
                             </button>
 
                             <button type="submit"
-                                    class="px-5 py-2 rounded-lg bg-[#0866D9] hover:bg-[#0052B4] border-0 text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow">
+                                    class="px-5 py-2 rounded-lg dw-btn-save border-0 text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow"
+                                    style="background: linear-gradient(180deg, var(--erp-btn-primary, #0866D9) 0%, var(--erp-btn-hover, #0052B4) 100%);">
                                 <i class="fa-solid fa-floppy-disk"></i>
                                 <span>Save Dashboard 4 Boxes</span>
                             </button>
@@ -315,7 +333,7 @@
                                             :class="{ 'is-selected': slots.includes('{{ $item['key'] }}') }"
                                             class="dw-mod-btn">
                                         <span class="w-10 h-10 rounded-xl flex items-center justify-center text-sm shrink-0"
-                                              :class="slots.includes('{{ $item['key'] }}') ? 'bg-emerald-600 text-white' : 'bg-blue-50 text-[#0866D9] border border-blue-200'">
+                                              :class="slots.includes('{{ $item['key'] }}') ? 'bg-emerald-600 text-white' : 'dw-pill-soft'">
                                             <i class="{{ $item['icon'] }}"></i>
                                         </span>
                                         <div class="min-w-0 flex-1">

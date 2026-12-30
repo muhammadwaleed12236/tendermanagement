@@ -219,10 +219,6 @@
                             <span class="chq-sheet-switch-badge">{{ $summaryS2['count'] }}</span>
                         </button>
                     </div>
-                    <a href="{{ route('cheques.reports.pending-bills', ['department_id' => request('department_id'), 'cost_center' => request('cost_center')]) }}" class="chq-sheet-switch-btn" style="padding:5px 11px;font-size:11.5px;">
-                        <i class="fa-solid fa-clock text-rose-600"></i>
-                        <span>Pending Bills Report</span>
-                    </a>
                 </div>
 
                 <div class="chq-card-body" style="display:flex;flex-direction:column;gap:16px;">
@@ -332,7 +328,7 @@
                                             <th>Vendor GST<br>Difference</th>
                                             <th>Other<br>Commission</th>
                                             <th>Vendor<br>Commission</th>
-                                            <th>AO %</th>
+                                            <th>AO 1%</th>
                                             <th>Vendor Total<br>Profit</th>
                                         </tr>
                                     </thead>
@@ -485,7 +481,7 @@
                         <div class="chq-ps-row" style="background:#F5F3FF;border-color:#DDD6FE;">
                             <span class="chq-ps-left">
                                 <span class="chq-ps-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="fa-solid fa-coins"></i></span>
-                                <span>Other Comm + AO %</span>
+                                <span>Other Comm + AO 1%</span>
                             </span>
                             <span style="font-weight:900;color:#5B21B6;">Rs. {{ number_format($summaryS2['other_commission'] + $summaryS2['ao_commission'], 0) }}</span>
                         </div>
@@ -509,9 +505,13 @@
 
                     <!-- Department Copy / Combined Summary -->
                     @php
-                        $prevOs = (float) ($selectedBatch?->previous_os_amount ?? 0);
-                        $cashAdv = (float) ($selectedBatch?->cash_advance_amount ?? 0);
-                        $paidAmt = (float) ($selectedBatch?->paid_amount ?? 0);
+                        $prevOs = (float) ($deptMeta['previous_os_amount'] ?? ($selectedBatch?->previous_os_amount ?? 0));
+                        $prevOsDateStr = $deptMeta['previous_os_date'] ?? ($selectedBatch?->previous_os_date?->format('Y-m-d') ?? null);
+                        $cashAdvanceItems = !empty($deptMeta['cash_advance_entries'])
+                            ? $deptMeta['cash_advance_entries']
+                            : ($selectedBatch ? $selectedBatch->cashAdvanceList() : []);
+                        $cashAdv = collect($cashAdvanceItems)->sum(fn ($x) => (float) ($x['amount'] ?? 0));
+                        $paidAmt = (float) ($deptMeta['paid_amount'] ?? ($selectedBatch?->paid_amount ?? 0));
                         $finalBal = round($summaryS1['amount_to_paid_department'] - $summaryS1['online_fee'] - $prevOs - $advanceData['net_advance'] - $cashAdv - $paidAmt, 2);
                     @endphp
                     <div x-show="activeTab !== 'office_record'" style="display:flex;flex-direction:column;gap:8px;">
@@ -551,7 +551,7 @@
                             <div class="chq-ps-row" style="background:#FFF7ED;border-color:#FED7AA;">
                                 <span class="chq-ps-left">
                                     <span class="chq-ps-ico" style="background:#FFEDD5;color:#C2410C;"><i class="fa-solid fa-clock-rotate-left"></i></span>
-                                    <span>Previous O/S</span>
+                                    <span>Previous O/S{{ !empty($prevOsDateStr) ? ' (' . \Carbon\Carbon::parse($prevOsDateStr)->format('d M y') . ')' : '' }}</span>
                                 </span>
                                 <span style="font-weight:900;color:#9A3412;">Rs. {{ number_format($prevOs, 0) }}</span>
                             </div>
@@ -565,7 +565,19 @@
                             <span style="font-weight:900;color:#0F766E;">Rs. {{ number_format($advanceData['net_advance'], 0) }}</span>
                         </div>
 
-                        @if($cashAdv > 0)
+                        @if(!empty($cashAdvanceItems))
+                            @foreach($cashAdvanceItems as $caItem)
+                                @if((float) ($caItem['amount'] ?? 0) > 0)
+                                    <div class="chq-ps-row" style="background:#EFF6FF;border-color:#BFDBFE;">
+                                        <span class="chq-ps-left">
+                                            <span class="chq-ps-ico" style="background:#DBEAFE;color:#1D4ED8;"><i class="fa-solid fa-money-bill"></i></span>
+                                            <span>Cash Advance{{ !empty($caItem['date']) ? ' (' . \Carbon\Carbon::parse($caItem['date'])->format('d M y') . ')' : '' }}</span>
+                                        </span>
+                                        <span style="font-weight:900;color:#0B2863;">Rs. {{ number_format((float) $caItem['amount'], 0) }}</span>
+                                    </div>
+                                @endif
+                            @endforeach
+                        @elseif($cashAdv > 0)
                             <div class="chq-ps-row" style="background:#EFF6FF;border-color:#BFDBFE;">
                                 <span class="chq-ps-left">
                                     <span class="chq-ps-ico" style="background:#DBEAFE;color:#1D4ED8;"><i class="fa-solid fa-money-bill"></i></span>
@@ -679,13 +691,13 @@
             </div>
         </div>
 
-        <!-- Exact Original Bottom 5 Even Buttons -->
+        <!-- Export & Print Action Buttons -->
         <div class="no-print chq-bottom-5">
-            <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'department_copy', 'print' => 1])) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-print"></i> Print Department Copy</a>
-            <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'office_record', 'print' => 1])) }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-print"></i> Print Office Record</a>
+            <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'department_copy', 'print' => 1])) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-print"></i> Print Department Report</a>
+            <a href="{{ route('cheques.reports.details', array_merge(request()->query(), ['report_type' => 'office_record', 'print' => 1])) }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-print"></i> Print Profit Report</a>
+            <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'department_copy'])) }}" class="chq-btn chq-btn-navy"><i class="fa-solid fa-file-excel"></i> Export Dept Excel</a>
+            <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'office_record'])) }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-file-excel"></i> Export Profit Excel</a>
             <button type="button" onclick="window.print()" class="chq-btn chq-btn-red"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
-            <a :href="'{{ route('cheques.reports.details.export', array_diff_key(request()->query(), ['report_type' => ''])) }}' + ( ('{{ route('cheques.reports.details.export', array_diff_key(request()->query(), ['report_type' => ''])) }}'.includes('?') ? '&' : '?') + 'report_type=' + activeTab )" class="chq-btn chq-btn-navy"><i class="fa-solid fa-file-excel"></i> Export Excel</a>
-            <a href="{{ route('cheques.template') }}" class="chq-btn chq-btn-emerald"><i class="fa-solid fa-download"></i> Download Excel Template</a>
         </div>
     </div>
 

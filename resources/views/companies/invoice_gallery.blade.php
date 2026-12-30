@@ -337,7 +337,7 @@
                 },
                 async submitAssignment() {
                     if (!this.modal.companyId) {
-                        alert('Please select a company to assign.');
+                        window.erpPopup.warning('Please select a company to assign.');
                         return;
                     }
                     this.modal.saving = true;
@@ -360,16 +360,18 @@
                             if (comp) {
                                 comp.invoice_template = this.modal.templateKey;
                             }
-                            this.toast.message = `Design successfully assigned to ${comp ? comp.company_name : 'company'}!`;
+                            const msgText = `Design successfully assigned to ${comp ? comp.company_name : 'company'}!`;
+                            this.toast.message = msgText;
                             this.toast.visible = true;
                             setTimeout(() => { this.toast.visible = false; }, 4000);
                             this.closeModal();
+                            window.erpPopup.success(msgText);
                         } else {
-                            alert(data.message || 'Error assigning template.');
+                            window.erpPopup.warning(data.message || 'Error assigning template.');
                         }
                     } catch (e) {
                         console.error(e);
-                        alert('An error occurred while assigning design.');
+                        window.erpPopup.warning('An error occurred while assigning design.');
                     } finally {
                         this.modal.saving = false;
                     }

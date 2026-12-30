@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bill;
+use App\Models\BudgetRelease;
 use App\Models\Department;
+use App\Models\DepartmentBudgetHead;
 use App\Models\DepartmentBudgetHeadQuarter;
 use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DepartmentController extends Controller
 {
@@ -600,47 +605,88 @@ class DepartmentController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        $dependencies = [];
-        if ($department->budgetHeads()->exists()) {
-            $dependencies[] = 'budget allocation heads';
-        }
-        if ($department->releases()->exists()) {
-            $dependencies[] = 'budget releases';
-        }
-        if ($department->bills()->exists()) {
-            $dependencies[] = 'bills/invoices';
-        }
-        if ($department->tenders()->exists()) {
-            $dependencies[] = 'tenders';
-        }
-
-        if (!empty($dependencies)) {
-            return redirect()->route('departments.index')->with(
-                'error',
-                "Cannot delete department '{$department->name}' ({$department->code}) because it has associated " . implode(', ', $dependencies) . '.'
-            );
-        }
-
         $name = $department->name;
         $code = $department->code;
+        $deptId = $department->id;
+        $snapshotName = $department->name;
+        $snapshotAddr = $department->city ?: 'Karachi';
+        $snapshotContact = $department->contact_no;
+        $preservedBillsCount = 0;
 
         try {
-            $department->delete();
-        } catch (\Illuminate\Database\QueryException $e) {
+            DB::transaction(function () use ($department, $deptId, $code, $snapshotName, $snapshotAddr, $snapshotContact, &$preservedBillsCount) {
+                $headIds = DepartmentBudgetHead::where('department_id', $deptId)->pluck('id')->all();
+
+                // 1. Preserve & lock ALL Bills linked to this department or its budget heads:
+                // Snapshot department name/address/cost center onto bills, then detach department_id & budget_head_id cleanly.
+                $linkedBillsQuery = Bill::query()->where(function ($q) use ($deptId, $headIds) {
+                    $q->where('department_id', $deptId);
+                    if (!empty($headIds)) {
+                        $q->orWhereIn('budget_head_id', $headIds);
+                    }
+                });
+
+                $linkedBills = $linkedBillsQuery->get();
+                $preservedBillsCount = $linkedBills->count();
+
+                foreach ($linkedBills as $bill) {
+                    $billUpdates = [
+                        'department_id' => null,
+                        'budget_head_id' => null,
+                    ];
+                    if (empty($bill->department_name)) {
+                        $billUpdates['department_name'] = $snapshotName;
+                    }
+                    if (empty($bill->department_address)) {
+                        $billUpdates['department_address'] = $snapshotAddr;
+                    }
+                    if (empty($bill->department_contact_no) && !empty($snapshotContact)) {
+                        $billUpdates['department_contact_no'] = $snapshotContact;
+                    }
+                    if (empty($bill->cost_center) && !empty($code)) {
+                        $billUpdates['cost_center'] = $code;
+                    }
+                    $bill->update($billUpdates);
+                }
+
+                // 2. Detach other operational references that must remain preserved (tenders, cheques, expenses, ledger)
+                foreach (['tenders', 'cheques', 'cheque_batches', 'cheque_agpr_entries', 'expenses', 'department_billing_ledger_entries'] as $tableName) {
+                    if (Schema::hasTable($tableName) && Schema::hasColumn($tableName, 'department_id')) {
+                        DB::table($tableName)->where('department_id', $deptId)->update(['department_id' => null]);
+                    }
+                }
+
+                // 3. Delete associated Department Budget Allocations (heads, quarters, releases)
+                DepartmentBudgetHeadQuarter::where('department_id', $deptId)->delete();
+                if (!empty($headIds)) {
+                    DepartmentBudgetHeadQuarter::whereIn('department_budget_head_id', $headIds)->delete();
+                }
+                BudgetRelease::where('department_id', $deptId)->delete();
+                DepartmentBudgetHead::where('department_id', $deptId)->delete();
+
+                // 4. Delete the Department itself
+                $department->delete();
+            });
+        } catch (\Throwable $e) {
             return redirect()->route('departments.index')->with(
                 'error',
-                "Cannot delete department '{$name}' ({$code}) because it is referenced by existing financial or operational records."
+                "Could not delete department '{$name}' ({$code}): " . $e->getMessage()
             );
         }
 
         \App\Models\ActivityLog::record(
             action: 'deleted',
             module: 'Departments',
-            description: "Deleted department [{$name}] ({$code}).",
-            properties: ['name' => $name, 'code' => $code]
+            description: "Deleted department [{$name}] ({$code}) and its budget allocations." . ($preservedBillsCount > 0 ? " {$preservedBillsCount} associated bill(s) preserved & locked." : ''),
+            properties: ['name' => $name, 'code' => $code, 'preserved_bills_count' => $preservedBillsCount]
         );
 
-        return redirect()->route('departments.index')->with('success', "Department '{$name}' deleted successfully.");
+        $msg = "Department '{$name}' ({$code}) and its budget allocations deleted successfully.";
+        if ($preservedBillsCount > 0) {
+            $msg .= " All {$preservedBillsCount} existing Bill(s) remain strictly preserved and locked.";
+        }
+
+        return redirect()->route('departments.index')->with('success', $msg);
     }
 
     private function resolveSafeReturnUrl(Request $request, string $fallback): string

@@ -527,7 +527,7 @@
             border: 1.5px solid #CBD5E1;
             border-radius: 8px;
             padding: 0 10px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             color: #0F172A;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -536,6 +536,12 @@
         .bill-select {
             cursor: pointer;
             padding-right: 24px;
+            text-overflow: ellipsis;
+        }
+        .bill-select option,
+        .bill-select option:checked {
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
         }
 
         .bill-input::placeholder {
@@ -3015,8 +3021,9 @@
         function openNewHeadModal() {
             const deptId = document.getElementById('department_select')?.value;
             if (!deptId) {
-                alert('Please select a Department first before adding a new Budget Head.');
-                document.getElementById('department_select')?.focus();
+                window.erpPopup.warning('Please select a Department first before adding a new Budget Head.', {
+                    onClose: () => document.getElementById('department_select')?.focus()
+                });
                 return;
             }
             openModalById('new-head-modal');
@@ -3072,6 +3079,7 @@
                 document.getElementById('modal_head_budget').value = '';
                 msg.classList.add('hidden');
                 closeModalById('new-head-modal');
+                window.erpPopup.success('Budget Head "' + (data.name || name) + '" has been created successfully.');
             } catch (err) {
                 msg.textContent = err.message;
                 msg.className = 'text-xs font-bold text-red-600';
@@ -3123,6 +3131,7 @@
                 if (typeof syncPolMode === 'function') syncPolMode();
                 msg.classList.add('hidden');
                 closeModalById('new-company-modal');
+                window.erpPopup.success('Company / Vendor "' + (co.name || name) + '" has been created successfully.');
             } catch (err) {
                 msg.textContent = err.message;
                 msg.className = 'text-xs font-bold text-red-600';
@@ -3154,9 +3163,16 @@
         }
 
         function confirmCancelReturn(url) {
-            if (!formDirty || confirm('You have unsaved changes. Are you sure you want to leave?')) {
+            if (!formDirty) {
                 window.location.href = url;
+                return;
             }
+            window.erpPopup.warning('You have unsaved changes. Are you sure you want to leave?', {
+                showCancel: true,
+                confirmText: 'Leave Page',
+                cancelText: 'Stay',
+                onConfirm: () => { window.location.href = url; }
+            });
         }
 
         function handleFormSubmitLock(e) {
@@ -3170,15 +3186,17 @@
             const headSel = document.getElementById('budget_head_select');
             if (!deptSel || !deptSel.value) {
                 e.preventDefault();
-                alert('Please select a Target Department before saving.');
-                deptSel?.focus();
+                window.erpPopup.warning('Please select a Target Department before saving.', {
+                    onClose: () => deptSel?.focus()
+                });
                 return false;
             }
 
             if (currentDeptHeads.length > 0 && (!headSel || !headSel.value)) {
                 e.preventDefault();
-                alert('Please select an active budgeted Head / Product before creating this bill.');
-                headSel?.focus();
+                window.erpPopup.warning('Please select an active budgeted Head / Product before creating this bill.', {
+                    onClose: () => headSel?.focus()
+                });
                 return false;
             }
 
@@ -3189,8 +3207,9 @@
                     e.preventDefault();
                     const firstGroup = dups[0];
                     const rowNums = firstGroup.map(g => 'Row ' + String(g.rowNum).padStart(2, '0')).join(' & ');
-                    alert(`Duplicate Item Detected (${rowNums}: "${firstGroup[0].label}"). Please remove or merge duplicate item rows before submitting.`);
-                    firstGroup[1]?.ta?.focus();
+                    window.erpPopup.warning(`Duplicate Item Detected (${rowNums}: "${firstGroup[0].label}"). Please remove or merge duplicate item rows before submitting.`, {
+                        onClose: () => firstGroup[1]?.ta?.focus()
+                    });
                     return false;
                 }
             }
@@ -3199,7 +3218,7 @@
             const pool = parseFloat(window.currentBillReleasedPool || 0) || 0;
             if (pool <= 0.009 || netBill > (pool + 0.009)) {
                 e.preventDefault();
-                alert(`Account Head Budget Exceeded: Bill payable (PKR ${fmtMoney(netBill)}) exceeds available Released Budget Balance (PKR ${fmtMoney(pool)}).`);
+                window.erpPopup.warning(`Account Head Budget Exceeded: Bill payable (PKR ${fmtMoney(netBill)}) exceeds available Released Budget Balance (PKR ${fmtMoney(pool)}).`);
                 return false;
             }
 
@@ -3211,19 +3230,21 @@
                 const billNoVal = (billEl?.value || '').trim();
                 if (!compId || !serialInfo) {
                     e.preventDefault();
-                    alert('Please select a Billing Company / Vendor before creating this bill.');
-                    compSel?.focus();
+                    window.erpPopup.warning('Please select a Billing Company / Vendor before creating this bill.', {
+                        onClose: () => compSel?.focus()
+                    });
                     return false;
                 }
                 if ((serialInfo.free_count || 0) <= 0) {
                     e.preventDefault();
-                    alert(`Cannot create bill: No available Bill & Serial Numbers exist for "${serialInfo.company_name}". Please add Bill & Serial Numbers first in Master Data > Bill & Serial Number Management.`);
+                    window.erpPopup.warning(`Cannot create bill: No available Bill & Serial Numbers exist for "${serialInfo.company_name}". Please add Bill & Serial Numbers first in Master Data > Bill & Serial Number Management.`);
                     return false;
                 }
                 if (!billNoVal || !(serialInfo.free_bill_nos || []).includes(billNoVal)) {
                     e.preventDefault();
-                    alert(`Bill No. "${billNoVal || '(empty)'}" is not an available stocked Bill Number for "${serialInfo.company_name}". Next available Bill No: ${serialInfo.next_bill_no || 'None'}.`);
-                    billEl?.focus();
+                    window.erpPopup.warning(`Bill No. "${billNoVal || '(empty)'}" is not an available stocked Bill Number for "${serialInfo.company_name}". Next available Bill No: ${serialInfo.next_bill_no || 'None'}.`, {
+                        onClose: () => billEl?.focus()
+                    });
                     return false;
                 }
             }

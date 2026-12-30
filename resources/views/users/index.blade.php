@@ -646,13 +646,9 @@
 
     <script>
         function confirmDeleteUser(formId, userName) {
-            if (typeof window.openConfirmDeleteModal === 'function') {
-                window.openConfirmDeleteModal('Are you sure you want to delete user account "' + userName + '"?', function () {
-                    document.getElementById(formId)?.submit();
-                });
-            } else if (confirm('Are you sure you want to delete user account [' + userName + ']?')) {
+            window.openConfirmDeleteModal('Are you sure you want to delete user account "' + userName + '"?', function () {
                 document.getElementById(formId)?.submit();
-            }
+            });
         }
     </script>
 </x-app-layout>

@@ -1459,8 +1459,15 @@
             document.querySelectorAll('#studio_preview_pages .invoice-sheet').forEach(sheet => {
                 // 1. Signature Line Spacing (Applies cleanly on top of normal or stamp-mode base margins)
                 sheet.querySelectorAll('.lh-sig-spaced, .lh-sig-spaced-tall, .lh-sig-spaced-rz, .orig-sig-block').forEach(el => {
+                    if (el.dataset.inlineBaseMt === undefined) {
+                        el.dataset.inlineBaseMt = el.style.marginTop || '';
+                        el.dataset.inlineBaseMb = el.style.marginBottom || '';
+                    }
                     el.style.removeProperty('margin-top');
                     el.style.removeProperty('margin-bottom');
+                    if (el.dataset.inlineBaseMt) el.style.marginTop = el.dataset.inlineBaseMt;
+                    if (el.dataset.inlineBaseMb) el.style.marginBottom = el.dataset.inlineBaseMb;
+
                     if (sigTop !== 0 || sigBot !== 0) {
                         const cs = window.getComputedStyle(el);
                         const baseMt = parseFloat(cs.marginTop) || 0;
@@ -1589,8 +1596,9 @@
                 msg.textContent = 'Margins & spacing saved to company template.';
                 msg.style.display = 'block';
                 setTimeout(() => { msg.style.display = 'none'; }, 2500);
+                window.erpPopup.success('Margins & spacing saved to company template.');
             } catch (e) {
-                alert(e.message);
+                window.erpPopup.warning(e.message || 'Save failed');
             }
         }
 
@@ -1686,7 +1694,7 @@
             await ensurePreviewSyncedBeforePrint();
             const printedKeys = getSelectedPrintSequenceKeys();
             if (!printedKeys.length) {
-                alert('Please select at least one document or enable Quotation before printing.');
+                window.erpPopup.warning('Please select at least one document or enable Quotation before printing.');
                 return;
             }
             rebuildPrintOutput();
@@ -1698,7 +1706,7 @@
             await ensurePreviewSyncedBeforePrint();
             const printedKeys = getSelectedPrintSequenceKeys();
             if (!printedKeys.length) {
-                alert('Please select at least one document or enable Quotation before exporting.');
+                window.erpPopup.warning('Please select at least one document or enable Quotation before exporting.');
                 return;
             }
             rebuildPrintOutput();
@@ -1724,5 +1732,6 @@
             }
         });
     </script>
+    @include('partials.erp_global_popup', ['erpAutoFlashPopup' => !$autoPrint])
 </body>
 </html>

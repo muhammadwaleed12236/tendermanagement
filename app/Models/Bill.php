@@ -17,6 +17,9 @@ class Bill extends Model
         'vendor_id',
         'company_id',
         'department_id',
+        'department_name',
+        'department_address',
+        'department_contact_no',
         'budget_head_id',
         'head_of_account',
         'head_code',
@@ -174,7 +177,7 @@ class Bill extends Model
 
     public function getDepartmentNameDisplayAttribute(): string
     {
-        return $this->department?->name ?: 'Chief Controller of Stamps Karachi';
+        return $this->department?->name ?: ($this->department_name ?: 'Chief Controller of Stamps Karachi');
     }
 
     public function getVendorNameDisplayAttribute(): string

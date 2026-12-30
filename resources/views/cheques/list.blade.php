@@ -220,11 +220,8 @@
             </div>
             <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:5px 12px;font-size:11.5px;">
-                    <i class="fa-solid fa-file-import"></i> Bulk Import AGPR
+                    <i class="fa-solid fa-file-excel"></i> Import AGPR Excel
                 </button>
-                <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-btn chq-btn-light" style="padding:5px 12px;font-size:11.5px;">
-                    <i class="fa-solid fa-clock text-rose-600"></i> Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})
-                </a>
             </div>
         </div>
         <div class="chq-card-body">
@@ -317,7 +314,11 @@
                             </td>
                             <td style="color:#475569;white-space:nowrap;">{{ $b->entry_date?->format('d-m-Y') }}</td>
                             <td style="font-weight:700;color:#334155;">{{ $b->cost_center ?: '-' }}</td>
-                            <td style="font-weight:700;color:#0f172a;">{{ $b->department_name ?: ($b->department?->name ?? '-') }}</td>
+                            <td style="font-weight:700;color:#0f172a;">
+                                <a href="{{ route('cheques.reports.details', ['batch_id' => $b->id, 'department_id' => $b->department_id]) }}" style="color:#0B2863;text-decoration:none;border-bottom:1px dashed #93C5FD;">
+                                    {{ $b->department_name ?: ($b->department?->name ?? '-') }}
+                                </a>
+                            </td>
                             <td style="font-weight:800;">{{ str_pad((string) $s['count'], 2, '0', STR_PAD_LEFT) }}</td>
                             <td style="font-weight:700;">Rs. {{ number_format(round($s['billAmt'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
                             <td style="font-weight:700;color:#be123c;">Rs. {{ number_format(round($s['deduction'], 0, PHP_ROUND_HALF_UP), 0) }}</td>
@@ -373,12 +374,11 @@
         </div>
     </div>
 
-    <!-- Bottom 5 Even Buttons -->
-    <div class="no-print chq-bottom-5">
+    <!-- Bottom Action Buttons -->
+    <div class="no-print chq-bottom-5" style="grid-template-columns:repeat(4,minmax(0,1fr));">
         <a href="{{ route('cheques.list.export', request()->query()) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-file-excel"></i> Export to Excel</a>
-        <button type="button" onclick="window.print()" class="chq-btn chq-btn-red"><i class="fa-solid fa-file-pdf"></i> Export to PDF</button>
         <button type="button" onclick="window.print()" class="chq-btn chq-btn-navy"><i class="fa-solid fa-print"></i> Print Report</button>
-        <a href="{{ route('cheques.reports.summary') }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-chart-pie"></i> Batch Summary</a>
+        <a href="{{ route('cheques.reports.summary') }}" class="chq-btn chq-btn-purple"><i class="fa-solid fa-chart-pie"></i> Department Summary</a>
         <a href="{{ route('cheques.backup') }}" class="chq-btn chq-btn-blue"><i class="fa-solid fa-database"></i> Data Backup</a>
     </div>
 

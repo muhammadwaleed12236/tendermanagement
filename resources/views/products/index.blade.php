@@ -1716,10 +1716,16 @@
                 },
 
                 closeProductModal() {
-                    if (this.formDirty && !confirm('Discard unsaved product changes?')) {
+                    if (!this.formDirty) {
+                        this.productModalOpen = false;
                         return;
                     }
-                    this.productModalOpen = false;
+                    window.erpPopup.warning('Discard unsaved product changes?', {
+                        showCancel: true,
+                        confirmText: 'Discard',
+                        cancelText: 'Stay',
+                        onConfirm: () => { this.productModalOpen = false; }
+                    });
                 },
 
                 resetProductForm() {

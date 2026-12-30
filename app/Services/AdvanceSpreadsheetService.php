@@ -80,10 +80,13 @@ class AdvanceSpreadsheetService
         }
 
         $header = array_map(fn ($h) => trim((string) $h), $matrix[0]);
+        while (!empty($header) && end($header) === '') {
+            array_pop($header);
+        }
         $colMap = self::mapColumns($header);
-        if (!isset($colMap['date'], $colMap['contact_person'], $colMap['cost_centre'], $colMap['department'], $colMap['description'])) {
+        if (count($header) !== 7 || !isset($colMap['date'], $colMap['contact_person'], $colMap['cost_centre'], $colMap['department'], $colMap['description'], $colMap['debit'], $colMap['credit'])) {
             throw ValidationException::withMessages([
-                'excel_file' => 'Invalid template columns. Expected exact columns: Date, Contact Person, Cost Centre, Department Name, Description, Debit Amount, Credit Amount.',
+                'excel_file' => 'Column mismatch: Expected strictly 7 columns (Date, Contact Person, Cost Centre, Department Name, Description, Debit Amount, Credit Amount), found ' . count($header) . ' column(s).',
             ]);
         }
 
@@ -97,6 +100,15 @@ class AdvanceSpreadsheetService
                 $excelRowNum = $idx + 2;
                 if (count(array_filter($row, fn ($c) => trim((string) $c) !== '')) === 0) {
                     continue;
+                }
+                $trimmedRow = $row;
+                while (!empty($trimmedRow) && trim((string) end($trimmedRow)) === '') {
+                    array_pop($trimmedRow);
+                }
+                if (count($trimmedRow) > 7) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => "Row {$excelRowNum}: Column mismatch — found " . count($trimmedRow) . " columns, expected strictly 7 columns (Date through Credit Amount).",
+                    ]);
                 }
 
                 $rawDate = trim((string) ($row[$colMap['date']] ?? ''));

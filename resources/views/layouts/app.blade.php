@@ -92,6 +92,9 @@
                 --erp-table-border: {{ $erpColors['table_border'] }};
                 --erp-accent-link: {{ $erpColors['accent_link'] }};
                 --erp-icon-color: {{ $erpColors['icon_color'] }};
+                --erp-input-border: {{ $erpColors['input_border'] }};
+                --erp-input-focus-border: {{ $erpColors['input_focus_border'] }};
+                --erp-btn-border: {{ $erpColors['btn_border'] }};
                 --erp-font-size: {{ $erpFonts['font_size'] }}px;
                 --erp-heading-weight: {{ $erpFonts['heading_weight'] }};
                 --erp-heading-size: {{ $erpFonts['heading_size'] }}px;
@@ -636,9 +639,9 @@
                 position: relative;
                 z-index: 2;
                 padding: 10px;
-                border-top: 1px solid rgba(147, 197, 253, 0.22);
-                background: rgba(3, 15, 42, 0.62);
-                backdrop-filter: blur(4px);
+                border-top: 1px solid rgba(147, 197, 253, 0.24);
+                background: linear-gradient(180deg, rgba(4, 20, 58, 0.26) 0%, rgba(3, 14, 42, 0.56) 100%);
+                backdrop-filter: blur(5px);
             }
             .erp-sidebar-scroll {
                 position: relative;
@@ -648,24 +651,25 @@
                 position: absolute;
                 left: 0;
                 right: 0;
-                bottom: 52px;
-                height: 225px;
+                bottom: 0;
+                height: 360px;
                 pointer-events: none;
                 z-index: 1;
-                display: flex;
-                align-items: flex-end;
-                justify-content: center;
                 overflow: hidden;
-                background: radial-gradient(ellipse 90% 62% at 50% 92%, rgba(0, 198, 255, 0.34) 0%, rgba(14, 165, 233, 0.14) 48%, transparent 78%);
+            }
+            .erp-sidebar-skyline::after {
+                display: none !important;
+                content: none !important;
             }
             .erp-sidebar-skyline img {
                 width: 100%;
-                height: auto;
-                max-height: 215px;
+                height: 100%;
                 object-fit: cover;
-                object-position: bottom center;
-                opacity: 0.94;
-                filter: drop-shadow(0 0 10px rgba(0, 224, 255, 0.42));
+                object-position: center bottom;
+                opacity: 0.88;
+                display: block;
+                -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.08) 12%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.78) 40%, #000000 54%, #000000 100%);
+                mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.08) 12%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.78) 40%, #000000 54%, #000000 100%);
             }
             .erp-sidebar.is-collapsed .erp-sidebar-skyline {
                 display: none !important;
@@ -937,11 +941,11 @@
                     height: 22px;
                 }
                 .erp-sidebar-skyline {
-                    bottom: 44px;
-                    height: 148px;
+                    bottom: 0;
+                    height: 318px;
                 }
                 .erp-sidebar-skyline img {
-                    max-height: 140px;
+                    height: 100%;
                 }
                 .erp-sidebar-footer {
                     padding: 7px 9px;
@@ -1124,13 +1128,36 @@
                     .erp-sidebar-firm-card {
                         border-color: color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 45%, rgba(255,255,255,0.22)) !important;
                     }
-                    .erp-sidebar-skyline {
-                        background: radial-gradient(ellipse 90% 62% at 50% 92%, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 36%, transparent) 0%, color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 14%, transparent) 48%, transparent 78%) !important;
-                    }
-                    .erp-sidebar-skyline img {
-                        filter: drop-shadow(0 0 10px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 55%, #FFFFFF)) !important;
+                    .erp-sidebar-skyline::after {
+                        display: none !important;
+                        content: none !important;
                     }
                     /* Floating Right-Side Popover Submenu Card */
+                    .erp-top-dropdown {
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                    }
+                    .erp-top-dd-head {
+                        background: linear-gradient(90deg, {{ $erpColors['btn_hover'] }} 0%, {{ $erpColors['top_main_heading'] }} 100%) !important;
+                        color: {{ $erpColors['main_heading_color'] }} !important;
+                    }
+                    .erp-prof-dd-header {
+                        background: linear-gradient(180deg, color-mix(in srgb, {{ $erpColors['section_bg'] }} 60%, #FFFFFF) 0%, {{ $erpColors['section_bg'] }} 100%) !important;
+                        border-bottom-color: {{ $erpColors['input_border'] }} !important;
+                    }
+                    .erp-prof-dd-avatar {
+                        background: {{ $erpColors['btn_primary'] }} !important;
+                    }
+                    .erp-prof-dd-item:not(.is-logout) {
+                        color: {{ $erpColors['heading_text'] }} !important;
+                    }
+                    .erp-prof-dd-item:not(.is-logout) i {
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-prof-dd-item:not(.is-logout):hover,
+                    .erp-prof-dd-item:not(.is-logout).is-active {
+                        background: {{ $erpColors['section_bg'] }} !important;
+                        color: {{ $erpColors['top_main_heading'] }} !important;
+                    }
                     .erp-flyout-card {
                         border-color: {{ $erpColors['border_line'] }} !important;
                         box-shadow: 0 22px 52px rgba(2, 24, 72, 0.32), 0 0 24px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 34%, transparent) !important;
@@ -1280,6 +1307,10 @@
                 }
                 .erp-main-content [class*="master-banner"],
                 .erp-main-content .tcm-header-card,
+                .erp-main-content .tcm-master-banner,
+                .erp-main-content .ds-master-banner,
+                .erp-main-content .dw-banner,
+                .erp-main-content .cp-banner,
                 .erp-main-content .ts-banner,
                 .erp-main-content .act-banner,
                 .erp-main-content .adv-masthead,
@@ -1289,7 +1320,6 @@
                 .erp-main-content .cmp-banner,
                 .erp-main-content .lhd-banner,
                 .erp-main-content .lh-banner,
-                .erp-main-content .cp-banner,
                 .erp-main-content .epf-banner,
                 .erp-main-content .epe-banner,
                 .erp-main-content .ep-banner,
@@ -1305,6 +1335,7 @@
                 .erp-main-content .td-banner,
                 .erp-main-content .tsp-banner,
                 .erp-main-content .tdl-banner,
+                .erp-main-content .dbr-banner,
                 .erp-main-content .prof-card-banner,
                 .erp-main-content .usr-banner,
                 .erp-main-content .usrf-banner,
@@ -1313,16 +1344,18 @@
                     color: {{ $erpColors['main_heading_color'] }} !important;
                     box-shadow: 0 8px 22px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 32%, transparent) !important;
                 }
-                .erp-main-content [class*="banner-waves"] path {
+                .erp-main-content [class*="banner-wave"] path {
                     fill: rgba(255, 255, 255, 0.16) !important;
                 }
-                .erp-main-content [class*="banner-secretariat"] svg rect[fill="#0066CC"],
-                .erp-main-content [class*="banner-secretariat"] svg path[fill="#0066CC"] {
+                .erp-main-content [class*="banner-secretariat"] svg rect[fill^="#0"],
+                .erp-main-content [class*="banner-secretariat"] svg path[fill^="#0"] {
                     fill: {{ $erpColors['top_main_heading'] }} !important;
                 }
                 .erp-main-content [class*="-curved-tab"]:not(svg):not([class*="-cap"]):not(.dash-curved-tab),
                 .erp-main-content [class*="-section-tab"]:not(svg):not([class*="-cap"]):not(.epf-section-tab-green):not(.epe-section-tab-green),
                 .erp-main-content .adv-panel-title,
+                .erp-main-content .chq-tab-pill.is-blue,
+                .erp-main-content .chq-section-bar > div:first-child:not(.chq-tab-wrap),
                 .erp-main-content .ts-curved-tab {
                     background: linear-gradient(90deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
                     color: {{ $erpColors['section_heading_text'] }} !important;
@@ -1335,11 +1368,14 @@
                 .erp-main-content [class*="-curved-tab"]:not(.dash-curved-tab) + svg path,
                 .erp-main-content [class*="-section-tab"]:not(.epf-section-tab-green):not(.epe-section-tab-green) + svg path,
                 .erp-main-content .adv-panel-title + svg path,
+                .erp-main-content .chq-tab-wrap > svg path,
+                .erp-main-content .dw-tab-group > svg path,
                 .erp-main-content .ts-curved-tab + svg path,
                 .erp-main-content [class*="-tab-left"]:not(.dash-tab-left) > svg path,
                 .erp-main-content [class*="-tab-group"] > svg path,
                 .erp-main-content [class*="-tab-wrap"] > svg path,
                 .erp-main-content svg[class*="curved"] path,
+                .erp-main-content svg[viewBox="0 0 34 48"]:not(.orig-doc-wrap svg) path,
                 .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#0866D9"],
                 .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#0052B4"],
                 .erp-main-content [class*="-section-bar"]:not(.dash-section-bar) svg path[fill="#1565C0"],
@@ -1360,6 +1396,19 @@
                 .erp-main-content .bill-hbtn-primary,
                 .erp-main-content [class*="-btn-submit"],
                 .erp-main-content .tr-btn-save,
+                .erp-main-content .tdl-btn-add,
+                .erp-main-content .tdl-btn-add-another,
+                .erp-main-content .ep-btn-search,
+                .erp-main-content .ep-btn-create,
+                .erp-main-content .epf-btn-sm-blue,
+                .erp-main-content .epr-btn-blue,
+                .erp-main-content .epe-btn-add-doc,
+                .erp-main-content .dba-btn-doc,
+                .erp-main-content .dbl-btn-search,
+                .erp-main-content .pic-btn-add,
+                .erp-main-content .pic-btn-search,
+                .erp-main-content .tcm-btn-search,
+                .erp-main-content .tr-btn-search,
                 .erp-main-content .ts-btn-primary {
                     background: linear-gradient(180deg, {{ $erpColors['btn_primary'] }} 0%, {{ $erpColors['btn_hover'] }} 100%) !important;
                     border-color: {{ $erpColors['btn_border'] }} !important;
@@ -1392,8 +1441,23 @@
                 .erp-main-content .ts-card,
                 .erp-main-content .ad-summary-card,
                 .erp-main-content .cmp-card,
+                .erp-main-content .cp-card,
+                .erp-main-content .sec-card,
+                .erp-main-content .studio-card,
+                .erp-main-content .dw-card,
+                .erp-main-content .tdl-section,
+                .erp-main-content .tdl-footer,
+                .erp-main-content .ep-section,
+                .erp-main-content .ep-footer,
+                .erp-main-content .epr-card,
+                .erp-main-content .eps-card,
+                .erp-main-content .epe-status-card,
+                .erp-main-content .epf-status-card,
                 .erp-main-content .tr-main-card,
                 .erp-main-content .tr-cal-card,
+                .erp-main-content .tr-view-card,
+                .erp-main-content .tcm-view-card,
+                .erp-main-content .tcm-flow-card,
                 .erp-main-content .dcf-card,
                 .erp-main-content .dcc-card,
                 .erp-main-content .fr-card,
@@ -1402,6 +1466,13 @@
                 .erp-main-content .ii-card,
                 .erp-main-content .bk-card,
                 .erp-main-content .adv-card,
+                .erp-main-content .bnk-storage-card,
+                .erp-main-content .dba-dept-card,
+                .erp-main-content .dbl-report-card,
+                .erp-main-content .ds-info-card,
+                .erp-main-content .ds-pos-card,
+                .erp-main-content .usrf-role-card,
+                .erp-main-content .rol-overview-card,
                 .erp-main-content .lhd-panel-card,
                 .erp-main-content .lhd-center-card,
                 .erp-main-content .lh-summary-card,
@@ -1416,21 +1487,170 @@
                     box-shadow: 0 5px 16px color-mix(in srgb, {{ $erpColors['border_line'] }} 18%, transparent), 0 0 0 1px color-mix(in srgb, {{ $erpColors['section_heading_bg'] }} 14%, transparent) !important;
                 }
                 @if($isCustomErpTheme)
-                    .erp-main-content .text-\[\#0866D9\],
-                    .erp-main-content .text-\[\#0052B4\],
-                    .erp-main-content .text-\[\#1D4ED8\] {
+                    /* All curved section tab white-badge icons (outside green exceptions) */
+                    .erp-main-content [class*="-tab-circle"]:not(.dash-tab-ico),
+                    .erp-main-content [class*="-tab-circle"]:not(.dash-tab-ico) i,
+                    .erp-main-content [class*="-tab-ico"]:not(.dash-tab-ico),
+                    .erp-main-content [class*="-tab-ico"]:not(.dash-tab-ico) i,
+                    .erp-main-content .td-tab-icon,
+                    .erp-main-content .td-tab-icon i,
+                    .erp-main-content .tcm-tab-icon,
+                    .erp-main-content .tcm-tab-icon i,
+                    .erp-main-content .tr-tab-icon,
+                    .erp-main-content .tr-tab-icon i,
+                    .erp-main-content .tender-tab-circle,
+                    .erp-main-content .tender-tab-circle i,
+                    .erp-main-content .ep-tab-ico i,
+                    .erp-main-content .epr-tab-ico i,
+                    .erp-main-content .eps-tab-ico i,
+                    .erp-main-content .tdl-tab-ico,
+                    .erp-main-content .tdl-tab-ico i,
+                    .erp-main-content .chq-tab-pill.is-blue .chq-tab-ico {
                         color: {{ $erpColors['icon_color'] }} !important;
                     }
-                    .erp-main-content .border-\[\#1565C0\],
-                    .erp-main-content .border-\[\#0866D9\],
-                    .erp-main-content .border-\[\#0052B4\] {
-                        border-color: {{ $erpColors['border_line'] }} !important;
+                    /* Table headers, section-meta, pagination arrows, labels & inline blue icons outside print previews */
+                    .erp-main-content .tender-label,
+                    .erp-main-content .tender-toolbar-label,
+                    .erp-main-content .ep-label,
+                    .erp-main-content .epf-label,
+                    .erp-main-content .epe-label,
+                    .erp-main-content .td-label,
+                    .erp-main-content .tr-label,
+                    .erp-main-content .tcm-label,
+                    .erp-main-content .bill-label,
+                    .erp-main-content .pol-label,
+                    .erp-main-content .chq-label,
+                    .erp-main-content .adv-label,
+                    .erp-main-content .cmp-label,
+                    .erp-main-content .usr-label,
+                    .erp-main-content .rol-label,
+                    .erp-main-content .dba-label,
+                    .erp-main-content .fr-label,
+                    .erp-main-content .tdl-label {
+                        color: {{ $erpColors['label_text'] }} !important;
                     }
-                    .erp-main-content .bg-\[\#0866D9\] {
+                    .erp-main-content [class*="-icon-left"],
+                    .erp-main-content [class*="-icon-right"],
+                    .erp-main-content [class*="-icon-left"] i,
+                    .erp-main-content [class*="-icon-right"] i,
+                    .erp-main-content [class*="-select-chevron"],
+                    .erp-main-content [class*="-select-chevron"] i,
+                    .erp-main-content table:not(.dash-table):not(.orig-doc-wrap table) thead th i,
+                    .erp-main-content [class*="-section-meta"] i,
+                    .erp-main-content [class*="-sec-meta"] i,
+                    .erp-main-content [class*="-ctrl-icon"],
+                    .erp-main-content [class*="-btn-banner"] i,
+                    .erp-main-content [class*="-banner-btn"] i,
+                    .erp-main-content .tender-label i,
+                    .erp-main-content .tender-select-chevron,
+                    .erp-main-content .ep-ref-link,
+                    .erp-main-content .ep-doc-name,
+                    .erp-main-content .ep-doc-dl,
+                    .erp-main-content label:not(.orig-doc-wrap label) i[class*="fa-"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *):not(.btn-success):not([class*="kpi-icon"]):not([class*="stat-icon"]):not(.qa-btn) > i[style*="#0866D9"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color:#0866D9"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color: #0866D9"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color:#0052B4"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color: #0052B4"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color:#1D4ED8"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color: #1D4ED8"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color:#2563EB"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color: #2563EB"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color:#0066CC"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color: #0066CC"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color:#0284C7"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) i[style*="color: #0284C7"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) span[style*="color:#0866D9"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) span[style*="color: #0866D9"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) a[style*="color:#0B5ED7"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) a[style*="color: #0B5ED7"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) div[style*="color:#0866D9"],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) strong[style*="color:#0866D9"] {
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-\[\#0866D9\],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-\[\#0052B4\],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-\[\#1D4ED8\],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-blue-600,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-blue-700,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-blue-800,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-sky-600,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .text-sky-700 {
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-\[\#1565C0\],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-\[\#0866D9\],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-\[\#0052B4\],
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-blue-200,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-blue-300,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-blue-400,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .border-blue-500 {
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                    }
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .bg-\[\#0866D9\] {
                         background-color: {{ $erpColors['btn_primary'] }} !important;
                     }
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .bg-blue-50,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .bg-blue-50\/60,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .bg-blue-50\/80,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) .bg-blue-50\/90 {
+                        background-color: color-mix(in srgb, {{ $erpColors['section_bg'] }} 62%, #FFFFFF) !important;
+                    }
+                    .erp-main-content input[type="radio"],
+                    .erp-main-content input[type="checkbox"],
                     .erp-main-content .accent-\[\#0866D9\] {
                         accent-color: {{ $erpColors['btn_primary'] }} !important;
+                    }
+                    /* Form Inputs, Selects, Textareas, Ctrl Wraps & White Banner Action Buttons */
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="hidden"]):not([type="range"]):not([type="color"]),
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) select,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) textarea,
+                    .erp-main-content [class*="-ctrl-wrap"],
+                    .erp-main-content .tender-dt-popover,
+                    .erp-main-content .tender-upload-box,
+                    .erp-main-content [class*="-upload-box"],
+                    .erp-main-content .tender-pill-inactive {
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                    }
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) select:focus,
+                    .erp-main-content :not(.orig-doc-wrap):not(.orig-doc-wrap *) textarea:focus,
+                    .erp-main-content [class*="-ctrl-wrap"]:focus-within {
+                        border-color: {{ $erpColors['input_focus_border'] }} !important;
+                        box-shadow: 0 0 0 3px color-mix(in srgb, {{ $erpColors['input_focus_border'] }} 18%, transparent) !important;
+                    }
+                    .erp-main-content [class*="-btn-banner"]:not(.dcc-btn-primary-banner),
+                    .erp-main-content .tdl-btn-banner,
+                    .erp-main-content .tr-btn-banner {
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                        color: {{ $erpColors['heading_text'] }} !important;
+                    }
+                    /* Soft View Action Circle Badges & Pagination Buttons */
+                    .erp-main-content .tdl-circle-view,
+                    .erp-main-content [class*="-circle-view"] {
+                        background-color: {{ $erpColors['section_bg'] }} !important;
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-main-content .erp-pagi-btn.is-normal,
+                    .erp-main-content .tdl-pg-btn:not(.active):not(.disabled),
+                    .erp-main-content .ep-pg-btn:not(.is-active):not(.is-disabled),
+                    .erp-main-content .tr-pg-btn:not(.is-active):not(.is-disabled),
+                    .erp-main-content .tcm-pg-btn:not(.is-active):not(.is-disabled) {
+                        border-color: {{ $erpColors['input_border'] }} !important;
+                        color: {{ $erpColors['heading_text'] }} !important;
+                    }
+                    .erp-main-content .erp-pagi-btn.is-normal i {
+                        color: {{ $erpColors['icon_color'] }} !important;
+                    }
+                    .erp-main-content .erp-pagi-btn.is-active,
+                    .erp-main-content .tdl-pg-btn.active,
+                    .erp-main-content .ep-pg-btn.is-active,
+                    .erp-main-content .tr-pg-btn.is-active,
+                    .erp-main-content .tcm-pg-btn.is-active {
+                        background: linear-gradient(180deg, {{ $erpColors['btn_primary'] }} 0%, {{ $erpColors['btn_hover'] }} 100%) !important;
+                        border-color: {{ $erpColors['btn_border'] }} !important;
+                        color: {{ $erpColors['btn_text'] }} !important;
+                        box-shadow: 0 4px 10px color-mix(in srgb, {{ $erpColors['btn_primary'] }} 32%, transparent) !important;
                     }
                     .erp-main-content .adv-side-pill.is-active.tone-blue {
                         background: linear-gradient(90deg, {{ $erpColors['top_main_heading'] }} 0%, {{ $erpColors['section_heading_bg'] }} 100%) !important;
@@ -1447,27 +1667,27 @@
                 }
                 /* Lock PDF-Preserving Table Styling on Custom Themes */
                 @if($erpHasExplicitTableHeaderColor)
-                    .erp-main-content table:not(.dash-table) thead th {
+                    .erp-main-content table:not(.dash-table):not(.orig-doc-wrap table) thead th {
                         background: {{ $erpColors['table_header_bg'] }} !important;
                         color: {{ $erpColors['table_header_text'] }} !important;
                         border-color: color-mix(in srgb, {{ $erpColors['table_border'] }} 45%, #FFFFFF) !important;
                     }
                 @else
-                    .erp-main-content table:not(.dash-table) thead th {
+                    .erp-main-content table:not(.dash-table):not(.orig-doc-wrap table) thead th {
                         background: color-mix(in srgb, {{ $erpColors['section_bg'] }} 78%, #FFFFFF) !important;
                         color: {{ $erpColors['table_total_text'] }} !important;
                         border-color: color-mix(in srgb, {{ $erpColors['border_line'] }} 26%, #FFFFFF) !important;
                     }
                 @endif
-                .erp-main-content table:not(.dash-table) tbody td {
+                .erp-main-content table:not(.dash-table):not(.orig-doc-wrap table) tbody td {
                     background-color: #FFFFFF;
                     color: {{ $erpColors['table_body_text'] }};
                     border-color: color-mix(in srgb, {{ $erpColors['section_bg'] }} 88%, #CBD5E1) !important;
                 }
-                .erp-main-content table:not(.dash-table) tbody tr:hover td {
+                .erp-main-content table:not(.dash-table):not(.orig-doc-wrap table) tbody tr:hover td {
                     background-color: {{ $erpColors['table_row_hover'] }} !important;
                 }
-                .erp-main-content table:not(.dash-table) tfoot td,
+                .erp-main-content table:not(.dash-table):not(.orig-doc-wrap table) tfoot td,
                 .erp-main-content .erp-table-total-row td {
                     background-color: {{ $erpColors['table_total_bg'] }} !important;
                     color: {{ $erpColors['table_total_text'] }} !important;
@@ -1876,7 +2096,7 @@
                 @if($erpHasFontOverrides)
                 /* Dynamic Centralized Font System Variable Overrides (Zero Italic) */
                 .erp-main-content,
-                .erp-main-content *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) {
+                .erp-main-content *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.orig-doc-wrap):not(.orig-doc-wrap *) {
                     font-family: var(--erp-font-family) !important;
                     font-style: normal !important;
                 }
@@ -1884,7 +2104,7 @@
                     font-size: var(--erp-font-size) !important;
                     font-weight: var(--erp-body-weight) !important;
                 }
-                .erp-main-content h1, .erp-main-content .erp-title-heading {
+                .erp-main-content h1:not(.orig-doc-wrap h1), .erp-main-content .erp-title-heading {
                     font-size: var(--erp-heading-size) !important;
                     font-weight: var(--erp-heading-weight) !important;
                 }
@@ -1893,11 +2113,11 @@
                     font-size: var(--erp-section-size) !important;
                     font-weight: var(--erp-section-weight) !important;
                 }
-                .erp-main-content table thead th {
+                .erp-main-content table:not(.orig-doc-wrap table) thead th {
                     font-size: var(--erp-table-heading-size) !important;
                     font-weight: var(--erp-table-heading-weight) !important;
                 }
-                .erp-main-content label {
+                .erp-main-content label:not(.orig-doc-wrap label) {
                     font-size: var(--erp-label-size) !important;
                     font-weight: var(--erp-label-weight) !important;
                 }
@@ -2158,7 +2378,7 @@
             }
         </style>
     </head>
-    <body class="font-sans antialiased text-slate-800 bg-[#F5F8FE] {{ request()->routeIs('dashboard') ? 'is-erp-dashboard' : '' }}" x-data="{ sidebarOpen: false, sidebarCollapsed: localStorage.getItem('erp_sidebar_collapsed') === '1' }">
+    <body class="font-sans antialiased text-slate-800 bg-[#F5F8FE] {{ request()->routeIs('dashboard') ? 'is-erp-dashboard' : '' }} {{ !empty($hideSidebar) ? 'is-erp-no-sidebar' : '' }}" x-data="{ sidebarOpen: false, sidebarCollapsed: localStorage.getItem('erp_sidebar_collapsed') === '1' }">
         @include('partials.svg_3d_defs')
         <div class="min-h-screen flex flex-col w-full erp-app-root bg-[#F5F8FE]">
             <!-- Top Executive Header Bar -->
@@ -2167,7 +2387,9 @@
             <!-- Workspace Body: Left Sidebar + Page Content -->
             <div class="erp-workspace-body">
                 @auth
-                    @include('layouts.sidebar')
+                    @if(empty($hideSidebar))
+                        @include('layouts.sidebar')
+                    @endif
                 @endauth
 
                 <div class="erp-main-content">
@@ -2186,154 +2408,12 @@
             </div>
         </div>
 
-        <!-- Global Unified Confirm Delete Modal (Exact Reference Design) -->
-        <div id="globalConfirmDeleteBackdrop"
-             style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15, 23, 42, 0.56); backdrop-filter:blur(2px); align-items:center; justify-content:center; padding:16px;"
-             role="dialog" aria-modal="true" aria-labelledby="globalConfirmDeleteTitle">
-            <div style="width:100%; max-width:342px; background:#FFFFFF; border:1.5px solid #BFD7F4; border-radius:16px; overflow:hidden; box-shadow:0 18px 40px rgba(15, 23, 42, 0.30), 0 6px 18px rgba(37, 99, 235, 0.14); font-family:'Inter', system-ui, -apple-system, sans-serif;">
-                <div style="background:linear-gradient(180deg, #EC1C24 0%, #C40808 100%); padding:11px 16px; display:flex; align-items:center; justify-content:space-between; color:#FFFFFF;">
-                    <div style="display:flex; align-items:center; gap:9px;">
-                        <i class="fa-solid fa-trash-can" style="font-size:19px;" aria-hidden="true"></i>
-                        <span id="globalConfirmDeleteTitle" style="font-size:16px; font-weight:700; letter-spacing:-0.01em;">Confirm Delete</span>
-                    </div>
-                    <button type="button" id="globalConfirmDeleteClose" aria-label="Close"
-                            style="background:transparent; border:none; color:#FFFFFF; font-size:21px; line-height:1; cursor:pointer; padding:2px 4px; border-radius:6px; font-weight:600; opacity:0.95;">&times;</button>
-                </div>
-
-                <div style="background:#FFFFFF; padding:22px 24px 20px; text-align:center;">
-                    <div style="width:68px; height:68px; border-radius:50%; background:linear-gradient(180deg, #FF535D 0%, #EE2430 100%); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; box-shadow:0 6px 16px rgba(238, 36, 48, 0.30);">
-                        <i class="fa-solid fa-trash-can" style="font-size:28px;" aria-hidden="true"></i>
-                    </div>
-                    <p id="globalConfirmDeleteMsg" style="margin:0 auto 19px; max-width:255px; font-size:14px; font-weight:600; color:#0F172A; line-height:1.45;">
-                        Are you sure you want to delete this record?
-                    </p>
-
-                    <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-                        <button type="button" id="globalConfirmDeleteCancel"
-                                style="min-width:124px; height:39px; padding:0 18px; border-radius:10px; border:1.5px solid #9CC0EC; background:linear-gradient(180deg, #FFFFFF 0%, #E5F0FF 100%); color:#0B2863; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 3px 7px rgba(21, 101, 192, 0.14);">
-                            Cancel
-                        </button>
-                        <button type="button" id="globalConfirmDeleteOk"
-                                style="min-width:124px; height:39px; padding:0 18px; border-radius:10px; border:1.5px solid #A30505; background:linear-gradient(180deg, #ED2222 0%, #BD0606 100%); color:#FFFFFF; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 10px rgba(189, 6, 6, 0.34);">
-                            Delete
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @include('partials.erp_global_popup')
+        @include('partials.erp_tender_reminder_modal')
+        @include('bills.partials.document_design_runtime')
 
         <script>
             (function () {
-                const backdrop = document.getElementById('globalConfirmDeleteBackdrop');
-                const msgEl = document.getElementById('globalConfirmDeleteMsg');
-                const okBtn = document.getElementById('globalConfirmDeleteOk');
-                const cancelBtn = document.getElementById('globalConfirmDeleteCancel');
-                const closeBtn = document.getElementById('globalConfirmDeleteClose');
-                let pendingCallback = null;
-
-                function closeModal() {
-                    if (backdrop) backdrop.style.display = 'none';
-                    pendingCallback = null;
-                }
-
-                window.openConfirmDeleteModal = function (message, onConfirm) {
-                    pendingCallback = typeof onConfirm === 'function' ? onConfirm : null;
-                    if (msgEl) {
-                        msgEl.textContent = (message && String(message).trim()) || 'Are you sure you want to delete this record?';
-                    }
-                    if (backdrop) {
-                        backdrop.style.display = 'flex';
-                    }
-                };
-
-                window.closeConfirmDeleteModal = closeModal;
-
-                window.confirmDelete = function (form, message) {
-                    if (!form) return false;
-                    if (form.dataset && form.dataset.confirmedDelete === '1') {
-                        form.dataset.confirmedDelete = '';
-                        return true;
-                    }
-                    window.openConfirmDeleteModal(
-                        message || (form.dataset && form.dataset.confirmDeleteMsg) || 'Are you sure you want to delete this record?',
-                        function () {
-                            if (form.dataset) form.dataset.confirmedDelete = '1';
-                            form.submit();
-                        }
-                    );
-                    return false;
-                };
-
-                if (okBtn) {
-                    okBtn.addEventListener('click', function () {
-                        const cb = pendingCallback;
-                        closeModal();
-                        if (cb) cb();
-                    });
-                }
-                if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-                if (closeBtn) closeBtn.addEventListener('click', closeModal);
-                if (backdrop) {
-                    backdrop.addEventListener('click', function (e) {
-                        if (e.target === backdrop) closeModal();
-                    });
-                }
-                document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape' && backdrop && backdrop.style.display === 'flex') {
-                        closeModal();
-                    }
-                });
-
-                function upgradeDeleteConfirmForms() {
-                    document.querySelectorAll('form[onsubmit]').forEach(function (form) {
-                        if (form.dataset.confirmDeleteBound === '1') return;
-                        const attr = form.getAttribute('onsubmit') || '';
-                        const match = attr.match(/return\s+confirm\(\s*(['"`])([\s\S]*?)\1\s*\)\s*;?/i);
-                        if (!match) return;
-                        const rawMsg = match[2] || '';
-                        const hasDeleteMethod = !!form.querySelector('input[name="_method"][value="DELETE"], input[name="_method"][value="delete"]');
-                        const isDeleteConfirm = hasDeleteMethod || /delete|remove|clear|revoke|permanent/i.test(rawMsg + ' ' + (form.action || ''));
-                        if (!isDeleteConfirm) return;
-
-                        form.dataset.confirmDeleteBound = '1';
-                        form.dataset.confirmDeleteMsg = 'Are you sure you want to delete this record?';
-                        form.removeAttribute('onsubmit');
-                        form.addEventListener('submit', function (e) {
-                            if (form.dataset.confirmedDelete === '1') {
-                                form.dataset.confirmedDelete = '';
-                                return;
-                            }
-                            e.preventDefault();
-                            window.openConfirmDeleteModal(form.dataset.confirmDeleteMsg, function () {
-                                form.dataset.confirmedDelete = '1';
-                                form.submit();
-                            });
-                        });
-                    });
-
-                    document.querySelectorAll('form[data-confirm-delete]').forEach(function (form) {
-                        if (form.dataset.confirmDeleteBound === '1') return;
-                        form.dataset.confirmDeleteBound = '1';
-                        form.addEventListener('submit', function (e) {
-                            if (form.dataset.confirmedDelete === '1') {
-                                form.dataset.confirmedDelete = '';
-                                return;
-                            }
-                            e.preventDefault();
-                            window.openConfirmDeleteModal(form.getAttribute('data-confirm-delete'), function () {
-                                form.dataset.confirmedDelete = '1';
-                                form.submit();
-                            });
-                        });
-                    });
-                }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', upgradeDeleteConfirmForms);
-                } else {
-                    upgradeDeleteConfirmForms();
-                }
-
                 // Prevent duplicate dropdown chevron when Chromium base-select picker is active
                 function markCustomSelectArrows(root) {
                     (root || document).querySelectorAll('select:not([multiple]):not([size])').forEach(function (sel) {

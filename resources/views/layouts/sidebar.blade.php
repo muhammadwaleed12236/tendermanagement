@@ -62,9 +62,9 @@
            x-ref="sidebarAside"
            :class="{ 'is-collapsed': sidebarCollapsed, 'is-mobile-open': sidebarOpen }">
 
-        <!-- Glowing Architectural Skyline Layer at Bottom of Sidebar -->
+        <!-- Al-Madina Corporate Building Fade Layer at Bottom of Sidebar -->
         <div class="erp-sidebar-skyline" x-show="!sidebarCollapsed" aria-hidden="true">
-            <img src="{{ asset('images/sidebar-building-glow.png') }}" alt="">
+            <img src="{{ asset('images/almadina-building.jpg') }}" alt="Al-Madina Enterprises">
         </div>
 
         <div class="erp-sidebar-scroll">

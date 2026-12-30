@@ -1344,8 +1344,15 @@
             const isStamp = Boolean(stampOn);
 
             sheetEl.querySelectorAll('.lh-sig-spaced, .lh-sig-spaced-tall, .lh-sig-spaced-rz, .orig-sig-block').forEach(el => {
+                if (el.dataset.inlineBaseMt === undefined) {
+                    el.dataset.inlineBaseMt = el.style.marginTop || '';
+                    el.dataset.inlineBaseMb = el.style.marginBottom || '';
+                }
                 el.style.removeProperty('margin-top');
                 el.style.removeProperty('margin-bottom');
+                if (el.dataset.inlineBaseMt) el.style.marginTop = el.dataset.inlineBaseMt;
+                if (el.dataset.inlineBaseMb) el.style.marginBottom = el.dataset.inlineBaseMb;
+
                 if (sigTop !== 0 || sigBot !== 0) {
                     const cs = window.getComputedStyle(el);
                     const baseMt = parseFloat(cs.marginTop) || 0;
@@ -1526,7 +1533,7 @@
                 }
 
                 if (!data.sheets.length) {
-                    alert('Please select at least one document or enable Quotation before printing.');
+                    window.erpPopup.warning('Please select at least one document or enable Quotation before printing.');
                     return;
                 }
 
@@ -1563,7 +1570,7 @@
                     }
                 }
             } catch (e) {
-                alert(e.message || 'Unable to print bulk sheets.');
+                window.erpPopup.warning(e.message || 'Unable to print bulk sheets.');
             } finally {
                 if (printBtn) {
                     const total = computeClientSheetsSequence().length;
@@ -1577,5 +1584,6 @@
             refreshBulkSheets();
         });
     </script>
+    @include('partials.erp_global_popup')
 </body>
 </html>

@@ -402,7 +402,7 @@
                     <!-- Footer Strip -->
                     <div class="px-6 py-4 bg-[#F5F8FE] border-t border-blue-200 flex items-center justify-end gap-3">
                         <a href="{{ $backUrl }}"
-                           @click="if (dirty && !confirm('Discard unsaved department changes?')) $event.preventDefault()"
+                           @click="if (dirty) { $event.preventDefault(); window.erpPopup.warning('Discard unsaved department changes?', { showCancel: true, confirmText: 'Discard', cancelText: 'Stay', onConfirm: () => { window.location.href = $el.href; } }); }"
                            style="height:40px;padding:0 20px;border-radius:9px;background:#FFFFFF;border:1.5px solid #9DC0EC;color:#0B2863;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;text-decoration:none;">
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>Cancel</span>

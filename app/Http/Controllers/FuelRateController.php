@@ -740,6 +740,17 @@ class FuelRateController extends Controller
         }
 
         if (empty($blocks)) {
+            $firstNonEmptyWidth = 0;
+            foreach ($grid as $gRow) {
+                $trimmed = array_values(array_filter($gRow, fn ($c) => trim((string) $c) !== ''));
+                $firstNonEmptyWidth = max($firstNonEmptyWidth, count($trimmed));
+            }
+            if ($firstNonEmptyWidth > 4) {
+                return [
+                    'rows' => [],
+                    'errors' => ["Column mismatch: Unrecognized header layout ({$firstNonEmptyWidth} columns). Expected Date, Premier/Petrol, Diesel (and optional CNG)."],
+                ];
+            }
             $blocks = [['date' => 0, 'premier' => 1, 'diesel' => 2, 'cng' => null]];
             $headerRowIdx = -1;
         }

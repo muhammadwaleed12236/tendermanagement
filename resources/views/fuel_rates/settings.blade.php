@@ -348,7 +348,7 @@
                         </div>
                     </div>
                     <form action="{{ route('fuel-rates.settings.save') }}" method="POST"
-                          onsubmit="return confirm('Save all fuel management settings?')"
+                          data-confirm="Save all fuel management settings?" data-confirm-variant="confirm"
                           class="p-4 fs-general-grid text-xs flex-1">
                         @csrf
                         <input type="hidden" name="scope" value="general">

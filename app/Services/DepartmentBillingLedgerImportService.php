@@ -205,7 +205,16 @@ class DepartmentBillingLedgerImportService
             ]);
         }
 
-        $firstRow = array_map(fn ($c) => strtolower(trim((string) $c)), $nonEmpty[0]);
+        $trimRowRight = function (array $row): array {
+            $last = count($row) - 1;
+            while ($last >= 0 && trim((string) $row[$last]) === '') {
+                $last--;
+            }
+            return array_slice($row, 0, $last + 1);
+        };
+
+        $firstTrimmed = $trimRowRight($nonEmpty[0]);
+        $firstRow = array_map(fn ($c) => strtolower(trim((string) $c)), $firstTrimmed);
         $hasHeader = false;
         foreach ($firstRow as $hCell) {
             if (preg_match('/cost\s*cent|head\s*of\s*account|description|vendor|quarter|tax|rate|qty|short\s*name|organization/i', $hCell)) {
@@ -215,23 +224,37 @@ class DepartmentBillingLedgerImportService
         }
 
         $colMap = $hasHeader ? $this->mapHeaderColumns($firstRow) : [];
+        if ($hasHeader) {
+            if (count($firstTrimmed) !== 12 || !isset($colMap['financial_year'], $colMap['cost_center'], $colMap['head_of_account'], $colMap['description'], $colMap['quantity'], $colMap['rate'])) {
+                throw ValidationException::withMessages([
+                    'excel_file' => 'Column mismatch: Department Billing Ledger expects strictly 12 columns (Years, Cost Center, Short Name, Head of Account, Head Description, Organization, Quarter, Description, Qty, Rate, Vendor Name, Tax %), found ' . count($firstTrimmed) . ' column(s).',
+                ]);
+            }
+        }
         $startIdx = $hasHeader ? 1 : 0;
 
         $rows = [];
         for ($i = $startIdx; $i < count($nonEmpty); $i++) {
             $cols = $nonEmpty[$i];
+            $trimmedCols = $trimRowRight($cols);
             $joined = strtolower(implode(' ', array_slice($cols, 0, 5)));
             if (preg_match('/\b(grand total|sub total|total)\b/', $joined) && trim((string) ($cols[$colMap['description'] ?? 7] ?? '')) === '') {
                 continue;
             }
 
-            $qtyNum = $this->parseNumber($cols[$colMap['quantity'] ?? 8] ?? 1);
-            $rateNum = $this->parseNumber($cols[$colMap['rate'] ?? 9] ?? 0);
+            if (count($trimmedCols) < 10 || count($cols) > 12 || (!$hasHeader && count($cols) !== 12)) {
+                throw ValidationException::withMessages([
+                    'excel_file' => 'Column mismatch on row ' . ($i + 1) . ': Department Billing Ledger expects strictly 12 columns matching the table, found ' . count($cols) . ' column(s).',
+                ]);
+            }
 
+            $qtyNum = $this->parseNumber($cols[$colMap['quantity'] ?? 8] ?? null);
+            $rateNum = $this->parseNumber($cols[$colMap['rate'] ?? 9] ?? null);
             $descText = trim((string) ($cols[$colMap['description'] ?? 7] ?? ''));
-            if ($descText === '' && count($cols) >= 3 && !$hasHeader) {
-                // Allow compact 4-column test/quick paste when columns aren't 12-wide
-                $descText = trim((string) ($cols[0] ?? ''));
+            if ($descText === '' || $qtyNum === null || $qtyNum <= 0 || $rateNum === null || $rateNum < 0) {
+                throw ValidationException::withMessages([
+                    'excel_file' => 'Invalid row ' . ($i + 1) . ': Check column alignment (Description, Qty > 0, and numeric Rate are required in columns 8–10).',
+                ]);
             }
 
             $rows[] = [

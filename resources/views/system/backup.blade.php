@@ -191,6 +191,20 @@
         }
         .bk-table tbody td:last-child { border-right: 0; }
         .bk-table tbody tr:hover td { background: #EAF3FF; }
+        .bk-table-compact thead th {
+            padding: 7px 4px;
+            font-size: 11px;
+        }
+        .bk-table-compact tbody td {
+            padding: 6px 4px;
+            font-size: 11px;
+        }
+        .bk-table-compact .bk-act-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            font-size: 10.5px;
+        }
         .bk-input, .bk-select {
             width: 100%;
             height: 37px;
@@ -215,9 +229,64 @@
             cursor: pointer;
             text-decoration: none;
         }
+        /* Sleek Custom Rounded ERP Checkboxes Across Backup Module */
+        .bk-chk {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 5px;
+            border: 1.5px solid var(--erp-input-border, #93C5FD);
+            background: #FFFFFF;
+            display: inline-grid;
+            place-content: center;
+            cursor: pointer;
+            vertical-align: middle;
+            flex-shrink: 0;
+            transition: all 0.16s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+            margin: 0;
+        }
+        .bk-chk:hover {
+            border-color: var(--erp-primary, #0866D9);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--erp-primary, #0866D9) 14%, transparent);
+        }
+        .bk-chk::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+            transform: scale(0);
+            transition: transform 0.14s ease-in-out;
+            background-color: #FFFFFF;
+        }
+        .bk-chk:checked {
+            background: linear-gradient(180deg, var(--erp-section-heading-bg, #1E88E5) 0%, var(--erp-primary, #0866D9) 100%);
+            border-color: var(--erp-btn-border, #0052B4);
+            box-shadow: 0 2px 5px color-mix(in srgb, var(--erp-primary, #0866D9) 28%, transparent);
+        }
+        .bk-chk:checked::before {
+            transform: scale(1);
+        }
+        .bk-table thead th .bk-chk {
+            width: 16px;
+            height: 16px;
+            border-radius: 4.5px;
+            border: 1.5px solid rgba(255, 255, 255, 0.90);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 1px 3px rgba(0, 20, 60, 0.22);
+        }
+        .bk-table thead th .bk-chk::before {
+            background-color: var(--erp-primary, #0866D9);
+        }
+        .bk-table thead th .bk-chk:checked {
+            background: #FFFFFF;
+            border-color: #FFFFFF;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+        }
     </style>
 
-    <div class="bk-shell" x-data="{ inspectOpen: false, inspectData: null, loadingInspect: false, async openInspect(id) { this.inspectOpen = true; this.loadingInspect = true; try { const r = await fetch('/system/backup/inspect/' + id); this.inspectData = await r.json(); } finally { this.loadingInspect = false; } } }">
+    <div class="bk-shell" x-data="{ inspectOpen: false, inspectData: null, loadingInspect: false, selectedBackupIds: [], toggleAllBackups(ids, checked) { this.selectedBackupIds = checked ? ids.map(Number) : []; }, isAllBackupsSelected(ids) { return ids.length > 0 && ids.every(id => this.selectedBackupIds.includes(Number(id))); }, async openInspect(id) { this.inspectOpen = true; this.loadingInspect = true; try { const r = await fetch('/system/backup/inspect/' + id); this.inspectData = await r.json(); } finally { this.loadingInspect = false; } } }">
         <div class="bk-wrap">
 
             @if(session('success'))
@@ -356,10 +425,10 @@
                                 @foreach($moduleStats as $mKey => $mInfo)
                                     <label class="p-2.5 rounded-xl border border-[#C9E1FF] bg-[#F8FBFF] flex items-center justify-between gap-2 cursor-pointer hover:border-[#0866D9]" :class="selMods.includes('{{ $mKey }}') ? 'ring-1 ring-[#0866D9] bg-[#EFF6FF]' : 'opacity-70 bg-slate-50'">
                                         <div class="flex items-center gap-2 min-w-0">
-                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="selMods" class="w-4 h-4 accent-[#0866D9] shrink-0 cursor-pointer">
+                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="selMods" class="bk-chk">
                                             <div class="min-w-0">
                                                 <div class="text-xs font-bold text-[#0B2863] truncate">{{ $mInfo['label'] }}</div>
-                                                <div class="text-[10.5px] text-slate-500">{{ $mInfo['table_count'] }} tables &bull; {{ number_format($mInfo['record_count']) }} rows</div>
+                                                <div class="text-[10.5px] text-slate-500">{{ $mInfo['table_count'] }} tables &bull; {{ number_format($mInfo['record_count']) }} rows &bull; {{ number_format($mInfo['file_count'] ?? 0) }} files</div>
                                             </div>
                                         </div>
                                         <span class="px-2 py-0.5 rounded bg-[#0866D9] text-white text-[10px] font-bold shrink-0">{{ $mInfo['est_size'] }}</span>
@@ -442,17 +511,34 @@
                                 <div class="bk-curved-tab"><i class="fa-solid fa-clock-rotate-left"></i><span>Backup History &amp; Export</span></div>
                                 <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
                             </div>
-                            <div class="px-3 flex items-center">
+                            @php
+                                $dashBackupIds = $allBackups->take(6)->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+                            @endphp
+                            <div class="px-3 flex items-center gap-2.5">
+                                <form method="POST" action="{{ route('system.backup.bulk-destroy') }}" data-confirm-delete="Are you sure you want to delete the selected backup archive(s)?" x-show="selectedBackupIds.length > 0" style="display:none;" class="m-0">
+                                    @csrf
+                                    @method('DELETE')
+                                    <template x-for="bid in selectedBackupIds" :key="'dash-del-' + bid">
+                                        <input type="hidden" name="backup_ids[]" :value="bid">
+                                    </template>
+                                    <button type="submit" class="px-2.5 py-1 rounded-md bg-[#DC2626] hover:bg-red-700 border-0 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span>Delete Selected (<span x-text="selectedBackupIds.length"></span>)</span>
+                                    </button>
+                                </form>
                                 <a href="{{ route('system.backup.index', ['page' => 'history']) }}" class="text-xs font-bold text-[#0866D9] no-underline hover:underline">Full History &rarr;</a>
                             </div>
                         </div>
 
                         <div class="p-3.5">
                             <div class="bk-table-wrap">
-                                <table class="bk-table">
+                                <table class="bk-table bk-table-compact">
                                     <thead>
                                         <tr>
-                                            <th>Sr. No.</th>
+                                            <th style="width:32px;">
+                                                <input type="checkbox" :checked="isAllBackupsSelected({{ Js::from($dashBackupIds) }})" @change="toggleAllBackups({{ Js::from($dashBackupIds) }}, $event.target.checked)" class="bk-chk" title="Select All">
+                                            </th>
+                                            <th>Sr.</th>
                                             <th>Backup File Name</th>
                                             <th>Date &amp; Time</th>
                                             <th>Size</th>
@@ -463,14 +549,26 @@
                                     <tbody>
                                         @forelse($allBackups->take(6) as $idx => $b)
                                             <tr>
-                                                <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                                <td class="text-left font-bold text-[#0B2863]">{{ $b->name }}</td>
-                                                <td class="whitespace-nowrap">{{ $b->created_at?->timezone('Asia/Karachi')->format('d-M-Y h:i A') }}</td>
-                                                <td>{{ $b->humanSize() }}</td>
-                                                <td><span class="px-2 py-0.5 rounded-full bg-blue-100 text-[#0052B4] text-[11px] font-bold">{{ ucfirst($b->backup_type) }}</span></td>
+                                                <td>
+                                                    <input type="checkbox" value="{{ $b->id }}" x-model.number="selectedBackupIds" class="bk-chk" aria-label="Select backup {{ $b->name }}">
+                                                </td>
+                                                <td class="whitespace-nowrap">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
+                                                <td class="text-left font-bold text-[#0B2863]">
+                                                    <div style="max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $b->name }}">
+                                                        {{ $b->name }}
+                                                    </div>
+                                                    @if($b->status === 'Failed')
+                                                        <span class="mt-0.5 inline-block px-1 py-0.5 rounded bg-rose-100 text-rose-700 text-[9.5px] font-bold">Failed</span>
+                                                    @endif
+                                                </td>
+                                                <td class="whitespace-nowrap" style="font-size: 10.5px;">{{ $b->created_at?->timezone('Asia/Karachi')->format('d-M-Y h:i A') }}</td>
+                                                <td class="whitespace-nowrap">{{ $b->humanSize() }}</td>
+                                                <td class="whitespace-nowrap"><span class="px-1.5 py-0.5 rounded-full bg-blue-100 text-[#0052B4] text-[10px] font-bold">{{ ucfirst($b->backup_type) }}</span></td>
                                                 <td class="whitespace-nowrap">
-                                                    <div class="inline-flex items-center gap-1.5">
-                                                        <a href="{{ route('system.backup.download', $b) }}" class="bk-act-btn bg-[#16A34A]" title="Download"><i class="fa-solid fa-download"></i></a>
+                                                    <div class="inline-flex items-center gap-1">
+                                                        @if($b->status !== 'Failed' && $b->file_path && file_exists($b->file_path) && (int) $b->file_size > 0)
+                                                            <a href="{{ route('system.backup.download', $b) }}" class="bk-act-btn bg-[#16A34A]" title="Download"><i class="fa-solid fa-download"></i></a>
+                                                        @endif
                                                         <button type="button" @click="openInspect({{ $b->id }})" class="bk-act-btn bg-[#0866D9]" title="Inspect"><i class="fa-solid fa-eye"></i></button>
                                                         <form method="POST" action="{{ route('system.backup.destroy', $b) }}" data-confirm-delete="Are you sure you want to delete this backup archive?" class="inline m-0">
                                                             @csrf
@@ -481,7 +579,7 @@
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="6" class="p-6 text-slate-400">No Backups Created Yet. Click "Create Selected Backup" Above To Generate Your First Snapshot.</td></tr>
+                                            <tr><td colspan="7" class="p-6 text-slate-400">No Backups Created Yet. Click "Create Selected Backup" Above To Generate Your First Snapshot.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>
@@ -512,7 +610,7 @@
                             <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#F5F8FE] border border-[#C9E1FF]">
                                 <span class="font-bold text-[#0B2863]">Automatic Backup Status</span>
                                 <label class="inline-flex items-center gap-1.5 font-extrabold text-emerald-700 cursor-pointer">
-                                    <input type="checkbox" name="is_active" value="1" {{ ($defaultSchedule->is_active ?? true) ? 'checked' : '' }} class="accent-emerald-600">
+                                    <input type="checkbox" name="is_active" value="1" {{ ($defaultSchedule->is_active ?? true) ? 'checked' : '' }} class="bk-chk">
                                     <span>Enabled</span>
                                 </label>
                             </div>
@@ -577,7 +675,7 @@
                                 </button>
                             </div>
                             <label class="flex items-center gap-2 font-bold text-[#0B2863] cursor-pointer">
-                                <input type="checkbox" name="confirm_safe_restore" value="1" required class="accent-[#0866D9]">
+                                <input type="checkbox" name="confirm_safe_restore" value="1" required class="bk-chk">
                                 <span>I understand an automatic fallback snapshot will be taken before restoring selected backup state.</span>
                             </label>
                         </form>
@@ -594,13 +692,13 @@
                         <div class="p-4 text-xs font-mono text-slate-700 space-y-1.5 bg-[#F8FBFF]">
                             <div class="font-bold text-[#0B2863]"><i class="fa-solid fa-file-zipper text-amber-500 mr-1.5"></i> AlMadinaERP_Backup_{{ now('Asia/Karachi')->format('Y-m-d') }}.zip</div>
                             <div class="pl-5"><i class="fa-solid fa-file-code text-[#0866D9] mr-1"></i> manifest.json (Metadata &amp; Table Counts)</div>
-                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> Documents/ (Readable Reports, Bills, Invoices, Quotations &amp; Cheques)</div>
-                            <div class="pl-10 text-[11px] text-slate-600">Bills &amp; Invoices/ (Daily_Billing_Report.xls + Bill HTML Docs + Attachments)</div>
-                            <div class="pl-10 text-[11px] text-slate-600">Quotations/ &bull; Cheques/ (.xlsx + .csv) &bull; Tenders &amp; EPADS/ &bull; Budget &amp; Finance/</div>
-                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> database/</div>
-                            <div class="pl-10 text-[11px] text-slate-600">erp_snapshot.json &bull; erp_dump.sql</div>
-                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> files/</div>
-                            <div class="pl-10 text-[11px] text-slate-600">avatars/, letterheads/, tender_documents/, epad_documents/, bills_invoices/</div>
+                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> Documents/ (Structured Module Folders with Native PDF &amp; Excel Exports)</div>
+                            <div class="pl-10 text-[11px] text-slate-600">Bills &amp; Invoices/ (.pdf Invoices, Challans, WCC + .xlsx Register + Attachments)</div>
+                            <div class="pl-10 text-[11px] text-slate-600">Quotations/ (.pdf + .xlsx) &bull; Cheques/ (.xlsx Sheet-1/2 + .pdf Reports)</div>
+                            <div class="pl-10 text-[11px] text-slate-600">Tenders/, e-PADS/, To-Do List/ (.pdf Award/LOI/Reports + .xlsx + Attachments)</div>
+                            <div class="pl-10 text-[11px] text-slate-600">Departments &amp; Budgets/, Expenses &amp; Cash Flow/, Bank Accounts/, Advance Payments/, Master Data &amp; Firm Profiles/</div>
+                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> database/ (erp_snapshot.json &bull; erp_dump.sql)</div>
+                            <div class="pl-5"><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i> files/ &amp; files_public/ (Scoped uploaded documents for Safe Restore)</div>
                         </div>
                     </div>
                 </div>
@@ -664,7 +762,7 @@
                                 </div>
                                 <input type="hidden" name="include_files" value="0">
                                 <label class="flex items-center gap-2 font-bold cursor-pointer">
-                                    <input type="checkbox" name="include_files" value="1" checked class="w-4 h-4 accent-[#0866D9] cursor-pointer">
+                                    <input type="checkbox" name="include_files" value="1" checked class="bk-chk">
                                     <span>Include Uploaded Files, Bills, Quotations, Cheques &amp; Attachments</span>
                                 </label>
                                 <div>
@@ -690,17 +788,19 @@
                                                 <th class="text-left">Section / Module</th>
                                                 <th>Tables</th>
                                                 <th>Records</th>
+                                                <th>Files</th>
                                                 <th>Est. Size</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach($moduleStats as $mKey => $mInfo)
                                                 <tr>
-                                                    <td><input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="createMods" class="w-4 h-4 accent-[#0866D9] cursor-pointer"></td>
+                                                    <td><input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="createMods" class="bk-chk"></td>
                                                     <td class="text-left font-bold">{{ $mInfo['label'] }}</td>
                                                     <td>{{ str_pad((string) $mInfo['table_count'], 2, '0', STR_PAD_LEFT) }}</td>
                                                     <td>{{ number_format($mInfo['record_count']) }}</td>
-                                                    <td>{{ $mInfo['est_size'] }}</td>
+                                                    <td>{{ number_format($mInfo['file_count'] ?? 0) }}</td>
+                                                    <td class="font-bold text-[#0866D9] whitespace-nowrap">{{ $mInfo['est_size'] }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -723,11 +823,27 @@
                  PAGE 03: EXPORT & DOWNLOAD BACKUP
                  ================================================================= -->
             @if($page === 'export')
+                @php
+                    $exportBackupIds = $allBackups->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+                @endphp
                 <div class="bk-card">
                     <div class="bk-sec-bar">
                         <div class="flex items-stretch">
                             <div class="bk-curved-tab"><i class="fa-solid fa-file-export"></i><span>Export &amp; Download Backup Files</span></div>
                             <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                        <div class="px-3 flex items-center gap-2">
+                            <form method="POST" action="{{ route('system.backup.bulk-destroy') }}" data-confirm-delete="Are you sure you want to delete the selected backup archive(s)?" x-show="selectedBackupIds.length > 0" style="display:none;" class="m-0">
+                                @csrf
+                                @method('DELETE')
+                                <template x-for="bid in selectedBackupIds" :key="'exp-del-' + bid">
+                                    <input type="hidden" name="backup_ids[]" :value="bid">
+                                </template>
+                                <button type="submit" class="px-3 py-1 rounded-md bg-[#DC2626] hover:bg-red-700 border-0 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Delete Selected (<span x-text="selectedBackupIds.length"></span>)</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
 
@@ -736,6 +852,9 @@
                             <table class="bk-table">
                                 <thead>
                                     <tr>
+                                        <th style="width:40px;">
+                                            <input type="checkbox" :checked="isAllBackupsSelected({{ Js::from($exportBackupIds) }})" @change="toggleAllBackups({{ Js::from($exportBackupIds) }}, $event.target.checked)" class="bk-chk" title="Select All">
+                                        </th>
                                         <th>Sr. No.</th>
                                         <th>Backup File Name</th>
                                         <th>Format</th>
@@ -748,17 +867,27 @@
                                 <tbody>
                                     @forelse($allBackups as $idx => $b)
                                         <tr>
+                                            <td>
+                                                <input type="checkbox" value="{{ $b->id }}" x-model.number="selectedBackupIds" class="bk-chk" aria-label="Select backup {{ $b->name }}">
+                                            </td>
                                             <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
-                                            <td class="text-left font-bold text-[#0B2863]">{{ $b->name }}</td>
+                                            <td class="text-left font-bold text-[#0B2863]">
+                                                {{ $b->name }}
+                                                @if($b->status === 'Failed')
+                                                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Failed</span>
+                                                @endif
+                                            </td>
                                             <td><span class="px-2 py-0.5 rounded bg-blue-100 text-[#0052B4] text-[11px] font-bold">{{ strtoupper($b->format) }}</span></td>
                                             <td>{{ $b->created_at?->timezone('Asia/Karachi')->format('d-M-Y h:i A') }}</td>
                                             <td>{{ $b->humanSize() }}</td>
                                             <td>{{ $b->table_count }} tables / {{ number_format($b->record_count) }} rows</td>
                                             <td class="whitespace-nowrap">
                                                 <div class="inline-flex items-center gap-1.5">
-                                                    <a href="{{ route('system.backup.download', $b) }}" class="px-2.5 py-1 rounded-md bg-[#16A34A] text-white text-[11px] font-bold no-underline inline-flex items-center gap-1">
-                                                        <i class="fa-solid fa-download"></i> Download PC
-                                                    </a>
+                                                    @if($b->status !== 'Failed' && $b->file_path && file_exists($b->file_path) && (int) $b->file_size > 0)
+                                                        <a href="{{ route('system.backup.download', $b) }}" class="px-2.5 py-1 rounded-md bg-[#16A34A] text-white text-[11px] font-bold no-underline inline-flex items-center gap-1">
+                                                            <i class="fa-solid fa-download"></i> Download PC
+                                                        </a>
+                                                    @endif
                                                     <button type="button" @click="openInspect({{ $b->id }})" class="bk-act-btn bg-[#0866D9]" title="View Details"><i class="fa-solid fa-eye"></i></button>
                                                     <form method="POST" action="{{ route('system.backup.destroy', $b) }}" data-confirm-delete="Are you sure you want to delete this backup archive?" class="inline m-0">
                                                         @csrf
@@ -769,7 +898,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="7" class="p-6 text-slate-400">No backup files available yet.</td></tr>
+                                        <tr><td colspan="8" class="p-6 text-slate-400">No backup files available yet.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -836,7 +965,7 @@
                                     </div>
                                     @foreach($moduleStats as $mKey => $mInfo)
                                         <label class="flex items-center gap-2 font-semibold cursor-pointer">
-                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="restMods" :disabled="rMode !== 'module'" class="w-4 h-4 accent-[#0866D9] cursor-pointer">
+                                            <input type="checkbox" name="modules[]" value="{{ $mKey }}" x-model="restMods" :disabled="rMode !== 'module'" class="bk-chk">
                                             <span>{{ $mInfo['label'] }}</span>
                                         </label>
                                     @endforeach
@@ -853,7 +982,7 @@
                                 </ul>
 
                                 <label class="flex items-center gap-2 p-2.5 bg-white rounded-lg border border-amber-300 text-[#0B2863] font-extrabold cursor-pointer mt-2">
-                                    <input type="checkbox" name="confirm_safe_restore" value="1" required class="w-4 h-4 accent-[#0866D9]">
+                                    <input type="checkbox" name="confirm_safe_restore" value="1" required class="bk-chk">
                                     <span>I confirm Safe Restore (will snapshot current state first).</span>
                                 </label>
                             </div>
@@ -1051,11 +1180,27 @@
                 </div>
 
                 <!-- History Table -->
+                @php
+                    $histBackupIds = $backups->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+                @endphp
                 <div class="bk-card">
                     <div class="bk-sec-bar">
                         <div class="flex items-stretch">
                             <div class="bk-curved-tab"><i class="fa-solid fa-database"></i><span>Backup History</span></div>
                             <svg width="24" height="42" viewBox="0 0 34 48" preserveAspectRatio="none"><path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9"/></svg>
+                        </div>
+                        <div class="px-3 flex items-center gap-2">
+                            <form method="POST" action="{{ route('system.backup.bulk-destroy') }}" data-confirm-delete="Are you sure you want to delete the selected backup archive(s)?" x-show="selectedBackupIds.length > 0" style="display:none;" class="m-0">
+                                @csrf
+                                @method('DELETE')
+                                <template x-for="bid in selectedBackupIds" :key="'hist-del-' + bid">
+                                    <input type="hidden" name="backup_ids[]" :value="bid">
+                                </template>
+                                <button type="submit" class="px-3 py-1 rounded-md bg-[#DC2626] hover:bg-red-700 border-0 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Delete Selected (<span x-text="selectedBackupIds.length"></span>)</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                     <div class="p-4">
@@ -1063,6 +1208,9 @@
                             <table class="bk-table">
                                 <thead>
                                     <tr>
+                                        <th style="width:40px;">
+                                            <input type="checkbox" :checked="isAllBackupsSelected({{ Js::from($histBackupIds) }})" @change="toggleAllBackups({{ Js::from($histBackupIds) }}, $event.target.checked)" class="bk-chk" title="Select All">
+                                        </th>
                                         <th>Sr. No.</th>
                                         <th>Backup File Name</th>
                                         <th>Backup Type</th>
@@ -1076,6 +1224,9 @@
                                 <tbody>
                                     @forelse($backups as $idx => $b)
                                         <tr>
+                                            <td>
+                                                <input type="checkbox" value="{{ $b->id }}" x-model.number="selectedBackupIds" class="bk-chk" aria-label="Select backup {{ $b->name }}">
+                                            </td>
                                             <td>{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                             <td class="text-left font-bold text-[#0B2863]">{{ $b->name }}</td>
                                             <td>{{ ucwords(str_replace('_', ' ', $b->backup_type)) }}</td>
@@ -1090,7 +1241,7 @@
                                             <td class="whitespace-nowrap">
                                                 <div class="inline-flex gap-1.5">
                                                     <button type="button" @click="openInspect({{ $b->id }})" class="bk-act-btn bg-[#0866D9]" title="Inspect"><i class="fa-solid fa-eye"></i></button>
-                                                    @if($b->file_path && file_exists($b->file_path))
+                                                    @if($b->status !== 'Failed' && $b->file_path && file_exists($b->file_path) && (int) $b->file_size > 0)
                                                         <a href="{{ route('system.backup.download', $b) }}" class="bk-act-btn bg-[#16A34A]" title="Download"><i class="fa-solid fa-download"></i></a>
                                                     @endif
                                                     <form method="POST" action="{{ route('system.backup.destroy', $b) }}" data-confirm-delete="Are you sure you want to delete this backup archive?" class="inline m-0">
@@ -1102,7 +1253,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="8" class="p-6 text-slate-400">No Matching Backup Records Found.</td></tr>
+                                        <tr><td colspan="9" class="p-6 text-slate-400">No Matching Backup Records Found.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -1198,8 +1349,8 @@
                                 <div><span class="text-slate-500 block">Contents</span><strong x-text="inspectData.table_count + ' Tables / ' + inspectData.record_count + ' Rows'"></strong></div>
                             </div>
                             <div x-show="inspectData.entries && inspectData.entries.length">
-                                <div class="font-bold text-[#0B2863] mb-1">Archive Entries:</div>
-                                <div class="max-h-40 overflow-y-auto p-2.5 rounded-lg bg-slate-900 text-sky-200 font-mono text-[11px] space-y-0.5">
+                                <div class="font-bold text-[#0B2863] mb-1">Archive Entries (<span x-text="inspectData.total_files || inspectData.entries.length"></span> files):</div>
+                                <div class="max-h-56 overflow-y-auto p-2.5 rounded-lg bg-slate-900 text-sky-200 font-mono text-[11px] space-y-0.5">
                                     <template x-for="e in inspectData.entries" :key="e">
                                         <div x-text="e"></div>
                                     </template>

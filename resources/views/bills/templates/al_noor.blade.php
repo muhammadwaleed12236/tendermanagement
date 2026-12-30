@@ -184,8 +184,22 @@
         justify-content: flex-end;
         position: relative;
     }
+    .tpl-al-noor .an-sig-wrap--invoice {
+        margin-top: 56px;
+    }
     body.show-stamp-mode .tpl-al-noor .an-sig-wrap,
     .show-stamp-mode .tpl-al-noor .an-sig-wrap {
+        margin-top: 118px !important;
+    }
+    .tpl-al-noor .an-dual-sig-wrap {
+        margin-top: 64px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        position: relative;
+    }
+    body.show-stamp-mode .tpl-al-noor .an-dual-sig-wrap,
+    .show-stamp-mode .tpl-al-noor .an-dual-sig-wrap {
         margin-top: 118px !important;
     }
     .tpl-al-noor .an-sig-box {
@@ -451,7 +465,7 @@
             </tfoot>
         </table>
 
-        <div class="an-sig-wrap lh-sig-spaced" style="margin-top: 56px;">
+        <div class="orig-sig-block an-sig-wrap an-sig-wrap--invoice lh-sig-spaced">
             <div class="an-sig-box">
                 @include('bills.partials.stamp_overlay', ['bottom' => 18, 'width' => 122, 'align' => 'center'])
                 For {{ $vName }}
@@ -510,7 +524,7 @@
             </tbody>
         </table>
 
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 64px; position: relative;">
+        <div class="orig-sig-block an-dual-sig-wrap lh-sig-spaced">
             <div class="an-sig-box" style="width: 220px;">
                 @include('bills.partials.stamp_overlay', ['bottom' => 14, 'width' => 126, 'align' => 'center'])
                 M/s. {{ $vName }}

@@ -6,7 +6,20 @@
         foreach ($bill->items as $it) {
             $qty = (float) $it->quantity;
             $rate = (float) $it->unit_price;
-            $fuelAmt = round($qty * $rate, 2);
+            $oil = (float) ($it->oil_amount ?? 0);
+            $brake = (float) ($it->brake_oil_amount ?? 0);
+            $acc = (float) ($it->accessories_amount ?? 0);
+            $storedLineAmt = (float) ($it->total_price ?? 0);
+            $fuelAmt = $storedLineAmt > 0
+                ? max(0.0, (float) round($storedLineAmt - $oil - $brake - $acc, 0, PHP_ROUND_HALF_UP))
+                : (float) round($qty * $rate, 0, PHP_ROUND_HALF_UP);
+            if ($fuelAmt > 0 && $rate > 0 && abs($qty - round($qty, 2)) < 0.0001) {
+                $approxQty = round($fuelAmt / $rate, 3);
+                if (abs((float) round($qty * $rate, 0, PHP_ROUND_HALF_UP) - $fuelAmt) >= 1.0
+                    && abs(round($approxQty, 2) - round($qty, 2)) < 0.0001) {
+                    $qty = $approxQty;
+                }
+            }
             if (!empty($it->vehicle_no)) {
                 $hasPerRowVehNo = true;
             }

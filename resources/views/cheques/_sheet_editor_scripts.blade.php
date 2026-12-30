@@ -19,6 +19,9 @@
             previousOsDate: config.previousOsDate || '',
             cashAdvanceAmount: Number(config.cashAdvanceAmount ?? 0),
             cashAdvanceDate: config.cashAdvanceDate || '',
+            cashAdvanceEntries: Array.isArray(config.cashAdvanceEntries) && config.cashAdvanceEntries.length > 0
+                ? config.cashAdvanceEntries.map(e => ({ amount: Number(e.amount ?? 0), date: e.date || '' }))
+                : [{ amount: Number(config.cashAdvanceAmount ?? 0), date: config.cashAdvanceDate || '' }],
             paidAmount: Number(config.paidAmount ?? 0),
             paidAmountDate: config.paidAmountDate || '',
             defaultOtherRate: 5,
@@ -221,6 +224,11 @@
                     ao_commission: 0,
                     vendor_profit: 0,
                 };
+            },
+
+            addBothRows() {
+                this.sheet1.push(this.newEmptyRow());
+                this.sheet2.push(this.newEmptyRow());
             },
 
             addRow(target = null) {
@@ -444,16 +452,27 @@
                 }
             },
 
-            clearActiveSheet(sheetName = null) {
+            async clearActiveSheet(sheetName = null) {
                 const s = sheetName || (this.activeSheetView === 'office_record' ? 'office_record' : 'department_copy');
                 if (this.activeSheetView === 'combined' && !sheetName) {
-                    if (!confirm('Clear all rows in BOTH Department Copy (Sheet-1) and Office Record (Sheet-2)?')) return;
+                    const res = await window.erpPopup.warning('Clear all rows in BOTH Department Copy (Sheet-1) and Office Record (Sheet-2)?', {
+                        showCancel: true,
+                        confirmText: 'Clear Both',
+                        cancelText: 'Cancel',
+                    });
+                    if (!res.confirmed) return;
                     this.sheet1 = [];
                     this.sheet2 = [];
                     this.updateBillStatusBadges();
                     return;
                 }
-                if (!confirm('Clear all rows in ' + (s === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)') + '?')) return;
+                const sheetLabel = s === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)';
+                const res = await window.erpPopup.warning('Clear all rows in ' + sheetLabel + '?', {
+                    showCancel: true,
+                    confirmText: 'Clear Rows',
+                    cancelText: 'Cancel',
+                });
+                if (!res.confirmed) return;
                 if (s === 'office_record') this.sheet2 = [];
                 else { this.sheet1 = []; this.updateBillStatusBadges(); }
             },
@@ -493,6 +512,23 @@
                 };
             },
 
+            get firstCashAdvanceDate() {
+                const found = (this.cashAdvanceEntries || []).find(e => Number(e.amount) > 0 && e.date);
+                return found ? found.date : (this.cashAdvanceEntries?.[0]?.date || '');
+            },
+
+            addCashAdvanceEntry() {
+                this.cashAdvanceEntries.push({ amount: 0, date: '' });
+            },
+
+            removeCashAdvanceEntry(idx) {
+                if (this.cashAdvanceEntries.length <= 1) {
+                    this.cashAdvanceEntries = [{ amount: 0, date: '' }];
+                    return;
+                }
+                this.cashAdvanceEntries.splice(idx, 1);
+            },
+
             get deptSummary() {
                 const rows = this.sheet1;
                 const count = rows.length;
@@ -503,7 +539,7 @@
                 const afterOnline = this.erpRound(netPayable - online);
                 const prevOs = this.erpRound(this.previousOsAmount);
                 const adv = this.erpRound(this.advanceSummary?.net_advance);
-                const cashAdv = this.erpRound(this.cashAdvanceAmount);
+                const cashAdv = this.erpRound((this.cashAdvanceEntries || []).reduce((acc, e) => acc + this.erpRound(e.amount), 0));
                 const afterAdv = this.erpRound(afterOnline - prevOs - adv - cashAdv);
                 const paid = this.erpRound(this.paidAmount);
                 const finalBalance = this.erpRound(afterAdv - paid);
@@ -540,13 +576,37 @@
                     let shouldAppend = false;
 
                     if (currentArr.length > 0 && currentArr.some(r => (r.document_number || '').trim() !== '' || parseFloat(r.bill_amount) > 0)) {
-                        shouldAppend = !confirm(`Click OK to REPLACE existing ${targetSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)'} rows with ${importedRows.length} imported rows, or Cancel to APPEND them.`);
+                        const modeChoice = await window.erpPopup.warning(
+                            `Existing rows found in ${targetSheet === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)'}. Replace them with ${importedRows.length} imported rows or Append?`,
+                            { showCancel: true, confirmText: 'Replace Rows', cancelText: 'Append Rows' }
+                        );
+                        if (modeChoice.action === 'close') return;
+                        shouldAppend = !modeChoice.confirmed;
                     }
 
                     if (targetSheet === 'office_record') {
                         this.sheet2 = shouldAppend ? [...this.sheet2, ...importedRows] : importedRows;
                     } else {
                         this.sheet1 = shouldAppend ? [...this.sheet1, ...importedRows] : importedRows;
+                        const s2Paired = Array.isArray(data.sheet2_rows) && data.sheet2_rows.length > 0
+                            ? data.sheet2_rows
+                            : importedRows.map(r => Object.assign({}, r, {
+                                cost_center: r.cost_center || this.costCenter || '',
+                                department_name: r.department_name || this.departmentName || '',
+                                other_comm_rate: r.other_comm_rate ?? this.defaultOtherRate,
+                                vendor_comm_rate: r.vendor_comm_rate ?? this.defaultVendorRate,
+                                ao_comm_rate: r.ao_comm_rate ?? this.defaultAoRate,
+                            }));
+                        this.sheet2 = shouldAppend ? [...this.sheet2, ...s2Paired] : s2Paired;
+                        if (data.meta) {
+                            if (data.meta.previous_os_amount !== undefined) this.previousOsAmount = Number(data.meta.previous_os_amount) || 0;
+                            if (data.meta.previous_os_date) this.previousOsDate = data.meta.previous_os_date;
+                            if (Array.isArray(data.meta.cash_advance_entries) && data.meta.cash_advance_entries.length > 0) {
+                                this.cashAdvanceEntries = data.meta.cash_advance_entries;
+                            }
+                            if (data.meta.paid_amount !== undefined) this.paidAmount = Number(data.meta.paid_amount) || 0;
+                            if (data.meta.paid_amount_date) this.paidAmountDate = data.meta.paid_amount_date;
+                        }
                     }
 
                     this.activeSheet = targetSheet;
@@ -565,10 +625,45 @@
                 return this.erpRound(n).toLocaleString('en-PK', { maximumFractionDigits: 0 });
             },
 
+            exportLiveExcel() {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '{{ route('cheques.export-live') }}';
+                form.style.display = 'none';
+                const fields = {
+                    _token: '{{ csrf_token() }}',
+                    batch_id: this.batchId || '',
+                    department_id: this.departmentId || '',
+                    cost_center: this.costCenter || '',
+                    department_name: this.departmentName || '',
+                    online_fee_per_cheque: this.onlineFeePerCheque ?? 100,
+                    previous_os_amount: this.previousOsAmount ?? 0,
+                    previous_os_date: this.previousOsDate || '',
+                    cash_advance_entries_json: JSON.stringify(this.cashAdvanceEntries || []),
+                    paid_amount: this.paidAmount ?? 0,
+                    paid_amount_date: this.paidAmountDate || '',
+                    sheet1_items_json: JSON.stringify(this.sheet1 || []),
+                    sheet2_items_json: JSON.stringify(this.sheet2 || []),
+                };
+                Object.entries(fields).forEach(([k, v]) => {
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = k;
+                    inp.value = String(v);
+                    form.appendChild(inp);
+                });
+                document.body.appendChild(form);
+                form.submit();
+                setTimeout(() => form.remove(), 1000);
+            },
+
             submitForm(mode) {
                 this.$refs.actionModeInput.value = mode;
                 this.$refs.sheet1Input.value = JSON.stringify(this.sheet1);
                 this.$refs.sheet2Input.value = JSON.stringify(this.sheet2);
+                if (this.$refs.cashAdvanceEntriesInput) {
+                    this.$refs.cashAdvanceEntriesInput.value = JSON.stringify(this.cashAdvanceEntries || []);
+                }
                 this.$refs.batchForm.submit();
             }
         };

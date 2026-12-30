@@ -133,6 +133,14 @@
     }
 </style>
 
+@php
+    $initCashEntries = old('cash_advance_entries_json')
+        ? (json_decode((string) old('cash_advance_entries_json'), true) ?: [])
+        : (isset($batch) ? $batch->cashAdvanceList() : []);
+    if (empty($initCashEntries)) {
+        $initCashEntries = [['amount' => 0, 'date' => '']];
+    }
+@endphp
 <div x-data="chequeBatchEditor({
         isEdit: {{ $isEdit ? 'true' : 'false' }},
         batchId: {{ $isEdit && isset($batch) ? $batch->id : 'null' }},
@@ -145,8 +153,9 @@
         onlineFeePerCheque: {{ (float) old('online_fee_per_cheque', $batch->online_fee_per_cheque ?? 100) }},
         previousOsAmount: {{ (float) old('previous_os_amount', $batch->previous_os_amount ?? 0) }},
         previousOsDate: '{{ old('previous_os_date', isset($batch) && $batch->previous_os_date ? $batch->previous_os_date->format('Y-m-d') : '') }}',
-        cashAdvanceAmount: {{ (float) old('cash_advance_amount', $batch->cash_advance_amount ?? 0) }},
+        cashAdvanceAmount: {{ (float) old('cash_advance_amount', isset($batch) ? $batch->cashAdvanceTotal() : 0) }},
         cashAdvanceDate: '{{ old('cash_advance_date', isset($batch) && $batch->cash_advance_date ? $batch->cash_advance_date->format('Y-m-d') : '') }}',
+        cashAdvanceEntries: @js($initCashEntries),
         paidAmount: {{ (float) old('paid_amount', $batch->paid_amount ?? 0) }},
         paidAmountDate: '{{ old('paid_amount_date', isset($batch) && $batch->paid_amount_date ? $batch->paid_amount_date->format('Y-m-d') : '') }}',
         sheet1: @js($sheet1Items ?? []),
@@ -213,6 +222,9 @@
         <input type="hidden" name="action_mode" x-ref="actionModeInput" value="{{ $isEdit ? 'update' : 'save' }}">
         <input type="hidden" name="sheet1_items_json" x-ref="sheet1Input">
         <input type="hidden" name="sheet2_items_json" x-ref="sheet2Input">
+        <input type="hidden" name="cash_advance_entries_json" x-ref="cashAdvanceEntriesInput">
+        <input type="hidden" name="cash_advance_amount" :value="deptSummary.cashAdv">
+        <input type="hidden" name="cash_advance_date" :value="firstCashAdvanceDate">
         <input type="hidden" name="department_name" x-model="departmentName">
         <input type="hidden" name="settle_advance" :value="settleAdvance ? '1' : '0'">
 
@@ -304,42 +316,30 @@
                 </div>
             </div>
 
-            <!-- Panel 2: Excel Import & Auto-Reconciliation -->
+            <!-- Panel 2: Excel Import & Export -->
             <div class="chq-section-card" style="display:flex;flex-direction:column;">
                 <div class="chq-section-bar">
                     <div class="chq-tab-wrap">
                         <div class="chq-tab-pill is-blue">
                             <span class="chq-tab-ico" style="font-weight:900;">2</span>
-                            <span>Excel &amp; AGPR Match</span>
+                            <span>Excel Import &amp; Export</span>
                         </div>
                         <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                         </svg>
                     </div>
-                    <span style="font-size:11px;font-weight:800;color:#0B2863;" x-text="'S1: ' + sheet1.length + ' | S2: ' + sheet2.length"></span>
                 </div>
-                <div class="chq-card-body" style="display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;">
-                    <div class="chq-excel-actions-row">
-                        <label class="chq-btn chq-btn-green" style="padding:7px 10px;font-size:11.5px;justify-content:center;margin:0;text-align:center;white-space:nowrap;">
+                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;">
+                    <div class="chq-excel-actions-row" style="width:100%;">
+                        <label class="chq-btn chq-btn-green" style="padding:10px 14px;font-size:12.5px;justify-content:center;margin:0;text-align:center;white-space:nowrap;cursor:pointer;">
                             <i class="fa-solid fa-file-excel"></i>
-                            <span x-text="importingSheet1 ? 'Reading S1...' : 'Import Dept Copy (S1)'"></span>
-                            <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'department_copy')">
+                            <span x-text="importingSheet1 ? 'Importing Excel...' : 'Import Excel (.xlsx)'"></span>
+                            <input type="file" accept=".xlsx,.xls" style="display:none;" @change="uploadSheetExcel($event, 'department_copy')">
                         </label>
 
-                        <label class="chq-btn chq-btn-blue" style="padding:7px 10px;font-size:11.5px;justify-content:center;margin:0;text-align:center;white-space:nowrap;">
-                            <i class="fa-solid fa-file-excel"></i>
-                            <span x-text="importingSheet2 ? 'Reading S2...' : 'Import Office Record (S2)'"></span>
-                            <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" @change="uploadSheetExcel($event, 'office_record')">
-                        </label>
-                    </div>
-                    <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:8px;">
-                        <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-agpr-import-modal'))" class="chq-btn chq-btn-purple" style="padding:7px 8px;font-size:11px;justify-content:center;">
-                            <i class="fa-solid fa-file-import"></i>
-                            <span>Bulk AGPR Paste</span>
-                        </button>
-                        <button type="button" @click="loadDepartmentReconciliation(true)" :disabled="reconciling" class="chq-btn chq-btn-navy" style="padding:7px 8px;font-size:11px;justify-content:center;">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span x-text="reconciling ? 'Matching...' : 'Auto-Match AGPR & Bills'"></span>
+                        <button type="button" @click="exportLiveExcel()" class="chq-btn chq-btn-navy" style="padding:10px 14px;font-size:12.5px;justify-content:center;white-space:nowrap;">
+                            <i class="fa-solid fa-file-export"></i>
+                            <span>Export Excel (.xlsx)</span>
                         </button>
                     </div>
                 </div>
@@ -370,9 +370,6 @@
                             <span x-text="pendingBills.length + ' Pending Bills'"></span>
                             <i class="fa-solid ml-1" :class="showBillsPanel ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                         </button>
-                        <a :href="pendingBillsReportUrl" target="_blank" class="chq-btn chq-btn-red" style="padding:4px 10px;font-size:11px;">
-                            <i class="fa-solid fa-file-export"></i> Pending Bills Report (Send to Company)
-                        </a>
                     </div>
                 </div>
 
@@ -439,36 +436,28 @@
                         <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                     </svg>
                 </div>
-
-                <!-- Header Bar Action Buttons -->
-                <div style="display:inline-flex;flex-wrap:nowrap;align-items:center;gap:7px;flex-shrink:0;">
-                    <button type="button" @click="addRow(activeSheetView === 'office_record' ? 'office_record' : 'department_copy')" class="chq-btn chq-btn-blue" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;">
-                        <i class="fa-solid fa-plus"></i> Add Row
-                    </button>
-                    <button type="button" @click="syncSheet2FromSheet1()" class="chq-btn chq-btn-purple" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;">
-                        <i class="fa-solid fa-arrows-rotate"></i> Sync S1 &rarr; S2
-                    </button>
-                    <button type="button" @click="clearActiveSheet()" class="chq-btn chq-btn-gray" style="padding:5px 11px;font-size:11.5px;white-space:nowrap;">
-                        <i class="fa-solid fa-eraser"></i> Clear All
-                    </button>
-                </div>
+                @if($isEdit)
+                    <span style="padding:5px 12px;border-radius:9999px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;font-size:12px;font-weight:800;">
+                        Batch No.: {{ $activeBatchNo }}
+                    </span>
+                @endif
             </div>
 
-            <!-- Fixed Rounded Switcher Tabs (Fixes Screenshot 2 Inline :style Overlap!) -->
+            <!-- Clean Switcher Tabs + Single Action -->
             <div class="chq-sheet-switch-bar">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                     <button type="button" @click="activeSheetView='combined'"
                             class="chq-sheet-switch-btn"
                             :class="activeSheetView === 'combined' ? 'is-active-blue' : ''">
                         <i class="fa-solid fa-layer-group"></i>
-                        <span>Combined View (Sheet-1 + Sheet-2)</span>
+                        <span>Combined View (Office + Company)</span>
                     </button>
 
                     <button type="button" @click="activeSheetView='department_copy'; activeSheet='department_copy'"
                             class="chq-sheet-switch-btn"
                             :class="activeSheetView === 'department_copy' ? 'is-active-green' : ''">
                         <i class="fa-solid fa-file-lines"></i>
-                        <span>Department Copy (Sheet-1)</span>
+                        <span>Department Sheet (S1)</span>
                         <span class="chq-sheet-switch-badge" x-text="sheet1.length"></span>
                     </button>
 
@@ -476,21 +465,15 @@
                             class="chq-sheet-switch-btn"
                             :class="activeSheetView === 'office_record' ? 'is-active-purple' : ''">
                         <i class="fa-solid fa-folder-open"></i>
-                        <span>Office Record (Sheet-2)</span>
+                        <span>Our Company Sheet (S2)</span>
                         <span class="chq-sheet-switch-badge" x-text="sheet2.length"></span>
                     </button>
                 </div>
 
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-                    <label style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9px;background:#FFFFFF;border:1.5px solid #93C5FD;font-size:11.5px;font-weight:800;color:#0B2863;cursor:pointer;">
-                        <input type="checkbox" x-model="showAgprSplit" style="width:14px;height:14px;accent-color:#0866D9;">
-                        <span>Show AGPR Verification Split (Q:AE)</span>
-                    </label>
-                    @if($isEdit)
-                        <span style="padding:5px 12px;border-radius:9999px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;font-size:12px;font-weight:800;">
-                            Batch No.: {{ $activeBatchNo }}
-                        </span>
-                    @endif
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                    <button type="button" @click="addBothRows()" class="chq-btn chq-btn-blue" style="padding:5px 12px;font-size:11.5px;">
+                        <i class="fa-solid fa-plus"></i> Add Row
+                    </button>
                 </div>
             </div>
 
@@ -505,9 +488,6 @@
                             <span>Department Copy (Sheet-1)</span>
                             <span style="padding:2px 9px;border-radius:9999px;background:#DCFCE7;border:1px solid #86EFAC;font-size:11px;" x-text="sheet1.length + ' Rows'"></span>
                         </div>
-                        <button type="button" @click="addRow('department_copy')" class="chq-btn chq-btn-green" style="padding:5px 11px;font-size:11.5px;">
-                            + Add Sheet-1 Row
-                        </button>
                     </div>
                     <div class="p-2.5">
                         <div class="tr-table-wrap">
@@ -644,25 +624,8 @@
                     <div class="chq-sheet-subbar" style="background:linear-gradient(90deg,#F5F3FF 0%,#F8FAFC 100%);">
                         <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#5B21B6;">
                             <i class="fa-solid fa-folder-open"></i>
-                            <span>Office Record (Sheet-2) &mdash; Profit &amp; Commission Ledger</span>
+                            <span>Our Company Sheet (Sheet-2) &mdash; Profit &amp; Commission Ledger</span>
                             <span style="padding:2px 9px;border-radius:9999px;background:#EDE9FE;border:1px solid #C4B5FD;font-size:11px;" x-text="sheet2.length + ' Rows'"></span>
-                        </div>
-                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                            <label style="font-size:11px;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:4px;">
-                                Other % <input type="number" step="0.1" x-model.number="defaultOtherRate" style="width:48px;" class="chq-grid-input">
-                            </label>
-                            <label style="font-size:11px;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:4px;">
-                                Vendor % <input type="number" step="0.1" x-model.number="defaultVendorRate" style="width:48px;" class="chq-grid-input">
-                            </label>
-                            <label style="font-size:11px;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:4px;">
-                                AO % <input type="number" step="0.1" x-model.number="defaultAoRate" style="width:48px;" class="chq-grid-input">
-                            </label>
-                            <button type="button" @click="applyOfficeRatesAll()" class="chq-btn chq-btn-blue" style="padding:4px 10px;font-size:11px;">
-                                Apply Rates
-                            </button>
-                            <button type="button" @click="addRow('office_record')" class="chq-btn chq-btn-purple" style="padding:5px 11px;font-size:11.5px;">
-                                + Add Sheet-2 Row
-                            </button>
                         </div>
                     </div>
                     <div class="p-2.5">
@@ -683,7 +646,7 @@
                                         <th style="min-width:96px;">Vendor GST<br>Difference</th>
                                         <th style="min-width:90px;">Other<br>Commission</th>
                                         <th style="min-width:90px;">Vendor<br>Commission</th>
-                                        <th style="min-width:78px;">AO %</th>
+                                        <th style="min-width:78px;">AO 1%</th>
                                         <th style="min-width:108px;">Vendor Total<br>Profit</th>
                                         <th style="width:76px;">Action</th>
                                     </tr>
@@ -721,7 +684,7 @@
                                         </tr>
                                     </template>
                                     <template x-if="sheet2.length === 0">
-                                        <tr><td colspan="16" style="padding:20px;color:#94a3b8;font-weight:600;">No entries in Office Record (Sheet-2). Click "Sync S1 &rarr; S2" or "+ Add Row".</td></tr>
+                                        <tr><td colspan="16" style="padding:20px;color:#94a3b8;font-weight:600;">No entries in Our Company Sheet (Sheet-2). Import an Excel file or click &ldquo;+ Add Row&rdquo;.</td></tr>
                                     </template>
                                 </tbody>
                                 <tfoot>
@@ -806,11 +769,25 @@
                                 <input type="date" name="previous_os_date" x-model="previousOsDate" class="chq-input" style="width:116px;">
                             </div>
                         </div>
-                        <div>
-                            <label class="chq-label">Cash Advance (Rs.)</label>
-                            <div style="display:flex;gap:4px;">
-                                <input type="number" step="0.01" name="cash_advance_amount" x-model.number="cashAdvanceAmount" class="chq-input" style="flex:1;">
-                                <input type="date" name="cash_advance_date" x-model="cashAdvanceDate" class="chq-input" style="width:116px;">
+                        <div style="grid-column:span 2 / span 2;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                                <label class="chq-label" style="margin:0;">
+                                    Cash Advance Payments (Total: Rs. <span x-text="fmt(deptSummary.cashAdv)"></span>)
+                                </label>
+                                <button type="button" @click="addCashAdvanceEntry()" class="chq-btn chq-btn-blue" style="padding:2px 8px;font-size:10.5px;">
+                                    + Add Cash Advance
+                                </button>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <template x-for="(ca, caIdx) in cashAdvanceEntries" :key="caIdx">
+                                    <div style="display:flex;gap:5px;align-items:center;">
+                                        <input type="number" step="0.01" x-model.number="ca.amount" placeholder="Amount (Rs.)" class="chq-input" style="flex:1;">
+                                        <input type="date" x-model="ca.date" class="chq-input" style="width:126px;">
+                                        <button type="button" @click="removeCashAdvanceEntry(caIdx)" class="tr-act-btn tr-act-delete" title="Remove Entry" style="width:28px;height:28px;">
+                                            <i class="fa-solid fa-xmark text-[11px]"></i>
+                                        </button>
+                                    </div>
+                                </template>
                             </div>
                         </div>
                         <div>

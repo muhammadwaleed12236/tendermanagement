@@ -19,11 +19,13 @@
         .chq-qa-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: 1fr;
+            align-items: stretch;
             gap: 11px;
         }
         @media (min-width: 640px) {
             .chq-qa-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr));
             }
         }
         .chq-qa-tile {
@@ -259,7 +261,7 @@
     <!-- Row 2: Quick Actions (4 Single-Row Tiles) + Payment Trend (Bill Amount) -->
     <div class="chq-dash-split-50">
         <!-- Quick Actions -->
-        <div class="chq-section-card">
+        <div class="chq-section-card" style="display:flex;flex-direction:column;">
             <div class="chq-section-bar">
                 <div class="chq-tab-wrap">
                     <div class="chq-tab-pill is-blue">
@@ -271,55 +273,41 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="display:flex;align-items:center;">
-                <div class="chq-qa-grid" style="width:100%;">
+            <div class="chq-card-body" style="flex:1 1 auto;display:flex;align-items:stretch;padding:12px 14px;">
+                <div class="chq-qa-grid" style="width:100%;flex:1 1 auto;">
                     <a href="{{ route('cheques.list', ['open_agpr' => 1]) }}" class="chq-qa-tile">
                         <span class="chq-qa-icon" style="background:linear-gradient(180deg,#1D7BF2 0%,#0866D9 100%);border-bottom-color:#053A99;box-shadow:0 7px 15px rgba(8,102,217,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            <i class="fa-solid fa-file-excel"></i>
                         </span>
-                        <span class="chq-qa-label">Bulk Import AGPR ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
+                        <span class="chq-qa-label">Import AGPR Excel ({{ $kpis['agpr_pending_cheques'] ?? 0 }})</span>
                     </a>
 
                     <a href="{{ route('cheques.create') }}" class="chq-qa-tile">
                         <span class="chq-qa-icon" style="background:linear-gradient(180deg,#22C55E 0%,#16A34A 100%);border-bottom-color:#15803D;box-shadow:0 7px 15px rgba(22,163,74,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-plus"></i>
+                            <i class="fa-solid fa-code-compare"></i>
                         </span>
-                        <span class="chq-qa-label">Create &amp; Reconcile</span>
+                        <span class="chq-qa-label">Dept Cheque Entry &amp; Match</span>
                     </a>
 
                     <a href="{{ route('cheques.list') }}" class="chq-qa-tile">
                         <span class="chq-qa-icon" style="background:linear-gradient(180deg,#8B5CF6 0%,#7C3AED 100%);border-bottom-color:#5B21B6;box-shadow:0 7px 15px rgba(124,58,237,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-list-ul"></i>
+                            <i class="fa-solid fa-building-columns"></i>
                         </span>
-                        <span class="chq-qa-label">Cheque Checklist</span>
-                    </a>
-
-                    <a href="{{ route('cheques.edit') }}" class="chq-qa-tile">
-                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#06B6D4 0%,#0284C7 100%);border-bottom-color:#0369A1;box-shadow:0 7px 15px rgba(2,132,199,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                        </span>
-                        <span class="chq-qa-label">Edit Cheque Batch</span>
+                        <span class="chq-qa-label">Department Records</span>
                     </a>
 
                     <a href="{{ route('cheques.reports.details') }}" class="chq-qa-tile">
                         <span class="chq-qa-icon" style="background:linear-gradient(180deg,#FFB020 0%,#F59E0B 100%);border-bottom-color:#D97706;box-shadow:0 7px 15px rgba(245,158,11,0.36),inset 0 1px 0 rgba(255,255,255,0.45);">
                             <i class="fa-solid fa-layer-group"></i>
                         </span>
-                        <span class="chq-qa-label">Sheet-1 &amp; Sheet-2 Report</span>
-                    </a>
-
-                    <a href="{{ route('cheques.reports.pending-bills') }}" class="chq-qa-tile">
-                        <span class="chq-qa-icon" style="background:linear-gradient(180deg,#F43F5E 0%,#DC2626 100%);border-bottom-color:#991B1B;box-shadow:0 7px 15px rgba(220,38,38,0.34),inset 0 1px 0 rgba(255,255,255,0.45);">
-                            <i class="fa-solid fa-file-lines"></i>
-                        </span>
-                        <span class="chq-qa-label">Pending Bills ({{ $kpis['pending_bills_count'] ?? 0 }})</span>
+                        <span class="chq-qa-label">Reports &amp; Profit Export</span>
                     </a>
                 </div>
             </div>
         </div>
 
         <!-- Payment Trend (Bill Amount vs Net Payable) -->
-        <div class="chq-section-card">
+        <div class="chq-section-card" style="display:flex;flex-direction:column;">
             <div class="chq-section-bar">
                 <div class="chq-tab-wrap">
                     <div class="chq-tab-pill is-blue">
@@ -331,16 +319,16 @@
                     </svg>
                 </div>
             </div>
-            <div class="chq-card-body" style="padding-bottom:10px;">
+            <div class="chq-card-body" style="padding:10px 14px;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;">
                 @php
                     $netTrendVals = $trendNetPayables ?? $trendChequeAmounts;
                     $maxChartVal = max(1, max($trendChequeAmounts ?: [0]), max($netTrendVals ?: [0]));
                     $barCount = max(1, count($trendLabels));
                     $svgW = 600;
-                    $svgH = 160;
+                    $svgH = 140;
                     $padL = 54;
-                    $padB = 26;
-                    $padT = 22;
+                    $padB = 24;
+                    $padT = 20;
                     $plotW = $svgW - $padL - 18;
                     $plotH = $svgH - $padB - $padT;
                     $slotW = $plotW / $barCount;
@@ -348,7 +336,7 @@
                 @endphp
 
                 <div style="width:100%;overflow-x:auto;">
-                    <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" style="width:100%;height:152px;display:block;">
+                    <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" style="width:100%;height:124px;display:block;">
                         <defs>
                             <linearGradient id="chqBarGrad" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#3b82f6"/>
@@ -478,16 +466,16 @@
             </div>
         </div>
 
-        <!-- Advance Payment Summary (Purple Curved Tab) -->
-        <div class="chq-section-card is-purple" style="display:flex;flex-direction:column;">
-            <div class="chq-section-bar-purple">
+        <!-- Advance Payment Summary (Blue Curved Tab) -->
+        <div class="chq-section-card" style="display:flex;flex-direction:column;">
+            <div class="chq-section-bar">
                 <div class="chq-tab-wrap">
-                    <div class="chq-tab-pill is-purple">
+                    <div class="chq-tab-pill is-blue">
                         <span class="chq-tab-ico"><i class="fa-solid fa-wallet"></i></span>
                         <span>Advance Payment Summary</span>
                     </div>
                     <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
                     </svg>
                 </div>
             </div>
@@ -559,7 +547,11 @@
                                 <tr>
                                     <td class="font-bold text-slate-600">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="font-bold text-slate-700">{{ $ds['cost_center'] }}</td>
-                                    <td class="font-extrabold text-[#0B2863]">{{ $ds['department_name'] }}</td>
+                                    <td class="font-extrabold text-[#0B2863]">
+                                        <a href="{{ route('cheques.reports.details', array_filter(['department_id' => $ds['department_id'], 'cost_center' => $ds['cost_center'] !== '-' ? $ds['cost_center'] : null])) }}" style="color:#0866D9;text-decoration:underline;">
+                                            {{ $ds['department_name'] }}
+                                        </a>
+                                    </td>
                                     <td class="font-bold">{{ str_pad((string) $ds['batch_count'], 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="font-bold">{{ str_pad((string) $ds['cheques_count'], 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="chq-net-cell">Rs. {{ number_format($ds['net'], 0) }}</td>

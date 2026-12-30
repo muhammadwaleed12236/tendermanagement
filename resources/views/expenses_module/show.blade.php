@@ -151,10 +151,10 @@
         }
         .exp-pi-row {
             display: grid;
-            grid-template-columns: 128px 8px minmax(0, 1fr);
+            grid-template-columns: 146px 10px minmax(0, 1fr);
             align-items: center;
             gap: 2px;
-            padding: 11px 2px;
+            padding: 11px 4px;
             border-bottom: 1px solid #EEF2F7;
         }
         .exp-pi-row:last-child { border-bottom: none; }
@@ -166,31 +166,31 @@
         .exp-pi-k {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            font-size: 11.2px;
+            gap: 6px;
+            font-size: 13px;
             font-weight: 700;
             color: #334155;
             min-width: 0;
             white-space: nowrap;
         }
         .exp-pi-ico {
-            width: 21px;
-            height: 21px;
+            width: 24px;
+            height: 24px;
             border-radius: 6px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 10.5px;
+            font-size: 11.5px;
             flex-shrink: 0;
         }
-        .exp-pi-c { font-weight: 800; color: #64748B; text-align: center; font-size: 11.5px; }
+        .exp-pi-c { font-weight: 800; color: #64748B; text-align: center; font-size: 13px; }
         .exp-pi-v { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
         .exp-pi-pill {
             display: inline-flex;
             align-items: center;
-            padding: 3px 7px;
+            padding: 4px 9px;
             border-radius: 6px;
-            font-size: 11.2px;
+            font-size: 13px;
             font-weight: 800;
             line-height: 1.25;
             border: 1.5px solid #CBD5E1;
@@ -200,8 +200,8 @@
             word-break: break-word;
         }
         .exp-pi-list .exp-badge {
-            font-size: 11px;
-            padding: 3px 8px;
+            font-size: 12.5px;
+            padding: 4px 10px;
             white-space: nowrap;
         }
         .exp-pi-pill.is-blue { background: #EFF6FF; border-color: #93C5FD; color: #0866D9; }
@@ -226,7 +226,7 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
         .exp-desc-title {
-            font-size: 12.5px;
+            font-size: 13.5px;
             font-weight: 800;
             color: #0866D9;
             margin-bottom: 5px;
@@ -240,7 +240,7 @@
             flex-direction: column;
         }
         .exp-desc-group.is-remarks .exp-desc-title { color: #D97706; }
-        .exp-desc-text { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.55; word-break: break-word; }
+        .exp-desc-text { font-size: 14.2px; font-weight: 600; color: #0F172A; line-height: 1.6; word-break: break-word; }
         .exp-attachment-thumb { overflow: hidden !important; }
     </style>
 
@@ -577,7 +577,7 @@
                                 @method('DELETE')
                                 <button type="button"
                                         class="exp-btn-danger-outline"
-                                        onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to permanently delete {{ addslashes($expense->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($expense->voucher_no) }}?')) { f.submit(); }">
+                                        onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); window.openConfirmDeleteModal('Are you sure you want to permanently delete {{ addslashes($expense->voucher_no) }}?', () => f.submit());">
                                     <i class="fa-solid fa-trash-can"></i>
                                     <span>Delete Permanently</span>
                                 </button>
@@ -594,7 +594,7 @@
                                     @method('DELETE')
                                     <button type="button"
                                             class="exp-btn-danger-outline"
-                                            onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($expense->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($expense->voucher_no) }}?')) { f.submit(); }">
+                                            onclick="const f=document.getElementById('del-show-exp-{{ $expense->id }}'); window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($expense->voucher_no) }}?', () => f.submit());">
                                         <i class="fa-solid fa-trash-can"></i>
                                         <span>Delete</span>
                                     </button>

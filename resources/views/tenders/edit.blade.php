@@ -452,13 +452,9 @@
                     <script>
                         function confirmDeleteDraft() {
                             const form = document.getElementById('deleteDraftForm');
-                            if (typeof window.openConfirmDeleteModal === 'function') {
-                                window.openConfirmDeleteModal('Are you sure you want to delete this record?', function () {
-                                    form.submit();
-                                });
-                            } else if (confirm("Are you sure you want to permanently delete this draft tender? This action cannot be undone.")) {
+                            window.openConfirmDeleteModal('Are you sure you want to permanently delete this draft tender?', function () {
                                 form.submit();
-                            }
+                            });
                         }
                     </script>
                 @endif

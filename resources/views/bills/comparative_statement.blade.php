@@ -230,7 +230,25 @@
     </div>
 
     <!-- Comparative Statement Sheet -->
-    <div class="cs-paper">
+    @php
+        $csCompanyId = isset($company1) ? ($company1->id ?? null) : null;
+        $csDesignSettings = \App\Services\DocumentDesignOverrideService::getSettingsForDocument($csCompanyId, 'comparative_statement');
+        $csHasOverrides = !empty($csDesignSettings) && \App\Models\CompanyDocumentDesign::settingsHaveOverrides($csDesignSettings);
+        $csScopeId = 'cs-scope-' . ($csCompanyId ?? '0');
+    @endphp
+    @if($csHasOverrides)
+        <style data-doc-design-css="{{ $csScopeId }}">
+            {!! \App\Services\DocumentDesignOverrideService::buildScopedCss('[data-design-scope="' . $csScopeId . '"]', $csDesignSettings) !!}
+        </style>
+    @endif
+    <div class="cs-paper"
+         @if($csHasOverrides)
+             id="{{ $csScopeId }}"
+             data-design-scope="{{ $csScopeId }}"
+             data-company-id="{{ $csCompanyId ?? 0 }}"
+             data-doc-type="comparative_statement"
+             data-design-config='@json($csDesignSettings)'
+         @endif>
         <div class="cs-header">
             <div class="cs-title">Comparative Statement of Quotations</div>
             <div class="cs-dept">{{ $bill->department ? ($bill->department->cost_center_description ?: $bill->department->name) : 'The Directorate of Transit Trade Karachi' }}</div>
@@ -378,5 +396,8 @@
             window.location.href = '{{ route('bills.comparative-statement', $bill) }}?c1=' + c1 + '&c2=' + c2 + '&c3=' + c3;
         }
     </script>
+    @if($csHasOverrides)
+        @include('bills.partials.document_design_runtime')
+    @endif
 </body>
 </html>

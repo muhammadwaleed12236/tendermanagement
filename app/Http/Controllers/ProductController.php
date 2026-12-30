@@ -470,10 +470,17 @@ class ProductController extends Controller
                                     $pasteColMap['unit'] = $idx;
                                 } elseif (str_contains($colName, 'price') || str_contains($colName, 'rate')) {
                                     $pasteColMap['price'] = $idx;
+                                } elseif ($colName !== '') {
+                                    $errors[] = "Unsupported header column '{$parts[$idx]}' in Product import. Allowed columns: Product Description, Head of Account, Head Description, Qty, Rate, Unit.";
                                 }
                             }
                             continue;
                         }
+                    }
+
+                    if (count($parts) > 6) {
+                        $errors[] = 'Row ' . ($lineIndex + 1) . ': Column mismatch — Product import accepts at most 6 columns (found ' . count($parts) . ').';
+                        continue;
                     }
 
                     if (!empty($pasteColMap) && isset($pasteColMap['description'])) {
@@ -850,10 +857,17 @@ class ProductController extends Controller
                                 $unitIndex = $idx;
                             } elseif (str_contains($colName, 'price') || str_contains($colName, 'rate')) {
                                 $priceIndex = $idx;
+                            } elseif ($colName !== '') {
+                                $errors[] = "Unsupported column header '{$row[$idx]}' in CSV. Allowed columns: Description, Head of Account, Head Description, Qty, Rate, Unit.";
                             }
                         }
                         continue;
                     }
+                }
+
+                if (count($row) > 6) {
+                    $errors[] = "Row {$rowNum}: Column mismatch — Product CSV accepts at most 6 columns (found " . count($row) . ").";
+                    continue;
                 }
 
                 $desc = isset($row[$descIndex]) ? trim((string) $row[$descIndex]) : '';
@@ -955,10 +969,17 @@ class ProductController extends Controller
                                     $colMap['unit'] = $idx;
                                 } elseif (str_contains($colName, 'price') || str_contains($colName, 'rate')) {
                                     $colMap['price'] = $idx;
+                                } elseif ($colName !== '') {
+                                    $errors[] = "Unsupported column header '{$rowCells[$idx]}' in Excel file. Allowed columns: Description, Head of Account, Head Description, Qty, Rate, Unit.";
                                 }
                             }
                             continue;
                         }
+                    }
+
+                    if (count($rowCells) > 6) {
+                        $errors[] = "Row {$rowNum}: Column mismatch — Product Excel accepts at most 6 columns (found " . count($rowCells) . ").";
+                        continue;
                     }
 
                     if (!empty($colMap)) {

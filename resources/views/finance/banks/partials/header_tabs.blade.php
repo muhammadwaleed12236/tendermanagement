@@ -208,12 +208,8 @@
         if (el) el.classList.remove('is-open');
     }
     function confirmBankDelete(formId, label) {
-        if (typeof window.openConfirmDeleteModal === 'function') {
-            window.openConfirmDeleteModal('Are you sure you want to delete "' + label + '"?', function () {
-                document.getElementById(formId)?.submit();
-            });
-        } else if (confirm('Are you sure you want to delete this record?')) {
+        window.openConfirmDeleteModal('Are you sure you want to delete "' + label + '"?', function () {
             document.getElementById(formId)?.submit();
-        }
+        });
     }
 </script>

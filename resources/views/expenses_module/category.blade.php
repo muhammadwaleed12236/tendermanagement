@@ -611,7 +611,7 @@
                                                             <button type="button"
                                                                     class="exp-circle-act is-del"
                                                                     title="Delete Record Permanently (Admin)"
-                                                                    onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('{{ $delMsg }}', () => f.submit()); } else if (confirm('{{ $delMsg }}')) { f.submit(); }">
+                                                                    onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); window.openConfirmDeleteModal('{{ $delMsg }}', () => f.submit());">
                                                                 <i class="fa-solid fa-trash-can"></i>
                                                             </button>
                                                         </form>
@@ -630,7 +630,7 @@
                                                                 <button type="button"
                                                                         class="exp-circle-act is-del"
                                                                         title="Delete Record"
-                                                                        onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); if (typeof window.openConfirmDeleteModal === 'function') { window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($e->voucher_no) }}?', () => f.submit()); } else if (confirm('Delete {{ addslashes($e->voucher_no) }}?')) { f.submit(); }">
+                                                                        onclick="const f=document.getElementById('del-exp-{{ $e->id }}'); window.openConfirmDeleteModal('Are you sure you want to delete {{ addslashes($e->voucher_no) }}?', () => f.submit());">
                                                                     <i class="fa-solid fa-trash-can"></i>
                                                                 </button>
                                                             </form>

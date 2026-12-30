@@ -203,9 +203,14 @@
                     <a href="{{ route('company.profile.official') }}" target="_blank" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white text-xs font-bold no-underline inline-flex items-center gap-2 shadow">
                         <i class="fa-solid fa-file-pdf"></i> Official Profile PDF
                     </a>
-                    <a href="{{ route('company.profile.download') }}" class="px-3.5 py-2 rounded-lg bg-[#0F2C6B] hover:bg-[#081F4E] text-white text-xs font-bold no-underline inline-flex items-center gap-1.5 border border-sky-400/40 shadow">
+                    <a href="{{ route('company.profile.download') }}" class="px-3.5 py-2 rounded-lg bg-[#0F2C6B] hover:bg-[#081F4E] text-white text-xs font-bold no-underline inline-flex items-center gap-1.5 border border-sky-400/40 shadow" title="Download {{ $pdfMeta['filename'] ?? 'Company Profile PDF' }}">
                         <i class="fa-solid fa-download"></i> Download PDF
                     </a>
+                    @if(!empty($canEditProfile))
+                        <button type="button" @click="editModal = 'upload_pdf'" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold border-0 cursor-pointer inline-flex items-center gap-1.5 shadow" title="Upload Updated Profile PDF">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Upload PDF
+                        </button>
+                    @endif
                     <a href="{{ route('dashboard') }}" class="px-4 py-2 rounded-lg bg-white text-[#0B2863] text-xs font-bold no-underline inline-flex items-center gap-2 shadow">
                         <i class="fa-solid fa-arrow-left"></i> Back To Dashboard
                     </a>
@@ -439,12 +444,13 @@
 
             <!-- Section-Wise Company Profile Edit Modal (P22) -->
             @if(!empty($canEditProfile))
-                <div x-show="editModal !== null" x-cloak style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;">
+                <div x-show="editModal !== null" x-cloak style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);">
+                    <div @click.self="editModal = null" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
                     <div @click.stop style="width:100%;max-width:680px;max-height:90vh;background:#FFFFFF;border:2px solid #1565C0;border-radius:16px;overflow:hidden;box-shadow:0 24px 48px rgba(0,30,80,0.3);display:flex;flex-direction:column;">
                         <div style="background:linear-gradient(90deg,#0052B4 0%,#0866D9 100%);color:#FFFFFF;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;">
                             <div style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;">
                                 <i class="fa-solid fa-pen-to-square"></i>
-                                <span x-text="editModal === 'header_tax' ? 'Edit Company Header & Tax Registration' : (editModal === 'overview' ? 'Edit Corporate Overview, Vision & Mission' : (editModal === 'contact_keypoints' ? 'Edit Proprietor, Contact Details & Key Points' : (editModal === 'services' ? 'Edit Services & Supply Portfolio' : 'Edit Clients Directory')))"></span>
+                                <span x-text="editModal === 'header_tax' ? 'Edit Company Header & Tax Registration' : (editModal === 'overview' ? 'Edit Corporate Overview, Vision & Mission' : (editModal === 'contact_keypoints' ? 'Edit Proprietor, Contact Details & Key Points' : (editModal === 'services' ? 'Edit Services & Supply Portfolio' : (editModal === 'upload_pdf' ? 'Upload Updated Company Profile PDF' : 'Edit Clients Directory'))))"></span>
                             </div>
                             <button type="button" @click="editModal = null" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;">&times;</button>
                         </div>
@@ -597,7 +603,91 @@
                                     <button type="submit" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer">Save Changes</button>
                                 </div>
                             </form>
+
+                            <!-- Form 6: Upload Updated Company Profile PDF -->
+                            <form x-show="editModal === 'upload_pdf'"
+                                  method="POST"
+                                  action="{{ route('company.profile.upload-pdf') }}"
+                                  enctype="multipart/form-data"
+                                  class="space-y-4"
+                                  x-data="{ uploading: false, progress: 0, errMsg: '', fileName: '' }"
+                                  @submit="
+                                      const input = $el.querySelector('input[type=file]');
+                                      const file = input?.files?.[0];
+                                      if (!file) { $event.preventDefault(); errMsg = 'Please select a PDF file.'; return; }
+                                      if (file.size <= 1500000) { uploading = true; return; }
+                                      $event.preventDefault();
+                                      uploading = true; errMsg = ''; progress = 5;
+                                      (async () => {
+                                          try {
+                                              const chunkSize = 750 * 1024;
+                                              const totalChunks = Math.ceil(file.size / chunkSize);
+                                              const chunkId = 'cp_' + Date.now();
+                                              const csrf = document.querySelector('meta[name=csrf-token]')?.content || '';
+                                              for (let i = 0; i < totalChunks; i++) {
+                                                  const slice = file.slice(i * chunkSize, (i + 1) * chunkSize);
+                                                  const fd = new FormData();
+                                                  fd.append('_token', csrf);
+                                                  fd.append('chunk_id', chunkId);
+                                                  fd.append('chunk_index', String(i));
+                                                  fd.append('total_chunks', String(totalChunks));
+                                                  fd.append('original_name', file.name);
+                                                  fd.append('chunk_data', slice, 'chunk.bin');
+                                                  const res = await fetch('{{ route('company.profile.upload-pdf') }}', { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd });
+                                                  const json = await res.json();
+                                                  if (!res.ok || !json.ok) { throw new Error(json.message || 'Upload failed.'); }
+                                                  progress = Math.round(((i + 1) / totalChunks) * 100);
+                                              }
+                                              await window.erpPopup.success('Updated Company Profile PDF uploaded successfully!');
+                                              window.location.reload();
+                                          } catch (e) {
+                                              uploading = false;
+                                              errMsg = e?.message || 'Unable to upload PDF. Please try again.';
+                                          }
+                                      })();
+                                  ">
+                                @csrf
+                                <div class="p-3 rounded-xl bg-[#F8FBFF] border border-[#DCEBFA] text-xs space-y-1">
+                                    <div class="font-bold text-[#0B2863]">Active Download File</div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
+                                        <span class="font-semibold"><i class="fa-solid fa-file-pdf text-rose-600 mr-1.5"></i>{{ $pdfMeta['filename'] ?? 'Al-Madina-Enterprises-Company-Profile.pdf' }}</span>
+                                        <span class="text-[11px] font-bold">
+                                            @if(!empty($pdfMeta['size'])) {{ $pdfMeta['size'] }} @endif
+                                            @if(!empty($pdfMeta['is_custom']) && !empty($pdfMeta['updated_at'])) &bull; Updated {{ $pdfMeta['updated_at'] }} @endif
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-extrabold text-[#0B2863] mb-1.5">Select Updated PDF</label>
+                                    <input type="file"
+                                           name="profile_pdf"
+                                           accept="application/pdf,.pdf"
+                                           required
+                                           @change="fileName = $event.target.files[0]?.name || ''"
+                                           class="w-full px-3 py-2 rounded-lg border border-[#9DC0EC] bg-white text-xs font-semibold cursor-pointer">
+                                    <div class="text-[11px] text-slate-500 mt-1">Uploaded PDF replaces the file served by Download PDF.</div>
+                                </div>
+
+                                <div x-show="uploading" style="display:none;" class="space-y-1.5">
+                                    <div class="text-xs font-bold text-[#0866D9]">Uploading PDF... <span x-show="progress > 0" x-text="progress + '%'"></span></div>
+                                    <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                                        <div class="h-full bg-[#16A34A] transition-all duration-150" :style="'width:' + (progress > 0 ? progress : 45) + '%'"></div>
+                                    </div>
+                                </div>
+
+                                <div x-show="errMsg" style="display:none;" class="px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold" x-text="errMsg"></div>
+
+                                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                                    <button type="button" @click="editModal = null" :disabled="uploading" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                                    <button type="submit" :disabled="uploading" class="px-4 py-2 rounded-lg border-0 bg-[#16A34A] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <span>Save PDF</span>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
+                    </div>
                     </div>
                 </div>
             @endif

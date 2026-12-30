@@ -104,7 +104,7 @@
                                                     <a href="{{ route('cheques.backup.download', $f['name']) }}" title="Download" class="tr-act-btn tr-act-view">
                                                         <i class="fa-solid fa-download text-[11px]"></i>
                                                     </a>
-                                                    <form method="POST" action="{{ route('cheques.backup.restore') }}" onsubmit="return confirm('Restore batches from {{ $f['name'] }}?')" style="display:inline;">
+                                                    <form method="POST" action="{{ route('cheques.backup.restore') }}" data-confirm="Restore batches from {{ $f['name'] }}?" data-confirm-variant="warning" style="display:inline;">
                                                         @csrf
                                                         <input type="hidden" name="backup_file" value="{{ $f['name'] }}">
                                                         <button type="submit" title="Restore" class="tr-act-btn tr-act-print"><i class="fa-solid fa-rotate-left text-[11px]"></i></button>
@@ -142,7 +142,7 @@
                             <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
                             <span>Note: Restoring a backup will update/replace matching cheque batches from the selected snapshot. Create a fresh backup first.</span>
                         </div>
-                        <form action="{{ route('cheques.backup.restore') }}" method="POST" onsubmit="return confirm('Proceed restoring from selected backup?')"
+                        <form action="{{ route('cheques.backup.restore') }}" method="POST" data-confirm="Proceed restoring from selected backup?" data-confirm-variant="warning"
                               style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
                             @csrf
                             <label class="chq-label" style="margin:0;">Select Backup File:</label>

@@ -148,18 +148,21 @@ class DepartmentBudgetAllocationController extends Controller
             'financial_year' => 'nullable|string|max:20',
             'quarter' => 'nullable|string|max:30',
             'department_id' => 'nullable|integer|exists:departments,id',
+            'schema_context' => 'nullable|in:auto,bulk_locked_dept,bulk_all_depts,dept_quarterly',
         ]);
 
         $lockedDept = !empty($validated['department_id']) ? Department::find($validated['department_id']) : null;
         $defaultYear = $validated['financial_year'] ?? '2026-2027';
         $defaultQuarter = $validated['quarter'] ?? '1st Qtr';
+        $schemaContext = $validated['schema_context'] ?? 'auto';
 
         try {
             $parsed = $importService->parseUploadedSpreadsheet(
                 $request->file('excel_file'),
                 $defaultYear,
                 $defaultQuarter,
-                $lockedDept
+                $lockedDept,
+                $schemaContext
             );
 
             return response()->json([

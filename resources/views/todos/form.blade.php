@@ -622,10 +622,16 @@
     <script>
         var tdlDirty = false;
         function tdlCancel() {
-            if (tdlDirty && !confirm('You have unsaved changes. Are you sure you want to leave?')) {
+            if (!tdlDirty) {
+                window.location.href = '{{ route('todos.index') }}';
                 return;
             }
-            window.location.href = '{{ route('todos.index') }}';
+            window.erpPopup.warning('You have unsaved changes. Are you sure you want to leave?', {
+                showCancel: true,
+                confirmText: 'Leave Page',
+                cancelText: 'Stay',
+                onConfirm: function () { window.location.href = '{{ route('todos.index') }}'; }
+            });
         }
         function tdlCheckPastDate(val) {
             if (!val) return;

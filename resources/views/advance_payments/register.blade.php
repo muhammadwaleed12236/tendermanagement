@@ -113,16 +113,20 @@
                                             <th style="width:94px;">Contact No.</th>
                                             <th style="width:72px;">Cost Centre</th>
                                             <th>Department Name</th>
+                                            <th style="width:86px;">Reference No.</th>
                                             <th>Description</th>
                                             <th style="width:76px;">Debit (PKR)</th>
                                             <th style="width:76px;">Credit (PKR)</th>
                                             <th style="width:82px;">Outstanding (PKR)</th>
-                                            <th style="width:90px;">Action</th>
+                                            <th style="width:105px;">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse($transactions as $idx => $tx)
-                                            @php $sn = ($transactions->currentPage() - 1) * $transactions->perPage() + $idx + 1; @endphp
+                                            @php
+                                                $sn = ($transactions->currentPage() - 1) * $transactions->perPage() + $idx + 1;
+                                                $regRefLink = \App\Models\AdvanceTransaction::resolveReferenceLink($tx);
+                                            @endphp
                                             <tr>
                                                 <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
                                                 <td style="white-space:nowrap;">{{ $tx->transaction_date ? $tx->transaction_date->format('d-M-Y') : '-' }}</td>
@@ -130,15 +134,35 @@
                                                 <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
                                                 <td style="font-weight:700;color:#0052B4;">{{ $tx->display_cost_centre }}</td>
                                                 <td>{{ $tx->department?->name ?: '-' }}</td>
-                                                <td style="text-align:left;">{{ $tx->description }}</td>
+                                                <td>
+                                                    @if($regRefLink)
+                                                        <a href="{{ $regRefLink['url'] }}" title="{{ $regRefLink['title'] }}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:#EFF6FF;border:1px solid #93C5FD;color:#0866D9;font-weight:800;font-size:10.5px;text-decoration:none;white-space:nowrap;">
+                                                            <span>{{ $regRefLink['label'] }}</span>
+                                                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:8.5px;"></i>
+                                                        </a>
+                                                    @else
+                                                        {{ $tx->reference_no ?: '-' }}
+                                                    @endif
+                                                </td>
+                                                <td style="text-align:left;">
+                                                    {{ $tx->description }}
+                                                    @if($tx->remarks)
+                                                        <div style="font-size:10.5px;color:#475569;font-weight:600;margin-top:2px;">{{ $tx->remarks }}</div>
+                                                    @endif
+                                                </td>
                                                 <td class="adv-num adv-debit">{{ number_format($tx->debit_value, 2) }}</td>
                                                 <td class="adv-num adv-credit">{{ number_format($tx->credit_value, 2) }}</td>
                                                 <td class="adv-num adv-balance">{{ number_format($tx->outstanding_value, 2) }}</td>
                                                 <td style="white-space:nowrap;">
-                                                    <div style="display:inline-flex;align-items:center;gap:6px;">
+                                                    <div style="display:inline-flex;align-items:center;gap:5px;">
                                                         <a href="{{ route('advance-payments.transactions.show', $tx->id) }}" title="View Details" class="adv-icon-action adv-act-view">
                                                             <i class="fa-solid fa-eye"></i>
                                                         </a>
+                                                        @if($tx->attachment_path)
+                                                            <a href="{{ route('advance-payments.transactions.attachment', $tx->id) }}" target="_blank" title="View Attachment" class="adv-icon-action adv-act-doc">
+                                                                <i class="fa-solid fa-paperclip"></i>
+                                                            </a>
+                                                        @endif
                                                         @if($canWrite)
                                                             <a href="{{ route('advance-payments.transactions.edit', $tx->id) }}" title="Edit Entry" class="adv-icon-action adv-act-edit">
                                                                 <i class="fa-solid fa-pen-to-square"></i>
@@ -151,7 +175,7 @@
                                                                 <button type="button"
                                                                         title="Delete Entry"
                                                                         class="adv-icon-action adv-act-del"
-                                                                        onclick="const f=document.getElementById('del-adv-{{ $tx->id }}'); if (typeof window.openConfirmDeleteModal==='function') { window.openConfirmDeleteModal('Are you sure you want to delete advance entry {{ addslashes($tx->advance_no) }}?', () => f.submit()); } else if (confirm('Soft-delete advance entry {{ addslashes($tx->advance_no) }}?')) { f.submit(); }">
+                                                                        onclick="const f=document.getElementById('del-adv-{{ $tx->id }}'); window.openConfirmDeleteModal('Are you sure you want to delete advance entry {{ addslashes($tx->advance_no) }}?', () => f.submit());">
                                                                     <i class="fa-solid fa-trash-can"></i>
                                                                 </button>
                                                             </form>
@@ -160,7 +184,7 @@
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="11" style="text-align:center;padding:34px;color:#64748b;">No matching advance register records found.</td></tr>
+                                            <tr><td colspan="12" style="text-align:center;padding:34px;color:#64748b;">No matching advance register records found.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>

@@ -89,7 +89,8 @@
                                             <th style="width:94px;">Contact No.</th>
                                             <th style="width:72px;">Cost Centre</th>
                                             <th>Department Name</th>
-                                            <th>Description</th>
+                                            <th style="width:88px;">Ref. / Batch #</th>
+                                            <th>Description &amp; Remarks</th>
                                             <th style="width:76px;">Debit (PKR)</th>
                                             <th style="width:76px;">Credit (PKR)</th>
                                             <th style="width:84px;">Outstanding (PKR)</th>
@@ -103,6 +104,7 @@
                                                 $detailUrl = $tx->entry_source === \App\Models\AdvanceTransaction::SOURCE_RECEIVE_PAYMENT
                                                     ? route('advance-payments.receive-payment.show', $tx->id)
                                                     : route('advance-payments.transactions.show', $tx->id);
+                                                $txRefLink = \App\Models\AdvanceTransaction::resolveReferenceLink($tx);
                                             @endphp
                                             <tr>
                                                 <td style="font-weight:700;white-space:nowrap;">{{ str_pad((string) $sn, 2, '0', STR_PAD_LEFT) }}</td>
@@ -111,19 +113,41 @@
                                                 <td style="white-space:nowrap;">{{ $tx->display_contact_no }}</td>
                                                 <td style="font-weight:700;color:#0052B4;">{{ $tx->display_cost_centre }}</td>
                                                 <td>{{ $tx->department?->name ?: '-' }}</td>
-                                                <td style="text-align:left;">{{ $tx->description }}</td>
+                                                <td>
+                                                    @if($txRefLink)
+                                                        <a href="{{ $txRefLink['url'] }}" title="{{ $txRefLink['title'] }}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:#EFF6FF;border:1px solid #93C5FD;color:#0866D9;font-weight:800;font-size:10.5px;text-decoration:none;white-space:nowrap;">
+                                                            <span>{{ $txRefLink['label'] }}</span>
+                                                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:8.5px;"></i>
+                                                        </a>
+                                                    @else
+                                                        {{ $tx->reference_no ?: '-' }}
+                                                    @endif
+                                                </td>
+                                                <td style="text-align:left;">
+                                                    {{ $tx->description }}
+                                                    @if($tx->remarks)
+                                                        <div style="font-size:10.5px;color:#475569;font-weight:600;margin-top:2px;">{{ $tx->remarks }}</div>
+                                                    @endif
+                                                </td>
                                                 <td class="adv-num adv-debit">{{ number_format($tx->debit_value, 2) }}</td>
                                                 <td class="adv-num adv-credit">{{ number_format($tx->credit_value, 2) }}</td>
                                                 <td class="adv-num adv-balance">{{ number_format($tx->outstanding_value, 2) }}</td>
                                                 <td style="white-space:nowrap;">
-                                                    <a href="{{ $detailUrl }}" class="adv-icon-action adv-act-view" title="View Details">
-                                                        <i class="fa-solid fa-eye"></i>
-                                                    </a>
+                                                    <div style="display:inline-flex;align-items:center;gap:5px;">
+                                                        <a href="{{ $detailUrl }}" class="adv-icon-action adv-act-view" title="View Details">
+                                                            <i class="fa-solid fa-eye"></i>
+                                                        </a>
+                                                        @if($tx->attachment_path)
+                                                            <a href="{{ route('advance-payments.transactions.attachment', $tx->id) }}" target="_blank" class="adv-icon-action adv-act-doc" title="View Attachment">
+                                                                <i class="fa-solid fa-paperclip"></i>
+                                                            </a>
+                                                        @endif
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="11" style="text-align:center;padding:34px;color:#64748b;">
+                                                <td colspan="12" style="text-align:center;padding:34px;color:#64748b;">
                                                     No advance transactions recorded yet. Use <strong>Advance Register</strong> to create an entry.
                                                 </td>
                                             </tr>

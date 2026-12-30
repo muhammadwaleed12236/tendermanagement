@@ -523,6 +523,7 @@
         }
         .tdl-circle-btn:hover { transform: scale(1.07); filter: brightness(0.95); }
         .tdl-circle-view { background: #DBEAFE; color: #1D4ED8; }
+        .tdl-circle-rem  { background: #E0F2FE; color: #0284C7; }
         .tdl-circle-edit { background: #FEF9C3; color: #B45309; }
         .tdl-circle-del  { background: #FEE2E2; color: #DC2626; }
 
@@ -802,6 +803,14 @@
                                                 'remarks' => trim((string) ($todo->remarks ?? '')) ?: 'No remarks recorded.',
                                                 'edit_url' => route('todos.edit', $todo),
                                             ];
+                                            $remTaskPayload = [
+                                                'heading' => $effStatus === 'overdue' ? 'Overdue Task' : 'Upcoming Task',
+                                                'message' => $todo->title,
+                                                'dueDate' => $todo->due_date ? $todo->due_date->format('d M Y') : 'No due date',
+                                                'primaryUrl' => route('todos.edit', $todo),
+                                                'primaryText' => 'View Task',
+                                                'secondaryText' => 'Snooze',
+                                            ];
                                         @endphp
                                         <td class="left">
                                             <div style="font-weight:500; color:#0F172A;">{{ $todo->title }}</div>
@@ -865,6 +874,15 @@
 
                                         <td>
                                             <div class="tdl-act-group">
+                                                @if($todo->status !== 'completed')
+                                                    <button type="button"
+                                                            onclick='window.erpPopup.reminder(@json($remTaskPayload))'
+                                                            class="tdl-circle-btn tdl-circle-rem"
+                                                            title="Task Reminder">
+                                                        <i class="fa-solid fa-bell"></i>
+                                                    </button>
+                                                @endif
+
                                                 <button type="button"
                                                         onclick='tdlOpenViewModal(@json($viewTaskPayload))'
                                                         class="tdl-circle-btn tdl-circle-view"

@@ -25,6 +25,7 @@ class ChequeBatch extends Model
         'previous_os_date',
         'cash_advance_amount',
         'cash_advance_date',
+        'cash_advance_entries',
         'paid_amount',
         'paid_amount_date',
         'settle_advance',
@@ -39,6 +40,7 @@ class ChequeBatch extends Model
             'entry_date' => 'date',
             'previous_os_date' => 'date',
             'cash_advance_date' => 'date',
+            'cash_advance_entries' => 'array',
             'paid_amount_date' => 'date',
             'online_fee_per_cheque' => 'decimal:2',
             'previous_os_amount' => 'decimal:2',
@@ -83,6 +85,38 @@ class ChequeBatch extends Model
     public function agprEntries(): HasMany
     {
         return $this->hasMany(ChequeAgprEntry::class, 'cheque_batch_id')->orderBy('id');
+    }
+
+    /**
+     * Normalized list of Cash Advance Payment entries [{amount, date}].
+     */
+    public function cashAdvanceList(): array
+    {
+        $entries = is_array($this->cash_advance_entries) ? $this->cash_advance_entries : [];
+        $out = [];
+        foreach ($entries as $entry) {
+            $amt = \App\Services\ChequeReconciliationService::roundRupee((float) ($entry['amount'] ?? 0));
+            $date = !empty($entry['date']) ? trim((string) $entry['date']) : null;
+            if ($amt > 0 || $date) {
+                $out[] = ['amount' => $amt, 'date' => $date];
+            }
+        }
+        if (empty($out) && (float) ($this->cash_advance_amount ?? 0) > 0) {
+            $out[] = [
+                'amount' => \App\Services\ChequeReconciliationService::roundRupee((float) $this->cash_advance_amount),
+                'date' => $this->cash_advance_date?->format('Y-m-d'),
+            ];
+        }
+        return $out;
+    }
+
+    public function cashAdvanceTotal(): float
+    {
+        $sum = 0.0;
+        foreach ($this->cashAdvanceList() as $entry) {
+            $sum += (float) ($entry['amount'] ?? 0);
+        }
+        return \App\Services\ChequeReconciliationService::roundRupee($sum);
     }
 
     public function advanceSettlement()

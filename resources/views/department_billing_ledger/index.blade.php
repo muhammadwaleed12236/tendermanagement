@@ -1103,7 +1103,7 @@
                                                     <i class="fa-solid fa-pen"></i><span>Edit</span>
                                                 </button>
                                                 <button type="button"
-                                                        onclick="const f=document.getElementById('ledger-del-form-{{ $rowUid }}'); if(typeof window.openConfirmDeleteModal==='function'){window.openConfirmDeleteModal('Are you sure you want to delete this ledger record?',()=>f.submit());}else if(confirm('Delete this ledger record?')){f.submit();}"
+                                                        onclick="const f=document.getElementById('ledger-del-form-{{ $rowUid }}'); window.openConfirmDeleteModal('Are you sure you want to delete this ledger record?', () => f.submit());"
                                                         class="dbl-act-btn dbl-act-del" title="Delete Row">
                                                     <i class="fa-solid fa-trash-can"></i><span>Delete</span>
                                                 </button>
@@ -1283,11 +1283,7 @@
                     if (this.selectedTokens.length === 0) return;
                     const count = this.selectedTokens.length;
                     const submitForm = () => document.getElementById('ledger-bulk-delete-form').submit();
-                    if (typeof window.openConfirmDeleteModal === 'function') {
-                        window.openConfirmDeleteModal('Are you sure you want to delete ' + count + ' selected billing ledger record(s)?', submitForm);
-                    } else if (confirm('Are you sure you want to delete ' + count + ' selected billing ledger record(s)?')) {
-                        submitForm();
-                    }
+                    window.openConfirmDeleteModal('Are you sure you want to delete ' + count + ' selected billing ledger record(s)?', submitForm);
                 },
 
                 filterPopover: {

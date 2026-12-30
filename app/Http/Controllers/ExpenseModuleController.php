@@ -436,37 +436,116 @@ class ExpenseModuleController extends Controller
             }
         }
 
-        // Dynamic Title & Category-Specific Fields per PDF 1 Page 3
-        $dueStr = $due ? $due->format('M d, Y') : 'N/A';
+        // Dynamic Title & Category-Specific Fields + Exact Bank/Utility Brand Themes
+        $dueStr = $due ? $due->format('d M Y') : 'N/A';
         $amountMaskOrVal = fn (float $val) => $isAdmin ? ('Rs. ' . number_format($val, 0)) : '••••••';
+        $pendingOrTotal = $expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount;
 
         $modalTitle = 'Expense Payment Reminder';
         $subtitle = "Don't miss the due date to stay on schedule.";
         $fields = [];
+        $brandKey = 'expense_general';
+        $brandName = $catMeta['short'] ?? 'Expense';
+        $brandSub = '';
+        $cardLast4Clean = '';
+        $outstandingDisplay = $amountMaskOrVal($pendingOrTotal);
+        $minimumDueDisplay = 'N/A';
+        $bankLinkDisplay = $expense->payment_source ?: 'Bank Transfer';
+        $idLabel = 'Reference ID';
+        $idValue = $expense->voucher_no;
+        $consumerName = 'Al-Madina Enterprises';
+        $billingMonth = $meta['billing_month'] ?? ($due ? $due->format('M Y') : 'Current Cycle');
+        $afterDueDisplay = '—';
 
         if ($expense->module_category === 'credit_card_payments') {
-            $cardName = $meta['card_name'] ?? $expense->payee_name ?? 'Credit Card';
-            $last4 = $meta['card_last4'] ?? '';
+            $cardName = trim((string) ($meta['card_name'] ?? $expense->payee_name ?? 'Credit Card'));
+            $normCard = strtolower($cardName);
+            $last4Digits = substr(preg_replace('/\D/', '', (string) ($meta['card_last4'] ?? '')), -4);
+            $cardLast4Clean = $last4Digits;
+
+            if (str_contains($normCard, 'alfalah') || str_contains($normCard, 'premier')) {
+                $brandKey = 'alfalah_premier';
+                $brandName = 'Bank Alfalah';
+                $brandSub = 'Premier';
+            } elseif (str_contains($normCard, 'faysal') || str_contains($normCard, 'faisal')) {
+                $brandKey = 'faysal_bank';
+                $brandName = 'Faysal Bank';
+                $brandSub = 'Credit Card';
+            } elseif (str_contains($normCard, 'js')) {
+                $brandKey = 'js_bank';
+                $brandName = 'JS BANK';
+                $brandSub = 'Credit Card';
+            } elseif (str_contains($normCard, 'mcb')) {
+                $brandKey = 'mcb_bank';
+                $brandName = 'MCB Bank';
+                $brandSub = 'Credit Card';
+            } elseif (str_contains($normCard, 'silk') || str_contains($normCard, 'pink')) {
+                $brandKey = 'silkbank';
+                $brandName = str_contains($normCard, 'ubl') ? 'UBL (Silkbank)' : 'SILKBANK';
+                $brandSub = 'Credit Card';
+            } else {
+                $brandKey = 'default_card';
+                $brandName = $cardName ?: 'Credit Card';
+                $brandSub = 'Credit Card';
+            }
+
             $modalTitle = 'Credit Card Payment Reminder';
-            $subtitle = 'Your Credit Card payment is due! Don\'t miss the due date to avoid late charges.';
+            $subtitle = "Don't miss the due date to avoid late charges.";
+            $minimumDueVal = isset($meta['minimum_due']) && $meta['minimum_due'] !== '' ? (float) $meta['minimum_due'] : null;
+            $minimumDueDisplay = $minimumDueVal !== null ? $amountMaskOrVal($minimumDueVal) : '—';
+            $bankLinkDisplay = $last4Digits !== '' ? ('Ending in ****' . $last4Digits) : ($expense->payment_source ?: 'Linked Account');
+
             $fields = [
-                ['label' => 'Card Name', 'value' => $cardName . ($last4 ? " (•••• {$last4})" : '')],
+                ['label' => 'Card Name', 'value' => $brandName . ($last4Digits ? " (****{$last4Digits})" : '')],
                 ['label' => 'Due Date', 'value' => $dueStr],
-                ['label' => 'Outstanding Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
-                ['label' => 'Minimum Due Amount', 'value' => isset($meta['minimum_due']) && $meta['minimum_due'] !== '' ? $amountMaskOrVal((float) $meta['minimum_due']) : 'N/A'],
-                ['label' => 'Linked Bank Account', 'value' => ($expense->payment_source ?: 'Bank Transfer') . ($last4 ? " (****{$last4})" : '')],
+                ['label' => 'Outstanding Amount', 'value' => $outstandingDisplay],
+                ['label' => 'Minimum Due Amount', 'value' => $minimumDueDisplay],
+                ['label' => 'Bank Account Link', 'value' => $bankLinkDisplay],
             ];
         } elseif ($expense->module_category === 'utilities') {
-            $uType = $meta['utility_type'] ?? $expense->title ?? 'Utility';
-            $acc = $meta['consumer_number'] ?? '';
-            $modalTitle = "Utility Bill Reminder — {$uType}";
-            $subtitle = 'Utility bill payment schedule! Review consumer details before clearing dues.';
+            $uType = trim((string) ($meta['utility_type'] ?? $expense->payee_name ?? $expense->title ?? 'Utility'));
+            $normUtil = strtolower($uType);
+            $acc = trim((string) ($meta['consumer_number'] ?? ''));
+
+            if (str_contains($normUtil, 'electric') || $normUtil === 'ke' || str_contains($normUtil, 'k-electric')) {
+                $brandKey = 'k_electric';
+                $brandName = 'K-Electric';
+                $brandSub = 'K-Electric®';
+                $modalTitle = 'K-Electric Bill Payment Reminder';
+                $idLabel = 'Account No.';
+            } elseif (str_contains($normUtil, 'kw') || str_contains($normUtil, 'water') || str_contains($normUtil, 'sewer')) {
+                $brandKey = 'kwsc';
+                $brandName = 'KW&SC';
+                $brandSub = 'Karachi Water & Sewerage Corporation';
+                $modalTitle = 'Water & Sewerage Bill Payment Reminder';
+                $idLabel = 'Consumer No.';
+            } elseif (str_contains($normUtil, 'ssgc') || str_contains($normUtil, 'sui') || str_contains($normUtil, 'gas')) {
+                $brandKey = 'ssgc';
+                $brandName = 'SSGC';
+                $brandSub = 'Sui Southern Gas Company Limited';
+                $modalTitle = 'SSGC Gas Bill Payment Reminder';
+                $idLabel = 'Account No.';
+            } else {
+                $brandKey = 'default_utility';
+                $brandName = $uType ?: 'Utility Bill';
+                $brandSub = 'Utility Service Provider';
+                $modalTitle = "{$brandName} Bill Payment Reminder";
+                $idLabel = 'Account No.';
+            }
+
+            $subtitle = 'Pay your bill by the due date to avoid late payment surcharge and service interruption.';
+            $idValue = $acc !== '' ? $acc : $expense->voucher_no;
+            $consumerName = trim((string) ($meta['consumer_name'] ?? '')) ?: 'Al-Madina Enterprises';
+            $afterDueVal = isset($meta['after_due_amount']) && $meta['after_due_amount'] !== '' ? (float) $meta['after_due_amount'] : null;
+            $afterDueDisplay = $afterDueVal !== null ? $amountMaskOrVal($afterDueVal) : '—';
+
             $fields = [
-                ['label' => 'Utility Provider / Consumer ID', 'value' => $uType . ($acc ? " / {$acc}" : '')],
-                ['label' => 'Bill Due Date', 'value' => $dueStr],
-                ['label' => 'Payable Bill Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
-                ['label' => 'Billing Month', 'value' => $meta['billing_month'] ?? 'Current Cycle'],
-                ['label' => 'Payment Source Account', 'value' => $expense->payment_source ?: 'Not assigned'],
+                ['label' => $idLabel, 'value' => $idValue],
+                ['label' => 'Consumer Name', 'value' => $consumerName],
+                ['label' => 'Billing Month', 'value' => $billingMonth],
+                ['label' => 'Due Date', 'value' => $dueStr],
+                ['label' => 'Amount Due', 'value' => $outstandingDisplay],
+                ['label' => 'After Due Date', 'value' => $afterDueDisplay],
             ];
         } elseif ($expense->module_category === 'home_expenses') {
             $modalTitle = 'Home Expense Reminder';
@@ -474,7 +553,7 @@ class ExpenseModuleController extends Controller
             $fields = [
                 ['label' => 'Expense Title / Payee', 'value' => ($meta['expense_type'] ?? $expense->title) . (!empty($meta['paid_to_store']) ? ' — ' . $meta['paid_to_store'] : '')],
                 ['label' => 'Due Date', 'value' => $dueStr],
-                ['label' => 'Estimated / Fixed Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Estimated / Fixed Amount', 'value' => $outstandingDisplay],
                 ['label' => 'Frequency / Member', 'value' => ($meta['frequency'] ?? 'Scheduled') . (!empty($meta['household_member']) ? ' / ' . $meta['household_member'] : '')],
                 ['label' => 'Wallet / Bank', 'value' => $expense->payment_source ?: 'Cash / Household Wallet'],
             ];
@@ -484,7 +563,7 @@ class ExpenseModuleController extends Controller
             $fields = [
                 ['label' => 'Department & Cost Center', 'value' => ($expense->department?->name ?? 'Department') . ($expense->cost_centre ? " ({$expense->cost_centre})" : '')],
                 ['label' => 'Required By Date', 'value' => $dueStr],
-                ['label' => 'Requested Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Requested Amount', 'value' => $outstandingDisplay],
                 ['label' => 'Particulars Summary', 'value' => Str::limit($expense->description ?: $expense->title, 60)],
                 ['label' => 'Approving Authority', 'value' => $expense->approver?->name ?? ($expense->department?->head_of_department ?: 'Finance Admin')],
             ];
@@ -495,7 +574,7 @@ class ExpenseModuleController extends Controller
                 ['label' => 'Expense Category', 'value' => $meta['expense_category'] ?? $expense->title],
                 ['label' => 'Vendor / Payee', 'value' => $expense->payee_name ?: 'Vendor'],
                 ['label' => 'Due Date', 'value' => $dueStr],
-                ['label' => 'Payable Amount', 'value' => $amountMaskOrVal($expense->pending_amount_value > 0 ? $expense->pending_amount_value : (float) $expense->amount)],
+                ['label' => 'Payable Amount', 'value' => $outstandingDisplay],
                 ['label' => 'Dept / Office & Invoice Ref', 'value' => trim(($expense->department?->name ?? ($meta['department'] ?? 'Office')) . (!empty($meta['bill_invoice_number']) ? " (#{$meta['bill_invoice_number']})" : ''))],
             ];
         }
@@ -504,6 +583,20 @@ class ExpenseModuleController extends Controller
             'id' => $expense->id,
             'module_category' => $expense->module_category,
             'category_label' => $catMeta['label'],
+            'brand_key' => $brandKey,
+            'brand_name' => $brandName,
+            'brand_sub' => $brandSub,
+            'card_last4' => $cardLast4Clean,
+            'outstanding_display' => $outstandingDisplay,
+            'minimum_due_display' => $minimumDueDisplay,
+            'due_date_dmy' => $dueStr,
+            'bank_link_display' => $bankLinkDisplay,
+            'id_label' => $idLabel,
+            'id_value' => $idValue,
+            'consumer_name' => $consumerName,
+            'billing_month' => $billingMonth,
+            'amount_due_display' => $outstandingDisplay,
+            'after_due_display' => $afterDueDisplay,
             'modal_title' => $modalTitle,
             'subtitle' => $subtitle,
             'voucher_no' => $expense->voucher_no,
@@ -519,7 +612,10 @@ class ExpenseModuleController extends Controller
             'formatted_remaining' => $isAdmin ? ('PKR ' . number_format($expense->pending_amount_value, 2)) : '••••••',
             'payment_source' => $expense->payment_source ?: 'Bank Transfer',
             'status' => $expense->status,
-            'remind_before_days' => !empty($meta['remind_before_days']) || (bool) ($expense->reminder?->remind_before_days),
+            'remind_before_days' => array_key_exists('remind_before_days', $meta)
+                ? (bool) $meta['remind_before_days']
+                : ($expense->reminder ? (bool) $expense->reminder->remind_before_days : true),
+            'receipt_url' => $expense->receipt_file ? asset('storage/' . ltrim((string) $expense->receipt_file, '/')) : null,
             'detail_url' => route('expenses.module.show', [$expense->module_category, $expense->id]),
             'category_url' => route('expenses.module.category', $expense->module_category),
             'action_url' => route('expenses.module.reminders.action', $expense->id),
@@ -537,7 +633,7 @@ class ExpenseModuleController extends Controller
             'payment_date' => ['nullable', 'date'],
             'payment_reference' => ['nullable', 'string', 'max:120'],
             'receipt_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'snooze_mode' => ['nullable', Rule::in(['4_hours', 'tomorrow_morning', 'days'])],
+            'snooze_mode' => ['nullable', Rule::in(['1_hour', 'this_evening', 'tomorrow', '4_hours', 'tomorrow_morning', 'days'])],
             'snooze_days' => ['nullable', 'integer', 'min:1', 'max:30'],
             'remind_before_days' => ['nullable', 'boolean'],
         ]);
@@ -617,12 +713,17 @@ class ExpenseModuleController extends Controller
                 );
             });
         } elseif ($action === 'snooze') {
-            $mode = $validated['snooze_mode'] ?? '4_hours';
+            $mode = $validated['snooze_mode'] ?? '1_hour';
             $untilDt = match ($mode) {
-                'tomorrow_morning' => Carbon::tomorrow()->setTime(9, 0),
+                '1_hour' => Carbon::now()->addHour(),
+                'this_evening' => Carbon::today()->setTime(19, 0)->isPast() ? Carbon::now()->addHours(2) : Carbon::today()->setTime(19, 0),
+                'tomorrow', 'tomorrow_morning' => Carbon::tomorrow()->setTime(9, 0),
                 'days' => Carbon::now()->addDays((int) ($validated['snooze_days'] ?? 3)),
                 default => Carbon::now()->addHours(4),
             };
+            if ($expense->due_date && $expense->due_date->copy()->endOfDay()->gt(Carbon::now()) && $untilDt->gt($expense->due_date->copy()->endOfDay())) {
+                $untilDt = $expense->due_date->copy()->setTime(18, 0);
+            }
 
             $meta['reminder_snoozed_until'] = $untilDt->toDateString();
             unset($meta['reminder_dismissed']);
@@ -1135,8 +1236,8 @@ class ExpenseModuleController extends Controller
             'categories' => self::CATEGORIES,
             'nextFormId' => $this->nextFormId($category),
             'dropdownConfig' => $this->dropdownConfig(),
-            'utilityTypes' => $this->mergedOptions($category, 'utility_type', ExpenseModuleSetting::getList('utilities', 'utility_types', ['SSGC', 'K-Electric', 'Water', 'PTCL', 'Internet', 'Sewerage'])),
-            'cardBanks' => $this->mergedOptions($category, 'card_name', ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Meezan Bank', 'HBL', 'MCB', 'UBL'])),
+            'utilityTypes' => $this->mergedOptions($category, 'utility_type', ExpenseModuleSetting::getList('utilities', 'utility_types', ['K-Electric', 'KW&SC', 'SSGC', 'Water', 'PTCL', 'Internet', 'Sewerage'])),
+            'cardBanks' => $this->mergedOptions($category, 'card_name', ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Bank Alfalah Premier', 'Faysal Bank', 'JS Bank', 'MCB Bank', 'Silkbank', 'Meezan Bank', 'HBL', 'UBL', 'Bank Alfalah', 'Standard Chartered'])),
             'householdMembers' => $this->mergedOptions($category, 'household_member', ExpenseModuleSetting::getList('home_expenses', 'household_members', ['Family', 'Home'])),
             'officeCategories' => $this->mergedOptions($category, 'expense_category', ExpenseModuleSetting::getList('office_expenses', 'expense_categories', ['Maintenance', 'Stationery', 'IT & Computer', 'Utilities', 'Office Supplies'])),
             'isAdmin' => Auth::user()?->isAdmin() ?? false,
@@ -1621,8 +1722,8 @@ class ExpenseModuleController extends Controller
             'home_expense_types' => ExpenseModuleSetting::getList('home_expenses', 'expense_types', ['Groceries', 'Milk & Dairy Supplies', 'Internet Bill', 'Utility - Water Tanker', 'Household Maintenance', 'Medical', 'Education']),
             'household_members' => ExpenseModuleSetting::getList('home_expenses', 'household_members', ['Family', 'Home', 'Father', 'Mother', 'Personal']),
             'office_categories' => ExpenseModuleSetting::getList('office_expenses', 'expense_categories', ['Maintenance', 'Stationery', 'IT & Computer', 'Utilities', 'Office Supplies']),
-            'card_banks' => ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Meezan Bank', 'HBL', 'MCB', 'UBL', 'Bank Alfalah', 'Standard Chartered']),
-            'utility_types' => ExpenseModuleSetting::getList('utilities', 'utility_types', ['SSGC', 'K-Electric', 'Water', 'PTCL', 'Internet', 'Sewerage']),
+            'card_banks' => ExpenseModuleSetting::getList('credit_card_payments', 'card_banks', ['Bank Alfalah Premier', 'Faysal Bank', 'JS Bank', 'MCB Bank', 'Silkbank', 'Meezan Bank', 'HBL', 'UBL', 'Bank Alfalah', 'Standard Chartered']),
+            'utility_types' => ExpenseModuleSetting::getList('utilities', 'utility_types', ['K-Electric', 'KW&SC', 'SSGC', 'Water', 'PTCL', 'Internet', 'Sewerage']),
         ];
     }
 
@@ -1838,9 +1939,11 @@ class ExpenseModuleController extends Controller
                     'expense_date' => ['nullable', 'date'],
                     'utility_type' => ['required', 'string', 'max:100'],
                     'consumer_number' => ['nullable', 'string', 'max:100'],
+                    'consumer_name' => ['nullable', 'string', 'max:150'],
                     'billing_month' => ['nullable', 'string', 'max:50'],
                     'due_date' => ['required', 'date'],
                     'paid_amount' => ['required', 'numeric', 'min:0'],
+                    'after_due_amount' => ['nullable', 'numeric', 'min:0'],
                     'payment_date' => ['nullable', 'date'],
                 ];
                 break;
@@ -1922,7 +2025,7 @@ class ExpenseModuleController extends Controller
             'office_expenses' => ['expense_category', 'bill_invoice_number', 'department'],
             'department_daily_expenses' => ['entry_type'],
             'credit_card_payments' => ['card_name', 'card_last4', 'minimum_due'],
-            'utilities' => ['utility_type', 'consumer_number', 'billing_month'],
+            'utilities' => ['utility_type', 'consumer_number', 'consumer_name', 'billing_month', 'after_due_amount'],
             default => [],
         };
         foreach (array_merge($sharedMetaFields, $categoryFields) as $field) {

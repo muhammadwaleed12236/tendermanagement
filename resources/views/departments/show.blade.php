@@ -2123,7 +2123,7 @@
                               x-model="rawText"
                               @input="parsePasted()"
                               rows="2"
-                              placeholder="Paste Excel rows for {{ $department->code }} (Year, Quarter, Cost Center, Department, Account Head, Description, Original Budget, Expenditure, Released Budget, Released Budget Balance)..."
+                              placeholder="Paste strictly 9 Excel columns for {{ $department->code }}: Year, Quarter, Cost Center, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance..."
                               style="width: 100%; padding: 8px 11px; border: 1.5px solid #9DC0EC; border-radius: 9px; background: #FFFFFF; font-size: 12px; color: #0F172A; outline: none; line-height: 1.35;"></textarea>
                 </div>
 
@@ -2391,11 +2391,7 @@
                     if (this.selectedIds.length === 0) return;
                     const msg = `Are you sure you want to delete ${this.selectedIds.length} selected budget record(s)? Unselected records, the department, and records linked to existing bills are protected.`;
                     const submitDelete = () => document.getElementById('bulkHeadDeleteForm')?.submit();
-                    if (typeof window.openConfirmDeleteModal === 'function') {
-                        window.openConfirmDeleteModal(msg, submitDelete);
-                    } else if (confirm(msg)) {
-                        submitDelete();
-                    }
+                    window.openConfirmDeleteModal(msg, submitDelete);
                 }
             };
         }
@@ -2579,7 +2575,7 @@
             let headName = presetSelect.value === 'CUSTOM' ? customInput.value.trim() : presetSelect.value;
 
             if (!headName) {
-                alert('Please select or specify a Detail Object Head.');
+                window.erpPopup.warning('Please select or specify a Detail Object Head.');
                 return;
             }
 
@@ -2614,18 +2610,20 @@
             })
             .then(res => res.json())
             .then(res => {
+                const wasEdit = Boolean(editingHeadId);
                 btn.disabled = false;
                 if (res && res.success === false && res.message) {
-                    alert(res.message);
+                    window.erpPopup.warning(res.message);
                 } else {
                     resetHeadForm();
+                    window.erpPopup.success(wasEdit ? 'Budget head updated successfully.' : 'Budget head created successfully.');
                 }
                 loadBudgetHeads(deptId);
             })
             .catch(err => {
                 btn.disabled = false;
                 btn.textContent = editingHeadId ? 'Update Head' : '+ Add Head';
-                alert('Error saving budget head: ' + err.message);
+                window.erpPopup.warning('Error saving budget head: ' + err.message);
             });
         }
 
@@ -2643,21 +2641,19 @@
                 .then(res => res.json())
                 .then(res => {
                     if (res && res.success === false && res.message) {
-                        alert(res.message);
+                        window.erpPopup.warning(res.message);
+                    } else {
+                        window.erpPopup.success('Budget head removed successfully.');
                     }
                     if (currentModalDeptId) {
                         loadBudgetHeads(currentModalDeptId);
                     }
                 })
                 .catch(err => {
-                    alert('Error deleting head: ' + err.message);
+                    window.erpPopup.warning('Error deleting head: ' + err.message);
                 });
             };
-            if (typeof window.openConfirmDeleteModal === 'function') {
-                window.openConfirmDeleteModal('Are you sure you want to delete this record?', runDelete);
-            } else if (confirm('Are you sure you want to delete this Detail Object Head?')) {
-                runDelete();
-            }
+            window.openConfirmDeleteModal('Are you sure you want to delete this Detail Object Head?', runDelete);
         }
 
         function escapeHtml(text) {
@@ -2745,6 +2741,7 @@
                     formData.append('financial_year', this.financialYear);
                     formData.append('quarter', this.quarter);
                     formData.append('department_id', '{{ $department->id }}');
+                    formData.append('schema_context', 'dept_quarterly');
 
                     try {
                         const res = await fetch('{{ route("department-budgets.parse-excel") }}', {
@@ -2792,29 +2789,52 @@
                     this.parseError = '';
                     this.rows = [];
                     const lines = this.rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
-                    lines.forEach((line, idx) => {
+                    let hasDeptNameCol = false;
+                    for (let idx = 0; idx < lines.length; idx++) {
+                        const line = lines[idx];
                         const cols = line.split('\t').map(c => c.trim());
-                        if (idx === 0 && (/^(year|fy)$/i.test(cols[0] || '') || /cost\s*cent/i.test(cols[2] || '') || /account\s*head/i.test(cols[4] || ''))) {
-                            return;
+                        if (idx === 0 && (/^(year|fy)$/i.test(cols[0] || '') || /cost\s*cent/i.test(cols[2] || '') || /account\s*head/i.test(cols.join(' ')))) {
+                            hasDeptNameCol = cols.some(c => /department/i.test(c));
+                            const expHdrCount = hasDeptNameCol ? 10 : 9;
+                            if (cols.length !== expHdrCount) {
+                                this.parseError = `Column mismatch: Preview table requires strictly 9 columns (Year, Quarter, Cost Center, Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance). Found ${cols.length} header columns.`;
+                                this.rows = [];
+                                return;
+                            }
+                            continue;
                         }
                         const joined = cols.slice(0, 6).join(' ').toLowerCase();
-                        if (/\b(total|grand total|sub total)\b/.test(joined) && (!cols[2] || !cols[4])) {
+                        if (/\b(total|grand total|sub total)\b/.test(joined) && (!cols[2] || !cols[3])) {
+                            continue;
+                        }
+                        const expectedCols = hasDeptNameCol ? 10 : 9;
+                        if (cols.length !== expectedCols) {
+                            this.parseError = `Column mismatch on row ${idx + 1}: This table expects strictly ${expectedCols} columns (${hasDeptNameCol ? 'Year, Quarter, Cost Center, Department Name, ' : 'Year, Quarter, Cost Center, '}Account Head, Head Description, Original Budget, Expenditure, Released Budget, Balance). Found ${cols.length} columns.`;
+                            this.rows = [];
                             return;
                         }
-                        const orig = this.parseNumber(cols[6]);
-                        const exp = this.parseNumber(cols[7] || '0');
-                        const rel = this.parseNumber(cols[8]);
-                        const hasExplicitBal = cols[9] !== undefined && cols[9].trim() !== '';
-                        const bal = hasExplicitBal ? this.parseNumber(cols[9]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+                        const offset = hasDeptNameCol ? 1 : 0;
+                        const orig = this.parseNumber(cols[5 + offset]);
+                        const exp = this.parseNumber(cols[6 + offset] === '' ? '0' : cols[6 + offset]);
+                        const rel = this.parseNumber(cols[7 + offset]);
+                        const hasExplicitBal = cols[8 + offset] !== undefined && cols[8 + offset].trim() !== '';
+                        const bal = hasExplicitBal ? this.parseNumber(cols[8 + offset]) : (Number.isFinite(rel) && Number.isFinite(exp) ? Math.max(0, rel - exp) : NaN);
+                        const headDesc = cols[4 + offset] || '';
+
+                        if (/^[\d,\.\s\-]+$/.test(headDesc)) {
+                            this.parseError = `Column alignment mismatch on row ${idx + 1}: Head Description cannot be numeric ('${headDesc}'). Remove extra/mismatched columns.`;
+                            this.rows = [];
+                            return;
+                        }
 
                         this.rows.push({
                             _id: this.nextId++,
                             year: String(cols[0] || this.financialYear).replace(/^\s*FY\s+/i, '').trim() || this.financialYear,
                             quarter: cols[1] || this.quarter,
                             cost_center: (cols[2] || '').toUpperCase(),
-                            department_name: cols[3] || lockedName,
-                            account_head: (cols[4] || '').toUpperCase(),
-                            head_description: cols[5] || '',
+                            department_name: hasDeptNameCol ? (cols[3] || lockedName) : lockedName,
+                            account_head: (cols[3 + offset] || '').toUpperCase(),
+                            head_description: headDesc,
                             original_budget: Number.isFinite(orig) ? orig : 0,
                             expenditure: Number.isFinite(exp) ? exp : 0,
                             released_budget: Number.isFinite(rel) ? rel : 0,
@@ -2824,7 +2844,7 @@
                             _rawColCount: cols.length,
                             error: '',
                         });
-                    });
+                    }
                     this.revalidateAll();
                 },
 

@@ -299,4 +299,9 @@ class Company extends Model
     {
         return $this->hasMany(Bill::class);
     }
+
+    public function documentDesigns(): HasMany
+    {
+        return $this->hasMany(CompanyDocumentDesign::class);
+    }
 }
