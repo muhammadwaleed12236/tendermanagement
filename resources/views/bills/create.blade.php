@@ -556,6 +556,36 @@
             box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.13);
         }
 
+        .erp-main-content .bill-input.is-bill-has-no,
+        .bill-input.is-bill-has-no {
+            border-color: #16A34A !important;
+            background-color: #F0FDF4 !important;
+            color: #15803D !important;
+            font-weight: 800 !important;
+        }
+        .erp-main-content .bill-input.is-bill-has-no:focus,
+        .bill-input.is-bill-has-no:focus {
+            border-color: #15803D !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16) !important;
+        }
+        .erp-main-content .bill-input.is-bill-empty,
+        .bill-input.is-bill-empty {
+            border-color: #DC2626 !important;
+            background-color: #FEF2F2 !important;
+            color: #B91C1C !important;
+            font-weight: 800 !important;
+        }
+        .erp-main-content .bill-input.is-bill-empty::placeholder,
+        .bill-input.is-bill-empty::placeholder {
+            color: #DC2626 !important;
+            opacity: 0.72;
+        }
+        .erp-main-content .bill-input.is-bill-empty:focus,
+        .bill-input.is-bill-empty:focus {
+            border-color: #DC2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+        }
+
         .bill-help {
             margin-top: 3px;
             font-size: 10.5px;
@@ -1313,7 +1343,7 @@
                                     </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
                                            value="{{ $initialBillNumber }}"
-                                           placeholder="Auto #" style="font-size: 12.5px;" class="bill-input text-center">
+                                           placeholder="Auto #" style="font-size: 12.5px;" class="bill-input text-center {{ trim((string) $initialBillNumber) !== '' ? 'is-bill-has-no' : 'is-bill-empty' }}">
                                 </div>
                                 <div>
                                     <label class="bill-field-label" for="invoice_date_input" style="display:flex;align-items:center;min-height:18px;">Bill Date <span class="bill-req">*</span></label>
@@ -2414,22 +2444,30 @@
             formDirty = true;
         }
 
+        function applyBillNoFieldStyle(billEl) {
+            if (!billEl) return;
+            const hasVal = (billEl.value || '').trim().length > 0;
+            billEl.style.borderColor = '';
+            billEl.classList.toggle('is-bill-has-no', hasVal);
+            billEl.classList.toggle('is-bill-empty', !hasVal);
+        }
+
         function syncCompanyBillSerial(companyId, isUserChange = true) {
             const billEl = document.getElementById('bill_number_input');
             const statusEl = document.getElementById('company_serial_status');
             if (!billEl || !statusEl) return;
 
             if (isEditMode) {
-                billEl.style.borderColor = '';
                 statusEl.innerHTML = '<span class="bill-serial-tip-btn is-muted"><i class="fa-solid fa-lock"></i><span class="bill-serial-tip-pop">Existing Bill # (Edit Mode)</span></span>';
+                applyBillNoFieldStyle(billEl);
                 return;
             }
 
             const info = companyId ? (companySerialMap[String(companyId)] || null) : null;
             if (!info) {
-                billEl.style.borderColor = '';
                 if (isUserChange) billEl.value = '';
                 statusEl.innerHTML = '<span class="bill-serial-tip-btn is-muted"><i class="fa-solid fa-circle-info"></i><span class="bill-serial-tip-pop">Select billing company to load free Bill No.</span></span>';
+                applyBillNoFieldStyle(billEl);
                 return;
             }
 
@@ -2438,17 +2476,17 @@
                 if (isUserChange || !initialHydrateState.has_old || !freeNos.includes(billEl.value.trim())) {
                     billEl.value = '';
                 }
-                billEl.style.borderColor = '#DC2626';
                 statusEl.innerHTML = '<a href="{{ route('bill-serials.index') }}" class="bill-serial-tip-btn is-danger" title="0 free Bill No. — Click to Add Serials"><i class="fa-solid fa-triangle-exclamation"></i><span class="bill-serial-tip-pop"><strong style="color:#FCA5A5;">0 Free Bill No.</strong><br>Click icon to add serials in Master Data.</span></a>';
+                applyBillNoFieldStyle(billEl);
                 return;
             }
 
-            billEl.style.borderColor = '';
             const curVal = billEl.value.trim();
             if (isUserChange || !curVal || !freeNos.includes(curVal)) {
                 billEl.value = info.next_bill_no || freeNos[0] || '';
             }
             statusEl.innerHTML = '<span class="bill-serial-tip-btn is-ok"><i class="fa-solid fa-circle-check"></i><span class="bill-serial-tip-pop"><strong style="color:#86EFAC;">Free: ' + info.free_count + '</strong> &bull; Next Serial: ' + (info.next_serial_no || '-') + '</span></span>';
+            applyBillNoFieldStyle(billEl);
         }
 
         function updateCompanyDetails(isUserChange = true) {
@@ -3285,6 +3323,13 @@
             syncHeadOfAccountHidden();
             if (typeof window.calcTotals === 'function') window.calcTotals();
             formDirty = false;
+
+            const billNoField = document.getElementById('bill_number_input');
+            if (billNoField) {
+                billNoField.addEventListener('input', () => applyBillNoFieldStyle(billNoField));
+                billNoField.addEventListener('change', () => applyBillNoFieldStyle(billNoField));
+                applyBillNoFieldStyle(billNoField);
+            }
 
             const excelTa = document.getElementById('excel_paste_input');
             if (excelTa) {

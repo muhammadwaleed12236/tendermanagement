@@ -210,8 +210,8 @@
         background: #e5e7eb;
         color: #000000;
         font-weight: 700;
-        font-size: 9.5pt;
-        padding: 7px 5px;
+        font-size: 9pt;
+        padding: 7px 3px;
         text-align: center;
         vertical-align: middle;
         border-top: 1.5px solid #000000;
@@ -236,6 +236,14 @@
         border-bottom: 1px solid #000000;
         border-right: 1.25px solid #000000;
         line-height: 1.32;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl thead th:nth-child(3),
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody td:nth-child(3) {
+        border-right: none;
+    }
+    .tpl-rizwan-autoes table.ra-unified-tbl thead th:nth-child(4),
+    .tpl-rizwan-autoes table.ra-unified-tbl tbody td:nth-child(4) {
+        border-left: 1.5px solid #000000;
     }
     .tpl-rizwan-autoes table.ra-unified-tbl.is-zebra tbody tr:nth-child(even) td {
         background: #f3f4f6;
@@ -265,8 +273,8 @@
         border-left: 1.5px solid #000000;
         border-right: 1.25px solid #000000;
         border-bottom: 1.25px solid #000000;
-        padding: 5px 8px;
-        font-size: 9.8pt;
+        padding: 5px 6px;
+        font-size: 9.2pt;
         color: #000000;
         text-align: right;
         vertical-align: middle;
@@ -277,7 +285,7 @@
         border-right: 1.5px solid #000000;
         border-bottom: 1.25px solid #000000;
         padding: 5px 8px;
-        font-size: 10pt;
+        font-size: 9.5pt;
         font-weight: 700;
         color: #000000;
         text-align: right;
@@ -288,7 +296,7 @@
     .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl tr.ra-total-row td.ra-hang-val {
         background: #e5e7eb;
         font-weight: 700;
-        font-size: 10.5pt;
+        font-size: 9.5pt;
         border-bottom: 1.5px solid #000000;
     }
     .tpl-rizwan-autoes table.ra-unified-tbl tfoot.ra-hang-tbl tr:last-child td.ra-hang-lbl {
@@ -622,10 +630,10 @@
         <table class="orig-items-table ra-grid-tbl is-zebra ra-unified-tbl">
             <colgroup>
                 <col style="width: 7%;">
-                <col style="width: 49%;">
-                <col style="width: 11%;">
-                <col style="width: 18%;">
-                <col style="width: 15%;">
+                <col style="width: 39%;">
+                <col style="width: 14%;">
+                <col style="width: 23%;">
+                <col style="width: 17%;">
             </colgroup>
             <thead>
                 <tr>
@@ -777,10 +785,10 @@
         <table class="orig-items-table ra-grid-tbl is-zebra ra-unified-tbl">
             <colgroup>
                 <col style="width: 7%;">
-                <col style="width: 49%;">
-                <col style="width: 11%;">
-                <col style="width: 18%;">
-                <col style="width: 15%;">
+                <col style="width: 39%;">
+                <col style="width: 14%;">
+                <col style="width: 23%;">
+                <col style="width: 17%;">
             </colgroup>
             <thead>
                 <tr>

@@ -144,27 +144,49 @@ class DepartmentController extends Controller
             ->filter()
             ->map(fn ($y) => DepartmentBudgetHeadQuarter::stripFyPrefix((string) $y))
             ->unique()
+            ->sortBy(fn ($y) => DepartmentBudgetHeadQuarter::normalizeYearKey((string) $y))
             ->values();
 
-        $requestedYear = DepartmentBudgetHeadQuarter::stripFyPrefix((string) $request->query('year', ''));
-        $selectedYear = $requestedYear !== ''
-            ? $requestedYear
-            : ($availableYears->last() ?? '2026-2027');
-        $selectedYearNorm = DepartmentBudgetHeadQuarter::normalizeYearKey($selectedYear);
+        $requestedYearRaw = trim((string) $request->query('year', ''));
+        $requestedYear = strtolower($requestedYearRaw) === 'all'
+            ? 'all'
+            : DepartmentBudgetHeadQuarter::stripFyPrefix($requestedYearRaw);
 
-        // Clean year-scoped consolidated metrics synced strictly across KPIs, 4-Quarter Summary, and Head Details
-        $yearBudgetHeads = $budgetHeads->filter(function ($h) use ($selectedYearNorm) {
-            return DepartmentBudgetHeadQuarter::normalizeYearKey((string) $h->year) === $selectedYearNorm;
-        })->values();
-        if ($yearBudgetHeads->isEmpty()) {
-            $yearBudgetHeads = $budgetHeads;
+        $hasBlankYearHeads = $budgetHeads->contains(fn ($h) => trim((string) $h->year) === '');
+        if ($requestedYear !== '') {
+            $selectedYear = $requestedYear;
+        } else {
+            // When heads span multiple years or include un-yeared entries (e.g. standard heads + POL heads), default to 'all' so totals match Budget Allocations
+            $selectedYear = ($availableYears->count() > 1 || ($availableYears->isNotEmpty() && $hasBlankYearHeads))
+                ? 'all'
+                : ($availableYears->last() ?? '2026-2027');
+        }
+        $selectedYearNorm = $selectedYear === 'all' ? 'ALL' : DepartmentBudgetHeadQuarter::normalizeYearKey($selectedYear);
+        $modalFinancialYear = ($selectedYear !== 'all' && preg_match('/\d{4}/', $selectedYear))
+            ? $selectedYear
+            : ($availableYears->last() ?? '2026-2027');
+
+        // Clean year-scoped (or All-Years consolidated) metrics synced strictly across KPIs, 4-Quarter Summary, and Head Details
+        if ($selectedYear === 'all') {
+            $yearBudgetHeads = $budgetHeads->values();
+        } else {
+            $yearBudgetHeads = $budgetHeads->filter(function ($h) use ($selectedYearNorm) {
+                return DepartmentBudgetHeadQuarter::normalizeYearKey((string) $h->year) === $selectedYearNorm;
+            })->values();
+            if ($yearBudgetHeads->isEmpty()) {
+                $yearBudgetHeads = $budgetHeads->values();
+            }
         }
 
         $activeHeadIds = $yearBudgetHeads->pluck('id')->all();
         $yearQuarterRows = DepartmentBudgetHeadQuarter::where('department_id', $department->id)
             ->whereIn('department_budget_head_id', $activeHeadIds)
-            ->get()
-            ->filter(fn (DepartmentBudgetHeadQuarter $q) => DepartmentBudgetHeadQuarter::normalizeYearKey($q->financial_year) === $selectedYearNorm);
+            ->get();
+        if ($selectedYear !== 'all') {
+            $yearQuarterRows = $yearQuarterRows->filter(
+                fn (DepartmentBudgetHeadQuarter $q) => DepartmentBudgetHeadQuarter::normalizeYearKey($q->financial_year) === $selectedYearNorm
+            );
+        }
 
         $maxImportedQuarter = (int) ($yearQuarterRows->max('quarter_number') ?? 0);
         if ($maxImportedQuarter === 0 && $yearBudgetHeads->isNotEmpty()) {
@@ -211,7 +233,9 @@ class DepartmentController extends Controller
                 ?? ((int) ($h->quarters->min('quarter_number') ?? 1)) ?: 1;
             $qOrigByQtr[$primaryQ] += (float) $h->original_budget;
 
-            $qRows = $h->quarters->filter(fn ($qr) => DepartmentBudgetHeadQuarter::normalizeYearKey($qr->financial_year) === $selectedYearNorm);
+            $qRows = ($selectedYear === 'all')
+                ? $h->quarters
+                : $h->quarters->filter(fn ($qr) => DepartmentBudgetHeadQuarter::normalizeYearKey($qr->financial_year) === $selectedYearNorm);
             if ($qRows->isNotEmpty()) {
                 $qRelSum = (float) $qRows->sum('released_budget');
                 // If stored quarter releases match head release (or multiple releases sum up), use each quarter's share; otherwise use consolidated head release on its active quarter so totals reconcile
@@ -253,9 +277,9 @@ class DepartmentController extends Controller
             $unreleased = round(max(0.0, $totalAllocated - $totalReleased), 2);
         }
 
-        $yParts = explode('-', $selectedYear);
-        $yStart = (int) ($yParts[0] ?? date('Y'));
-        $yEnd = (int) ($yParts[1] ?? ($yStart + 1));
+        $yParts = explode('-', $modalFinancialYear);
+        $yStart = (int) (preg_replace('/\D/', '', (string) ($yParts[0] ?? '')) ?: date('Y'));
+        $yEnd = isset($yParts[1]) && preg_match('/\d{4}/', $yParts[1]) ? (int) $yParts[1] : ($yStart + 1);
         $fiscalDates = [
             1 => sprintf('01-Jul-%d', $yStart),
             2 => sprintf('01-Oct-%d', $yStart),
@@ -425,8 +449,10 @@ class DepartmentController extends Controller
             'availableReleased',
             'unreleased',
             'budgetHeads',
+            'yearBudgetHeads',
             'availableYears',
             'selectedYear',
+            'modalFinancialYear',
             'selectedQuarter',
             'latestQuarterText',
             'nextQuarterLabel',
@@ -467,8 +493,11 @@ class DepartmentController extends Controller
     public function exportReport(Request $request, Department $department)
     {
         $budgetHeads = $this->resolveConsolidatedBudgetHeads($department);
-        $requestedYear = DepartmentBudgetHeadQuarter::stripFyPrefix((string) $request->query('year', ''));
-        if ($requestedYear !== '') {
+        $requestedYearRaw = trim((string) $request->query('year', ''));
+        $requestedYear = strtolower($requestedYearRaw) === 'all'
+            ? 'all'
+            : DepartmentBudgetHeadQuarter::stripFyPrefix($requestedYearRaw);
+        if ($requestedYear !== '' && $requestedYear !== 'all') {
             $yearNorm = DepartmentBudgetHeadQuarter::normalizeYearKey($requestedYear);
             $filtered = $budgetHeads->filter(fn ($h) => DepartmentBudgetHeadQuarter::normalizeYearKey((string) $h->year) === $yearNorm)->values();
             if ($filtered->isNotEmpty()) {

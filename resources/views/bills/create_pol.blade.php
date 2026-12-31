@@ -300,6 +300,38 @@
             box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.13);
         }
 
+        .erp-main-content .pol-input.is-bill-has-no,
+        .pol-input.is-bill-has-no {
+            border-color: #16A34A !important;
+            background-color: #F0FDF4 !important;
+            color: #15803D !important;
+            font-weight: 800 !important;
+            text-align: center;
+        }
+        .erp-main-content .pol-input.is-bill-has-no:focus,
+        .pol-input.is-bill-has-no:focus {
+            border-color: #15803D !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16) !important;
+        }
+        .erp-main-content .pol-input.is-bill-empty,
+        .pol-input.is-bill-empty {
+            border-color: #DC2626 !important;
+            background-color: #FEF2F2 !important;
+            color: #B91C1C !important;
+            font-weight: 800 !important;
+            text-align: center;
+        }
+        .erp-main-content .pol-input.is-bill-empty::placeholder,
+        .pol-input.is-bill-empty::placeholder {
+            color: #DC2626 !important;
+            opacity: 0.72;
+        }
+        .erp-main-content .pol-input.is-bill-empty:focus,
+        .pol-input.is-bill-empty:focus {
+            border-color: #DC2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+        }
+
         .pol-top-row {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
@@ -776,7 +808,7 @@
                                         <span>Bill # <span class="text-red-600">*</span></span>
                                     </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
-                                           value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input">
+                                           value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input {{ trim((string) old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? ''))) !== '' ? 'is-bill-has-no' : 'is-bill-empty' }}">
                                 </div>
                                 <div class="pol-span-3">
                                     <label class="pol-field-label" for="invoice_date_input">Bill Date <span class="text-red-600">*</span></label>
@@ -1043,6 +1075,14 @@
             if (typeof calcTotals === 'function') calcTotals();
         }
 
+        function applyPolBillNoFieldStyle(billEl) {
+            if (!billEl) return;
+            const hasVal = (billEl.value || '').trim().length > 0;
+            billEl.style.borderColor = '';
+            billEl.classList.toggle('is-bill-has-no', hasVal);
+            billEl.classList.toggle('is-bill-empty', !hasVal);
+        }
+
         function syncPolCompanySerialStatus(companyId, isUserChange = true) {
             const billEl = document.getElementById('bill_number_input');
             const inlineEl = document.getElementById('pol_inline_bill_no');
@@ -1050,16 +1090,16 @@
             if (!billEl || !statusEl) return;
 
             if (polIsEditMode) {
-                billEl.style.borderColor = '';
                 statusEl.innerHTML = '<span class="pol-serial-tip-btn is-muted"><i class="fa-solid fa-lock"></i><span class="pol-serial-tip-pop">Edit Mode (Existing Bill #)</span></span>';
+                applyPolBillNoFieldStyle(billEl);
                 return;
             }
 
             const info = companyId ? (polCompanySerialMap[String(companyId)] || null) : null;
             if (!info) {
-                billEl.style.borderColor = '';
                 if (isUserChange) billEl.value = '';
                 statusEl.innerHTML = '<span class="pol-serial-tip-btn is-muted"><i class="fa-solid fa-circle-info"></i><span class="pol-serial-tip-pop">Select POL company to load free Bill No.</span></span>';
+                applyPolBillNoFieldStyle(billEl);
                 return;
             }
 
@@ -1069,18 +1109,18 @@
                     billEl.value = '';
                 }
                 if (inlineEl) inlineEl.value = billEl.value;
-                billEl.style.borderColor = '#DC2626';
                 statusEl.innerHTML = '<a href="{{ route('bill-serials.index') }}" class="pol-serial-tip-btn is-danger" title="0 free Bill No. — Click to Add Serials"><i class="fa-solid fa-triangle-exclamation"></i><span class="pol-serial-tip-pop"><strong style="color:#FCA5A5;">0 Free Bill No.</strong><br>Click icon to add serials in Master Data.</span></a>';
+                applyPolBillNoFieldStyle(billEl);
                 return;
             }
 
-            billEl.style.borderColor = '';
             const curVal = billEl.value.trim();
             if (isUserChange || !curVal || !freeNos.includes(curVal)) {
                 billEl.value = info.next_bill_no || freeNos[0] || '';
             }
             if (inlineEl) inlineEl.value = billEl.value;
             statusEl.innerHTML = '<span class="pol-serial-tip-btn is-ok"><i class="fa-solid fa-circle-check"></i><span class="pol-serial-tip-pop"><strong style="color:#86EFAC;">Free: ' + info.free_count + '</strong> &bull; Next Serial: ' + (info.next_serial_no || '-') + '</span></span>';
+            applyPolBillNoFieldStyle(billEl);
         }
 
         function updatePolCompanyContext(isUserChange = true) {
@@ -1231,6 +1271,13 @@
             const initCcVal = @json(old('cost_center', $isEdit ? ($bill->cost_center ?? '') : ''));
             const ccInput = document.getElementById('cost_center_input');
             if (ccInput && initCcVal) ccInput.value = initCcVal;
+
+            const billNoField = document.getElementById('bill_number_input');
+            if (billNoField) {
+                billNoField.addEventListener('input', () => applyPolBillNoFieldStyle(billNoField));
+                billNoField.addEventListener('change', () => applyPolBillNoFieldStyle(billNoField));
+                applyPolBillNoFieldStyle(billNoField);
+            }
         });
     </script>
 

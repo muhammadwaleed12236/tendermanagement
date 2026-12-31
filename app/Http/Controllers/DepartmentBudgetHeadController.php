@@ -19,10 +19,10 @@ class DepartmentBudgetHeadController extends Controller
      */
     public function index(Department $department, Request $request)
     {
-        $year = $request->get('year', '2026');
+        $year = $request->get('year', '');
         $heads = $department->budgetHeads()
             ->where(function ($q) use ($year) {
-                if ($year) {
+                if ($year && strtolower((string) $year) !== 'all') {
                     $q->where('year', $year);
                 }
             })

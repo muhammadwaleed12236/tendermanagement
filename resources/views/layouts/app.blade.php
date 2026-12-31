@@ -2104,7 +2104,7 @@
                     font-size: var(--erp-font-size) !important;
                     font-weight: var(--erp-body-weight) !important;
                 }
-                .erp-main-content h1:not(.orig-doc-wrap h1), .erp-main-content .erp-title-heading {
+                .erp-main-content h1:not(.orig-doc-wrap h1):not(.dash-greeting-text), .erp-main-content .erp-title-heading {
                     font-size: var(--erp-heading-size) !important;
                     font-weight: var(--erp-heading-weight) !important;
                 }

@@ -120,7 +120,17 @@ class BillController extends Controller
                 'printed_count' => $printedBills->count(),
                 'total_count' => $coBills->count(),
             ];
-        })->filter(fn ($card) => $card['total_count'] > 0 || $card['company']->is_default)->values();
+        })->filter(fn ($card) => $card['total_count'] > 0 || $card['company']->is_default)
+          ->sort(function ($a, $b) {
+              if ($a['ready_count'] !== $b['ready_count']) {
+                  return $b['ready_count'] <=> $a['ready_count'];
+              }
+              if ($a['printed_count'] !== $b['printed_count']) {
+                  return $b['printed_count'] <=> $a['printed_count'];
+              }
+              return strcmp((string) $a['company']->company_name, (string) $b['company']->company_name);
+          })
+          ->values();
 
         // Include any bills without a company under an Unassigned card if present
         $unassignedBills = $allQueueBills->whereNull('company_id')->values();

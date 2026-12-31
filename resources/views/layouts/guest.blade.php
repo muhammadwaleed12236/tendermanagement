@@ -75,30 +75,31 @@
                 opacity: 0;
             }
 
-            /* Left-Side Building Photo With Average Framing & Multi-Edge Atmospheric Fade */
+            /* Left-Side Building Photo Large Framing & Multi-Edge Atmospheric Fade */
             .login-building-bg {
                 position: fixed;
-                top: 86px;
-                left: 0;
-                width: 41%;
-                max-width: 545px;
-                height: calc(100vh - 150px);
-                max-height: 575px;
+                top: 66px;
+                left: -28px;
+                width: 34.5%;
+                min-width: 350px;
+                max-width: 480px;
+                height: calc(100vh - 94px);
+                max-height: 625px;
                 z-index: 0;
                 pointer-events: none;
                 background:
-                    linear-gradient(90deg, rgba(2, 16, 48, 0.16) 0%, rgba(2, 16, 48, 0.34) 58%, rgba(2, 18, 56, 0.94) 94%, #021238 100%),
-                    linear-gradient(180deg, rgba(3, 24, 70, 0.62) 0%, rgba(2, 18, 56, 0.10) 22%, rgba(2, 18, 56, 0.12) 76%, rgba(1, 10, 36, 0.88) 100%),
-                    url('{{ asset('images/almadina-building.jpg') }}') center center / cover no-repeat;
-                opacity: 0.74;
+                    linear-gradient(90deg, rgba(2, 16, 48, 0.00) 0%, rgba(2, 16, 48, 0.04) 44%, rgba(2, 18, 56, 0.68) 69%, rgba(2, 18, 56, 0.96) 87%, #021238 98%),
+                    linear-gradient(180deg, rgba(2, 18, 56, 0.34) 0%, rgba(2, 18, 56, 0.02) 15%, rgba(2, 18, 56, 0.02) 84%, rgba(1, 10, 36, 0.58) 100%),
+                    url('{{ asset('images/almadina-building.jpg') }}') 26% 38% / cover no-repeat;
+                opacity: 0.94;
                 transition: opacity 0.45s ease, filter 0.45s ease;
                 -webkit-mask-image:
-                    linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.90) 56%, rgba(0, 0, 0, 0.32) 84%, transparent 100%),
-                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 1) 82%, transparent 100%);
+                    linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.98) 54%, rgba(0, 0, 0, 0.46) 76%, transparent 96%),
+                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 8%, rgba(0, 0, 0, 1) 88%, transparent 100%);
                 -webkit-mask-composite: source-in;
                 mask-image:
-                    linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.90) 56%, rgba(0, 0, 0, 0.32) 84%, transparent 100%),
-                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 1) 82%, transparent 100%);
+                    linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.98) 54%, rgba(0, 0, 0, 0.46) 76%, transparent 96%),
+                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 8%, rgba(0, 0, 0, 1) 88%, transparent 100%);
                 mask-composite: intersect;
             }
             body.lamp-off .login-building-bg {
@@ -239,7 +240,8 @@
                 align-items: center;
                 justify-content: center;
                 width: 100%;
-                max-width: 590px;
+                max-width: 760px;
+                padding-left: clamp(165px, 13.5vw, 224px);
                 margin: 0 auto;
                 user-select: none;
             }
@@ -249,18 +251,18 @@
                 flex-direction: column;
                 align-items: center;
                 text-align: center;
-                margin-bottom: 24px;
+                margin-bottom: 30px;
                 position: relative;
-                z-index: 12;
+                z-index: 4;
             }
 
             .left-brand-logo-nobg {
-                height: 60px;
+                height: 62px;
                 width: auto;
                 object-fit: contain;
                 display: block;
                 margin-bottom: 6px;
-                filter: drop-shadow(0 3px 12px rgba(56, 189, 248, 0.42)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.60));
+                filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.92)) drop-shadow(0 3px 12px rgba(56, 189, 248, 0.45)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
             }
 
             .left-brand-title {
@@ -326,11 +328,11 @@
             /* Circular Luminous Backdrop Sphere Behind Lamp */
             .lamp-back-sphere {
                 position: absolute;
-                top: 68px;
+                top: 70px;
                 left: 50%;
                 transform: translateX(-50%);
-                width: 256px;
-                height: 256px;
+                width: 250px;
+                height: 250px;
                 border-radius: 9999px;
                 background: radial-gradient(circle at 50% 48%,
                     rgba(56, 189, 248, 0.44) 0%,
@@ -339,9 +341,10 @@
                     rgba(5, 36, 108, 0.14) 100%);
                 border: 1.5px solid rgba(110, 210, 255, 0.52);
                 box-shadow:
-                    0 0 70px rgba(14, 175, 255, 0.48),
-                    inset 0 0 38px rgba(96, 205, 255, 0.35);
+                    0 0 64px rgba(14, 175, 255, 0.46),
+                    inset 0 0 34px rgba(96, 205, 255, 0.34);
                 transition: all 0.42s ease;
+                pointer-events: none;
                 z-index: 2;
             }
 
@@ -359,13 +362,13 @@
             /* Thin orbital arc ring connecting the 7 surrounding tiles */
             .lamp-orbit-ring {
                 position: absolute;
-                top: 26px;
+                top: 21px;
                 left: 50%;
                 transform: translateX(-50%);
-                width: 372px;
-                height: 372px;
+                width: 368px;
+                height: 368px;
                 border-radius: 9999px;
-                border: 1.2px solid rgba(82, 200, 255, 0.28);
+                border: 1.2px solid rgba(82, 200, 255, 0.30);
                 mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 64%, transparent 82%);
                 -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 64%, transparent 82%);
                 pointer-events: none;
@@ -393,7 +396,8 @@
                     0 10px 20px rgba(0, 8, 28, 0.68),
                     inset 0 2px 4px rgba(255, 255, 255, 0.70);
                 color: #ffffff;
-                z-index: 6;
+                cursor: pointer;
+                z-index: 15;
                 transition: all 0.42s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
             }
             .orbit-tile svg {
@@ -433,22 +437,26 @@
                 color: #b7cae4;
             }
 
-            /* Strictly symmetric orbital arc placement around centered 58x58px tiles */
-            .tile-top        { top: 0px;   left: calc(50% - 29px); }
-            .tile-upper-l    { top: 48px;  left: calc(50% - 142px); }
-            .tile-upper-r    { top: 48px;  left: calc(50% + 84px); }
-            .tile-mid-l      { top: 136px; left: calc(50% - 200px); }
-            .tile-mid-r      { top: 136px; left: calc(50% + 142px); }
-            .tile-bot-l      { top: 230px; left: calc(50% - 214px); }
-            .tile-bot-r      { top: 230px; left: calc(50% + 156px); }
+            /* Strictly symmetric orbital arc placement with wide clearance around lamp sphere */
+            .tile-top        { top: -8px;  left: calc(50% - 29px); }
+            .tile-upper-l    { top: 44px;  left: calc(50% - 157px); }
+            .tile-upper-r    { top: 44px;  left: calc(50% + 99px); }
+            .tile-mid-l      { top: 138px; left: calc(50% - 209px); }
+            .tile-mid-r      { top: 138px; left: calc(50% + 151px); }
+            .tile-bot-l      { top: 233px; left: calc(50% - 204px); }
+            .tile-bot-r      { top: 233px; left: calc(50% + 146px); }
 
-            /* Lamp SVG stage aligned squarely along x = 50% */
+            /* Lamp SVG stage aligned squarely along x = 50% (pointer-events pass through to top orbital tiles) */
             .lamp-svg-stage {
                 position: relative;
                 z-index: 8;
                 width: 342px;
                 height: 392px;
                 margin: 12px auto 0;
+                pointer-events: none;
+            }
+            .lamp-svg-stage svg {
+                pointer-events: none;
             }
 
             /* Accessible Native Button Overlay Positioned Directly Over Pull Cord & Orange Ring */
@@ -461,6 +469,7 @@
                 background: transparent;
                 border: none;
                 cursor: pointer;
+                pointer-events: auto;
                 z-index: 20;
                 border-radius: 14px;
             }
@@ -713,12 +722,16 @@
             @media (max-width: 1060px) {
                 .login-building-bg {
                     width: 100%;
+                    min-width: 0;
                     max-width: none;
                     height: 55%;
                     bottom: auto;
                     opacity: 0.45;
                     -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 65%, transparent 100%);
                     mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 65%, transparent 100%);
+                }
+                .login-left-panel {
+                    padding-left: 0;
                 }
                 .login-stage {
                     grid-template-columns: 1fr;
@@ -817,7 +830,7 @@
             <!-- LEFT SIDE: BRAND STACK + INTERACTIVE 3D DESK LAMP & 7 FILLED BUSINESS ICONS + FEATURE TAGS -->
             <div class="login-left-panel">
                 <div class="left-brand-stack">
-                    <img src="{{ asset('images/ame-logo-outline.png') }}" alt="AME Logo" class="left-brand-logo-nobg">
+                    <img src="{{ asset('images/ame-logo-outline.png') }}?v=3" alt="AME Logo" class="left-brand-logo-nobg">
                     <div class="left-brand-title">Al-Madina Enterprises</div>
                     <div class="left-brand-sub">ERP System</div>
                     <div class="left-brand-pills">

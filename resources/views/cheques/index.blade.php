@@ -35,7 +35,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 9px;
+            gap: 12px;
             min-height: 114px;
             border-radius: 13px;
             background: linear-gradient(180deg, #FFFFFF 0%, #E7F2FF 100%);
@@ -466,16 +466,16 @@
             </div>
         </div>
 
-        <!-- Advance Payment Summary (Blue Curved Tab) -->
-        <div class="chq-section-card" style="display:flex;flex-direction:column;">
-            <div class="chq-section-bar">
+        <!-- Advance Payment Summary (Purple Curved Tab) -->
+        <div class="chq-section-card is-purple" style="display:flex;flex-direction:column;">
+            <div class="chq-section-bar-purple">
                 <div class="chq-tab-wrap">
-                    <div class="chq-tab-pill is-blue">
+                    <div class="chq-tab-pill is-purple">
                         <span class="chq-tab-ico"><i class="fa-solid fa-wallet"></i></span>
                         <span>Advance Payment Summary</span>
                     </div>
                     <svg width="26" height="44" viewBox="0 0 34 48" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#0866D9" />
+                        <path d="M0,0 L0,48 C15,48 19,0 34,0 Z" fill="#7C3AED" />
                     </svg>
                 </div>
             </div>

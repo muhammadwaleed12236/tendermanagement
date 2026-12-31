@@ -7,7 +7,8 @@
         default => ['key' => 'night', 'text' => 'Good Night', 'period' => 'Night', 'temp' => '24°C', 'cond' => 'Clear Night'],
     };
     $serverGreeting = $serverGreetingState['text'];
-    $clientDisplayName = 'Mr. Rizwanullah Khan';
+    $rawClientName = trim((string) ($user->name ?? ''));
+    $clientDisplayName = $rawClientName !== '' ? $rawClientName : 'Mr. Rizwanullah Khan';
     $firmTitle = ($user->company_name ?: 'Al-Madina Enterprises') . ' - ERP';
     $visibleQuickButtons = $quickAccessButtons->where('is_visible', true)->values();
     $canDashWelcome = $user->isAdmin() || $user->hasPermission('dashboard.welcome');
@@ -82,7 +83,7 @@
             align-items: stretch;
         }
         .erp-dash-row--hero {
-            grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+            grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
         }
         @media (max-width: 1120px) {
             .erp-dash-row,
@@ -229,19 +230,20 @@
         }
         .dash-welcome-banner {
             position: relative;
-            border-radius: 14px;
+            border-radius: 16px;
             border: 2px solid #7DD3FC;
             background:
-                radial-gradient(circle 260px at 78% 48%, rgba(250, 204, 21, 0.34) 0%, rgba(245, 158, 11, 0.16) 28%, rgba(14, 165, 233, 0.28) 56%, transparent 82%),
-                linear-gradient(135deg, #052D78 0%, #0D62DE 50%, #05317B 100%);
-            padding: 18px 20px;
+                radial-gradient(circle 250px at 74% 56%, rgba(250, 204, 21, 0.28) 0%, rgba(14, 165, 233, 0.28) 46%, transparent 80%),
+                radial-gradient(circle 190px at 44% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 72%),
+                linear-gradient(135deg, #03194F 0%, #094ABA 52%, #042264 100%);
+            padding: 20px 22px;
             color: #FFFFFF;
             overflow: hidden;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
-            gap: 16px;
-            min-height: 222px;
+            gap: 10px;
+            min-height: 254px;
             box-shadow:
                 0 0 32px rgba(56, 189, 248, 0.62),
                 0 16px 34px rgba(2, 18, 56, 0.45),
@@ -279,73 +281,80 @@
         .dash-welcome-left {
             position: relative;
             z-index: 6;
-            flex: 1 1 340px;
+            flex: 1 1 255px;
             min-width: 0;
+            padding-top: 30px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            justify-content: center;
+            gap: 0;
         }
-        .dash-greeting-bar {
+        .dash-top-pills {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            z-index: 8;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: nowrap;
-            gap: 10px 12px;
-            padding-bottom: 4px;
-            padding-right: clamp(14px, 2vw, 40px);
-            position: relative;
-            width: 100%;
-            box-sizing: border-box;
+            gap: 9px;
         }
-        @media (max-width: 1360px) {
-            .dash-greeting-bar {
-                padding-right: 12px;
-            }
-        }
-        @media (max-width: 820px) {
-            .dash-greeting-bar {
+        @media (max-width: 560px) {
+            .dash-top-pills {
+                top: 10px;
+                right: 10px;
+                gap: 6px;
                 flex-wrap: wrap;
-                padding-right: 0;
+                justify-content: flex-end;
+            }
+            .dash-welcome-left {
+                padding-top: 52px;
             }
         }
         .dash-greeting-row {
             display: inline-flex;
             align-items: center;
-            gap: 9px;
+            gap: clamp(9px, 0.9vw, 13px);
             flex-shrink: 0;
             position: relative;
             z-index: 2;
         }
         .dash-greeting-icon-box {
-            width: 32px;
-            height: 32px;
-            background: transparent;
-            border: none;
+            width: clamp(46px, 3.8vw, 54px);
+            height: clamp(46px, 3.8vw, 54px);
+            border-radius: 13px;
+            background: linear-gradient(155deg, rgba(16, 72, 184, 0.85) 0%, rgba(4, 24, 72, 0.96) 100%);
+            border: 1.5px solid rgba(147, 197, 253, 0.82);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.48);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.48));
-            transition: transform 0.35s ease, filter 0.35s ease;
+            transition: transform 0.35s ease, filter 0.35s ease, border-color 0.35s ease;
+        }
+        .dash-greeting-icon-box svg {
+            width: clamp(30px, 2.5vw, 36px);
+            height: clamp(30px, 2.5vw, 36px);
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.45));
         }
         .dash-greeting-vsep {
             width: 1px;
-            height: 22px;
-            background: linear-gradient(180deg, transparent 0%, rgba(186, 230, 253, 0.58) 50%, transparent 100%);
+            height: clamp(32px, 2.8vw, 40px);
+            background: linear-gradient(180deg, transparent 0%, rgba(186, 230, 253, 0.72) 50%, transparent 100%);
             flex-shrink: 0;
         }
         .dash-greeting-text {
-            font-size: clamp(16.5px, 1.32vw, 21px);
-            font-weight: 800;
-            line-height: 1.15;
+            font-size: clamp(21.5px, 1.9vw, 29px) !important;
+            font-weight: 800 !important;
+            line-height: 1.1 !important;
             letter-spacing: -0.02em;
             color: #FFFFFF;
-            text-shadow: 0 2px 6px rgba(0, 12, 42, 0.62);
+            text-shadow: 0 2px 8px rgba(0, 12, 42, 0.65);
             margin: 0;
             white-space: nowrap;
             display: inline-flex;
             align-items: baseline;
-            gap: 6px;
+            gap: 7px;
+            position: relative;
             transition: color 0.35s ease, text-shadow 0.35s ease;
         }
         .dash-greet-white {
@@ -357,122 +366,127 @@
             color: #FDE047;
             text-shadow: 0 2px 14px rgba(250, 204, 21, 0.42), 0 2px 4px rgba(0, 12, 42, 0.65);
         }
-        .dash-greet-gold::after {
-            content: "";
+        .dash-greet-arc {
             position: absolute;
-            left: -12px;
-            right: -3px;
-            bottom: -4px;
-            height: 2.5px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, rgba(253, 224, 71, 0) 0%, rgba(253, 224, 71, 0.92) 32%, rgba(245, 158, 11, 0.85) 82%, rgba(253, 224, 71, 0) 100%);
-            box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+            left: 10%;
+            right: -6px;
+            bottom: -10px;
+            width: 96%;
+            height: 10px;
             pointer-events: none;
+            overflow: visible;
         }
         .erp-dash-shell.lights-off .dash-greet-gold {
             color: #FDE047;
             text-shadow: 0 2px 14px rgba(250, 204, 21, 0.35), 0 2px 4px rgba(0, 8, 28, 0.72);
         }
-        .dash-night-moon-orb {
+        .dash-night-sky-moon {
             position: absolute;
-            top: 108px;
-            left: 56%;
-            width: 30px;
-            height: 30px;
-            border-radius: 999px;
-            background: radial-gradient(circle at 38% 35%, #FFFFFF 0%, #E0F2FE 55%, #93C5FD 100%);
-            box-shadow: 0 0 24px rgba(186, 230, 253, 0.85), 0 0 42px rgba(56, 189, 248, 0.45);
-            opacity: 0.68;
+            top: 4px;
+            left: 42%;
+            transform: translateX(-50%);
+            width: 172px;
+            height: 62px;
             pointer-events: none;
-            z-index: 1;
+            z-index: 2;
         }
         .dash-weather-tag {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 4px 12px 4px 9px;
-            border-radius: 999px;
-            background: rgba(4, 22, 66, 0.56);
-            border: 1.4px solid rgba(186, 230, 253, 0.52);
-            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.14), 0 3px 10px rgba(0, 12, 40, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            gap: 8px;
+            min-height: 44px;
+            padding: 8px 14px 8px 10px;
+            border-radius: 10px;
+            background: rgba(4, 22, 66, 0.74);
+            border: 1.5px solid rgba(147, 197, 253, 0.68);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(4px);
             flex-shrink: 0;
-            position: relative;
-            z-index: 6;
         }
         .dash-weather-temp {
-            font-size: 13.5px;
+            font-size: clamp(15px, 1.25vw, 18px);
             font-weight: 800;
             color: #FFFFFF;
             letter-spacing: -0.01em;
+            line-height: 1;
             white-space: nowrap;
         }
         .dash-weather-sep {
             width: 1px;
-            height: 19px;
-            background: rgba(147, 197, 253, 0.42);
+            height: 22px;
+            background: rgba(147, 197, 253, 0.50);
         }
         .dash-weather-city-wrap {
             display: flex;
             flex-direction: column;
-            line-height: 1.15;
+            justify-content: center;
+            gap: 2px !important;
+            row-gap: 2px !important;
+            line-height: 1.02;
             white-space: nowrap;
         }
         .dash-weather-city {
             font-size: 11px;
             font-weight: 800;
             color: #FFFFFF;
+            line-height: 1.05;
         }
         .dash-weather-cond {
             font-size: 9.5px;
             font-weight: 600;
             color: #BAE6FD;
+            line-height: 1.05;
         }
         .dash-client-name-row {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            font-size: 15px;
-            font-weight: 800;
+            gap: 9px;
+            font-size: clamp(15px, 1.32vw, 18.5px);
+            font-weight: 700;
             color: #FFFFFF;
-            margin: 2px 0 0;
+            margin: 12px 0 0;
+            line-height: 1.2;
             text-shadow: 0 1px 5px rgba(0, 10, 35, 0.6);
         }
-        .dash-welcome-sub {
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #E0F2FE;
-            margin: 0;
-            line-height: 1.35;
-            text-shadow: 0 1px 3px rgba(0, 12, 42, 0.5);
-        }
-        .dash-golden-swoosh {
-            width: 100%;
-            max-width: 390px;
-            height: 6px;
+        .dash-user-avatar-circle {
+            width: 23px;
+            height: 23px;
             border-radius: 999px;
-            background: linear-gradient(90deg, rgba(250, 204, 21, 0.92) 0%, rgba(245, 158, 11, 0.85) 38%, rgba(56, 189, 248, 0.45) 75%, transparent 100%);
-            box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
-            margin: 2px 0;
-            transition: background 0.35s ease, box-shadow 0.35s ease;
-        }
-        .erp-dash-shell.lights-off .dash-golden-swoosh {
-            background: linear-gradient(90deg, rgba(250, 204, 21, 0.62) 0%, rgba(56, 189, 248, 0.55) 55%, transparent 100%);
+            background: rgba(37, 117, 240, 0.62);
+            border: 1.2px solid rgba(147, 197, 253, 0.72);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+        }
+        .dash-welcome-sub {
+            font-size: clamp(12px, 0.96vw, 14.5px);
+            font-weight: 500;
+            color: #DCEEFF;
+            margin: 5px 0 0;
+            line-height: 1.35;
+            white-space: nowrap;
+            text-shadow: 0 1px 3px rgba(0, 12, 42, 0.5);
         }
         .dash-company-btn {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 16px;
-            border-radius: 10px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #DFF1FF 100%);
+            height: 42px;
+            padding: 5px 17px 5px 7px;
+            margin-top: 16px;
+            border-radius: 11px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E5F2FF 100%);
             border: 1.5px solid #BAE6FD;
-            color: #072A6E;
-            font-size: 13.5px;
+            color: #062156;
+            font-size: 14px;
             font-weight: 800;
             text-decoration: none;
             width: fit-content;
-            box-shadow: 0 6px 18px rgba(2, 16, 52, 0.30), 0 0 14px rgba(125, 211, 252, 0.55), inset 0 1px 0 #FFFFFF;
+            box-shadow: 0 6px 18px rgba(2, 16, 52, 0.30), 0 0 14px rgba(125, 211, 252, 0.50), inset 0 1px 0 #FFFFFF;
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
         .dash-company-btn:hover {
@@ -481,40 +495,40 @@
             box-shadow: 0 0 22px rgba(186, 230, 253, 0.90), 0 10px 24px rgba(2, 16, 52, 0.34);
         }
         .dash-company-btn-ico {
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
             border-radius: 8px;
-            background: linear-gradient(180deg, #1E88E5 0%, #0052B4 100%);
+            background: linear-gradient(180deg, #1E88E5 0%, #004BB5 100%);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 13px;
+            flex-shrink: 0;
         }
 
-        /* Light On/Off Switch inside Welcome Banner */
+        /* Light On/Off Switch inside Top-Right Pills */
         .dash-light-toggle-wrap {
-            position: absolute;
-            top: 13px;
-            right: 15px;
-            z-index: 8;
+            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 4px 8px 4px 12px;
+            gap: 9px;
+            min-height: 44px;
+            padding: 8px 10px 8px 14px;
             border-radius: 10px;
-            background: rgba(5, 22, 62, 0.72);
+            background: rgba(5, 22, 62, 0.74);
             border: 1.5px solid rgba(125, 211, 252, 0.72);
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.34);
             backdrop-filter: blur(4px);
             cursor: pointer;
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 800;
             color: #FFFFFF;
+            flex-shrink: 0;
         }
         .dash-toggle-track {
-            width: 34px;
-            height: 19px;
+            width: 36px;
+            height: 20px;
             border-radius: 999px;
             background: #22C55E;
             position: relative;
@@ -526,47 +540,48 @@
             box-shadow: none;
         }
         .dash-toggle-knob {
-            width: 15px;
-            height: 15px;
+            width: 16px;
+            height: 16px;
             border-radius: 999px;
             background: #FFFFFF;
             position: absolute;
             top: 2px;
-            left: 17px;
+            left: 18px;
             transition: left 0.25s ease;
         }
         .dash-toggle-track.is-off .dash-toggle-knob {
             left: 2px;
         }
 
-        /* Right Welcome Stage: 3D Desk Lamp SVG + Glowing Orbit Tiles */
+        /* Right Welcome Stage: Enlarged Centered-Right 3D Desk Lamp SVG + Fixed Large Icon Tiles */
         .dash-welcome-stage {
             position: relative;
-            z-index: 3;
-            width: 164px;
-            height: 158px;
+            z-index: 4;
+            width: clamp(228px, 19.2vw, 282px);
+            height: clamp(174px, 14.6vw, 200px);
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            margin-top: 22px;
+            margin-top: 44px;
+            margin-right: clamp(2px, 1.2vw, 18px);
         }
-        @media (max-width: 640px) {
+        @media (max-width: 680px) {
             .dash-welcome-stage {
                 display: none;
             }
         }
         .dash-lamp-backdrop-orb {
             position: absolute;
-            top: 20px;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
-            width: 132px;
-            height: 132px;
+            transform: translate(-50%, -49%);
+            width: clamp(146px, 12.6vw, 174px);
+            height: clamp(146px, 12.6vw, 174px);
             border-radius: 999px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(14, 118, 255, 0.35) 55%, rgba(5, 36, 108, 0.08) 100%);
-            border: 1.5px solid rgba(110, 210, 255, 0.56);
-            box-shadow: 0 0 34px rgba(14, 175, 255, 0.48), inset 0 0 22px rgba(125, 211, 252, 0.30);
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.44) 0%, rgba(14, 118, 255, 0.36) 56%, rgba(5, 36, 108, 0.08) 100%);
+            border: 1.5px solid rgba(147, 197, 253, 0.72);
+            box-shadow: 0 0 38px rgba(14, 175, 255, 0.48), inset 0 0 24px rgba(125, 211, 252, 0.30);
             transition: all 0.4s ease;
         }
         .erp-dash-shell.lights-off .dash-lamp-backdrop-orb {
@@ -576,19 +591,31 @@
         }
         .dash-float-badge {
             position: absolute;
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: linear-gradient(145deg, rgba(37, 138, 245, 0.94) 0%, rgba(6, 40, 112, 0.96) 100%);
-            border: 1.5px solid rgba(125, 211, 252, 0.95);
+            width: clamp(40px, 3.3vw, 47px);
+            height: clamp(40px, 3.3vw, 47px);
+            border-radius: 12px;
+            background: linear-gradient(155deg, rgba(27, 98, 224, 0.90) 0%, rgba(5, 31, 96, 0.96) 100%);
+            border: 1.6px solid rgba(147, 197, 253, 0.94);
             color: #FFFFFF;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
-            box-shadow: 0 0 16px rgba(0, 184, 255, 0.62), 0 6px 12px rgba(0, 10, 32, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.62);
-            animation: floatIconBob 3.6s ease-in-out infinite;
-            transition: all 0.35s ease;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.56), 0 8px 16px rgba(1, 10, 32, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.58);
+            animation: none !important;
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            z-index: 5;
+        }
+        .dash-float-badge svg {
+            width: clamp(20px, 1.7vw, 23px);
+            height: clamp(20px, 1.7vw, 23px);
+        }
+        .dash-lamp-svg {
+            width: clamp(152px, 13.2vw, 178px);
+            height: auto;
+            position: relative;
+            z-index: 3;
+            cursor: pointer;
+            overflow: visible;
         }
         .erp-dash-shell.lights-off .dash-float-badge {
             background: rgba(8, 34, 88, 0.85);
@@ -1236,124 +1263,200 @@
                 <!-- SECTION 01: Welcome Banner Animation + Light On/Off + Company Profile -->
                 @if($canDashWelcome)
                 <div class="dash-welcome-banner dash-animate-enter">
-                    <!-- Subtle Waves & Floating Particles -->
-                    <svg class="dash-welcome-waves" viewBox="0 0 680 220" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0,220 C160,150 280,190 420,120 C520,70 600,90 680,35 L680,220 Z" fill="#FFFFFF" fill-opacity="0.08"/>
-                        <path d="M120,220 C270,175 360,115 510,130 C590,138 640,95 680,68 L680,220 Z" fill="#FFFFFF" fill-opacity="0.10"/>
+                    <!-- Bottom Golden-to-Azure Ribbon Waves & Subtle Stars -->
+                    <svg class="dash-welcome-waves" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="dashWaveGoldArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#FDE047" stop-opacity="0"/>
+                                <stop offset="16%" stop-color="#FDE047" stop-opacity="0.95"/>
+                                <stop offset="34%" stop-color="#F59E0B" stop-opacity="0.88"/>
+                                <stop offset="56%" stop-color="#60A5FA" stop-opacity="0.72"/>
+                                <stop offset="85%" stop-color="#38BDF8" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="dashWaveRibbonFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.22"/>
+                                <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.14"/>
+                                <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.06"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M0,260 C165,222 300,248 440,192 C555,146 670,175 800,138 L800,260 Z" fill="url(#dashWaveRibbonFill)"/>
+                        <path d="M-20,250 C145,254 275,246 425,196 C545,156 675,180 820,204" stroke="url(#dashWaveGoldArc)" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+                        <path d="M-20,244 C150,260 290,238 435,188 C550,148 680,172 820,198" stroke="url(#dashWaveGoldArc)" stroke-width="1.5" fill="none" opacity="0.60"/>
                     </svg>
-                    <span class="dash-particle" style="width:7px;height:7px;top:24%;right:21%;"></span>
-                    <span class="dash-particle" style="width:5px;height:5px;top:72%;right:26%;animation-delay:0.8s;"></span>
-                    <span class="dash-particle" style="width:8px;height:8px;top:28%;right:6%;animation-delay:1.5s;"></span>
-                    <span class="dash-particle" style="width:5px;height:5px;bottom:20%;right:8%;animation-delay:2.1s;"></span>
+                    <span class="dash-particle" style="width:4px;height:4px;top:14%;left:18%;"></span>
+                    <span class="dash-particle" style="width:5px;height:5px;top:24%;right:21%;"></span>
+                    <span class="dash-particle" style="width:4px;height:4px;top:12%;left:62%;animation-delay:0.8s;"></span>
+                    <span class="dash-particle" style="width:6px;height:6px;top:28%;right:6%;animation-delay:1.5s;"></span>
+                    <span class="dash-particle" style="width:4px;height:4px;bottom:18%;right:9%;animation-delay:2.1s;"></span>
 
-                    <!-- Light On/Off Toggle Pill -->
-                    <button type="button"
-                            @click="toggleLight()"
-                            class="dash-light-toggle-wrap"
-                            title="Toggle Dashboard Light Glow & Shadows">
-                        <span x-text="lightOn ? 'Light On' : 'Light Off'">Light On</span>
-                        <span class="dash-toggle-track" :class="{ 'is-off': !lightOn }">
-                            <span class="dash-toggle-knob"></span>
-                        </span>
-                    </button>
+                    <!-- Top-Right Weather Pill + Light On/Off Switch -->
+                    <div class="dash-top-pills">
+                        <div class="dash-weather-tag">
+                            <svg x-show="greetingKey === 'morning'" width="26" height="26" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <radialGradient id="dwSunMorn" cx="42%" cy="38%" r="60%">
+                                        <stop offset="0%" stop-color="#FFFDE7"/>
+                                        <stop offset="45%" stop-color="#FDE047"/>
+                                        <stop offset="100%" stop-color="#F59E0B"/>
+                                    </radialGradient>
+                                </defs>
+                                <g fill="#FDE047">
+                                    <path d="M24 3L26.8 10.5H21.2L24 3Z"/>
+                                    <path d="M24 45L26.8 37.5H21.2L24 45Z"/>
+                                    <path d="M3 24L10.5 21.2V26.8L3 24Z"/>
+                                    <path d="M45 24L37.5 21.2V26.8L45 24Z"/>
+                                    <path d="M9.15 9.15L16.3 12.6L12.6 16.3L9.15 9.15Z"/>
+                                    <path d="M38.85 38.85L31.7 35.4L35.4 31.7L38.85 38.85Z"/>
+                                    <path d="M38.85 9.15L35.4 16.3L31.7 12.6L38.85 9.15Z"/>
+                                    <path d="M9.15 38.85L12.6 31.7L16.3 35.4L9.15 38.85Z"/>
+                                </g>
+                                <circle cx="24" cy="24" r="10.2" fill="url(#dwSunMorn)"/>
+                            </svg>
+                            <svg x-show="greetingKey === 'afternoon'" style="display:none;" width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <radialGradient id="dwSunAfter" cx="40%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#FFFDE7"/>
+                                        <stop offset="48%" stop-color="#FDE047"/>
+                                        <stop offset="100%" stop-color="#F59E0B"/>
+                                    </radialGradient>
+                                    <linearGradient id="dwCloudAfter" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                        <stop offset="100%" stop-color="#CBD5E1"/>
+                                    </linearGradient>
+                                </defs>
+                                <g fill="#FDE047">
+                                    <path d="M31 2.5L33.2 8.2H28.8L31 2.5Z"/>
+                                    <path d="M45 16L39.3 13.8V18.2L45 16Z"/>
+                                    <path d="M40.8 6.4L38.2 11.8L35.4 9.0L40.8 6.4Z"/>
+                                    <path d="M21.2 6.4L23.8 11.8L26.6 9.0L21.2 6.4Z"/>
+                                </g>
+                                <circle cx="31" cy="16" r="8.2" fill="url(#dwSunAfter)"/>
+                                <path d="M12.5 40H32.5C37.0 40 40.6 36.6 40.6 32.2C40.6 28.2 37.6 24.9 33.7 24.5C32.4 19.7 28.0 16.2 22.8 16.2C17.1 16.2 12.5 20.4 12.0 25.9C8.6 26.5 6.0 29.3 6.0 32.8C6.0 36.8 8.9 40 12.5 40Z" fill="url(#dwCloudAfter)"/>
+                            </svg>
+                            <svg x-show="greetingKey === 'evening'" style="display:none;" width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <linearGradient id="dwMoonEve" x1="15%" y1="10%" x2="85%" y2="90%">
+                                        <stop offset="0%" stop-color="#FFFDE7"/>
+                                        <stop offset="48%" stop-color="#FDE047"/>
+                                        <stop offset="100%" stop-color="#F59E0B"/>
+                                    </linearGradient>
+                                    <linearGradient id="dwCloudEve" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                        <stop offset="100%" stop-color="#CBD5E1"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M35.5 22C30.4 22 26.3 17.9 26.3 12.8C26.3 9.3 28.4 6.2 31.4 4.8C25.6 5.1 21.0 9.9 21.0 15.7C21.0 21.7 25.9 26.6 31.9 26.6C36.2 26.6 40.0 24.1 41.7 20.6C39.9 21.5 37.8 22 35.5 22Z" fill="url(#dwMoonEve)"/>
+                                <path d="M38.2 6.8L39.1 9.1L41.4 10.0L39.1 10.9L38.2 13.2L37.3 10.9L35.0 10.0L37.3 9.1L38.2 6.8Z" fill="#FEF08A"/>
+                                <path d="M12.0 40H32.0C36.6 40 40.2 36.6 40.2 32.2C40.2 28.2 37.2 24.9 33.3 24.5C32.0 19.7 27.6 16.2 22.4 16.2C16.7 16.2 12.1 20.4 11.6 25.9C8.2 26.5 5.6 29.3 5.6 32.8C5.6 36.8 8.5 40 12.0 40Z" fill="url(#dwCloudEve)"/>
+                            </svg>
+                            <svg x-show="greetingKey === 'night'" style="display:none;" width="27" height="27" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <linearGradient id="dwMoonNight" x1="15%" y1="10%" x2="85%" y2="90%">
+                                        <stop offset="0%" stop-color="#FFFDE7"/>
+                                        <stop offset="45%" stop-color="#FDE047"/>
+                                        <stop offset="100%" stop-color="#F59E0B"/>
+                                    </linearGradient>
+                                    <linearGradient id="dwCloudNight" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                        <stop offset="100%" stop-color="#CBD5E1"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M31.5 29C24.8 29 19.4 23.6 19.4 16.9C19.4 12.1 22.2 7.9 26.3 5.9C18.6 6.3 12.5 12.7 12.5 20.5C12.5 28.6 19.1 35.1 27.2 35.1C32.9 35.1 37.8 31.8 40.2 27C37.6 28.3 34.7 29 31.5 29Z" fill="url(#dwMoonNight)"/>
+                                <path d="M34.2 10.5L35.4 13.7L38.6 14.9L35.4 16.1L34.2 19.3L33.0 16.1L29.8 14.9L33.0 13.7L34.2 10.5Z" fill="#FEF08A"/>
+                                <path d="M9.5 41H25.2C28.8 41 31.6 38.3 31.6 34.8C31.6 31.6 29.2 29.0 26.1 28.7C25.1 24.9 21.6 22.1 17.5 22.1C13.0 22.1 9.4 25.5 9.0 29.8C6.3 30.3 4.2 32.6 4.2 35.4C4.2 38.5 6.6 41 9.5 41Z" fill="url(#dwCloudNight)"/>
+                            </svg>
+                            <span class="dash-weather-temp" x-text="weatherTemp">{{ $serverGreetingState['temp'] }}</span>
+                            <span class="dash-weather-sep"></span>
+                            <span class="dash-weather-city-wrap">
+                                <span class="dash-weather-city">Karachi</span>
+                                <span class="dash-weather-cond" x-text="weatherCond">{{ $serverGreetingState['cond'] }}</span>
+                            </span>
+                        </div>
 
-                    <!-- Soft Sky Night Moon (Positioned cleanly behind text/pills in sky) -->
-                    <span x-show="greetingKey === 'night'" style="display:none;" class="dash-night-moon-orb" aria-hidden="true"></span>
+                        <button type="button"
+                                @click="toggleLight()"
+                                class="dash-light-toggle-wrap"
+                                title="Toggle Dashboard Light Glow & Shadows">
+                            <span x-text="lightOn ? 'Light On' : 'Light Off'">Light On</span>
+                            <span class="dash-toggle-track" :class="{ 'is-off': !lightOn }">
+                                <span class="dash-toggle-knob"></span>
+                            </span>
+                        </button>
+                    </div>
 
-                    <!-- Left: Dynamic Time Greeting + Karachi Weather Tag + Client Name + Welcome Text + Company Profile -->
+                    <!-- Top-Center Realistic Sun (Day) & Full Moon with Soft Backlit Clouds (Night/Evening) -->
+                    <svg x-show="greetingKey === 'morning' || greetingKey === 'afternoon'" style="display:none;" class="dash-night-sky-moon" viewBox="0 0 180 64" fill="none" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="dSkySunGlow" cx="50%" cy="46%" r="54%">
+                                <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.98"/>
+                                <stop offset="38%" stop-color="#FDE047" stop-opacity="0.62"/>
+                                <stop offset="72%" stop-color="#F59E0B" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="dSkySunBody" cx="38%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#FFFDF0"/>
+                                <stop offset="55%" stop-color="#FDE047"/>
+                                <stop offset="100%" stop-color="#F59E0B"/>
+                            </radialGradient>
+                            <linearGradient id="dSkyDayCloudL" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.50"/>
+                                <stop offset="65%" stop-color="#BAE6FD" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                            </linearGradient>
+                            <filter id="dSkyCloudSoftSun" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="2.4"/>
+                            </filter>
+                        </defs>
+                        <circle cx="90" cy="25" r="29" fill="url(#dSkySunGlow)"/>
+                        <circle cx="90" cy="25" r="13.5" fill="url(#dSkySunBody)"/>
+                        <g filter="url(#dSkyCloudSoftSun)">
+                            <path d="M22 49 C34 38 50 38 62 44 C70 35 84 37 92 48 Z" fill="url(#dSkyDayCloudL)"/>
+                            <path d="M90 50 C102 39 116 39 127 45 C135 37 150 39 158 50 Z" fill="url(#dSkyDayCloudL)"/>
+                        </g>
+                    </svg>
+
+                    <svg x-show="greetingKey === 'night' || greetingKey === 'evening'" style="display:none;" class="dash-night-sky-moon" viewBox="0 0 180 64" fill="none" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="dSkyMoonGlow" cx="50%" cy="46%" r="54%">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                                <stop offset="42%" stop-color="#E0F2FE" stop-opacity="0.58"/>
+                                <stop offset="76%" stop-color="#60A5FA" stop-opacity="0.20"/>
+                                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="dSkyMoonBody" cx="38%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="68%" stop-color="#E2E8F0"/>
+                                <stop offset="100%" stop-color="#CBD5E1"/>
+                            </radialGradient>
+                            <linearGradient id="dSkyMoonCloud" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.46"/>
+                                <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0"/>
+                            </linearGradient>
+                            <filter id="dSkyCloudBlur" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="2.6"/>
+                            </filter>
+                        </defs>
+                        <circle cx="90" cy="24" r="28" fill="url(#dSkyMoonGlow)"/>
+                        <circle cx="90" cy="24" r="13.5" fill="url(#dSkyMoonBody)"/>
+                        <circle cx="85" cy="20" r="2.4" fill="#94A3B8" opacity="0.45"/>
+                        <circle cx="94" cy="27" r="3.1" fill="#94A3B8" opacity="0.38"/>
+                        <circle cx="95.5" cy="18.5" r="1.5" fill="#94A3B8" opacity="0.35"/>
+                        <g filter="url(#dSkyCloudBlur)">
+                            <path d="M18 48 C30 37 47 36 60 42 C68 33 83 35 90 47 Z" fill="url(#dSkyMoonCloud)"/>
+                            <path d="M92 50 C104 38 119 38 131 44 C140 36 155 39 164 50 Z" fill="url(#dSkyMoonCloud)"/>
+                        </g>
+                    </svg>
+
+                    <!-- Left: Dynamic Time Greeting Box + User Name + Welcome Text + Company Profile -->
                     <div class="dash-welcome-left">
-                        <div class="dash-greeting-bar">
-                            <div class="dash-greeting-row">
-                                <div class="dash-greeting-icon-box" aria-hidden="true">
-                                    <!-- Morning: Plump Glowing Sun with 8 Tapered Triangular Rays -->
-                                    <svg x-show="greetingKey === 'morning'" width="32" height="32" viewBox="0 0 48 48" fill="none">
-                                        <defs>
-                                            <radialGradient id="dgSunMorning" cx="42%" cy="38%" r="60%">
-                                                <stop offset="0%" stop-color="#FFFDE7"/>
-                                                <stop offset="45%" stop-color="#FDE047"/>
-                                                <stop offset="100%" stop-color="#F59E0B"/>
-                                            </radialGradient>
-                                        </defs>
-                                        <g fill="#FDE047">
-                                            <path d="M24 3L26.8 10.5H21.2L24 3Z"/>
-                                            <path d="M24 45L26.8 37.5H21.2L24 45Z"/>
-                                            <path d="M3 24L10.5 21.2V26.8L3 24Z"/>
-                                            <path d="M45 24L37.5 21.2V26.8L45 24Z"/>
-                                            <path d="M9.15 9.15L16.3 12.6L12.6 16.3L9.15 9.15Z"/>
-                                            <path d="M38.85 38.85L31.7 35.4L35.4 31.7L38.85 38.85Z"/>
-                                            <path d="M38.85 9.15L35.4 16.3L31.7 12.6L38.85 9.15Z"/>
-                                            <path d="M9.15 38.85L12.6 31.7L16.3 35.4L9.15 38.85Z"/>
-                                        </g>
-                                        <circle cx="24" cy="24" r="10.2" fill="url(#dgSunMorning)" stroke="#F59E0B" stroke-width="0.8"/>
-                                    </svg>
-                                    <!-- Afternoon: Radiant Golden Sun + Prominent Rays Peeking Top-Left Behind Cloud -->
-                                    <svg x-show="greetingKey === 'afternoon'" style="display:none;" width="34" height="34" viewBox="0 0 48 48" fill="none">
-                                        <defs>
-                                            <radialGradient id="dgSunAfter" cx="40%" cy="35%" r="65%">
-                                                <stop offset="0%" stop-color="#FFFDE7"/>
-                                                <stop offset="48%" stop-color="#FDE047"/>
-                                                <stop offset="100%" stop-color="#F59E0B"/>
-                                            </radialGradient>
-                                            <linearGradient id="dgCloudAfter" x1="0%" y1="0%" x2="0%" y2="100%">
-                                                <stop offset="0%" stop-color="#FFFFFF"/>
-                                                <stop offset="78%" stop-color="#F1F5F9"/>
-                                                <stop offset="100%" stop-color="#CBD5E1"/>
-                                            </linearGradient>
-                                        </defs>
-                                        <g fill="#FDE047">
-                                            <path d="M16 2.5L18.2 8.2H13.8L16 2.5Z"/>
-                                            <path d="M2.5 16L8.2 13.8V18.2L2.5 16Z"/>
-                                            <path d="M6.4 6.4L11.8 9.0L9.0 11.8L6.4 6.4Z"/>
-                                            <path d="M25.6 6.4L23.0 11.8L20.2 9.0L25.6 6.4Z"/>
-                                            <path d="M6.4 25.6L9.0 20.2L11.8 23.0L6.4 25.6Z"/>
-                                        </g>
-                                        <circle cx="16" cy="16" r="8.2" fill="url(#dgSunAfter)"/>
-                                        <path d="M16 40H35.5C39.6 40 43 36.8 43 32.8C43 29.1 40.2 26.0 36.6 25.6C35.4 21.1 31.3 17.8 26.4 17.8C21.1 17.8 16.8 21.7 16.3 26.8C13.2 27.4 10.8 30.1 10.8 33.4C10.8 37.1 13.2 40 16 40Z" fill="url(#dgCloudAfter)"/>
-                                    </svg>
-                                    <!-- Evening: Bold Glowing Golden Crescent Moon + Twinkle Stars -->
-                                    <svg x-show="greetingKey === 'evening'" style="display:none;" width="32" height="32" viewBox="0 0 48 48" fill="none">
-                                        <defs>
-                                            <linearGradient id="dgMoonEve" x1="15%" y1="10%" x2="85%" y2="90%">
-                                                <stop offset="0%" stop-color="#FFFDE7"/>
-                                                <stop offset="45%" stop-color="#FDE047"/>
-                                                <stop offset="100%" stop-color="#F59E0B"/>
-                                            </linearGradient>
-                                        </defs>
-                                        <path d="M29.8 33.8C22.4 33.8 16.4 27.8 16.4 20.4C16.4 15.1 19.5 10.5 24 8.3C15.5 8.8 8.8 15.8 8.8 24.4C8.8 33.3 16 40.5 24.9 40.5C31.2 40.5 36.6 36.9 39.2 31.6C36.4 33 33.2 33.8 29.8 33.8Z" fill="url(#dgMoonEve)"/>
-                                        <path d="M31 11L32.4 14.6L36 16L32.4 17.4L31 21L29.6 17.4L26 16L29.6 14.6L31 11Z" fill="#FEF08A"/>
-                                        <path d="M38.5 20.5L39.4 22.8L41.7 23.7L39.4 24.6L38.5 26.9L37.6 24.6L35.3 23.7L37.6 22.8L38.5 20.5Z" fill="#FDE047"/>
-                                    </svg>
-                                    <!-- Night: Golden Crescent Moon + Twinkle Stars + Fluffy White Cloud -->
-                                    <svg x-show="greetingKey === 'night'" style="display:none;" width="34" height="34" viewBox="0 0 48 48" fill="none">
-                                        <defs>
-                                            <linearGradient id="dgMoonNight" x1="15%" y1="10%" x2="85%" y2="90%">
-                                                <stop offset="0%" stop-color="#FFFDE7"/>
-                                                <stop offset="48%" stop-color="#FDE047"/>
-                                                <stop offset="100%" stop-color="#F59E0B"/>
-                                            </linearGradient>
-                                            <linearGradient id="dgCloudNight" x1="0%" y1="0%" x2="0%" y2="100%">
-                                                <stop offset="0%" stop-color="#FFFFFF"/>
-                                                <stop offset="78%" stop-color="#F1F5F9"/>
-                                                <stop offset="100%" stop-color="#CBD5E1"/>
-                                            </linearGradient>
-                                        </defs>
-                                        <path d="M26.5 26.2C21.2 26.2 16.9 21.9 16.9 16.6C16.9 12.8 19.1 9.5 22.3 8C16.2 8.4 11.4 13.4 11.4 19.5C11.4 25.9 16.6 31.1 23 31.1C27.5 31.1 31.4 28.5 33.3 24.7C31.3 25.7 29 26.2 26.5 26.2Z" fill="url(#dgMoonNight)"/>
-                                        <path d="M31.8 9.2L32.8 11.8L35.4 12.8L32.8 13.8L31.8 16.4L30.8 13.8L28.2 12.8L30.8 11.8L31.8 9.2Z" fill="#FEF08A"/>
-                                        <path d="M16.8 40.5H34.2C38.1 40.5 41.2 37.5 41.2 33.7C41.2 30.2 38.6 27.3 35.1 26.9C33.9 22.8 30.1 19.8 25.5 19.8C20.5 19.8 16.4 23.5 15.9 28.4C12.9 28.9 10.6 31.4 10.6 34.4C10.6 37.8 13.4 40.5 16.8 40.5Z" fill="url(#dgCloudNight)"/>
-                                    </svg>
-                                </div>
-                                <span class="dash-greeting-vsep" aria-hidden="true"></span>
-                                <h1 class="dash-greeting-text">
-                                    <span class="dash-greet-white">Good</span>
-                                    <span class="dash-greet-gold" x-text="greetingPeriod">{{ $serverGreetingState['period'] }}</span>
-                                </h1>
-                            </div>
-
-                            <!-- Live Karachi Time-Based Weather Tag -->
-                            <div class="dash-weather-tag">
-                                <svg x-show="greetingKey === 'morning'" width="22" height="22" viewBox="0 0 48 48" fill="none">
+                        <div class="dash-greeting-row">
+                            <div class="dash-greeting-icon-box" aria-hidden="true">
+                                <!-- Morning: Plump Glowing Sun with Rays -->
+                                <svg x-show="greetingKey === 'morning'" viewBox="0 0 48 48" fill="none">
                                     <defs>
-                                        <radialGradient id="dwSunMorn" cx="42%" cy="38%" r="60%">
+                                        <radialGradient id="dgSunMorning" cx="42%" cy="38%" r="60%">
                                             <stop offset="0%" stop-color="#FFFDE7"/>
                                             <stop offset="45%" stop-color="#FDE047"/>
                                             <stop offset="100%" stop-color="#F59E0B"/>
@@ -1369,97 +1472,138 @@
                                         <path d="M38.85 9.15L35.4 16.3L31.7 12.6L38.85 9.15Z"/>
                                         <path d="M9.15 38.85L12.6 31.7L16.3 35.4L9.15 38.85Z"/>
                                     </g>
-                                    <circle cx="24" cy="24" r="10.2" fill="url(#dwSunMorn)"/>
+                                    <circle cx="24" cy="24" r="10.2" fill="url(#dgSunMorning)" stroke="#F59E0B" stroke-width="0.8"/>
                                 </svg>
-                                <svg x-show="greetingKey === 'afternoon'" style="display:none;" width="23" height="23" viewBox="0 0 48 48" fill="none">
+                                <!-- Afternoon: Radiant Sun Behind White Cloud -->
+                                <svg x-show="greetingKey === 'afternoon'" style="display:none;" viewBox="0 0 48 48" fill="none">
                                     <defs>
-                                        <radialGradient id="dwSunAfter" cx="40%" cy="35%" r="65%">
+                                        <radialGradient id="dgSunAfter" cx="40%" cy="35%" r="65%">
                                             <stop offset="0%" stop-color="#FFFDE7"/>
                                             <stop offset="48%" stop-color="#FDE047"/>
                                             <stop offset="100%" stop-color="#F59E0B"/>
                                         </radialGradient>
-                                        <linearGradient id="dwCloudAfter" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <linearGradient id="dgCloudAfter" x1="0%" y1="0%" x2="0%" y2="100%">
                                             <stop offset="0%" stop-color="#FFFFFF"/>
-                                            <stop offset="100%" stop-color="#E2E8F0"/>
+                                            <stop offset="78%" stop-color="#F1F5F9"/>
+                                            <stop offset="100%" stop-color="#CBD5E1"/>
                                         </linearGradient>
                                     </defs>
                                     <g fill="#FDE047">
-                                        <path d="M31 2.5L33.2 8.2H28.8L31 2.5Z"/>
-                                        <path d="M45 16L39.3 13.8V18.2L45 16Z"/>
-                                        <path d="M40.8 6.4L38.2 11.8L35.4 9.0L40.8 6.4Z"/>
-                                        <path d="M21.2 6.4L23.8 11.8L26.6 9.0L21.2 6.4Z"/>
+                                        <path d="M16 2.5L18.2 8.2H13.8L16 2.5Z"/>
+                                        <path d="M2.5 16L8.2 13.8V18.2L2.5 16Z"/>
+                                        <path d="M6.4 6.4L11.8 9.0L9.0 11.8L6.4 6.4Z"/>
+                                        <path d="M25.6 6.4L23.0 11.8L20.2 9.0L25.6 6.4Z"/>
+                                        <path d="M6.4 25.6L9.0 20.2L11.8 23.0L6.4 25.6Z"/>
                                     </g>
-                                    <circle cx="31" cy="16" r="8.2" fill="url(#dwSunAfter)"/>
-                                    <path d="M12.5 40H32.5C37.0 40 40.6 36.6 40.6 32.2C40.6 28.2 37.6 24.9 33.7 24.5C32.4 19.7 28.0 16.2 22.8 16.2C17.1 16.2 12.5 20.4 12.0 25.9C8.6 26.5 6.0 29.3 6.0 32.8C6.0 36.8 8.9 40 12.5 40Z" fill="url(#dwCloudAfter)"/>
+                                    <circle cx="16" cy="16" r="8.2" fill="url(#dgSunAfter)"/>
+                                    <path d="M16 40H35.5C39.6 40 43 36.8 43 32.8C43 29.1 40.2 26.0 36.6 25.6C35.4 21.1 31.3 17.8 26.4 17.8C21.1 17.8 16.8 21.7 16.3 26.8C13.2 27.4 10.8 30.1 10.8 33.4C10.8 37.1 13.2 40 16 40Z" fill="url(#dgCloudAfter)"/>
                                 </svg>
-                                <svg x-show="greetingKey === 'evening'" style="display:none;" width="23" height="23" viewBox="0 0 48 48" fill="none">
+                                <!-- Evening: Bold Golden Crescent Moon + Twinkle Stars -->
+                                <svg x-show="greetingKey === 'evening'" style="display:none;" viewBox="0 0 48 48" fill="none">
                                     <defs>
-                                        <linearGradient id="dwMoonEve" x1="15%" y1="10%" x2="85%" y2="90%">
-                                            <stop offset="0%" stop-color="#FFFDE7"/>
-                                            <stop offset="48%" stop-color="#FDE047"/>
-                                            <stop offset="100%" stop-color="#F59E0B"/>
-                                        </linearGradient>
-                                        <linearGradient id="dwCloudEve" x1="0%" y1="0%" x2="0%" y2="100%">
-                                            <stop offset="0%" stop-color="#FFFFFF"/>
-                                            <stop offset="100%" stop-color="#E2E8F0"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <path d="M35.5 22C30.4 22 26.3 17.9 26.3 12.8C26.3 9.3 28.4 6.2 31.4 4.8C25.6 5.1 21.0 9.9 21.0 15.7C21.0 21.7 25.9 26.6 31.9 26.6C36.2 26.6 40.0 24.1 41.7 20.6C39.9 21.5 37.8 22 35.5 22Z" fill="url(#dwMoonEve)"/>
-                                    <path d="M38.2 6.8L39.1 9.1L41.4 10.0L39.1 10.9L38.2 13.2L37.3 10.9L35.0 10.0L37.3 9.1L38.2 6.8Z" fill="#FEF08A"/>
-                                    <path d="M12.0 40H32.0C36.6 40 40.2 36.6 40.2 32.2C40.2 28.2 37.2 24.9 33.3 24.5C32.0 19.7 27.6 16.2 22.4 16.2C16.7 16.2 12.1 20.4 11.6 25.9C8.2 26.5 5.6 29.3 5.6 32.8C5.6 36.8 8.5 40 12.0 40Z" fill="url(#dwCloudEve)"/>
-                                </svg>
-                                <svg x-show="greetingKey === 'night'" style="display:none;" width="22" height="22" viewBox="0 0 48 48" fill="none">
-                                    <defs>
-                                        <linearGradient id="dwMoonNight" x1="15%" y1="10%" x2="85%" y2="90%">
+                                        <linearGradient id="dgMoonEve" x1="15%" y1="10%" x2="85%" y2="90%">
                                             <stop offset="0%" stop-color="#FFFDE7"/>
                                             <stop offset="45%" stop-color="#FDE047"/>
                                             <stop offset="100%" stop-color="#F59E0B"/>
                                         </linearGradient>
                                     </defs>
-                                    <path d="M29.8 33.8C22.4 33.8 16.4 27.8 16.4 20.4C16.4 15.1 19.5 10.5 24 8.3C15.5 8.8 8.8 15.8 8.8 24.4C8.8 33.3 16 40.5 24.9 40.5C31.2 40.5 36.6 36.9 39.2 31.6C36.4 33 33.2 33.8 29.8 33.8Z" fill="url(#dwMoonNight)"/>
-                                    <path d="M31.8 11.5L33.1 14.9L36.5 16.2L33.1 17.5L31.8 20.9L30.5 17.5L27.1 16.2L30.5 14.9L31.8 11.5Z" fill="#FEF08A"/>
+                                    <path d="M29.8 33.8C22.4 33.8 16.4 27.8 16.4 20.4C16.4 15.1 19.5 10.5 24 8.3C15.5 8.8 8.8 15.8 8.8 24.4C8.8 33.3 16 40.5 24.9 40.5C31.2 40.5 36.6 36.9 39.2 31.6C36.4 33 33.2 33.8 29.8 33.8Z" fill="url(#dgMoonEve)"/>
+                                    <path d="M31 11L32.4 14.6L36 16L32.4 17.4L31 21L29.6 17.4L26 16L29.6 14.6L31 11Z" fill="#FEF08A"/>
+                                    <path d="M38.5 20.5L39.4 22.8L41.7 23.7L39.4 24.6L38.5 26.9L37.6 24.6L35.3 23.7L37.6 22.8L38.5 20.5Z" fill="#FDE047"/>
                                 </svg>
-                                <span class="dash-weather-temp" x-text="weatherTemp">{{ $serverGreetingState['temp'] }}</span>
-                                <span class="dash-weather-sep"></span>
-                                <span class="dash-weather-city-wrap">
-                                    <span class="dash-weather-city">Karachi</span>
-                                    <span class="dash-weather-cond" x-text="weatherCond">{{ $serverGreetingState['cond'] }}</span>
-                                </span>
+                                <!-- Night: Plump Glowing Golden Crescent Moon + Twinkle Stars -->
+                                <svg x-show="greetingKey === 'night'" style="display:none;" viewBox="0 0 48 48" fill="none">
+                                    <defs>
+                                        <linearGradient id="dgMoonNight" x1="18%" y1="12%" x2="88%" y2="88%">
+                                            <stop offset="0%" stop-color="#FFFDE7"/>
+                                            <stop offset="45%" stop-color="#FDE047"/>
+                                            <stop offset="100%" stop-color="#F59E0B"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M31.2 35.0C22.8 35.0 16.0 28.2 16.0 19.8C16.0 13.8 19.5 8.6 24.6 6.1C15.0 6.7 7.4 14.6 7.4 24.3C7.4 34.4 15.6 42.6 25.7 42.6C32.8 42.6 38.9 38.5 41.8 32.5C38.6 34.1 35.0 35.0 31.2 35.0Z" fill="url(#dgMoonNight)"/>
+                                    <path d="M32.4 10.6L34.0 14.8L38.2 16.4L34.0 18.0L32.4 22.2L30.8 18.0L26.6 16.4L30.8 14.8L32.4 10.6Z" fill="#FEF08A"/>
+                                    <path d="M39.2 21.0L40.0 23.1L42.1 23.9L40.0 24.7L39.2 26.8L38.4 24.7L36.3 23.9L38.4 23.1L39.2 21.0Z" fill="#FDE047"/>
+                                </svg>
+                            </div>
+                            <span class="dash-greeting-vsep" aria-hidden="true"></span>
+                            <div class="dash-greeting-text" role="heading" aria-level="1">
+                                <span class="dash-greet-white">Good</span>
+                                <span class="dash-greet-gold" x-text="greetingPeriod">{{ $serverGreetingState['period'] }}</span>
+                                <svg class="dash-greet-arc" viewBox="0 0 180 12" fill="none" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="dGreetArcG" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#FDE047" stop-opacity="0"/>
+                                            <stop offset="28%" stop-color="#FDE047" stop-opacity="0.95"/>
+                                            <stop offset="72%" stop-color="#F59E0B" stop-opacity="0.88"/>
+                                            <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M6,9 Q92,1 174,9" stroke="url(#dGreetArcG)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                                </svg>
                             </div>
                         </div>
 
                         <div class="dash-client-name-row">
-                            <i class="fa-solid fa-user text-[#BAE6FD]" style="font-size:13px;"></i>
+                            <span class="dash-user-avatar-circle" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
                             <span>{{ $clientDisplayName }}</span>
                         </div>
 
                         <p class="dash-welcome-sub">
-                            Welcome to <strong style="color:#FFFFFF;">{{ $firmTitle }}</strong>
+                            Welcome to <strong style="color:#FFFFFF;font-weight:800;">{{ $firmTitle }}</strong>
                         </p>
 
-                        <div class="dash-golden-swoosh" aria-hidden="true"></div>
-
-                        <a href="{{ route('company.profile') }}" class="dash-company-btn" style="margin-top:2px;">
+                        <a href="{{ route('company.profile') }}" class="dash-company-btn">
                             <span class="dash-company-btn-ico"><i class="fa-solid fa-building"></i></span>
                             <span>Company Profile</span>
-                            <i class="fa-solid fa-chevron-right text-xs text-[#0866D9]"></i>
+                            <i class="fa-solid fa-chevron-right text-xs text-[#062156]"></i>
                         </a>
                     </div>
 
-                    <!-- Right: 3D Articulated Desk Lamp (Synced with Login Page) & Orbit Nodes -->
+                    <!-- Right: Enlarged 3D Desk Lamp & Fixed Large Glowing Icon Tiles -->
                     <div class="dash-welcome-stage" aria-hidden="true">
                         <div class="dash-lamp-backdrop-orb"></div>
 
-                        <!-- Floating Neon 3D Orbit Icons (Balanced Around Centered Desk Lamp) -->
-                        <span class="dash-float-badge" style="top:12px;left:0px;animation-delay:0s;"><i class="fa-solid fa-cart-shopping"></i></span>
-                        <span class="dash-float-badge" style="top:62px;left:-6px;animation-delay:0.5s;"><i class="fa-solid fa-cubes"></i></span>
-                        <span class="dash-float-badge" style="bottom:14px;left:2px;animation-delay:1.1s;"><i class="fa-solid fa-chart-line"></i></span>
-                        <span class="dash-float-badge" style="top:12px;right:0px;animation-delay:0.3s;"><i class="fa-solid fa-gear"></i></span>
-                        <span class="dash-float-badge" style="top:62px;right:-6px;animation-delay:0.9s;"><i class="fa-solid fa-users"></i></span>
-                        <span class="dash-float-badge" style="bottom:14px;right:2px;animation-delay:1.4s;"><i class="fa-solid fa-coins"></i></span>
+                        <!-- 6 Fixed Non-Animating Glossy Icon Tiles Along the Lamp Ring -->
+                        <span class="dash-float-badge" style="top:4px;left:10px;" title="Procurement">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.16 14.26l.04-.12L8.1 12h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 3H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.45C4.52 14.37 5.48 16 7 16h12v-2H7.42c-.14 0-.25-.11-.26-.24z"/></svg>
+                        </span>
+                        <span class="dash-float-badge" style="top:50%;transform:translateY(-50%);left:0px;" title="Inventory & Supply">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <polygon points="12,2 16.5,4.4 12,6.8 7.5,4.4" fill="#FFFFFF"/>
+                                <polygon points="7.5,4.4 12,6.8 12,11.6 7.5,9.2" fill="#E2E8F0"/>
+                                <polygon points="16.5,4.4 12,6.8 12,11.6 16.5,9.2" fill="#CBD5E1"/>
+                                <polygon points="6.5,11.2 11,13.6 6.5,16 2,13.6" fill="#FFFFFF"/>
+                                <polygon points="2,13.6 6.5,16 6.5,20.8 2,18.4" fill="#E2E8F0"/>
+                                <polygon points="11,13.6 6.5,16 6.5,20.8 11,18.4" fill="#CBD5E1"/>
+                                <polygon points="17.5,11.2 22,13.6 17.5,16 13,13.6" fill="#FFFFFF"/>
+                                <polygon points="13,13.6 17.5,16 17.5,20.8 13,18.4" fill="#E2E8F0"/>
+                                <polygon points="22,13.6 17.5,16 17.5,20.8 22,18.4" fill="#CBD5E1"/>
+                            </svg>
+                        </span>
+                        <span class="dash-float-badge" style="bottom:8px;left:10px;" title="Analytics">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect x="3" y="15" width="3.5" height="6" rx="1" fill="#FFFFFF"/>
+                                <rect x="9.5" y="12" width="3.5" height="9" rx="1" fill="#FFFFFF"/>
+                                <rect x="16" y="8" width="3.5" height="13" rx="1" fill="#FFFFFF"/>
+                                <path d="M3 12L9.5 7.5L13.5 9.5L20 3.5M20 3.5H15.5M20 3.5V8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="dash-float-badge" style="top:4px;right:10px;" title="System Settings">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+                        </span>
+                        <span class="dash-float-badge" style="top:50%;transform:translateY(-50%);right:0px;" title="Departments & Staff">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        </span>
+                        <span class="dash-float-badge" style="bottom:8px;right:10px;" title="Accounts & Finance">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/>
+                                <path d="M4.5 9.2v2.9c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V9.2c-1.6 1.1-4.35 1.75-7.5 1.75S6.1 10.3 4.5 9.2z"/>
+                                <path d="M4.5 14.3v2.9c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-2.9c-1.6 1.1-4.35 1.75-7.5 1.75s-5.9-.65-7.5-1.75z"/>
+                            </svg>
+                        </span>
 
-                        <!-- Detailed 3D Desk Lamp SVG (Click Lamp or Pull Cord to Switch Day Glow / Login Night) -->
-                        <svg viewBox="0 0 220 230" width="128" height="134" fill="none" style="position:relative;z-index:3;cursor:pointer;overflow:visible;" @click="toggleLight()">
+                        <!-- Detailed 3D Desk Lamp SVG (Click Lamp or Pull Cord to Switch Day Glow / Night Theme) -->
+                        <svg class="dash-lamp-svg" viewBox="32 34 156 188" width="166" height="172" fill="none" @click="toggleLight()">
                             <defs>
                                 <radialGradient id="dWarmCone" cx="52%" cy="10%" r="80%">
                                     <stop offset="0%" stop-color="#FFF8D6" stop-opacity="0.96"/>
@@ -1472,10 +1616,10 @@
                                     <stop offset="42%" stop-color="#FB923C" stop-opacity="0.70"/>
                                     <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
                                 </radialGradient>
-                                <linearGradient id="dDomeGrad" x1="25%" y1="5%" x2="80%" y2="95%">
-                                    <stop offset="0%" stop-color="#4E678F"/>
-                                    <stop offset="35%" stop-color="#1D2F4D"/>
-                                    <stop offset="100%" stop-color="#050C1C"/>
+                                <linearGradient id="dDomeGrad" x1="20%" y1="6%" x2="84%" y2="94%">
+                                    <stop offset="0%" stop-color="#60A5FA"/>
+                                    <stop offset="42%" stop-color="#1D4ED8"/>
+                                    <stop offset="100%" stop-color="#061D56"/>
                                 </linearGradient>
                                 <radialGradient id="dInnerOn" cx="50%" cy="32%" r="64%">
                                     <stop offset="0%" stop-color="#FFFFFF"/>

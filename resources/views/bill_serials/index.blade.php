@@ -127,7 +127,7 @@
         }
         .bsn-title { margin: 0; font-size: 22px; font-weight: 700; color: #FFFFFF; line-height: 28px; }
         .bsn-subtitle { margin: 2px 0 0; font-size: 13px; font-weight: 400; color: #E3F2FD; line-height: 18px; }
-        .bsn-banner-actions { display: flex; align-items: center; gap: 10px; position: relative; z-index: 3; flex-wrap: wrap; }
+        .bsn-banner-actions { display: flex; align-items: center; gap: 10px; position: relative; z-index: 5; flex-wrap: wrap; }
         .bsn-total-badge {
             display: inline-flex;
             align-items: center;
@@ -263,18 +263,30 @@
         .bsn-curved-cap { width: 34px; min-height: 48px; flex-shrink: 0; display: block; margin-left: -1px; }
         .bsn-strip-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
 
-        /* Filter Bar */
+        /* Full-Width Search & Filter Bar */
         .bsn-filter-bar {
+            width: 100%;
             padding: 12px 16px;
             background: #F8FBFF;
             border-bottom: 1.5px solid #D5E5F7;
             display: flex;
             flex-wrap: wrap;
             align-items: flex-end;
-            justify-content: space-between;
             gap: 12px;
         }
-        .bsn-filter-group { display: flex; flex-direction: column; gap: 4px; }
+        .bsn-filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .bsn-fg-company { flex: 1.5 1 215px; }
+        .bsn-fg-range { flex: 2.2 1 320px; }
+        .bsn-fg-status { flex: 1 1 140px; }
+        .bsn-fg-rows { flex: 0.75 1 105px; }
+        .bsn-fg-reset { flex: 0 0 auto; }
+        .bsn-filter-group .bsn-select,
+        .bsn-filter-group .bsn-input { width: 100%; }
         .bsn-filter-lbl { font-size: 11.5px; font-weight: 800; color: #0B2863; }
         .bsn-input, .bsn-select {
             height: 36px;
@@ -482,17 +494,252 @@
         }
     </style>
 
-    <div class="bsn-shell"
-         x-data="billSerialManager({
-            companiesCount: {{ $totalCompanies }},
+    <script>
+        window.__bsnConfig = {
+            companiesCount: {{ (int) $totalCompanies }},
             initialCompanyId: {{ (int) $selectedModalCompanyId }},
             billOnlyCompanyIds: @json($billOnlyCompanyIds ?? []),
             pageIds: @json($records->pluck('id')->map(fn ($id) => (string) $id)->values()->all()),
-            initialStats: { total: {{ $modalCompTotal }}, available: {{ $modalCompAvail }}, used: {{ $modalCompUsed }} },
-            statsUrl: '{{ route('bill-serials.company-stats') }}',
-            parseUrl: '{{ route('bill-serials.parse') }}',
+            initialStats: { total: {{ (int) $modalCompTotal }}, available: {{ (int) $modalCompAvail }}, used: {{ (int) $modalCompUsed }} },
+            statsUrl: '{{ route('bill-serials.company-stats', [], false) }}',
+            parseUrl: '{{ route('bill-serials.parse', [], false) }}',
             csrfToken: '{{ csrf_token() }}'
-         })">
+        };
+
+        window.confirmDeleteBsn = function (formId, billNo) {
+            const msg = 'Remove serial entry for Bill No. "' + billNo + '" from registry? (Note: Existing Bills are never deleted.)';
+            window.openConfirmDeleteModal(msg, function () {
+                document.getElementById(formId)?.submit();
+            });
+        };
+
+        window.billSerialManager = function (cfg) {
+            cfg = cfg || window.__bsnConfig || {};
+            return {
+                importOpen: false,
+                singleOpen: false,
+                fullPreviewOpen: false,
+                parsing: false,
+                selectedCompanyId: String(cfg.initialCompanyId || ''),
+                singleCompanyId: String(cfg.initialCompanyId || ''),
+                singleBillNo: '',
+                singleSerialNo: '',
+                singleStats: { ...(cfg.initialStats || { total: 0, available: 0, used: 0 }) },
+                singleCheckStatus: 'idle',
+                singleCheckMessage: '',
+                billOnlyCompanyIds: (cfg.billOnlyCompanyIds || []).map(String),
+                pageIds: (cfg.pageIds || []).map(String),
+                selectedIds: [],
+                companyStats: { ...(cfg.initialStats || { total: 0, available: 0, used: 0 }) },
+                rawText: '',
+                previewRows: [],
+                schemaErrorText: '',
+                parsedSummary: { total: 0, valid: 0, duplicates: 0, schema_errors: 0 },
+
+                isBillOnlyCompany() {
+                    return this.billOnlyCompanyIds.includes(String(this.selectedCompanyId));
+                },
+
+                isSingleBillOnly() {
+                    return this.billOnlyCompanyIds.includes(String(this.singleCompanyId));
+                },
+
+                openSingleModal() {
+                    this.importOpen = false;
+                    this.singleOpen = true;
+                    this.singleCheckStatus = 'idle';
+                    this.singleCheckMessage = '';
+                    this.fetchSingleStats();
+                },
+
+                onSingleCompanyChange() {
+                    if (this.isSingleBillOnly()) {
+                        this.singleSerialNo = '';
+                    }
+                    this.fetchSingleStats();
+                    this.checkSingleAvailability();
+                },
+
+                async fetchSingleStats() {
+                    if (!this.singleCompanyId) return;
+                    try {
+                        const res = await fetch(cfg.statsUrl + '?company_id=' + encodeURIComponent(this.singleCompanyId), {
+                            headers: { 'Accept': 'application/json' },
+                            credentials: 'same-origin'
+                        });
+                        if (res.ok) {
+                            this.singleStats = await res.json();
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                async checkSingleAvailability() {
+                    const b = (this.singleBillNo || '').trim();
+                    const s = (this.singleSerialNo || '').trim();
+                    const billOnly = this.isSingleBillOnly();
+                    if (!b || (!billOnly && !s)) {
+                        this.singleCheckStatus = 'idle';
+                        this.singleCheckMessage = '';
+                        return;
+                    }
+                    const rawLine = billOnly ? b : (b + '\t' + s);
+                    try {
+                        const res = await fetch(cfg.parseUrl, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken
+                            },
+                            body: JSON.stringify({
+                                raw_text: rawLine,
+                                company_id: this.singleCompanyId
+                            })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const row = (data.rows || [])[0];
+                            if (!row) {
+                                this.singleCheckStatus = 'idle';
+                                return;
+                            }
+                            if (row.status === 'free' && !row.schema_error) {
+                                this.singleCheckStatus = 'free';
+                                this.singleCheckMessage = 'Available — Ready to Save.';
+                            } else {
+                                this.singleCheckStatus = 'blocked';
+                                this.singleCheckMessage = row.reason || 'Already used, duplicate, or locked.';
+                            }
+                        } else if (res.status === 419) {
+                            this.singleCheckStatus = 'blocked';
+                            this.singleCheckMessage = 'Session expired. Please refresh the page and try again.';
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                toggleSelectAll(checked) {
+                    this.selectedIds = checked ? [...this.pageIds] : [];
+                },
+
+                confirmBulkDelete() {
+                    if (this.selectedIds.length === 0) return;
+                    const msg = 'Remove ' + this.selectedIds.length + ' selected record(s) from the visible list? They will remain permanently locked in backend so deleted/used numbers cannot be re-imported, and existing Bills are never deleted.';
+                    const submitBulk = () => {
+                        const container = document.getElementById('bsnBulkDeleteInputs');
+                        const form = document.getElementById('bsnBulkDeleteForm');
+                        if (!container || !form) return;
+                        container.innerHTML = '';
+                        this.selectedIds.forEach((id) => {
+                            const inp = document.createElement('input');
+                            inp.type = 'hidden';
+                            inp.name = 'ids[]';
+                            inp.value = id;
+                            container.appendChild(inp);
+                        });
+                        form.submit();
+                    };
+                    window.openConfirmDeleteModal(msg, submitBulk);
+                },
+
+                openImportModal() {
+                    this.singleOpen = false;
+                    this.importOpen = true;
+                    this.fetchCompanyStats();
+                },
+
+                onCompanyChange() {
+                    this.fetchCompanyStats();
+                    if (this.rawText.trim()) {
+                        this.parseLines();
+                    }
+                },
+
+                clearPaste() {
+                    this.rawText = '';
+                    this.previewRows = [];
+                    this.schemaErrorText = '';
+                    this.parsedSummary = { total: 0, valid: 0, duplicates: 0, schema_errors: 0 };
+                },
+
+                async fetchCompanyStats() {
+                    if (!this.selectedCompanyId) return;
+                    try {
+                        const res = await fetch(cfg.statsUrl + '?company_id=' + encodeURIComponent(this.selectedCompanyId), {
+                            headers: { 'Accept': 'application/json' },
+                            credentials: 'same-origin'
+                        });
+                        if (res.ok) {
+                            this.companyStats = await res.json();
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                async parseLines() {
+                    if (!this.rawText.trim()) {
+                        this.previewRows = [];
+                        this.schemaErrorText = '';
+                        this.parsedSummary = { total: 0, valid: 0, duplicates: 0, schema_errors: 0 };
+                        return;
+                    }
+                    this.parsing = true;
+                    this.schemaErrorText = '';
+                    try {
+                        const res = await fetch(cfg.parseUrl, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken
+                            },
+                            body: JSON.stringify({
+                                raw_text: this.rawText,
+                                company_id: this.selectedCompanyId
+                            })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.previewRows = data.rows || [];
+                            this.parsedSummary = {
+                                total: data.total || 0,
+                                valid: data.valid || 0,
+                                duplicates: data.duplicates || 0,
+                                schema_errors: data.schema_errors || 0
+                            };
+                            if ((data.schema_errors || 0) > 0) {
+                                const firstErr = this.previewRows.find(r => r.schema_error);
+                                this.schemaErrorText = (firstErr && firstErr.reason) ? firstErr.reason : 'Column mismatch detected. Check column count before importing.';
+                            }
+                        } else {
+                            this.schemaErrorText = res.status === 419
+                                ? 'Session expired (419). Please reload the page and try again.'
+                                : 'Unable to parse pasted lines (HTTP ' + res.status + ').';
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        this.schemaErrorText = 'Network error while validating pasted rows.';
+                    } finally {
+                        this.parsing = false;
+                    }
+                }
+            };
+        };
+
+        document.addEventListener('alpine:init', function () {
+            if (window.Alpine && typeof window.Alpine.data === 'function') {
+                window.Alpine.data('billSerialManager', window.billSerialManager);
+            }
+        });
+    </script>
+
+    <div class="bsn-shell" x-data="billSerialManager(window.__bsnConfig)">
         <div class="bsn-container">
 
             <!-- Breadcrumb -->
@@ -541,11 +788,11 @@
                         <i class="fa-solid fa-shield-check"></i>
                         <span>Total Records: {{ number_format($totalRecords) }}</span>
                     </div>
-                    <button type="button" @click="openSingleModal()" class="bsn-banner-cta" style="background:#ECFDF5;border-color:#86EFAC;color:#15803D;">
+                    <button type="button" @click.stop="openSingleModal()" class="bsn-banner-cta" style="background:#ECFDF5;border-color:#86EFAC;color:#15803D;">
                         <i class="fa-solid fa-plus"></i>
                         <span>Add Single</span>
                     </button>
-                    <button type="button" @click="openImportModal()" class="bsn-banner-cta">
+                    <button type="button" @click.stop="openImportModal()" class="bsn-banner-cta">
                         <i class="fa-solid fa-file-import"></i>
                         <span>+ Import / Paste from Excel</span>
                     </button>
@@ -624,58 +871,58 @@
                     </div>
                 </div>
 
-                <!-- Filter Bar matching Spec Screenshot 2 -->
-                <form method="GET" action="{{ route('bill-serials.index') }}" class="bsn-filter-bar no-print">
-                    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;">
-                        <div class="bsn-filter-group">
-                            <label class="bsn-filter-lbl">Select Company:</label>
-                            <select name="company_id" onchange="this.form.submit()" class="bsn-select" style="min-width:210px;">
-                                <option value="">All Companies</option>
-                                @foreach($companies as $comp)
-                                    <option value="{{ $comp->id }}" {{ (string) $companyId === (string) $comp->id ? 'selected' : '' }}>
-                                        {{ $comp->company_name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                <!-- Full-Width Search & Filter Bar -->
+                <form method="GET" action="{{ route('bill-serials.index', [], false) }}" class="bsn-filter-bar no-print">
+                    <div class="bsn-filter-group bsn-fg-company">
+                        <label class="bsn-filter-lbl">Select Company:</label>
+                        <select name="company_id" onchange="this.form.submit()" class="bsn-select">
+                            <option value="">All Companies</option>
+                            @foreach($companies as $comp)
+                                <option value="{{ $comp->id }}" {{ (string) $companyId === (string) $comp->id ? 'selected' : '' }}>
+                                    {{ $comp->company_name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                        <div class="bsn-filter-group">
-                            <label class="bsn-filter-lbl">Bill No. Range:</label>
-                            <div style="display:flex;align-items:center;gap:6px;">
-                                <input type="text" name="bill_from" value="{{ $billFrom }}" placeholder="From (e.g. 1001)" class="bsn-input" style="width:120px;">
-                                <span style="font-size:12px;font-weight:700;color:#475569;">to</span>
-                                <input type="text" name="bill_to" value="{{ $billTo }}" placeholder="To (e.g. 1010)" class="bsn-input" style="width:120px;">
-                                <button type="submit" class="bsn-btn bsn-btn-blue">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <span>Search</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="bsn-filter-group">
-                            <label class="bsn-filter-lbl">Status:</label>
-                            <select name="status" onchange="this.form.submit()" class="bsn-select" style="min-width:140px;">
-                                <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Status</option>
-                                <option value="free" {{ $status === 'free' ? 'selected' : '' }}>Free</option>
-                                <option value="frozen" {{ $status === 'frozen' ? 'selected' : '' }}>Frozen</option>
-                            </select>
-                        </div>
-
-                        <div class="bsn-filter-group">
-                            <label class="bsn-filter-lbl">Rows Per Page:</label>
-                            <select name="per_page" onchange="this.form.submit()" class="bsn-select" style="width:86px;">
-                                @foreach([10, 25, 50, 100] as $sz)
-                                    <option value="{{ $sz }}" {{ $perPage === $sz ? 'selected' : '' }}>{{ $sz }}</option>
-                                @endforeach
-                            </select>
+                    <div class="bsn-filter-group bsn-fg-range">
+                        <label class="bsn-filter-lbl">Bill No. Range:</label>
+                        <div style="display:flex;align-items:center;gap:8px;width:100%;">
+                            <input type="text" name="bill_from" value="{{ $billFrom }}" placeholder="From (e.g. 1001)" class="bsn-input" style="flex:1 1 0;min-width:95px;">
+                            <span style="font-size:12px;font-weight:700;color:#475569;flex-shrink:0;">to</span>
+                            <input type="text" name="bill_to" value="{{ $billTo }}" placeholder="To (e.g. 1010)" class="bsn-input" style="flex:1 1 0;min-width:95px;">
+                            <button type="submit" class="bsn-btn bsn-btn-blue" style="flex-shrink:0;">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span>Search</span>
+                            </button>
                         </div>
                     </div>
 
+                    <div class="bsn-filter-group bsn-fg-status">
+                        <label class="bsn-filter-lbl">Status:</label>
+                        <select name="status" onchange="this.form.submit()" class="bsn-select">
+                            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Status</option>
+                            <option value="free" {{ $status === 'free' ? 'selected' : '' }}>Free</option>
+                            <option value="frozen" {{ $status === 'frozen' ? 'selected' : '' }}>Frozen</option>
+                        </select>
+                    </div>
+
+                    <div class="bsn-filter-group bsn-fg-rows">
+                        <label class="bsn-filter-lbl">Rows Per Page:</label>
+                        <select name="per_page" onchange="this.form.submit()" class="bsn-select">
+                            @foreach([10, 25, 50, 100] as $sz)
+                                <option value="{{ $sz }}" {{ $perPage === $sz ? 'selected' : '' }}>{{ $sz }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     @if($companyId || $billFrom !== '' || $billTo !== '' || $status !== 'all')
-                        <a href="{{ route('bill-serials.index') }}" class="bsn-btn bsn-btn-outline" style="color:#DC2626;border-color:#FCA5A5;">
-                            <i class="fa-solid fa-rotate-left"></i>
-                            <span>Reset Filters</span>
-                        </a>
+                        <div class="bsn-filter-group bsn-fg-reset">
+                            <a href="{{ route('bill-serials.index', [], false) }}" class="bsn-btn bsn-btn-outline" style="color:#DC2626;border-color:#FCA5A5;">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Reset Filters</span>
+                            </a>
+                        </div>
                     @endif
                 </form>
 
@@ -811,8 +1058,8 @@
         <!-- ==================================================================
              SCREEN 1 MODAL: IMPORT & PREVIEW BILL / SERIAL NUMBERS FROM EXCEL
              ================================================================== -->
-        <div x-show="importOpen" x-cloak class="bsn-modal-backdrop" style="display:none;">
-            <div @click.outside="importOpen = false" class="bsn-modal-dialog">
+        <div x-show="importOpen" x-cloak @click.self="importOpen = false" class="bsn-modal-backdrop" :style="{ display: importOpen ? 'flex' : 'none' }">
+            <div class="bsn-modal-dialog">
                 <div class="bsn-modal-head">
                     <div style="display:flex;align-items:center;gap:12px;">
                         <div class="bsn-banner-icon" style="width:42px;height:42px;font-size:19px;">
@@ -827,7 +1074,7 @@
                             style="width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.16);color:#FFFFFF;font-size:18px;cursor:pointer;">&times;</button>
                 </div>
 
-                <form method="POST" action="{{ route('bill-serials.store') }}" style="display:flex;flex-direction:column;overflow:hidden;flex:1 1 auto;">
+                <form method="POST" action="{{ route('bill-serials.store', [], false) }}" style="display:flex;flex-direction:column;overflow:hidden;flex:1 1 auto;">
                     @csrf
                     <div class="bsn-modal-body">
                         <!-- Company Selector + Total Companies badge -->
@@ -942,7 +1189,7 @@
                                             <span x-text="parsedSummary.valid + ' Free'"></span> &bull;
                                             <span style="color:#DC2626;" x-text="parsedSummary.duplicates + ' Blocked'"></span>
                                         </span>
-                                        <button type="button" @click="fullPreviewOpen = true" :disabled="previewRows.length === 0" class="bsn-btn bsn-btn-blue" style="height:29px;padding:0 11px;font-size:11.5px;">
+                                        <button type="button" @click.stop="fullPreviewOpen = true" :disabled="previewRows.length === 0" class="bsn-btn bsn-btn-blue" style="height:29px;padding:0 11px;font-size:11.5px;">
                                             <i class="fa-solid fa-eye"></i><span>View</span>
                                         </button>
                                     </div>
@@ -1020,8 +1267,8 @@
         </div>
 
         <!-- Full Expanded Preview Modal -->
-        <div x-show="fullPreviewOpen" x-cloak class="bsn-modal-backdrop" style="z-index:70;display:none;">
-            <div @click.outside="fullPreviewOpen = false" class="bsn-modal-dialog" style="max-width:780px;">
+        <div x-show="fullPreviewOpen" x-cloak @click.self="fullPreviewOpen = false" class="bsn-modal-backdrop" style="z-index:70;" :style="{ display: fullPreviewOpen ? 'flex' : 'none' }">
+            <div class="bsn-modal-dialog" style="max-width:780px;">
                 <div class="bsn-modal-head">
                     <h3 style="margin:0;font-size:16px;font-weight:800;"><i class="fa-solid fa-eye" style="margin-right:8px;"></i>Full Excel Import Preview</h3>
                     <button type="button" @click="fullPreviewOpen = false"
@@ -1064,8 +1311,8 @@
         <!-- ==================================================================
              SCREEN 3 MODAL: ADD SINGLE BILL & SERIAL NUMBER
              ================================================================== -->
-        <div x-show="singleOpen" x-cloak class="bsn-modal-backdrop" style="z-index:65;display:none;">
-            <div @click.outside="singleOpen = false" class="bsn-modal-dialog" style="max-width:560px;">
+        <div x-show="singleOpen" x-cloak @click.self="singleOpen = false" class="bsn-modal-backdrop" style="z-index:65;" :style="{ display: singleOpen ? 'flex' : 'none' }">
+            <div class="bsn-modal-dialog" style="max-width:560px;">
                 <div class="bsn-modal-head">
                     <div style="display:flex;align-items:center;gap:12px;">
                         <div class="bsn-banner-icon" style="width:40px;height:40px;font-size:18px;">
@@ -1080,7 +1327,7 @@
                             style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.16);color:#FFFFFF;font-size:18px;cursor:pointer;">&times;</button>
                 </div>
 
-                <form method="POST" action="{{ route('bill-serials.store-single') }}" style="display:flex;flex-direction:column;overflow:hidden;">
+                <form method="POST" action="{{ route('bill-serials.store-single', [], false) }}" style="display:flex;flex-direction:column;overflow:hidden;">
                     @csrf
                     <div class="bsn-modal-body" style="gap:12px;">
                         <div class="bsn-filter-group">
@@ -1154,217 +1401,4 @@
             </div>
         </div>
     </div>
-
-    <script>
-        function confirmDeleteBsn(formId, billNo) {
-            const msg = 'Remove serial entry for Bill No. "' + billNo + '" from registry? (Note: Existing Bills are never deleted.)';
-            window.openConfirmDeleteModal(msg, function () {
-                document.getElementById(formId)?.submit();
-            });
-        }
-
-        function billSerialManager(cfg) {
-            return {
-                importOpen: false,
-                singleOpen: false,
-                fullPreviewOpen: false,
-                parsing: false,
-                selectedCompanyId: cfg.initialCompanyId,
-                singleCompanyId: cfg.initialCompanyId,
-                singleBillNo: '',
-                singleSerialNo: '',
-                singleStats: { ...cfg.initialStats },
-                singleCheckStatus: 'idle',
-                singleCheckMessage: '',
-                billOnlyCompanyIds: (cfg.billOnlyCompanyIds || []).map(String),
-                pageIds: (cfg.pageIds || []).map(String),
-                selectedIds: [],
-                companyStats: cfg.initialStats,
-                rawText: '',
-                previewRows: [],
-                schemaErrorText: '',
-                parsedSummary: { total: 0, valid: 0, duplicates: 0, schema_errors: 0 },
-
-                isBillOnlyCompany() {
-                    return this.billOnlyCompanyIds.includes(String(this.selectedCompanyId));
-                },
-
-                isSingleBillOnly() {
-                    return this.billOnlyCompanyIds.includes(String(this.singleCompanyId));
-                },
-
-                openSingleModal() {
-                    this.singleOpen = true;
-                    this.singleCheckStatus = 'idle';
-                    this.singleCheckMessage = '';
-                    this.fetchSingleStats();
-                },
-
-                onSingleCompanyChange() {
-                    if (this.isSingleBillOnly()) {
-                        this.singleSerialNo = '';
-                    }
-                    this.fetchSingleStats();
-                    this.checkSingleAvailability();
-                },
-
-                async fetchSingleStats() {
-                    if (!this.singleCompanyId) return;
-                    try {
-                        const res = await fetch(cfg.statsUrl + '?company_id=' + encodeURIComponent(this.singleCompanyId), {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (res.ok) {
-                            this.singleStats = await res.json();
-                        }
-                    } catch (e) {
-                        console.error(e);
-                    }
-                },
-
-                async checkSingleAvailability() {
-                    const b = (this.singleBillNo || '').trim();
-                    const s = (this.singleSerialNo || '').trim();
-                    const billOnly = this.isSingleBillOnly();
-                    if (!b || (!billOnly && !s)) {
-                        this.singleCheckStatus = 'idle';
-                        this.singleCheckMessage = '';
-                        return;
-                    }
-                    const rawLine = billOnly ? b : (b + '\t' + s);
-                    try {
-                        const res = await fetch(cfg.parseUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': cfg.csrfToken
-                            },
-                            body: JSON.stringify({
-                                raw_text: rawLine,
-                                company_id: this.singleCompanyId
-                            })
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            const row = (data.rows || [])[0];
-                            if (!row) {
-                                this.singleCheckStatus = 'idle';
-                                return;
-                            }
-                            if (row.status === 'free' && !row.schema_error) {
-                                this.singleCheckStatus = 'free';
-                                this.singleCheckMessage = 'Available — Ready to Save.';
-                            } else {
-                                this.singleCheckStatus = 'blocked';
-                                this.singleCheckMessage = row.reason || 'Already used, duplicate, or locked.';
-                            }
-                        }
-                    } catch (e) {
-                        console.error(e);
-                    }
-                },
-
-                toggleSelectAll(checked) {
-                    this.selectedIds = checked ? [...this.pageIds] : [];
-                },
-
-                confirmBulkDelete() {
-                    if (this.selectedIds.length === 0) return;
-                    const msg = 'Remove ' + this.selectedIds.length + ' selected record(s) from the visible list? They will remain permanently locked in backend so deleted/used numbers cannot be re-imported, and existing Bills are never deleted.';
-                    const submitBulk = () => {
-                        const container = document.getElementById('bsnBulkDeleteInputs');
-                        const form = document.getElementById('bsnBulkDeleteForm');
-                        if (!container || !form) return;
-                        container.innerHTML = '';
-                        this.selectedIds.forEach((id) => {
-                            const inp = document.createElement('input');
-                            inp.type = 'hidden';
-                            inp.name = 'ids[]';
-                            inp.value = id;
-                            container.appendChild(inp);
-                        });
-                        form.submit();
-                    };
-                    window.openConfirmDeleteModal(msg, submitBulk);
-                },
-
-                openImportModal() {
-                    this.importOpen = true;
-                    this.fetchCompanyStats();
-                },
-
-                onCompanyChange() {
-                    this.fetchCompanyStats();
-                    if (this.rawText.trim()) {
-                        this.parseLines();
-                    }
-                },
-
-                clearPaste() {
-                    this.rawText = '';
-                    this.previewRows = [];
-                    this.schemaErrorText = '';
-                    this.parsedSummary = { total: 0, valid: 0, duplicates: 0, schema_errors: 0 };
-                },
-
-                async fetchCompanyStats() {
-                    if (!this.selectedCompanyId) return;
-                    try {
-                        const res = await fetch(cfg.statsUrl + '?company_id=' + encodeURIComponent(this.selectedCompanyId), {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (res.ok) {
-                            this.companyStats = await res.json();
-                        }
-                    } catch (e) {
-                        console.error(e);
-                    }
-                },
-
-                async parseLines() {
-                    if (!this.rawText.trim()) {
-                        this.previewRows = [];
-                        this.schemaErrorText = '';
-                        this.parsedSummary = { total: 0, valid: 0, duplicates: 0, schema_errors: 0 };
-                        return;
-                    }
-                    this.parsing = true;
-                    this.schemaErrorText = '';
-                    try {
-                        const res = await fetch(cfg.parseUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': cfg.csrfToken
-                            },
-                            body: JSON.stringify({
-                                raw_text: this.rawText,
-                                company_id: this.selectedCompanyId
-                            })
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            this.previewRows = data.rows || [];
-                            this.parsedSummary = {
-                                total: data.total || 0,
-                                valid: data.valid || 0,
-                                duplicates: data.duplicates || 0,
-                                schema_errors: data.schema_errors || 0
-                            };
-                            if ((data.schema_errors || 0) > 0) {
-                                const firstErr = this.previewRows.find(r => r.schema_error);
-                                this.schemaErrorText = (firstErr && firstErr.reason) ? firstErr.reason : 'Column mismatch detected. Check column count before importing.';
-                            }
-                        }
-                    } catch (e) {
-                        console.error(e);
-                    } finally {
-                        this.parsing = false;
-                    }
-                }
-            };
-        }
-    </script>
 </x-app-layout>

@@ -1187,23 +1187,23 @@
                         <div class="font-semibold text-slate-900 mt-0.5" x-text="reviewBill?.head_subject || '-'"></div>
                     </div>
 
-                    <div class="tr-table-wrap">
-                        <table class="tr-table" style="font-size:12px;">
+                    <div class="tr-table-wrap" style="overflow-x:hidden;">
+                        <table class="tr-table" style="font-size:12px;min-width:0;width:100%;table-layout:fixed;">
                             <thead>
                                 <tr>
                                     <th style="width:58px;">Sr. No.</th>
                                     <th style="text-align:left !important;">Item Description</th>
-                                    <th style="width:82px;">Qty / Unit</th>
-                                    <th style="width:105px;">Rate (PKR)</th>
-                                    <th style="width:115px;">Amount (PKR)</th>
+                                    <th style="width:96px;">Qty / Unit</th>
+                                    <th style="width:112px;">Rate (PKR)</th>
+                                    <th style="width:120px;">Amount (PKR)</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <template x-for="(it, i) in (reviewBill?.items || [])" :key="i">
                                     <tr>
                                         <td class="font-bold text-slate-600" x-text="String(i + 1).padStart(2, '0')"></td>
-                                        <td style="text-align:left !important;white-space:pre-line;font-weight:600;color:#0F172A;" x-text="it.description"></td>
-                                        <td x-text="it.qty + ' ' + (it.unit || '')"></td>
+                                        <td style="text-align:left !important;white-space:pre-line;word-break:break-word;overflow-wrap:anywhere;font-weight:600;color:#0F172A;" x-text="it.description"></td>
+                                        <td style="word-break:break-word;" x-text="it.qty + ' ' + (it.unit || '')"></td>
                                         <td x-text="it.rate"></td>
                                         <td class="font-bold text-[#0B2863]" x-text="it.total"></td>
                                     </tr>

@@ -1023,7 +1023,8 @@
 
                 <div class="ds-banner-actions no-print">
                     @php
-                        $yrOpts = $availableYears->isNotEmpty() ? $availableYears->values()->all() : [$selectedYear];
+                        $yrOpts = $availableYears->isNotEmpty() ? $availableYears->values()->all() : [$modalFinancialYear ?? $selectedYear];
+                        $showAllYearOpt = count($yrOpts) > 1 || $selectedYear === 'all';
                     @endphp
                     <div class="ds-banner-pill" @click.outside="if (openBannerMenu === 'year') openBannerMenu = ''">
                         <div class="ds-banner-pill-body">
@@ -1033,9 +1034,16 @@
                                     class="ds-year-inline-sel"
                                     aria-haspopup="listbox"
                                     :aria-expanded="openBannerMenu === 'year'">
-                                <span>{{ $selectedYear }}</span>
+                                <span>{{ $selectedYear === 'all' ? 'All Years' : $selectedYear }}</span>
                             </button>
                             <div x-show="openBannerMenu === 'year'" x-cloak class="ds-banner-menu" role="listbox">
+                                @if($showAllYearOpt)
+                                    <a href="{{ route('departments.show', array_filter(['department' => $department->id, 'year' => 'all', 'from' => $fromContext ?: null, 'return_to' => $backUrl ?: null])) }}"
+                                       class="ds-banner-opt {{ $selectedYear === 'all' ? 'is-selected' : '' }}" style="text-decoration:none;">
+                                        <span>All Years</span>
+                                        @if($selectedYear === 'all')<i class="fa-solid fa-check"></i>@endif
+                                    </a>
+                                @endif
                                 @foreach($yrOpts as $yrOption)
                                     <a href="{{ route('departments.show', array_filter(['department' => $department->id, 'year' => $yrOption, 'from' => $fromContext ?: null, 'return_to' => $backUrl ?: null])) }}"
                                        class="ds-banner-opt {{ $selectedYear === $yrOption ? 'is-selected' : '' }}" style="text-decoration:none;">
@@ -1225,7 +1233,7 @@
                             <span class="ds-info-ico" style="width: 42px; height: 42px; border-radius: 10px; font-size: 17px;"><i class="fa-solid fa-layer-group"></i></span>
                             <div>
                                 <div style="font-size: 12.5px; color: #000000; font-weight: 700;">Total Heads</div>
-                                <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $budgetHeads->count() }}</div>
+                                <div style="font-size: 15px; font-weight: 800; color: #0B2863; margin-top: 2px;">{{ $yearBudgetHeads->count() }}</div>
                             </div>
                         </div>
                     </div>
@@ -1339,7 +1347,7 @@
                                         <td style="font-weight: 700; color: #334155;">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</td>
                                         <td style="white-space: nowrap; font-weight: 600; color: #334155;">{{ $qRow['date_label'] }}</td>
                                         <td style="white-space: nowrap;"><span class="ds-qtr-pill">{{ $qRow['short_label'] }}</span></td>
-                                        <td style="font-weight: 700; color: #334155; white-space: nowrap;">{{ $selectedYear }}</td>
+                                        <td style="font-weight: 700; color: #334155; white-space: nowrap;">{{ $selectedYear === 'all' ? 'All Years' : $selectedYear }}</td>
                                         <td style="text-align: left !important; padding-left: 14px; color: #1E293B;">{{ $qRow['description'] }}</td>
                                         <td style="font-weight: 700; color: #111827; white-space: nowrap;">PKR {{ number_format($qRow['original_budget'], 2) }}</td>
                                         <td style="font-weight: {{ $qRow['expenditure'] > 0 ? '800' : '700' }}; color: {{ $qRow['expenditure'] > 0 ? '#DC2626' : '#64748B' }}; white-space: nowrap;">PKR {{ number_format($qRow['expenditure'], 2) }}</td>
@@ -1400,7 +1408,7 @@
                         </button>
                         <span style="font-size: 12px; font-weight: 700; color: #0B2863;">Quarter:</span>
                         <select x-model="selectedQuarter" @change="currentPage = 1; window.__activeQuarterFilter = selectedQuarter" class="ds-cselect-filter" style="font-weight: 600;">
-                            <option value="all">All Quarters ({{ $selectedYear }})</option>
+                            <option value="all">All Quarters ({{ $selectedYear === 'all' ? 'All Years' : $selectedYear }})</option>
                             <option value="1st Qtr">1st Qtr</option>
                             <option value="2nd Qtr">2nd Qtr</option>
                             <option value="3rd Qtr">3rd Qtr</option>
@@ -1529,7 +1537,7 @@
                     <div class="ds-banner-divider" style="height: 36px;"></div>
                     <div>
                         <h3 class="ds-banner-title" style="font-size: 17px;">Budget Summary &amp; Print Preview</h3>
-                        <p style="margin: 2px 0 0; font-size: 12px; color: #E3F2FD;">{{ $department->name }} ({{ $department->code }}) &bull; FY {{ $selectedYear }} &mdash; Quarter-Wise Statement</p>
+                        <p style="margin: 2px 0 0; font-size: 12px; color: #E3F2FD;">{{ $department->name }} ({{ $department->code }}) &bull; {{ $selectedYear === 'all' ? 'All Years' : 'FY ' . $selectedYear }} &mdash; Quarter-Wise Statement</p>
                     </div>
                 </div>
                 <div style="position: relative; z-index: 3; display: flex; align-items: center; gap: 8px;">
@@ -1547,7 +1555,7 @@
                 $quarterOrder = ['1st Qtr', '2nd Qtr', '3rd Qtr', '4th Qtr'];
                 $quarterBuckets = collect($quarterOrder)->mapWithKeys(fn ($ql) => [$ql => []])->all();
 
-                foreach ($budgetHeads as $h) {
+                foreach ($yearBudgetHeads as $h) {
                     $qMapEntry = $headQuartersMap[$h->id]['quarters'] ?? collect();
                     $addedAnyQuarter = false;
                     foreach ($qMapEntry as $qm) {
@@ -1584,7 +1592,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0B2863; padding-bottom: 12px; margin-bottom: 16px;">
                     <div>
                         <h4 style="margin: 0; font-size: 18px; font-weight: 800; color: #0B2863;">{{ $department->name }} ({{ $department->code }})</h4>
-                        <div style="font-size: 12px; color: #475569; margin-top: 2px;">Departmental Quarter-Wise Budget Statement &mdash; Financial Year {{ $selectedYear }}</div>
+                        <div style="font-size: 12px; color: #475569; margin-top: 2px;">Departmental Quarter-Wise Budget Statement &mdash; {{ $selectedYear === 'all' ? 'All Financial Years' : 'Financial Year ' . $selectedYear }}</div>
                     </div>
                     <div style="text-align: right; font-size: 12px; color: #334155;">
                         <div>Annual Ceiling: <strong>PKR {{ number_format($totalAllocated, 2) }}</strong></div>
@@ -1599,7 +1607,7 @@
                         @endphp
                         <div style="margin-bottom: 18px; border: 1.5px solid #9DC0EC; border-radius: 12px; overflow: hidden;">
                             <div style="background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%); color: #FFFFFF; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px;">
-                                <span><i class="fa-solid fa-calendar-check" style="margin-right:6px;"></i>{{ $qLabel }} ({{ $selectedYear }})</span>
+                                <span><i class="fa-solid fa-calendar-check" style="margin-right:6px;"></i>{{ $qLabel }} ({{ $selectedYear === 'all' ? 'All Years' : $selectedYear }})</span>
                                 <span style="font-size: 11.5px; opacity: 0.9;">{{ count($qItems) }} Account Head(s)</span>
                             </div>
                             <table class="ds-lock-table" style="min-width: 100%; font-size: 12px;">
@@ -2605,7 +2613,7 @@
                     released_budget: releasedBudget,
                     max_one_bill_limit: maxOneBillLimit,
                     quarter: quarterVal,
-                    year: @json($selectedYear)
+                    year: @json($modalFinancialYear ?? $selectedYear)
                 })
             })
             .then(res => res.json())
@@ -2673,7 +2681,7 @@
             const lockedName = @js(trim((string) $department->name));
 
             return {
-                financialYear: @js($selectedYear),
+                financialYear: @js($modalFinancialYear ?? $selectedYear),
                 quarter: @js($nextQuarterLabel),
                 showPasteBox: true,
                 wideTable: false,

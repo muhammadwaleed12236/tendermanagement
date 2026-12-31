@@ -507,6 +507,8 @@
                         $co = $card['company'];
                         $readyFirst = $card['bills']->first(fn ($b) => !in_array(strtolower((string) $b->status), ['printed', 'paid'], true));
                         $previewTarget = $readyFirst ?: $card['bills']->first();
+                        $hasReadyBills = ($card['ready_count'] ?? 0) > 0;
+                        $hasPrintedBills = ($card['printed_count'] ?? 0) > 0;
                         $templateResolver = app(\App\Services\CompanyTemplateResolver::class);
                         $coKey = $templateResolver->resolveCompanyKey($co);
                         $officialLh = $coKey ? (\App\Services\CompanyTemplateResolver::OFFICIAL_LETTERHEADS[$coKey] ?? null) : null;
@@ -516,7 +518,10 @@
                         $miniStampUrl = !empty($officialStamp['image']) ? asset($officialStamp['image']) : null;
                         $previewAmt = $previewTarget ? (float) ($previewTarget->net_amount ?: $previewTarget->gross_amount) : 0;
                     @endphp
-                    <div class="rtp-company-card" data-company-card="{{ $co->id }}">
+                    <div class="rtp-company-card"
+                         data-company-card="{{ $co->id }}"
+                         data-has-ready="{{ $hasReadyBills ? '1' : '0' }}"
+                         data-view-mode="{{ $hasReadyBills ? 'ready' : 'printed' }}">
                         <!-- Curved Header Bar -->
                         <div class="rtp-section-bar">
                             <div class="rtp-tab-left">
@@ -659,14 +664,18 @@
                                     <span>NTN: <strong class="text-slate-900">{{ $co->ntn ?: '—' }}</strong></span>
                                 </div>
 
-                                <div class="rtp-bills-list">
+                                <div class="rtp-bills-list" data-card-list="{{ $co->id }}">
                                     @forelse($card['bills'] as $b)
                                         @php
                                             $bAmt = (float) ($b->net_amount ?: $b->gross_amount);
                                             $isPrinted = in_array(strtolower((string) $b->status), ['printed', 'paid'], true);
                                             $bHead = strtoupper($b->head_description_display ?: ($b->head_of_account ?: 'Procurement'));
+                                            $hideInitially = $hasReadyBills && $isPrinted;
                                         @endphp
-                                        <div class="rtp-bill-row" data-bill-row-id="{{ $b->id }}">
+                                        <div class="rtp-bill-row"
+                                             data-bill-row-id="{{ $b->id }}"
+                                             data-row-kind="{{ $isPrinted ? 'printed' : 'ready' }}"
+                                             @if($hideInitially) style="display:none;" @endif>
                                             <div class="flex items-center gap-2 min-w-0 flex-1">
                                                 @if(!$isPrinted)
                                                     <input type="checkbox"
@@ -720,13 +729,29 @@
                             </div>
                         </div>
 
-                        <!-- Card Footer (Real Database Counts + Print Mode Switch) -->
+                        <!-- Card Footer (Real Database Counts + Inline Ready/Printed Toggle + Print Mode Switch) -->
                         <div class="rtp-card-footer">
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-file-lines text-blue-700"></i>
-                                <span>{{ $card['ready_count'] }} Pending Print</span>
+                                @if($hasReadyBills)
+                                    <button type="button"
+                                            id="card_ready_toggle_{{ $co->id }}"
+                                            onclick="setCardBillViewMode({{ $co->id }}, 'ready')"
+                                            class="bg-transparent border-0 p-0 text-inherit font-inherit cursor-pointer"
+                                            style="font-weight:800;">{{ $card['ready_count'] }} Pending Print</button>
+                                @else
+                                    <span>{{ $card['ready_count'] }} Pending Print</span>
+                                @endif
                                 <span class="text-slate-300">&bull;</span>
-                                <span class="text-emerald-700">{{ $card['printed_count'] }} Printed</span>
+                                @if($hasReadyBills && $hasPrintedBills)
+                                    <button type="button"
+                                            id="card_printed_toggle_{{ $co->id }}"
+                                            onclick="toggleCardPrintedBills({{ $co->id }})"
+                                            class="bg-transparent border-0 p-0 text-emerald-700 font-inherit cursor-pointer hover:underline"
+                                            title="Click to view Printed bills in this card">{{ $card['printed_count'] }} Printed</button>
+                                @else
+                                    <span class="text-emerald-700">{{ $card['printed_count'] }} Printed</span>
+                                @endif
                             </div>
 
                             <div class="flex items-center gap-1.5">
@@ -806,6 +831,36 @@
 
         function scrollCompanyTabs(px) {
             document.getElementById('rtp_tabs_track')?.scrollBy({ left: px, behavior: 'smooth' });
+        }
+
+        function setCardBillViewMode(companyId, mode) {
+            const card = document.querySelector('.rtp-company-card[data-company-card="' + companyId + '"]');
+            if (!card || card.dataset.hasReady !== '1') return;
+
+            card.dataset.viewMode = mode;
+            const list = card.querySelector('[data-card-list="' + companyId + '"]');
+            if (list) {
+                list.querySelectorAll('.rtp-bill-row[data-row-kind]').forEach(row => {
+                    const show = row.dataset.rowKind === mode;
+                    row.style.display = show ? 'flex' : 'none';
+                });
+                list.scrollTop = 0;
+            }
+
+            const readyBtn = document.getElementById('card_ready_toggle_' + companyId);
+            const printedBtn = document.getElementById('card_printed_toggle_' + companyId);
+            if (readyBtn) readyBtn.style.fontWeight = (mode === 'ready') ? '800' : '600';
+            if (printedBtn) {
+                printedBtn.style.fontWeight = (mode === 'printed') ? '800' : '';
+                printedBtn.style.textDecoration = (mode === 'printed') ? 'underline' : '';
+            }
+        }
+
+        function toggleCardPrintedBills(companyId) {
+            const card = document.querySelector('.rtp-company-card[data-company-card="' + companyId + '"]');
+            if (!card) return;
+            const nextMode = (card.dataset.viewMode === 'printed') ? 'ready' : 'printed';
+            setCardBillViewMode(companyId, nextMode);
         }
 
         function filterCompanyCards(companyId, btnEl) {
