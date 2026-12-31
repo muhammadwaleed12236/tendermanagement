@@ -625,13 +625,14 @@
                 return this.erpRound(n).toLocaleString('en-PK', { maximumFractionDigits: 0 });
             },
 
-            exportLiveExcel() {
+            exportLiveExcel(exportType = 'combined') {
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = '{{ route('cheques.export-live') }}';
                 form.style.display = 'none';
                 const fields = {
                     _token: '{{ csrf_token() }}',
+                    export_type: exportType || 'combined',
                     batch_id: this.batchId || '',
                     department_id: this.departmentId || '',
                     cost_center: this.costCenter || '',

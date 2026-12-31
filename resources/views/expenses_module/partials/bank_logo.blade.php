@@ -1,22 +1,6 @@
 @php
     $rawBank = trim((string) ($bankName ?? ''));
-    $bLower = strtolower($rawBank);
-
-    $logoSlug = match (true) {
-        str_contains($bLower, 'meezan') || str_contains($bLower, 'mzn') => 'meezan',
-        str_contains($bLower, 'hbl') || str_contains($bLower, 'habib') => 'hbl',
-        str_contains($bLower, 'ubl') || str_contains($bLower, 'united') => 'ubl',
-        str_contains($bLower, 'mcb') => 'mcb',
-        str_contains($bLower, 'nbp') || str_contains($bLower, 'national bank') => 'nbp',
-        str_contains($bLower, 'abl') || str_contains($bLower, 'allied') => 'abl',
-        str_contains($bLower, 'alfalah') || str_contains($bLower, 'alf') => 'alfalah',
-        str_contains($bLower, 'askari') || str_contains($bLower, 'ask') => 'askari',
-        str_contains($bLower, 'islami') => 'bankislami',
-        str_contains($bLower, 'faysal') || str_contains($bLower, 'fbl') => 'faysal',
-        str_contains($bLower, 'standard') || str_contains($bLower, 'scb') || str_contains($bLower, 'chartered') => 'scb',
-        str_contains($bLower, 'js') => 'jsbank',
-        default => null,
-    };
+    $logoSlug = \App\Http\Controllers\ExpenseModuleController::resolveBankLogoSlug($rawBank);
 @endphp
 
 @if($logoSlug)

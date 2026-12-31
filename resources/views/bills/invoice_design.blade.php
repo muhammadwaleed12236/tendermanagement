@@ -1656,6 +1656,7 @@
                 previewSheets.forEach(sheet => {
                     const clone = sheet.cloneNode(true);
                     clone.style.removeProperty('border-color');
+                    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
                     out.appendChild(clone);
                 });
             }

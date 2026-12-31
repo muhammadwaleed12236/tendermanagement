@@ -201,60 +201,41 @@
                                     <div class="exp-rem-cc-cell">
                                         <div class="exp-rem-lbl">Card Name</div>
                                         <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-                                            <template x-if="item.brand_key === 'alfalah_premier'">
-                                                <div style="display:flex;align-items:center;gap:7px;">
-                                                    <svg width="26" height="28" viewBox="0 0 32 34" fill="none"><path d="M16 2L4 31c5-4 10-7 16-7-4-6-6-13-4-22z" fill="#D98E04"/><path d="M16 2l9 22c-3-1-6 0-9 1 1-7 1-14 0-23z" fill="#FBBF24"/></svg>
-                                                    <div style="line-height:1.1;">
-                                                        <div style="font-size:13.5px;font-weight:900;color:#1e293b;">Bank Alfalah</div>
-                                                        <div style="display:inline-block;margin-top:2px;padding:1px 10px;border-radius:3px;background:linear-gradient(90deg,#B86E00,#DF9C0D);color:#fff;font-size:10.5px;font-weight:800;">Premier</div>
-                                                        <div style="font-size:11px;font-weight:700;color:#334155;margin-top:1px;">Credit Card</div>
+                                            <template x-if="item.bank_logo_url">
+                                                <img :src="item.bank_logo_url"
+                                                     :alt="item.brand_name"
+                                                     :title="item.brand_name"
+                                                     :style="item.bank_logo_slug === 'jsbank'
+                                                        ? 'height:40px;max-width:62px;width:auto;object-fit:contain;display:block;flex-shrink:0;'
+                                                        : 'height:32px;max-width:50px;width:auto;object-fit:contain;display:block;flex-shrink:0;'">
+                                            </template>
+                                            <div style="line-height:1.15;">
+                                                <template x-if="item.brand_key === 'silkbank' && !item.bank_logo_url">
+                                                    <div style="display:flex;align-items:center;gap:5px;">
+                                                        <span style="font-size:14px;font-weight:800;color:#9D0640;letter-spacing:0.01em;" x-text="item.brand_name"></span>
+                                                        <svg width="16" height="12" viewBox="0 0 24 18" fill="none" aria-hidden="true"><path d="M2 5.5C9 5.5 16 4 22 2.5C17.5 7 13.5 11.5 10.5 16C11.8 11.5 12.2 9.2 12.2 8.2C8.8 8.2 5.5 7.6 2 5.5Z" fill="#9D0640"/></svg>
                                                     </div>
-                                                </div>
-                                            </template>
-                                            <template x-if="item.brand_key === 'faysal_bank'">
-                                                <div style="display:flex;align-items:center;gap:7px;">
-                                                    <svg width="28" height="28" viewBox="0 0 34 34" fill="none"><path d="M17 2l3.8 4.2 5.6-.4-.4 5.6L30.2 15l-4.2 3.8.4 5.6-5.6-.4L17 28l-3.8-4.2-5.6.4.4-5.6L3.8 15l4.2-3.8-.4-5.6 5.6.4z" fill="#ffffff" stroke="#062854" stroke-width="1.6"/><circle cx="17" cy="15" r="5" fill="#C99A3B" fill-opacity="0.65"/></svg>
-                                                    <div style="line-height:1.15;">
-                                                        <div style="font-size:14px;font-weight:900;color:#062854;">Faysal Bank</div>
-                                                        <div style="font-size:11.5px;font-weight:700;color:#0f172a;">Credit Card</div>
+                                                </template>
+                                                <template x-if="!(item.brand_key === 'silkbank' && !item.bank_logo_url)">
+                                                    <div style="font-size:14px;font-weight:800;line-height:1.15;"
+                                                         :style="item.brand_key === 'mcb_bank'
+                                                            ? 'font-size:14px;font-weight:800;line-height:1.15;color:#00357A;border-bottom:2px solid #10A326;padding-bottom:1px;display:inline-block;'
+                                                            : (item.brand_key === 'js_bank'
+                                                                ? 'font-size:14px;font-weight:800;line-height:1.15;color:#003185;letter-spacing:-0.02em;'
+                                                                : (item.brand_key === 'faysal_bank'
+                                                                    ? 'font-size:14px;font-weight:800;line-height:1.15;color:#062854;'
+                                                                    : (item.brand_key === 'alfalah_premier'
+                                                                        ? 'font-size:14px;font-weight:800;line-height:1.15;color:#1e293b;'
+                                                                        : 'font-size:14px;font-weight:800;line-height:1.15;color:var(--rem-title-text);')))"
+                                                         x-text="item.brand_name"></div>
+                                                </template>
+                                                <template x-if="item.brand_key === 'alfalah_premier'">
+                                                    <div style="margin-top:2px;">
+                                                        <span style="display:inline-block;padding:1px 9px;border-radius:3px;background:linear-gradient(90deg,#B86E00,#DF9C0D);color:#fff;font-size:10px;font-weight:800;line-height:1.2;">Premier</span>
                                                     </div>
-                                                </div>
-                                            </template>
-                                            <template x-if="item.brand_key === 'js_bank'">
-                                                <div style="display:flex;align-items:center;gap:6px;">
-                                                    <svg width="22" height="24" viewBox="0 0 26 28" fill="none"><path d="M4 12l12-9v5L4 17z" fill="#F59E0B"/><path d="M4 20l14-10v5L4 25z" fill="#D97706"/></svg>
-                                                    <div style="line-height:1.1;">
-                                                        <div style="font-size:15px;font-weight:900;color:#003185;letter-spacing:-0.02em;">JS BANK</div>
-                                                        <div style="font-size:11.5px;font-weight:700;color:#0f172a;">Credit Card</div>
-                                                    </div>
-                                                </div>
-                                            </template>
-                                            <template x-if="item.brand_key === 'mcb_bank'">
-                                                <div style="display:flex;align-items:center;gap:7px;">
-                                                    <svg width="28" height="24" viewBox="0 0 36 28" fill="none"><path d="M3 10c5-4 10-4 15 0 5-4 10-4 15 0v12c-5-3-10-3-15 0-5-3-10-3-15 0V10z" fill="#10A326"/><path d="M18 10v12" stroke="#ffffff" stroke-width="2"/></svg>
-                                                    <div style="line-height:1.1;">
-                                                        <div style="font-size:14px;font-weight:900;color:#00357A;border-bottom:2px solid #10A326;padding-bottom:1px;">MCB Bank</div>
-                                                        <div style="font-size:11.5px;font-weight:700;color:#0f172a;margin-top:2px;">Credit Card</div>
-                                                    </div>
-                                                </div>
-                                            </template>
-                                            <template x-if="item.brand_key === 'silkbank'">
-                                                <div style="display:flex;align-items:center;gap:6px;">
-                                                    <div style="line-height:1.1;">
-                                                        <div style="display:flex;align-items:center;gap:5px;">
-                                                            <span style="font-size:14.5px;font-weight:900;color:#9D0640;letter-spacing:0.01em;" x-text="item.brand_name"></span>
-                                                            <svg width="20" height="14" viewBox="0 0 24 16" fill="none"><path d="M1 4h22L10 15l4-7z" fill="#9D0640"/></svg>
-                                                        </div>
-                                                        <div style="font-size:11.5px;font-weight:700;color:#0f172a;">Credit Card</div>
-                                                    </div>
-                                                </div>
-                                            </template>
-                                            <template x-if="!['alfalah_premier','faysal_bank','js_bank','mcb_bank','silkbank'].includes(item.brand_key)">
-                                                <div style="line-height:1.15;">
-                                                    <div style="font-size:14px;font-weight:900;color:var(--rem-title-text);" x-text="item.brand_name"></div>
-                                                    <div style="font-size:11.5px;font-weight:700;color:#334155;">Credit Card</div>
-                                                </div>
-                                            </template>
+                                                </template>
+                                                <div style="font-size:11.5px;font-weight:700;color:#0f172a;margin-top:2px;">Credit Card</div>
+                                            </div>
                                         </div>
                                     </div>
 

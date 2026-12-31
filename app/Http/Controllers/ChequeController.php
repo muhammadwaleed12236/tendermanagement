@@ -1339,14 +1339,23 @@ class ChequeController extends Controller
 
         if ($reportType === 'office_record') {
             $path = ChequeSpreadsheetService::generateCompanyProfitReportXlsx($sheet2Items);
-            $filename = 'company-profit-report-' . Carbon::now()->format('Y-m-d') . '.xlsx';
+            $filename = 'cheque-details-profit-report-' . Carbon::now()->format('Y-m-d') . '.xlsx';
+        } elseif ($reportType === 'company_sheet') {
+            $path = ChequeSpreadsheetService::generateCompanyCalculationReportXlsx($sheet1Items, $meta);
+            $slugCc = preg_replace('/[^A-Za-z0-9\-]+/', '-', trim((string) ($meta['cost_center'] ?: 'company')));
+            $filename = strtolower($slugCc) . '-company-sheet-' . Carbon::now()->format('Y-m-d') . '.xlsx';
         } elseif ($reportType === 'department_copy') {
             $path = ChequeSpreadsheetService::generateDepartmentReportXlsx($sheet1Items, $meta);
             $slugCc = preg_replace('/[^A-Za-z0-9\-]+/', '-', trim((string) ($meta['cost_center'] ?: 'department')));
-            $filename = strtolower($slugCc) . '-department-report-' . Carbon::now()->format('Y-m-d') . '.xlsx';
+            $filename = strtolower($slugCc) . '-department-copy-' . Carbon::now()->format('Y-m-d') . '.xlsx';
         } else {
             $path = ChequeSpreadsheetService::generateFormattedCombinedReportXlsx($sheet1Items, $sheet2Items, $meta);
-            $filename = 'cheque-details-combined-' . Carbon::now()->format('Y-m-d') . '.xlsx';
+            $slugCc = preg_replace('/[^A-Za-z0-9\-]+/', '-', trim((string) ($meta['cost_center'] ?: 'cheques')));
+            $filename = strtolower($slugCc) . '-combined-report-' . Carbon::now()->format('Y-m-d') . '.xlsx';
+        }
+
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
         }
 
         return response()->download($path, $filename, [
@@ -1359,6 +1368,7 @@ class ChequeController extends Controller
      */
     public function exportLiveExcel(Request $request)
     {
+        $exportType = trim((string) $request->input('export_type', 'combined'));
         $sheet1Raw = json_decode((string) $request->input('sheet1_items_json', '[]'), true) ?: [];
         $sheet2Raw = json_decode((string) $request->input('sheet2_items_json', '[]'), true) ?: [];
         $deptId = $request->filled('department_id') ? (int) $request->input('department_id') : null;
@@ -1416,10 +1426,28 @@ class ChequeController extends Controller
             'paid_amount_date' => $request->input('paid_amount_date') ?: null,
         ];
 
-        $path = ChequeSpreadsheetService::generateFormattedCombinedReportXlsx($s1Items, $s2Items, $meta);
-        $slug = preg_replace('/[^A-Za-z0-9\-]+/', '-', strtolower(trim(($cc ?: 'cheques') . '-' . ($dn ?: 'report'))));
+        $slug = trim((string) preg_replace('/[^A-Za-z0-9\-]+/', '-', strtolower(trim(($cc ?: 'cheques') . '-' . ($dn ?: 'report')))), '-');
+        $dateSuffix = Carbon::now()->format('Y-m-d') . '.xlsx';
 
-        return response()->download($path, trim($slug, '-') . '-' . Carbon::now()->format('Y-m-d') . '.xlsx', [
+        if ($exportType === 'department_copy') {
+            $path = ChequeSpreadsheetService::generateDepartmentReportXlsx($s1Items, $meta);
+            $downloadName = $slug . '-department-copy-' . $dateSuffix;
+        } elseif ($exportType === 'company_sheet') {
+            $path = ChequeSpreadsheetService::generateCompanyCalculationReportXlsx($s1Items, $meta);
+            $downloadName = $slug . '-company-sheet-' . $dateSuffix;
+        } elseif ($exportType === 'office_record') {
+            $path = ChequeSpreadsheetService::generateCompanyProfitReportXlsx($s2Items);
+            $downloadName = 'cheque-details-profit-' . $dateSuffix;
+        } else {
+            $path = ChequeSpreadsheetService::generateFormattedCombinedReportXlsx($s1Items, $s2Items, $meta);
+            $downloadName = $slug . '-combined-' . $dateSuffix;
+        }
+
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
+        return response()->download($path, $downloadName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }

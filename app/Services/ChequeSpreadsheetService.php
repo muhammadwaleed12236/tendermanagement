@@ -404,42 +404,10 @@ class ChequeSpreadsheetService
      */
     public static function generateSingleSheetXlsx(string $sheetTitle, array $headers, array $rows): string
     {
-        $safeTitle = preg_replace('/[:\\\\\/?*\[\]]/', ' ', mb_substr(trim($sheetTitle), 0, 31)) ?: 'Report';
-        $tmpFile = tempnam(sys_get_temp_dir(), 'chq_exp_');
-        $zip = new ZipArchive();
-        if ($zip->open($tmpFile, ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Failed to build Excel export.');
-        }
-
-        $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '</Types>';
-
-        $wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-            . '</Relationships>';
-
-        $wbXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets><sheet name="' . self::esc($safeTitle) . '" sheetId="1" r:id="rId1"/></sheets>'
-            . '</workbook>';
-
-        $zip->addFromString('[Content_Types].xml', $contentTypes);
-        $zip->addFromString('_rels/.rels', self::relsXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
-        $zip->addFromString('xl/workbook.xml', $wbXml);
-        $zip->addFromString('xl/styles.xml', self::stylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildSheetXml($headers, $rows));
-        $zip->close();
-
-        return $tmpFile;
+        $safeTitle = self::sanitizeSheetName($sheetTitle, 'Report');
+        return self::writeWorkbookXlsx([
+            self::buildGenericSheetSpec($safeTitle, $headers, $rows),
+        ], 'chq_exp_');
     }
 
     public static function parseUploadedSheet(UploadedFile $file, string $targetSheet = 'department_copy'): array
@@ -638,88 +606,62 @@ class ChequeSpreadsheetService
     }
 
     /**
-     * Exact Excel Format 1: Department Report matching reference Sheet 2 ("KA 8999 - Post Master Gene (34)").
+     * Exact Excel Format 1: Department Copy ONLY (B..O table + settlement footer matching left block of Sheet 2).
      */
     public static function generateDepartmentReportXlsx(iterable $sheet1Items, array $meta = []): string
     {
         $cc = trim((string) ($meta['cost_center'] ?? ''));
         $dn = trim((string) ($meta['department_name'] ?? 'Department'));
-        $tabTitle = trim(($cc !== '' ? $cc . ' - ' : '') . $dn);
-        $safeTab = preg_replace('/[:\\\\\/?*\[\]]/', ' ', mb_substr($tabTitle, 0, 31)) ?: 'Department Report';
+        $tabTitle = trim(($cc !== '' && strtoupper($cc) !== 'ALL' ? $cc . ' - ' : '') . $dn);
+        $safeTab = self::sanitizeSheetName($tabTitle !== '' ? $tabTitle . ' (Dept)' : 'Department Copy', 'Department Copy');
 
-        $tmpFile = tempnam(sys_get_temp_dir(), 'chq_dept_');
-        $zip = new ZipArchive();
-        if ($zip->open($tmpFile, ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Failed to build Department Report Excel.');
-        }
-
-        $zip->addFromString('[Content_Types].xml', self::singleContentTypesXml());
-        $zip->addFromString('_rels/.rels', self::relsXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', self::singleWorkbookRelsXml());
-        $zip->addFromString('xl/workbook.xml', self::singleWorkbookXml($safeTab));
-        $zip->addFromString('xl/styles.xml', self::reportStylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildDepartmentReportSheetXml($sheet1Items, $meta));
-        $zip->close();
-
-        return $tmpFile;
+        return self::writeWorkbookXlsx([
+            self::buildDepartmentSheetSpec($safeTab, $sheet1Items, $meta, true, false),
+        ], 'chq_dept_');
     }
 
     /**
-     * Exact Excel Format 2: Our Company Profit Report matching reference Sheet 3 ("Cheque Detls from 1st Jul 25").
+     * Exact Excel Format 2: Our Company AGPR Calculation table (Q..AC comparison columns with Bill reference).
+     */
+    public static function generateCompanyCalculationReportXlsx(iterable $sheet1Items, array $meta = []): string
+    {
+        $cc = trim((string) ($meta['cost_center'] ?? ''));
+        $dn = trim((string) ($meta['department_name'] ?? 'Department'));
+        $tabTitle = trim(($cc !== '' && strtoupper($cc) !== 'ALL' ? $cc . ' - ' : '') . $dn);
+        $safeTab = self::sanitizeSheetName($tabTitle !== '' ? $tabTitle . ' (Co)' : 'Company Sheet', 'Company Sheet');
+
+        return self::writeWorkbookXlsx([
+            self::buildCompanyCalculationSheetSpec($safeTab, $sheet1Items, $meta),
+        ], 'chq_comp_');
+    }
+
+    /**
+     * Exact Excel Format 3: Cheque Details / Company Profit Report matching reference Sheet 3 ("Cheque Detls from 1st Jul 25").
      */
     public static function generateCompanyProfitReportXlsx(iterable $sheet2Items): string
     {
-        $tmpFile = tempnam(sys_get_temp_dir(), 'chq_profit_');
-        $zip = new ZipArchive();
-        if ($zip->open($tmpFile, ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Failed to build Company Profit Report Excel.');
-        }
-
-        $zip->addFromString('[Content_Types].xml', self::singleContentTypesXml());
-        $zip->addFromString('_rels/.rels', self::relsXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', self::singleWorkbookRelsXml());
-        $zip->addFromString('xl/workbook.xml', self::singleWorkbookXml('Company Profit Report'));
-        $zip->addFromString('xl/styles.xml', self::reportStylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildCompanyProfitReportSheetXml($sheet2Items));
-        $zip->close();
-
-        return $tmpFile;
+        return self::writeWorkbookXlsx([
+            self::buildCompanyProfitSheetSpec('Cheque Detls', $sheet2Items),
+        ], 'chq_profit_');
     }
 
     /**
-     * Combined 2-Sheet Workbook containing exact formatted Department Report + Company Profit Report.
+     * Combined 2-Sheet Workbook containing exact formatted KA Department+Company sheet + Cheque Detls Profit sheet.
      */
     public static function generateFormattedCombinedReportXlsx(iterable $sheet1Items, iterable $sheet2Items, array $meta = []): string
     {
         $cc = trim((string) ($meta['cost_center'] ?? ''));
         $dn = trim((string) ($meta['department_name'] ?? 'Department'));
-        $tab1 = preg_replace('/[:\\\\\/?*\[\]]/', ' ', mb_substr(trim(($cc !== '' ? $cc . ' - ' : '') . $dn), 0, 31)) ?: 'Department Report';
-        $tab2 = 'Our Company Profit Report';
-
-        $tmpFile = tempnam(sys_get_temp_dir(), 'chq_fmt_comb_');
-        $zip = new ZipArchive();
-        if ($zip->open($tmpFile, ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Failed to build combined Excel report.');
+        $tab1 = self::sanitizeSheetName(trim(($cc !== '' && strtoupper($cc) !== 'ALL' ? $cc . ' - ' : '') . $dn), 'Department Report');
+        $tab2 = 'Cheque Detls';
+        if (strcasecmp($tab1, $tab2) === 0) {
+            $tab2 = 'Cheque Detls (2)';
         }
 
-        $wbXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets>'
-            . '<sheet name="' . self::esc($tab1) . '" sheetId="1" r:id="rId1"/>'
-            . '<sheet name="' . self::esc($tab2) . '" sheetId="2" r:id="rId2"/>'
-            . '</sheets>'
-            . '</workbook>';
-
-        $zip->addFromString('[Content_Types].xml', self::contentTypesXml());
-        $zip->addFromString('_rels/.rels', self::relsXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRelsXml());
-        $zip->addFromString('xl/workbook.xml', $wbXml);
-        $zip->addFromString('xl/styles.xml', self::reportStylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildDepartmentReportSheetXml($sheet1Items, $meta));
-        $zip->addFromString('xl/worksheets/sheet2.xml', self::buildCompanyProfitReportSheetXml($sheet2Items));
-        $zip->close();
-
-        return $tmpFile;
+        return self::writeWorkbookXlsx([
+            self::buildDepartmentSheetSpec($tab1, $sheet1Items, $meta, true, true),
+            self::buildCompanyProfitSheetSpec($tab2, $sheet2Items),
+        ], 'chq_fmt_comb_');
     }
 
     /**
@@ -727,95 +669,178 @@ class ChequeSpreadsheetService
      */
     public static function generateCombinedReportXlsx(array $sheet1Rows, array $sheet2Rows): string
     {
-        $tmpFile = tempnam(sys_get_temp_dir(), 'chq_comb_');
-        $zip = new ZipArchive();
-        if ($zip->open($tmpFile, ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Failed to build combined 2-sheet report.');
-        }
-
-        $zip->addFromString('[Content_Types].xml', self::contentTypesXml());
-        $zip->addFromString('_rels/.rels', self::relsXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRelsXml());
-        $zip->addFromString('xl/workbook.xml', self::workbookXml());
-        $zip->addFromString('xl/styles.xml', self::stylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::buildSheetXml(self::HEADERS, $sheet1Rows));
-        $zip->addFromString('xl/worksheets/sheet2.xml', self::buildSheetXml(self::OFFICE_RECORD_HEADERS, $sheet2Rows));
-        $zip->close();
-
-        return $tmpFile;
+        return self::writeWorkbookXlsx([
+            self::buildGenericSheetSpec('Department Copy (Sheet-1)', self::HEADERS, $sheet1Rows),
+            self::buildGenericSheetSpec('Office Record (Sheet-2)', self::OFFICE_RECORD_HEADERS, $sheet2Rows),
+        ], 'chq_comb_');
     }
 
-    private static function buildDepartmentReportSheetXml(iterable $sheet1Items, array $meta): string
+    /**
+     * Normalize any cheque row object/array into consistent metrics & AGPR calculation percentages.
+     */
+    private static function extractRowCalculationData(object $c): array
+    {
+        $chqAmt = (float) ($c->cheque_amount ?? 0);
+        $billAmt = (float) ($c->bill_amount ?? 0);
+        $gstAmt = (float) ($c->gst_amount ?? 0);
+        $it55 = (float) ($c->itax_5_5_amount ?? 0);
+        $sstAmt = (float) ($c->sst_amount ?? 0);
+        $it15 = (float) ($c->itax_15_amount ?? 0);
+        $comm = (float) ($c->xyz_commission ?? 0);
+        $totDed = (float) ($c->total_deduction ?? 0);
+        $netPaid = (float) ($c->amount_to_paid_department ?? 0);
+
+        $mode = ChequeReconciliationService::normalizeTaxMode((string) ($c->tax_mode ?? 'without_tax'));
+        $isGst = str_starts_with($mode, 'gst_18') || ($gstAmt > 0 && $sstAmt <= 0);
+        $isSst = str_starts_with($mode, 'sst_15') || ($sstAmt > 0 && $gstAmt <= 0);
+        $dedPct = str_ends_with($mode, '_100') ? 100 : (str_ends_with($mode, '_80') ? 80 : 20);
+        if ($mode === 'without_tax' && $isGst) {
+            $dedPct = 20;
+        }
+        if ($mode === 'without_tax' && $isSst) {
+            $dedPct = 80;
+        }
+        if (in_array((string) ($c->sst_deduction_mode ?? ''), ['20', '80', '100'], true)) {
+            $dedPct = (int) $c->sst_deduction_mode;
+        }
+
+        $agprGst = $isGst ? ChequeReconciliationService::roundRupee($gstAmt * ($dedPct / 100)) : 0.0;
+        $gstDiff = $isGst ? ChequeReconciliationService::roundRupee($gstAmt - $agprGst) : 0.0;
+        $agprSst = $isSst ? ChequeReconciliationService::roundRupee($sstAmt * ($dedPct / 100)) : 0.0;
+        $sstDiff = $isSst ? ChequeReconciliationService::roundRupee($sstAmt - $agprSst) : 0.0;
+        $zComm8 = ChequeReconciliationService::roundRupee($billAmt * 0.08);
+
+        if ($isGst) {
+            $aaVal = ChequeReconciliationService::roundRupee($it55 + $gstDiff + $zComm8 + $agprGst);
+            $abVal = ChequeReconciliationService::roundRupee($billAmt - $aaVal);
+            $acVal = ChequeReconciliationService::roundRupee($billAmt - $agprGst - $it55);
+        } elseif ($isSst) {
+            $aaVal = ChequeReconciliationService::roundRupee($it15 + $sstDiff + $zComm8 + $agprSst);
+            $abVal = ChequeReconciliationService::roundRupee($billAmt - $aaVal);
+            $acVal = ChequeReconciliationService::roundRupee($billAmt - $agprSst - $it15);
+        } else {
+            $aaVal = $zComm8;
+            $abVal = ChequeReconciliationService::roundRupee($billAmt - $aaVal);
+            $acVal = $billAmt;
+        }
+
+        $dateStr = $c->cheque_date instanceof Carbon ? $c->cheque_date->format('Y-m-d') : (string) ($c->cheque_date ?? '');
+        $serialDate = self::toExcelSerialDate($dateStr);
+
+        return compact(
+            'chqAmt', 'billAmt', 'gstAmt', 'it55', 'sstAmt', 'it15', 'comm', 'totDed', 'netPaid',
+            'isGst', 'isSst', 'dedPct', 'agprGst', 'gstDiff', 'agprSst', 'sstDiff', 'zComm8',
+            'aaVal', 'abVal', 'acVal', 'dateStr', 'serialDate'
+        );
+    }
+
+    /**
+     * Build Sheet 2 spec: either B..O Department Copy alone, or combined B..O + spacer P + Q..AC Company AGPR table.
+     */
+    private static function buildDepartmentSheetSpec(string $tabTitle, iterable $sheet1Items, array $meta, bool $includeDept, bool $includeCompany): array
     {
         $items = [];
         foreach ($sheet1Items as $item) {
             $items[] = $item;
         }
+
         $cc = trim((string) ($meta['cost_center'] ?? ''));
         $dn = trim((string) ($meta['department_name'] ?? 'Department'));
         $subBanner = trim(($cc !== '' && strtoupper($cc) !== 'ALL' ? $cc . ' - ' : '') . $dn);
 
-        $rowsXml = [];
-        $merges = [
-            'B2:O2', 'B3:O3',
-            'B4:B5', 'C4:C5', 'D4:D5', 'E4:E5', 'F4:F5', 'G4:G5', 'H4:H5', 'I4:I5', 'J4:J5', 'K4:K5', 'L4:L5', 'M4:M5', 'N4:N5', 'O4:O5',
-            'Q4:Q5', 'R4:S4', 'T4:T5', 'U4:U5', 'V4:V5', 'W4:X4', 'Y4:Y5', 'Z4:Z5', 'AA4:AA5', 'AB4:AB5', 'AC4:AC5',
-        ];
+        $rows = [];
+        $merges = ['B2:O2', 'B3:O3'];
+        foreach (['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'] as $col) {
+            $merges[] = "{$col}4:{$col}5";
+        }
+        if ($includeCompany) {
+            foreach (['Q', 'T', 'U', 'V', 'Y', 'Z', 'AA', 'AB', 'AC'] as $col) {
+                $merges[] = "{$col}4:{$col}5";
+            }
+            $merges[] = 'R4:S4';
+            $merges[] = 'W4:X4';
+        }
 
-        $rowsXml[] = '<row r="2" ht="28" customHeight="1">' . self::cStr('B2', 'CHEQUE DETAILS', 1) . '</row>';
-        $rowsXml[] = '<row r="3" ht="28" customHeight="1">' . self::cStr('B3', $subBanner, 1) . '</row>';
+        // Row 1: exact 9pt top padding row
+        $rows[] = ['r' => 1, 'ht' => 9.0, 'cells' => []];
 
+        // Row 2 & Row 3 banners (B2:O2, B3:O3 populated across all merged cells)
+        $r2Cells = ['B2' => self::cellStr('B2', 'CHEQUE DETAILS', 2)];
+        $r3Cells = ['B3' => self::cellStr('B3', $subBanner !== '' ? $subBanner : 'CHEQUE RECONCILIATION', 2)];
+        for ($ci = 2; $ci <= 14; $ci++) {
+            $col = self::colLetter($ci);
+            $r2Cells["{$col}2"] = self::cellEmpty("{$col}2", 2);
+            $r3Cells["{$col}3"] = self::cellEmpty("{$col}3", 2);
+        }
+        $rows[] = ['r' => 2, 'ht' => 25.5, 'cells' => $r2Cells];
+        $rows[] = ['r' => 3, 'ht' => 25.5, 'cells' => $r3Cells];
+
+        // Row 4 & Row 5 headers (exact 58.5pt and 41.25pt heights matching reference Sheet 2)
         $h4Cols = [
-            1 => 'S.#.',
-            2 => 'Company Name',
-            3 => 'Token #.',
-            4 => 'Cheque #. / Document #.',
-            5 => 'Cheque Date',
-            6 => 'Cheque Amount',
-            7 => 'Bill Amount',
-            8 => '18% GST Amount',
-            9 => '5.5% I.Tax Amount',
-            10 => '15% SST Amount',
-            11 => '15 % I.Tax Amount',
-            12 => 'Contractor Commission',
-            13 => 'Total Deduction Amount',
-            14 => 'Amount to be Paid Department',
-            16 => '18% GST Amount',
-            17 => 'AGPR Deducted for Purchased Items',
-            18 => '',
-            19 => 'GST Difference Amount',
-            20 => '15% SST Amount',
-            21 => '15 % I.Tax Amount',
-            22 => 'AGPR Deducted for Repaired Items',
-            23 => '',
-            24 => 'SST Difference Amount',
-            25 => 'Contractor Commission ',
-            26 => 'Total Deduction Amount',
-            27 => 'Amount to be Paid Department',
-            28 => 'Cheque Amount',
+            'B' => 'S.#.',
+            'C' => 'Company Name',
+            'D' => 'Token #.',
+            'E' => 'Cheque #. / Document #.',
+            'F' => 'Cheque Date',
+            'G' => 'Cheque Amount',
+            'H' => 'Bill Amount',
+            'I' => '18% GST Amount',
+            'J' => '5.5% I.Tax Amount',
+            'K' => '15% SST Amount',
+            'L' => '15 % I.Tax Amount',
+            'M' => 'Contractor Commission',
+            'N' => 'Total Deduction Amount',
+            'O' => 'Amount to be Paid Department',
         ];
-        $r4 = '<row r="4" ht="24" customHeight="1">';
-        foreach ($h4Cols as $ci => $txt) {
-            $r4 .= self::cStr(self::colLetter($ci) . '4', $txt, 2);
+        if ($includeCompany) {
+            $h4Cols += [
+                'Q' => '18% GST Amount',
+                'R' => 'AGPR Deducted for Purchased Items',
+                'S' => '',
+                'T' => 'GST Difference Amount',
+                'U' => '15% SST Amount',
+                'V' => '15 % I.Tax Amount',
+                'W' => 'AGPR Deducted for Repaired Items',
+                'X' => '',
+                'Y' => 'SST Difference Amount',
+                'Z' => 'Contractor Commission',
+                'AA' => 'Total Deduction Amount',
+                'AB' => 'Amount to be Paid Department',
+                'AC' => 'Cheque Amount',
+            ];
         }
-        $rowsXml[] = $r4 . '</row>';
 
-        $h5Cols = [
-            1 => '', 2 => '', 3 => '', 4 => '', 5 => '', 6 => '', 7 => '', 8 => '',
-            9 => '', 10 => '', 11 => '', 12 => '', 13 => '', 14 => '',
-            16 => '',
-            17 => 'GST (20%)',
-            18 => "I.Tax \n5.5%",
-            19 => '', 20 => '', 21 => '',
-            22 => 'SST (80%)',
-            23 => 'I.Tax',
-            24 => '', 25 => '', 26 => '', 27 => '', 28 => '',
-        ];
-        $r5 = '<row r="5" ht="24" customHeight="1">';
-        foreach ($h5Cols as $ci => $txt) {
-            $r5 .= self::cStr(self::colLetter($ci) . '5', $txt, 2);
+        // Detect dominant AGPR % label for header row 5
+        $gstSubLabel = 'GST (20%)';
+        $sstSubLabel = 'SST (80%)';
+        foreach ($items as $it) {
+            $d = self::extractRowCalculationData($it);
+            if ($d['isGst']) {
+                $gstSubLabel = 'GST (' . $d['dedPct'] . '%)';
+            }
+            if ($d['isSst']) {
+                $sstSubLabel = 'SST (' . $d['dedPct'] . '%)';
+            }
         }
-        $rowsXml[] = $r5 . '</row>';
+
+        $r4Cells = [];
+        $r5Cells = [];
+        foreach ($h4Cols as $col => $txt) {
+            $r4Cells["{$col}4"] = $txt !== '' ? self::cellStr("{$col}4", $txt, 3) : self::cellEmpty("{$col}4", 3);
+            if ($col === 'R') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", $gstSubLabel, 3);
+            } elseif ($col === 'S') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", "I.Tax \n5.5%", 3);
+            } elseif ($col === 'W') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", $sstSubLabel, 3);
+            } elseif ($col === 'X') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", 'I.Tax', 3);
+            } else {
+                $r5Cells["{$col}5"] = self::cellEmpty("{$col}5", 3);
+            }
+        }
+        $rows[] = ['r' => 4, 'ht' => 58.5, 'cells' => $r4Cells];
+        $rows[] = ['r' => 5, 'ht' => 41.25, 'cells' => $r5Cells];
 
         $rNum = 5;
         $firstDataRow = 6;
@@ -824,292 +849,540 @@ class ChequeSpreadsheetService
 
         foreach ($items as $idx => $c) {
             $rNum++;
-            $comp = (string) ($c->company_name ?? '');
-            $tok = (string) ($c->token_number ?? '');
-            $doc = (string) ($c->document_number ?? '');
-            $dateStr = $c->cheque_date instanceof Carbon ? $c->cheque_date->format('Y-m-d') : (string) ($c->cheque_date ?? '');
-            $serialDate = self::toExcelSerialDate($dateStr);
-            $chqAmt = (float) ($c->cheque_amount ?? 0);
-            $billAmt = (float) ($c->bill_amount ?? 0);
-            $gstAmt = (float) ($c->gst_amount ?? 0);
-            $it55 = (float) ($c->itax_5_5_amount ?? 0);
-            $sstAmt = (float) ($c->sst_amount ?? 0);
-            $it15 = (float) ($c->itax_15_amount ?? 0);
-            $comm = (float) ($c->xyz_commission ?? 0);
-            $totDed = (float) ($c->total_deduction ?? 0);
-            $netPaid = (float) ($c->amount_to_paid_department ?? 0);
+            $d = self::extractRowCalculationData($c);
+            $sumO += $d['netPaid'];
+            $sumAB += $d['abVal'];
 
-            $mode = ChequeReconciliationService::normalizeTaxMode((string) ($c->tax_mode ?? 'without_tax'));
-            $isGst = str_starts_with($mode, 'gst_18') || ($gstAmt > 0 && $sstAmt <= 0);
-            $isSst = str_starts_with($mode, 'sst_15') || ($sstAmt > 0 && $gstAmt <= 0);
-            $dedPct = str_ends_with($mode, '_100') ? 100 : (str_ends_with($mode, '_80') ? 80 : 20);
-            if ($mode === 'without_tax' && $isGst) {
-                $dedPct = 20;
-            }
-            if ($mode === 'without_tax' && $isSst) {
-                $dedPct = 80;
-            }
-            if (in_array((string) ($c->sst_deduction_mode ?? ''), ['20', '80', '100'], true)) {
-                $dedPct = (int) $c->sst_deduction_mode;
-            }
+            $rc = [];
+            $rc["B{$rNum}"] = self::cellNum("B{$rNum}", $idx + 1, 6);
+            $rc["C{$rNum}"] = self::cellStr("C{$rNum}", (string) ($c->company_name ?? ''), 4);
+            $rc["D{$rNum}"] = self::cellStr("D{$rNum}", (string) ($c->token_number ?? ''), 5);
+            $rc["E{$rNum}"] = self::cellStr("E{$rNum}", (string) ($c->document_number ?? ''), 5);
+            $rc["F{$rNum}"] = $d['serialDate'] !== null
+                ? self::cellNum("F{$rNum}", $d['serialDate'], 7)
+                : self::cellStr("F{$rNum}", $d['dateStr'], 5);
+            $rc["G{$rNum}"] = self::cellNum("G{$rNum}", $d['chqAmt'], 8);
+            $rc["H{$rNum}"] = self::cellNum("H{$rNum}", $d['billAmt'], 8);
 
-            $sumO += $netPaid;
-
-            $cells = '';
-            $cells .= self::cNum("B{$rNum}", $idx + 1, 4);
-            $cells .= self::cStr("C{$rNum}", $comp, 3);
-            $cells .= self::cStr("D{$rNum}", $tok, 4);
-            $cells .= self::cStr("E{$rNum}", $doc, 4);
-            $cells .= $serialDate !== null ? self::cNum("F{$rNum}", $serialDate, 5) : self::cStr("F{$rNum}", $dateStr, 4);
-            $cells .= self::cNum("G{$rNum}", $chqAmt, 6);
-            $cells .= self::cNum("H{$rNum}", $billAmt, 6);
-
-            if ($isGst) {
-                $cells .= self::cFormula("I{$rNum}", "H{$rNum}/118%*18%", $gstAmt, 6);
-                $cells .= self::cFormula("J{$rNum}", "H{$rNum}/100*5.5", $it55, 6);
-                $cells .= self::cStr("K{$rNum}", '-', 4);
-                $cells .= self::cStr("L{$rNum}", '-', 4);
-            } elseif ($isSst) {
-                $cells .= self::cNum("I{$rNum}", 0, 6);
-                $cells .= self::cNum("J{$rNum}", 0, 6);
-                $cells .= self::cFormula("K{$rNum}", "H{$rNum}/115%*15%", $sstAmt, 6);
-                $cells .= self::cFormula("L{$rNum}", "H{$rNum}/100*15", $it15, 6);
+            if ($d['isGst']) {
+                $rc["I{$rNum}"] = self::cellFormula("I{$rNum}", "H{$rNum}/118%*18%", $d['gstAmt'], 9);
+                $rc["J{$rNum}"] = self::cellFormula("J{$rNum}", "H{$rNum}/100*5.5", $d['it55'], 8);
+                $rc["K{$rNum}"] = self::cellStr("K{$rNum}", '-', 5);
+                $rc["L{$rNum}"] = self::cellStr("L{$rNum}", '-', 5);
+            } elseif ($d['isSst']) {
+                $rc["I{$rNum}"] = self::cellNum("I{$rNum}", 0, 9);
+                $rc["J{$rNum}"] = self::cellNum("J{$rNum}", 0, 9);
+                $rc["K{$rNum}"] = self::cellFormula("K{$rNum}", "H{$rNum}/115%*15%", $d['sstAmt'], 8);
+                $rc["L{$rNum}"] = self::cellFormula("L{$rNum}", "H{$rNum}/100*15", $d['it15'], 8);
             } else {
-                $cells .= self::cNum("I{$rNum}", 0, 6);
-                $cells .= self::cNum("J{$rNum}", 0, 6);
-                $cells .= self::cNum("K{$rNum}", 0, 6);
-                $cells .= self::cNum("L{$rNum}", 0, 6);
+                $rc["I{$rNum}"] = self::cellNum("I{$rNum}", 0, 9);
+                $rc["J{$rNum}"] = self::cellNum("J{$rNum}", 0, 9);
+                $rc["K{$rNum}"] = self::cellNum("K{$rNum}", 0, 8);
+                $rc["L{$rNum}"] = self::cellNum("L{$rNum}", 0, 8);
             }
 
-            $cells .= self::cFormula("M{$rNum}", "G{$rNum}/100*10", $comm, 6);
-            $cells .= self::cFormula("N{$rNum}", "SUM(I{$rNum}:M{$rNum})", $totDed, 6);
-            $cells .= self::cFormula("O{$rNum}", "H{$rNum}-N{$rNum}", $netPaid, 6);
+            $rc["M{$rNum}"] = abs(round($d['comm']) - round($d['chqAmt'] * 0.10)) <= 1
+                ? self::cellFormula("M{$rNum}", "G{$rNum}/100*10", $d['comm'], 8)
+                : self::cellNum("M{$rNum}", $d['comm'], 8);
+            $rc["N{$rNum}"] = self::cellFormula("N{$rNum}", "SUM(I{$rNum}:M{$rNum})", $d['totDed'], 8);
+            $rc["O{$rNum}"] = self::cellFormula("O{$rNum}", "H{$rNum}-N{$rNum}", $d['netPaid'], 8);
 
-            // AGPR / Our Company Comparison columns (Q..AC)
-            $agprGst = $isGst ? ChequeReconciliationService::roundRupee($gstAmt * ($dedPct / 100)) : 0.0;
-            $gstDiff = $isGst ? ChequeReconciliationService::roundRupee($gstAmt - $agprGst) : 0.0;
-            $agprSst = $isSst ? ChequeReconciliationService::roundRupee($sstAmt * ($dedPct / 100)) : 0.0;
-            $sstDiff = $isSst ? ChequeReconciliationService::roundRupee($sstAmt - $agprSst) : 0.0;
-            $zComm8 = ChequeReconciliationService::roundRupee($billAmt * 0.08);
-
-            if ($isGst) {
-                $cells .= self::cFormula("Q{$rNum}", "H{$rNum}/118%*18%", $gstAmt, 6);
-                $rFormula = $dedPct === 100 ? "Q{$rNum}" : "Q{$rNum}/100*{$dedPct}";
-                $cells .= self::cFormula("R{$rNum}", $rFormula, $agprGst, 6);
-                $cells .= self::cFormula("S{$rNum}", "H{$rNum}/100*5.5", $it55, 6);
-                $cells .= self::cFormula("T{$rNum}", "Q{$rNum}-R{$rNum}", $gstDiff, 6);
-                $cells .= self::cStr("U{$rNum}", '-', 4) . self::cStr("V{$rNum}", '-', 4) . self::cStr("W{$rNum}", '-', 4) . self::cStr("X{$rNum}", '-', 4) . self::cStr("Y{$rNum}", '-', 4);
-                $aaVal = ChequeReconciliationService::roundRupee($it55 + $gstDiff + $zComm8 + $agprGst);
-                $abVal = ChequeReconciliationService::roundRupee($billAmt - $aaVal);
-                $acVal = ChequeReconciliationService::roundRupee($billAmt - $agprGst - $it55);
-                $cells .= self::cFormula("Z{$rNum}", "H{$rNum}/100*8", $zComm8, 6);
-                $cells .= self::cFormula("AA{$rNum}", "S{$rNum}+T{$rNum}+Z{$rNum}+R{$rNum}", $aaVal, 6);
-                $cells .= self::cFormula("AB{$rNum}", "H{$rNum}-AA{$rNum}", $abVal, 7);
-                $cells .= self::cFormula("AC{$rNum}", "H{$rNum}-R{$rNum}-S{$rNum}", $acVal, 8);
-            } elseif ($isSst) {
-                $cells .= self::cStr("Q{$rNum}", '-', 4) . self::cStr("R{$rNum}", '-', 4) . self::cStr("S{$rNum}", '-', 4) . self::cStr("T{$rNum}", '-', 4);
-                $cells .= self::cFormula("U{$rNum}", "H{$rNum}/115%*15%", $sstAmt, 6);
-                $cells .= self::cFormula("V{$rNum}", "H{$rNum}/100*15", $it15, 6);
-                $wFormula = $dedPct === 100 ? "U{$rNum}" : "U{$rNum}/100*{$dedPct}";
-                $cells .= self::cFormula("W{$rNum}", $wFormula, $agprSst, 6);
-                $cells .= self::cFormula("X{$rNum}", "V{$rNum}", $it15, 6);
-                $cells .= self::cFormula("Y{$rNum}", "U{$rNum}-W{$rNum}", $sstDiff, 6);
-                $aaVal = ChequeReconciliationService::roundRupee($it15 + $sstDiff + $zComm8 + $agprSst);
-                $abVal = ChequeReconciliationService::roundRupee($billAmt - $aaVal);
-                $acVal = ChequeReconciliationService::roundRupee($billAmt - $agprSst - $it15);
-                $cells .= self::cFormula("Z{$rNum}", "H{$rNum}/100*8", $zComm8, 6);
-                $cells .= self::cFormula("AA{$rNum}", "X{$rNum}+Y{$rNum}+Z{$rNum}+W{$rNum}", $aaVal, 6);
-                $cells .= self::cFormula("AB{$rNum}", "H{$rNum}-AA{$rNum}", $abVal, 7);
-                $cells .= self::cFormula("AC{$rNum}", "H{$rNum}-W{$rNum}-X{$rNum}", $acVal, 8);
-            } else {
-                $cells .= self::cStr("Q{$rNum}", '-', 4) . self::cStr("R{$rNum}", '-', 4) . self::cStr("S{$rNum}", '-', 4) . self::cStr("T{$rNum}", '-', 4);
-                $cells .= self::cStr("U{$rNum}", '-', 4) . self::cStr("V{$rNum}", '-', 4) . self::cStr("W{$rNum}", '-', 4) . self::cStr("X{$rNum}", '-', 4) . self::cStr("Y{$rNum}", '-', 4);
-                $aaVal = $zComm8;
-                $abVal = ChequeReconciliationService::roundRupee($billAmt - $aaVal);
-                $acVal = $billAmt;
-                $cells .= self::cFormula("Z{$rNum}", "H{$rNum}/100*8", $zComm8, 6);
-                $cells .= self::cFormula("AA{$rNum}", "Z{$rNum}", $aaVal, 6);
-                $cells .= self::cFormula("AB{$rNum}", "H{$rNum}-AA{$rNum}", $abVal, 7);
-                $cells .= self::cFormula("AC{$rNum}", "H{$rNum}", $acVal, 8);
+            if ($includeCompany) {
+                if ($d['isGst']) {
+                    $rFormula = $d['dedPct'] === 100 ? "Q{$rNum}" : "Q{$rNum}/100*{$d['dedPct']}";
+                    $rc["Q{$rNum}"] = self::cellFormula("Q{$rNum}", "H{$rNum}/118%*18%", $d['gstAmt'], 11);
+                    $rc["R{$rNum}"] = self::cellFormula("R{$rNum}", $rFormula, $d['agprGst'], 10);
+                    $rc["S{$rNum}"] = self::cellFormula("S{$rNum}", "H{$rNum}/100*5.5", $d['it55'], 10);
+                    $rc["T{$rNum}"] = self::cellFormula("T{$rNum}", "Q{$rNum}-R{$rNum}", $d['gstDiff'], 11);
+                    $rc["U{$rNum}"] = self::cellStr("U{$rNum}", '-', 12);
+                    $rc["V{$rNum}"] = self::cellStr("V{$rNum}", '-', 12);
+                    $rc["W{$rNum}"] = self::cellStr("W{$rNum}", '-', 12);
+                    $rc["X{$rNum}"] = self::cellStr("X{$rNum}", '-', 12);
+                    $rc["Y{$rNum}"] = self::cellStr("Y{$rNum}", '-', 12);
+                    $rc["Z{$rNum}"] = self::cellFormula("Z{$rNum}", "H{$rNum}/100*8", $d['zComm8'], 10);
+                    $rc["AA{$rNum}"] = self::cellFormula("AA{$rNum}", "S{$rNum}+T{$rNum}+Z{$rNum}+R{$rNum}", $d['aaVal'], 10);
+                    $rc["AB{$rNum}"] = self::cellFormula("AB{$rNum}", "H{$rNum}-AA{$rNum}", $d['abVal'], 13);
+                    $rc["AC{$rNum}"] = self::cellFormula("AC{$rNum}", "H{$rNum}-R{$rNum}-S{$rNum}", $d['acVal'], 14);
+                } elseif ($d['isSst']) {
+                    $wFormula = $d['dedPct'] === 100 ? "U{$rNum}" : "U{$rNum}/100*{$d['dedPct']}";
+                    $rc["Q{$rNum}"] = self::cellStr("Q{$rNum}", '-', 12);
+                    $rc["R{$rNum}"] = self::cellStr("R{$rNum}", '-', 12);
+                    $rc["S{$rNum}"] = self::cellStr("S{$rNum}", '-', 12);
+                    $rc["T{$rNum}"] = self::cellStr("T{$rNum}", '-', 12);
+                    $rc["U{$rNum}"] = self::cellFormula("U{$rNum}", "H{$rNum}/115%*15%", $d['sstAmt'], 10);
+                    $rc["V{$rNum}"] = self::cellFormula("V{$rNum}", "H{$rNum}/100*15", $d['it15'], 10);
+                    $rc["W{$rNum}"] = self::cellFormula("W{$rNum}", $wFormula, $d['agprSst'], 10);
+                    $rc["X{$rNum}"] = self::cellFormula("X{$rNum}", "V{$rNum}", $d['it15'], 10);
+                    $rc["Y{$rNum}"] = self::cellFormula("Y{$rNum}", "U{$rNum}-W{$rNum}", $d['sstDiff'], 10);
+                    $rc["Z{$rNum}"] = self::cellFormula("Z{$rNum}", "H{$rNum}/100*8", $d['zComm8'], 10);
+                    $rc["AA{$rNum}"] = self::cellFormula("AA{$rNum}", "X{$rNum}+Y{$rNum}+Z{$rNum}+W{$rNum}", $d['aaVal'], 10);
+                    $rc["AB{$rNum}"] = self::cellFormula("AB{$rNum}", "H{$rNum}-AA{$rNum}", $d['abVal'], 13);
+                    $rc["AC{$rNum}"] = self::cellFormula("AC{$rNum}", "H{$rNum}-W{$rNum}-X{$rNum}", $d['acVal'], 14);
+                } else {
+                    $rc["Q{$rNum}"] = self::cellStr("Q{$rNum}", '-', 12);
+                    $rc["R{$rNum}"] = self::cellStr("R{$rNum}", '-', 12);
+                    $rc["S{$rNum}"] = self::cellStr("S{$rNum}", '-', 12);
+                    $rc["T{$rNum}"] = self::cellStr("T{$rNum}", '-', 12);
+                    $rc["U{$rNum}"] = self::cellStr("U{$rNum}", '-', 12);
+                    $rc["V{$rNum}"] = self::cellStr("V{$rNum}", '-', 12);
+                    $rc["W{$rNum}"] = self::cellStr("W{$rNum}", '-', 12);
+                    $rc["X{$rNum}"] = self::cellStr("X{$rNum}", '-', 12);
+                    $rc["Y{$rNum}"] = self::cellStr("Y{$rNum}", '-', 12);
+                    $rc["Z{$rNum}"] = self::cellFormula("Z{$rNum}", "H{$rNum}/100*8", $d['zComm8'], 10);
+                    $rc["AA{$rNum}"] = self::cellFormula("AA{$rNum}", "Z{$rNum}", $d['aaVal'], 10);
+                    $rc["AB{$rNum}"] = self::cellFormula("AB{$rNum}", "H{$rNum}-AA{$rNum}", $d['abVal'], 13);
+                    $rc["AC{$rNum}"] = self::cellFormula("AC{$rNum}", "H{$rNum}", $d['acVal'], 14);
+                }
             }
 
-            $sumAB += $abVal;
-            $rowsXml[] = '<row r="' . $rNum . '" ht="21" customHeight="1">' . $cells . '</row>';
+            $rows[] = ['r' => $rNum, 'ht' => 57.0, 'cells' => $rc];
         }
 
         $lastDataRow = max($firstDataRow, $rNum);
 
-        // Footer summary rows matching Sheet 2 L11:O21 + AB12
+        // Footer summary rows matching Reference Sheet 2 (TOTAL..BALANCE AMOUNT, 23.25pt height)
         $rTot = $rNum + 1;
         $merges[] = "M{$rTot}:N{$rTot}";
         $oTotExpr = count($items) > 0 ? "SUM(O{$firstDataRow}:O{$lastDataRow})" : '0';
-        $rowsXml[] = '<row r="' . $rTot . '">'
-            . self::cStr("M{$rTot}", 'TOTAL', 9) . self::cStr("N{$rTot}", '', 9)
-            . self::cFormula("O{$rTot}", $oTotExpr, $sumO, 10)
-            . '</row>';
+        $rows[] = [
+            'r' => $rTot,
+            'ht' => 23.25,
+            'cells' => [
+                "M{$rTot}" => self::cellStr("M{$rTot}", 'TOTAL', 17),
+                "N{$rTot}" => self::cellEmpty("N{$rTot}", 18),
+                "O{$rTot}" => self::cellFormula("O{$rTot}", $oTotExpr, $sumO, 20),
+            ],
+        ];
 
         $rOnline = $rTot + 1;
         $merges[] = "M{$rOnline}:N{$rOnline}";
         $onlineFeePer = (float) ($meta['online_fee_per_cheque'] ?? 100);
         $onlineVal = ChequeReconciliationService::roundRupee(count($items) * $onlineFeePer);
-        $abSumExpr = count($items) > 0 ? "SUM(AB{$firstDataRow}:AB{$lastDataRow})" : '0';
-        $rowsXml[] = '<row r="' . $rOnline . '">'
-            . self::cStr("M{$rOnline}", 'ONLINE', 9) . self::cStr("N{$rOnline}", '', 9)
-            . self::cNum("O{$rOnline}", $onlineVal, 10)
-            . self::cFormula("AB{$rOnline}", $abSumExpr, $sumAB, 10)
-            . '</row>';
+        $onlineCells = [
+            "M{$rOnline}" => self::cellStr("M{$rOnline}", 'ONLINE', 15),
+            "N{$rOnline}" => self::cellEmpty("N{$rOnline}", 16),
+            "O{$rOnline}" => self::cellNum("O{$rOnline}", $onlineVal, 19),
+        ];
+        if ($includeCompany) {
+            $abSumExpr = count($items) > 0 ? "SUM(AB{$firstDataRow}:AB{$lastDataRow})" : '0';
+            $onlineCells["AB{$rOnline}"] = self::cellFormula("AB{$rOnline}", $abSumExpr, $sumAB, 22);
+        }
+        $rows[] = ['r' => $rOnline, 'ht' => 23.25, 'cells' => $onlineCells];
 
         $rBal1 = $rOnline + 1;
         $merges[] = "M{$rBal1}:N{$rBal1}";
         $bal1Val = ChequeReconciliationService::roundRupee($sumO - $onlineVal);
-        $rowsXml[] = '<row r="' . $rBal1 . '">'
-            . self::cStr("M{$rBal1}", 'BALANCE AMOUNT', 9) . self::cStr("N{$rBal1}", '', 9)
-            . self::cFormula("O{$rBal1}", "O{$rTot}-O{$rOnline}", $bal1Val, 10)
-            . '</row>';
+        $rows[] = [
+            'r' => $rBal1,
+            'ht' => 23.25,
+            'cells' => [
+                "M{$rBal1}" => self::cellStr("M{$rBal1}", 'BALANCE AMOUNT', 15),
+                "N{$rBal1}" => self::cellEmpty("N{$rBal1}", 16),
+                "O{$rBal1}" => self::cellFormula("O{$rBal1}", "O{$rTot}-O{$rOnline}", $bal1Val, 19),
+            ],
+        ];
 
         $curRow = $rBal1;
         $dedRefs = [];
         $runningBal = $bal1Val;
 
+        $addFooterDateCell = function (int $row, ?string $rawDate, array &$cells): void {
+            if ($rawDate) {
+                $sd = self::toExcelSerialDate((string) $rawDate);
+                $cells["L{$row}"] = $sd !== null
+                    ? self::cellNum("L{$row}", $sd, 21)
+                    : self::cellStr("L{$row}", (string) $rawDate, 21);
+            }
+        };
+
         $prevOs = (float) ($meta['previous_os_amount'] ?? 0);
-        $prevOsDate = $meta['previous_os_date'] ?? null;
         $curRow++;
         $merges[] = "M{$curRow}:N{$curRow}";
-        $cPrevDate = $prevOsDate ? (($sd = self::toExcelSerialDate((string) $prevOsDate)) !== null ? self::cNum("L{$curRow}", $sd, 11) : self::cStr("L{$curRow}", (string) $prevOsDate, 11)) : '';
-        $rowsXml[] = '<row r="' . $curRow . '">'
-            . $cPrevDate
-            . self::cStr("M{$curRow}", 'PREVIOUS O/S', 9) . self::cStr("N{$curRow}", '', 9)
-            . self::cNum("O{$curRow}", $prevOs, 10)
-            . '</row>';
+        $cRowCells = [];
+        $addFooterDateCell($curRow, $meta['previous_os_date'] ?? null, $cRowCells);
+        $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'PREVIOUS O/S', 15);
+        $cRowCells["N{$curRow}"] = self::cellEmpty("N{$curRow}", 16);
+        $cRowCells["O{$curRow}"] = self::cellNum("O{$curRow}", $prevOs, 19);
+        $rows[] = ['r' => $curRow, 'ht' => 23.25, 'cells' => $cRowCells];
         $dedRefs[] = "O{$curRow}";
         $runningBal -= $prevOs;
 
         $advAmt = (float) ($meta['advance_amount'] ?? 0);
-        $advDate = $meta['advance_date'] ?? null;
         $curRow++;
         $merges[] = "M{$curRow}:N{$curRow}";
-        $cAdvDate = $advDate ? (($sd = self::toExcelSerialDate((string) $advDate)) !== null ? self::cNum("L{$curRow}", $sd, 11) : self::cStr("L{$curRow}", (string) $advDate, 11)) : '';
-        $rowsXml[] = '<row r="' . $curRow . '">'
-            . $cAdvDate
-            . self::cStr("M{$curRow}", 'ADVANCE PAYMENT', 9) . self::cStr("N{$curRow}", '', 9)
-            . self::cNum("O{$curRow}", $advAmt, 10)
-            . '</row>';
+        $cRowCells = [];
+        $addFooterDateCell($curRow, $meta['advance_date'] ?? null, $cRowCells);
+        $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'ADVANCE PAYMENT', 15);
+        $cRowCells["N{$curRow}"] = self::cellEmpty("N{$curRow}", 16);
+        $cRowCells["O{$curRow}"] = self::cellNum("O{$curRow}", $advAmt, 19);
+        $rows[] = ['r' => $curRow, 'ht' => 23.25, 'cells' => $cRowCells];
         $dedRefs[] = "O{$curRow}";
         $runningBal -= $advAmt;
 
         $cashEntries = !empty($meta['cash_advance_entries']) && is_array($meta['cash_advance_entries'])
             ? $meta['cash_advance_entries']
             : [['amount' => 0, 'date' => null]];
-
         foreach ($cashEntries as $ca) {
             $caAmt = (float) ($ca['amount'] ?? 0);
-            $caDate = $ca['date'] ?? null;
             $curRow++;
             $merges[] = "M{$curRow}:N{$curRow}";
-            $cCaDate = $caDate ? (($sd = self::toExcelSerialDate((string) $caDate)) !== null ? self::cNum("L{$curRow}", $sd, 11) : self::cStr("L{$curRow}", (string) $caDate, 11)) : '';
-            $rowsXml[] = '<row r="' . $curRow . '">'
-                . $cCaDate
-                . self::cStr("M{$curRow}", 'CASH ADVANCE PAYMENT', 9) . self::cStr("N{$curRow}", '', 9)
-                . self::cNum("O{$curRow}", $caAmt, 10)
-                . '</row>';
+            $cRowCells = [];
+            $addFooterDateCell($curRow, $ca['date'] ?? null, $cRowCells);
+            $cRowCells["M{$curRow}"] = self::cellStr("M{$curRow}", 'CASH ADVANCE PAYMENT', 15);
+            $cRowCells["N{$curRow}"] = self::cellEmpty("N{$curRow}", 16);
+            $cRowCells["O{$curRow}"] = self::cellNum("O{$curRow}", $caAmt, 19);
+            $rows[] = ['r' => $curRow, 'ht' => 23.25, 'cells' => $cRowCells];
             $dedRefs[] = "O{$curRow}";
             $runningBal -= $caAmt;
         }
 
         $rBal2 = $curRow + 1;
         $merges[] = "M{$rBal2}:N{$rBal2}";
-        $bal2Formula = "O{$rBal1}-" . implode('-', $dedRefs);
         $bal2Val = ChequeReconciliationService::roundRupee($runningBal);
-        $rowsXml[] = '<row r="' . $rBal2 . '">'
-            . self::cStr("M{$rBal2}", 'BALANCE AMOUNT', 9) . self::cStr("N{$rBal2}", '', 9)
-            . self::cFormula("O{$rBal2}", $bal2Formula, $bal2Val, 10)
-            . '</row>';
+        $rows[] = [
+            'r' => $rBal2,
+            'ht' => 23.25,
+            'cells' => [
+                "M{$rBal2}" => self::cellStr("M{$rBal2}", 'BALANCE AMOUNT', 15),
+                "N{$rBal2}" => self::cellEmpty("N{$rBal2}", 16),
+                "O{$rBal2}" => self::cellFormula("O{$rBal2}", "O{$rBal1}-" . implode('-', $dedRefs), $bal2Val, 19),
+            ],
+        ];
 
         $rPaid = $rBal2 + 1;
         $merges[] = "M{$rPaid}:N{$rPaid}";
         $paidAmt = (float) ($meta['paid_amount'] ?? 0);
-        $rowsXml[] = '<row r="' . $rPaid . '">'
-            . self::cStr("M{$rPaid}", 'PAID AMOUNT', 9) . self::cStr("N{$rPaid}", '', 9)
-            . self::cNum("O{$rPaid}", $paidAmt, 10)
-            . '</row>';
+        $rows[] = [
+            'r' => $rPaid,
+            'ht' => 23.25,
+            'cells' => [
+                "M{$rPaid}" => self::cellStr("M{$rPaid}", 'PAID AMOUNT', 15),
+                "N{$rPaid}" => self::cellEmpty("N{$rPaid}", 16),
+                "O{$rPaid}" => self::cellNum("O{$rPaid}", $paidAmt, 19),
+            ],
+        ];
 
         $rBal3 = $rPaid + 1;
         $merges[] = "M{$rBal3}:N{$rBal3}";
-        $paidDate = $meta['paid_amount_date'] ?? null;
-        $cPaidDate = $paidDate ? (($sd = self::toExcelSerialDate((string) $paidDate)) !== null ? self::cNum("L{$rBal3}", $sd, 11) : self::cStr("L{$rBal3}", (string) $paidDate, 11)) : '';
+        $cRowCells = [];
+        $addFooterDateCell($rBal3, $meta['paid_amount_date'] ?? null, $cRowCells);
         $bal3Val = ChequeReconciliationService::roundRupee($bal2Val - $paidAmt);
-        $rowsXml[] = '<row r="' . $rBal3 . '">'
-            . $cPaidDate
-            . self::cStr("M{$rBal3}", 'BALANCE AMOUNT', 9) . self::cStr("N{$rBal3}", '', 9)
-            . self::cFormula("O{$rBal3}", "O{$rBal2}-O{$rPaid}", $bal3Val, 10)
-            . '</row>';
+        $cRowCells["M{$rBal3}"] = self::cellStr("M{$rBal3}", 'BALANCE AMOUNT', 15);
+        $cRowCells["N{$rBal3}"] = self::cellEmpty("N{$rBal3}", 16);
+        $cRowCells["O{$rBal3}"] = self::cellFormula("O{$rBal3}", "O{$rBal2}-O{$rPaid}", $bal3Val, 19);
+        $rows[] = ['r' => $rBal3, 'ht' => 23.25, 'cells' => $cRowCells];
 
-        $colsXml = '<cols>'
-            . '<col min="2" max="2" width="6" customWidth="1"/>'
-            . '<col min="3" max="3" width="25" customWidth="1"/>'
-            . '<col min="4" max="4" width="12" customWidth="1"/>'
-            . '<col min="5" max="5" width="18" customWidth="1"/>'
-            . '<col min="6" max="6" width="13" customWidth="1"/>'
-            . '<col min="7" max="15" width="14" customWidth="1"/>'
-            . '<col min="16" max="16" width="4" customWidth="1"/>'
-            . '<col min="17" max="29" width="14" customWidth="1"/>'
-            . '</cols>';
+        // Exact reference Sheet 2 column widths (with comfy 12-13.5 widths on amount cols so Excel never shows ###)
+        $cols = [
+            ['min' => 1, 'max' => 1, 'width' => 4.5, 'customWidth' => 1],
+            ['min' => 2, 'max' => 2, 'width' => 5.5, 'customWidth' => 1],
+            ['min' => 3, 'max' => 3, 'width' => 24.5, 'customWidth' => 1],
+            ['min' => 4, 'max' => 4, 'width' => 12.5, 'customWidth' => 1],
+            ['min' => 5, 'max' => 5, 'width' => 16.5, 'customWidth' => 1],
+            ['min' => 6, 'max' => 6, 'width' => 13.0, 'customWidth' => 1],
+            ['min' => 7, 'max' => 12, 'width' => 12.5, 'customWidth' => 1],
+            ['min' => 13, 'max' => 13, 'width' => 18.0, 'customWidth' => 1],
+            ['min' => 14, 'max' => 14, 'width' => 16.5, 'customWidth' => 1],
+            ['min' => 15, 'max' => 15, 'width' => 15.0, 'customWidth' => 1],
+        ];
+        if ($includeCompany) {
+            $cols[] = ['min' => 16, 'max' => 16, 'width' => 9.5, 'customWidth' => 1];
+            $cols[] = ['min' => 17, 'max' => 18, 'width' => 13.0, 'customWidth' => 1];
+            $cols[] = ['min' => 19, 'max' => 19, 'width' => 11.0, 'customWidth' => 1];
+            $cols[] = ['min' => 20, 'max' => 22, 'width' => 13.5, 'customWidth' => 1];
+            $cols[] = ['min' => 23, 'max' => 24, 'width' => 11.0, 'customWidth' => 1];
+            $cols[] = ['min' => 25, 'max' => 27, 'width' => 14.8, 'customWidth' => 1];
+            $cols[] = ['min' => 28, 'max' => 28, 'width' => 17.5, 'customWidth' => 1];
+            $cols[] = ['min' => 29, 'max' => 29, 'width' => 14.8, 'customWidth' => 1];
+        }
 
-        $mergeXml = '<mergeCells count="' . count($merges) . '">'
-            . implode('', array_map(fn ($m) => '<mergeCell ref="' . $m . '"/>', $merges))
-            . '</mergeCells>';
+        $maxCol = $includeCompany ? 'AC' : 'O';
 
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . $colsXml
-            . '<sheetData>' . implode('', $rowsXml) . '</sheetData>'
-            . $mergeXml
-            . '</worksheet>';
+        return [
+            'name' => $tabTitle,
+            'tabColor' => 'FF00B050',
+            'showGridLines' => false,
+            'zoomScale' => $includeCompany ? 80 : 90,
+            'defaultRowHeight' => 21.0,
+            'dimension' => "B1:{$maxCol}{$rBal3}",
+            'cols' => $cols,
+            'rows' => $rows,
+            'merges' => $merges,
+            'pageSetup' => [
+                'orientation' => 'landscape',
+                'paperSize' => 9,
+                'scale' => $includeCompany ? 75 : 95,
+                'margins' => [0.2, 0.2, 0.5, 0.5],
+                'horizontalCentered' => true,
+            ],
+        ];
     }
 
-    private static function buildCompanyProfitReportSheetXml(iterable $sheet2Items): string
+    /**
+     * Build standalone Our Company AGPR Calculation sheet (second table Q..AC with identifier columns B..F).
+     */
+    private static function buildCompanyCalculationSheetSpec(string $tabTitle, iterable $sheet1Items, array $meta): array
+    {
+        $items = [];
+        foreach ($sheet1Items as $item) {
+            $items[] = $item;
+        }
+        $cc = trim((string) ($meta['cost_center'] ?? ''));
+        $dn = trim((string) ($meta['department_name'] ?? 'Department'));
+        $subBanner = trim(($cc !== '' && strtoupper($cc) !== 'ALL' ? $cc . ' - ' : '') . $dn) . ' — Our Company AGPR Sheet';
+
+        $rows = [];
+        $merges = ['B2:S2', 'B3:S3'];
+        foreach (['B', 'C', 'D', 'E', 'F', 'G', 'J', 'K', 'L', 'O', 'P', 'Q', 'R', 'S'] as $col) {
+            $merges[] = "{$col}4:{$col}5";
+        }
+        $merges[] = 'H4:I4';
+        $merges[] = 'M4:N4';
+
+        $rows[] = ['r' => 1, 'ht' => 9.0, 'cells' => []];
+
+        $r2Cells = ['B2' => self::cellStr('B2', 'CHEQUE DETAILS — COMPANY AGPR CALCULATION', 2)];
+        $r3Cells = ['B3' => self::cellStr('B3', $subBanner, 2)];
+        for ($ci = 2; $ci <= 18; $ci++) {
+            $col = self::colLetter($ci);
+            $r2Cells["{$col}2"] = self::cellEmpty("{$col}2", 2);
+            $r3Cells["{$col}3"] = self::cellEmpty("{$col}3", 2);
+        }
+        $rows[] = ['r' => 2, 'ht' => 25.5, 'cells' => $r2Cells];
+        $rows[] = ['r' => 3, 'ht' => 25.5, 'cells' => $r3Cells];
+
+        $gstSubLabel = 'GST (20%)';
+        $sstSubLabel = 'SST (80%)';
+        foreach ($items as $it) {
+            $d = self::extractRowCalculationData($it);
+            if ($d['isGst']) {
+                $gstSubLabel = 'GST (' . $d['dedPct'] . '%)';
+            }
+            if ($d['isSst']) {
+                $sstSubLabel = 'SST (' . $d['dedPct'] . '%)';
+            }
+        }
+
+        $headers4 = [
+            'B' => 'S.#.',
+            'C' => 'Company Name',
+            'D' => 'Cheque Date',
+            'E' => 'Cheque Amount',
+            'F' => 'Bill Amount',
+            'G' => '18% GST Amount',
+            'H' => 'AGPR Deducted for Purchased Items',
+            'I' => '',
+            'J' => 'GST Difference Amount',
+            'K' => '15% SST Amount',
+            'L' => '15 % I.Tax Amount',
+            'M' => 'AGPR Deducted for Repaired Items',
+            'N' => '',
+            'O' => 'SST Difference Amount',
+            'P' => 'Contractor Commission',
+            'Q' => 'Total Deduction Amount',
+            'R' => 'Amount to be Paid Department',
+            'S' => 'Cheque Amount',
+        ];
+        $r4Cells = [];
+        $r5Cells = [];
+        foreach ($headers4 as $col => $txt) {
+            $r4Cells["{$col}4"] = $txt !== '' ? self::cellStr("{$col}4", $txt, 3) : self::cellEmpty("{$col}4", 3);
+            if ($col === 'H') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", $gstSubLabel, 3);
+            } elseif ($col === 'I') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", "I.Tax \n5.5%", 3);
+            } elseif ($col === 'M') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", $sstSubLabel, 3);
+            } elseif ($col === 'N') {
+                $r5Cells["{$col}5"] = self::cellStr("{$col}5", 'I.Tax', 3);
+            } else {
+                $r5Cells["{$col}5"] = self::cellEmpty("{$col}5", 3);
+            }
+        }
+        $rows[] = ['r' => 4, 'ht' => 58.5, 'cells' => $r4Cells];
+        $rows[] = ['r' => 5, 'ht' => 41.25, 'cells' => $r5Cells];
+
+        $rNum = 5;
+        $firstDataRow = 6;
+        $sumChq = 0.0;
+        $sumBill = 0.0;
+        $sumQ = 0.0;
+        $sumR = 0.0;
+        $sumS = 0.0;
+
+        foreach ($items as $idx => $c) {
+            $rNum++;
+            $d = self::extractRowCalculationData($c);
+            $sumChq += $d['chqAmt'];
+            $sumBill += $d['billAmt'];
+            $sumQ += $d['aaVal'];
+            $sumR += $d['abVal'];
+            $sumS += $d['acVal'];
+
+            $rc = [];
+            $rc["B{$rNum}"] = self::cellNum("B{$rNum}", $idx + 1, 6);
+            $rc["C{$rNum}"] = self::cellStr("C{$rNum}", (string) ($c->company_name ?? ''), 4);
+            $rc["D{$rNum}"] = $d['serialDate'] !== null
+                ? self::cellNum("D{$rNum}", $d['serialDate'], 7)
+                : self::cellStr("D{$rNum}", $d['dateStr'], 5);
+            $rc["E{$rNum}"] = self::cellNum("E{$rNum}", $d['chqAmt'], 8);
+            $rc["F{$rNum}"] = self::cellNum("F{$rNum}", $d['billAmt'], 8);
+
+            if ($d['isGst']) {
+                $hFormula = $d['dedPct'] === 100 ? "G{$rNum}" : "G{$rNum}/100*{$d['dedPct']}";
+                $rc["G{$rNum}"] = self::cellFormula("G{$rNum}", "F{$rNum}/118%*18%", $d['gstAmt'], 11);
+                $rc["H{$rNum}"] = self::cellFormula("H{$rNum}", $hFormula, $d['agprGst'], 10);
+                $rc["I{$rNum}"] = self::cellFormula("I{$rNum}", "F{$rNum}/100*5.5", $d['it55'], 10);
+                $rc["J{$rNum}"] = self::cellFormula("J{$rNum}", "G{$rNum}-H{$rNum}", $d['gstDiff'], 11);
+                $rc["K{$rNum}"] = self::cellStr("K{$rNum}", '-', 12);
+                $rc["L{$rNum}"] = self::cellStr("L{$rNum}", '-', 12);
+                $rc["M{$rNum}"] = self::cellStr("M{$rNum}", '-', 12);
+                $rc["N{$rNum}"] = self::cellStr("N{$rNum}", '-', 12);
+                $rc["O{$rNum}"] = self::cellStr("O{$rNum}", '-', 12);
+                $rc["P{$rNum}"] = self::cellFormula("P{$rNum}", "F{$rNum}/100*8", $d['zComm8'], 10);
+                $rc["Q{$rNum}"] = self::cellFormula("Q{$rNum}", "I{$rNum}+J{$rNum}+P{$rNum}+H{$rNum}", $d['aaVal'], 10);
+                $rc["R{$rNum}"] = self::cellFormula("R{$rNum}", "F{$rNum}-Q{$rNum}", $d['abVal'], 13);
+                $rc["S{$rNum}"] = self::cellFormula("S{$rNum}", "F{$rNum}-H{$rNum}-I{$rNum}", $d['acVal'], 14);
+            } elseif ($d['isSst']) {
+                $mFormula = $d['dedPct'] === 100 ? "K{$rNum}" : "K{$rNum}/100*{$d['dedPct']}";
+                $rc["G{$rNum}"] = self::cellStr("G{$rNum}", '-', 12);
+                $rc["H{$rNum}"] = self::cellStr("H{$rNum}", '-', 12);
+                $rc["I{$rNum}"] = self::cellStr("I{$rNum}", '-', 12);
+                $rc["J{$rNum}"] = self::cellStr("J{$rNum}", '-', 12);
+                $rc["K{$rNum}"] = self::cellFormula("K{$rNum}", "F{$rNum}/115%*15%", $d['sstAmt'], 10);
+                $rc["L{$rNum}"] = self::cellFormula("L{$rNum}", "F{$rNum}/100*15", $d['it15'], 10);
+                $rc["M{$rNum}"] = self::cellFormula("M{$rNum}", $mFormula, $d['agprSst'], 10);
+                $rc["N{$rNum}"] = self::cellFormula("N{$rNum}", "L{$rNum}", $d['it15'], 10);
+                $rc["O{$rNum}"] = self::cellFormula("O{$rNum}", "K{$rNum}-M{$rNum}", $d['sstDiff'], 10);
+                $rc["P{$rNum}"] = self::cellFormula("P{$rNum}", "F{$rNum}/100*8", $d['zComm8'], 10);
+                $rc["Q{$rNum}"] = self::cellFormula("Q{$rNum}", "N{$rNum}+O{$rNum}+P{$rNum}+M{$rNum}", $d['aaVal'], 10);
+                $rc["R{$rNum}"] = self::cellFormula("R{$rNum}", "F{$rNum}-Q{$rNum}", $d['abVal'], 13);
+                $rc["S{$rNum}"] = self::cellFormula("S{$rNum}", "F{$rNum}-M{$rNum}-N{$rNum}", $d['acVal'], 14);
+            } else {
+                $rc["G{$rNum}"] = self::cellStr("G{$rNum}", '-', 12);
+                $rc["H{$rNum}"] = self::cellStr("H{$rNum}", '-', 12);
+                $rc["I{$rNum}"] = self::cellStr("I{$rNum}", '-', 12);
+                $rc["J{$rNum}"] = self::cellStr("J{$rNum}", '-', 12);
+                $rc["K{$rNum}"] = self::cellStr("K{$rNum}", '-', 12);
+                $rc["L{$rNum}"] = self::cellStr("L{$rNum}", '-', 12);
+                $rc["M{$rNum}"] = self::cellStr("M{$rNum}", '-', 12);
+                $rc["N{$rNum}"] = self::cellStr("N{$rNum}", '-', 12);
+                $rc["O{$rNum}"] = self::cellStr("O{$rNum}", '-', 12);
+                $rc["P{$rNum}"] = self::cellFormula("P{$rNum}", "F{$rNum}/100*8", $d['zComm8'], 10);
+                $rc["Q{$rNum}"] = self::cellFormula("Q{$rNum}", "P{$rNum}", $d['aaVal'], 10);
+                $rc["R{$rNum}"] = self::cellFormula("R{$rNum}", "F{$rNum}-Q{$rNum}", $d['abVal'], 13);
+                $rc["S{$rNum}"] = self::cellFormula("S{$rNum}", "F{$rNum}", $d['acVal'], 14);
+            }
+
+            $rows[] = ['r' => $rNum, 'ht' => 57.0, 'cells' => $rc];
+        }
+
+        $lastDataRow = max($firstDataRow, $rNum);
+        $rTot = $rNum + 1;
+        $merges[] = "B{$rTot}:D{$rTot}";
+        $hasItems = count($items) > 0;
+        $rows[] = [
+            'r' => $rTot,
+            'ht' => 26.0,
+            'cells' => [
+                "B{$rTot}" => self::cellStr("B{$rTot}", 'TOTAL', 17),
+                "C{$rTot}" => self::cellEmpty("C{$rTot}", 17),
+                "D{$rTot}" => self::cellEmpty("D{$rTot}", 18),
+                "E{$rTot}" => self::cellFormula("E{$rTot}", $hasItems ? "SUM(E{$firstDataRow}:E{$lastDataRow})" : '0', $sumChq, 20),
+                "F{$rTot}" => self::cellFormula("F{$rTot}", $hasItems ? "SUM(F{$firstDataRow}:F{$lastDataRow})" : '0', $sumBill, 20),
+                "Q{$rTot}" => self::cellFormula("Q{$rTot}", $hasItems ? "SUM(Q{$firstDataRow}:Q{$lastDataRow})" : '0', $sumQ, 20),
+                "R{$rTot}" => self::cellFormula("R{$rTot}", $hasItems ? "SUM(R{$firstDataRow}:R{$lastDataRow})" : '0', $sumR, 20),
+                "S{$rTot}" => self::cellFormula("S{$rTot}", $hasItems ? "SUM(S{$firstDataRow}:S{$lastDataRow})" : '0', $sumS, 20),
+            ],
+        ];
+
+        $cols = [
+            ['min' => 1, 'max' => 1, 'width' => 4.5, 'customWidth' => 1],
+            ['min' => 2, 'max' => 2, 'width' => 5.5, 'customWidth' => 1],
+            ['min' => 3, 'max' => 3, 'width' => 24.5, 'customWidth' => 1],
+            ['min' => 4, 'max' => 4, 'width' => 13.0, 'customWidth' => 1],
+            ['min' => 5, 'max' => 6, 'width' => 13.5, 'customWidth' => 1],
+            ['min' => 7, 'max' => 15, 'width' => 13.0, 'customWidth' => 1],
+            ['min' => 16, 'max' => 17, 'width' => 15.0, 'customWidth' => 1],
+            ['min' => 18, 'max' => 18, 'width' => 17.5, 'customWidth' => 1],
+            ['min' => 19, 'max' => 19, 'width' => 15.0, 'customWidth' => 1],
+        ];
+
+        return [
+            'name' => $tabTitle,
+            'tabColor' => 'FF00B050',
+            'showGridLines' => false,
+            'zoomScale' => 85,
+            'defaultRowHeight' => 21.0,
+            'dimension' => "B1:S{$rTot}",
+            'cols' => $cols,
+            'rows' => $rows,
+            'merges' => $merges,
+            'pageSetup' => [
+                'orientation' => 'landscape',
+                'paperSize' => 9,
+                'scale' => 85,
+                'margins' => [0.2, 0.2, 0.5, 0.5],
+                'horizontalCentered' => true,
+            ],
+        ];
+    }
+
+    /**
+     * Exact Excel Format 4: Sheet 3 ("Cheque Detls from 1st Jul 25") 100% matching Final_for_Developer_(2).xlsx.
+     */
+    private static function buildCompanyProfitSheetSpec(string $tabTitle, iterable $sheet2Items): array
     {
         $items = [];
         foreach ($sheet2Items as $item) {
             $items[] = $item;
         }
 
-        $rowsXml = [];
+        $rows = [];
         $merges = ['A1:O1'];
         for ($c = 0; $c < 15; $c++) {
             $col = self::colLetter($c);
             $merges[] = "{$col}3:{$col}4";
         }
 
-        $rowsXml[] = '<row r="1" ht="26" customHeight="1">' . self::cStr('A1', 'CHEQUE DETAILS', 12) . '</row>';
+        // Row 1: CHEQUE DETAILS (Calibri 22pt Bold Underlined, A1:O1 populated!)
+        $r1Cells = ['A1' => self::cellStr('A1', 'CHEQUE DETAILS', 23)];
+        for ($c = 1; $c < 15; $c++) {
+            $col = self::colLetter($c);
+            $r1Cells["{$col}1"] = self::cellEmpty("{$col}1", 23);
+        }
+        $rows[] = ['r' => 1, 'ht' => 27.75, 'cells' => $r1Cells];
 
+        // Row 2: 7.5pt spacer row
+        $rows[] = ['r' => 2, 'ht' => 7.5, 'cells' => []];
+
+        // Rows 3 & 4: Headers (Calibri 14pt Bold, #FFC000 A..I, #00B0F0 J..M, #00B050 N..O, 45pt + 45pt)
         $headers = [
-            0 => ['S.#.', 13],
-            1 => ['Cost Center', 13],
-            2 => ['Department Name', 13],
-            3 => ['Company Name', 13],
-            4 => ['Token Number', 13],
-            5 => ['Document #.', 13],
-            6 => ['Cheque Date', 13],
-            7 => ['Cheque Amount', 13],
-            8 => ['Bill Amount', 13],
-            9 => ['SST Difference Amount', 14],
-            10 => ["Vendor\nGST Difference", 14],
-            11 => ["Other\nCommission", 14],
-            12 => ["Vendor\nCommission", 14],
-            13 => ["AO\n1%", 15],
-            14 => ["Vendor\nTotal Profit", 15],
+            0 => ['S.#.', 24],
+            1 => ['Cost Center', 24],
+            2 => ['Department Name', 24],
+            3 => ['Company Name', 24],
+            4 => ['Token Number', 24],
+            5 => ['Document #.', 24],
+            6 => ['Cheque Date', 24],
+            7 => ['Cheque Amount', 24],
+            8 => ['Bill Amount', 24],
+            9 => ['SST Difference Amount', 25],
+            10 => ["Vendor\nGST Difference", 25],
+            11 => ["Other\nCommission", 25],
+            12 => ["Vendor\nCommission", 25],
+            13 => ["AO\n1%", 26],
+            14 => ["Vendor\nTotal Profit", 26],
         ];
-
-        $r3 = '<row r="3" ht="22" customHeight="1">';
-        $r4 = '<row r="4" ht="22" customHeight="1">';
+        $r3Cells = [];
+        $r4Cells = [];
         foreach ($headers as $ci => [$txt, $styleIdx]) {
             $col = self::colLetter($ci);
-            $r3 .= self::cStr("{$col}3", $txt, $styleIdx);
-            $r4 .= self::cStr("{$col}4", '', $styleIdx);
+            $r3Cells["{$col}3"] = self::cellStr("{$col}3", $txt, $styleIdx);
+            $r4Cells["{$col}4"] = self::cellEmpty("{$col}4", $styleIdx);
         }
-        $rowsXml[] = $r3 . '</row>';
-        $rowsXml[] = $r4 . '</row>';
+        $rows[] = ['r' => 3, 'ht' => 45.0, 'cells' => $r3Cells];
+        $rows[] = ['r' => 4, 'ht' => 45.0, 'cells' => $r4Cells];
 
         $rNum = 4;
         $firstDataRow = 5;
@@ -1147,65 +1420,438 @@ class ChequeSpreadsheetService
             $sums['N'] += $aoComm;
             $sums['O'] += $profit;
 
-            $cells = '';
-            $cells .= self::cNum("A{$rNum}", $idx + 1, 16);
-            $cells .= self::cStr("B{$rNum}", $cc, 16);
-            $cells .= self::cStr("C{$rNum}", $dn, 17);
-            $cells .= self::cStr("D{$rNum}", $comp, 17);
-            $cells .= self::cStr("E{$rNum}", $tok, 16);
-            $cells .= self::cStr("F{$rNum}", $doc, 16);
-            $cells .= $serialDate !== null ? self::cNum("G{$rNum}", $serialDate, 18) : self::cStr("G{$rNum}", $dateStr, 16);
-            $cells .= self::cNum("H{$rNum}", $chqAmt, 19);
-            $cells .= self::cNum("I{$rNum}", $billAmt, 19);
-            $cells .= self::cNum("J{$rNum}", $sstDiff, 19);
-            $cells .= self::cNum("K{$rNum}", $gstDiff, 19);
-            $cells .= abs(round($otherComm) - round($chqAmt * ($oRate / 100))) <= 1
-                ? self::cFormula("L{$rNum}", "H{$rNum}/100*{$oRate}", $otherComm, 19)
-                : self::cNum("L{$rNum}", $otherComm, 19);
-            $cells .= abs(round($vendorComm) - round($billAmt * ($vRate / 100))) <= 1
-                ? self::cFormula("M{$rNum}", "I{$rNum}/100*{$vRate}", $vendorComm, 19)
-                : self::cNum("M{$rNum}", $vendorComm, 19);
-            $cells .= abs(round($aoComm) - round($chqAmt * ($aRate / 100))) <= 1
-                ? self::cFormula("N{$rNum}", "H{$rNum}/100*{$aRate}", $aoComm, 19)
-                : self::cNum("N{$rNum}", $aoComm, 19);
-            $cells .= self::cFormula("O{$rNum}", "J{$rNum}+K{$rNum}+M{$rNum}", $profit, 19);
-
-            $rowsXml[] = '<row r="' . $rNum . '" ht="21" customHeight="1">' . $cells . '</row>';
+            $rc = [
+                "A{$rNum}" => self::cellNum("A{$rNum}", $idx + 1, 27),
+                "B{$rNum}" => self::cellStr("B{$rNum}", $cc, 27),
+                "C{$rNum}" => self::cellStr("C{$rNum}", $dn, 27),
+                "D{$rNum}" => self::cellStr("D{$rNum}", $comp, 27),
+                "E{$rNum}" => self::cellStr("E{$rNum}", $tok, 27),
+                "F{$rNum}" => self::cellStr("F{$rNum}", $doc, 27),
+                "G{$rNum}" => $serialDate !== null ? self::cellNum("G{$rNum}", $serialDate, 28) : self::cellStr("G{$rNum}", $dateStr, 27),
+                "H{$rNum}" => self::cellNum("H{$rNum}", $chqAmt, 29),
+                "I{$rNum}" => self::cellNum("I{$rNum}", $billAmt, 29),
+                "J{$rNum}" => self::cellNum("J{$rNum}", $sstDiff, 29),
+                "K{$rNum}" => self::cellNum("K{$rNum}", $gstDiff, 29),
+                "L{$rNum}" => abs(round($otherComm) - round($chqAmt * ($oRate / 100))) <= 1
+                    ? self::cellFormula("L{$rNum}", "H{$rNum}/100*{$oRate}", $otherComm, 29)
+                    : self::cellNum("L{$rNum}", $otherComm, 29),
+                "M{$rNum}" => abs(round($vendorComm) - round($billAmt * ($vRate / 100))) <= 1
+                    ? self::cellFormula("M{$rNum}", "I{$rNum}/100*{$vRate}", $vendorComm, 29)
+                    : self::cellNum("M{$rNum}", $vendorComm, 29),
+                "N{$rNum}" => abs(round($aoComm) - round($chqAmt * ($aRate / 100))) <= 1
+                    ? self::cellFormula("N{$rNum}", "H{$rNum}/100*{$aRate}", $aoComm, 29)
+                    : self::cellNum("N{$rNum}", $aoComm, 29),
+                "O{$rNum}" => self::cellFormula("O{$rNum}", "J{$rNum}+K{$rNum}+M{$rNum}", $profit, 29),
+            ];
+            $rows[] = ['r' => $rNum, 'ht' => 35.25, 'cells' => $rc];
         }
 
         $lastDataRow = max($firstDataRow, $rNum);
         $gtRow = $rNum + 1;
         $merges[] = "E{$gtRow}:G{$gtRow}";
-        $gtCells = self::cStr("A{$gtRow}", '', 20) . self::cStr("B{$gtRow}", '', 20) . self::cStr("C{$gtRow}", '', 20)
-            . self::cStr("D{$gtRow}", '', 20) . self::cStr("E{$gtRow}", 'Grand Total', 20)
-            . self::cStr("F{$gtRow}", '', 20) . self::cStr("G{$gtRow}", '', 20);
+        $gtCells = [
+            "A{$gtRow}" => self::cellEmpty("A{$gtRow}", 30),
+            "B{$gtRow}" => self::cellEmpty("B{$gtRow}", 30),
+            "C{$gtRow}" => self::cellEmpty("C{$gtRow}", 30),
+            "D{$gtRow}" => self::cellEmpty("D{$gtRow}", 30),
+            "E{$gtRow}" => self::cellStr("E{$gtRow}", 'Grand Total', 31),
+            "F{$gtRow}" => self::cellEmpty("F{$gtRow}", 31),
+            "G{$gtRow}" => self::cellEmpty("G{$gtRow}", 31),
+        ];
         foreach (['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'] as $colLetter) {
             $expr = count($items) > 0 ? "SUM({$colLetter}{$firstDataRow}:{$colLetter}{$lastDataRow})" : '0';
-            $gtCells .= self::cFormula("{$colLetter}{$gtRow}", $expr, ChequeReconciliationService::roundRupee($sums[$colLetter]), 21);
+            $gtCells["{$colLetter}{$gtRow}"] = self::cellFormula("{$colLetter}{$gtRow}", $expr, ChequeReconciliationService::roundRupee($sums[$colLetter]), 32);
         }
-        $rowsXml[] = '<row r="' . $gtRow . '" ht="24" customHeight="1">' . $gtCells . '</row>';
+        $rows[] = ['r' => $gtRow, 'ht' => 33.0, 'cells' => $gtCells];
 
-        $colsXml = '<cols>'
-            . '<col min="1" max="1" width="6" customWidth="1"/>'
-            . '<col min="2" max="2" width="13" customWidth="1"/>'
-            . '<col min="3" max="3" width="27" customWidth="1"/>'
-            . '<col min="4" max="4" width="25" customWidth="1"/>'
-            . '<col min="5" max="5" width="13" customWidth="1"/>'
-            . '<col min="6" max="6" width="16" customWidth="1"/>'
-            . '<col min="7" max="7" width="13" customWidth="1"/>'
-            . '<col min="8" max="15" width="16" customWidth="1"/>'
-            . '</cols>';
+        // Exact reference Sheet 3 column widths
+        $cols = [
+            ['min' => 1, 'max' => 1, 'width' => 7.14, 'customWidth' => 1],
+            ['min' => 2, 'max' => 2, 'width' => 14.71, 'customWidth' => 1],
+            ['min' => 3, 'max' => 3, 'width' => 53.86, 'customWidth' => 1],
+            ['min' => 4, 'max' => 4, 'width' => 34.57, 'customWidth' => 1],
+            ['min' => 5, 'max' => 5, 'width' => 18.29, 'customWidth' => 1],
+            ['min' => 6, 'max' => 6, 'width' => 17.14, 'customWidth' => 1],
+            ['min' => 7, 'max' => 7, 'width' => 15.43, 'customWidth' => 1],
+            ['min' => 8, 'max' => 9, 'width' => 16.57, 'customWidth' => 1],
+            ['min' => 10, 'max' => 11, 'width' => 16.29, 'customWidth' => 1],
+            ['min' => 12, 'max' => 12, 'width' => 14.43, 'customWidth' => 1],
+            ['min' => 13, 'max' => 13, 'width' => 14.29, 'customWidth' => 1],
+            ['min' => 14, 'max' => 14, 'width' => 11.86, 'customWidth' => 1],
+            ['min' => 15, 'max' => 15, 'width' => 17.00, 'customWidth' => 1],
+        ];
 
-        $mergeXml = '<mergeCells count="' . count($merges) . '">'
-            . implode('', array_map(fn ($m) => '<mergeCell ref="' . $m . '"/>', $merges))
-            . '</mergeCells>';
+        return [
+            'name' => $tabTitle,
+            'tabColor' => 'FF00B050',
+            'showGridLines' => true,
+            'zoomScale' => 90,
+            'defaultRowHeight' => 15.0,
+            'dimension' => "A1:O{$gtRow}",
+            'cols' => $cols,
+            'rows' => $rows,
+            'merges' => $merges,
+            'pageSetup' => [
+                'orientation' => 'portrait',
+                'paperSize' => 9,
+                'scale' => 66,
+                'margins' => [0.1, 0.1, 0.1, 0.1],
+                'horizontalCentered' => false,
+            ],
+        ];
+    }
+
+    private static function buildGenericSheetSpec(string $name, array $headers, array $rows): array
+    {
+        $sheetRows = [];
+        $hdrCells = [];
+        foreach ($headers as $cIdx => $h) {
+            $ref = self::colLetter($cIdx) . '1';
+            $hdrCells[$ref] = self::cellStr($ref, (string) $h, 1);
+        }
+        $sheetRows[] = ['r' => 1, 'ht' => 24.0, 'cells' => $hdrCells];
+
+        $rNum = 1;
+        foreach ($rows as $row) {
+            $rNum++;
+            $rc = [];
+            foreach ($row as $cIdx => $val) {
+                $ref = self::colLetter($cIdx) . $rNum;
+                if (is_int($val) || is_float($val)) {
+                    $rc[$ref] = self::cellNum($ref, $val, 33);
+                } else {
+                    $rc[$ref] = self::cellStr($ref, (string) $val, 33);
+                }
+            }
+            $sheetRows[] = ['r' => $rNum, 'ht' => 20.0, 'cells' => $rc];
+        }
+
+        $maxColIdx = max(0, count($headers) - 1);
+        $maxCol = self::colLetter($maxColIdx);
+        $cols = [['min' => 1, 'max' => max(1, count($headers)), 'width' => 18.0, 'customWidth' => 1]];
+
+        return [
+            'name' => self::sanitizeSheetName($name, 'Sheet'),
+            'tabColor' => null,
+            'showGridLines' => true,
+            'zoomScale' => 100,
+            'defaultRowHeight' => 15.0,
+            'dimension' => "A1:{$maxCol}{$rNum}",
+            'cols' => $cols,
+            'rows' => $sheetRows,
+            'merges' => [],
+            'pageSetup' => [
+                'orientation' => 'landscape',
+                'paperSize' => 9,
+                'scale' => 85,
+                'margins' => [0.4, 0.4, 0.5, 0.5],
+                'horizontalCentered' => true,
+            ],
+        ];
+    }
+
+    /**
+     * Compile a full ECMA-376 OOXML workbook (sharedStrings + theme1 + docProps + clean styles) that Microsoft Excel opens without errors or repair dialogs.
+     */
+    private static function writeWorkbookXlsx(array $sheets, string $prefix): string
+    {
+        $sharedStrings = [];
+        $sharedIndex = [];
+        $totalStrCount = 0;
+
+        $internString = static function (string $val) use (&$sharedStrings, &$sharedIndex, &$totalStrCount): int {
+            $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $val);
+            if ($clean === null) {
+                $clean = '';
+            }
+            $totalStrCount++;
+            if (!isset($sharedIndex[$clean])) {
+                $sharedIndex[$clean] = count($sharedStrings);
+                $sharedStrings[] = $clean;
+            }
+            return $sharedIndex[$clean];
+        };
+
+        // Ensure unique valid sheet names <= 31 chars
+        $usedNames = [];
+        foreach ($sheets as &$s) {
+            $base = self::sanitizeSheetName((string) ($s['name'] ?? 'Sheet'), 'Sheet');
+            $cand = $base;
+            $suffix = 2;
+            while (isset($usedNames[strtolower($cand)])) {
+                $tag = ' (' . $suffix . ')';
+                $cand = mb_substr($base, 0, max(1, 31 - mb_strlen($tag))) . $tag;
+                $suffix++;
+            }
+            $usedNames[strtolower($cand)] = true;
+            $s['name'] = $cand;
+        }
+        unset($s);
+
+        $worksheetXmls = [];
+        foreach ($sheets as $i => $sheet) {
+            $worksheetXmls[] = self::compileWorksheetXml($sheet, $internString, $i === 0);
+        }
+
+        $baseTmp = tempnam(sys_get_temp_dir(), $prefix);
+        if ($baseTmp === false) {
+            throw new \RuntimeException('Failed to create temp path for Excel export.');
+        }
+        @unlink($baseTmp);
+        $tmpFile = $baseTmp . '.xlsx';
+
+        $zip = new ZipArchive();
+        if ($zip->open($tmpFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('Failed to build Excel workbook.');
+        }
+
+        $sheetOverrides = '';
+        $wbRels = '';
+        $wbSheets = '';
+        $titleParts = '';
+        $sheetCount = count($worksheetXmls);
+
+        foreach ($worksheetXmls as $i => $wsXml) {
+            $idx = $i + 1;
+            $zip->addFromString("xl/worksheets/sheet{$idx}.xml", $wsXml);
+            $sheetOverrides .= '<Override PartName="/xl/worksheets/sheet' . $idx . '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+            $wbRels .= '<Relationship Id="rId' . $idx . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' . $idx . '.xml"/>';
+            $wbSheets .= '<sheet name="' . self::esc($sheets[$i]['name']) . '" sheetId="' . $idx . '" r:id="rId' . $idx . '"/>';
+            $titleParts .= '<vt:lpstr>' . self::esc($sheets[$i]['name']) . '</vt:lpstr>';
+        }
+
+        $rTheme = $sheetCount + 1;
+        $rStyles = $sheetCount + 2;
+        $rSst = $sheetCount + 3;
+
+        $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            . '<Default Extension="xml" ContentType="application/xml"/>'
+            . '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
+            . '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . $sheetOverrides
+            . '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'
+            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            . '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+            . '</Types>';
+
+        $rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
+            . '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>'
+            . '</Relationships>';
+
+        $wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . $wbRels
+            . '<Relationship Id="rId' . $rTheme . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>'
+            . '<Relationship Id="rId' . $rStyles . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            . '<Relationship Id="rId' . $rSst . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+            . '</Relationships>';
+
+        $workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<fileVersion appName="xl" lastEdited="7" lowestEdited="7" rupBuild="30326"/>'
+            . '<workbookPr/>'
+            . '<bookViews><workbookView xWindow="240" yWindow="15" windowWidth="21000" windowHeight="12600"/></bookViews>'
+            . '<sheets>' . $wbSheets . '</sheets>'
+            . '<calcPr calcId="191029" fullCalcOnLoad="1"/>'
+            . '</workbook>';
+
+        $sstItemsXml = '';
+        foreach ($sharedStrings as $str) {
+            $needsPreserve = $str !== '' && ($str !== trim($str) || str_contains($str, "\n") || str_contains($str, "\t"));
+            $attr = $needsPreserve ? ' xml:space="preserve"' : '';
+            $sstItemsXml .= '<si><t' . $attr . '>' . self::esc($str) . '</t></si>';
+        }
+        $sharedStringsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' . $totalStrCount . '" uniqueCount="' . count($sharedStrings) . '">'
+            . $sstItemsXml
+            . '</sst>';
+
+        $nowIso = gmdate('Y-m-d\TH:i:s\Z');
+        $coreXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+            . '<dc:creator>Al-Madina Enterprises ERP</dc:creator>'
+            . '<cp:lastModifiedBy>Al-Madina Enterprises ERP</cp:lastModifiedBy>'
+            . '<dcterms:created xsi:type="dcterms:W3CDTF">' . $nowIso . '</dcterms:created>'
+            . '<dcterms:modified xsi:type="dcterms:W3CDTF">' . $nowIso . '</dcterms:modified>'
+            . '</cp:coreProperties>';
+
+        $appXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
+            . '<Application>Microsoft Excel</Application>'
+            . '<DocSecurity>0</DocSecurity>'
+            . '<ScaleCrop>false</ScaleCrop>'
+            . '<HeadingPairs><vt:vector size="2" baseType="variant"><vt:variant><vt:lpstr>Worksheets</vt:lpstr></vt:variant><vt:variant><vt:i4>' . $sheetCount . '</vt:i4></vt:variant></vt:vector></HeadingPairs>'
+            . '<TitlesOfParts><vt:vector size="' . $sheetCount . '" baseType="lpstr">' . $titleParts . '</vt:vector></TitlesOfParts>'
+            . '<Company>Al-Madina Enterprises</Company>'
+            . '<LinksUpToDate>false</LinksUpToDate>'
+            . '<SharedDoc>false</SharedDoc>'
+            . '<HyperlinksChanged>false</HyperlinksChanged>'
+            . '<AppVersion>16.0300</AppVersion>'
+            . '</Properties>';
+
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+        $zip->addFromString('_rels/.rels', $rootRels);
+        $zip->addFromString('docProps/core.xml', $coreXml);
+        $zip->addFromString('docProps/app.xml', $appXml);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRelsXml);
+        $zip->addFromString('xl/workbook.xml', $workbookXml);
+        $zip->addFromString('xl/theme/theme1.xml', self::officeThemeXml());
+        $zip->addFromString('xl/styles.xml', self::reportStylesXml());
+        $zip->addFromString('xl/sharedStrings.xml', $sharedStringsXml);
+        $zip->close();
+
+        return $tmpFile;
+    }
+
+    private static function compileWorksheetXml(array $sheet, callable $internString, bool $isFirstSheet = true): string
+    {
+        $sheetPrXml = !empty($sheet['tabColor'])
+            ? '<sheetPr><tabColor rgb="' . self::esc((string) $sheet['tabColor']) . '"/></sheetPr>'
+            : '';
+
+        $dimRef = !empty($sheet['dimension']) ? '<dimension ref="' . self::esc((string) $sheet['dimension']) . '"/>' : '';
+
+        $showGrid = ($sheet['showGridLines'] ?? true) ? '1' : '0';
+        $zoom = (int) ($sheet['zoomScale'] ?? 100);
+        $tabSelAttr = $isFirstSheet ? ' tabSelected="1"' : '';
+        $sheetViewsXml = '<sheetViews><sheetView showGridLines="' . $showGrid . '"' . $tabSelAttr . ' zoomScale="' . $zoom . '" zoomScaleNormal="' . $zoom . '" workbookViewId="0"/></sheetViews>';
+
+        $defHt = self::fmtFloat((float) ($sheet['defaultRowHeight'] ?? 15.0));
+        $sheetFormatPr = '<sheetFormatPr defaultRowHeight="' . $defHt . '" customHeight="1"/>';
+
+        $colsXml = '';
+        if (!empty($sheet['cols'])) {
+            $colsXml = '<cols>';
+            foreach ($sheet['cols'] as $c) {
+                $colsXml .= '<col min="' . (int) $c['min'] . '" max="' . (int) $c['max'] . '" width="' . self::fmtFloat((float) $c['width']) . '"'
+                    . (!empty($c['customWidth']) ? ' customWidth="1"' : '') . '/>';
+            }
+            $colsXml .= '</cols>';
+        }
+
+        $rowsXml = '';
+        $sortedRows = $sheet['rows'] ?? [];
+        usort($sortedRows, fn ($a, $b) => $a['r'] <=> $b['r']);
+
+        foreach ($sortedRows as $row) {
+            $rNum = (int) $row['r'];
+            $ht = isset($row['ht']) ? ' ht="' . self::fmtFloat((float) $row['ht']) . '" customHeight="1"' : '';
+            $cells = $row['cells'] ?? [];
+            if (empty($cells)) {
+                $rowsXml .= '<row r="' . $rNum . '"' . $ht . '/>';
+                continue;
+            }
+            uksort($cells, fn ($a, $b) => self::cellRefOrder($a) <=> self::cellRefOrder($b));
+            $cXml = '';
+            foreach ($cells as $ref => $cell) {
+                $s = (int) ($cell['s'] ?? 0);
+                $type = $cell['type'];
+                if ($type === 'empty') {
+                    $cXml .= '<c r="' . $ref . '" s="' . $s . '"/>';
+                } elseif ($type === 'str') {
+                    $sIdx = $internString((string) $cell['val']);
+                    $cXml .= '<c r="' . $ref . '" s="' . $s . '" t="s"><v>' . $sIdx . '</v></c>';
+                } elseif ($type === 'num') {
+                    $cXml .= '<c r="' . $ref . '" s="' . $s . '"><v>' . self::fmtFloat((float) $cell['val']) . '</v></c>';
+                } elseif ($type === 'formula') {
+                    $cXml .= '<c r="' . $ref . '" s="' . $s . '"><f>' . self::esc((string) $cell['formula']) . '</f><v>' . self::fmtFloat((float) $cell['val']) . '</v></c>';
+                }
+            }
+            $rowsXml .= '<row r="' . $rNum . '"' . $ht . '>' . $cXml . '</row>';
+        }
+
+        $mergesXml = '';
+        if (!empty($sheet['merges'])) {
+            $mergesXml = '<mergeCells count="' . count($sheet['merges']) . '">'
+                . implode('', array_map(fn ($m) => '<mergeCell ref="' . self::esc($m) . '"/>', $sheet['merges']))
+                . '</mergeCells>';
+        }
+
+        $ps = $sheet['pageSetup'] ?? [];
+        $printOpts = !empty($ps['horizontalCentered']) ? '<printOptions horizontalCentered="1"/>' : '';
+        $margins = $ps['margins'] ?? [0.2, 0.2, 0.5, 0.5];
+        $pageMarginsXml = '<pageMargins left="' . self::fmtFloat((float) $margins[0]) . '" right="' . self::fmtFloat((float) $margins[1])
+            . '" top="' . self::fmtFloat((float) $margins[2]) . '" bottom="' . self::fmtFloat((float) $margins[3]) . '" header="0.3" footer="0.3"/>';
+        $orient = ($ps['orientation'] ?? 'portrait') === 'landscape' ? 'landscape' : 'portrait';
+        $paperSize = (int) ($ps['paperSize'] ?? 9);
+        $scale = (int) ($ps['scale'] ?? 100);
+        $pageSetupXml = '<pageSetup paperSize="' . $paperSize . '" scale="' . $scale . '" orientation="' . $orient . '"/>';
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . $sheetPrXml
+            . $dimRef
+            . $sheetViewsXml
+            . $sheetFormatPr
             . $colsXml
-            . '<sheetData>' . implode('', $rowsXml) . '</sheetData>'
-            . $mergeXml
+            . '<sheetData>' . $rowsXml . '</sheetData>'
+            . $mergesXml
+            . $printOpts
+            . $pageMarginsXml
+            . $pageSetupXml
             . '</worksheet>';
+    }
+
+    private static function cellStr(string $ref, string $val, int $s): array
+    {
+        return ['type' => 'str', 'val' => $val, 's' => $s];
+    }
+
+    private static function cellEmpty(string $ref, int $s): array
+    {
+        return ['type' => 'empty', 's' => $s];
+    }
+
+    private static function cellNum(string $ref, int|float $val, int $s): array
+    {
+        return ['type' => 'num', 'val' => $val, 's' => $s];
+    }
+
+    private static function cellFormula(string $ref, string $formula, int|float $cachedVal, int $s): array
+    {
+        return ['type' => 'formula', 'formula' => $formula, 'val' => $cachedVal, 's' => $s];
+    }
+
+    private static function cellRefOrder(string $ref): int
+    {
+        if (!preg_match('/^([A-Z]+)(\d+)$/', $ref, $m)) {
+            return 0;
+        }
+        $col = 0;
+        foreach (str_split($m[1]) as $ch) {
+            $col = $col * 26 + (ord($ch) - 64);
+        }
+        return $col;
+    }
+
+    private static function sanitizeSheetName(string $name, string $fallback): string
+    {
+        $clean = preg_replace('/[:\\\\\/?*\[\]]/', ' ', $name);
+        $clean = trim(preg_replace('/\s+/', ' ', (string) $clean), " '\t\r\n");
+        $clean = mb_substr($clean, 0, 31);
+        $clean = rtrim($clean, " '");
+        return $clean !== '' ? $clean : $fallback;
+    }
+
+    private static function fmtFloat(int|float $v): string
+    {
+        $f = (float) $v;
+        if (!is_finite($f)) {
+            return '0';
+        }
+        if (abs($f) < 1e-12) {
+            return '0';
+        }
+        if ((float) ((int) $f) === $f) {
+            return (string) (int) $f;
+        }
+        return rtrim(rtrim(number_format($f, 6, '.', ''), '0'), '.');
     }
 
     private static function toExcelSerialDate(string $raw): ?int
@@ -1221,21 +1867,6 @@ class ChequeSpreadsheetService
         } catch (\Throwable) {
             return null;
         }
-    }
-
-    private static function cStr(string $ref, string $val, int $styleIdx): string
-    {
-        return '<c r="' . $ref . '" t="inlineStr" s="' . $styleIdx . '"><is><t>' . self::esc($val) . '</t></is></c>';
-    }
-
-    private static function cNum(string $ref, int|float $val, int $styleIdx): string
-    {
-        return '<c r="' . $ref . '" s="' . $styleIdx . '"><v>' . $val . '</v></c>';
-    }
-
-    private static function cFormula(string $ref, string $formula, int|float $cachedVal, int $styleIdx): string
-    {
-        return '<c r="' . $ref . '" s="' . $styleIdx . '"><f>' . self::esc($formula) . '</f><v>' . $cachedVal . '</v></c>';
     }
 
     private static function parseDate(string $raw): ?Carbon
@@ -1297,175 +1928,120 @@ class ChequeSpreadsheetService
         return $res;
     }
 
-    private static function buildSheetXml(array $headers, array $rows): string
-    {
-        $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
-        $rNum = 1;
-        $xml .= '<row r="' . $rNum . '">';
-        foreach ($headers as $cIdx => $h) {
-            $ref = self::colLetter($cIdx) . $rNum;
-            $xml .= '<c r="' . $ref . '" t="inlineStr" s="1"><is><t>' . self::esc((string) $h) . '</t></is></c>';
-        }
-        $xml .= '</row>';
-
-        foreach ($rows as $row) {
-            $rNum++;
-            $xml .= '<row r="' . $rNum . '">';
-            foreach ($row as $cIdx => $val) {
-                $ref = self::colLetter($cIdx) . $rNum;
-                if (is_int($val) || is_float($val)) {
-                    $xml .= '<c r="' . $ref . '"><v>' . $val . '</v></c>';
-                } else {
-                    $xml .= '<c r="' . $ref . '" t="inlineStr"><is><t>' . self::esc((string) $val) . '</t></is></c>';
-                }
-            }
-            $xml .= '</row>';
-        }
-
-        return $xml . '</sheetData></worksheet>';
-    }
-
-    private static function singleContentTypesXml(): string
+    private static function officeThemeXml(): string
     {
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '</Types>';
-    }
-
-    private static function singleWorkbookRelsXml(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-            . '</Relationships>';
-    }
-
-    private static function singleWorkbookXml(string $title): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets><sheet name="' . self::esc($title) . '" sheetId="1" r:id="rId1"/></sheets>'
-            . '</workbook>';
-    }
-
-    private static function contentTypesXml(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '</Types>';
-    }
-
-    private static function relsXml(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-            . '</Relationships>';
-    }
-
-    private static function workbookRelsXml(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>'
-            . '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-            . '</Relationships>';
-    }
-
-    private static function workbookXml(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets>'
-            . '<sheet name="Department Copy (Sheet-1)" sheetId="1" r:id="rId1"/>'
-            . '<sheet name="Office Record (Sheet-2)" sheetId="2" r:id="rId2"/>'
-            . '</sheets>'
-            . '</workbook>';
-    }
-
-    private static function stylesXml(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts>'
-            . '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF083D91"/></patternFill></fill></fills>'
-            . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
-            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
-            . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
-            . '</styleSheet>';
+            . '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">'
+            . '<a:themeElements>'
+            . '<a:clrScheme name="Office">'
+            . '<a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1>'
+            . '<a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>'
+            . '<a:dk2><a:srgbClr val="1F497D"/></a:dk2>'
+            . '<a:lt2><a:srgbClr val="EEECE1"/></a:lt2>'
+            . '<a:accent1><a:srgbClr val="4F81BD"/></a:accent1>'
+            . '<a:accent2><a:srgbClr val="C0504D"/></a:accent2>'
+            . '<a:accent3><a:srgbClr val="9BBB59"/></a:accent3>'
+            . '<a:accent4><a:srgbClr val="8064A2"/></a:accent4>'
+            . '<a:accent5><a:srgbClr val="4BACC6"/></a:accent5>'
+            . '<a:accent6><a:srgbClr val="F79646"/></a:accent6>'
+            . '<a:hlink><a:srgbClr val="0000FF"/></a:hlink>'
+            . '<a:folHlink><a:srgbClr val="800080"/></a:folHlink>'
+            . '</a:clrScheme>'
+            . '<a:fontScheme name="Office">'
+            . '<a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>'
+            . '<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont>'
+            . '</a:fontScheme>'
+            . '<a:fmtScheme name="Office">'
+            . '<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>'
+            . '<a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="25400"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="38100"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>'
+            . '<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>'
+            . '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>'
+            . '</a:fmtScheme>'
+            . '</a:themeElements>'
+            . '</a:theme>';
     }
 
     private static function reportStylesXml(): string
     {
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<numFmts count="3">'
+            . '<numFmts count="2">'
             . '<numFmt numFmtId="164" formatCode="_(* #,##0_);_(* \(#,##0\);_(* &quot;-&quot;??_);_(@_)"/>'
             . '<numFmt numFmtId="165" formatCode="[$-409]dd/mmm/yy;@"/>'
-            . '<numFmt numFmtId="166" formatCode="mm\-dd\-yy"/>'
             . '</numFmts>'
-            . '<fonts count="7">'
-            . '<font><sz val="11"/><name val="Calibri"/></font>'
-            . '<font><b/><sz val="22"/><name val="Arial Narrow"/></font>'
-            . '<font><b/><sz val="13"/><name val="Arial Narrow"/></font>'
-            . '<font><sz val="12"/><name val="Arial Narrow"/></font>'
-            . '<font><b/><sz val="14"/><name val="Calibri"/></font>'
-            . '<font><sz val="12"/><name val="Calibri"/></font>'
-            . '<font><b/><sz val="15"/><name val="Calibri"/></font>'
+            . '<fonts count="13">'
+            . '<font><sz val="11"/><color theme="1"/><name val="Calibri"/></font>'
+            . '<font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="22"/><color rgb="FF000000"/><name val="Arial Narrow"/></font>'
+            . '<font><b/><sz val="14"/><color rgb="FF000000"/><name val="Arial Narrow"/></font>'
+            . '<font><sz val="14"/><color rgb="FF000000"/><name val="Arial Narrow"/></font>'
+            . '<font><sz val="12.5"/><color rgb="FF000000"/><name val="Arial Narrow"/></font>'
+            . '<font><b/><sz val="12.5"/><color rgb="FF000000"/><name val="Arial Narrow"/></font>'
+            . '<font><b/><sz val="16"/><color rgb="FF000000"/><name val="Arial Narrow"/></font>'
+            . '<font><b/><sz val="20"/><color rgb="FF000000"/><name val="Calibri"/></font>'
+            . '<font><b/><u/><sz val="22"/><color rgb="FF000000"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="14"/><color rgb="FF000000"/><name val="Calibri"/></font>'
+            . '<font><sz val="14"/><color rgb="FF000000"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="16"/><color rgb="FF000000"/><name val="Calibri"/></font>'
             . '</fonts>'
             . '<fills count="6">'
             . '<fill><patternFill patternType="none"/></fill>'
             . '<fill><patternFill patternType="gray125"/></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FFFFC000"/></patternFill></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FF00B0F0"/></patternFill></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FF00B050"/></patternFill></fill>'
-            . '<fill><patternFill patternType="solid"><fgColor rgb="FF083D91"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFFFC000"/><bgColor indexed="64"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF00B0F0"/><bgColor indexed="64"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF00B050"/><bgColor indexed="64"/></patternFill></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF083D91"/><bgColor indexed="64"/></patternFill></fill>'
             . '</fills>'
-            . '<borders count="2">'
+            . '<borders count="8">'
             . '<border><left/><right/><top/><bottom/><diagonal/></border>'
-            . '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>'
+            . '<border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>'
+            . '<border><left style="thin"><color indexed="64"/></left><right/><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>'
+            . '<border><left/><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>'
+            . '<border><left style="thin"><color indexed="64"/></left><right/><top/><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>'
+            . '<border><left/><right style="thin"><color indexed="64"/></right><top/><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>'
+            . '<border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top/><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>'
+            . '<border><left/><right/><top style="thin"><color indexed="64"/></top><bottom/><diagonal/></border>'
             . '</borders>'
             . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="22">'
+            . '<cellXfs count="34">'
             . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-            . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-            . '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="165" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
-            . '<xf numFmtId="164" fontId="3" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
-            . '<xf numFmtId="164" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
-            . '<xf numFmtId="164" fontId="2" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
-            . '<xf numFmtId="166" fontId="2" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="4" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-            . '<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-            . '<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="1" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
             . '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
-            . '<xf numFmtId="165" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
-            . '<xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="164" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+            . '<xf numFmtId="165" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="5" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="5" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="7" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="7" fillId="0" borderId="3" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="7" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="7" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="7" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="7" fillId="0" borderId="6" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="14" fontId="6" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="8" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="9" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="10" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="10" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="10" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="0" fontId="11" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            . '<xf numFmtId="165" fontId="11" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="11" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="11" fillId="0" borderId="7" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="12" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="164" fontId="12" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
             . '</cellXfs>'
             . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+            . '<dxfs count="0"/>'
+            . '<tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/>'
             . '</styleSheet>';
     }
 }

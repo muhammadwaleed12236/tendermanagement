@@ -294,38 +294,120 @@
         }
         .dds-card {
             background: #FFFFFF;
-            border: 1px solid #D5E0EC;
-            border-radius: 12px;
+            border: 2px solid var(--erp-primary-deep, #1565C0);
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 14px rgba(21, 101, 192, 0.10);
             flex-shrink: 0;
         }
         .dds-card-head {
-            padding: 9px 12px;
-            background: linear-gradient(90deg, #F8FBFF 0%, #EFF6FF 100%);
-            border-bottom: 1px solid #DCE7F5;
+            width: 100%;
+            border: 0;
+            text-align: left;
+            padding: 10px 13px;
+            background: linear-gradient(90deg, var(--erp-primary-deep, #0052B4) 0%, var(--erp-primary, #0866D9) 100%);
+            color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: filter 0.15s ease;
+        }
+        .dds-card-head:hover {
+            filter: brightness(1.06);
         }
         .dds-card-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
-            color: #0B2863;
-            display: flex;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #FFFFFF;
+            display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .dds-card-title > span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .dds-card-title i {
-            color: var(--erp-primary, #0866D9);
+            color: #FFFFFF;
             font-size: 12px;
+            flex-shrink: 0;
+        }
+        .dds-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .dds-head-badge {
+            background: rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 800;
+            white-space: nowrap;
+            letter-spacing: 0.02em;
+        }
+        .dds-head-chevron {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.92);
+            transition: transform 0.18s ease;
+            flex-shrink: 0;
+        }
+        .dds-card-head.is-open .dds-head-chevron {
+            transform: rotate(180deg);
         }
         .dds-card-body {
-            padding: 11px 12px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 10px;
+            border-top: 1px solid #DCE7F5;
+        }
+        [x-cloak] {
+            display: none !important;
+        }
+        .dds-target-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+        }
+        .dds-target-name {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0B2863;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dds-clear-btn {
+            font-size: 10px;
+            font-weight: 800;
+            color: #DC2626;
+            background: #FFFFFF;
+            border: 1px solid #FCA5A5;
+            border-radius: 6px;
+            padding: 3px 9px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            line-height: 1.2;
+        }
+        .dds-clear-btn:hover {
+            background: #FEF2F2;
         }
         .dds-lbl {
             display: block;
@@ -496,12 +578,24 @@
             transform-origin: top left;
             position: relative;
         }
-        /* Hide only letterhead graphics ink while preserving exact pre-printed stationary box geometry */
-        .dds-a4-sheet.is-body-only .lh-print-header-band img,
-        .dds-a4-sheet.is-body-only .lh-print-footer-band img,
+        /* Hide official letterhead header & footer banners cleanly when Body Only mode is selected */
+        .dds-a4-sheet.is-body-only thead.lh-official-header,
+        .dds-a4-sheet.is-body-only thead.lh-official-header *,
+        .dds-a4-sheet.is-body-only tfoot.lh-official-footer,
+        .dds-a4-sheet.is-body-only tfoot.lh-official-footer *,
+        .dds-a4-sheet.is-body-only .lh-plate-img,
+        .dds-a4-sheet.is-body-only .lh-print-header-band,
+        .dds-a4-sheet.is-body-only .lh-print-footer-band,
+        .dds-a4-sheet.is-body-only .inv-letterhead-banner,
+        .dds-a4-sheet.is-body-only .inv-letterhead-footer,
         .dds-a4-sheet.is-body-only .orig-full-lh-bg {
-            visibility: hidden !important;
-            opacity: 0 !important;
+            display: none !important;
+        }
+        .dds-a4-sheet.is-body-only .lh-print-frame {
+            min-height: auto !important;
+        }
+        .dds-a4-sheet.is-body-only .lh-print-frame > tbody.lh-body-frame > tr > td > div:not(.tpl-comparative-white) {
+            padding: 36px 36px 32px;
         }
         .dds-a4-sheet.is-hide-stamp .orig-stamp-img,
         .dds-a4-sheet.is-hide-stamp .erp-stamp-overlay-img,
@@ -560,7 +654,7 @@
         <div class="dds-topbar">
             <div class="dds-topbar-left">
                 <div class="dds-topbar-ico">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <i class="fa-solid fa-paintbrush"></i>
                 </div>
                 <div style="min-width: 0;">
                     <div class="dds-title">{{ $company->company_name }} — Document Template Studio</div>
@@ -627,7 +721,7 @@
 
                 <button type="button" class="dds-btn dds-btn-save" @click="saveAllDesigns()" :disabled="busy">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    <span x-text="busy ? 'Saving...' : 'Save Template'"></span>
+                    <span x-text="busy ? 'Saving...' : 'Save Template'">Save Template</span>
                 </button>
             </div>
         </div>
@@ -666,31 +760,42 @@
         <!-- 3-Panel Visual Editor Body -->
         <div class="dds-workspace">
 
-            <!-- LEFT PANEL: Focused Typography, Colors, Spacing, Borders & Block Properties -->
+            <!-- LEFT PANEL: Clean FAQ-Style Collapsible Inspector (All Off by Default; Auto-Opens on Block Select) -->
             <div class="dds-side-panel">
 
-                <!-- Editing Target Banner -->
+                <!-- 1. TEXT & FONT (Typography + Alignment + Fill) -->
                 <div class="dds-card">
-                    <div class="dds-card-head">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.typography ? 'is-open' : ''"
+                            @click="togglePanel('typography')">
                         <span class="dds-card-title">
-                            <i class="fa-solid fa-crosshairs"></i>
-                            <span>Editing: <span x-text="blockLabels[selectedBlock] || 'Entire Document'"></span></span>
+                            <i class="fa-solid fa-font"></i>
+                            <span>Text &amp; Font</span>
                         </span>
-                        <button type="button"
-                                x-show="selectedBlock !== 'global'"
-                                @click="resetSelectedBlock()"
-                                style="font-size: 10.5px; font-weight: 800; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 5px; padding: 2px 7px; cursor: pointer;">
-                            Clear Block
-                        </button>
-                    </div>
-                    <div class="dds-card-body">
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="blockShortLabels[selectedBlock] || 'Full Doc'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" x-show="openPanels.typography" x-cloak style="display: none;">
+                        <div class="dds-target-strip">
+                            <span class="dds-target-name">Target: <span x-text="blockLabels[selectedBlock] || 'Full Document'"></span></span>
+                            <button type="button"
+                                    x-show="selectedBlock !== 'global'"
+                                    @click="resetSelectedBlock()"
+                                    class="dds-clear-btn">
+                                Clear Block
+                            </button>
+                        </div>
+
                         <!-- Font Family (Global) -->
                         <div>
                             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
                                 <label class="dds-lbl" style="margin: 0;">Font Family (Document)</label>
                                 @if($lhdCanUploadFont)
                                     <button type="button" @click="uploadFontModalOpen = true"
-                                            style="font-size: 10px; font-weight: 800; color: #0052B4; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 5px; padding: 1px 6px; cursor: pointer;">
+                                            style="font-size: 10px; font-weight: 800; color: #0052B4; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 5px; padding: 1px 6px; cursor: pointer; white-space: nowrap;">
                                         + Upload Font
                                     </button>
                                 @endif
@@ -706,7 +811,7 @@
                             </select>
                         </div>
 
-                        <!-- Dynamic Typography Controls bound to selected block -->
+                        <!-- Size & Line Height -->
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                             <div>
                                 <label class="dds-lbl" x-text="(selectedBlock === 'global' ? 'Base' : 'Block') + ' Size (px)'"></label>
@@ -737,7 +842,7 @@
                             </div>
                         </div>
 
-                        <!-- Boldness & Alignment (Shown for all block targets) -->
+                        <!-- Boldness & Alignment (Shown for targeted blocks) -->
                         <div x-show="selectedBlock !== 'global'">
                             <label class="dds-lbl">Font Weight (Boldness)</label>
                             <div class="dds-btn-group">
@@ -759,19 +864,45 @@
                                 <button type="button" class="dds-mini-btn" :class="getActiveAlign() === 'justify' ? 'is-active' : ''" @click="setActiveAlign('justify')"><i class="fa-solid fa-align-justify"></i></button>
                             </div>
                         </div>
+
+                        <!-- Block Fill (Title / Party) -->
+                        <div x-show="selectedBlock === 'title' || selectedBlock === 'party'" style="padding-top: 6px; border-top: 1px dashed #E2E8F0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label class="dds-lbl" style="margin: 0;">Block Background Fill</label>
+                                <button type="button" x-show="getActiveBlockBg()" @click="setActiveBlockBg('')" style="font-size: 10px; color: #64748B; background: none; border: 0; cursor: pointer; font-weight: 700;">Reset</button>
+                            </div>
+                            <div class="dds-swatch-row">
+                                @foreach(['#1E293B', '#0052B4', '#E5E7EB', '#F8FAFC', '#DCFCE7', '#FEF3C7'] as $clr)
+                                    <button type="button"
+                                            class="dds-swatch"
+                                            :class="getActiveBlockBg() === '{{ $clr }}' ? 'is-active' : ''"
+                                            style="background: {{ $clr }};"
+                                            @click="setActiveBlockBg('{{ $clr }}')"></button>
+                                @endforeach
+                                <input type="color" class="dds-color-input"
+                                       :value="getActiveBlockBg() || '#E5E7EB'"
+                                       @input="setActiveBlockBg($event.target.value.toUpperCase())">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Table Colors, Borders & Inner Spacing -->
+                <!-- 2. TABLE COLORS, BORDERS & SPACING -->
                 <div class="dds-card">
-                    <div class="dds-card-head">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.table_style ? 'is-open' : ''"
+                            @click="togglePanel('table_style')">
                         <span class="dds-card-title">
                             <i class="fa-solid fa-table"></i>
-                            <span>Table Colors, Borders &amp; Spacing</span>
+                            <span>Table Design &amp; Borders</span>
                         </span>
-                    </div>
-                    <div class="dds-card-body">
-                        <!-- Table Header Background Color -->
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="(designs[activeDoc]?.table?.th_bg || designs[activeDoc]?.table?.border_color || designs[activeDoc]?.table?.row_pad_y !== null) ? 'Edited' : 'Default'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" x-show="openPanels.table_style" x-cloak style="display: none;">
                         <div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                 <label class="dds-lbl" style="margin: 0;">Table Header (TH) Color</label>
@@ -792,28 +923,6 @@
                             </div>
                         </div>
 
-                        <!-- Totals Row Background Color -->
-                        <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <label class="dds-lbl" style="margin: 0;">Grand Total Row Fill</label>
-                                <button type="button" x-show="designs[activeDoc].table.total_bg" @click="designs[activeDoc].table.total_bg = ''; applyLive()" style="font-size: 10px; color: #64748B; background: none; border: 0; cursor: pointer; font-weight: 700;">Reset</button>
-                            </div>
-                            <div class="dds-swatch-row">
-                                @foreach(['#111827', '#0052B4', '#E5E7EB', '#DBEAFE', '#DCFCE7', '#FEF3C7'] as $clr)
-                                    <button type="button"
-                                            class="dds-swatch"
-                                            :class="designs[activeDoc].table.total_bg === '{{ $clr }}' ? 'is-active' : ''"
-                                            style="background: {{ $clr }};"
-                                            @click="designs[activeDoc].table.total_bg = '{{ $clr }}'; applyLive()"
-                                            title="{{ $clr }}"></button>
-                                @endforeach
-                                <input type="color" class="dds-color-input"
-                                       :value="designs[activeDoc].table.total_bg || '#E5E7EB'"
-                                       @input="designs[activeDoc].table.total_bg = $event.target.value.toUpperCase(); applyLive()">
-                            </div>
-                        </div>
-
-                        <!-- Table Border Color & Width -->
                         <div style="display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: end;">
                             <div>
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
@@ -846,7 +955,6 @@
                             </div>
                         </div>
 
-                        <!-- Header & Row Top/Bottom Padding -->
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 4px; border-top: 1px dashed #E2E8F0;">
                             <div>
                                 <label class="dds-lbl">Header Padding Y (px)</label>
@@ -872,25 +980,31 @@
                     </div>
                 </div>
 
-                <!-- Box Size, Date Height, Stamp Position, Terms & Margins -->
+                <!-- 3. TOTALS / SUMMARY BOX (Up/Down Y px + Width % + Total Row Fill) -->
                 <div class="dds-card">
-                    <div class="dds-card-head">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.summary_box ? 'is-open' : ''"
+                            @click="togglePanel('summary_box')">
                         <span class="dds-card-title">
-                            <i class="fa-solid fa-sliders"></i>
-                            <span>Stamp, Date Box, Terms &amp; Margins</span>
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>Totals / Summary Box</span>
                         </span>
-                    </div>
-                    <div class="dds-card-body">
-                        <!-- Date Box & Summary Box Sizing -->
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="(isBlockCustomized('summary') || designs[activeDoc]?.table?.total_bg) ? 'Edited' : 'Y & Width'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" x-show="openPanels.summary_box" x-cloak style="display: none;">
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                             <div>
-                                <label class="dds-lbl">Date Box Height (px)</label>
+                                <label class="dds-lbl">Up / Down (Y px)</label>
                                 <div class="dds-stepper">
-                                    <button type="button" class="dds-step-btn" @click="stepMetaHeight(-2)">−</button>
-                                    <input type="number" min="18" max="200" placeholder="Auto"
+                                    <button type="button" class="dds-step-btn" @click="stepSummaryOffset(-5)">↑</button>
+                                    <input type="number" min="-160" max="220"
                                            class="dds-input" style="text-align: center; padding: 4px;"
-                                           x-model.number="designs[activeDoc].blocks.meta_date.height" @input="applyLive()">
-                                    <button type="button" class="dds-step-btn" @click="stepMetaHeight(2)">+</button>
+                                           x-model.number="designs[activeDoc].blocks.summary.offset_y" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepSummaryOffset(5)">↓</button>
                                 </div>
                             </div>
                             <div>
@@ -905,50 +1019,113 @@
                             </div>
                         </div>
 
-                        <!-- Stamp / Signature Vertical & Horizontal Positioning + Box Border -->
-                        <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0; display: flex; flex-direction: column; gap: 8px;">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <label class="dds-lbl" style="margin: 0;">Stamp &amp; Signature Position</label>
-                                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer;">
-                                    <input type="checkbox" x-model="designs[activeDoc].blocks.stamp.visible" @change="applyLive()" style="accent-color: #0866D9;">
-                                    <span>Visible</span>
-                                </label>
+                        <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label class="dds-lbl" style="margin: 0;">Grand Total Row Fill</label>
+                                <button type="button" x-show="designs[activeDoc].table.total_bg" @click="designs[activeDoc].table.total_bg = ''; applyLive()" style="font-size: 10px; color: #64748B; background: none; border: 0; cursor: pointer; font-weight: 700;">Reset</button>
                             </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                                <div>
-                                    <label class="dds-lbl">Up / Down (Y px)</label>
-                                    <div class="dds-stepper">
-                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_y', -5)">↑</button>
-                                        <input type="number" min="-160" max="220"
-                                               class="dds-input" style="text-align: center; padding: 4px;"
-                                               x-model.number="designs[activeDoc].blocks.stamp.offset_y" @input="applyLive()">
-                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_y', 5)">↓</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="dds-lbl">Left / Right (X px)</label>
-                                    <div class="dds-stepper">
-                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_x', -5)">←</button>
-                                        <input type="number" min="-220" max="220"
-                                               class="dds-input" style="text-align: center; padding: 4px;"
-                                               x-model.number="designs[activeDoc].blocks.stamp.offset_x" @input="applyLive()">
-                                        <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_x', 5)">→</button>
-                                    </div>
+                            <div class="dds-swatch-row">
+                                @foreach(['#111827', '#0052B4', '#E5E7EB', '#DBEAFE', '#DCFCE7', '#FEF3C7'] as $clr)
+                                    <button type="button"
+                                            class="dds-swatch"
+                                            :class="designs[activeDoc].table.total_bg === '{{ $clr }}' ? 'is-active' : ''"
+                                            style="background: {{ $clr }};"
+                                            @click="designs[activeDoc].table.total_bg = '{{ $clr }}'; applyLive()"
+                                            title="{{ $clr }}"></button>
+                                @endforeach
+                                <input type="color" class="dds-color-input"
+                                       :value="designs[activeDoc].table.total_bg || '#E5E7EB'"
+                                       @input="designs[activeDoc].table.total_bg = $event.target.value.toUpperCase(); applyLive()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. STAMP & SIGNATURE POSITIONING -->
+                <div class="dds-card">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.stamp_box ? 'is-open' : ''"
+                            @click="togglePanel('stamp_box')">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-stamp"></i>
+                            <span>Stamp &amp; Signature</span>
+                        </span>
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="designs[activeDoc]?.blocks?.stamp?.visible === false ? 'Hidden' : (isBlockCustomized('stamp') ? 'Moved' : 'Default')"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" x-show="openPanels.stamp_box" x-cloak style="display: none;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <label class="dds-lbl" style="margin: 0;">Stamp &amp; Signature Position</label>
+                            <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer;">
+                                <input type="checkbox" x-model="designs[activeDoc].blocks.stamp.visible" @change="applyLive()" style="accent-color: #0866D9;">
+                                <span>Visible</span>
+                            </label>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label class="dds-lbl">Up / Down (Y px)</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_y', -5)">↑</button>
+                                    <input type="number" min="-160" max="220"
+                                           class="dds-input" style="text-align: center; padding: 4px;"
+                                           x-model.number="designs[activeDoc].blocks.stamp.offset_y" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_y', 5)">↓</button>
                                 </div>
                             </div>
                             <div>
-                                <label class="dds-lbl">Stamp / Checked By Box Outline</label>
-                                <select class="dds-select" x-model="designs[activeDoc].blocks.stamp.border_style" @change="applyLive()">
-                                    <option value="">Template Default</option>
-                                    <option value="dashed">Dashed Box Border</option>
-                                    <option value="solid">Solid 1.5px Box Border</option>
-                                    <option value="bold_solid">Bold Solid 2px Box</option>
-                                    <option value="none">No Border</option>
-                                </select>
+                                <label class="dds-lbl">Left / Right (X px)</label>
+                                <div class="dds-stepper">
+                                    <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_x', -5)">←</button>
+                                    <input type="number" min="-220" max="220"
+                                           class="dds-input" style="text-align: center; padding: 4px;"
+                                           x-model.number="designs[activeDoc].blocks.stamp.offset_x" @input="applyLive()">
+                                    <button type="button" class="dds-step-btn" @click="stepStampOffset('offset_x', 5)">→</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="dds-lbl">Stamp / Checked By Box Outline</label>
+                            <select class="dds-select" x-model="designs[activeDoc].blocks.stamp.border_style" @change="applyLive()">
+                                <option value="">Template Default</option>
+                                <option value="dashed">Dashed Box Border</option>
+                                <option value="solid">Solid 1.5px Box Border</option>
+                                <option value="bold_solid">Bold Solid 2px Box</option>
+                                <option value="none">No Border</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. DATE BOX, TERMS & PAGE MARGINS -->
+                <div class="dds-card">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.page_extras ? 'is-open' : ''"
+                            @click="togglePanel('page_extras')">
+                        <span class="dds-card-title">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Date, Terms &amp; Margins</span>
+                        </span>
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="(isBlockCustomized('meta_date') || isBlockCustomized('terms') || designs[activeDoc]?.margins?.top !== null) ? 'Edited' : 'Layout'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" x-show="openPanels.page_extras" x-cloak style="display: none;">
+                        <div>
+                            <label class="dds-lbl">Date Box Height (px)</label>
+                            <div class="dds-stepper">
+                                <button type="button" class="dds-step-btn" @click="stepMetaHeight(-2)">−</button>
+                                <input type="number" min="18" max="200" placeholder="Auto"
+                                       class="dds-input" style="text-align: center; padding: 4px;"
+                                       x-model.number="designs[activeDoc].blocks.meta_date.height" @input="applyLive()">
+                                <button type="button" class="dds-step-btn" @click="stepMetaHeight(2)">+</button>
                             </div>
                         </div>
 
-                        <!-- Terms & Conditions Custom Text -->
                         <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0;">
                             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
                                 <label class="dds-lbl" style="margin: 0;">Terms &amp; Conditions Override</label>
@@ -964,7 +1141,6 @@
                                       @input="applyLive()"></textarea>
                         </div>
 
-                        <!-- Body Margins Override -->
                         <div style="padding-top: 6px; border-top: 1px dashed #E2E8F0;">
                             <label class="dds-lbl">Body Margins Override (px — blank = default)</label>
                             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
@@ -999,7 +1175,7 @@
                         <div class="dds-a4-sheet"
                              id="ddsA4Sheet"
                              :class="[
-                                 paperMode === 'body' ? 'is-body-only' : '',
+                                 paperMode === 'body' ? 'is-body-only body-only-mode' : '',
                                  !showStamp ? 'is-hide-stamp' : 'show-stamp-mode'
                              ]">
                             @foreach($documentsHtml as $docKey => $docMarkup)
@@ -1014,18 +1190,25 @@
                 </div>
             </div>
 
-            <!-- RIGHT PANEL: Document Elements / Components + Live Column Widths (%) -->
+            <!-- RIGHT PANEL: FAQ Accordion Cards for Document Elements, Col Widths & Documents -->
             <div class="dds-side-panel dds-right-col">
 
                 <!-- Document Components Quick Select -->
                 <div class="dds-card">
-                    <div class="dds-card-head">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.elements ? 'is-open' : ''"
+                            @click="togglePanel('elements')">
                         <span class="dds-card-title">
                             <i class="fa-solid fa-layer-group"></i>
                             <span>Document Elements</span>
                         </span>
-                    </div>
-                    <div class="dds-card-body" style="gap: 6px;">
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="elementList.length + ' Blocks'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" style="gap: 6px; display: none;" x-show="openPanels.elements" x-cloak>
                         <template x-for="el in elementList" :key="el.key">
                             <button type="button"
                                     class="dds-layer-btn"
@@ -1043,22 +1226,31 @@
 
                 <!-- Table Column Widths (%) -->
                 <div class="dds-card">
-                    <div class="dds-card-head">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.col_widths ? 'is-open' : ''"
+                            @click="togglePanel('col_widths')">
                         <span class="dds-card-title">
                             <i class="fa-solid fa-table-columns"></i>
                             <span>Table Column Widths (%)</span>
                         </span>
-                        <button type="button"
-                                x-show="(designs[activeDoc]?.table?.col_widths || []).length > 0"
-                                @click="resetColumnWidths()"
-                                style="font-size: 10.5px; font-weight: 800; color: #0052B4; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 5px; padding: 2px 7px; cursor: pointer;">
-                            Reset Cols
-                        </button>
-                    </div>
-                    <div class="dds-card-body">
-                        <p style="font-size: 11px; color: #64748B; margin: 0;">
-                            Drag the vertical lines directly inside the invoice header or adjust column percentages below:
-                        </p>
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="activeColWidths.length + ' Cols'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" x-show="openPanels.col_widths" x-cloak style="display: none;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                            <p style="font-size: 11px; color: #64748B; margin: 0;">
+                                Drag table vertical borders or adjust % below:
+                            </p>
+                            <button type="button"
+                                    x-show="(designs[activeDoc]?.table?.col_widths || []).length > 0"
+                                    @click="resetColumnWidths()"
+                                    style="font-size: 10px; font-weight: 800; color: #0052B4; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 5px; padding: 2px 8px; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+                                Reset Cols
+                            </button>
+                        </div>
                         <template x-if="activeColWidths.length > 0">
                             <div style="display: flex; flex-direction: column; gap: 6px;">
                                 <template x-for="(colPct, cIdx) in activeColWidths" :key="cIdx">
@@ -1085,13 +1277,20 @@
 
                 <!-- Company Document Status List -->
                 <div class="dds-card">
-                    <div class="dds-card-head">
+                    <button type="button"
+                            class="dds-card-head"
+                            :class="openPanels.documents ? 'is-open' : ''"
+                            @click="togglePanel('documents')">
                         <span class="dds-card-title">
                             <i class="fa-solid fa-folder-open"></i>
                             <span>Company Documents</span>
                         </span>
-                    </div>
-                    <div class="dds-card-body" style="gap: 5px;">
+                        <span class="dds-head-right">
+                            <span class="dds-head-badge" x-text="Object.keys(savedStatus).length + '/' + Object.keys(docLabels).length + ' Custom'"></span>
+                            <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="dds-card-body" style="gap: 5px; display: none;" x-show="openPanels.documents" x-cloak>
                         @foreach($availableDocs as $docKey => $docMeta)
                             <div @click="switchDocument('{{ $docKey }}')"
                                  style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 7px; border: 1px solid #E2E8F0; cursor: pointer; font-size: 11.5px; font-weight: 700;"
@@ -1221,29 +1420,99 @@
                 docLabels: @js(collect($availableDocs)->mapWithKeys(fn($d, $k) => [$k => $d['label']])->all()),
                 activeColWidths: [],
                 activeColNames: [],
+                openPanels: {
+                    typography: false,
+                    table_style: false,
+                    summary_box: false,
+                    stamp_box: false,
+                    page_extras: false,
+                    elements: false,
+                    col_widths: false,
+                    documents: false
+                },
                 blockLabels: {
-                    global: 'Entire Document',
-                    title: 'Header / Title Banner',
-                    party: 'Party / Recipient Details',
-                    meta_date: 'Date & Meta Box',
-                    table_header: 'Items Table Header',
-                    table_body: 'Items Table Rows',
+                    global: 'Full Document',
+                    title: 'Header / Title',
+                    party: 'Party Details',
+                    meta_date: 'Date / Meta Box',
+                    table_header: 'Table Header',
+                    table_body: 'Table Rows',
                     table: 'Items Table',
-                    summary: 'Totals / Summary Box',
-                    terms: 'Terms & Conditions',
-                    stamp: 'Stamp & Signature / Checked By'
+                    summary: 'Totals / Summary',
+                    terms: 'Terms',
+                    stamp: 'Stamp & Sign'
+                },
+                blockShortLabels: {
+                    global: 'Full Doc',
+                    title: 'Header',
+                    party: 'Party',
+                    meta_date: 'Date Box',
+                    table_header: 'TH Header',
+                    table_body: 'Table Rows',
+                    table: 'Table',
+                    summary: 'Totals Box',
+                    terms: 'Terms',
+                    stamp: 'Stamp'
                 },
                 elementList: [
-                    { key: 'global', label: 'Entire Document', icon: 'fa-solid fa-file-lines' },
+                    { key: 'global', label: 'Full Document', icon: 'fa-solid fa-file-lines' },
                     { key: 'title', label: 'Header / Title', icon: 'fa-solid fa-heading' },
-                    { key: 'party', label: 'Party / Recipient', icon: 'fa-solid fa-address-card' },
+                    { key: 'party', label: 'Party Details', icon: 'fa-solid fa-address-card' },
                     { key: 'meta_date', label: 'Date / Meta Box', icon: 'fa-solid fa-calendar-days' },
                     { key: 'table_header', label: 'Table Header (TH)', icon: 'fa-solid fa-table-list' },
                     { key: 'table_body', label: 'Table Rows (TD)', icon: 'fa-solid fa-table-cells' },
-                    { key: 'summary', label: 'Totals / Summary', icon: 'fa-solid fa-calculator' },
+                    { key: 'summary', label: 'Totals Box', icon: 'fa-solid fa-calculator' },
                     { key: 'terms', label: 'Terms & Conditions', icon: 'fa-solid fa-list-check' },
                     { key: 'stamp', label: 'Stamp & Signature', icon: 'fa-solid fa-stamp' }
                 ],
+
+                togglePanel(key) {
+                    if (Object.prototype.hasOwnProperty.call(this.openPanels, key)) {
+                        this.openPanels[key] = !this.openPanels[key];
+                    }
+                },
+
+                openRelevantPanelsForBlock(bk) {
+                    this.openPanels.typography = false;
+                    this.openPanels.table_style = false;
+                    this.openPanels.summary_box = false;
+                    this.openPanels.stamp_box = false;
+                    this.openPanels.page_extras = false;
+                    this.openPanels.col_widths = false;
+
+                    if (bk === 'summary') {
+                        this.openPanels.summary_box = true;
+                        this.openPanels.typography = true;
+                    } else if (bk === 'stamp') {
+                        this.openPanels.stamp_box = true;
+                        this.openPanels.typography = true;
+                    } else if (bk === 'table_header' || bk === 'table_body' || bk === 'table') {
+                        this.openPanels.table_style = true;
+                        this.openPanels.col_widths = true;
+                        this.openPanels.typography = true;
+                    } else if (bk === 'meta_date' || bk === 'terms') {
+                        this.openPanels.page_extras = true;
+                        this.openPanels.typography = true;
+                    } else if (bk === 'title' || bk === 'party') {
+                        this.openPanels.typography = true;
+                    } else {
+                        this.openPanels.typography = true;
+                        this.openPanels.page_extras = true;
+                    }
+                },
+
+                getActiveBlockBg() {
+                    const b = this.designs[this.activeDoc]?.blocks?.[this.selectedBlock];
+                    return b ? (b.bg || '') : '';
+                },
+
+                setActiveBlockBg(clr) {
+                    const b = this.designs[this.activeDoc]?.blocks?.[this.selectedBlock];
+                    if (b && Object.prototype.hasOwnProperty.call(b, 'bg')) {
+                        b.bg = clr || '';
+                        this.applyLive();
+                    }
+                },
 
                 initStudio() {
                     this.$nextTick(() => {
@@ -1272,6 +1541,7 @@
 
                 selectBlock(blockKey) {
                     this.selectedBlock = blockKey === 'table' ? 'table_body' : blockKey;
+                    this.openRelevantPanelsForBlock(this.selectedBlock);
                     const scope = this.getActiveScope();
                     if (scope && window.erpSelectDocumentBlock) {
                         const target = (this.selectedBlock === 'table_header' || this.selectedBlock === 'table_body') ? 'table' : this.selectedBlock;
@@ -1307,6 +1577,7 @@
                         selectedBlock: (this.selectedBlock === 'table_header' || this.selectedBlock === 'table_body') ? 'table' : (this.selectedBlock === 'global' ? null : this.selectedBlock),
                         onSelectBlock: (bk) => {
                             this.selectedBlock = bk === 'table' ? 'table_body' : bk;
+                            this.openRelevantPanelsForBlock(this.selectedBlock);
                         },
                         onColsChange: (widths) => {
                             this.designs[dk].table.col_widths = widths;
@@ -1318,6 +1589,11 @@
                         },
                         onMetaHeightChange: (h) => {
                             this.designs[dk].blocks.meta_date.height = h;
+                            this.applyScopeForKey(dk, scope);
+                        },
+                        onSummaryMove: (oy) => {
+                            if (!this.designs[dk].blocks.summary) this.designs[dk].blocks.summary = {};
+                            this.designs[dk].blocks.summary.offset_y = oy;
                             this.applyScopeForKey(dk, scope);
                         },
                         onStampMove: (ox, oy) => {
@@ -1469,6 +1745,13 @@
                 stepSummaryWidth(delta) {
                     const cur = parseInt(this.designs[this.activeDoc].blocks.summary.width ?? 50, 10);
                     this.designs[this.activeDoc].blocks.summary.width = Math.max(25, Math.min(100, cur + delta));
+                    this.applyLive();
+                },
+
+                stepSummaryOffset(delta) {
+                    if (!this.designs[this.activeDoc].blocks.summary) this.designs[this.activeDoc].blocks.summary = {};
+                    const cur = parseInt(this.designs[this.activeDoc].blocks.summary.offset_y ?? 0, 10);
+                    this.designs[this.activeDoc].blocks.summary.offset_y = Math.max(-160, Math.min(220, cur + delta));
                     this.applyLive();
                 },
 

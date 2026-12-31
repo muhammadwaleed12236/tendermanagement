@@ -132,7 +132,9 @@
         white-space: nowrap;
     }
     .erp-doc-interactive [data-doc-block="stamp"]:hover .erp-stamp-drag-handle,
-    .erp-doc-interactive [data-doc-block="stamp"].erp-block-selected .erp-stamp-drag-handle {
+    .erp-doc-interactive [data-doc-block="stamp"].erp-block-selected .erp-stamp-drag-handle,
+    .erp-doc-interactive [data-doc-block="summary"]:hover .erp-stamp-drag-handle,
+    .erp-doc-interactive [data-doc-block="summary"].erp-block-selected .erp-stamp-drag-handle {
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -304,8 +306,8 @@
         ].join(', ');
         let sumEl = scope.querySelector(sumSel);
         if (!sumEl) {
-            const asSumRow = scope.querySelector('.as-sum-row');
-            if (asSumRow) sumEl = asSumRow.closest('table');
+            const asSumRow = scope.querySelector('.as-sum-row.is-total') || scope.querySelector('.as-sum-row');
+            if (asSumRow) sumEl = asSumRow;
         }
         if (sumEl) {
             sumEl.setAttribute('data-doc-block', 'summary');
@@ -385,30 +387,31 @@
         if (m.bottom !== null && m.bottom !== undefined && m.bottom !== '') mr.push(`padding-bottom: ${m.bottom}px !important;`);
         if (m.side !== null && m.side !== undefined && m.side !== '') mr.push(`padding-left: ${m.side}px !important; padding-right: ${m.side}px !important;`);
         if (mr.length) {
-            css.push(`${sc} .lh-print-body-cell > div:first-child, ${sc} > .cs-paper { ${mr.join(' ')} }`);
+            css.push(`${sc} .lh-body-frame > tr > td > div:first-child, ${sc} .lh-print-body-cell > div:first-child, ${sc} > .cs-paper { ${mr.join(' ')} }`);
         }
 
         const t = settings.table || {};
-        const tblSel = `${sc} table.orig-items-table, ${sc} table.cs-table`;
+        const tblBases = [`${sc} table.orig-items-table`, `${sc} table.cs-table`];
+        const tblMap = (suffix = '') => tblBases.map((b) => b + suffix).join(', ');
         if (t.th_bg) {
             const tc = isDarkHex(t.th_bg) ? '#FFFFFF' : '#111827';
-            css.push(`${tblSel} thead th, ${sc} table.orig-items-table tr[class*="-h1"] th, ${sc} table.orig-items-table tr[class*="-h2"] th { background: ${t.th_bg} !important; background-color: ${t.th_bg} !important; color: ${tc} !important; }`);
+            css.push(`${tblMap(' thead th')}, ${sc} table.orig-items-table tr[class*="-h1"] th, ${sc} table.orig-items-table tr[class*="-h2"] th { background: ${t.th_bg} !important; background-color: ${t.th_bg} !important; color: ${tc} !important; }`);
         }
         const br = [];
         if (t.border_color) br.push(`border-color: ${t.border_color} !important;`);
         if (t.border_width !== null && t.border_width !== undefined && t.border_width !== '') {
             br.push(`border-width: ${t.border_width}px !important;`);
-            if (parseFloat(t.border_width) > 0) br.push('border-style: solid !important;');
+            if (parseFloat(t.border_width) === 0) br.push('border-style: none !important;');
         }
         if (br.length) {
-            css.push(`${tblSel}, ${tblSel} th, ${tblSel} td { ${br.join(' ')} }`);
+            css.push(`${tblMap('')}, ${tblMap(' th')}, ${tblMap(' td:not(.as-sum-spacer)')} { ${br.join(' ')} }`);
         }
         if (t.stripe_bg) {
-            css.push(`${tblSel} tbody tr:nth-child(even), ${tblSel} tbody tr:nth-child(even) td { background-color: ${t.stripe_bg} !important; }`);
+            css.push(`${tblMap(' tbody tr:nth-child(even)')}, ${tblMap(' tbody tr:nth-child(even) td:not(.as-sum-spacer)')} { background-color: ${t.stripe_bg} !important; }`);
         }
         if (t.total_bg) {
             const ttc = isDarkHex(t.total_bg) ? '#FFFFFF' : '#111827';
-            const totSel = `${sc} .am-summary-cell--grand, ${sc} .am-summary-cell--black, ${sc} .nb-total-bar, ${sc} .as-sum-row.is-total td, ${sc} .sh-due-bar, ${sc} tr.gs-total-row td, ${sc} tr.an-grand-row--shaded td, ${sc} tr.an-grand-row td, ${sc} tr.ra-total-row td, ${sc} tr.an-sti-total-row td:last-child`;
+            const totSel = `${sc} .am-summary-cell--grand, ${sc} .am-summary-cell--black, ${sc} .nb-total-bar, ${sc} .as-sum-row.is-total td:not(.as-sum-spacer), ${sc} .sh-due-bar, ${sc} tr.gs-total-row td, ${sc} tr.an-grand-row--shaded td, ${sc} tr.an-grand-row td, ${sc} tr.ra-total-row td, ${sc} tr.an-sti-total-row td:last-child, ${sc} table.hy-sum-box tr:last-child td`;
             css.push(`${totSel} { background: ${t.total_bg} !important; background-color: ${t.total_bg} !important; color: ${ttc} !important; }`);
         }
         const thr = [];
@@ -418,7 +421,7 @@
         if (t.header_pad_y !== null && t.header_pad_y !== undefined && t.header_pad_y !== '') {
             thr.push(`padding-top: ${t.header_pad_y}px !important; padding-bottom: ${t.header_pad_y}px !important;`);
         }
-        if (thr.length) css.push(`${tblSel} thead th { ${thr.join(' ')} }`);
+        if (thr.length) css.push(`${tblMap(' thead th')} { ${thr.join(' ')} }`);
 
         const tdr = [];
         if (t.body_font_size) tdr.push(`font-size: ${t.body_font_size}px !important;`);
@@ -426,7 +429,7 @@
         if (t.row_pad_y !== null && t.row_pad_y !== undefined && t.row_pad_y !== '') {
             tdr.push(`padding-top: ${t.row_pad_y}px !important; padding-bottom: ${t.row_pad_y}px !important;`);
         }
-        if (tdr.length) css.push(`${tblSel} tbody tr.orig-item-row td, ${tblSel} tbody td { ${tdr.join(' ')} }`);
+        if (tdr.length) css.push(`${tblMap(' tbody tr.orig-item-row td')}, ${tblMap(' tbody tr:not(.as-sum-row) td')} { ${tdr.join(' ')} }`);
 
         const b = settings.blocks || {};
         ['title', 'party'].forEach((bk) => {
@@ -466,14 +469,18 @@
 
         const sum = b.summary || {};
         if (sum.width) {
-            css.push(`${sc} [data-doc-block="summary"] { width: ${sum.width}% !important; max-width: 100% !important; margin-left: auto !important; }`);
-            css.push(`${sc} [data-doc-block="summary"] > table { width: 100% !important; }`);
+            css.push(`${sc} .ame-totals-right, ${sc} .an-totals-wrap, ${sc} .cz-sum-box, ${sc} .hy-sum-right, ${sc} .nb-sum-wrap, ${sc} .sh-sum-right, ${sc} .am-summary-bar { width: ${sum.width}% !important; max-width: 100% !important; margin-left: auto !important; }`);
+            css.push(`${sc} table.ame-tot-tbl, ${sc} table.an-totals-table, ${sc} .cz-sum-inner, ${sc} table.hy-sum-box, ${sc} .nb-sum-box, ${sc} .sh-sum-box { width: 100% !important; }`);
+        }
+        const sumOffsetY = parseInt(sum.offset_y || 0, 10);
+        if (sumOffsetY !== 0) {
+            css.push(`${sc} .am-summary-bar, ${sc} .ame-totals-right, ${sc} .an-totals-wrap, ${sc} .cz-sum-box, ${sc} .hy-sum-right, ${sc} .nb-sum-wrap, ${sc} .sh-sum-right, ${sc} .as-sum-row, ${sc} [data-doc-block="summary"] { transform: translateY(${sumOffsetY}px) !important; }`);
         }
         const sr = [];
         if (sum.font_size) sr.push(`font-size: ${sum.font_size}px !important;`);
         if (sum.bold) sr.push(`font-weight: ${sum.bold} !important;`);
         if (sum.align) sr.push(`text-align: ${sum.align} !important;`);
-        if (sr.length) css.push(`${sc} [data-doc-block="summary"], ${sc} [data-doc-block="summary"] * { ${sr.join(' ')} }`);
+        if (sr.length) css.push(`${sc} [data-doc-block="summary"], ${sc} [data-doc-block="summary"] *:not(.erp-block-badge):not(.erp-stamp-drag-handle) { ${sr.join(' ')} }`);
 
         const stp = b.stamp || {};
         const stpr = [];
@@ -511,6 +518,7 @@
         const onColsChange = options.onColsChange || function () {};
         const onRowPadChange = options.onRowPadChange || function () {};
         const onMetaHeightChange = options.onMetaHeightChange || function () {};
+        const onSummaryMove = options.onSummaryMove || function () {};
         const onStampMove = options.onStampMove || function () {};
 
         // Tag & bind block selection badges
@@ -649,6 +657,34 @@
             metaEl.appendChild(mHandle);
         }
 
+        // Summary / Totals vertical drag-move handle
+        scope.querySelectorAll('[data-doc-block="summary"]').forEach((sumEl) => {
+            if (sumEl.tagName === 'TR' || sumEl.dataset.erpSummaryDragBound) return;
+            sumEl.dataset.erpSummaryDragBound = '1';
+            if (window.getComputedStyle(sumEl).position === 'static') sumEl.style.position = 'relative';
+            const sumHandle = document.createElement('div');
+            sumHandle.className = 'erp-stamp-drag-handle';
+            sumHandle.innerHTML = '<i class="fa-solid fa-arrows-up-down"></i> Move Totals Up/Down';
+            sumHandle.addEventListener('mousedown', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const startY = ev.clientY;
+                const baseY = parseInt(sumEl.dataset.curSummaryY || '0', 10);
+                const onMove = (mEv) => {
+                    const nextY = Math.max(-160, Math.min(220, Math.round(baseY + (mEv.clientY - startY))));
+                    sumEl.dataset.curSummaryY = String(nextY);
+                    onSummaryMove(nextY);
+                };
+                const onUp = () => {
+                    window.removeEventListener('mousemove', onMove);
+                    window.removeEventListener('mouseup', onUp);
+                };
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+            });
+            sumEl.appendChild(sumHandle);
+        });
+
         // Stamp & Signature drag-move handle
         scope.querySelectorAll('[data-doc-block="stamp"]').forEach((stpEl) => {
             if (stpEl.dataset.erpStampDragBound) return;
@@ -699,6 +735,10 @@
             stampEls.forEach((s) => {
                 s.dataset.curOffsetX = String(ox);
                 s.dataset.curOffsetY = String(oy);
+            });
+            const sy = parseInt(config?.blocks?.summary?.offset_y || 0, 10);
+            scopeEl.querySelectorAll('[data-doc-block="summary"]').forEach((s) => {
+                s.dataset.curSummaryY = String(sy);
             });
 
             applyTermsOverride(scopeEl, config?.blocks?.terms);

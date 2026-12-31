@@ -47,17 +47,16 @@
                 justify-content: space-between;
                 min-height: 100vh;
                 background:
-                    radial-gradient(ellipse 68% 72% at 29% 50%, rgba(16, 102, 224, 0.48) 0%, rgba(7, 48, 124, 0.28) 46%, transparent 74%),
-                    radial-gradient(ellipse 56% 68% at 75% 50%, rgba(8, 76, 188, 0.30) 0%, transparent 72%),
-                    linear-gradient(180deg, #031a4a 0%, #021238 56%, #010a24 100%);
+                    radial-gradient(circle 280px at 31% 62%, rgba(16, 102, 224, 0.24) 0%, rgba(7, 48, 124, 0.14) 48%, transparent 76%),
+                    radial-gradient(ellipse 52% 64% at 74% 52%, rgba(6, 52, 132, 0.20) 0%, transparent 72%),
+                    linear-gradient(180deg, #021C50 0%, #021A4A 54%, #011338 100%);
                 transition: background 0.45s ease;
             }
 
             body.portal-body.lamp-off {
                 background:
-                    radial-gradient(ellipse 62% 64% at 29% 50%, rgba(9, 58, 142, 0.22) 0%, rgba(4, 24, 68, 0.14) 48%, transparent 74%),
-                    radial-gradient(ellipse 52% 62% at 75% 50%, rgba(7, 56, 145, 0.22) 0%, transparent 72%),
-                    linear-gradient(180deg, #021337 0%, #010d28 58%, #01071a 100%);
+                    radial-gradient(ellipse 56% 60% at 31% 56%, rgba(8, 48, 120, 0.16) 0%, rgba(3, 22, 64, 0.10) 48%, transparent 74%),
+                    linear-gradient(180deg, #021740 0%, #02143A 56%, #010D28 100%);
             }
 
             /* Soft ambient screen sheen that brightens when lamp is ON */
@@ -67,7 +66,7 @@
                 pointer-events: none;
                 z-index: 1;
                 background:
-                    radial-gradient(circle 480px at 31% 46%, rgba(255, 165, 35, 0.15) 0%, rgba(25, 145, 255, 0.16) 42%, transparent 76%);
+                    radial-gradient(circle 340px at 31% 56%, rgba(255, 165, 35, 0.12) 0%, rgba(20, 120, 235, 0.08) 42%, transparent 74%);
                 opacity: 1;
                 transition: opacity 0.45s ease;
             }
@@ -75,7 +74,7 @@
                 opacity: 0;
             }
 
-            /* Left-Side Building Photo Large Framing & Multi-Edge Atmospheric Fade */
+            /* Left-Side Building Photo Large Framing & Multi-Edge Atmospheric Fade into #021A4A */
             .login-building-bg {
                 position: fixed;
                 top: 66px;
@@ -88,18 +87,18 @@
                 z-index: 0;
                 pointer-events: none;
                 background:
-                    linear-gradient(90deg, rgba(2, 16, 48, 0.00) 0%, rgba(2, 16, 48, 0.04) 44%, rgba(2, 18, 56, 0.68) 69%, rgba(2, 18, 56, 0.96) 87%, #021238 98%),
-                    linear-gradient(180deg, rgba(2, 18, 56, 0.34) 0%, rgba(2, 18, 56, 0.02) 15%, rgba(2, 18, 56, 0.02) 84%, rgba(1, 10, 36, 0.58) 100%),
+                    linear-gradient(90deg, rgba(2, 26, 74, 0.10) 0%, rgba(2, 26, 74, 0.24) 40%, rgba(2, 26, 74, 0.72) 68%, rgba(2, 26, 74, 0.96) 86%, #021A4A 98%),
+                    linear-gradient(180deg, rgba(2, 26, 74, 0.56) 0%, rgba(2, 26, 74, 0.16) 18%, rgba(2, 26, 74, 0.14) 80%, rgba(2, 26, 74, 0.74) 100%),
                     url('{{ asset('images/almadina-building.jpg') }}') 26% 38% / cover no-repeat;
-                opacity: 0.94;
+                opacity: 0.90;
                 transition: opacity 0.45s ease, filter 0.45s ease;
                 -webkit-mask-image:
-                    linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.98) 54%, rgba(0, 0, 0, 0.46) 76%, transparent 96%),
-                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 8%, rgba(0, 0, 0, 1) 88%, transparent 100%);
+                    linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.42) 70%, transparent 94%),
+                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 1) 86%, transparent 100%);
                 -webkit-mask-composite: source-in;
                 mask-image:
-                    linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.98) 54%, rgba(0, 0, 0, 0.46) 76%, transparent 96%),
-                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 8%, rgba(0, 0, 0, 1) 88%, transparent 100%);
+                    linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.42) 70%, transparent 94%),
+                    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 1) 86%, transparent 100%);
                 mask-composite: intersect;
             }
             body.lamp-off .login-building-bg {

@@ -324,7 +324,8 @@
         .erp-main-content .pol-input.is-bill-empty::placeholder,
         .pol-input.is-bill-empty::placeholder {
             color: #DC2626 !important;
-            opacity: 0.72;
+            opacity: 0.76;
+            font-weight: 600;
         }
         .erp-main-content .pol-input.is-bill-empty:focus,
         .pol-input.is-bill-empty:focus {
@@ -808,7 +809,8 @@
                                         <span>Bill # <span class="text-red-600">*</span></span>
                                     </label>
                                     <input type="text" name="bill_number" id="bill_number_input" required
-                                           value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input {{ trim((string) old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? ''))) !== '' ? 'is-bill-has-no' : 'is-bill-empty' }}">
+                                           placeholder="Auto #"
+                                           value="{{ old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? '')) }}" class="pol-input text-center {{ trim((string) old('bill_number', $isEdit ? ($bill->bill_number ?? '') : ($suggestedBillNumber ?? ''))) !== '' ? 'is-bill-has-no' : 'is-bill-empty' }}">
                                 </div>
                                 <div class="pol-span-3">
                                     <label class="pol-field-label" for="invoice_date_input">Bill Date <span class="text-red-600">*</span></label>

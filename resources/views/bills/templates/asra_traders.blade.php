@@ -177,6 +177,7 @@
     /* Bordered Rounded Table With Seamless Hanging Right Summary */
     .tpl-asra-traders table.as-table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: separate;
         border-spacing: 0;
         margin-bottom: 12px;
@@ -184,11 +185,28 @@
     }
     .tpl-asra-traders table.as-table th,
     .tpl-asra-traders table.as-table td {
-        border-right: 1px solid #1f2937;
-        border-bottom: 1px solid #1f2937;
+        border-right: 1.25px solid #1f2937;
+        border-bottom: 1.25px solid #1f2937;
         padding: 6px 8px;
         vertical-align: middle;
         color: #000000;
+    }
+    /* Align hanging summary left border with upper column boundary (no 1px border-collapse separate step) */
+    .tpl-asra-traders table.as-table:not(.as-table--sti):not(.as-table--dcwc) thead th:nth-child(2),
+    .tpl-asra-traders table.as-table:not(.as-table--sti):not(.as-table--dcwc) tbody tr.as-item-row td:nth-child(2) {
+        border-right: none;
+    }
+    .tpl-asra-traders table.as-table:not(.as-table--sti):not(.as-table--dcwc) thead th:nth-child(3),
+    .tpl-asra-traders table.as-table:not(.as-table--sti):not(.as-table--dcwc) tbody tr.as-item-row td:nth-child(3) {
+        border-left: 1.25px solid #1f2937;
+    }
+    .tpl-asra-traders table.as-table.as-table--sti thead th:nth-child(4),
+    .tpl-asra-traders table.as-table.as-table--sti tbody tr.as-item-row td:nth-child(4) {
+        border-right: none;
+    }
+    .tpl-asra-traders table.as-table.as-table--sti thead th:nth-child(5),
+    .tpl-asra-traders table.as-table.as-table--sti tbody tr.as-item-row td:nth-child(5) {
+        border-left: 1.25px solid #1f2937;
     }
     .tpl-asra-traders table.as-table thead th {
         background: #e5e7eb;
@@ -402,7 +420,7 @@
             <div class="as-sale-line"></div>
         </div>
 
-        <table class="orig-items-table as-table">
+        <table class="orig-items-table as-table as-table--sti">
             <thead>
                 <tr>
                     <th style="width: 6.5%;">QTY</th>
@@ -495,7 +513,7 @@
             {{ $dcHeading }}
         </div>
 
-        <table class="orig-items-table as-table" style="margin-bottom: 24px;">
+        <table class="orig-items-table as-table as-table--dcwc" style="margin-bottom: 24px;">
             <thead>
                 <tr>
                     <th style="width: 10%;">S. #</th>

@@ -447,6 +447,7 @@ class ExpenseModuleController extends Controller
         $brandKey = 'expense_general';
         $brandName = $catMeta['short'] ?? 'Expense';
         $brandSub = '';
+        $bankLogoSlug = null;
         $cardLast4Clean = '';
         $outstandingDisplay = $amountMaskOrVal($pendingOrTotal);
         $minimumDueDisplay = 'N/A';
@@ -462,6 +463,7 @@ class ExpenseModuleController extends Controller
             $normCard = strtolower($cardName);
             $last4Digits = substr(preg_replace('/\D/', '', (string) ($meta['card_last4'] ?? '')), -4);
             $cardLast4Clean = $last4Digits;
+            $bankLogoSlug = self::resolveBankLogoSlug($cardName);
 
             if (str_contains($normCard, 'alfalah') || str_contains($normCard, 'premier')) {
                 $brandKey = 'alfalah_premier';
@@ -586,6 +588,8 @@ class ExpenseModuleController extends Controller
             'brand_key' => $brandKey,
             'brand_name' => $brandName,
             'brand_sub' => $brandSub,
+            'bank_logo_slug' => $bankLogoSlug,
+            'bank_logo_url' => $bankLogoSlug ? asset('images/banks/' . $bankLogoSlug . '.png') : null,
             'card_last4' => $cardLast4Clean,
             'outstanding_display' => $outstandingDisplay,
             'minimum_due_display' => $minimumDueDisplay,
@@ -620,6 +624,33 @@ class ExpenseModuleController extends Controller
             'category_url' => route('expenses.module.category', $expense->module_category),
             'action_url' => route('expenses.module.reminders.action', $expense->id),
         ]);
+    }
+
+    /**
+     * Map any bank or card label to its official PNG filename in public/images/banks.
+     */
+    public static function resolveBankLogoSlug(?string $bankName): ?string
+    {
+        $bLower = strtolower(trim((string) ($bankName ?? '')));
+        if ($bLower === '') {
+            return null;
+        }
+
+        return match (true) {
+            str_contains($bLower, 'meezan') || str_contains($bLower, 'mzn') => 'meezan',
+            str_contains($bLower, 'hbl') || str_contains($bLower, 'habib') => 'hbl',
+            str_contains($bLower, 'ubl') || str_contains($bLower, 'united') => 'ubl',
+            str_contains($bLower, 'mcb') => 'mcb',
+            str_contains($bLower, 'nbp') || str_contains($bLower, 'national bank') => 'nbp',
+            str_contains($bLower, 'abl') || str_contains($bLower, 'allied') => 'abl',
+            str_contains($bLower, 'alfalah') || str_contains($bLower, 'alf') || str_contains($bLower, 'premier') => 'alfalah',
+            str_contains($bLower, 'askari') || str_contains($bLower, 'ask') => 'askari',
+            str_contains($bLower, 'islami') => 'bankislami',
+            str_contains($bLower, 'faysal') || str_contains($bLower, 'faisal') || str_contains($bLower, 'fbl') => 'faysal',
+            str_contains($bLower, 'standard') || str_contains($bLower, 'scb') || str_contains($bLower, 'chartered') => 'scb',
+            str_contains($bLower, 'js') => 'jsbank',
+            default => null,
+        };
     }
 
     public function reminderAction(Request $request, Expense $expense)

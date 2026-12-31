@@ -84,6 +84,11 @@ class CompanyDocumentDesign extends Model
             if (!is_array($b)) {
                 continue;
             }
+            if ($blockName === 'summary') {
+                if (((int) ($b['offset_y'] ?? 0)) !== 0) {
+                    return true;
+                }
+            }
             if ($blockName === 'stamp') {
                 if (((int) ($b['offset_y'] ?? 0)) !== 0 || ((int) ($b['offset_x'] ?? 0)) !== 0 || !empty($b['border_style']) || ($b['visible'] ?? true) === false) {
                     return true;

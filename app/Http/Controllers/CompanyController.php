@@ -171,20 +171,9 @@ class CompanyController extends Controller
         $companies = $query->get();
         $html = view('companies.pdf_cards', compact('companies'))->render();
 
-        $browserPath = null;
-        foreach ([
-            'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
-            'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-            'C:\Program Files\Google\Chrome\Application\chrome.exe',
-            'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
-        ] as $candidate) {
-            if (is_file($candidate)) {
-                $browserPath = $candidate;
-                break;
-            }
-        }
+        $browserPath = \App\Services\HeadlessPdfBatchRenderer::detectBrowserBinary();
 
-        if ($browserPath) {
+        if ($browserPath && function_exists('proc_open')) {
             $uid = uniqid('cmp_pdf_', true);
             $htmlFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $uid . '.html';
             $pdfFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $uid . '.pdf';

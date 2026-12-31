@@ -44,23 +44,56 @@ class HeadlessPdfBatchRenderer
             return 0;
         }
 
-        $workDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'erp_pdf_batch_' . uniqid('', true);
+        $browserPath = self::detectBrowserBinary();
+        $nodePath = self::detectNodeBinary();
+        $scriptPath = base_path('scripts/html_to_pdf_batch.mjs');
+        $canRunHeadless = $browserPath
+            && $nodePath
+            && self::safeIsFile($scriptPath)
+            && function_exists('proc_open');
+
+        if (!$canRunHeadless) {
+            $renderedCount = 0;
+            foreach ($this->queue as $item) {
+                $fallbackBytes = self::buildPlainTextPdfFromHtml($item['html'], basename($item['zip_path']));
+                if ($fallbackBytes !== '') {
+                    $zip->addFromString($item['zip_path'], $fallbackBytes);
+                    $renderedCount++;
+                }
+            }
+            return $renderedCount;
+        }
+
+        $tempRoot = sys_get_temp_dir();
+        if (!self::isWithinOpenBasedir($tempRoot) || !@is_dir($tempRoot) || !@is_writable($tempRoot)) {
+            $tempRoot = storage_path('app/erp_pdf_tmp');
+            if (!@is_dir($tempRoot)) {
+                @mkdir($tempRoot, 0775, true);
+            }
+        }
+
+        $workDir = rtrim($tempRoot, '\\/') . DIRECTORY_SEPARATOR . 'erp_pdf_batch_' . uniqid('', true);
         if (!@mkdir($workDir, 0775, true) && !is_dir($workDir)) {
-            throw new \RuntimeException('Unable to create temporary directory for PDF batch rendering.');
+            // Fallback directly to pure-PHP PDF generation if temp directory cannot be created
+            $renderedCount = 0;
+            foreach ($this->queue as $item) {
+                $fallbackBytes = self::buildPlainTextPdfFromHtml($item['html'], basename($item['zip_path']));
+                if ($fallbackBytes !== '') {
+                    $zip->addFromString($item['zip_path'], $fallbackBytes);
+                    $renderedCount++;
+                }
+            }
+            return $renderedCount;
         }
 
         $renderedCount = 0;
 
         try {
-            $browserPath = self::detectBrowserBinary();
-            $nodePath = self::detectNodeBinary();
-            $scriptPath = base_path('scripts/html_to_pdf_batch.mjs');
-
             $tasks = [];
             foreach ($this->queue as $idx => $item) {
                 $htmlFile = $workDir . DIRECTORY_SEPARATOR . "doc_{$idx}.html";
                 $pdfFile = $workDir . DIRECTORY_SEPARATOR . "doc_{$idx}.pdf";
-                file_put_contents($htmlFile, $item['html']);
+                @file_put_contents($htmlFile, $item['html']);
                 $tasks[] = [
                     'index' => $idx,
                     'zipPath' => $item['zip_path'],
@@ -72,20 +105,22 @@ class HeadlessPdfBatchRenderer
                 ];
             }
 
-            if ($browserPath && $nodePath && is_file($scriptPath)) {
+            try {
                 $manifestPath = $workDir . DIRECTORY_SEPARATOR . 'manifest.json';
-                file_put_contents($manifestPath, json_encode($tasks, JSON_UNESCAPED_SLASHES));
+                @file_put_contents($manifestPath, json_encode($tasks, JSON_UNESCAPED_SLASHES));
 
                 $process = new Process([$nodePath, $scriptPath, $browserPath, $manifestPath]);
                 $process->setTimeout(max(90, count($tasks) * 3));
                 $process->run();
+            } catch (\Throwable $e) {
+                // Fall back to pure-PHP PDF generation for any docs without Chrome output
             }
 
             foreach ($tasks as $idx => $task) {
                 $pdfFile = $task['pdfPath'];
                 $zipPath = $task['zipPath'];
 
-                if (is_file($pdfFile) && filesize($pdfFile) > 200) {
+                if (self::safeIsFile($pdfFile) && @filesize($pdfFile) > 200) {
                     $bytes = @file_get_contents($pdfFile);
                     if ($bytes !== false && str_starts_with($bytes, '%PDF')) {
                         $zip->addFromString($zipPath, $bytes);
@@ -94,7 +129,7 @@ class HeadlessPdfBatchRenderer
                     }
                 }
 
-                // Pure-PHP multi-page PDF fallback if headless Chrome wasn't present on server
+                // Pure-PHP multi-page PDF fallback if headless Chrome wasn't present or failed on server
                 $fallbackBytes = self::buildPlainTextPdfFromHtml($this->queue[$idx]['html'], basename($zipPath));
                 if ($fallbackBytes !== '') {
                     $zip->addFromString($zipPath, $fallbackBytes);
@@ -102,7 +137,7 @@ class HeadlessPdfBatchRenderer
                 }
             }
         } finally {
-            if (is_dir($workDir)) {
+            if (@is_dir($workDir)) {
                 File::deleteDirectory($workDir);
             }
         }
@@ -182,9 +217,75 @@ class HeadlessPdfBatchRenderer
         return str_starts_with($normalized, '/') ? 'file:///' . $encoded : 'file:///' . $encoded;
     }
 
+    /**
+     * Check whether a candidate path stays within PHP open_basedir restrictions (if active).
+     */
+    public static function isWithinOpenBasedir(string $path): bool
+    {
+        $path = trim($path);
+        if ($path === '') {
+            return false;
+        }
+
+        // Skip Windows drive paths on Linux and POSIX absolute paths on Windows
+        if (DIRECTORY_SEPARATOR === '/' && preg_match('/^[A-Za-z]:[\\\\\/]/', $path)) {
+            return false;
+        }
+        if (DIRECTORY_SEPARATOR === '\\' && str_starts_with($path, '/')) {
+            return false;
+        }
+
+        $openBasedir = trim((string) @ini_get('open_basedir'));
+        if ($openBasedir === '') {
+            return true;
+        }
+
+        $normTarget = str_replace('\\', '/', $path);
+        foreach (explode(PATH_SEPARATOR, $openBasedir) as $allowed) {
+            $allowed = trim($allowed);
+            if ($allowed === '') {
+                continue;
+            }
+            $normAllowed = str_replace('\\', '/', $allowed);
+            $normAllowedTrimmed = rtrim($normAllowed, '/');
+            if ($normAllowedTrimmed === '') {
+                return true;
+            }
+            if ($normTarget === $normAllowedTrimmed || str_starts_with($normTarget, $normAllowedTrimmed . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Safely check is_file() without triggering open_basedir E_WARNING exceptions.
+     */
+    public static function safeIsFile(?string $path): bool
+    {
+        if (!is_string($path) || trim($path) === '') {
+            return false;
+        }
+        if (!self::isWithinOpenBasedir($path)) {
+            return false;
+        }
+
+        set_error_handler(static fn () => true);
+        try {
+            return is_file($path);
+        } catch (\Throwable $e) {
+            return false;
+        } finally {
+            restore_error_handler();
+        }
+    }
+
     public static function detectBrowserBinary(): ?string
     {
-        $candidates = [
+        $candidates = array_filter([
+            env('HEADLESS_BROWSER_PATH'),
+            env('CHROME_PATH'),
             'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
             'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
             'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -193,10 +294,10 @@ class HeadlessPdfBatchRenderer
             '/usr/bin/chromium',
             '/usr/bin/chromium-browser',
             '/usr/local/bin/chrome',
-        ];
+        ]);
         foreach ($candidates as $path) {
-            if (is_file($path)) {
-                return $path;
+            if (self::safeIsFile((string) $path)) {
+                return (string) $path;
             }
         }
         return null;
@@ -204,25 +305,29 @@ class HeadlessPdfBatchRenderer
 
     public static function detectNodeBinary(): ?string
     {
-        $candidates = [
+        $candidates = array_filter([
+            env('NODE_PATH'),
             'C:\\Program Files\\nodejs\\node.exe',
             'C:\\Program Files (x86)\\nodejs\\node.exe',
             '/usr/bin/node',
             '/usr/local/bin/node',
-        ];
+        ]);
         foreach ($candidates as $path) {
-            if (is_file($path)) {
-                return $path;
+            if (self::safeIsFile((string) $path)) {
+                return (string) $path;
             }
         }
-        // Check PATH via Process
+        if (!function_exists('proc_open')) {
+            return null;
+        }
+        // Check PATH via Process safely
         try {
             $proc = new Process([DIRECTORY_SEPARATOR === '\\' ? 'where' : 'which', 'node']);
             $proc->setTimeout(5);
             $proc->run();
             if ($proc->isSuccessful()) {
                 $first = trim(explode("\n", str_replace("\r", '', $proc->getOutput()))[0] ?? '');
-                if ($first !== '' && is_file($first)) {
+                if ($first !== '' && self::safeIsFile($first)) {
                     return $first;
                 }
             }

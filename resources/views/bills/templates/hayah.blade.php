@@ -105,6 +105,7 @@
     /* Solid-bordered Grid Tables (Bill, Quotation, DC, WC) */
     .tpl-hayah-ent table.hy-grid-tbl {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         border: 1.25px solid #000000;
         background: #ffffff;
@@ -144,7 +145,8 @@
         margin-bottom: 34px;
     }
     .tpl-hayah-ent table.hy-sum-box {
-        width: 39%;
+        width: 36%;
+        table-layout: fixed;
         border-collapse: collapse;
         border: 1.25px solid #000000;
         background: #ffffff;
@@ -510,11 +512,11 @@
         </table>
 
         <div class="hy-sum-right">
-            <table class="hy-sum-box">
+            <table class="hy-sum-box" style="width: 38%;">
                 @if(!empty($showTaxRow))
                     <tr>
-                        <td style="width: 64%;">TOTAL AMOUNT</td>
-                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                        <td style="width: 65.7895%;">TOTAL AMOUNT</td>
+                        <td style="width: 34.2105%;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                     </tr>
                     <tr>
                         <td>{{ $taxRateLabel }} {{ $taxShort }}</td>
@@ -526,8 +528,8 @@
                     </tr>
                 @else
                     <tr>
-                        <td style="width: 64%;">TOTAL AMOUNT</td>
-                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                        <td style="width: 65.7895%;">TOTAL AMOUNT</td>
+                        <td style="width: 34.2105%;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                     </tr>
                 @endif
             </table>
@@ -592,11 +594,11 @@
         </table>
 
         <div class="hy-sum-right">
-            <table class="hy-sum-box">
+            <table class="hy-sum-box" style="width: 36%;">
                 @if(!empty($showTaxRow))
                     <tr>
-                        <td style="width: 64%;">AMOUNT</td>
-                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
+                        <td style="width: 61.1111%;">AMOUNT</td>
+                        <td style="width: 38.8889%;">{{ CompanyTemplateResolver::fmtAmount((float) ($grossTotal ?? 0), false) }}</td>
                     </tr>
                     <tr>
                         <td>{{ $taxRateLabel }} {{ $taxShort }}</td>
@@ -608,8 +610,8 @@
                     </tr>
                 @else
                     <tr>
-                        <td style="width: 64%;">AMOUNT</td>
-                        <td style="width: 36%;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
+                        <td style="width: 61.1111%;">AMOUNT</td>
+                        <td style="width: 38.8889%;">{{ CompanyTemplateResolver::fmtAmount((float) ($effectiveGrandTotal ?? 0), false) }}</td>
                     </tr>
                 @endif
             </table>

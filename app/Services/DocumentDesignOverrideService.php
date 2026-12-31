@@ -62,6 +62,7 @@ class DocumentDesignOverrideService
                 ],
                 'summary' => [
                     'width' => null,
+                    'offset_y' => 0,
                     'font_size' => null,
                     'bold' => '',
                     'align' => '',
@@ -297,6 +298,7 @@ class DocumentDesignOverrideService
         $rs = is_array($rawBlocks['summary'] ?? null) ? $rawBlocks['summary'] : [];
         $merged['blocks']['summary'] = [
             'width' => self::clampInt($rs['width'] ?? null, 25, 100),
+            'offset_y' => self::clampInt($rs['offset_y'] ?? 0, -180, 240) ?? 0,
             'font_size' => self::clampFloat($rs['font_size'] ?? null, 7.0, 26.0),
             'bold' => self::sanitizeWeight($rs['bold'] ?? ''),
             'align' => self::sanitizeAlign($rs['align'] ?? ''),
@@ -358,7 +360,7 @@ class DocumentDesignOverrideService
 
         // 2. Document Body Padding / Margins Override
         $m = $s['margins'];
-        $bodySel = "{$scopeSelector} .lh-print-body-cell > div:first-child, {$scopeSelector} > .cs-paper";
+        $bodySel = "{$scopeSelector} .lh-body-frame > tr > td > div:first-child, {$scopeSelector} .lh-print-body-cell > div:first-child, {$scopeSelector} > .cs-paper";
         $mRules = [];
         if ($m['top'] !== null) {
             $mRules[] = "padding-top: {$m['top']}px !important;";
@@ -373,14 +375,17 @@ class DocumentDesignOverrideService
             $css[] = $bodySel . ' { ' . implode(' ', $mRules) . ' }';
         }
 
-        // 3. Table Styling (TH BG, Borders, Totals, Spacing, Alignment, Col Widths)
+        // 3. Table Styling (Expand table selectors individually so descendant suffix never leaks onto table element!)
         $t = $s['table'];
-        $tblSel = "{$scopeSelector} table.orig-items-table, {$scopeSelector} table.cs-table";
+        $tblBases = ["{$scopeSelector} table.orig-items-table", "{$scopeSelector} table.cs-table"];
+        $tblScope = function (string $suffix = '') use ($tblBases): string {
+            return implode(', ', array_map(fn (string $b) => $b . $suffix, $tblBases));
+        };
 
         if ($t['th_bg'] !== '') {
             $bg = $t['th_bg'];
             $textClr = self::isDarkHex($bg) ? '#FFFFFF' : '#111827';
-            $css[] = "{$tblSel} thead th, {$scopeSelector} table.orig-items-table tr[class*=\"-h1\"] th, {$scopeSelector} table.orig-items-table tr[class*=\"-h2\"] th { background: {$bg} !important; background-color: {$bg} !important; color: {$textClr} !important; }";
+            $css[] = $tblScope(' thead th') . ", {$scopeSelector} table.orig-items-table tr[class*=\"-h1\"] th, {$scopeSelector} table.orig-items-table tr[class*=\"-h2\"] th { background: {$bg} !important; background-color: {$bg} !important; color: {$textClr} !important; }";
         }
 
         $bRules = [];
@@ -389,23 +394,23 @@ class DocumentDesignOverrideService
         }
         if ($t['border_width'] !== null) {
             $bRules[] = 'border-width: ' . $t['border_width'] . 'px !important;';
-            if ($t['border_width'] > 0) {
-                $bRules[] = 'border-style: solid !important;';
+            if ((float) $t['border_width'] === 0.0) {
+                $bRules[] = 'border-style: none !important;';
             }
         }
         if (!empty($bRules)) {
             $joined = implode(' ', $bRules);
-            $css[] = "{$tblSel}, {$tblSel} th, {$tblSel} td { {$joined} }";
+            $css[] = $tblScope('') . ', ' . $tblScope(' th') . ', ' . $tblScope(' td:not(.as-sum-spacer)') . " { {$joined} }";
         }
 
         if ($t['stripe_bg'] !== '') {
-            $css[] = "{$tblSel} tbody tr:nth-child(even), {$tblSel} tbody tr:nth-child(even) td { background-color: {$t['stripe_bg']} !important; }";
+            $css[] = $tblScope(' tbody tr:nth-child(even)') . ', ' . $tblScope(' tbody tr:nth-child(even) td:not(.as-sum-spacer)') . " { background-color: {$t['stripe_bg']} !important; }";
         }
 
         if ($t['total_bg'] !== '') {
             $tBg = $t['total_bg'];
             $tTxt = self::isDarkHex($tBg) ? '#FFFFFF' : '#111827';
-            $totSel = "{$scopeSelector} .am-summary-cell--grand, {$scopeSelector} .am-summary-cell--black, {$scopeSelector} .nb-total-bar, {$scopeSelector} .as-sum-row.is-total td, {$scopeSelector} .sh-due-bar, {$scopeSelector} tr.gs-total-row td, {$scopeSelector} tr.an-grand-row--shaded td, {$scopeSelector} tr.an-grand-row td, {$scopeSelector} tr.ra-total-row td, {$scopeSelector} tr.an-sti-total-row td:last-child";
+            $totSel = "{$scopeSelector} .am-summary-cell--grand, {$scopeSelector} .am-summary-cell--black, {$scopeSelector} .nb-total-bar, {$scopeSelector} .as-sum-row.is-total td:not(.as-sum-spacer), {$scopeSelector} .sh-due-bar, {$scopeSelector} tr.gs-total-row td, {$scopeSelector} tr.an-grand-row--shaded td, {$scopeSelector} tr.an-grand-row td, {$scopeSelector} tr.ra-total-row td, {$scopeSelector} tr.an-sti-total-row td:last-child, {$scopeSelector} table.hy-sum-box tr:last-child td";
             $css[] = "{$totSel} { background: {$tBg} !important; background-color: {$tBg} !important; color: {$tTxt} !important; }";
         }
 
@@ -423,7 +428,7 @@ class DocumentDesignOverrideService
             $thRules[] = "padding-top: {$t['header_pad_y']}px !important; padding-bottom: {$t['header_pad_y']}px !important;";
         }
         if (!empty($thRules)) {
-            $css[] = "{$tblSel} thead th { " . implode(' ', $thRules) . " }";
+            $css[] = $tblScope(' thead th') . ' { ' . implode(' ', $thRules) . ' }';
         }
 
         $tdRules = [];
@@ -437,15 +442,15 @@ class DocumentDesignOverrideService
             $tdRules[] = "padding-top: {$t['row_pad_y']}px !important; padding-bottom: {$t['row_pad_y']}px !important;";
         }
         if (!empty($tdRules)) {
-            $css[] = "{$tblSel} tbody tr.orig-item-row td, {$tblSel} tbody td { " . implode(' ', $tdRules) . " }";
+            $css[] = $tblScope(' tbody tr.orig-item-row td') . ', ' . $tblScope(' tbody tr:not(.as-sum-row) td') . ' { ' . implode(' ', $tdRules) . ' }';
         }
 
         if (!empty($t['col_widths'])) {
-            $css[] = "{$tblSel} { table-layout: fixed !important; width: 100% !important; }";
+            $css[] = $tblScope('') . ' { table-layout: fixed !important; width: 100% !important; }';
             foreach ($t['col_widths'] as $idx => $pct) {
                 $colIdx = $idx + 1;
                 if ((float) $pct > 0) {
-                    $css[] = "{$tblSel} thead th:nth-child({$colIdx}), {$tblSel} tbody tr.orig-item-row td:nth-child({$colIdx}) { width: {$pct}% !important; min-width: {$pct}% !important; max-width: {$pct}% !important; }";
+                    $css[] = $tblScope(" thead th:nth-child({$colIdx})") . ', ' . $tblScope(" tbody tr.orig-item-row td:nth-child({$colIdx})") . " { width: {$pct}% !important; min-width: {$pct}% !important; max-width: {$pct}% !important; }";
                 }
             }
         }
@@ -572,6 +577,10 @@ class DocumentDesignOverrideService
         if ($sum['width'] !== null) {
             $css[] = "{$scopeSelector} .ame-totals-right, {$scopeSelector} .an-totals-wrap, {$scopeSelector} .cz-sum-box, {$scopeSelector} .hy-sum-right, {$scopeSelector} .nb-sum-wrap, {$scopeSelector} .sh-sum-right, {$scopeSelector} .am-summary-bar { width: {$sum['width']}% !important; max-width: 100% !important; margin-left: auto !important; }";
             $css[] = "{$scopeSelector} table.ame-tot-tbl, {$scopeSelector} table.an-totals-table, {$scopeSelector} .cz-sum-inner, {$scopeSelector} table.hy-sum-box, {$scopeSelector} .nb-sum-box, {$scopeSelector} .sh-sum-box { width: 100% !important; }";
+        }
+        $sumOffsetY = (int) ($sum['offset_y'] ?? 0);
+        if ($sumOffsetY !== 0) {
+            $css[] = "{$scopeSelector} .am-summary-bar, {$scopeSelector} .ame-totals-right, {$scopeSelector} .an-totals-wrap, {$scopeSelector} .cz-sum-box, {$scopeSelector} .hy-sum-right, {$scopeSelector} .nb-sum-wrap, {$scopeSelector} .sh-sum-right, {$scopeSelector} .as-sum-row, {$scopeSelector} [data-doc-block=\"summary\"] { transform: translateY({$sumOffsetY}px) !important; }";
         }
         $sumTextRules = [];
         if ($sum['font_size'] !== null) {

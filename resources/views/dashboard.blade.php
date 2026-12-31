@@ -83,7 +83,7 @@
             align-items: stretch;
         }
         .erp-dash-row--hero {
-            grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         @media (max-width: 1120px) {
             .erp-dash-row,
@@ -236,13 +236,13 @@
                 radial-gradient(circle 250px at 74% 56%, rgba(250, 204, 21, 0.28) 0%, rgba(14, 165, 233, 0.28) 46%, transparent 80%),
                 radial-gradient(circle 190px at 44% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 72%),
                 linear-gradient(135deg, #03194F 0%, #094ABA 52%, #042264 100%);
-            padding: 20px 22px;
+            padding: 18px 20px;
             color: #FFFFFF;
             overflow: hidden;
             display: flex;
             align-items: stretch;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             min-height: 254px;
             box-shadow:
                 0 0 32px rgba(56, 189, 248, 0.62),
@@ -281,9 +281,9 @@
         .dash-welcome-left {
             position: relative;
             z-index: 6;
-            flex: 1 1 255px;
+            flex: 1 1 220px;
             min-width: 0;
-            padding-top: 30px;
+            padding-top: 32px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -291,12 +291,12 @@
         }
         .dash-top-pills {
             position: absolute;
-            top: 14px;
-            right: 16px;
+            top: 13px;
+            right: 14px;
             z-index: 8;
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
         }
         @media (max-width: 560px) {
             .dash-top-pills {
@@ -319,8 +319,8 @@
             z-index: 2;
         }
         .dash-greeting-icon-box {
-            width: clamp(46px, 3.8vw, 54px);
-            height: clamp(46px, 3.8vw, 54px);
+            width: clamp(42px, 3.3vw, 50px);
+            height: clamp(42px, 3.3vw, 50px);
             border-radius: 13px;
             background: linear-gradient(155deg, rgba(16, 72, 184, 0.85) 0%, rgba(4, 24, 72, 0.96) 100%);
             border: 1.5px solid rgba(147, 197, 253, 0.82);
@@ -332,18 +332,18 @@
             transition: transform 0.35s ease, filter 0.35s ease, border-color 0.35s ease;
         }
         .dash-greeting-icon-box svg {
-            width: clamp(30px, 2.5vw, 36px);
-            height: clamp(30px, 2.5vw, 36px);
+            width: clamp(27px, 2.2vw, 33px);
+            height: clamp(27px, 2.2vw, 33px);
             filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.45));
         }
         .dash-greeting-vsep {
             width: 1px;
-            height: clamp(32px, 2.8vw, 40px);
+            height: clamp(28px, 2.4vw, 36px);
             background: linear-gradient(180deg, transparent 0%, rgba(186, 230, 253, 0.72) 50%, transparent 100%);
             flex-shrink: 0;
         }
         .dash-greeting-text {
-            font-size: clamp(21.5px, 1.9vw, 29px) !important;
+            font-size: clamp(19.5px, 1.8vw, 32px) !important;
             font-weight: 800 !important;
             line-height: 1.1 !important;
             letter-spacing: -0.02em;
@@ -382,11 +382,11 @@
         }
         .dash-night-sky-moon {
             position: absolute;
-            top: 4px;
-            left: 42%;
+            top: 14px;
+            left: 40%;
             transform: translateX(-50%);
-            width: 172px;
-            height: 62px;
+            width: 152px;
+            height: 58px;
             pointer-events: none;
             z-index: 2;
         }
@@ -463,10 +463,10 @@
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
         }
         .dash-welcome-sub {
-            font-size: clamp(12px, 0.96vw, 14.5px);
+            font-size: clamp(12px, 0.96vw, 16px);
             font-weight: 500;
             color: #DCEEFF;
-            margin: 5px 0 0;
+            margin: 10px 0 0;
             line-height: 1.35;
             white-space: nowrap;
             text-shadow: 0 1px 3px rgba(0, 12, 42, 0.5);
@@ -553,18 +553,18 @@
             left: 2px;
         }
 
-        /* Right Welcome Stage: Enlarged Centered-Right 3D Desk Lamp SVG + Fixed Large Icon Tiles */
+        /* Right Welcome Stage: Centered-Right 3D Desk Lamp SVG + Fixed Icon Tiles */
         .dash-welcome-stage {
             position: relative;
             z-index: 4;
-            width: clamp(228px, 19.2vw, 282px);
-            height: clamp(174px, 14.6vw, 200px);
+            width: clamp(196px, 16.5vw, 246px);
+            height: clamp(158px, 13.5vw, 186px);
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            margin-top: 44px;
-            margin-right: clamp(2px, 1.2vw, 18px);
+            margin-top: 55px;
+            margin-right: clamp(0px, 0.6vw, 8px);
         }
         @media (max-width: 680px) {
             .dash-welcome-stage {
@@ -576,8 +576,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -49%);
-            width: clamp(146px, 12.6vw, 174px);
-            height: clamp(146px, 12.6vw, 174px);
+            width: clamp(128px, 10.8vw, 156px);
+            height: clamp(128px, 10.8vw, 156px);
             border-radius: 999px;
             background: radial-gradient(circle, rgba(56, 189, 248, 0.44) 0%, rgba(14, 118, 255, 0.36) 56%, rgba(5, 36, 108, 0.08) 100%);
             border: 1.5px solid rgba(147, 197, 253, 0.72);
@@ -591,9 +591,9 @@
         }
         .dash-float-badge {
             position: absolute;
-            width: clamp(40px, 3.3vw, 47px);
-            height: clamp(40px, 3.3vw, 47px);
-            border-radius: 12px;
+            width: clamp(36px, 2.9vw, 43px);
+            height: clamp(36px, 2.9vw, 43px);
+            border-radius: 11px;
             background: linear-gradient(155deg, rgba(27, 98, 224, 0.90) 0%, rgba(5, 31, 96, 0.96) 100%);
             border: 1.6px solid rgba(147, 197, 253, 0.94);
             color: #FFFFFF;
@@ -606,11 +606,11 @@
             z-index: 5;
         }
         .dash-float-badge svg {
-            width: clamp(20px, 1.7vw, 23px);
-            height: clamp(20px, 1.7vw, 23px);
+            width: clamp(18px, 1.5vw, 21px);
+            height: clamp(18px, 1.5vw, 21px);
         }
         .dash-lamp-svg {
-            width: clamp(152px, 13.2vw, 178px);
+            width: clamp(134px, 11.4vw, 160px);
             height: auto;
             position: relative;
             z-index: 3;

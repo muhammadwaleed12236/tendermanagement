@@ -50,9 +50,14 @@
         gap: 10px;
     }
     .chq-excel-actions-row {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .chq-excel-export-grid-4 {
         display: grid;
-        grid-template-columns: repeat(1, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
     }
     .chq-edit-bottom-split {
         display: grid;
@@ -66,11 +71,10 @@
     }
     @media (min-width: 768px) {
         .chq-basic-fields-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .chq-excel-actions-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 1120px) {
-        .chq-top2-compact { grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.95fr); }
-        .chq-basic-fields-row { grid-template-columns: 0.9fr 118px 1.65fr 0.9fr 1.05fr; }
+        .chq-top2-compact { grid-template-columns: minmax(0, 1.64fr) minmax(0, 1.06fr); }
+        .chq-basic-fields-row { grid-template-columns: minmax(136px, 1.15fr) minmax(100px, 0.85fr) minmax(145px, 1.45fr) minmax(118px, 0.95fr) minmax(92px, 0.85fr); }
         .chq-edit-bottom-split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
         .chq-proc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
@@ -329,18 +333,32 @@
                         </svg>
                     </div>
                 </div>
-                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;">
+                <div class="chq-card-body" style="display:flex;align-items:center;flex:1;padding:10px 12px;">
                     <div class="chq-excel-actions-row" style="width:100%;">
-                        <label class="chq-btn chq-btn-green" style="padding:10px 14px;font-size:12.5px;justify-content:center;margin:0;text-align:center;white-space:nowrap;cursor:pointer;">
+                        <label class="chq-btn chq-btn-green" style="width:100%;padding:8px 12px;font-size:12px;justify-content:center;margin:0;text-align:center;white-space:nowrap;cursor:pointer;">
                             <i class="fa-solid fa-file-excel"></i>
                             <span x-text="importingSheet1 ? 'Importing Excel...' : 'Import Excel (.xlsx)'"></span>
                             <input type="file" accept=".xlsx,.xls" style="display:none;" @change="uploadSheetExcel($event, 'department_copy')">
                         </label>
 
-                        <button type="button" @click="exportLiveExcel()" class="chq-btn chq-btn-navy" style="padding:10px 14px;font-size:12.5px;justify-content:center;white-space:nowrap;">
-                            <i class="fa-solid fa-file-export"></i>
-                            <span>Export Excel (.xlsx)</span>
-                        </button>
+                        <div class="chq-excel-export-grid-4">
+                            <button type="button" @click="exportLiveExcel('combined')" class="chq-btn chq-btn-navy" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Combined KA Department + Company Excel">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Combined (.xlsx)</span>
+                            </button>
+                            <button type="button" @click="exportLiveExcel('department_copy')" class="chq-btn chq-btn-green" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Department Copy Sheet-1 Excel">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Dept Copy (.xlsx)</span>
+                            </button>
+                            <button type="button" @click="exportLiveExcel('company_sheet')" class="chq-btn chq-btn-blue" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Company AGPR Sheet Excel">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Company Sheet (.xlsx)</span>
+                            </button>
+                            <button type="button" @click="exportLiveExcel('office_record')" class="chq-btn chq-btn-purple" style="padding:7px 8px;font-size:11px;justify-content:center;white-space:nowrap;" title="Export Exact Cheque Details Profit Excel">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Cheque Details (.xlsx)</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
