@@ -141,9 +141,8 @@
                                                 @method('DELETE')
                                                 @if($grp['department_id'])
                                                     <input type="hidden" name="department_id" value="{{ $grp['department_id'] }}">
-                                                @else
-                                                    <input type="hidden" name="cost_center" value="{{ $grp['cost_center'] }}">
                                                 @endif
+                                                <input type="hidden" name="cost_center" value="{{ $grp['cost_center'] }}">
                                                 <button type="submit" class="tr-act-btn tr-act-delete" title="Clear Department Queue">
                                                     <i class="fa-solid fa-trash-can text-[12px]"></i>
                                                 </button>

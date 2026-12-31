@@ -130,10 +130,66 @@
     }
     .chq-agpr-dept-pill:hover { background: #EFF6FF; transform: translateY(-1px); }
     .chq-agpr-dept-pill.is-selected {
-        background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%);
-        color: #FFFFFF;
-        border-color: #0052B4;
+        background: linear-gradient(90deg, #0052B4 0%, #0866D9 100%) !important;
+        color: #FFFFFF !important;
+        border-color: #0052B4 !important;
         box-shadow: 0 3px 10px rgba(8, 102, 217, 0.25);
+    }
+    .chq-agpr-dept-pill.is-selected .chq-pill-txt {
+        color: #FFFFFF !important;
+    }
+    .chq-agpr-dept-pill.is-selected .chq-pill-cc {
+        background: rgba(255, 255, 255, 0.20) !important;
+        color: #FFFFFF !important;
+    }
+    .chq-recon-tbl th,
+    .chq-recon-tbl td {
+        padding: 6px 6px !important;
+        font-size: 11px !important;
+    }
+    .chq-row-pending-hl td {
+        background: #FFE4E6 !important;
+        border-top: 1.5px solid #F87171 !important;
+        border-bottom: 1.5px solid #F87171 !important;
+    }
+    .chq-row-pending-hl td:first-child {
+        box-shadow: inset 4px 0 0 #DC2626;
+    }
+    .chq-row-matched-soft td {
+        background: #F0FDF4 !important;
+    }
+    .chq-row-unmatched-s1 td {
+        background: #FFF1F2 !important;
+        border-top: 1.5px solid #FDA4AF !important;
+        border-bottom: 1.5px solid #FDA4AF !important;
+    }
+    .chq-row-unmatched-s1 td:first-child {
+        box-shadow: inset 4px 0 0 #DC2626;
+    }
+    .chq-match-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 7px;
+        border: 1px solid #15803D;
+        background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        white-space: nowrap;
+        transition: transform 0.12s ease, filter 0.14s ease;
+    }
+    .chq-match-btn:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+    }
+    .chq-match-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
     }
 </style>
 
@@ -207,11 +263,11 @@
                     <button type="button"
                             @click="selectAgprQueueDepartment({{ $grp['department_id'] ? (int)$grp['department_id'] : 'null' }}, @js($grp['cost_center']), @js($grp['department_name']))"
                             class="chq-agpr-dept-pill"
-                            :class="(String(departmentId) === '{{ $grp['department_id'] ?? '' }}' && ('{{ $grp['department_id'] ?? '' }}' !== '' || normalizeCc(costCenter) === normalizeCc(@js($grp['cost_center'])))) ? 'is-selected' : ''">
-                        <span style="padding:1px 6px;border-radius:5px;background:rgba(15,23,42,0.12);font-size:10.5px;">{{ $grp['cost_center'] }}</span>
-                        <span>{{ $grp['department_name'] }}</span>
+                            :class="(normalizeCc(costCenter) !== '' && normalizeCc(@js($grp['cost_center'])) !== '') ? (normalizeCc(costCenter) === normalizeCc(@js($grp['cost_center'])) ? 'is-selected' : '') : ('{{ $grp['department_id'] ?? '' }}' !== '' && String(departmentId) === '{{ $grp['department_id'] ?? '' }}' ? 'is-selected' : '')">
+                        <span class="chq-pill-cc" style="padding:1px 6px;border-radius:5px;background:rgba(15,23,42,0.12);font-size:10.5px;">{{ $grp['cost_center'] }}</span>
+                        <span class="chq-pill-txt">{{ $grp['department_name'] }}</span>
                         <span style="padding:1px 7px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-size:10.5px;">{{ $grp['cheques_count'] }} Chq</span>
-                        <span style="opacity:0.85;">Rs. {{ number_format($grp['total_cheque_amount'], 0) }}</span>
+                        <span class="chq-pill-txt" style="opacity:0.9;">Rs. {{ number_format($grp['total_cheque_amount'], 0) }}</span>
                     </button>
                 @endforeach
             </div>
@@ -388,45 +444,91 @@
                             <span x-text="pendingBills.length + ' Pending Bills'"></span>
                             <i class="fa-solid ml-1" :class="showBillsPanel ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                         </button>
+                        <template x-if="pendingBills.length > 0 && unmatchedChequeRowsCount > 0">
+                            <button type="button"
+                                    @click="findAndConfirmClosestMatch({ matchAll: true })"
+                                    :disabled="findingClosestMatch"
+                                    class="chq-match-btn"
+                                    style="padding:4px 12px;border-radius:9999px;font-size:11.5px;">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span x-text="findingClosestMatch ? 'Searching Bills...' : ('Match Closest Pending (' + Math.min(pendingBills.length, unmatchedChequeRowsCount) + ')')"></span>
+                            </button>
+                        </template>
                     </div>
                 </div>
 
                 <div x-show="showBillsPanel" class="chq-card-body" style="padding:12px 14px;background:#F8FBFF;">
-                    <div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:8px;">
-                        Note: Pending Bills are shown here for tracking &amp; company notice only &mdash; they are <strong>excluded</strong> from Sheet-1 (Department Copy) and Sheet-2 (Office Record) print/Excel reports.
+                    <div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                        <span>
+                            Note: Pending Bills are shown here for tracking &amp; company notice only &mdash; they are <strong>excluded</strong> from Sheet-1 (Department Copy) and Sheet-2 (Office Record) print/Excel reports.
+                        </span>
+                        <template x-if="pendingBills.length > 0">
+                            <span style="padding:2px 9px;border-radius:7px;background:#FFF1F2;border:1px solid #FDA4AF;color:#B91C1C;font-size:11px;font-weight:800;">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                                Red rows have tax/amount variance &mdash; click the green Match Closest button to verify &amp; apply GST/SST taxes.
+                            </span>
+                        </template>
                     </div>
-                    <div class="tr-table-wrap" style="max-height:240px;overflow:auto;">
-                        <table class="chq-table-navy" style="font-size:11.5px;">
+                    <div class="tr-table-wrap" style="max-height:280px;overflow:auto;">
+                        <table class="chq-table-navy chq-recon-tbl" style="font-size:11px;width:100%;">
                             <thead>
                                 <tr>
-                                    <th style="width:52px;">Sr. No.</th>
+                                    <th style="width:42px;">Sr.</th>
                                     <th>Bill #</th>
                                     <th>Company Name</th>
                                     <th>Tax Type</th>
-                                    <th>Cheque Amount</th>
-                                    <th>Bill Amount</th>
-                                    <th>Expected Cheque (18% GST)</th>
-                                    <th>Expected Cheque (15% SST)</th>
-                                    <th>Matched Token #</th>
-                                    <th>Status</th>
+                                    <th>Cheque Amt</th>
+                                    <th>Bill Amt</th>
+                                    <th>Est. Chq (18% GST)</th>
+                                    <th>Est. Chq (15% SST)</th>
+                                    <th>Matched / Closest #</th>
+                                    <th style="min-width:138px;">Status &amp; Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <template x-for="(b, bIdx) in billsStatus" :key="b.id">
-                                    <tr :style="b.reconcile_status === 'pending' ? 'background:#FFF1F2;' : 'background:#F0FDF4;'">
+                                    <tr :class="b.reconcile_status === 'pending' ? 'chq-row-pending-hl' : 'chq-row-matched-soft'">
                                         <td x-text="String(bIdx + 1).padStart(2, '0')"></td>
                                         <td style="font-weight:800;color:#0866D9;" x-text="b.bill_number"></td>
                                         <td style="font-weight:700;" x-text="b.company_name"></td>
-                                        <td x-text="String(b.tax_type || '').toUpperCase() + (b.gst_rate > 0 ? ' (' + b.gst_rate + '%)' : '')"></td>
-                                        <td style="font-weight:800;color:#0B2863;" x-text="(b.matched_cheque_amount !== null && b.matched_cheque_amount !== undefined) ? ('Rs. ' + fmt(b.matched_cheque_amount)) : '-'"></td>
+                                        <td>
+                                            <span x-text="b.pol_table_type ? 'NO TAX (POL)' : (String(b.tax_type || '').toUpperCase() + (b.gst_rate > 0 ? ' (' + b.gst_rate + '%)' : ''))"></span>
+                                        </td>
+                                        <td style="font-weight:800;color:#0B2863;">
+                                            <span x-text="(b.matched_cheque_amount !== null && b.matched_cheque_amount !== undefined) ? ('Rs. ' + fmt(b.matched_cheque_amount)) : (b.suggested_cheque ? ('Est: Rs. ' + fmt(b.suggested_cheque.cheque_amount)) : '-')"></span>
+                                        </td>
                                         <td style="font-weight:800;" x-text="'Rs. ' + fmt(b.bill_amount)"></td>
                                         <td x-text="'Rs. ' + fmt(b.expected_cheque_gst18)"></td>
                                         <td x-text="'Rs. ' + fmt(b.expected_cheque_sst20)"></td>
-                                        <td style="font-family:monospace;font-weight:800;" x-text="b.matched_token_number ? b.matched_token_number : '-'"></td>
+                                        <td style="font-family:monospace;font-weight:800;">
+                                            <template x-if="b.matched_token_number">
+                                                <span style="color:#15803D;" x-text="b.matched_token_number"></span>
+                                            </template>
+                                            <template x-if="!b.matched_token_number && b.suggested_cheque">
+                                                <span style="display:inline-block;padding:2px 7px;border-radius:6px;background:#FFF7ED;border:1px solid #FDBA74;color:#C2410C;font-size:10.5px;font-family:sans-serif;"
+                                                      x-text="'Closest: #' + b.suggested_cheque.token_number + ' (Diff Rs. ' + fmt(b.suggested_cheque.variance) + ')'"></span>
+                                            </template>
+                                            <template x-if="!b.matched_token_number && !b.suggested_cheque">
+                                                <span>-</span>
+                                            </template>
+                                        </td>
                                         <td>
-                                            <span x-show="b.reconcile_status === 'matched'" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:10.5px;">Matched ✓</span>
-                                            <span x-show="b.reconcile_status === 'cleared'" style="padding:2px 8px;border-radius:9999px;background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:10.5px;">Cleared ✓</span>
-                                            <span x-show="b.reconcile_status === 'pending'" style="padding:2px 8px;border-radius:9999px;background:#FEE2E2;color:#B91C1C;font-weight:800;font-size:10.5px;">Pending Cheque</span>
+                                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;">
+                                                <span x-show="b.reconcile_status === 'matched'" style="padding:2px 8px;border-radius:9999px;background:#DCFCE7;color:#15803D;font-weight:800;font-size:10.5px;">Matched ✓</span>
+                                                <span x-show="b.reconcile_status === 'cleared'" style="padding:2px 8px;border-radius:9999px;background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:10.5px;">Cleared ✓</span>
+                                                <span x-show="b.reconcile_status === 'pending'" style="padding:2px 8px;border-radius:9999px;background:#FEE2E2;border:1px solid #F87171;color:#B91C1C;font-weight:800;font-size:10.5px;">Pending Cheque</span>
+                                                <template x-if="b.reconcile_status === 'pending' && unmatchedChequeRowsCount > 0">
+                                                    <button type="button"
+                                                            @click="findAndConfirmClosestMatch({ billId: b.id })"
+                                                            :disabled="findingClosestMatch"
+                                                            class="chq-match-btn"
+                                                            style="padding:3px 9px;font-size:10.5px;"
+                                                            title="Find closest AGPR cheque, confirm tax variance, and match with SST/GST tax">
+                                                        <i class="fa-solid fa-check-double"></i>
+                                                        <span>Match Closest</span>
+                                                    </button>
+                                                </template>
+                                            </div>
                                         </td>
                                     </tr>
                                 </template>
@@ -547,7 +649,7 @@
                                 </thead>
                                 <tbody>
                                     <template x-for="(row, idx) in sheet1" :key="'s1-' + idx">
-                                        <tr>
+                                        <tr :class="(billsStatus && billsStatus.length > 0 && !row.bill_id) ? 'chq-row-unmatched-s1' : ''">
                                             <td style="font-weight:700;color:#475569;" x-text="String(idx + 1).padStart(2, '0')"></td>
                                             <td><input :id="'chq-row-company-department_copy-' + idx" type="text" x-model="row.company_name" list="chq-companies-datalist" class="chq-grid-input"></td>
                                             <td><input type="text" x-model="row.token_number" class="chq-grid-input" style="font-family:monospace;"></td>
@@ -555,7 +657,7 @@
                                             <td><input type="date" x-model="row.cheque_date" class="chq-grid-input"></td>
                                             <td>
                                                 <div style="display:flex;flex-direction:column;gap:3px;">
-                                                    <select x-model="row.tax_mode" @change="recalcFromFormula(row)" class="chq-grid-input" style="font-size:11px;padding:3px;">
+                                                    <select x-model="row.tax_mode" @change="recalcFromFormula(row, true, idx)" class="chq-grid-input" style="font-size:11px;padding:3px;">
                                                         <option value="without_tax">No Tax / POL</option>
                                                         <option value="gst_18_20">18% GST (20% AGPR)</option>
                                                         <option value="gst_18_80">18% GST (80% AGPR)</option>
@@ -564,16 +666,27 @@
                                                         <option value="sst_15_80">15% SST (80% AGPR)</option>
                                                         <option value="sst_15_100">15% SST (100% AGPR)</option>
                                                     </select>
-                                                    <select x-model="row.bill_id" @change="onRowBillLinkChange(row)" class="chq-grid-input" style="font-size:10.5px;padding:2px 4px;background:#EFF6FF;color:#0866D9;font-weight:800;">
+                                                    <select x-model="row.bill_id" @change="onRowBillLinkChange(row, idx)" class="chq-grid-input" style="font-size:10.5px;padding:2px 4px;background:#EFF6FF;color:#0866D9;font-weight:800;">
                                                         <option value="">-- Link Bill (Manual) --</option>
                                                         <template x-for="b in billsStatus" :key="b.id">
                                                             <option :value="b.id" :selected="String(row.bill_id) === String(b.id)" x-text="b.bill_number + ' - ' + b.company_name + ' (' + fmt(b.bill_amount) + ')'"></option>
                                                         </template>
                                                     </select>
+                                                    <template x-if="!row.bill_id && pendingBills.length > 0">
+                                                        <button type="button"
+                                                                @click="findAndConfirmClosestMatch({ rowIndex: idx })"
+                                                                :disabled="findingClosestMatch"
+                                                                class="chq-match-btn"
+                                                                style="padding:2.5px 6px;font-size:10px;width:100%;"
+                                                                title="Search closest pending bill and apply GST/SST tax after confirmation">
+                                                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                                            <span x-text="row.suggested_bill ? ('Match #' + row.suggested_bill.bill_number + ' (Diff ' + fmt(row.suggested_bill.variance) + ')') : 'Match Closest Bill'"></span>
+                                                        </button>
+                                                    </template>
                                                 </div>
                                             </td>
-                                            <td><input type="number" step="1" min="0" x-model.number="row.cheque_amount" @input="recalcFromFormula(row)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
-                                            <td><input type="number" step="1" min="0" x-model.number="row.bill_amount" @input="recalcFromFormula(row)" class="chq-grid-input" style="text-align:right;font-weight:800;background:#F0FDF4;border-color:#86EFAC;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.cheque_amount" @input="recalcFromFormula(row, true, idx)" class="chq-grid-input" style="text-align:right;font-weight:800;"></td>
+                                            <td><input type="number" step="1" min="0" x-model.number="row.bill_amount" @input="recalcFromFormula(row, true, idx)" class="chq-grid-input" style="text-align:right;font-weight:800;background:#F0FDF4;border-color:#86EFAC;"></td>
                                             <td><input type="number" step="1" min="0" x-model.number="row.gst_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
                                             <td><input type="number" step="1" min="0" x-model.number="row.itax_5_5_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
                                             <td><input type="number" step="1" min="0" x-model.number="row.sst_amount" @input="recalcManualTotals(row)" class="chq-grid-input" style="text-align:right;"></td>
@@ -671,7 +784,7 @@
                                 </thead>
                                 <tbody>
                                     <template x-for="(row, idx) in sheet2" :key="'s2-' + idx">
-                                        <tr>
+                                        <tr :class="(billsStatus && billsStatus.length > 0 && !row.bill_id) ? 'chq-row-unmatched-s1' : ''">
                                             <td style="font-weight:700;color:#475569;" x-text="String(idx + 1).padStart(2, '0')"></td>
                                             <td><input type="text" x-model="row.cost_center" class="chq-grid-input" style="font-weight:800;text-transform:uppercase;"></td>
                                             <td><input type="text" x-model="row.department_name" class="chq-grid-input"></td>

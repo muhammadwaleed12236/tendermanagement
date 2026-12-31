@@ -779,7 +779,8 @@ class BillController extends Controller
 
         $gross = (float) round($gross, 0, PHP_ROUND_HALF_UP);
         $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : null;
-        $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
+        $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany)
+            || !empty($validated['pol_table_type']);
 
         if ($isAlMehranPol) {
             // Al-Mehran Gasoline: Strictly Fuel / POL simple bill without any tax or deduction
@@ -1301,7 +1302,9 @@ class BillController extends Controller
 
         $gross = (float) round($gross, 0, PHP_ROUND_HALF_UP);
         $selectedCompany = !empty($validated['company_id']) ? \App\Models\Company::find($validated['company_id']) : $bill->company;
-        $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany);
+        $isAlMehranPol = app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($selectedCompany)
+            || !empty($validated['pol_table_type'])
+            || !empty($bill->pol_table_type);
 
         if ($isAlMehranPol) {
             $gstRate = 0.00;

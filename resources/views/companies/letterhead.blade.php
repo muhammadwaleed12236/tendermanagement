@@ -265,7 +265,7 @@
         /* 3-Panel Studio Workspace */
         .dds-workspace {
             display: grid;
-            grid-template-columns: 310px minmax(0, 1fr) 290px;
+            grid-template-columns: 310px minmax(0, 1fr) 300px;
             gap: 12px;
             align-items: start;
             flex: 1 1 auto;
@@ -290,7 +290,34 @@
             gap: 10px;
             max-height: calc(100vh - 190px);
             overflow-y: auto;
-            padding-right: 2px;
+            padding-right: 4px;
+        }
+        /* Software-themed slim custom scrollbars for Left Panel, Center Canvas & Right Panel */
+        .dds-side-panel,
+        .dds-stage {
+            scrollbar-width: thin;
+            scrollbar-color: var(--erp-primary, #0866D9) rgba(219, 234, 254, 0.7);
+        }
+        .dds-side-panel::-webkit-scrollbar,
+        .dds-stage::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .dds-side-panel::-webkit-scrollbar-track,
+        .dds-stage::-webkit-scrollbar-track {
+            background: rgba(219, 234, 254, 0.55);
+            border-radius: 999px;
+            border: 1px solid rgba(191, 219, 254, 0.7);
+        }
+        .dds-side-panel::-webkit-scrollbar-thumb,
+        .dds-stage::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--erp-primary, #0866D9) 0%, var(--erp-primary-deep, #0052B4) 100%);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+        }
+        .dds-side-panel::-webkit-scrollbar-thumb:hover,
+        .dds-stage::-webkit-scrollbar-thumb:hover {
+            background: var(--erp-primary-deep, #0052B4);
         }
         .dds-card {
             background: #FFFFFF;
@@ -634,15 +661,73 @@
         }
         .dds-layer-tag {
             font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
+            font-weight: 800;
+            padding: 2px 7px;
             border-radius: 999px;
             background: #F1F5F9;
             color: #64748B;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .dds-layer-btn.is-selected .dds-layer-tag {
             background: #DBEAFE;
             color: #0052B4;
+        }
+        .dds-doc-row-card {
+            width: 100%;
+            text-align: left;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #1E293B;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .dds-doc-row-card:hover {
+            border-color: #93C5FD;
+            background: #F8FBFF;
+        }
+        .dds-doc-row-card.is-selected {
+            background: #EFF6FF;
+            border-color: var(--erp-primary, #0866D9);
+            color: #0052B4;
+            box-shadow: 0 0 0 2px rgba(8, 102, 217, 0.12);
+        }
+        .dds-doc-row-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .dds-doc-row-ico {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: #F1F5F9;
+            color: var(--erp-primary, #0866D9);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        .dds-doc-row-card.is-selected .dds-doc-row-ico {
+            background: var(--erp-primary, #0866D9);
+            color: #FFFFFF;
+        }
+        .dds-doc-row-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
         }
     </style>
 
@@ -778,7 +863,7 @@
                             <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
                         </span>
                     </button>
-                    <div class="dds-card-body" x-show="openPanels.typography" x-cloak style="display: none;">
+                    <div class="dds-card-body" x-show="openPanels.typography" x-cloak>
                         <div class="dds-target-strip">
                             <span class="dds-target-name">Target: <span x-text="blockLabels[selectedBlock] || 'Full Document'"></span></span>
                             <button type="button"
@@ -902,7 +987,7 @@
                             <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
                         </span>
                     </button>
-                    <div class="dds-card-body" x-show="openPanels.table_style" x-cloak style="display: none;">
+                    <div class="dds-card-body" x-show="openPanels.table_style" x-cloak>
                         <div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                 <label class="dds-lbl" style="margin: 0;">Table Header (TH) Color</label>
@@ -1208,7 +1293,7 @@
                             <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
                         </span>
                     </button>
-                    <div class="dds-card-body" style="gap: 6px; display: none;" x-show="openPanels.elements" x-cloak>
+                    <div class="dds-card-body" style="gap: 6px;" x-show="openPanels.elements" x-cloak>
                         <template x-for="el in elementList" :key="el.key">
                             <button type="button"
                                     class="dds-layer-btn"
@@ -1239,7 +1324,7 @@
                             <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
                         </span>
                     </button>
-                    <div class="dds-card-body" x-show="openPanels.col_widths" x-cloak style="display: none;">
+                    <div class="dds-card-body" x-show="openPanels.col_widths" x-cloak>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <p style="font-size: 11px; color: #64748B; margin: 0;">
                                 Drag table vertical borders or adjust % below:
@@ -1290,16 +1375,43 @@
                             <i class="fa-solid fa-chevron-down dds-head-chevron"></i>
                         </span>
                     </button>
-                    <div class="dds-card-body" style="gap: 5px; display: none;" x-show="openPanels.documents" x-cloak>
+                    <div class="dds-card-body" style="gap: 6px; display: none;" x-show="openPanels.documents" x-cloak>
+                        @php
+                            $studioDocIcons = [
+                                'invoice' => 'fa-solid fa-file-invoice',
+                                'sales_tax_invoice' => 'fa-solid fa-receipt',
+                                'sindh_sales_tax_invoice' => 'fa-solid fa-file-invoice-dollar',
+                                'quotation' => 'fa-solid fa-file-lines',
+                                'delivery_challan' => 'fa-solid fa-truck',
+                                'work_completion' => 'fa-solid fa-certificate',
+                                'comparative_statement' => 'fa-solid fa-scale-balanced',
+                            ];
+                            $studioDocCardTitles = [
+                                'invoice' => ($availableDocs['invoice']['label'] ?? 'Bill / Cash Memo'),
+                                'sales_tax_invoice' => 'GST Invoice (18%)',
+                                'sindh_sales_tax_invoice' => 'SST Invoice (15%)',
+                                'quotation' => 'Quotation / Estimate',
+                                'delivery_challan' => 'Delivery Challan',
+                                'work_completion' => 'Work Completion',
+                                'comparative_statement' => 'Comparative Sheet',
+                            ];
+                        @endphp
                         @foreach($availableDocs as $docKey => $docMeta)
-                            <div @click="switchDocument('{{ $docKey }}')"
-                                 style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 7px; border: 1px solid #E2E8F0; cursor: pointer; font-size: 11.5px; font-weight: 700;"
-                                 :style="activeDoc === '{{ $docKey }}' ? 'border-color: #0866D9; background: #EFF6FF; color: #0052B4;' : 'background: #FFFFFF; color: #334155;'">
-                                <span>{{ $docMeta['label'] }}</span>
-                                <span style="font-size: 10px; padding: 1px 7px; border-radius: 999px;"
-                                      :style="savedStatus['{{ $docKey }}'] ? 'background: #DCFCE7; color: #166534;' : 'background: #F1F5F9; color: #64748B;'"
-                                      x-text="savedStatus['{{ $docKey }}'] ? 'Custom' : 'Locked'"></span>
-                            </div>
+                            <button type="button"
+                                    @click="switchDocument('{{ $docKey }}')"
+                                    title="{{ $docMeta['label'] }}"
+                                    class="dds-doc-row-card"
+                                    :class="activeDoc === '{{ $docKey }}' ? 'is-selected' : ''">
+                                <span class="dds-doc-row-left">
+                                    <span class="dds-doc-row-ico">
+                                        <i class="{{ $studioDocIcons[$docKey] ?? 'fa-solid fa-file-lines' }}"></i>
+                                    </span>
+                                    <span class="dds-doc-row-name">{{ $studioDocCardTitles[$docKey] ?? $docMeta['short'] }}</span>
+                                </span>
+                                <span class="dds-layer-tag"
+                                      :style="savedStatus['{{ $docKey }}'] ? 'background: #DCFCE7; color: #166534;' : (activeDoc === '{{ $docKey }}' ? 'background: #DBEAFE; color: #0052B4;' : 'background: #F1F5F9; color: #64748B;')"
+                                      x-text="savedStatus['{{ $docKey }}'] ? 'Custom' : 'Locked'">Locked</span>
+                            </button>
                         @endforeach
                     </div>
                 </div>
@@ -1421,13 +1533,13 @@
                 activeColWidths: [],
                 activeColNames: [],
                 openPanels: {
-                    typography: false,
-                    table_style: false,
+                    typography: true,
+                    table_style: true,
                     summary_box: false,
                     stamp_box: false,
                     page_extras: false,
-                    elements: false,
-                    col_widths: false,
+                    elements: true,
+                    col_widths: true,
                     documents: false
                 },
                 blockLabels: {

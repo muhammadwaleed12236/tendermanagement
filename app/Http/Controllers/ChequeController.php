@@ -282,15 +282,16 @@ class ChequeController extends Controller
             ->get();
 
         $departments = Department::all();
-        $grouped = $entries->groupBy(function (ChequeAgprEntry $e) {
-            if ($e->department_id) {
-                return 'dept:' . $e->department_id;
-            }
+        $grouped = $entries->groupBy(function (ChequeAgprEntry $e) use ($departments) {
+            $dept = $e->department ?? ChequeReconciliationService::resolveDepartment($e->cost_center, $e->department_name, $departments);
             $normCc = ChequeReconciliationService::normalizeCostCenter($e->cost_center);
             if ($normCc !== '') {
-                return 'cc:' . $normCc;
+                return ($dept ? ('dept:' . $dept->id . ':') : 'cc:') . $normCc;
             }
-            return 'name:' . mb_strtolower(trim((string) $e->department_name));
+            if ($dept) {
+                return 'dept:' . $dept->id;
+            }
+            return 'name:' . ChequeReconciliationService::normalizeDepartmentKey($e->department_name);
         });
 
         $result = [];
@@ -353,11 +354,11 @@ class ChequeController extends Controller
 
         if ($initialDeptId && ($selDept = $departments->firstWhere('id', $initialDeptId))) {
             $initialCostCenter = $initialCostCenter ?: strtoupper(trim((string) ($selDept->code ?: $selDept->cost_center_description ?: '')));
-            $initialDeptName = $initialDeptName ?: $selDept->name;
-        } elseif ($initialCostCenter !== '' && !$initialDeptId) {
+            $initialDeptName = $selDept->name ?: $initialDeptName;
+        } elseif ($initialCostCenter !== '' || $initialDeptName !== '') {
             if ($matchedDept = ChequeReconciliationService::resolveDepartment($initialCostCenter, $initialDeptName, $departments)) {
                 $initialDeptId = $matchedDept->id;
-                $initialDeptName = $initialDeptName ?: $matchedDept->name;
+                $initialDeptName = $matchedDept->name ?: $initialDeptName;
             }
         }
 
@@ -833,11 +834,18 @@ class ChequeController extends Controller
         $costCenter = $request->query('cost_center');
         $deptName = $request->query('department_name');
 
-        if ($deptId && !$costCenter) {
+        if ($deptId) {
             $dept = Department::find($deptId);
             if ($dept) {
-                $costCenter = $dept->code ?: $dept->cost_center_description;
+                $costCenter = $costCenter ?: ($dept->code ?: $dept->cost_center_description);
                 $deptName = $deptName ?: $dept->name;
+            }
+        } else {
+            $dept = ChequeReconciliationService::resolveDepartment($costCenter, $deptName);
+            if ($dept) {
+                $deptId = $dept->id;
+                $costCenter = $costCenter ?: ($dept->code ?: $dept->cost_center_description);
+                $deptName = $dept->name ?: $deptName;
             }
         }
 
@@ -847,11 +855,55 @@ class ChequeController extends Controller
 
         return response()->json([
             'ok' => true,
+            'resolved_department_id' => $deptId,
+            'resolved_department_name' => $deptName,
+            'resolved_cost_center' => $costCenter,
             'cheque_rows' => $recon['cheque_rows'],
             'bills_status' => $recon['bills_status'],
             'pending_bills' => $recon['pending_bills'],
             'cleared_bills' => $recon['cleared_bills'],
             'advance_data' => $advance,
+        ]);
+    }
+
+    /**
+     * AJAX JSON: Search backend Bills Registry for closest Pending Bill <-> Unmatched AGPR Cheque matches.
+     */
+    public function findClosestMatchesJson(Request $request)
+    {
+        $validated = $request->validate([
+            'department_id' => 'nullable|integer',
+            'cost_center' => 'nullable|string|max:120',
+            'department_name' => 'nullable|string|max:255',
+            'target_row_index' => 'nullable|integer|min:0',
+            'target_bill_id' => 'nullable|integer|min:1',
+            'sheet1_rows' => 'required|array',
+        ]);
+
+        $deptId = !empty($validated['department_id']) ? (int) $validated['department_id'] : null;
+        $costCenter = $validated['cost_center'] ?? null;
+        $deptName = $validated['department_name'] ?? null;
+
+        if (!$deptId) {
+            $dept = ChequeReconciliationService::resolveDepartment($costCenter, $deptName);
+            $deptId = $dept?->id;
+            $deptName = $deptName ?: $dept?->name;
+        }
+
+        $matches = ChequeReconciliationService::findClosestMatchesForRows(
+            $validated['sheet1_rows'],
+            $deptId,
+            $costCenter,
+            $deptName,
+            array_key_exists('target_row_index', $validated) && $validated['target_row_index'] !== null ? (int) $validated['target_row_index'] : null,
+            array_key_exists('target_bill_id', $validated) && $validated['target_bill_id'] !== null ? (int) $validated['target_bill_id'] : null
+        );
+
+        return response()->json([
+            'ok' => true,
+            'matches' => $matches,
+            'resolved_department_id' => $deptId,
+            'resolved_department_name' => $deptName,
         ]);
     }
 
@@ -870,11 +922,11 @@ class ChequeController extends Controller
             abort(403, 'Unauthorized.');
         }
         $q = ChequeAgprEntry::where('reconciliation_status', '!=', 'reconciled');
-        if ($request->filled('department_id')) {
+        $normCc = ChequeReconciliationService::normalizeCostCenter($request->input('cost_center'));
+        if ($normCc !== '') {
+            $q->whereRaw("REPLACE(REPLACE(REPLACE(UPPER(COALESCE(cost_center, '')), '-', ''), ' ', ''), '.', '') = ?", [$normCc]);
+        } elseif ($request->filled('department_id')) {
             $q->where('department_id', (int) $request->input('department_id'));
-        } elseif ($request->filled('cost_center')) {
-            $cc = trim((string) $request->input('cost_center'));
-            $q->where('cost_center', $cc);
         } else {
             return back()->with('error', 'No department specified.');
         }

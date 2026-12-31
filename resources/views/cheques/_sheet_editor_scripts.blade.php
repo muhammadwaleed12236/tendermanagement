@@ -9,6 +9,7 @@
             showAgprSplit: false,
             showBillsPanel: true,
             reconciling: false,
+            findingClosestMatch: false,
             departmentId: config.departmentId ? String(config.departmentId) : '',
             costCenter: config.costCenter || '',
             departmentName: config.departmentName || '',
@@ -94,6 +95,10 @@
                 return (this.clearedBills || []).length;
             },
 
+            get unmatchedChequeRowsCount() {
+                return (this.sheet1 || []).filter(r => !r.bill_id && Number(r.cheque_amount || 0) > 0).length;
+            },
+
             get pendingBillsReportUrl() {
                 const params = new URLSearchParams();
                 if (this.departmentId) params.set('department_id', this.departmentId);
@@ -151,6 +156,12 @@
                     });
                     if (!res.ok) throw new Error('Unable to load department reconciliation data.');
                     const data = await res.json();
+                    if (data.resolved_department_id && (!this.departmentId || String(this.departmentId) !== String(data.resolved_department_id))) {
+                        this.departmentId = String(data.resolved_department_id);
+                    }
+                    if (data.resolved_department_name) {
+                        this.departmentName = data.resolved_department_name;
+                    }
                     this.billsStatus = data.bills_status || [];
                     this.pendingBills = data.pending_bills || [];
                     this.clearedBills = data.cleared_bills || [];
@@ -163,6 +174,7 @@
                         const matched = rows.filter(r => r.match_status === 'matched').length;
                         this.importNotice = `Loaded ${rows.length} AGPR cheque(s) for ${this.departmentName || this.costCenter}: ${matched} matched to Bills, ${this.pendingBills.length} bill(s) remain Pending.`;
                     }
+                    this.recalculateLocalClosestSuggestions();
                 } catch (e) {
                     this.importError = e.message || 'Failed loading reconciliation.';
                 } finally {
@@ -252,39 +264,237 @@
                 this.importNotice = 'Synchronized all rows from Department Copy (Sheet-1) into Office Record (Sheet-2).';
             },
 
-            onRowBillLinkChange(row) {
+            taxFamilyForBill(bill) {
+                if (!bill) return 'custom';
+                if (bill.pol_table_type) return 'without_tax';
+                const taxType = String(bill.tax_type || '').toLowerCase();
+                const rate = Number(bill.gst_rate || 0);
+                const gstAmt = Number(bill.gst_amount || 0);
+                const hasTax = gstAmt > 0 || (Number(bill.bill_amount || 0) > Number(bill.gross_amount || 0) + 0.5 && Number(bill.gross_amount || 0) > 0);
+                if (taxType === 'gst_18' || (Math.abs(rate - 18) < 0.5 && (hasTax || taxType !== 'without_tax'))) {
+                    return 'gst';
+                }
+                if (taxType === 'sst_15' || (Math.abs(rate - 15) < 0.5 && (hasTax || taxType !== 'without_tax'))) {
+                    return 'sst';
+                }
+                if (rate <= 0 && !hasTax && (taxType === 'without_tax' || taxType === 'none' || !taxType)) {
+                    return 'without_tax';
+                }
+                return 'custom';
+            },
+
+            pickBestModeForBillAndChequeJs(bill, chequeAmount) {
+                const billAmt = this.erpRound(bill.bill_amount);
+                const chq = this.erpRound(chequeAmount);
+                const fam = this.taxFamilyForBill(bill);
+                let modes = ['without_tax', 'gst_18_20', 'gst_18_80', 'gst_18_100', 'sst_15_20', 'sst_15_80', 'sst_15_100'];
+                if (fam === 'gst') modes = ['gst_18_20', 'gst_18_80', 'gst_18_100'];
+                else if (fam === 'sst') modes = ['sst_15_20', 'sst_15_80', 'sst_15_100'];
+                else if (fam === 'without_tax') modes = ['without_tax'];
+
+                let bestMode = modes[0];
+                let bestExp = billAmt;
+                let bestDiff = Infinity;
+                modes.forEach(m => {
+                    const exp = this.calcExpectedCheque(billAmt, m);
+                    const d = Math.abs(exp - chq);
+                    if (d < bestDiff) {
+                        bestDiff = d;
+                        bestMode = m;
+                        bestExp = exp;
+                    }
+                });
+                return { mode: bestMode, expected: bestExp, diff: bestDiff };
+            },
+
+            onRowBillLinkChange(row, rowIdx = null) {
                 const bill = (this.billsStatus || []).find(b => String(b.id) === String(row.bill_id));
                 if (!bill) {
-                    this.recalcFromFormula(row);
+                    row.matched_bill_number = null;
+                    row.match_status = 'unmatched';
+                    this.recalcFromFormula(row, true, rowIdx);
+                    this.updateBillStatusBadges();
+                    this.recalculateLocalClosestSuggestions();
                     return;
                 }
                 row.bill_amount = this.erpRound(bill.bill_amount);
+                row.matched_bill_number = bill.bill_number;
+                row.match_status = 'matched';
+                row.suggested_bill = null;
                 if (bill.company_name) row.company_name = bill.company_name;
-                const chq = this.erpRound(row.cheque_amount);
-                const rate = Number(bill.gst_rate || 0);
-                const declared = [];
-                if (bill.tax_type === 'gst_18' || Math.abs(rate - 18) < 0.5) {
-                    declared.push('gst_18_20', 'gst_18_80', 'gst_18_100');
+
+                const best = this.pickBestModeForBillAndChequeJs(bill, row.cheque_amount);
+                row.tax_mode = best.mode;
+                this.recalcFromFormula(row, true, rowIdx);
+                this.updateBillStatusBadges();
+                this.recalculateLocalClosestSuggestions();
+            },
+
+            syncSheet2FromSheet1Row(s1Row, rowIdx = null) {
+                if (!s1Row || !Array.isArray(this.sheet2)) return;
+                let targetIdx = -1;
+                if (s1Row.agpr_entry_id) {
+                    targetIdx = this.sheet2.findIndex(r => String(r.agpr_entry_id || '') === String(s1Row.agpr_entry_id));
                 }
-                if (bill.tax_type === 'sst_15' || Math.abs(rate - 15) < 0.5) {
-                    declared.push('sst_15_20', 'sst_15_80', 'sst_15_100');
+                if (targetIdx < 0 && rowIdx !== null && rowIdx >= 0 && rowIdx < this.sheet2.length) {
+                    targetIdx = rowIdx;
                 }
-                if ((bill.tax_type === 'without_tax' || !bill.tax_type) && rate <= 0) {
-                    declared.push('without_tax');
+                if (targetIdx < 0) {
+                    targetIdx = this.sheet1.indexOf(s1Row);
+                }
+                if (targetIdx < 0 || targetIdx >= this.sheet2.length) return;
+
+                const s2 = this.sheet2[targetIdx];
+                const sharedKeys = [
+                    'bill_id', 'matched_bill_number', 'cost_center', 'department_name',
+                    'company_name', 'token_number', 'document_number', 'cheque_date',
+                    'tax_mode', 'sst_deduction_mode', 'cheque_amount', 'bill_amount',
+                    'expected_cheque', 'agpr_purchased_gst', 'agpr_purchased_itax',
+                    'vendor_gst_difference', 'agpr_repaired_sst', 'agpr_repaired_itax',
+                    'sst_difference', 'match_status'
+                ];
+                sharedKeys.forEach(k => {
+                    if (s1Row[k] !== undefined) s2[k] = s1Row[k];
+                });
+                this.recalcOfficeRow(s2);
+            },
+
+            async findAndConfirmClosestMatch(opts = {}) {
+                if (this.findingClosestMatch) return;
+                const { rowIndex = null, billId = null, matchAll = false } = opts;
+
+                if (!this.pendingBills || this.pendingBills.length === 0) {
+                    await window.erpPopup.info('No Pending Bills remain for this Department.');
+                    return;
+                }
+                if (this.unmatchedChequeRowsCount === 0) {
+                    await window.erpPopup.warning('All Cheque rows in Sheet-1 are already matched to a Bill.');
+                    return;
                 }
 
-                // Choose matching tax mode across all 6+1 formulas automatically against Cheque Amount
-                const modes = ['without_tax', 'gst_18_20', 'gst_18_80', 'gst_18_100', 'sst_15_20', 'sst_15_80', 'sst_15_100'];
-                let bestMode = this.normalizeTaxMode(row.tax_mode);
-                let bestScore = Infinity;
-                modes.forEach(m => {
-                    const exp = this.calcExpectedCheque(row.bill_amount, m);
-                    const d = Math.abs(exp - chq) - (declared.includes(m) ? 0.25 : 0);
-                    if (d < bestScore) { bestScore = d; bestMode = m; }
+                this.findingClosestMatch = true;
+                try {
+                    const res = await fetch(`{{ route('cheques.find-closest-matches') }}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                        body: JSON.stringify({
+                            department_id: this.departmentId || null,
+                            cost_center: this.costCenter || null,
+                            department_name: this.departmentName || null,
+                            target_row_index: rowIndex,
+                            target_bill_id: billId,
+                            sheet1_rows: this.sheet1 || [],
+                        }),
+                    });
+
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) {
+                        throw new Error(data.message || 'Unable to search closest pending bill on backend.');
+                    }
+                    const matches = Array.isArray(data.matches) ? data.matches : [];
+                    if (matches.length === 0) {
+                        await window.erpPopup.warning('Could not find any available unmatched AGPR cheque or pending bill to pair.');
+                        return;
+                    }
+
+                    const details = matches.map(m => {
+                        const coWarn = m.same_company ? '' : ' [Verify Company!]';
+                        return `Bill #${m.bill_number} (${m.company_name}, Rs. ${this.fmt(m.bill_amount)}) <-> Tok #${m.token_number || '-'} (Chq: Rs. ${this.fmt(m.cheque_amount)}) • ${m.tax_mode_label} • Variance: Rs. ${this.fmt(m.variance)}${coWarn}`;
+                    });
+
+                    const msg = matches.length === 1
+                        ? `Cheque Rs. ${this.fmt(matches[0].cheque_amount)} did not auto-match Bill #${matches[0].bill_number} (Rs. ${this.fmt(matches[0].bill_amount)}) due to slight tax variance (${matches[0].tax_mode_label}, Est: Rs. ${this.fmt(matches[0].expected_cheque)}). Confirm matching this Pending Bill & applying taxes?`
+                        : `Found ${matches.length} Pending Bill(s) with slight tax variance against unmatched AGPR Cheque(s). Confirm matching all of them and applying SST/GST taxes?`;
+
+                    const choice = await window.erpPopup.show({
+                        variant: 'success',
+                        title: matches.length > 1 ? `Match ${matches.length} Pending Bills (Closest)` : `Match Pending Bill #${matches[0].bill_number}`,
+                        message: msg,
+                        details,
+                        showCancel: true,
+                        confirmText: matches.length > 1 ? `Match & Apply (${matches.length})` : 'Yes, Match & Apply',
+                        cancelText: 'Cancel',
+                    });
+
+                    if (!choice.confirmed) return;
+
+                    matches.forEach(m => {
+                        const target = this.sheet1[m.row_index];
+                        if (!target) return;
+                        target.bill_id = m.bill_id;
+                        target.matched_bill_number = m.bill_number;
+                        target.company_name = m.company_name || target.company_name;
+                        target.bill_amount = this.erpRound(m.bill_amount);
+                        target.tax_mode = this.normalizeTaxMode(m.tax_mode);
+                        target.match_status = 'matched';
+                        target.match_source = 'closest_confirmed';
+                        target.suggested_bill = null;
+                        this.recalcFromFormula(target, true, m.row_index);
+                    });
+
+                    this.updateBillStatusBadges();
+                    this.recalculateLocalClosestSuggestions();
+                    this.importNotice = `Matched ${matches.length} pending bill(s) & applied GST/SST formulas — Remaining Pending Bills: ${this.pendingBills.length}.`;
+                } catch (err) {
+                    await window.erpPopup.warning(err.message || 'Failed finding closest pending bill match.');
+                } finally {
+                    this.findingClosestMatch = false;
+                }
+            },
+
+            recalculateLocalClosestSuggestions() {
+                const pendingIds = new Set((this.pendingBills || []).map(b => String(b.id)));
+                const pendingList = (this.billsStatus || []).filter(b => pendingIds.has(String(b.id)));
+                const unmatchedIdxs = [];
+                (this.sheet1 || []).forEach((r, idx) => {
+                    r.suggested_bill = null;
+                    if (!r.bill_id && Number(r.cheque_amount || 0) > 0) unmatchedIdxs.push(idx);
                 });
-                row.tax_mode = bestMode;
-                this.recalcFromFormula(row);
-                this.updateBillStatusBadges();
+                (this.billsStatus || []).forEach(b => { b.suggested_cheque = null; });
+
+                if (pendingList.length === 0 || unmatchedIdxs.length === 0) return;
+
+                const normCo = s => String(s || '').toLowerCase().replace(/\bm\s*\/\s*s\b/gi, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\b(m|s|ms|enterprises|enterprise|traders|trader|services|service|petroleum|and|co|company|pvt|ltd)\b/g, '').replace(/\s+/g, '');
+                const candidates = [];
+                unmatchedIdxs.forEach(idx => {
+                    const row = this.sheet1[idx];
+                    const rCo = normCo(row.company_name);
+                    pendingList.forEach(bill => {
+                        const bCo = normCo(bill.company_name);
+                        const sameCo = !rCo || !bCo || rCo === bCo || rCo.includes(bCo) || bCo.includes(rCo);
+                        const best = this.pickBestModeForBillAndChequeJs(bill, row.cheque_amount);
+                        candidates.push({
+                            idx,
+                            bill,
+                            sameCo: sameCo ? 1 : 0,
+                            ratio: best.diff / Math.max(1, best.expected),
+                            best,
+                        });
+                    });
+                });
+                candidates.sort((a, b) => (b.sameCo - a.sameCo) || (a.ratio - b.ratio) || (a.best.diff - b.best.diff));
+                const usedR = new Set(), usedB = new Set();
+                candidates.forEach(c => {
+                    if (usedR.has(c.idx) || usedB.has(String(c.bill.id))) return;
+                    usedR.add(c.idx);
+                    usedB.add(String(c.bill.id));
+                    this.sheet1[c.idx].suggested_bill = {
+                        bill_id: c.bill.id,
+                        bill_number: c.bill.bill_number,
+                        tax_mode: c.best.mode,
+                        variance: c.best.diff,
+                    };
+                    c.bill.suggested_cheque = {
+                        row_index: c.idx,
+                        token_number: this.sheet1[c.idx].token_number,
+                        cheque_amount: this.sheet1[c.idx].cheque_amount,
+                        variance: c.best.diff,
+                    };
+                });
             },
 
             updateBillStatusBadges() {
@@ -307,6 +517,9 @@
                         b.matched_cheque_amount = null;
                     }
                 });
+                // Sort highlighted Pending Bills FIRST at top
+                const rank = { pending: 0, matched: 1, cleared: 2 };
+                this.billsStatus.sort((a, b) => ((rank[a.reconcile_status] ?? 9) - (rank[b.reconcile_status] ?? 9)) || (Number(b.id) - Number(a.id)));
                 this.pendingBills = this.billsStatus.filter(b => b.reconcile_status === 'pending');
                 this.clearedBills = this.billsStatus.filter(b => b.reconcile_status !== 'pending');
             },
@@ -323,7 +536,7 @@
                 return b;
             },
 
-            recalcFromFormula(row) {
+            recalcFromFormula(row, syncSheet2 = true, rowIdx = null) {
                 const chq = this.erpRound(row.cheque_amount);
                 const bill = this.erpRound(row.bill_amount);
                 const mode = this.normalizeTaxMode(row.tax_mode);
@@ -389,8 +602,11 @@
                 row.total_deduction = ded;
                 row.amount_to_paid_department = this.erpRound(bill - ded);
 
-                // Keep Sheet-2 values on the row updated cleanly too
+                // Keep Sheet-2 values synced automatically
                 this.recalcOfficeRow(row);
+                if (syncSheet2) {
+                    this.syncSheet2FromSheet1Row(row, rowIdx);
+                }
             },
 
             recalcManualTotals(row) {
@@ -449,6 +665,7 @@
                 } else {
                     this.sheet1.splice(index, 1);
                     this.updateBillStatusBadges();
+                    this.recalculateLocalClosestSuggestions();
                 }
             },
 
@@ -464,6 +681,7 @@
                     this.sheet1 = [];
                     this.sheet2 = [];
                     this.updateBillStatusBadges();
+                    this.recalculateLocalClosestSuggestions();
                     return;
                 }
                 const sheetLabel = s === 'office_record' ? 'Office Record (Sheet-2)' : 'Department Copy (Sheet-1)';
@@ -474,7 +692,7 @@
                 });
                 if (!res.confirmed) return;
                 if (s === 'office_record') this.sheet2 = [];
-                else { this.sheet1 = []; this.updateBillStatusBadges(); }
+                else { this.sheet1 = []; this.updateBillStatusBadges(); this.recalculateLocalClosestSuggestions(); }
             },
 
             sumRows(rows, field) {

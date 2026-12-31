@@ -220,6 +220,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/cheques/advance-summary', [\App\Http\Controllers\ChequeController::class, 'advanceByDeptJson'])->name('cheques.advance-summary');
         Route::get('/cheques/agpr-template', [\App\Http\Controllers\ChequeController::class, 'downloadAgprTemplate'])->name('cheques.agpr.template');
         Route::get('/cheques/reconcile-data', [\App\Http\Controllers\ChequeController::class, 'reconcileDepartmentJson'])->name('cheques.reconcile-data');
+        Route::post('/cheques/find-closest-matches', [\App\Http\Controllers\ChequeController::class, 'findClosestMatchesJson'])->name('cheques.find-closest-matches');
         Route::get('/cheques/reports/details', [\App\Http\Controllers\ChequeController::class, 'detailsReport'])->name('cheques.reports.details');
         Route::get('/cheques/reports/details/export', [\App\Http\Controllers\ChequeController::class, 'exportDetailsReport'])->name('cheques.reports.details.export');
     Route::post('/cheques/export-live', [\App\Http\Controllers\ChequeController::class, 'exportLiveExcel'])->name('cheques.export-live');

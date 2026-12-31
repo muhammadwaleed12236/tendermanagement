@@ -84,9 +84,10 @@ class ChequeReconciliationService
     public static function normalizeCompanyKey(?string $name): string
     {
         $s = mb_strtolower(trim((string) $name));
+        $s = preg_replace('/\bm\s*\/\s*s\b/i', ' ', $s) ?? $s;
         $s = preg_replace('/[^a-z0-9\s]/', ' ', $s);
         $tokens = preg_split('/\s+/', trim($s)) ?: [];
-        $stopWords = ['enterprises', 'enterprise', 'traders', 'trader', 'services', 'service', 'petroleum', 'and', 'co', 'company', 'pvt', 'ltd'];
+        $stopWords = ['m', 's', 'ms', 'enterprises', 'enterprise', 'traders', 'trader', 'services', 'service', 'petroleum', 'petrolium', 'and', 'co', 'company', 'pvt', 'ltd', 'corporation', 'corp', 'inc'];
         $filtered = array_values(array_filter($tokens, fn ($t) => $t !== '' && !in_array($t, $stopWords, true)));
         if (empty($filtered)) {
             $filtered = $tokens;
@@ -101,7 +102,102 @@ class ChequeReconciliationService
         if ($ka === '' || $kb === '') {
             return true; // Allow match if one side lacks company name
         }
-        return $ka === $kb || str_contains($ka, $kb) || str_contains($kb, $ka);
+        if ($ka === $kb || str_contains($ka, $kb) || str_contains($kb, $ka)) {
+            return true;
+        }
+        if (min(strlen($ka), strlen($kb)) >= 6 && levenshtein($ka, $kb) <= 2) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Normalize department names for punctuation-free matching (e.g. commas, hyphens, PMG).
+     */
+    public static function normalizeDepartmentKey(?string $name): string
+    {
+        $s = mb_strtolower(trim((string) $name));
+        $s = preg_replace('/\bpmg\b/', 'post master general', $s) ?? $s;
+        $s = preg_replace('/[^a-z0-9\s]/', ' ', $s) ?? $s;
+        return trim(preg_replace('/\s+/', ' ', $s) ?? '');
+    }
+
+    /**
+     * Meaningful tokens of a department name (ignoring filler words & circle/city qualifiers).
+     */
+    public static function departmentCoreTokens(?string $name): array
+    {
+        $norm = self::normalizeDepartmentKey($name);
+        if ($norm === '') {
+            return [];
+        }
+        $stop = ['of', 'the', 'and', 'for', 'at', 'in', 'to', 'dept', 'department', 'office', 'karachi', 'sindh', 'circle', 'metropolitan', 'region', 'govt', 'government'];
+        $tokens = preg_split('/\s+/', $norm) ?: [];
+        $core = array_values(array_unique(array_filter($tokens, fn ($t) => $t !== '' && !in_array($t, $stop, true))));
+        return !empty($core) ? $core : array_values(array_unique(array_filter($tokens)));
+    }
+
+    public static function departmentsLikelyMatch(?string $a, ?string $b): bool
+    {
+        $na = self::normalizeDepartmentKey($a);
+        $nb = self::normalizeDepartmentKey($b);
+        if ($na === '' || $nb === '') {
+            return false;
+        }
+        if ($na === $nb || str_contains($na, $nb) || str_contains($nb, $na)) {
+            return true;
+        }
+        $ta = self::departmentCoreTokens($a);
+        $tb = self::departmentCoreTokens($b);
+        if (empty($ta) || empty($tb)) {
+            return false;
+        }
+        $shorter = count($ta) <= count($tb) ? $ta : $tb;
+        $longer = count($ta) <= count($tb) ? $tb : $ta;
+        if (count($shorter) >= 2 && empty(array_diff($shorter, $longer))) {
+            return true;
+        }
+        return count(array_intersect($ta, $tb)) >= max(2, min(count($ta), count($tb)));
+    }
+
+    public static function taxModeLabel(string $mode): string
+    {
+        return match (self::normalizeTaxMode($mode)) {
+            self::TAX_MODE_GST_18_20 => '18% GST (20% AGPR)',
+            self::TAX_MODE_GST_18_80 => '18% GST (80% AGPR)',
+            self::TAX_MODE_GST_18_100 => '18% GST (100% AGPR)',
+            self::TAX_MODE_SST_15_20 => '15% SST (20% AGPR)',
+            self::TAX_MODE_SST_15_80 => '15% SST (80% AGPR)',
+            self::TAX_MODE_SST_15_100 => '15% SST (100% AGPR)',
+            default => 'No Tax / POL',
+        };
+    }
+
+    /**
+     * Authoritative tax family of a Bill (respecting POL no-tax and Dual Tax bills).
+     */
+    public static function billTaxFamily(Bill $bill): string
+    {
+        if (!empty($bill->pol_table_type)) {
+            return 'without_tax';
+        }
+        $taxType = strtolower(trim((string) ($bill->tax_type ?? '')));
+        $rate = (float) ($bill->gst_rate ?? 0);
+        $gstAmt = (float) ($bill->gst_amount ?? 0);
+        $net = (float) ($bill->net_amount ?? 0);
+        $gross = (float) ($bill->gross_amount ?? 0);
+        $hasTaxAmt = $gstAmt > 0.01 || ($gross > 0 && $net > ($gross + 0.5));
+
+        if ($taxType === 'gst_18' || (abs($rate - 18.0) < 0.5 && ($hasTaxAmt || $taxType !== 'without_tax'))) {
+            return 'gst';
+        }
+        if ($taxType === 'sst_15' || (abs($rate - 15.0) < 0.5 && ($hasTaxAmt || $taxType !== 'without_tax'))) {
+            return 'sst';
+        }
+        if ($rate <= 0.0 && !$hasTaxAmt && in_array($taxType, ['without_tax', 'none', ''], true)) {
+            return 'without_tax';
+        }
+        return 'custom';
     }
 
     /**
@@ -306,15 +402,16 @@ class ChequeReconciliationService
     }
 
     /**
-     * Resolve Department from Cost Center string or Department Name.
+     * Resolve Department from Cost Center string, Bill history, or normalized Department Name.
      */
     public static function resolveDepartment(?string $costCenter, ?string $deptName, ?Collection $departments = null): ?Department
     {
         $depts = $departments ?? Department::all();
         $normCc = self::normalizeCostCenter($costCenter);
         $rawCc = mb_strtolower(trim((string) $costCenter));
-        $rawName = mb_strtolower(trim((string) $deptName));
+        $normName = self::normalizeDepartmentKey($deptName);
 
+        // 1. Exact normalized Cost Center match against Department master code/description
         if ($normCc !== '') {
             foreach ($depts as $d) {
                 if (self::normalizeCostCenter($d->code) === $normCc) {
@@ -324,20 +421,49 @@ class ChequeReconciliationService
                     return $d;
                 }
             }
-            if ($rawCc !== '') {
-                foreach ($depts as $d) {
-                    if (str_contains(mb_strtolower((string) $d->code), $rawCc)
-                        || str_contains(mb_strtolower((string) $d->cost_center_description), $rawCc)) {
-                        return $d;
-                    }
+        }
+
+        // 2. Check existing non-cancelled Bills using that Cost Center (handles Secondary/Department sub-cost-centers like KA-7998 on KA-8914 dept)
+        if ($normCc !== '') {
+            $billDeptId = Bill::whereNotIn('status', ['cancelled', 'rejected'])
+                ->whereNotNull('department_id')
+                ->whereRaw("REPLACE(REPLACE(REPLACE(UPPER(COALESCE(cost_center, '')), '-', ''), ' ', ''), '.', '') = ?", [$normCc])
+                ->orderByDesc('id')
+                ->value('department_id');
+            if ($billDeptId && ($found = $depts->firstWhere('id', (int) $billDeptId))) {
+                return $found;
+            }
+        }
+
+        // 3. Normalized Department Name exact or containment match (ignores commas, punctuation, "PMG" shorthand)
+        if ($normName !== '') {
+            foreach ($depts as $d) {
+                $dn = self::normalizeDepartmentKey($d->name);
+                if ($dn !== '' && ($dn === $normName || str_contains($dn, $normName) || str_contains($normName, $dn))) {
+                    return $d;
+                }
+                $descNorm = self::normalizeDepartmentKey($d->cost_center_description);
+                if ($descNorm !== '' && ($descNorm === $normName || str_contains($descNorm, $normName) || str_contains($normName, $descNorm))) {
+                    return $d;
                 }
             }
         }
 
-        if ($rawName !== '') {
+        // 4. Core token overlap match (e.g., "CHIEF CONTROLLER OF STAMPS KARACHI" <-> "Chief Controller of Stamps, Sindh")
+        if ($deptName !== null && trim($deptName) !== '') {
             foreach ($depts as $d) {
-                $dn = mb_strtolower(trim((string) $d->name));
-                if ($dn === $rawName || ($dn !== '' && (str_contains($dn, $rawName) || str_contains($rawName, $dn)))) {
+                if (self::departmentsLikelyMatch($d->name, $deptName)
+                    || self::departmentsLikelyMatch($d->cost_center_description, $deptName)) {
+                    return $d;
+                }
+            }
+        }
+
+        // 5. Partial substring cost center fallback
+        if ($rawCc !== '') {
+            foreach ($depts as $d) {
+                if (str_contains(mb_strtolower((string) $d->code), $rawCc)
+                    || str_contains(mb_strtolower((string) $d->cost_center_description), $rawCc)) {
                     return $d;
                 }
             }
@@ -347,36 +473,72 @@ class ChequeReconciliationService
     }
 
     /**
-     * Reconcile a Department's AGPR Cheques against the Department's Bills using exact Excel reverse-tax formulas.
-     *
-     * Returns:
-     *  - 'cheque_rows': Enriched rows ready for Sheet-1 & Sheet-2 with matched bill info
-     *  - 'bills_status': All department bills flagged as 'cleared' | 'matched' | 'pending'
-     *  - 'pending_bills': Only unpaid/unmatched bills belonging to this department
-     *  - 'cleared_bills': Bills already settled in DB batches or matched to AGPR cheques
+     * Load all non-cancelled Bills belonging to a Department and/or Cost Center (hyphen- & punctuation-insensitive).
+     */
+    public static function fetchDepartmentBills(?int $departmentId, ?string $costCenter = null, ?string $departmentName = null): Collection
+    {
+        $normCc = self::normalizeCostCenter($costCenter);
+        $resolvedName = $departmentName;
+        if (!$resolvedName && $departmentId) {
+            $resolvedName = Department::find($departmentId)?->name;
+        }
+
+        $billsQuery = Bill::with(['company', 'department'])
+            ->whereNotIn('status', ['cancelled', 'rejected']);
+
+        if ($departmentId || $normCc !== '') {
+            $billsQuery->where(function ($q) use ($departmentId, $costCenter, $normCc) {
+                $has = false;
+                if ($departmentId) {
+                    $q->where('department_id', $departmentId);
+                    $has = true;
+                }
+                if ($costCenter !== null && trim($costCenter) !== '') {
+                    $method = $has ? 'orWhere' : 'where';
+                    $q->{$method}('cost_center', trim($costCenter));
+                    $has = true;
+                }
+                if ($normCc !== '') {
+                    $q->orWhereRaw("REPLACE(REPLACE(REPLACE(UPPER(COALESCE(cost_center, '')), '-', ''), ' ', ''), '.', '') = ?", [$normCc]);
+                }
+            });
+            $bills = $billsQuery->orderByDesc('invoice_date')->orderByDesc('id')->get();
+        } else {
+            $bills = collect();
+        }
+
+        if ($bills->isEmpty() && $resolvedName !== null && trim($resolvedName) !== '') {
+            $bills = Bill::with(['company', 'department'])
+                ->whereNotIn('status', ['cancelled', 'rejected'])
+                ->orderByDesc('invoice_date')
+                ->orderByDesc('id')
+                ->get()
+                ->filter(fn (Bill $b) => self::departmentsLikelyMatch($b->department?->name ?? $b->department_name, $resolvedName))
+                ->values();
+        }
+
+        return $bills;
+    }
+
+    /**
+     * Reconcile a Department's AGPR Cheques against the Department's Bills using exact Excel reverse-tax formulas,
+     * keeping variance-mismatched Pending Bills un-selected & pairing them with closest AGPR cheques for confirmation.
      */
     public static function reconcileDepartment(?int $departmentId, ?string $costCenter = null, ?string $departmentName = null): array
     {
         $normCc = self::normalizeCostCenter($costCenter);
 
-        // 1. Fetch AGPR pending/matched entries for this Department / Cost Centre
-        $agprQuery = ChequeAgprEntry::with('matchedBill')
-            ->where('reconciliation_status', '!=', 'reconciled');
+        if (!$departmentId && ($normCc !== '' || trim((string) $departmentName) !== '')) {
+            $resolvedDept = self::resolveDepartment($costCenter, $departmentName);
+            $departmentId = $resolvedDept?->id;
+            if (!$departmentName && $resolvedDept) {
+                $departmentName = $resolvedDept->name;
+            }
+        }
+        $deptObj = $departmentId ? Department::find($departmentId) : null;
+        $effectiveDeptName = $departmentName ?: $deptObj?->name;
 
-        if ($departmentId || $normCc !== '') {
-            $agprQuery->where(function ($q) use ($departmentId, $costCenter, $normCc, $departmentName) {
-                if ($departmentId) {
-                    $q->where('department_id', $departmentId);
-                }
-                if ($costCenter !== null && trim($costCenter) !== '') {
-                    $q->orWhere('cost_center', trim($costCenter))
-                      ->orWhere('cost_center', $normCc);
-                }
-                if ($departmentName !== null && trim($departmentName) !== '') {
-                    $q->orWhere('department_name', trim($departmentName));
-                }
-            });
-        } else {
+        if (!$departmentId && $normCc === '' && trim((string) $effectiveDeptName) === '') {
             return [
                 'cheque_rows' => [],
                 'bills_status' => [],
@@ -385,31 +547,35 @@ class ChequeReconciliationService
             ];
         }
 
-        $agprEntries = $agprQuery->orderBy('cheque_date')->orderBy('id')->get();
-        // Filter precisely with normalized CC check if departmentId is null
-        if (!$departmentId && $normCc !== '') {
-            $agprEntries = $agprEntries->filter(function ($e) use ($normCc, $departmentName) {
-                if (self::normalizeCostCenter($e->cost_center) === $normCc) {
+        // 1. Fetch AGPR pending/matched entries for this Department / Cost Centre
+        $allPendingAgpr = ChequeAgprEntry::with('matchedBill')
+            ->where('reconciliation_status', '!=', 'reconciled')
+            ->orderBy('cheque_date')
+            ->orderBy('id')
+            ->get();
+
+        if ($normCc !== '') {
+            $agprEntries = $allPendingAgpr->filter(fn ($e) => self::normalizeCostCenter($e->cost_center) === $normCc)->values();
+            // Fallback: if user switched Cost Center cleanly to department's master code (e.g. KA-8914) while AGPR has KA7998 for the same department
+            if ($agprEntries->isEmpty() && ($departmentId || $effectiveDeptName)) {
+                $agprEntries = $allPendingAgpr->filter(function ($e) use ($departmentId, $effectiveDeptName) {
+                    if ($departmentId && (int) $e->department_id === (int) $departmentId) {
+                        return true;
+                    }
+                    return $effectiveDeptName && self::departmentsLikelyMatch($e->department_name, $effectiveDeptName);
+                })->values();
+            }
+        } else {
+            $agprEntries = $allPendingAgpr->filter(function ($e) use ($departmentId, $effectiveDeptName) {
+                if ($departmentId && (int) $e->department_id === (int) $departmentId) {
                     return true;
                 }
-                return $departmentName && mb_strtolower(trim((string) $e->department_name)) === mb_strtolower(trim($departmentName));
+                return $effectiveDeptName && self::departmentsLikelyMatch($e->department_name, $effectiveDeptName);
             })->values();
         }
 
         // 2. Fetch Department Bills
-        $billsQuery = Bill::with(['company', 'department']);
-        $billsQuery->where(function ($q) use ($departmentId, $costCenter) {
-            $hasClause = false;
-            if ($departmentId) {
-                $q->where('department_id', $departmentId);
-                $hasClause = true;
-            }
-            if ($costCenter !== null && trim($costCenter) !== '') {
-                $method = $hasClause ? 'orWhere' : 'where';
-                $q->{$method}('cost_center', trim($costCenter));
-            }
-        });
-        $allDeptBills = $billsQuery->orderByDesc('invoice_date')->orderByDesc('id')->get();
+        $allDeptBills = self::fetchDepartmentBills($departmentId, $costCenter, $effectiveDeptName);
 
         // Check bills already cleared in existing Cheque records
         $alreadySettledBillIds = Cheque::whereNotNull('bill_id')
@@ -423,13 +589,12 @@ class ChequeReconciliationService
             return !isset($alreadySettledBillIds[$b->id]) && $b->status !== 'paid';
         })->values();
 
-        // 3. Score candidate matches (AGPR entry <-> Open Bill)
+        // 3. Score candidate exact/near-exact auto-matches (AGPR entry <-> Open Bill)
         $candidates = [];
         $usedEntryIds = [];
         $usedBillIds = [];
         $entryMatchMap = [];
 
-        // Respect already pinned matched_bill_id on AGPR entries first
         foreach ($agprEntries as $entry) {
             if ($entry->matched_bill_id && ($pinned = $allDeptBills->firstWhere('id', $entry->matched_bill_id))) {
                 $billAmt = self::effectiveBillAmount($pinned);
@@ -447,7 +612,6 @@ class ChequeReconciliationService
             }
         }
 
-        // Compute candidate formula pairs for remaining entries vs open bills across all 6+1 formulas
         foreach ($agprEntries as $entry) {
             if (isset($usedEntryIds[$entry->id])) {
                 continue;
@@ -466,12 +630,12 @@ class ChequeReconciliationService
                     continue;
                 }
 
-                // If AGPR file supplied bill_amount, prefer exact bill amount match too
                 $hasExplicitBill = $entry->bill_amount !== null && (float) $entry->bill_amount > 0;
                 $best = self::pickBestModeForBillAndCheque($bill, $chqAmt, $entry->agpr_status);
                 $diff = $best['diff'];
 
-                // Allow small AGPR tax/stamp variance (~1% clamped Rs 20..100 for aligned tax types; <= Rs 15 if unaligned)
+                // Auto-match ONLY close formula hits (~1% clamped Rs 20..100; <= Rs 15 if unaligned).
+                // Bills with larger tax differences stay Pending & Highlighted for user confirmation!
                 $alignedTolerance = max(20.0, min(100.0, self::roundRupee($billAmt * 0.01)));
                 $tolerance = $best['aligned'] ? $alignedTolerance : 15.0;
                 $explicitMatch = $hasExplicitBill && abs(self::roundRupee((float) $entry->bill_amount) - $billAmt) <= $alignedTolerance;
@@ -540,13 +704,12 @@ class ChequeReconciliationService
                     'match_status' => 'matched',
                     'match_diff' => $match['diff'],
                     'match_source' => $match['match_source'],
+                    'suggested_bill' => null,
                 ]);
             } else {
-                // Unmatched against DB bill: either use entry's bill_amount or reverse-estimate from AGPR status
                 $explicitBill = $entry->bill_amount !== null ? self::roundRupee((float) $entry->bill_amount) : 0.0;
                 if ($explicitBill > 0) {
-                    $inferred = self::inferModeFromKnownPair($explicitBill, $chqAmt, $entry->agpr_status);
-                    $taxMode = $inferred;
+                    $taxMode = self::inferModeFromKnownPair($explicitBill, $chqAmt, $entry->agpr_status);
                     $billAmt = $explicitBill;
                 } else {
                     $est = self::inferFromChequeAndStatus($chqAmt, $entry->agpr_status);
@@ -568,14 +731,14 @@ class ChequeReconciliationService
                     'match_status' => $explicitBill > 0 ? 'estimated' : 'unmatched',
                     'match_diff' => null,
                     'match_source' => $explicitBill > 0 ? 'agpr_bill' : 'reverse_estimate',
+                    'suggested_bill' => null,
                 ]);
             }
         }
 
-        // 5. Partition Bills into Cleared vs Pending (excluding settled + newly matched bills)
+        // 5. Partition Bills into Pending (listed first!) vs Matched/Cleared
         $billsStatus = [];
-        $pendingBills = [];
-        $clearedBills = [];
+        $pendingBillModels = [];
 
         foreach ($allDeptBills as $bill) {
             $billAmt = self::effectiveBillAmount($bill);
@@ -597,9 +760,10 @@ class ChequeReconciliationService
                 'bill_number' => $bill->bill_number,
                 'company_name' => $bill->company?->company_name ?? '-',
                 'department_id' => $bill->department_id,
-                'department_name' => $bill->department?->name ?? ($bill->department_name ?: ($departmentName ?? '-')),
+                'department_name' => $bill->department?->name ?? ($bill->department_name ?: ($effectiveDeptName ?? '-')),
                 'cost_center' => $bill->cost_center ?: ($bill->department?->code ?? '-'),
                 'tax_type' => $bill->tax_type ?? 'without_tax',
+                'pol_table_type' => $bill->pol_table_type,
                 'gst_rate' => (float) ($bill->gst_rate ?? 0),
                 'gross_amount' => self::roundRupee((float) ($bill->gross_amount ?? 0)),
                 'gst_amount' => self::roundRupee((float) ($bill->gst_amount ?? 0)),
@@ -616,15 +780,77 @@ class ChequeReconciliationService
                 'matched_document_number' => $matchedEntry?->document_number,
                 'matched_token_number' => $matchedEntry?->token_number,
                 'matched_cheque_amount' => $matchedEntry ? self::roundRupee((float) $matchedEntry->cheque_amount) : null,
+                'suggested_cheque' => null,
             ];
 
             $billsStatus[] = $item;
-            if ($isSettledInBatch || $isMatchedNow) {
-                $clearedBills[] = $item;
-            } else {
-                $pendingBills[] = $item;
+            if (!$isSettledInBatch && !$isMatchedNow) {
+                $pendingBillModels[$bill->id] = $bill;
             }
         }
+
+        // 6. Compute closest 1-to-1 suggestions between Remaining Pending Bills and Remaining Unmatched Cheques
+        if (!empty($pendingBillModels) && !empty($chequeRows)) {
+            $unmatchedRows = [];
+            foreach ($chequeRows as $rIdx => $r) {
+                if (empty($r['bill_id'])) {
+                    $unmatchedRows[$rIdx] = $r;
+                }
+            }
+            $pairings = self::pairClosestPendingBills($unmatchedRows, array_values($pendingBillModels));
+            foreach ($pairings as $pair) {
+                $rIdx = $pair['row_index'];
+                $bId = $pair['bill_id'];
+                if (isset($chequeRows[$rIdx])) {
+                    $chequeRows[$rIdx]['suggested_bill'] = [
+                        'bill_id' => $bId,
+                        'bill_number' => $pair['bill_number'],
+                        'company_name' => $pair['company_name'],
+                        'bill_amount' => $pair['bill_amount'],
+                        'tax_type' => $pair['tax_type'],
+                        'gst_rate' => $pair['gst_rate'],
+                        'tax_mode' => $pair['tax_mode'],
+                        'tax_mode_label' => $pair['tax_mode_label'],
+                        'expected_cheque' => $pair['expected_cheque'],
+                        'variance' => $pair['variance'],
+                        'same_company' => $pair['same_company'],
+                    ];
+                }
+                foreach ($billsStatus as &$bs) {
+                    if ((int) $bs['id'] === (int) $bId) {
+                        $bs['suggested_cheque'] = [
+                            'row_index' => $rIdx,
+                            'agpr_entry_id' => $pair['agpr_entry_id'],
+                            'token_number' => $pair['token_number'],
+                            'document_number' => $pair['document_number'],
+                            'cheque_amount' => $pair['cheque_amount'],
+                            'company_name' => $chequeRows[$rIdx]['company_name'] ?? $pair['company_name'],
+                            'tax_mode' => $pair['tax_mode'],
+                            'tax_mode_label' => $pair['tax_mode_label'],
+                            'expected_cheque' => $pair['expected_cheque'],
+                            'variance' => $pair['variance'],
+                            'same_company' => $pair['same_company'],
+                        ];
+                        break;
+                    }
+                }
+                unset($bs);
+            }
+        }
+
+        // Put highlighted Pending Bills FIRST at the top of bills_status, then Matched, then Cleared
+        usort($billsStatus, function ($a, $b) {
+            $order = ['pending' => 0, 'matched' => 1, 'cleared' => 2];
+            $oa = $order[$a['reconcile_status']] ?? 9;
+            $ob = $order[$b['reconcile_status']] ?? 9;
+            if ($oa !== $ob) {
+                return $oa <=> $ob;
+            }
+            return (int) $b['id'] <=> (int) $a['id'];
+        });
+
+        $pendingBills = array_values(array_filter($billsStatus, fn ($b) => $b['reconcile_status'] === 'pending'));
+        $clearedBills = array_values(array_filter($billsStatus, fn ($b) => $b['reconcile_status'] !== 'pending'));
 
         return [
             'cheque_rows' => $chequeRows,
@@ -635,46 +861,192 @@ class ChequeReconciliationService
     }
 
     /**
-     * Test all 6+1 Excel formulas against a (Bill, Cheque Amount) pair and pick best fit.
+     * Find closest 1-to-1 Pending Bill <-> Unmatched Sheet-1 Row pairings with full tax formula breakdown.
+     */
+    public static function pairClosestPendingBills(array $unmatchedRowsByIndex, array $pendingBills, bool $requireClose = false): array
+    {
+        $candidates = [];
+        foreach ($unmatchedRowsByIndex as $rIdx => $row) {
+            $chqAmt = self::roundRupee((float) ($row['cheque_amount'] ?? 0));
+            if ($chqAmt <= 0) {
+                continue;
+            }
+            $rowCompany = (string) ($row['company_name'] ?? '');
+            $agprStatus = $row['agpr_status'] ?? null;
+
+            foreach ($pendingBills as $bill) {
+                if (!$bill instanceof Bill) {
+                    continue;
+                }
+                $billAmt = self::effectiveBillAmount($bill);
+                if ($billAmt <= 0) {
+                    continue;
+                }
+                $sameCo = self::companiesLikelyMatch($rowCompany, $bill->company?->company_name);
+                $best = self::pickBestModeForBillAndCheque($bill, $chqAmt, $agprStatus);
+                $ratio = $best['diff'] / max(1.0, (float) $best['expected']);
+                if ($requireClose && !$sameCo && $ratio > 0.35) {
+                    continue;
+                }
+                $calc = self::calculateRowFormulas($chqAmt, $billAmt, $best['mode']);
+                $candidates[] = [
+                    'row_index' => (int) $rIdx,
+                    'agpr_entry_id' => $row['agpr_entry_id'] ?? null,
+                    'token_number' => (string) ($row['token_number'] ?? ''),
+                    'document_number' => (string) ($row['document_number'] ?? ''),
+                    'cheque_company_name' => $rowCompany,
+                    'bill_id' => (int) $bill->id,
+                    'bill_number' => (string) $bill->bill_number,
+                    'company_name' => (string) ($bill->company?->company_name ?? $rowCompany),
+                    'bill_amount' => $billAmt,
+                    'cheque_amount' => $chqAmt,
+                    'tax_type' => $bill->tax_type ?? 'without_tax',
+                    'gst_rate' => (float) ($bill->gst_rate ?? 0),
+                    'tax_mode' => $best['mode'],
+                    'tax_mode_label' => self::taxModeLabel($best['mode']),
+                    'expected_cheque' => $best['expected'],
+                    'variance' => $best['diff'],
+                    'variance_ratio' => $ratio,
+                    'same_company' => $sameCo ? 1 : 0,
+                    'exact_company' => (self::normalizeCompanyKey($rowCompany) === self::normalizeCompanyKey($bill->company?->company_name)) ? 1 : 0,
+                    'aligned' => $best['aligned'] ? 1 : 0,
+                    'calc' => $calc,
+                ];
+            }
+        }
+
+        usort($candidates, function ($a, $b) {
+            if ($a['exact_company'] !== $b['exact_company']) {
+                return $b['exact_company'] <=> $a['exact_company'];
+            }
+            if ($a['same_company'] !== $b['same_company']) {
+                return $b['same_company'] <=> $a['same_company'];
+            }
+            if ($a['aligned'] !== $b['aligned']) {
+                return $b['aligned'] <=> $a['aligned'];
+            }
+            $rCmp = $a['variance_ratio'] <=> $b['variance_ratio'];
+            return $rCmp !== 0 ? $rCmp : ($a['variance'] <=> $b['variance']);
+        });
+
+        $usedRows = [];
+        $usedBills = [];
+        $pairs = [];
+        foreach ($candidates as $c) {
+            if (isset($usedRows[$c['row_index']]) || isset($usedBills[$c['bill_id']])) {
+                continue;
+            }
+            $usedRows[$c['row_index']] = true;
+            $usedBills[$c['bill_id']] = true;
+            $pairs[] = $c;
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * Backend closest-match search invoked from UI before showing confirmation popup.
+     */
+    public static function findClosestMatchesForRows(
+        array $sheet1Rows,
+        ?int $departmentId,
+        ?string $costCenter = null,
+        ?string $departmentName = null,
+        ?int $targetRowIdx = null,
+        ?int $targetBillId = null
+    ): array {
+        $normCc = self::normalizeCostCenter($costCenter);
+        if (!$departmentId && ($normCc !== '' || trim((string) $departmentName) !== '')) {
+            $departmentId = self::resolveDepartment($costCenter, $departmentName)?->id;
+        }
+        $deptObj = $departmentId ? Department::find($departmentId) : null;
+        $effectiveDeptName = $departmentName ?: $deptObj?->name;
+
+        $allDeptBills = self::fetchDepartmentBills($departmentId, $costCenter, $effectiveDeptName);
+        $alreadySettled = Cheque::whereNotNull('bill_id')
+            ->whereIn('bill_id', $allDeptBills->pluck('id'))
+            ->pluck('bill_id')
+            ->flip()
+            ->all();
+
+        $linkedInUi = [];
+        $unmatchedRows = [];
+        foreach ($sheet1Rows as $idx => $r) {
+            if (!empty($r['bill_id'])) {
+                $linkedInUi[(int) $r['bill_id']] = true;
+            } else {
+                $unmatchedRows[(int) $idx] = $r;
+            }
+        }
+
+        $pendingBills = $allDeptBills->filter(function (Bill $b) use ($alreadySettled, $linkedInUi) {
+            return !isset($alreadySettled[$b->id]) && $b->status !== 'paid' && !isset($linkedInUi[$b->id]);
+        })->values()->all();
+
+        if ($targetBillId !== null) {
+            $targetBill = collect($pendingBills)->firstWhere('id', $targetBillId);
+            if (!$targetBill) {
+                return [];
+            }
+            $allPairs = self::pairClosestPendingBills($unmatchedRows, $pendingBills);
+            $matched = collect($allPairs)->firstWhere('bill_id', $targetBillId);
+            if (!$matched) {
+                $fallbackPairs = self::pairClosestPendingBills($unmatchedRows, [$targetBill]);
+                $matched = $fallbackPairs[0] ?? null;
+            }
+            return $matched ? [$matched] : [];
+        }
+
+        if ($targetRowIdx !== null) {
+            if (!isset($unmatchedRows[$targetRowIdx])) {
+                return [];
+            }
+            $allPairs = self::pairClosestPendingBills($unmatchedRows, $pendingBills);
+            $matched = collect($allPairs)->firstWhere('row_index', $targetRowIdx);
+            if (!$matched) {
+                $fallbackPairs = self::pairClosestPendingBills([$targetRowIdx => $unmatchedRows[$targetRowIdx]], $pendingBills);
+                $matched = $fallbackPairs[0] ?? null;
+            }
+            return $matched ? [$matched] : [];
+        }
+
+        return self::pairClosestPendingBills($unmatchedRows, $pendingBills);
+    }
+
+    /**
+     * Test Excel formulas against a (Bill, Cheque Amount) pair, strictly respecting declared GST/SST/POL tax family.
      */
     public static function pickBestModeForBillAndCheque(Bill $bill, float $chequeAmount, ?string $agprStatus = null): array
     {
         $billAmt = self::effectiveBillAmount($bill);
         $chequeAmt = self::roundRupee($chequeAmount);
-        $modes = self::allFormulaModes();
+        $family = self::billTaxFamily($bill);
 
-        $declaredModes = [];
-        $rate = (float) ($bill->gst_rate ?? 0);
-        if ($bill->tax_type === 'gst_18' || abs($rate - 18) < 0.5) {
-            $declaredModes[] = self::TAX_MODE_GST_18_20;
-            $declaredModes[] = self::TAX_MODE_GST_18_80;
-            $declaredModes[] = self::TAX_MODE_GST_18_100;
-        }
-        if ($bill->tax_type === 'sst_15' || abs($rate - 15) < 0.5) {
-            $declaredModes[] = self::TAX_MODE_SST_15_20;
-            $declaredModes[] = self::TAX_MODE_SST_15_80;
-            $declaredModes[] = self::TAX_MODE_SST_15_100;
-        }
-        if (($bill->tax_type === 'without_tax' || empty($bill->tax_type)) && $rate <= 0.0) {
-            $declaredModes[] = self::TAX_MODE_WITHOUT_TAX;
-        }
+        $declaredModes = match ($family) {
+            'gst' => [self::TAX_MODE_GST_18_20, self::TAX_MODE_GST_18_80, self::TAX_MODE_GST_18_100],
+            'sst' => [self::TAX_MODE_SST_15_20, self::TAX_MODE_SST_15_80, self::TAX_MODE_SST_15_100],
+            'without_tax' => [self::TAX_MODE_WITHOUT_TAX],
+            default => [],
+        };
 
-        $st = mb_strtolower(trim((string) $agprStatus));
-        if (str_contains($st, 'purchas') || str_contains($st, 'gst')) {
-            $declaredModes[] = self::TAX_MODE_GST_18_20;
-            $declaredModes[] = self::TAX_MODE_GST_18_80;
-            $declaredModes[] = self::TAX_MODE_GST_18_100;
-        } elseif (str_contains($st, 'repair') || str_contains($st, 'sst')) {
-            $declaredModes[] = self::TAX_MODE_SST_15_20;
-            $declaredModes[] = self::TAX_MODE_SST_15_80;
-            $declaredModes[] = self::TAX_MODE_SST_15_100;
+        // Strictly constrain to declared tax family (GST / SST / No Tax) when the bill explicitly specifies one!
+        if (!empty($declaredModes)) {
+            $candidateModes = $declaredModes;
+        } else {
+            $st = mb_strtolower(trim((string) $agprStatus));
+            if (str_contains($st, 'purchas') || str_contains($st, 'gst')) {
+                $declaredModes = [self::TAX_MODE_GST_18_20, self::TAX_MODE_GST_18_80, self::TAX_MODE_GST_18_100];
+            } elseif (str_contains($st, 'repair') || str_contains($st, 'sst')) {
+                $declaredModes = [self::TAX_MODE_SST_15_20, self::TAX_MODE_SST_15_80, self::TAX_MODE_SST_15_100];
+            }
+            $candidateModes = self::allFormulaModes();
         }
 
         $best = null;
-        foreach ($modes as $m) {
+        foreach ($candidateModes as $m) {
             $expected = self::expectedChequeForMode($billAmt, $m);
             $diff = self::roundRupee(abs($expected - $chequeAmt));
-            $aligned = in_array($m, $declaredModes, true);
+            $aligned = in_array($m, $declaredModes, true) || empty($declaredModes);
             $score = $diff - ($aligned ? 0.25 : 0.0);
             if ($best === null || $score < $best['score']) {
                 $best = [
@@ -718,23 +1090,34 @@ class ChequeReconciliationService
         $settledBillIds = Cheque::whereNotNull('bill_id')->pluck('bill_id')->unique()->all();
 
         $query = Bill::with(['department', 'company'])
-            ->where('status', '!=', 'paid')
+            ->whereNotIn('status', ['paid', 'cancelled', 'rejected'])
             ->when(!empty($settledBillIds), fn ($q) => $q->whereNotIn('id', $settledBillIds));
 
-        if ($departmentId) {
-            $query->where('department_id', $departmentId);
-        } elseif ($costCenter !== null && trim($costCenter) !== '') {
-            $cc = trim($costCenter);
-            $query->where(function ($q) use ($cc) {
-                $q->where('cost_center', $cc)
-                  ->orWhereHas('department', fn ($dq) => $dq->where('code', $cc)->orWhere('cost_center_description', $cc));
+        $normCc = self::normalizeCostCenter($costCenter);
+        if (!$departmentId && $normCc !== '') {
+            $departmentId = self::resolveDepartment($costCenter, null)?->id;
+        }
+
+        if ($departmentId || $normCc !== '') {
+            $query->where(function ($q) use ($departmentId, $costCenter, $normCc) {
+                $has = false;
+                if ($departmentId) {
+                    $q->where('department_id', $departmentId);
+                    $has = true;
+                }
+                if ($normCc !== '') {
+                    $method = $has ? 'orWhereRaw' : 'whereRaw';
+                    $q->{$method}("REPLACE(REPLACE(REPLACE(UPPER(COALESCE(cost_center, '')), '-', ''), ' ', ''), '.', '') = ?", [$normCc]);
+                    if ($costCenter !== null && trim($costCenter) !== '') {
+                        $q->orWhereHas('department', fn ($dq) => $dq->where('code', trim($costCenter))->orWhere('cost_center_description', trim($costCenter)));
+                    }
+                }
             });
         }
 
         $bills = $query->orderByDesc('invoice_date')->orderByDesc('id')->get();
         if ($companyName !== null && trim($companyName) !== '') {
-            $targetKey = self::normalizeCompanyKey($companyName);
-            $bills = $bills->filter(fn ($b) => self::companiesLikelyMatch($b->company?->company_name, $targetKey))->values();
+            $bills = $bills->filter(fn ($b) => self::companiesLikelyMatch($b->company?->company_name, $companyName))->values();
         }
 
         return $bills->map(function (Bill $b) {

@@ -188,10 +188,13 @@ class Bill extends Model
 
     public function getGstDisplayAttribute(): string
     {
+        if (!empty($this->pol_table_type) || ($this->company && app(\App\Services\CompanyTemplateResolver::class)->isAlMehranGasoline($this->company))) {
+            return '-';
+        }
         if ((float)$this->gst_rate > 0) {
             return rtrim(rtrim(number_format((float)$this->gst_rate, 2), '0'), '.') . '%';
         }
-        return '18%';
+        return '-';
     }
 
     public function getFormattedCreateDateAttribute(): string
