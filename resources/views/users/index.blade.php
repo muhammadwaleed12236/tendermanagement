@@ -352,7 +352,7 @@
         .usr-pill-active { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
         .usr-pill-inactive { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
 
-        /* Pastel Action Buttons & Status Toggle Pill (Matched to ERP Theme) */
+        /* Pastel Circular Action Buttons (Matched to ERP Theme) */
         .usr-circle-act {
             width: 30px;
             height: 30px;
@@ -367,34 +367,10 @@
             transition: transform 0.12s ease, filter 0.12s ease;
         }
         .usr-circle-act:hover { transform: scale(1.07); filter: brightness(0.95); }
-        .usr-circle-edit { background: #FEF9C3; color: #B45309; }
-        .usr-circle-del  { background: #FEE2E2; color: #DC2626; }
-
-        .usr-status-btn {
-            height: 30px;
-            padding: 0 11px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
-        }
-        .usr-status-btn:hover { transform: translateY(-1px); filter: brightness(0.96); }
-        .usr-status-btn.is-deactivate {
-            background: #FFF1F2;
-            color: #BE123C;
-            border: 1.5px solid #FDA4AF;
-        }
-        .usr-status-btn.is-activate {
-            background: #ECFDF5;
-            color: #15803D;
-            border: 1.5px solid #86EFAC;
-        }
+        .usr-circle-edit       { background: #FEF9C3; color: #B45309; }
+        .usr-circle-deactivate { background: #FFEDD5; color: #C2410C; }
+        .usr-circle-activate   { background: #DCFCE7; color: #15803D; }
+        .usr-circle-del        { background: #FEE2E2; color: #DC2626; }
     </style>
 
     <div class="usr-shell">
@@ -557,7 +533,7 @@
                                     <th>Permissions Status</th>
                                     <th>Account Status</th>
                                     <th>Last Login</th>
-                                    <th style="min-width:172px;">Action</th>
+                                    <th style="width:124px;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -644,18 +620,18 @@
                                                         @if($u->isActive())
                                                             <button type="button"
                                                                     onclick="confirmToggleUserStatus('toggle-usr-{{ $u->id }}', '{{ addslashes($u->name) }}', true)"
-                                                                    class="usr-status-btn is-deactivate"
-                                                                    title="Deactivate User & Force Logout">
+                                                                    class="usr-circle-act usr-circle-deactivate"
+                                                                    aria-label="Deactivate User"
+                                                                    title="Deactivate User &amp; Force Logout">
                                                                 <i class="fa-solid fa-user-slash"></i>
-                                                                <span>Deactivate</span>
                                                             </button>
                                                         @else
                                                             <button type="button"
                                                                     onclick="confirmToggleUserStatus('toggle-usr-{{ $u->id }}', '{{ addslashes($u->name) }}', false)"
-                                                                    class="usr-status-btn is-activate"
+                                                                    class="usr-circle-act usr-circle-activate"
+                                                                    aria-label="Activate User"
                                                                     title="Activate User Account">
                                                                 <i class="fa-solid fa-user-check"></i>
-                                                                <span>Activate</span>
                                                             </button>
                                                         @endif
                                                     </form>

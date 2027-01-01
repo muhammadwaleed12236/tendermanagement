@@ -170,11 +170,11 @@
     <!-- Bottom 5 Even Buttons Inside Software Action Card -->
     <div class="no-print chq-bottom-bar-card">
         <div class="chq-bottom-5">
-            <button type="button" onclick="window.print()" class="chq-btn chq-btn-blue"><i class="fa-solid fa-print"></i> Print Summary</button>
-            <a href="{{ route('cheques.reports.summary.export', request()->query()) }}" class="chq-btn chq-btn-green"><i class="fa-solid fa-file-excel"></i> Export to Excel</a>
-            <button type="button" onclick="window.print()" class="chq-btn chq-btn-red"><i class="fa-solid fa-file-pdf"></i> Export to PDF</button>
-            <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'cost_center'])) }}" class="chq-btn chq-btn-emerald"><i class="fa-solid fa-layer-group"></i> Cost Centre Report</a>
-            <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'department'])) }}" class="chq-btn chq-btn-navy"><i class="fa-solid fa-building"></i> Department Report</a>
+            <button type="button" onclick="window.print()" class="chq-btn chq-btn-erp chq-btn-blue"><i class="fa-solid fa-print" style="font-size:15px;"></i><span class="chq-btn-sep" aria-hidden="true"></span><span>Print Summary</span></button>
+            <a href="{{ route('cheques.reports.summary.export', request()->query()) }}" class="chq-btn chq-btn-erp chq-btn-green"><i class="fa-solid fa-file-excel" style="font-size:15px;"></i><span class="chq-btn-sep" aria-hidden="true"></span><span>Export to Excel</span></a>
+            <button type="button" onclick="window.print()" class="chq-btn chq-btn-erp chq-btn-red"><i class="fa-solid fa-file-pdf" style="font-size:15px;"></i><span class="chq-btn-sep" aria-hidden="true"></span><span>Export to PDF</span></button>
+            <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'cost_center'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-company"><i class="fa-solid fa-layer-group" style="font-size:15px;"></i><span class="chq-btn-sep" aria-hidden="true"></span><span>Cost Centre Report</span></a>
+            <a href="{{ route('cheques.reports.summary', array_merge(request()->query(), ['group_by' => 'department'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-details"><i class="fa-solid fa-building" style="font-size:15px;"></i><span class="chq-btn-sep" aria-hidden="true"></span><span>Department Report</span></a>
         </div>
     </div>
 @endcomponent

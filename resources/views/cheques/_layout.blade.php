@@ -489,7 +489,7 @@
             background: #FFFFFF;
             border: 1.5px solid #9DC0EC;
             border-radius: 14px;
-            padding: 12px 16px;
+            padding: 18px 22px;
             box-shadow: 0 4px 14px rgba(15, 41, 74, 0.08);
         }
 
@@ -552,7 +552,40 @@
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
             transition: filter .15s ease, transform .1s ease;
         }
-        .chq-btn:hover { filter: brightness(0.94); transform: translateY(-1px); }
+        .chq-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+        .chq-btn-erp {
+            min-height: 43px !important;
+            padding: 10px 22px !important;
+            border-radius: 10px !important;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            gap: 10px !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 0 4px 12px rgba(10, 62, 150, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+        }
+        .chq-btn-sep {
+            width: 1.5px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.62);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .chq-excel-theme-btn.is-combined {
+            background: linear-gradient(135deg, var(--erp-primary-dark, #00449E) 0%, var(--erp-primary, #0866D9) 100%) !important;
+            border-color: var(--erp-primary-dark, #0B4AB8) !important;
+        }
+        .chq-excel-theme-btn.is-dept {
+            background: linear-gradient(135deg, #047857 0%, #10B981 100%) !important;
+            border-color: #065F46 !important;
+        }
+        .chq-excel-theme-btn.is-company {
+            background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%) !important;
+            border-color: #075985 !important;
+        }
+        .chq-excel-theme-btn.is-details {
+            background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%) !important;
+            border-color: #92400E !important;
+        }
         .chq-btn-green { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important; }
         .chq-btn-emerald { background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%) !important; }
         .chq-btn-teal { background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%) !important; }

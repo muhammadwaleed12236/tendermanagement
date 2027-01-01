@@ -60,26 +60,14 @@
         gap: 8px;
     }
     .chq-excel-theme-btn {
-        padding: 10px 10px !important;
-        font-size: 11.5px !important;
-        justify-content: center !important;
-        white-space: nowrap !important;
-        border-radius: 9px !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.22) !important;
-        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14) !important;
-    }
-    .chq-excel-theme-btn.is-combined {
-        background: linear-gradient(135deg, var(--erp-primary-dark, #00449E) 0%, var(--erp-primary, #0866D9) 100%) !important;
-    }
-    .chq-excel-theme-btn.is-dept {
-        background: linear-gradient(135deg, #047857 0%, #10B981 100%) !important;
-    }
-    .chq-excel-theme-btn.is-company {
-        background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%) !important;
-    }
-    .chq-excel-theme-btn.is-details {
-        background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%) !important;
+        min-height: 41px;
+        padding: 10px 12px;
+        font-size: 12px;
+        justify-content: center;
+        white-space: nowrap;
+        border-radius: 10px;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
     }
     .chq-edit-bottom-split {
         display: grid;
@@ -1094,20 +1082,25 @@
             </div>
         </div>
 
-        <!-- Action Buttons Wrapped inside Clean Software Container Box -->
-        <div class="chq-bottom-bar-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;">
-            <button type="button" @click="submitForm('{{ $isEdit ? 'update' : 'save' }}')" class="chq-btn chq-btn-green" style="padding:10px 26px;font-size:13.5px;">
-                <i class="fa-solid fa-floppy-disk"></i>
-                <span>{{ $isEdit ? 'Update Entry' : 'Save Entry' }}</span>
-            </button>
-            <button type="button" @click="submitForm('{{ $isEdit ? 'update_new' : 'save_new' }}')" class="chq-btn chq-btn-blue" style="padding:10px 22px;font-size:13.5px;">
-                <i class="fa-solid fa-plus"></i>
-                <span>{{ $isEdit ? 'Update & New Batch' : 'Save & New Batch' }}</span>
-            </button>
-            <a href="{{ route('cheques.list') }}" class="chq-btn chq-btn-red" style="padding:10px 26px;font-size:13.5px;">
-                <i class="fa-solid fa-xmark"></i>
-                <span>Cancel</span>
-            </a>
+        <!-- Action Buttons Wrapped inside Clean Software Container Box (Equal 3-Column Full Width) -->
+        <div class="chq-bottom-bar-card">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:100%;">
+                <button type="button" @click="submitForm('{{ $isEdit ? 'update' : 'save' }}')" class="chq-btn chq-btn-erp chq-btn-green" style="width:100%;">
+                    <i class="fa-solid fa-floppy-disk" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>{{ $isEdit ? 'Update Entry' : 'Save Entry' }}</span>
+                </button>
+                <button type="button" @click="submitForm('{{ $isEdit ? 'update_new' : 'save_new' }}')" class="chq-btn chq-btn-erp chq-btn-blue" style="width:100%;">
+                    <i class="fa-solid fa-plus" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>{{ $isEdit ? 'Update & New Batch' : 'Save & New Batch' }}</span>
+                </button>
+                <a href="{{ route('cheques.list') }}" class="chq-btn chq-btn-erp chq-btn-red" style="width:100%;">
+                    <i class="fa-solid fa-xmark" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>Cancel</span>
+                </a>
+            </div>
         </div>
     </form>
 

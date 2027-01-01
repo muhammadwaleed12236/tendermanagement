@@ -29,7 +29,7 @@
         .chq-det-actions-grid {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
-            gap: 10px;
+            gap: 14px;
         }
         @media (min-width: 768px) {
             .chq-det-actions-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -686,20 +686,28 @@
             </div>
         </div>
 
-        <!-- 4 Excel Exports Inside Software Action Container Card -->
+        <!-- 4 Excel Exports Inside Software Action Container Card (Same Theme Colors & Thickness as Create Cheque) -->
         <div class="no-print chq-bottom-bar-card">
             <div class="chq-det-actions-grid cols-4">
-                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'combined'])) }}" class="chq-btn chq-btn-navy" style="justify-content:center;">
-                    <i class="fa-solid fa-file-excel"></i> Export Combined Excel (.xlsx)
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'combined'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-combined">
+                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>Export Combined Excel (.xlsx)</span>
                 </a>
-                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'department_copy'])) }}" class="chq-btn chq-btn-green" style="justify-content:center;">
-                    <i class="fa-solid fa-file-excel"></i> Export Dept Copy (.xlsx)
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'department_copy'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-dept">
+                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>Export Dept Copy (.xlsx)</span>
                 </a>
-                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'company_sheet'])) }}" class="chq-btn chq-btn-blue" style="justify-content:center;">
-                    <i class="fa-solid fa-file-excel"></i> Export Company Sheet (.xlsx)
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'company_sheet'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-company">
+                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>Export Company Sheet (.xlsx)</span>
                 </a>
-                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'office_record'])) }}" class="chq-btn chq-btn-emerald" style="justify-content:center;">
-                    <i class="fa-solid fa-file-excel"></i> Export Cheque Details (.xlsx)
+                <a href="{{ route('cheques.reports.details.export', array_merge(request()->query(), ['report_type' => 'office_record'])) }}" class="chq-btn chq-btn-erp chq-excel-theme-btn is-details">
+                    <i class="fa-solid fa-file-excel" style="font-size:15.5px;"></i>
+                    <span class="chq-btn-sep" aria-hidden="true"></span>
+                    <span>Export Cheque Details (.xlsx)</span>
                 </a>
             </div>
         </div>
